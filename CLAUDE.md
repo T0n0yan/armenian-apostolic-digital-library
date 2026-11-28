@@ -36,6 +36,7 @@ Each chat has one lane and one work file in `docs/work/`:
    "Հիմա", "Հերթ" and "Կարևոր մյուսների համար" (another chat may have changed something that
    affects you). It skips the "Արված" history; use `--all` only if you really need it.
 2. Put your task under "Հիմա" in **your own file** (one line: what, branch name).
+   Where each site section lives (production or staging, which branch): README «Կայքի բաժինները».
 3. If the task belongs to another lane, don't do it: add it to that lane's "Հերթ" list in your
    commit and tell the owner which chat should take it.
 
@@ -47,19 +48,38 @@ belong in `docs/ARCHITECTURE.md`; keep "Կարևոր մյուսների համա
 
 ## How changes travel (never skip)
 
-1. Branch from the latest `origin/main`: `fix/…` for bugs, `feat/…` for features, `chore/…`
-   for integrations.
+**Owner's decision (2026-11-28, replaces the 2026-11-03 one): staging by default, production only
+when the owner says so.** Nothing goes to apostolic.am unless the owner names it in this chat
+(«թարմացրու պռոդում», «հանիր պռոդ» or the like). Bug fixes too: finish them on staging and say in
+one line that they are ready for production.
+
+1. **Find the section first.** `docs/work/README.md` → «Կայքի բաժինները» says which branch each
+   section continues from. New section (e.g. Աստվածաշունչ) → new branch from the latest `origin/main`:
+   `fix/…` for bugs, `feat/…` for features, `chore/…` for integrations. Continue a section only from
+   its own branch, **never from `staging` and never from another unfinished section's branch**.
 2. Checks: `bash scripts/check.sh` (installs deps, typegen, build, tests, `tsc -b`; prints one line
    when green, only the failing tail otherwise). Don't run the raw commands: in a fresh container they
    fail without build/typegen and dump 30–70 KB of noise. `git add` must include every
    changed directory (`app`, `workers`, `shared`, `migrations`, `tests`, `wrangler.jsonc`) —
    a missed `workers/app.ts` once broke the staging build.
-3. **Owner's decision (2026-11-03): every change goes straight to production.** No staging review
-   step and no waiting for «թողարկիր»: PR from your branch into `main`, merge it, watch the deploy,
-   check apostolic.am. Then also merge the branch into `staging` (`git checkout staging && git pull &&
-   git merge --no-edit <branch> && git push`), so both stay in sync. Never force-push `staging` or `main`.
-4. If the push trigger lags, `gh workflow run deploy.yml --ref main`.
-5. Docs-only changes (`*.md`, `docs/**`) don't trigger deploys.
+3. **Default: staging only.** Push the branch, then `git checkout staging && git pull &&
+   git merge --no-edit <branch> && git push`. No PR into `main`. Update the README table row.
+4. **Production, only on the owner's word:** first `git merge origin/main` into the section's
+   branch, `bash scripts/check.sh`, and `git diff --stat origin/main...<branch>` must show only that
+   section's files. Tell the owner which migrations will run. Then PR **that branch** into `main`,
+   merge, watch the deploy, check apostolic.am, and merge `main` into `staging`.
+   **Never PR or merge `staging` into `main`**: staging holds unfinished sections.
+5. **Keep every section ready to ship alone:**
+   - Its menu/home links, routes, admin pages and tests live in its own branch, so production sees
+     nothing until it is promoted. A shared fix the live site needs goes in a separate `fix/…` branch
+     from `main`, not inside the section.
+   - Migrations only add. Next number = highest in `origin/main` **and** `origin/staging` + 1
+     (`git ls-tree --name-only origin/staging migrations/ | tail -1`). Never use another unfinished
+     section's tables. Gaps on production are fine: D1 applies every migration it has not run yet.
+   - If a section truly needs another unfinished one, stop and ask the owner.
+6. Never force-push `staging` or `main`. If the push trigger lags,
+   `gh workflow run deploy.yml --ref <branch>`. Docs-only changes (`*.md`, `docs/**`) don't deploy;
+   work-file and rule changes still go to `main` (PR) so every chat sees them.
 
 ## Saving tokens (the owner's weekly limit runs out)
 
