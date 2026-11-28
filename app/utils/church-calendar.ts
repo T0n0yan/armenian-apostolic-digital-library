@@ -30,52 +30,106 @@ export function nearestSunday(year: number, month: number, date: number) {
   return addDays(day, offset <= 3 ? -offset : 7 - offset);
 }
 
-/** Տարվա հաշվարկված տոները (առանց ձեռքով ուղղումների)։ */
+/**
+ * Տարվա հաշվարկված տոները (առանց ձեռքով ուղղումների)։ Կանոնները հանված են Մայր Աթոռի 2026 թ. տոնացույցից.
+ * շարժականները՝ Զատկից (E), Վերափոխումից (A՝ օգոստոսի 15-ին մոտ կիրակի) և Խաչվերացից (C՝ սեպտեմբերի 14-ին մոտ կիրակի)։
+ * ⚑ Ճշտել ամեն տարի Մայր Աթոռի տոնացույցով (/admin/calendar)։
+ */
 export function computedFeasts(year: number): CalendarEntry[] {
   const easter = easterDay(year);
   const e = (days: number) => addDays(easter, days);
   const assumption = nearestSunday(year, 8, 15);
+  const a = (days: number) => addDays(assumption, days);
   const cross = nearestSunday(year, 9, 14);
+  const c = (days: number) => addDays(cross, days);
+  const fixed = (month: number, day: number) => `${year}-${pad(month)}-${pad(day)}`;
   const list: Array<[string, string, CalendarKind]> = [
-    [`${year}-01-05`, "Ճրագալույց Սուրբ Ծննդյան", "feast"],
-    [`${year}-01-06`, "Սուրբ Ծնունդ և Աստվածահայտնություն", "taghavar"],
-    [`${year}-01-07`, "Մեռելոց", "memorial"],
-    [`${year}-02-14`, "Տյառնընդառաջ", "feast"],
-    [`${year}-04-07`, "Ավետում", "feast"],
+    [fixed(1, 5), "Ճրագալույց Սուրբ Ծննդյան", "feast"],
+    [fixed(1, 6), "Սուրբ Ծնունդ և Աստվածահայտնություն", "taghavar"],
+    [fixed(1, 7), "Մեռելոց", "memorial"],
+    [fixed(1, 13), "Անվանակոչություն", "feast"],
+    [fixed(1, 15), "Ծնունդ Սուրբ Հովհաննես Կարապետի", "feast"],
+    [e(-70), "Առաջավորաց պահքի Բարեկենդան", "feast"],
+    [e(-64), "Սուրբ Սարգիս", "feast"],
+    [e(-54), "Սուրբ Ղևոնդյանց քահանաներ", "feast"],
     [e(-52), "Սուրբ Վարդանանց", "feast"],
-    [e(-49), "Մեծ պահքի Բարեկենդան", "feast"],
+    [fixed(2, 14), "Տյառնընդառաջ", "feast"],
+    [e(-49), "Բուն Բարեկենդան", "feast"],
+    [e(-15), "Սուրբ Գրիգոր Լուսավորչի մուտքը Վիրապ", "feast"],
     [e(-7), "Ծաղկազարդ", "feast"],
     [e(-3), "Ավագ Հինգշաբթի", "feast"],
     [e(-2), "Ավագ Ուրբաթ", "feast"],
     [e(-1), "Ճրագալույց Զատկի", "feast"],
-    [easter, "Սուրբ Զատիկ", "taghavar"],
+    [easter, "Սուրբ Զատիկ (Հարություն)", "taghavar"],
     [e(1), "Մեռելոց", "memorial"],
+    [e(1), "Բռնադատված եկեղեցականների հիշատակի օր", "memorial"],
+    [fixed(4, 7), "Ավետում Սուրբ Աստվածածնի", "feast"],
     [e(7), "Նոր կիրակի (Կրկնազատիկ)", "feast"],
+    [fixed(4, 24), "Հիշատակ սրբոց նահատակաց (Ցեղասպանության զոհեր)", "memorial"],
+    [e(28), "Երևման Սուրբ Խաչի", "feast"],
     [e(39), "Համբարձում", "feast"],
-    [e(49), "Հոգեգալուստ", "feast"],
+    [e(49), "Հոգեգալուստ (Պենտեկոստե)", "feast"],
+    [e(49), "Եղիական պահքի Բարեկենդան", "feast"],
+    [e(57), "Սուրբ Հռիփսիմյանց կույսեր", "feast"],
+    [e(58), "Սուրբ Գայանյանց կույսեր", "feast"],
+    [e(60), "Սուրբ Հովհաննես Կարապետ և Աթանագինես (Ս. Շողակաթ)", "feast"],
+    [e(62), "Սուրբ Գրիգոր Լուսավորչի ելքը Վիրապից", "feast"],
+    [e(63), "Կաթողիկե Սուրբ Էջմիածնի տոն", "feast"],
+    [e(70), "Սուրբ Գրիգոր Լուսավորչի պահքի Բարեկենդան", "feast"],
+    [e(76), "Սուրբ Գրիգոր Լուսավորչի նշխարների գյուտը", "feast"],
+    [e(81), "Սուրբ Թարգմանիչներ Սահակ և Մեսրոպ", "feast"],
+    [e(91), "Վարդավառի պահքի Բարեկենդան", "feast"],
     [e(98), "Պայծառակերպություն (Վարդավառ)", "taghavar"],
     [e(99), "Մեռելոց", "memorial"],
+    [a(-7), "Սուրբ Աստվածածնի պահքի Բարեկենդան", "feast"],
+    [a(-1), "Շողակաթի Սուրբ Էջմիածնի տոն", "feast"],
     [assumption, "Աստվածածնի Վերափոխում և Խաղողօրհնեք", "taghavar"],
-    [addDays(assumption, 1), "Մեռելոց", "memorial"],
+    [a(1), "Մեռելոց", "memorial"],
+    [c(-7), "Սուրբ Խաչի պահքի Բարեկենդան", "feast"],
+    [fixed(9, 8), "Ծնունդ Սուրբ Աստվածածնի", "feast"],
     [cross, "Խաչվերաց", "taghavar"],
-    [addDays(cross, 1), "Մեռելոց", "memorial"],
+    [c(1), "Մեռելոց", "memorial"],
+    [c(7), "Վարագա Սուրբ Խաչի Բարեկենդան", "feast"],
+    [c(13), "Սուրբ Գևորգ", "feast"],
+    [c(14), "Վարագա Սուրբ Խաչ", "feast"],
+    [c(27), "Սուրբ Թարգմանիչ վարդապետներ", "feast"],
+    [c(42), "Գյուտ Սուրբ Խաչի", "feast"],
+    [c(55), "Սուրբ հրեշտակապետներ Գաբրիել և Միքայել", "feast"],
+    [c(63), "Հիսնակաց պահքի Բարեկենդան", "feast"],
+    [fixed(11, 21), "Ընծայում Սուրբ Աստվածածնի տաճարին", "feast"],
+    [c(76), "Սուրբ Թադեոս և Սուրբ Բարդուղիմեոս առաքյալներ", "feast"],
+    [c(84), "Սուրբ Հակոբի պահքի Բարեկենդան", "feast"],
+    [fixed(12, 9), "Հղություն Սուրբ Աստվածածնի", "feast"],
+    [c(90), "Սուրբ Հակոբ Մծբնա հայրապետ", "feast"],
+    [fixed(12, 24), "Սուրբ Դավիթ մարգարե և Հակոբոս Տեառնեղբայր", "feast"],
+    [fixed(12, 26), "Սուրբ Ստեփանոս նախավկա", "feast"],
+    [fixed(12, 28), "Սուրբ Պետրոս և Պողոս առաքյալներ", "feast"],
+    [fixed(12, 29), "Որոտման որդիներ Հակոբոս և Հովհաննես", "feast"],
+    [fixed(12, 29), "Սուրբ Ծննդյան պահքի Բարեկենդան", "feast"],
   ];
   return list.filter(([day]) => day.startsWith(`${year}-`)).map(([day, title, kind]) => ({ day, title, kind }));
 }
 
-/** Պահքի շրջանները (առանց չորեքշաբթի/ուրբաթի)։ */
+/** Պահքի շրջանները (առանց չորեքշաբթի/ուրբաթի). Մեծ պահք և տասը շաբաթապահք՝ Բարեկենդանին հաջորդող երկուշաբթիից ուրբաթ։ */
 export function fastPeriods(year: number): FastPeriod[] {
   const easter = easterDay(year);
   const e = (days: number) => addDays(easter, days);
-  const weekBefore = (sunday: string, title: string): FastPeriod => ({ from: addDays(sunday, -6), to: addDays(sunday, -2), title });
+  const assumption = nearestSunday(year, 8, 15);
+  const cross = nearestSunday(year, 9, 14);
+  const week = (barekendan: string, title: string): FastPeriod => ({ from: addDays(barekendan, 1), to: addDays(barekendan, 5), title });
   return [
-    { from: `${year}-01-01`, to: `${year}-01-05`, title: "Ծննդյան պահք" },
-    { from: e(-69), to: e(-65), title: "Առաջավորաց պահք" },
+    { from: `${year}-01-01`, to: `${year}-01-05`, title: "Սուրբ Ծննդյան պահք" },
+    week(e(-70), "Առաջավորաց պահք"),
     { from: e(-48), to: e(-1), title: "Մեծ պահք" },
-    weekBefore(e(98), "Վարդավառի շաբաթապահք"),
-    weekBefore(nearestSunday(year, 8, 15), "Վերափոխման շաբաթապահք"),
-    weekBefore(nearestSunday(year, 9, 14), "Խաչվերացի շաբաթապահք"),
-    { from: `${year}-12-30`, to: `${year}-12-31`, title: "Ծննդյան պահք" },
+    week(e(49), "Եղիական պահք"),
+    week(e(70), "Սուրբ Գրիգոր Լուսավորչի պահք"),
+    week(e(91), "Վարդավառի պահք"),
+    week(addDays(assumption, -7), "Սուրբ Աստվածածնի պահք"),
+    week(addDays(cross, -7), "Սուրբ Խաչի պահք"),
+    week(addDays(cross, 7), "Վարագա Սուրբ Խաչի պահք"),
+    week(addDays(cross, 63), "Հիսնակաց պահք"),
+    week(addDays(cross, 84), "Սուրբ Հակոբի պահք"),
+    { from: `${year}-12-30`, to: `${year}-12-31`, title: "Սուրբ Ծննդյան պահք" },
   ];
 }
 
