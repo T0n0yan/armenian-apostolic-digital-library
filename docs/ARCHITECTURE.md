@@ -378,8 +378,9 @@ flowchart TD
   R2 -->|"/church-media/:file?v=չափը"| PAT & HYP
 ```
 
-- **ՀՏՀ** (`/church/questions`)՝ թեմաներով (`QUESTION_TOPICS`), տարբեր է `/questions`-ից (Աստվածաշնչի հարցեր)։ Ոչինչ չգտնելիս՝ «Չգտա՞ք․ հարցրեք» (`t.me/<bot>?start=contact` → Support խումբ)։ `search_misses`-ում պահվում է միայն բառը, օրը և աղբյուրը (`church`՝ /church-ի որոնում, `library`՝ կայքի որոնման զրո արդյունք)։
-- **Տոնացույց** (`app/utils/church-calendar.ts`)՝ տաղավար և շարժական տոները Զատկից (`easterDay`), Վերափոխում/Խաչվերաց՝ օգոստոսի 15-ին/սեպտեմբերի 14-ին ամենամոտ կիրակին, պահքերը՝ շրջաններով (Մեծ պահք, Առաջավորաց, շաբաթապահքեր) + չորեքշաբթի/ուրբաթ (բացի Զատիկ→Հոգեգալուստ և հունվարի 6–13)։ Ադմինը համեմատում է Մայր Աթոռի տոնացույցի հետ. «Թաքցնել» կամ «Ավելացնել» (`calendar_days`)։ ⚑ ամբողջ հաշվարկը պետք է ստուգի քահանան։ Գլխավոր էջի «Այսօր» տողը՝ `todayLine()` (ուղղումները քեշվում են 10 րոպե)։
+- **Հղումներ և տեսանյութեր պատասխանների տակ** (`components/answer-extras.tsx`, խմբագիրը՝ `links-editor.tsx`)՝ ուղեցույցի բլոկում (`links` մարմնի JSON-ում) և ՀՏՀ-ում (`guide_questions.links_json`, migration 0064)։ Հասցեն՝ կայքի էջ (`/…`) կամ `https://…` (օր.՝ YouTube կոնկրետ րոպեից), մնացածը մերժվում է (`normalizeLinks`)։ Տեսանյութը՝ `church_audio`-ում `qvideo-<id>` կամ `gvideo-<slug>--<բլոկ>` անունով, R2 `church/`, գիշերը սեղմվում է `optimize-videos.ts`-ով (նույն բանալիով, աղբյուր `church`)։
+- **ՀՏՀ** (`/church/questions`)՝ թեմաներով (`QUESTION_TOPICS`), տարբեր է `/questions`-ից (Աստվածաշնչի հարցեր)։ Էջի ներքևում «Գրեք ձեր հարցը» ձևը → `question_submissions` (անանուն, կապը՝ կամավոր, 1 տարի, `WRITE_RATE_LIMIT`, բոտերի թակարդ դաշտ) → `/admin/questions`՝ «Դարձնել հարց»։ Ոչինչ չգտնելիս՝ «Չգտա՞ք․ հարցրեք» (`t.me/<bot>?start=contact` → Support խումբ)։ `search_misses`-ում պահվում է միայն բառը, օրը և աղբյուրը (`church`՝ /church-ի որոնում, `library`՝ կայքի որոնման զրո արդյունք)։
+- **Տոնացույց** (`app/utils/church-calendar.ts`)՝ Մայր Աթոռի 2026 թ. տոնացույցից հանված կանոններ (թեստը համեմատում է ամբողջ ցանկը)․ շարժականները՝ Զատկից (`easterDay`), Վերափոխումից (օգոստոսի 15-ին մոտ կիրակի) և Խաչվերացից (սեպտեմբերի 14-ին մոտ կիրակի), պահքերը՝ Մեծ պահք և տասը շաբաթապահք (Բարեկենդանին հաջորդող երկուշաբթի–ուրբաթ) + չորեքշաբթի/ուրբաթ (բացի Զատիկ→Հոգեգալուստ և հունվարի 6–13)։ Ադմինը համեմատում է Մայր Աթոռի տոնացույցի հետ. «Թաքցնել» կամ «Ավելացնել» (`calendar_days`)։ ⚑ ամբողջ հաշվարկը պետք է ստուգի քահանան։ Գլխավոր էջի «Այսօր» տողը՝ `todayLine()` (ուղղումները քեշվում են 10 րոպե)։
 - **Պատարագամատույց** (`/church/patarag`)՝ «Գրաբար / Աշխարհաբար / Երկուսը», տառի չափ, «Էկրանը չմարի» (Screen Wake Lock), ժողովրդի (`people`, `all`) տողերը ընդգծված։ Ձայնագրությամբ՝ ընթացիկ տողը լուսավորվում է ըստ `start`-ի (`lineAt`), սեղմելով տողը՝ այնտեղից։ Ժամանակները նշում է ադմինը՝ նվագելիս «Տողը սկսվեց» (ինչպես `psalm-timings`-ը)։ Տեքստը մուտքագրում է տերը. սկզբում՝ 4 «ՕՐԻՆԱԿ» տող։
 - **Շարականներ**՝ տոն, ժամ (`HOURS`, նույն id-ները, ինչ Ժամերգությունների բլոկները), ձայնեղանակ (`MODES`), կատարող, ձայնագրություն (`church_audio` «hymn-<id>»)։
 - **Ձայնագրություններ**՝ մինչև 95 ՄԲ, MP3/M4A/OGG, նոր ֆայլը նոր բանալիով, հինը ջնջվում է։ Գիշերային `optimize-videos.ts`-ը սեղմում է նաև դրանք (աղբյուր `church`, նույն բանալիով, `church_audio.size`-ը փոխվում է, ուստի հղման `?v=`-ն էլ)։
@@ -931,7 +932,7 @@ erDiagram
 | **Հիշեցումներ** | `reading_reminders`, `reminder_inbox`, `reminder_sound_sent`, `push_subscriptions` |
 | **Սրբավայրեր** | `places`, `place_submissions`, `bot_place_drafts`, `place_blocklist`, `place_rejected` (հին՝ `sacred_places`, `sacred_place_submissions`, `sacred_place_photos`) |
 | **Բառարան** | `glossary_terms` |
-| **Կարգեր և վարքեր** | `etiquette_links` (կանոններին կցված հղումներ, migration 0056, «layout» իրավունք), `guides` (0057–0059), `guide_questions` և `search_misses` (0060), `calendar_days` (0061), `liturgy_lines` և `church_audio` (0062), `hymns` (0063). խմբագրում՝ «guides» իրավունքով |
+| **Կարգեր և վարքեր** | `etiquette_links` (կանոններին կցված հղումներ, migration 0056, «layout» իրավունք), `guides` (0057–0059), `guide_questions` և `search_misses` (0060), `calendar_days` (0061), `liturgy_lines` և `church_audio` (0062), `hymns` (0063), `question_submissions` (0064). ուղեցույցների երկրորդ տարբերակը՝ 0065 (`scripts/guides-seed/update-2.ts`). խմբագրում՝ «guides» իրավունքով |
 | **Կայք** | `site_settings` (քեշի epoch…), `site_presence` (անանուն այցեր), `search_query_aggregates`, `video_optimizations` (սեղմված տեսանյութեր), `client_errors` (բրաուզերի սխալներ, անանուն, 30 օր) |
 | **Telegram** | `telegram_bot_updates`, `telegram_group_integrations`, `telegram_review_items`, `telegram_hashtag_mappings`, `telegram_post_category_mappings` |
 | **Հին (առաջին տարբերակից)** | `categories`, `materials`, `telegram_sources`, `telegram_topics`, `telegram_imports` |
@@ -1166,6 +1167,7 @@ export function normalizeWord(word: string) {
 | Mini App-ի story-ի նկարներ (R2 `stories/`) | 2 օր (`app/data/stories.server.ts`) |
 | Բրաուզերի սխալներ (`client_errors`) | 30 օր (վերջին տեսնելուց) |
 | Ոչինչ չգտած որոնումներ (`search_misses`) | 90 օր |
+| Ընթերցողների գրած հարցերը (`question_submissions`) | 1 տարի |
 
 ## 25. Ինչպես փոխել. բաղադրատոմսեր
 

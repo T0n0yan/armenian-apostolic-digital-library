@@ -33,9 +33,9 @@ const divider = "border-t border-[rgb(150_110_50/14%)]";
 /** «Կարգեր և վարքեր»՝ ենթաբաժինների ցուցակ (ուղեցույցները՝ բազայից)։ */
 export default function Church({ loaderData }: Route.ComponentProps) {
   const { editor, sections } = loaderData;
-  // Սևագիրը ընթերցողին երևում է «Շուտով»-ում, իսկ խմբագրին՝ բացվող։
+  // Սևագիրը ընթերցողին չի երևում, խմբագրին՝ «Սևագիր» նշանով։
   const ready = sections.filter((section) => section.status !== "draft" || editor);
-  const soon = editor ? [] : sections.filter((section) => section.status === "draft");
+  const soon: typeof sections = [];
   const input = useRef<HTMLInputElement>(null);
   const query = (useSearchParams()[0].get("q") ?? "").trim();
   return (

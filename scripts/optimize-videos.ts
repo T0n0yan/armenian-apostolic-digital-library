@@ -137,6 +137,10 @@ async function findCandidates(done: Set<string>) {
   const attachments = await query<{ r2_key: string; size_bytes: number | null; mime_type: string | null }>(
     "SELECT r2_key, size_bytes, mime_type FROM material_attachments WHERE kind = 'video'");
   for (const row of attachments) list.push({ source: "attachment", key: row.r2_key, bytes: row.size_bytes, mime: row.mime_type, ref: "" });
+  // «Կարգեր և վարքեր»-ի տեսանյութերը (ՀՏՀ-ի և ուղեցույցների պատասխաններ, church_audio, R2 church/)՝ նույն բանալիով։
+  for (const row of await query<{ object_key: string; size: number; content_type: string }>("SELECT object_key, size, content_type FROM church_audio WHERE content_type LIKE 'video/%'").catch(() => [])) {
+    list.push({ source: "church", key: row.object_key, bytes: row.size, mime: row.content_type, ref: "" });
+  }
   const places = await query<{ id: string; video_url: string }>("SELECT id, video_url FROM places WHERE video_url LIKE 'places/%'");
   for (const row of places) list.push({ source: "place", key: row.video_url, bytes: null, mime: null, ref: row.id });
   const [help] = await query<{ value: string }>("SELECT value FROM site_settings WHERE key = 'help_videos'");
@@ -236,7 +240,7 @@ async function optimizeOne(item: Candidate, work: string): Promise<boolean> {
     if (resultBytes > MAX_UPLOAD_BYTES) return keep("too-large-to-upload", resultBytes);
     const version = `o-${(await sha256(output)).slice(0, 16)}`;
 
-    if (item.source === "telegram" || item.source === "attachment") {
+    if (item.source === "telegram" || item.source === "attachment" || item.source === "church") {
       // Նախ՝ պատճենը, հետո՝ «pending» տողը, հետո՝ փոխարինումը, վերջում՝ D1։ Ցանկացած տեղ ընդհատվելու
       // դեպքում finishPending-ը հաջորդ անգամ ավարտում կամ հետ է բերում։
       if (originalBytes > MAX_UPLOAD_BYTES) return keep("original-too-large-to-backup", resultBytes);
@@ -284,7 +288,7 @@ async function findAudioCandidates(done: Set<string>) {
     list.push({ source: "attachment", key: row.r2_key, bytes: row.size_bytes, mime: row.mime_type, ref: "" });
   }
   // Պատարագի և շարականների ձայնագրությունները (ադմինից վերբեռնված, R2 church/)։
-  for (const row of await query<{ object_key: string; size: number; content_type: string }>("SELECT object_key, size, content_type FROM church_audio").catch(() => [])) {
+  for (const row of await query<{ object_key: string; size: number; content_type: string }>("SELECT object_key, size, content_type FROM church_audio WHERE content_type LIKE 'audio/%'").catch(() => [])) {
     list.push({ source: "church", key: row.object_key, bytes: row.size, mime: row.content_type, ref: "" });
   }
   return list.filter((item) => !done.has(item.key)).sort((a, b) => (a.bytes ?? 0) - (b.bytes ?? 0));
