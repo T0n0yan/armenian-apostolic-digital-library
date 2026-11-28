@@ -967,15 +967,16 @@ erDiagram
 
 ```mermaid
 flowchart LR
-  BR["Ճյուղ feat/… fix/… chore/…"] -->|"QA review (lint, tsc, թեստեր)"| PR["PR → main"]
+  BR["Բաժնի ճյուղ feat/… fix/… chore/…<br/>(main-ից)"] -->|"միշտ (լռելյայն)"| ST["staging ճյուղ"] -->|"Deploy + smoke"| STS["staging.apostolic.am<br/>իր D1 + R2"]
+  BR -->|"միայն տիրոջ խոսքով.<br/>QA review (lint, tsc, թեստեր)"| PR["PR → main"]
   PR -->|"Deploy. build → թեստեր → tsc/lint → bookmark → migrations → deploy → smoke"| PROD["apostolic.am<br/>իր D1 + R2"]
   PROD -->|"smoke-ը ձախողվեց"| RB["wrangler rollback<br/>(նախորդ տարբերակը)"]
-  PR -->|"նույն ճյուղը merge"| ST["staging ճյուղ"] -->|"Deploy + smoke"| STS["staging.apostolic.am<br/>իր D1 + R2"]
+  PR -->|"main-ը merge staging-ի մեջ"| ST
 ```
 
 Smoke ստուգումը՝ `scripts/smoke.mjs <հասցե>`. գլխավոր, `/psalms`, `/pray`, մեկ սաղմոս, sitemap, robots, `/api/content-version` և էջի JS/CSS ֆայլերը, ամեն մեկը մինչև 4 փորձ։ Կարելի է աշխատեցնել նաև ձեռքով։
 
-Մանրամասն՝ `docs/ENVIRONMENTS.md`, `docs/deployment-runbook.md`։ Աշխատանքը բաժանված է 3 չատի միջև՝ `docs/work/`։
+Տիրոջ որոշում (2026-11-28). ամեն ինչ նախ միայն staging, production՝ միայն տիրոջ խոսքով, այդ բաժնի ճյուղից (ոչ երբեք `staging`-ից)։ Որ բաժինը որտեղ է՝ `docs/work/README.md` «Կայքի բաժինները»։ Մանրամասն՝ `docs/ENVIRONMENTS.md`, `docs/deployment-runbook.md`։ Աշխատանքը բաժանված է 3 չատի միջև՝ `docs/work/`։
 
 ## 21. GitHub Actions
 
