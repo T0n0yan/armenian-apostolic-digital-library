@@ -24,7 +24,12 @@ export type GuideBlock = {
   prayer?: string;
   /** Ինչու։ */
   why?: string;
+  /** Հղումներ (կայքի էջ կամ արտաքին՝ օր.՝ YouTube-ի տեսանյութ կոնկրետ րոպեից)։ */
+  links?: GuideLink[];
 };
+
+/** url՝ «/…» (կայքի էջ) կամ «https://…»։ */
+export type GuideLink = { title: string; url: string };
 
 export type GuideFaq = { q: string; a: string };
 export type GuideBody = { blocks: GuideBlock[]; faq: GuideFaq[] };
@@ -91,6 +96,8 @@ export function normalizeGuideBody(input: unknown): GuideBody {
       const part = clean(value[key], LIMIT.text);
       if (part) block[key] = part;
     }
+    const links = normalizeLinks(value.links);
+    if (links.length) block.links = links;
     return [block];
   });
   const faq = (Array.isArray(raw.faq) ? raw.faq : []).slice(0, 60).flatMap((item): GuideFaq[] => {
@@ -99,6 +106,17 @@ export function normalizeGuideBody(input: unknown): GuideBody {
     return q && a ? [{ q, a }] : [];
   });
   return { blocks, faq };
+}
+
+/** Հղումները՝ մաքրված. միայն կայքի ներքին (/…) կամ https:// հասցեներ, մինչև 10 հատ։ */
+export function normalizeLinks(input: unknown): GuideLink[] {
+  return (Array.isArray(input) ? input : []).slice(0, 10).flatMap((item): GuideLink[] => {
+    const value = (item && typeof item === "object" ? item : {}) as Record<string, unknown>;
+    const url = clean(value.url, 500);
+    const title = clean(value.title, 160) || url;
+    const ok = (url.startsWith("/") && !url.startsWith("//")) || /^https:\/\/[^\s/]+\.[^\s]+$/u.test(url);
+    return ok ? [{ title, url }] : [];
+  });
 }
 
 export function normalizeSources(input: unknown): string[] {

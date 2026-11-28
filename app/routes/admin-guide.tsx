@@ -12,6 +12,9 @@ import { PageHeader, PageShell } from "../components/page-layout";
 import { SiteNav } from "../components/site-nav";
 import { fieldControl, fieldHint, fieldLabel, panelSection, primaryButton } from "../components/ui-styles";
 import { deleteGuide, getGuide, saveGuide } from "../data/guides.server";
+import { listChurchAudio } from "../data/liturgy-text.server";
+import { ChurchAudioUpload } from "../components/church-audio-upload";
+import { LinksEditor } from "../components/links-editor";
 import { BLOCK_PARTS, GUIDE_STATUSES, GUIDE_TAGS, guideInput, guidePath, isGuideSlug, type GuideBlock, type GuideFaq, type GuideStatus, type GuideTag } from "../utils/guides";
 
 export function meta() {
@@ -22,7 +25,9 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   await guidesAdmin(request);
   const guide = isGuideSlug(params.slug) ? await getGuide(env.DB, params.slug) : null;
   if (!guide) throw redirect("/admin/guides");
-  return { guide };
+  // Բլոկների տեսանյութերը՝ church_audio «gvideo-<slug>--<բլոկ>»
+  const videos = Object.fromEntries(await listChurchAudio(env.DB, `gvideo-${guide.slug}--`));
+  return { guide, videos };
 }
 
 export async function action({ request, params }: Route.ActionArgs) {
@@ -56,7 +61,7 @@ function move<T>(list: T[], index: number, step: number) {
 
 /** Մեկ ուղեցույցի խմբագիր. բլոկները և ՀՏՀ-ն պահվում են JSON-ով (թաքնված դաշտ)։ */
 export default function AdminGuide({ loaderData, actionData }: Route.ComponentProps) {
-  const { guide } = loaderData;
+  const { guide, videos } = loaderData;
   const busy = useNavigation().state !== "idle";
   const [kind, setKind] = useState(guide.kind);
   const [blocks, setBlocks] = useState<GuideBlock[]>(guide.body.blocks);
@@ -129,6 +134,10 @@ export default function AdminGuide({ loaderData, actionData }: Route.ComponentPr
                 </label>
               ))}
               <label className={fieldLabel}>Խարիսխ (#)<input className={fieldControl} value={block.id} onChange={(event) => setBlock(index, { id: event.target.value.toLowerCase() })} pattern="[a-z0-9\-]{1,40}" /><span className={fieldHint}>Լատինատառ. հղումը՝ {guidePath(guide)}#{block.id}</span></label>
+              <LinksEditor links={block.links ?? []} onChange={(links) => setBlock(index, { links })} />
+              {guide.body.blocks.some((saved) => saved.id === block.id) ? (
+                <div className="grid gap-1.5"><span className="text-[13px] font-[720]">Տեսանյութ</span><ChurchAudioUpload id={`gvideo-${guide.slug}--${block.id}`} audio={videos[`gvideo-${guide.slug}--${block.id}`] ?? null} video /></div>
+              ) : <p className={fieldHint}>Տեսանյութը՝ պահելուց հետո։</p>}
             </section>
           ))}
           <button className={`${small} w-fit`} type="button" onClick={() => setBlocks((old) => [...old, { id: `b${old.length + 1}`, title: "", text: "" }])}><Plus aria-hidden="true" size={14} />Ավելացնել բլոկ</button>

@@ -10,6 +10,8 @@ import { SiteNav } from "../components/site-nav";
 import { CHURCH_TITLE } from "../data/church";
 import { getGuide } from "../data/guides.server";
 import { hymnCountsByHour } from "../data/hymns.server";
+import { listChurchAudio } from "../data/liturgy-text.server";
+import { AnswerExtras } from "../components/answer-extras";
 import { BLOCK_PARTS, GUIDE_STATUSES, GUIDE_TAGS, isGuideSlug, type GuideBlock } from "../utils/guides";
 import { breadcrumbJsonLd, NOINDEX, seoMeta } from "../utils/seo";
 
@@ -22,7 +24,9 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   if (guide.status === "draft" && !editor) throw new Response("Not Found", { status: 404 });
   // Ժամերգություններ. ամեն ժամի տակ՝ նրա շարականների հղումը։
   const hymns = guide.slug === "hours" ? await hymnCountsByHour(env.DB).catch(() => ({})) : {};
-  return { guide, editor, hymns: hymns as Record<string, number> };
+  const media = await listChurchAudio(env.DB, `gvideo-${guide.slug}--`).catch(() => new Map<string, { url: string }>());
+  const videos = Object.fromEntries([...media].map(([id, file]) => [id.slice(`gvideo-${guide.slug}--`.length), file.url]));
+  return { guide, editor, hymns: hymns as Record<string, number>, videos };
 }
 
 export function meta({ loaderData }: Route.MetaArgs) {
@@ -42,7 +46,7 @@ const divider = "border-t border-[rgb(150_110_50/14%)]";
 const flag = "w-fit rounded-chip bg-[rgb(178_72_63/12%)] px-2 py-0.5 text-[11.5px] font-bold text-danger";
 
 /** Մեկ բլոկ՝ բացվող տող. վերնագիր և «երբ», սեղմելով՝ ձևանմուշի մասերը։ */
-function BlockItem({ block, first, open, draft, hymns = 0 }: { block: GuideBlock; first: boolean; open: boolean; draft: boolean; hymns?: number }) {
+function BlockItem({ block, first, open, draft, hymns = 0, video }: { block: GuideBlock; first: boolean; open: boolean; draft: boolean; hymns?: number; video?: string }) {
   const ref = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
     if (!open || !ref.current) return;
@@ -72,6 +76,7 @@ function BlockItem({ block, first, open, draft, hymns = 0 }: { block: GuideBlock
                 <p className={`reading-body m-0 whitespace-pre-line text-[15px] leading-[1.7] text-ink ${key === "prayer" ? "prayer-text" : ""}`}>{block[key]}</p>
               </div>
         ) : null)}
+        <AnswerExtras links={block.links} video={video} />
         {hymns ? <Link className="w-fit text-[14px] font-semibold text-gold-bright" to={`/church/sharakanner?hour=${block.id}`}>Շարականներ՝ {hymns} →</Link> : null}
       </div>
     </details>
@@ -80,7 +85,7 @@ function BlockItem({ block, first, open, draft, hymns = 0 }: { block: GuideBlock
 
 /** «Կարգեր և վարքեր»-ի ուղեցույցի էջ (Յոթ խորհուրդներ, Հիշատակության օրեր և այլն)։ */
 export default function ChurchGuide({ loaderData }: Route.ComponentProps) {
-  const { guide, editor, hymns } = loaderData;
+  const { guide, editor, hymns, videos } = loaderData;
   const hash = decodeURIComponent(useLocation().hash.slice(1));
   const checked = guide.status === "published";
   return (
@@ -102,7 +107,7 @@ export default function ChurchGuide({ loaderData }: Route.ComponentProps) {
         <section className="mt-6 grid gap-2" aria-labelledby="guide-blocks">
           <h2 className={groupTitle} id="guide-blocks">Սեղմեք՝ կարդալու համար</h2>
           <div className={`${card} overflow-hidden`}>
-            {guide.body.blocks.map((block, index) => <BlockItem key={block.id} block={block} first={index === 0} open={hash === block.id} draft={!checked} hymns={hymns[block.id]} />)}
+            {guide.body.blocks.map((block, index) => <BlockItem key={block.id} block={block} first={index === 0} open={hash === block.id} draft={!checked} hymns={hymns[block.id]} video={videos[block.id]} />)}
           </div>
         </section>
       ) : null}

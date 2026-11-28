@@ -1,7 +1,7 @@
 import { env } from "cloudflare:workers";
 import { ChevronDown, MessageCircleQuestion, Pencil, Search, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { Link, useLocation } from "react-router";
+import { Link, useFetcher, useLocation } from "react-router";
 import type { Route } from "./+types/church-questions";
 import { can, getOptionalTelegramAdmin } from "../auth/admin.server";
 import { ChurchSearchResults } from "../components/church-search";
@@ -9,8 +9,12 @@ import { card, groupTitle } from "../components/etiquette-ui";
 import { PageHeader, PageShell } from "../components/page-layout";
 import { SiteNav } from "../components/site-nav";
 import { CHURCH_TITLE } from "../data/church";
-import { listQuestions } from "../data/questions.server";
-import { ASK_URL, QUESTION_TOPICS, type QuestionTopic } from "../utils/questions";
+import { addSubmission, listQuestions } from "../data/questions.server";
+import { listChurchAudio } from "../data/liturgy-text.server";
+import { AnswerExtras } from "../components/answer-extras";
+import { fieldControl, primaryButton } from "../components/ui-styles";
+import { rateKey, tooMany, withinRateLimit, type RateLimiter } from "../utils/rate-limit";
+import { ASK_URL, QUESTION_TOPICS, SUBMISSION_LIMITS, type QuestionTopic } from "../utils/questions";
 import { breadcrumbJsonLd, seoMeta } from "../utils/seo";
 import { matchSearchableText, parseTelegramSearchQuery } from "../../shared/telegram-search";
 
@@ -27,25 +31,51 @@ export function meta({}: Route.MetaArgs) {
 
 export async function loader({ request }: Route.LoaderArgs) {
   const admin = await getOptionalTelegramAdmin(request, env.DB).catch(() => null);
-  return { questions: await listQuestions(env.DB), editor: can(admin, "guides") };
+  const [questions, media] = await Promise.all([listQuestions(env.DB), listChurchAudio(env.DB, "qvideo-").catch(() => new Map<string, { url: string }>())]);
+  const videos = Object.fromEntries([...media].map(([id, file]) => [id.slice("qvideo-".length), file.url]));
+  return { questions, videos, editor: can(admin, "guides") };
+}
+
+/** Ընթերցողի հարցը՝ ադմինին (/admin/questions). անանուն, կապը՝ կամավոր։ */
+export async function action({ request }: Route.ActionArgs) {
+  if (request.headers.get("origin") && new URL(request.url).origin !== request.headers.get("origin")) return { ok: false, error: "Սխալ հարցում։" };
+  if (!(await withinRateLimit((env as { WRITE_RATE_LIMIT?: RateLimiter }).WRITE_RATE_LIMIT, rateKey(request, "ask")))) throw tooMany();
+  const form = await request.formData();
+  const question = String(form.get("question") ?? "").trim();
+  // Թակարդ բոտերի համար (մարդը այս դաշտը չի տեսնում)
+  if (form.get("website")) return { ok: true };
+  if (question.length < 5) return { ok: false, error: "Գրեք հարցը մի քանի բառով։" };
+  await addSubmission(env.DB, question, String(form.get("contact") ?? ""));
+  return { ok: true };
 }
 
 const divider = "border-t border-[rgb(150_110_50/14%)]";
 
-/** «Չգտա՞ք․ հարցրեք»՝ բոտի միջոցով Support խումբ։ */
+/** «Չգտա՞ք․ հարցրեք»՝ ձևը կայքում (հարցը գնում է ադմինին) կամ Telegram բոտը։ */
 function AskBox() {
+  const fetcher = useFetcher<typeof action>();
+  const sent = fetcher.data?.ok === true;
   return (
-    <section className={`${card} mt-6 grid gap-2 px-4 py-4`}>
+    <section className={`${card} mt-6 grid gap-2.5 px-4 py-4`} id="ask">
       <h2 className="m-0 flex items-center gap-2 font-noto text-[17px] font-semibold text-gold-bright"><MessageCircleQuestion aria-hidden="true" size={19} />Չգտա՞ք․ հարցրեք</h2>
-      <p className="m-0 text-[14px] leading-relaxed text-ink">Գրեք ձեր հարցը մեր Telegram բոտին։ Պատասխանը կտանք, իսկ հաճախ տրվող հարցերը կավելացնենք այստեղ։</p>
-      <a className="w-fit text-[14px] font-semibold text-gold-bright" href={ASK_URL} target="_blank" rel="noreferrer">Գրել հարցը →</a>
+      {sent ? <p className="m-0 text-[14px] leading-relaxed text-ink">Շնորհակալություն, հարցը ստացանք։ Պատասխանը կավելացնենք այս էջում։</p> : (
+        <fetcher.Form method="post" className="grid gap-2.5">
+          <p className="m-0 text-[14px] leading-relaxed text-ink">Գրեք ձեր հարցը։ Պատասխանը կավելացնենք այստեղ, որ օգնի նաև ուրիշներին։ Անունը պետք չէ։</p>
+          <textarea className={`${fieldControl} min-h-[96px] resize-y`} name="question" required minLength={5} maxLength={SUBMISSION_LIMITS.question} placeholder="Ձեր հարցը" aria-label="Ձեր հարցը" />
+          <input className={fieldControl} name="contact" maxLength={SUBMISSION_LIMITS.contact} placeholder="Ինչպես պատասխանել ձեզ (կամավոր՝ Telegram կամ էլ. փոստ)" aria-label="Կապ (կամավոր)" />
+          <input className="hidden" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
+          {fetcher.data && !fetcher.data.ok ? <p className="m-0 text-[13px] text-danger">{fetcher.data.error}</p> : null}
+          <button className={`${primaryButton} w-fit`} type="submit" disabled={fetcher.state !== "idle"}>{fetcher.state !== "idle" ? "Ուղարկվում է…" : "Ուղարկել հարցը"}</button>
+        </fetcher.Form>
+      )}
+      <a className="w-fit text-[13px] font-semibold text-gold-bright" href={ASK_URL} target="_blank" rel="noreferrer">Կամ գրեք Telegram-ով →</a>
     </section>
   );
 }
 
 /** Հարց ու պատասխան կենտրոն՝ թեմաներով (տարբեր է /questions-ից, որը Աստվածաշնչի հարցերն են)։ */
 export default function ChurchQuestions({ loaderData }: Route.ComponentProps) {
-  const { questions, editor } = loaderData;
+  const { questions, videos, editor } = loaderData;
   const [query, setQuery] = useState("");
   const hash = decodeURIComponent(useLocation().hash.slice(1));
   const shown = useMemo(() => {
@@ -91,6 +121,7 @@ export default function ChurchQuestions({ loaderData }: Route.ComponentProps) {
                 </summary>
                 <div className="grid gap-2 px-3 pb-3">
                   <p className="reading-body m-0 whitespace-pre-line text-[14.5px] leading-[1.65] text-ink">{item.answer}</p>
+                  <AnswerExtras links={item.links} video={videos[String(item.id)]} />
                   {item.status !== "published" ? <span className="w-fit rounded-chip bg-[rgb(178_72_63/12%)] px-2 py-0.5 text-[11.5px] font-bold text-danger">⚑ Ճշտել · Ստուգման մեջ</span> : null}
                 </div>
               </details>
