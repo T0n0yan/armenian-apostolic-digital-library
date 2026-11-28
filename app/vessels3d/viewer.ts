@@ -22,6 +22,9 @@ export type VesselViewer = { dispose: () => void; setAutoRotate: (on: boolean) =
 /** Առջևի այն անկյունը, որտեղ նկարը ճշգրիտ է (ռադիան)։ */
 const FRONT = (68 * Math.PI) / 180;
 
+/** Խաչվառի փայտը կտորից այսքան ետ է։ */
+const POLE_Z = 0.11;
+
 /** Ամբողջ իրի բարձրությունը 3D-ում (միավոր)։ */
 const HEIGHT = 2;
 
@@ -395,7 +398,7 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
     const poleGeometry = new CylinderGeometry(0.022, 0.026, poleLen, 20);
     disposables.push(poleGeometry);
     const pole = new Mesh(poleGeometry, wood);
-    pole.position.set(0, topY - poleLen / 2 + 0.02, -0.035);
+    pole.position.set(0, topY - poleLen / 2 + 0.02, -POLE_Z);
     root.add(pole);
     const rodGeometry = new CylinderGeometry(0.014, 0.014, width * 1.02, 16);
     disposables.push(rodGeometry);
@@ -419,7 +422,9 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
         const depth = Math.min(1, Math.max(0, (clothH / 2 - y) / clothH)); // 0 վերևում, 1 ներքևում
         const k = Math.pow(depth, 1.25);
         const wave = Math.sin(x * 5.5 + t * 1.6 + y * 1.3) * 0.022 + Math.sin(y * 4.2 - t * 1.1) * 0.016 + Math.sin(x * 11 - t * 2.3) * 0.006;
-        pos.setZ(i, k * (wave + swing * 0.5 * (0.7 + 0.3 * Math.sin(x * 3 + y * 2))));
+        // Կտորը երբեք չպետք է անցնի փայտի ետևը (փայտը՝ -POLE_Z-ում)։
+        const z = k * (wave + swing * 0.5 * (0.7 + 0.3 * Math.sin(x * 3 + y * 2)));
+        pos.setZ(i, Math.max(z, -POLE_Z + 0.045));
         pos.setX(i, x + k * swing * 0.06);
       }
       pos.needsUpdate = true;
