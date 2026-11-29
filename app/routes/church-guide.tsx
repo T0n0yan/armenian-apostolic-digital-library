@@ -186,15 +186,15 @@ function GuideNew({ data, hash, variant }: { data: Route.ComponentProps["loaderD
               <li key={block.id} className={`grid ${index === blocks.length - 1 && index % 2 === 0 ? "col-span-2" : ""}`}>
                 <a className="paper-card flex min-h-12 items-center gap-2.5 rounded-button px-3 py-2 text-inherit no-underline" href={`#${block.id}`} onClick={(event) => { event.preventDefault(); jump(block.id); }}>
                   <span className="grid size-6 shrink-0 place-items-center rounded-full bg-[rgb(176_125_46/16%)] text-[12px] font-bold text-gold-bright">{index + 1}</span>
-                  <span className="text-[13.5px] leading-tight font-semibold text-ink">{block.title}</span>
+                  <span className="min-w-0 text-[13.5px] leading-tight font-semibold [overflow-wrap:anywhere] text-ink">{block.title}</span>
                 </a>
               </li>
             ))}
           </ol>
         </nav>
       ) : (
-        <nav className="no-scrollbar sticky top-0 z-10 -mx-4 mt-4 flex gap-1.5 overflow-x-auto bg-[var(--page-bg)] px-4 py-2" aria-label="Բովանդակություն">
-          {blocks.map((block) => <a key={block.id} className="paper-card shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-semibold whitespace-nowrap text-ink no-underline" href={`#${block.id}`} onClick={(event) => { event.preventDefault(); jump(block.id); }}>{block.title}</a>)}
+        <nav className="no-scrollbar sticky top-0 z-10 -mx-4 mt-4 flex gap-1.5 overflow-x-auto px-4 py-2" aria-label="Բովանդակություն">
+          {blocks.map((block) => <a key={block.id} className="paper-sheet shrink-0 rounded-full border border-edge px-3.5 py-1.5 text-[13px] font-semibold whitespace-nowrap text-ink no-underline" href={`#${block.id}`} onClick={(event) => { event.preventDefault(); jump(block.id); }}>{block.title}</a>)}
         </nav>
       )) : null}
 
