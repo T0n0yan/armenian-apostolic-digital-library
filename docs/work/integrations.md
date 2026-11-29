@@ -1,8 +1,7 @@
 # Ինտեգրացիաներ
 
 ## Հիմա
-Մաքրված է 2026-11-28-ին. անվճար պլանի վահանակը (`/admin/usage`) և սրբավայրերի քարտեզը արդեն production-ում են։
-- ⚑ macOS/WebStorm տեղական գործարկում (2026-10-28-ից սպասում է տիրոջ արդյունքին). տերը ասի՝ դեռ պե՞տք է։
+Մաքրված է 2026-11-28/29-ին. WebStorm/macOS տեղական գործարկումը պետք չէ (տիրոջ որոշում, 11-29, `docs/qa/WEBSTORM-LOCAL.md`-ը հնացած է). անվճար պլանի վահանակը (`/admin/usage`) և սրբավայրերի քարտեզը արդեն production-ում են։
 
 ## Հերթ
 1. Telegram խմբի կարգավորումներ՝ անդամների ցուցակ, slow mode, հակասպամ (թեմաներն արդեն փակ են)։
@@ -13,7 +12,7 @@
 6. Անդամների «բաց» թեմա (նկար/գրառում)՝ մնացած թեմաները փակ են։ Կոդ՝ այդ թեման չպետք է հայտնվի կայքում որպես բաժին (bridge-ը բոլոր թեմաները բերում է, `isNavigableCategory`)։ Անել թեման ստեղծելուց առաջ, staging-ում։ Նպատակը՝ սրբավայրերի քարտեզ (քարտեզը «Նոր հնարավորություններ»-ի հերթում է, ավելի ուշ)։
 7. `/admin/usage`-ի իրական թվերի համար՝ Cloudflare-ում առանձին Account Analytics Read token և Worker-ի գաղտնիքներ `CF_ANALYTICS_ACCOUNT_ID`, `CF_ANALYTICS_TOKEN` (պռոդ, ըստ ցանկության՝ staging)։ Տերը մուտքագրում է ինքը (ավելացրեց «Նոր հնարավորություններ»-ը, 2026-10-31)։
 8. Google Search Console՝ ավելացնել apostolic.am-ը, ուղարկել `https://apostolic.am/sitemap.xml`, գլխավոր էջի համար «Request indexing» (տերը մտնում է ինքը). Google-ում `apostolic.am` գրելիս կայքը դեռ չի երևում (ավելացրեց կայքի ստուգման չաթը, 2026-11-10)։ **Առաջինը սա**. SEO-ն կոդում արդեն պատրաստ է (SSR, sitemap 273 հասցե, title/description/JSON-LD, ստուգված 2026-11-28)։
-9. AI ռոբոտներ. Cloudflare-ի «Block AI bots»-ը robots.txt-ում արգելում է `Google-Extended` (Gemini), `GPTBot`, `ClaudeBot` և այլն, ուստի AI-ները կայքը չեն մեջբերում։ Google-ի սովորական որոնմանը չի խանգարում։ Տերը որոշի՝ թույլ տա՞լ (բոլորին կամ ընտրովի). փոխվում է Cloudflare dashboard-ում (Security → Bots / AI Crawl Control)։ `Google-Extended`-ը միաժամանակ վերաբերում է և՛ Gemini-ի պատասխաններին, և՛ ուսուցմանը։
+9. **AI ռոբոտներ, տիրոջ որոշում (2026-11-29). թույլ տալ ընտրովի, Gemini-ին՝ նույնպես։** Cloudflare-ի «Block AI bots»-ը հիմա robots.txt-ում արգելում է բոլորին։ Թույլ տալ (պատասխանում և հղում են տալիս)՝ `Google-Extended` (Gemini), `OAI-SearchBot`, `ChatGPT-User`, `PerplexityBot`, `Claude-SearchBot`, `Claude-User`։ Արգելված թողնել (միայն ուսուցման համար են հավաքում)՝ `GPTBot`, `ClaudeBot`, `CCBot`, `Bytespider`, `meta-externalagent`, `Applebot-Extended`, `Amazonbot`, `cohere-ai` և այլն։ Տերը փոխում է ինքը Cloudflare dashboard-ում (apostolic.am → AI Crawl Control → Crawlers, ամեն մեկի համար Allow/Block)։ Հետո ստուգել `https://apostolic.am/robots.txt`-ը։ Կոդ չի պահանջվում։
 
 ## Արված
 - 2026-10-23 — Բոտը գլխավոր խմբում ադմին է (Pin messages, Allow Groups-ը հետո անջատված)։ Ողջույնը նկարով և կոճակներով («Բացել Telegram-ում», «Բացել բրաուզերում», «Կապ մեզ հետ») հրապարակվեց և ամրացվեց առանց ծանուցման. տեքստը խմբագրվում է /admin → «Ողջույն խմբում» (`site_settings.group_welcome`) ([#36](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/36), [#39](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/39))։ Խմբի նկարագրությունը թարմացված է։
