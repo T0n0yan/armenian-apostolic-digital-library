@@ -151,7 +151,9 @@ export default {
       return failurePage(request);
     }), env);
     // Only the real address is indexed; staging and old addresses stay out of search results.
-    if (new URL(request.url).hostname !== "apostolic.am") response.headers.set("X-Robots-Tag", "noindex, nofollow");
+    // Վերահղմանը (www → apostolic.am) noindex չենք դնում. 301-ը բավական է, իսկ noindex-ը շփոթեցնում էր Search Console-ին։
+    const isRedirect = response.status >= 300 && response.status < 400;
+    if (new URL(request.url).hostname !== "apostolic.am" && !isRedirect) response.headers.set("X-Robots-Tag", "noindex, nofollow");
     return response;
   },
 } satisfies ExportedHandler<Env>;
