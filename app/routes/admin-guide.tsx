@@ -15,7 +15,7 @@ import { deleteGuide, getGuide, saveGuide } from "../data/guides.server";
 import { listChurchAudio } from "../data/liturgy-text.server";
 import { ChurchAudioUpload } from "../components/church-audio-upload";
 import { LinksEditor } from "../components/links-editor";
-import { BLOCK_PARTS, GUIDE_STATUSES, GUIDE_TAGS, guideInput, guidePath, isGuideSlug, type GuideBlock, type GuideFaq, type GuideStatus, type GuideTag } from "../utils/guides";
+import { BLOCK_PARTS, GUIDE_SECTIONS, GUIDE_STATUSES, type GuideSection, GUIDE_TAGS, guideInput, guidePath, isGuideSlug, type GuideBlock, type GuideFaq, type GuideStatus, type GuideTag } from "../utils/guides";
 
 export function meta() {
   return [{ title: "Ուղեցույց — Կառավարում" }, { name: "robots", content: "noindex, nofollow" }];
@@ -97,7 +97,12 @@ export default function AdminGuide({ loaderData, actionData }: Route.ComponentPr
               </select>
             </label>
             <label className={fieldLabel}>Հասցե<input className={fieldControl} name="slug" defaultValue={guide.slug} required pattern="[a-z0-9\-]{2,40}" /></label>
-            <label className={fieldLabel}>Կարգը ցուցակում<input className={fieldControl} name="sort" type="number" min={0} max={9999} defaultValue={guide.sort} /></label>
+            <label className={fieldLabel}>Ենթավերնագիր (/church էջում)
+              <select className={fieldControl} name="section" defaultValue={guide.section}>
+                {(Object.keys(GUIDE_SECTIONS) as GuideSection[]).map((section) => <option key={section} value={section}>{GUIDE_SECTIONS[section]}</option>)}
+              </select>
+            </label>
+            <label className={fieldLabel}>Կարգը խմբի մեջ<input className={fieldControl} name="sort" type="number" min={0} max={9999} defaultValue={guide.sort} /></label>
           </div>
           {kind === "link" ? (
             <label className={fieldLabel}>Ուր է տանում<input className={fieldControl} name="link" defaultValue={guide.link} placeholder="/church/calendar" /></label>

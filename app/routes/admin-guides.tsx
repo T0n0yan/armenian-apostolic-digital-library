@@ -11,7 +11,7 @@ import { PageHeader, PageShell } from "../components/page-layout";
 import { SiteNav } from "../components/site-nav";
 import { fieldControl, panelSection, primaryButton } from "../components/ui-styles";
 import { getGuide, listGuides, saveGuide } from "../data/guides.server";
-import { GUIDE_STATUSES, GUIDE_TOOLS, guidePath, isGuideSlug } from "../utils/guides";
+import { GUIDE_SECTIONS, GUIDE_STATUSES, GUIDE_TOOLS, guidePath, isGuideSlug } from "../utils/guides";
 
 export function meta() {
   return [{ title: "Կարգեր և վարքեր — Կառավարում" }, { name: "robots", content: "noindex, nofollow" }];
@@ -30,7 +30,7 @@ export async function action({ request }: Route.ActionArgs) {
   const title = String(form.get("title") ?? "").trim();
   if (!isGuideSlug(slug) || !title) return { error: "Հասցեն՝ լատինատառ, թվեր և գծիկ (2–40 նիշ), վերնագիրը՝ պարտադիր։" };
   if (await getGuide(env.DB, slug)) return { error: "Այդ հասցեով ուղեցույց արդեն կա։" };
-  await saveGuide(env.DB, { slug, title, description: "", summary: "", kind: "guide", link: "", icon: "book-open", body: { blocks: [], faq: [] }, sources: [], status: "draft", verifiedBy: "", sort: 500 }, admin.email);
+  await saveGuide(env.DB, { slug, title, description: "", summary: "", kind: "guide", link: "", icon: "book-open", body: { blocks: [], faq: [] }, sources: [], status: "draft", verifiedBy: "", sort: 500, section: "church" }, admin.email);
   throw redirect(`/admin/guides/${slug}`);
 }
 
@@ -67,7 +67,7 @@ export default function AdminGuides({ loaderData, actionData }: Route.ComponentP
                 <span className="grid size-10 shrink-0 place-items-center rounded-control bg-[rgb(176_125_46/14%)] text-gold-bright"><ChurchIcon icon={guide.icon} /></span>
                 <span className="grid min-w-0 flex-1 gap-0.5">
                   <strong className="text-[15.5px] leading-snug">{guide.title}</strong>
-                  <span className="text-[12.5px] text-muted">{guidePath(guide)} · {guide.kind === "link" ? "հղում" : `${guide.body.blocks.length} բլոկ`} · {GUIDE_STATUSES[guide.status]}</span>
+                  <span className="text-[12.5px] text-muted">{GUIDE_SECTIONS[guide.section]} · {guidePath(guide)} · {guide.kind === "link" ? "հղում" : `${guide.body.blocks.length} բլոկ`} · {GUIDE_STATUSES[guide.status]}</span>
                 </span>
                 <ChevronRight aria-hidden="true" size={18} className="shrink-0 text-faint" />
               </Link>

@@ -59,7 +59,8 @@
 - 2026-11-21 — Թեման փոխելիս կախվելը. ընտրված կոճակը երևում է անմիջապես, թեման՝ հաջորդ կադրում, առանց անիմացիաների և մենյուի blur-ի (`data-theme-switching`)։ Պատասխանը ~2 անգամ արագ։ Ճյուղ՝ `fix/theme-switch-lag`
 
 ## Կարևոր մյուսների համար
-- 2026-11-28 — Migrations 0054–0055 (3D եկեղեցիներ) և 0056–0065 (Ուղեցույց) զբաղված են միայն staging-ում. նորը՝ 0066-ից։ Նոր իրավունք (staging)՝ `guides`։ `app/data/church.ts`-ում `CHURCH_SECTIONS` այլևս չկա (Ուղեցույցի ճյուղում)։
+- 2026-11-28 — Migrations 0054–0055 (3D եկեղեցիներ) և 0056–0066 (Ուղեցույց) զբաղված են միայն staging-ում. նորը՝ 0067-ից։ Նոր իրավունք (staging)՝ `guides`։ `app/data/church.ts`-ում `CHURCH_SECTIONS` այլևս չկա (Ուղեցույցի ճյուղում)։
+- 2026-11-28 — Migration-ներ 0057–0066 զբաղված են (`feat/spiritual-guide`, staging)՝ guides, guide_questions, search_misses, calendar_days, liturgy_lines, church_audio, hymns։ Նոր migration-ը՝ 0067-ից։ Նոր իրավունք՝ `guides`։ Բաժնի տվյալները այժմ `app/utils/sections.ts`-ում են (Հերթ 10)։ `app/data/church.ts`-ում `CHURCH_SECTIONS` այլևս չկա՝ ուղեցույցները բազայում են։
 - 2026-11-17 — Բագերի համար. տեսանյութի քարտի նշանը այժմ «▶ Դիտում եք» է (տիրոջ որոշում, app.css)։ Ձայնագրության գոտին՝ `audio-dock.ts` (video-dock-ի նման), նրա `<audio>`-ը ունի `.audio-dock-audio` դաս։
 - 2026-11-17 — Կայքի անունը **Apostolic.am** է (`SITE_NAME`). նոր տեքստերում «Հոգևոր ժառանգություն» չգրել։ Ինտեգրացիաներ՝ BotFather-ում բոտի/Mini App-ի անունը դեռ հինն է (տես իրենց Հերթը)։
 - 2026-11-16 — QA-ն (`.github/workflows/qa.yml`) ամրացված է `ubuntu-24.04`-ին. `ubuntu-latest`-ը դարձել է 26.04, որտեղ Playwright 1.56-ը չի տեղադրվում։ Playwright-ը թարմացնելուց հետո կարելի է վերադարձնել։
