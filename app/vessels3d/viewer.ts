@@ -14,7 +14,7 @@ import ASSETS from "./assets.json";
 import type { VesselId } from "./items";
 
 type Rows = number[][];
-type Lathe = { tex: string; w: number; h: number; axis: number; parts: Rows[]; flats: number[][]; handle?: number[][]; handleThick?: number };
+type Lathe = { tex: string; w: number; h: number; axis: number; parts: Rows[]; flats: number[][]; handle?: number[][]; handleThick?: number; wrap?: Wrap };
 type Disk = { tex: string; relief: string; standTex?: string; bellTex?: string; bells?: number[][]; w: number; h: number; axis: number; diskBottom: number; parts: Rows[] };
 type Banner = { tex: string; w: number; h: number; rod: number; pole: number };
 
@@ -28,6 +28,8 @@ const POLE_Z = 0.11;
 
 /** Ամբողջ իրի բարձրությունը 3D-ում (միավոր)։ */
 const HEIGHT = 2;
+/** Փորձարկման համար (դանդաղ բրաուզեր). իրական կայքում՝ 1։ */
+const DT_SCALE = (globalThis as { __dtScale?: number }).__dtScale ?? 1;
 
 export function webglAvailable() {
   try {
@@ -39,7 +41,10 @@ export function webglAvailable() {
 }
 
 /** Պտտման մարմին նկարի պրոֆիլից։ Ամեն կետի գույնը վերցվում է լուսանկարի համապատասխան տեղից, հետևը՝ առջևի հայելին։ */
-function latheGeometry(rows: Rows, axis: number, w: number, h: number, scale: number, base: number, segments = 120) {
+type Wrap = { front: [number, number]; strip: number; reps: number };
+const tri = (x: number) => 1 - Math.abs(1 - 2 * (x - Math.floor(x)));
+
+function latheGeometry(rows: Rows, axis: number, w: number, h: number, scale: number, base: number, segments = 120, wrap?: Wrap) {
   // Կափարիչներ՝ վերևում և ներքևում (շառավիղ 0)։
   const first = rows[0], last = rows[rows.length - 1];
   const pts = [[first[0], 0, first[2], 0], ...rows, [last[0], 0, last[2], 0]];
@@ -55,16 +60,28 @@ function latheGeometry(rows: Rows, axis: number, w: number, h: number, scale: nu
       // Նկարի կողքերը (եզրի մոտ) ուժեղ ձգվում են. առջևի ±FRONT°-ը՝ ճշգրիտ, մնացածը՝ նույն հատվածի հայելին։
       let a = Math.atan2(s, Math.cos(t));
       const sign = Math.sign(a) || 1; a = Math.abs(a);
-      const phi = a <= FRONT ? a : FRONT * (Math.PI - a) / (Math.PI - FRONT);
+      let phi = a <= FRONT ? a : FRONT * (Math.PI - a) / (Math.PI - FRONT);
+      let sgn = sign;
+      if (wrap) {
+        // Առջևը՝ [front0, front1] իրական, հետևը՝ մաքուր զարդանախշի շերտ (առանց մեդալիոնի կրկնության)։
+        const deg = (a * sign * 180) / Math.PI, [f0, f1] = wrap.front;
+        // Կարը (երկու շերտերի հանդիպումը)՝ -90°-ում, բռնակի կողմում, որտեղ քիչ է երևում։
+        let d = deg;
+        if (deg > f1 || deg < -90) {
+          const ang = deg > f1 ? deg - f1 : deg + 360 - f1;
+          d = f1 - wrap.strip * tri((ang / (270 - f1)) * wrap.reps);
+        } else if (deg < f0) d = f0 + wrap.strip * tri(((f0 - deg) / (f0 + 90)) * 0.5);
+        phi = Math.abs((d * Math.PI) / 180); sgn = Math.sign(d) || 1;
+      }
       const r = (rl + rr) / 2 + ((rr - rl) / 2) * s;
-      const ruv = (rl + rr) / 2 + ((rr - rl) / 2) * Math.sin(phi) * sign;
+      const ruv = (rl + rr) / 2 + ((rr - rl) / 2) * Math.sin(phi) * sgn;
       const k = (i * ring + j) * 3;
       pos[k] = r * s * scale;
       pos[k + 1] = (base - y) * scale;
       pos[k + 2] = r * Math.cos(t) * scale;
       const q = (i * ring + j) * 2;
       // 0.94՝ եզրի մոտ ֆոնի պիքսելներ չվերցնելու համար։
-      uv[q] = (cx + ruv * 0.96 * Math.sin(phi) * sign) / w;
+      uv[q] = (cx + ruv * 0.96 * Math.sin(phi) * sgn) / w;
       uv[q + 1] = 1 - y / h;
     }
   });
@@ -206,12 +223,13 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
     const bottom = Math.max(...allRows.map((row) => row[0]));
     const top = Math.min(...allRows.map((row) => row[0]), ...data.flats.map((f) => f[1]));
     const scale = HEIGHT / (bottom - top);
-    const material = photoMaterial(texture, { side: FrontSide });
+    // Սափորը շատ փայլուն էր (սպիտակ). ավելի զուսպ արտացոլում։
+    const material = photoMaterial(texture, data.handle ? { side: FrontSide, envMapIntensity: 0.45, metalness: 0.3, roughness: 0.5, bumpScale: 2 } : { side: FrontSide });
     // Ներսը (բաց ամանի, խնկամանի ներսը)՝ մաքուր մուգ մետաղ, ոչ թե լուսանկարի ձգված հայելին։
     const inner = new MeshStandardMaterial({ color: tone === "gold" ? 0x6e5a36 : 0x77736d, metalness: 0.85, roughness: 0.5, envMapIntensity: 0.6, side: BackSide });
     disposables.push(inner);
     const meshes = data.parts.map((rows) => {
-      const geometry = latheGeometry(rows, data.axis, data.w, data.h, scale, bottom);
+      const geometry = latheGeometry(rows, data.axis, data.w, data.h, scale, bottom, 160, data.wrap);
       const mesh = new Mesh(geometry, material);
       mesh.add(new Mesh(geometry, inner));
       disposables.push(geometry);
@@ -228,7 +246,7 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
       for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) / scale + data.axis) / data.w, 1 - (bottom - p.getY(i) / scale) / data.h);
       geometry.computeVertexNormals();
       disposables.push(geometry);
-      root.add(new Mesh(geometry, photoMaterial(texture, { bumpScale: 0.8 })));
+      root.add(new Mesh(geometry, photoMaterial(texture, { bumpScale: 0.8, envMapIntensity: 0.5 })));
     }
     const flatMaterial = photoMaterial(texture, { side: DoubleSide, alphaTest: 0.5, bumpScale: 0.6 });
     const flats = data.flats.map((rect) => {
@@ -244,7 +262,7 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
   }
 
   /** Ճոճանակ (երկու առանցքով). վերադարձնում է անկյուններն ու հարվածի ֆունկցիան։ */
-  function pendulum(omega: number, damping: number) {
+  function pendulum(omega: number, damping: number, limit = 0.5) {
     const st = { x: 0, z: 0, vx: 0, vz: 0 };
     return {
       st,
@@ -255,6 +273,9 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
           st.vx += (-omega * omega * Math.sin(st.x) - damping * st.vx + fx) * h;
           st.vz += (-omega * omega * Math.sin(st.z) - damping * st.vz + fz) * h;
           st.x += st.vx * h; st.z += st.vz * h;
+          // Առավելագույն ճոճում. սահմանին հասնելիս կանգնում և հետ է գնում (չի պտտվում շուրջը)։
+          if (Math.abs(st.x) > limit) { st.x = Math.sign(st.x) * limit; if (st.vx * st.x > 0) st.vx *= -0.25; }
+          if (Math.abs(st.z) > limit) { st.z = Math.sign(st.z) * limit; if (st.vz * st.z > 0) st.vz *= -0.25; }
         }
       },
     };
@@ -340,8 +361,9 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
    * բարձրանալով՝ ոլորվում և ցրվում է (պտտահողմային հոսք), լայնանում և մարում։ Աշխարհի կոորդինատներում է,
    * ուստի ճոճելիս ծուխը հետք է թողնում։
    */
-  function smoke(sources: () => { at: Vector3; rate: number; out?: Vector3 }[]) {
-    const N = 2400;
+  type Lid = { center: Vector3; bottom: number; top: number; radius: number };
+  function smoke(sources: () => { at: Vector3; rate: number; out?: Vector3 }[], obstacle?: () => Lid | null) {
+    const N = 3000;
     const pos = new Float32Array(N * 3), vel = new Float32Array(N * 3), age = new Float32Array(N), life = new Float32Array(N), seed = new Float32Array(N);
     const origin = new Float32Array(N);
     for (let i = 0; i < N; i++) { age[i] = 1; life[i] = 1; seed[i] = Math.random(); pos[i * 3 + 1] = -100; }
@@ -360,9 +382,9 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
         void main() {
           vec4 mv = modelViewMatrix * vec4(position, 1.0);
           float k = clamp(aAge, 0.0, 1.0);
-          float size = mix(0.012, 0.22, pow(k, 0.75)) * (0.7 + 0.6 * aSeed);
+          float size = mix(0.025, 0.4, pow(k, 1.1)) * (0.75 + 0.5 * aSeed);
           gl_PointSize = size * uScale / -mv.z;
-          vA = smoothstep(0.0, 0.06, k) * pow(1.0 - k, 1.7) * (k < 1.0 ? 1.0 : 0.0);
+          vA = smoothstep(0.0, 0.12, k) * pow(1.0 - k, 1.5) * (k < 1.0 ? 1.0 : 0.0);
           vSeed = aSeed;
           gl_Position = projectionMatrix * mv;
         }`,
@@ -374,8 +396,8 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
         void main() {
           vec2 c = gl_PointCoord - 0.5;
           float d = dot(c, c) * 4.0;
-          float a = exp(-d * 2.6) * (0.55 + 0.45 * n(gl_PointCoord * 4.0 + vSeed * 9.0));
-          a *= vA * 0.24;
+          float a = exp(-d * 3.2) * (0.45 + 0.55 * n(gl_PointCoord * 3.0 + vSeed * 9.0));
+          a *= vA * 0.32;
           if (a < 0.002) discard;
           gl_FragColor = vec4(0.84, 0.85, 0.88, a);
         }`,
@@ -400,27 +422,37 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
           const i = next; next = (next + 1) % N;
           const f = Math.random();
           // Ծնվում են նախորդ և ընթացիկ դիրքի միջև, որ արագ ճոճելիս շիթը չկտրվի։
-          pos[i * 3] = prev.x + (src.at.x - prev.x) * f + (Math.random() - 0.5) * 0.008;
-          pos[i * 3 + 1] = prev.y + (src.at.y - prev.y) * f;
-          pos[i * 3 + 2] = prev.z + (src.at.z - prev.z) * f + (Math.random() - 0.5) * 0.008;
+          pos[i * 3] = prev.x + (src.at.x - prev.x) * f + (Math.random() - 0.5) * 0.03;
+          pos[i * 3 + 1] = prev.y + (src.at.y - prev.y) * f + (Math.random() - 0.5) * 0.02;
+          pos[i * 3 + 2] = prev.z + (src.at.z - prev.z) * f + (Math.random() - 0.5) * 0.03;
           const o = src.out;
-          vel[i * 3] = ev.x * 0.35 + (o ? o.x : 0); vel[i * 3 + 1] = 0.16 + Math.random() * 0.05 + ev.y * 0.35; vel[i * 3 + 2] = ev.z * 0.35 + (o ? o.z : 0);
-          age[i] = 0; life[i] = 5.5 + Math.random() * 3; origin[i] = src.at.y;
+          vel[i * 3] = ev.x * 0.15 + (o ? o.x : 0); vel[i * 3 + 1] = 0.12 + Math.random() * 0.05 + ev.y * 0.15; vel[i * 3 + 2] = ev.z * 0.15 + (o ? o.z : 0);
+          age[i] = 0; life[i] = 7 + Math.random() * 3; origin[i] = src.at.y;
         }
       });
+      const lid = obstacle?.() ?? null;
       for (let i = 0; i < N; i++) {
         if (age[i] >= 1) continue;
         age[i] += dt / life[i];
         const x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2];
-        const rise = Math.min(1, Math.max(0, (y - origin[i]) / 0.7));
+        // Կափարիչի տակ՝ ծուխը չի անցնում կափարիչի միջով, տարածվում է դեպի եզրերը և դուրս գալիս։
+        if (lid && y > lid.bottom - 0.05 && y < lid.top) {
+          const dx = x - lid.center.x, dz = z - lid.center.z, d = Math.hypot(dx, dz) || 1e-4;
+          const r = lid.radius * (1 - Math.max(0, (y - lid.bottom) / (lid.top - lid.bottom)) * 0.85) + 0.03;
+          if (d < r) {
+            vel[i * 3] += (dx / d) * 0.5 * dt; vel[i * 3 + 2] += (dz / d) * 0.5 * dt;
+            vel[i * 3 + 1] = Math.min(vel[i * 3 + 1], 0.02);
+          }
+        }
+        const rise = Math.min(1, Math.max(0, (y - origin[i]) / 1.4));
         // Պտտահողմային հոսք (կորերի գումար). աղբյուրի մոտ թույլ, բարձրում՝ ուժեղ։
-        const amp = 0.015 + 0.16 * rise * rise;
+        const amp = 0.012 + 0.2 * rise * rise;
         const s = seed[i] * 6.28;
         const fx = Math.sin(y * 4.1 + t * 0.55 + s) * Math.cos(z * 3.3 - t * 0.4) + 0.5 * Math.sin(y * 9.3 - t * 1.1 + s * 2);
         const fz = Math.cos(y * 3.7 - t * 0.5 + s * 0.7) * Math.sin(x * 3.1 + t * 0.35) + 0.5 * Math.cos(y * 8.7 + t * 0.9 - s);
-        vel[i * 3] += (fx * amp - vel[i * 3] * 0.9) * dt;
-        vel[i * 3 + 2] += (fz * amp - vel[i * 3 + 2] * 0.9) * dt;
-        vel[i * 3 + 1] += (0.17 - rise * 0.06 - vel[i * 3 + 1]) * 0.6 * dt;
+        vel[i * 3] += (fx * amp - vel[i * 3] * 1.3) * dt;
+        vel[i * 3 + 2] += (fz * amp - vel[i * 3 + 2] * 1.3) * dt;
+        vel[i * 3 + 1] += (0.3 - rise * 0.08 - vel[i * 3 + 1]) * 1.4 * dt;
         pos[i * 3] = x + vel[i * 3] * dt;
         pos[i * 3 + 1] = y + vel[i * 3 + 1] * dt;
         pos[i * 3 + 2] = z + vel[i * 3 + 2] * dt;
@@ -533,38 +565,39 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
     let open = true, progress = 1;
     lidToggle = () => { open = !open; return open; };
 
-    const sway = pendulum(2.9, 0.32);
-    const bellSwing = bells.map(() => pendulum(9, 2.2));
+    // Բուրվառ՝ մինչև ~20° ճոճում, զանգուլակները՝ քշոցի պես (թեթև, մինչև ~25°)։
+    const sway = pendulum(2.9, 0.55, 0.35);
+    const bellSwing = bells.map(() => pendulum(7 + Math.random() * 1.5, 1.6, 0.45));
     const speed = azimuthSpeed();
+    let lastW = 0, lastVx = 0, lastVz = 0;
     tick.push((t, dt) => {
       const goal = open ? 1 : 0;
       progress += Math.sign(goal - progress) * Math.min(Math.abs(goal - progress), dt * 1.2);
       const ease = progress * progress * (3 - 2 * progress);
       for (const mesh of lid) mesh.position.y = mesh.userData.baseY - (1 - ease) * closedDrop;
       // Պտտելիս՝ թեթև ճոճում, հանգստի ժամանակ՝ հազիվ նկատելի։
+      // Պտտելիս բուրվառը ճոճվում է միայն պտույտի արագության փոփոխությունից (սկսելիս/կանգնելիս),
+      // ոչ թե ամեն կադրում, այլապես հարվածները կուտակվում են։
       const w = speed(dt);
-      // Պտտելիս բուրվառը ճոճվում է (խնկարկում)։
-      sway.kick(-w * 0.01, -w * 0.035);
-      sway.step(dt, Math.sin(t * 0.6) * 0.03, Math.cos(t * 0.45) * 0.02);
+      const dw = Math.max(-3, Math.min(3, w - lastW));
+      lastW = w;
+      sway.kick(-dw * 0.05, -dw * 0.16);
+      sway.step(dt, Math.sin(t * 0.6) * 0.02, Math.cos(t * 0.45) * 0.015);
       swing.rotation.x = sway.st.x; swing.rotation.z = sway.st.z;
-      // Զանգուլակները ձգտում են ուղղահայաց մնալ (ուշացումով)՝ ճոճվում են բուրվառի հակառակ։
+      // Զանգուլակներ՝ հերթական փոքր ճոճանակներ, որոնց հրում է բուրվառի արագացումը։
+      const ax = sway.st.vx - lastVx, az = sway.st.vz - lastVz;
+      lastVx = sway.st.vx; lastVz = sway.st.vz;
       bellSwing.forEach((b, i) => {
-        b.step(dt, -sway.st.vx * 6 - sway.st.x * 81, -sway.st.vz * 6 - sway.st.z * 81);
+        b.kick(-ax * 0.9, -az * 0.9);
+        b.step(dt, Math.sin(t * 1.3 + i) * 0.15, Math.cos(t * 1.1 + i * 2) * 0.12);
         bells[i].rotation.x = b.st.x; bells[i].rotation.z = b.st.z;
       });
     });
     const lidLocal = new Vector3(0, (bottom - lidTop) * scale, 0);
-    // Ծուխը՝ բարակ շիթերով. բաց՝ 3 տեղից ամանի և կափարիչի արանքով (շղթաների մոտ), փակ՝ կափարիչի անցքերից։
-    const gapY = ((bottom - bowlTop) + (bottom - lidBottom)) / 2 * scale;
-    const ventA = [0.9, 3, 5.1];
-    const vents = ventA.map((a) => new Vector3(Math.sin(a) * rimR * scale * 0.92, gapY, Math.cos(a) * rimR * scale * 0.92));
-    const lidVents = [0, 2.1, 4.2].map((a) => new Vector3(Math.sin(a) * lidR * 0.25, (bottom - lidTop) * scale - 0.15, Math.cos(a) * lidR * 0.25));
-    smoke(() => {
-      const drop = (1 - progress) * closedDrop;
-      // Բաց՝ ծուխը ածուխից բարձրանում է, դուրս գալիս արանքից (դեպի դուրս), հետո բարձրանում կափարիչի կողքով։
-      if (open && progress > 0.7) return vents.map((v, k) => ({ at: body.localToWorld(v.clone()), rate: 55, out: new Vector3(Math.sin(ventA[k]) * 0.09, 0, Math.cos(ventA[k]) * 0.09) }));
-      return lidVents.map((v) => ({ at: body.localToWorld(v.clone().setY(v.y - drop)), rate: 40 }));
-    });
+    // Ծխի մեկ աղբյուր. բաց՝ ածուխից (կափարիչի տակ տարածվում և եզրից դուրս է գալիս), փակ՝ կափարիչի գագաթից։
+    const coalTop = new Vector3(0, (bottom - coalY) * scale + coalR * 0.3, 0);
+    // Մեկ աղբյուր՝ ածուխը. ծուխը բարձրանում է ամանից, անցնում կափարիչի ներսով և դուրս գալիս գագաթից, ինչպես իրականում։
+    smoke(() => [{ at: body.localToWorld(coalTop.clone()), rate: 120 }]);
     target = new Vector3(0, HEIGHT * 0.82, 0);
     distance = fit(HEIGHT * 1.75, 1.3);
   }
@@ -633,12 +666,15 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
         root.add(bell);
         return bell;
       });
-      const swings = bells.map(() => pendulum(7 + Math.random() * 1.5, 1.6));
+      const swings = bells.map(() => pendulum(7 + Math.random() * 1.5, 1.6, 0.5));
       const speed = azimuthSpeed();
+      let lastW = 0;
       tick.push((t, dt) => {
         const w = speed(dt);
+        const dw = Math.max(-3, Math.min(3, w - lastW));
+        lastW = w;
         swings.forEach((p, i) => {
-          p.kick(w * 0.05 * (bells[i].position.x > 0 ? 1 : -1), w * 0.03);
+          p.kick(dw * 0.25 * (bells[i].position.x > 0 ? 1 : -1), dw * 0.15);
           p.step(dt, Math.sin(t * 1.3 + i) * 0.4, Math.cos(t * 1.1 + i * 2) * 0.3);
           bells[i].rotation.x = p.st.x; bells[i].rotation.z = p.st.z;
         });
@@ -762,7 +798,7 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
   io.observe(host);
   const loop = () => {
     frame = requestAnimationFrame(loop);
-    const dt = Math.min(clock.getDelta(), 0.05);
+    const dt = Math.min(clock.getDelta(), 0.05 * DT_SCALE);
     if (!visible) return;
     const t = clock.elapsedTime;
     controls.update(dt);
