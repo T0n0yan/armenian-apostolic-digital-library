@@ -1,7 +1,7 @@
 // «Եկեղեցական սպասք՝ 3D». ցուցափեղկ «Խորհրդանիշներ և եկեղեցական առարկաներ» էջում (`/church/symbols`)։
 // three.js-ը բեռնվում է միայն այստեղ (dynamic import), որ մնացած էջերը չծանրանան։
 import { useEffect, useRef, useState } from "react";
-import { DoorOpen, Hourglass, Pause, Play, RotateCcw, Wind } from "lucide-react";
+import { DoorOpen, Hourglass, Pause, Play, RotateCcw } from "lucide-react";
 import { Corner, FullscreenButton, canvasButton } from "../church3d/canvas-tools";
 import { groupTitle } from "../components/etiquette-ui";
 import { SOON, VESSELS, type VesselId } from "./items";
@@ -33,7 +33,6 @@ export function VesselsGallery() {
 
   const toggleSpin = () => { const next = !spin; setSpin(next); viewerRef.current?.setAutoRotate(next); };
   const toggleLid = () => { const toggle = viewerRef.current?.toggleLid; if (toggle) setLidOpen(toggle()); };
-  const act = () => viewerRef.current?.swing?.();
 
   return (
     <section className="mt-6 grid gap-2" aria-labelledby="vessels-3d">
@@ -48,14 +47,6 @@ export function VesselsGallery() {
         <Corner at="top-right">
           <FullscreenButton target={cardRef} />
         </Corner>
-        {!failed && vessel.action ? (
-          <Corner at="top-left">
-            <button type="button" onClick={act} disabled={loading}
-              className="flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-edge bg-[var(--sheet-bg)] px-3 text-[13px] font-bold text-gold-bright shadow-[0_1px_4px_rgb(0_0_0/25%)] disabled:opacity-40">
-              <Wind aria-hidden="true" size={15} />{vessel.action}
-            </button>
-          </Corner>
-        ) : null}
         {!failed ? (
           <Corner at="bottom-right">
             {id === "burvar" ? (
