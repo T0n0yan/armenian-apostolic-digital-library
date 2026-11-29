@@ -47,8 +47,23 @@ export type Guide = {
   status: GuideStatus;
   verifiedBy: string;
   sort: number;
+  /** Ենթավերնագիրը կենտրոնական էջում (GUIDE_SECTIONS)։ */
+  section: GuideSection;
   updatedAt: string;
 };
+
+/**
+ * «Կարգեր և վարքեր» էջի ենթավերնագրերը՝ այս հերթականությամբ. նախ կարգերը, հետո վարքը, ամենավերջում՝ հարց ու պատասխան։
+ */
+export const GUIDE_SECTIONS = {
+  rites: "Խորհուրդներ և կարգեր",
+  year: "Տոներ և պահքեր",
+  church: "Եկեղեցին",
+  conduct: "Վարք",
+  questions: "Հարցեր",
+} as const;
+export type GuideSection = keyof typeof GUIDE_SECTIONS;
+export const isGuideSection = (value: unknown): value is GuideSection => typeof value === "string" && value in GUIDE_SECTIONS;
 
 export const GUIDE_STATUSES: Record<GuideStatus, string> = {
   draft: "Սևագիր",
@@ -130,7 +145,7 @@ export function parseJson(text: string | null | undefined): unknown {
 
 export type GuideRow = {
   slug: string; title: string; description: string; summary: string; kind: string; link: string; icon: string;
-  body_json: string; sources_json: string; status: string; verified_by: string; sort: number; updated_at: string;
+  body_json: string; sources_json: string; status: string; verified_by: string; sort: number; updated_at: string; section: string;
 };
 
 export function guideFromRow(row: GuideRow): Guide {
@@ -147,6 +162,7 @@ export function guideFromRow(row: GuideRow): Guide {
     status: isStatus(row.status) ? row.status : "draft",
     verifiedBy: row.verified_by,
     sort: row.sort,
+    section: isGuideSection(row.section) ? row.section : "church",
     updatedAt: row.updated_at,
   };
 }
@@ -175,6 +191,7 @@ export function guideInput(form: { get(name: string): unknown }) {
     status: isStatus(status) ? status : "draft" as GuideStatus,
     verifiedBy: clean(form.get("verifiedBy"), LIMIT.line),
     sort: Math.max(0, Math.min(9999, Math.round(Number(form.get("sort")) || 0))),
+    section: (isGuideSection(form.get("section")) ? form.get("section") : "church") as GuideSection,
   };
 }
 export type GuideInput = NonNullable<ReturnType<typeof guideInput>>;

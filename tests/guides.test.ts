@@ -27,7 +27,8 @@ test("աղբյուրները՝ տող առ տող", () => {
 test("ադմինի ձևը ստուգվում է", () => {
   const form = (values: Record<string, string>) => ({ get: (name: string) => values[name] ?? null });
   assert.equal(guideInput(form({ slug: "Bad Slug", title: "x" })), null);
-  const input = guideInput(form({ slug: "fasting", title: "Պահք", status: "weird", kind: "link", link: "https://evil", body: "{" }));
+  const input = guideInput(form({ slug: "fasting", title: "Պահք", status: "weird", kind: "link", link: "https://evil", body: "{", section: "nope" }));
+  assert.equal(input?.section, "church");
   assert.equal(input?.status, "draft");
   assert.equal(input?.link, "");
   assert.deepEqual(input?.body, { blocks: [], faq: [] });
