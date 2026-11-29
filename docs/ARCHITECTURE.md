@@ -1065,6 +1065,7 @@ flowchart LR
 - Առանց JavaScript-ի՝ `<noscript>`-ը վերականգնում է էջի սահքն ու `.reveal-img` նկարների տեսանելիությունը։
 - `/settings`-ը `noindex, follow` է։ robots.txt-ը թույլ է տալիս կարդալ `/settings` և `/search` էջերի noindex հրահանգները։
 - AI ռոբոտներ (տիրոջ որոշում, 2026-11-29). `public/robots.txt`-ը թույլ է տալիս որոնիչներին և AI-ի պատասխանող ռոբոտներին (`Google-Extended`, `ChatGPT-User`, `OAI-SearchBot`, `PerplexityBot`, `Claude-SearchBot`, `Claude-User`), արգելում է միայն ուսուցման համար հավաքողներին (`GPTBot`, `ClaudeBot`, `CCBot` …). `Content-Signal: search=yes,ai-input=yes,ai-train=no`։ Cloudflare-ի AI Crawl Control-ում «Bot Preference Sync»-ը պետք է անջատված լինի, այլապես Cloudflare-ը վերևից ավելացնում է իր ցուցակը (որը արգելում էր նաև Gemini-ին)։
+- `www.apostolic.am` և հին `workers.dev` հասցեները տալիս են միայն 301 դեպի `apostolic.am`, առանց `X-Robots-Tag`-ի (2026-11-29)։ `noindex, nofollow`-ը դրվում է միայն ոչ-հիմնական հասցեի իսկական էջերին (staging)։
 - QA workflow-ը նաև պատրաստում է տեղական փորձնական բազա և պատրաստ build-ը բացում `vite preview`-ով և գործարկում Chromium-ի `scripts/qa-ui-smoke.mjs`-ը՝ մրցակցող որոնումների, սխալների, էջավորման, modal-ի և առանց JavaScript-ի աշխատանքի ստուգումներով։
 
 - Բառային որոնումը բերում է միայն համընկնումները՝ առանց բաժնի բոլոր նյութերի նախնական ներբեռնման։ Թվով սաղմոս որոնելիս համարը համեմատվում է ճշգրիտ, այդ թվում՝ դեռ չբեռնված նյութերի համար։
