@@ -2,21 +2,23 @@
 // Անունները և բացատրությունները սևագիր են. քահանան պետք է ստուգի (⚑ Ճշտել)։
 
 export type VesselId =
-  | "burvar" | "burvar-gold" | "kshots" | "ashtanak" | "khnkaman"
+  | "burvar" | "kshots" | "chachanch" | "ashtanak" | "khnkaman"
   | "khachvar-khachelutyun" | "khachvar-astvatsatsin" | "khachvar-narekatsi";
 
-export type Vessel = { id: VesselId; title: string; text: string; thumb: string; block?: string };
+export type Vessel = { id: VesselId; title: string; text: string; thumb: string; action?: string };
+/** Դեռ 3D չունեցող առարկա՝ ցանկում երևում է անջատված («Շուտով»)։ */
+export type SoonVessel = { title: string; thumb?: string };
 
 export const VESSELS: Vessel[] = [
-  { id: "burvar", title: "Բուրվառ", block: "khunk", thumb: "/vessels/thumbs/burvar.webp",
-    text: "Խունկ ծխելու անոթ՝ շղթաներով և զանգուլակներով։ Կափարիչը բարձրանում է շղթայով, ներսում վառվում է ածուխը, վրան դրվում է խունկը։" },
-  { id: "burvar-gold", title: "Բուրվառ՝ ոսկեգույն", block: "khunk", thumb: "/vessels/thumbs/burvar-gold.webp",
-    text: "Դրվագազարդ բուրվառ։ Քահանան կամ սարկավագը խնկարկում է Սեղանը, սրբապատկերները և ժողովրդին։" },
-  { id: "kshots", title: "Քշոց", block: "kshots", thumb: "/vessels/thumbs/kshots.webp",
+  { id: "burvar", title: "Բուրվառ", thumb: "/vessels/thumbs/burvar.webp", action: "Խնկարկել",
+    text: "Խունկ ծխելու անոթ՝ շղթաներով և զանգուլակներով։ Ներսում վառվում է ածուխը, վրան դրվում է խունկը։ Կափարիչը բարձրանում և իջնում է կենտրոնական շղթայով։" },
+  { id: "kshots", title: "Քշոց", thumb: "/vessels/thumbs/kshots.webp", action: "Շարժել",
     text: "Կլոր սկավառակ՝ սերովբեի պատկերով և զանգուլակներով, ձողի վրա։ Սարկավագները շարժում են այն Պատարագի կարևոր պահերին։" },
-  { id: "ashtanak", title: "Աշտանակ", block: "mom", thumb: "/vessels/thumbs/ashtanak.webp",
+  { id: "chachanch", title: "Ճաճանչ", thumb: "/vessels/thumbs/chachanch.webp",
+    text: "Ճառագայթավոր սկավառակ՝ ֆիլիգրանով և գունավոր քարերով, կենտրոնում՝ Խաչելության պատկերը։" },
+  { id: "ashtanak", title: "Աշտանակ", thumb: "/vessels/thumbs/ashtanak.webp",
     text: "Բարձր մոմակալ, որ դրվում է Սուրբ Սեղանի վրա կամ մոտ։ Մոմի լույսը խորհրդանշում է Քրիստոսի լույսը։" },
-  { id: "khnkaman", title: "Խնկաման", block: "khunk", thumb: "/vessels/thumbs/khnkaman.webp",
+  { id: "khnkaman", title: "Խնկաման", thumb: "/vessels/thumbs/khnkaman.webp",
     text: "Փոքր անոթ՝ ծակոտկեն պատերով, որտեղ խունկ է ծխվում։" },
   { id: "khachvar-khachelutyun", title: "Խաչվառ՝ Խաչելություն", thumb: "/vessels/thumbs/khachvar-khachelutyun.webp",
     text: "Եկեղեցական դրոշ՝ Քրիստոսի Խաչելության պատկերով։ Տանում են թափորների ժամանակ։" },
@@ -24,4 +26,12 @@ export const VESSELS: Vessel[] = [
     text: "Եկեղեցական դրոշ՝ Աստվածածնի և Մանուկ Հիսուսի պատկերով։" },
   { id: "khachvar-narekatsi", title: "Խաչվառ՝ Սբ Գրիգոր Նարեկացի", thumb: "/vessels/thumbs/khachvar-narekatsi.webp",
     text: "Եկեղեցական դրոշ՝ Սուրբ Գրիգոր Նարեկացու պատկերով։" },
+];
+
+export const SOON: SoonVessel[] = [
+  { title: "Սափոր", thumb: "/vessels/thumbs/sapor.webp" },
+  { title: "Սկիհ" },
+  { title: "Մաղզմա" },
+  { title: "Օրհնության խաչ" },
+  { title: "Ավետարան" },
 ];
