@@ -362,10 +362,10 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
    * ուստի ճոճելիս ծուխը հետք է թողնում։
    */
   type Lid = { center: Vector3; bottom: number; top: number; radius: number };
-  function smoke(sources: () => { at: Vector3; rate: number; out?: Vector3 }[], obstacle?: () => Lid | null) {
+  function smoke(sources: () => { at: Vector3; rate: number; out?: Vector3; speed?: number }[], obstacle?: () => Lid | null) {
     const N = 3000;
     const pos = new Float32Array(N * 3), vel = new Float32Array(N * 3), age = new Float32Array(N), life = new Float32Array(N), seed = new Float32Array(N);
-    const origin = new Float32Array(N);
+    const origin = new Float32Array(N), spd = new Float32Array(N).fill(1);
     for (let i = 0; i < N; i++) { age[i] = 1; life[i] = 1; seed[i] = Math.random(); pos[i * 3 + 1] = -100; }
     const geometry = new BufferGeometry();
     const posAttr = new BufferAttribute(pos, 3).setUsage(DynamicDrawUsage);
@@ -427,7 +427,7 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
           pos[i * 3 + 2] = prev.z + (src.at.z - prev.z) * f + (Math.random() - 0.5) * 0.03;
           const o = src.out;
           vel[i * 3] = ev.x * 0.15 + (o ? o.x : 0); vel[i * 3 + 1] = 0.12 + Math.random() * 0.05 + ev.y * 0.15; vel[i * 3 + 2] = ev.z * 0.15 + (o ? o.z : 0);
-          age[i] = 0; life[i] = 7 + Math.random() * 3; origin[i] = src.at.y;
+          age[i] = 0; spd[i] = src.speed ?? 1; life[i] = (7 + Math.random() * 3) / Math.sqrt(spd[i]); origin[i] = src.at.y;
         }
       });
       const lid = obstacle?.() ?? null;
@@ -452,7 +452,7 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
         const fz = Math.cos(y * 3.7 - t * 0.5 + s * 0.7) * Math.sin(x * 3.1 + t * 0.35) + 0.5 * Math.cos(y * 8.7 + t * 0.9 - s);
         vel[i * 3] += (fx * amp - vel[i * 3] * 1.3) * dt;
         vel[i * 3 + 2] += (fz * amp - vel[i * 3 + 2] * 1.3) * dt;
-        vel[i * 3 + 1] += (0.3 - rise * 0.08 - vel[i * 3 + 1]) * 1.4 * dt;
+        vel[i * 3 + 1] += ((0.3 - rise * 0.08) * spd[i] - vel[i * 3 + 1]) * 1.4 * dt;
         pos[i * 3] = x + vel[i * 3] * dt;
         pos[i * 3 + 1] = y + vel[i * 3 + 1] * dt;
         pos[i * 3 + 2] = z + vel[i * 3 + 2] * dt;
@@ -597,7 +597,8 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
     // Ծխի մեկ աղբյուր. բաց՝ ածուխից (կափարիչի տակ տարածվում և եզրից դուրս է գալիս), փակ՝ կափարիչի գագաթից։
     const coalTop = new Vector3(0, (bottom - coalY) * scale + coalR * 0.3, 0);
     // Մեկ աղբյուր՝ ածուխը. ծուխը բարձրանում է ամանից, անցնում կափարիչի ներսով և դուրս գալիս գագաթից, ինչպես իրականում։
-    smoke(() => [{ at: body.localToWorld(coalTop.clone()), rate: 120 }]);
+    // Փակ կափարիչով՝ շատ կամաց. քիչ ծուխ, դանդաղ բարձրանում է։
+    smoke(() => [{ at: body.localToWorld(coalTop.clone()), rate: 30 + 90 * progress, speed: 0.4 + 0.6 * progress }]);
     target = new Vector3(0, HEIGHT * 0.82, 0);
     distance = fit(HEIGHT * 1.75, 1.3);
   }
