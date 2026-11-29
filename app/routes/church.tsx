@@ -115,7 +115,7 @@ function HubGrid({ today, groups }: { today: Parameters<typeof TodayCard>[0]["to
               <li key={section.slug} className={`grid ${index === group.items.length - 1 && index % 2 === 0 ? "col-span-2" : ""}`}>
                 <Link className="paper-card grid content-start gap-2 rounded-card p-3.5 text-inherit no-underline" to={section.path}>
                   <span className="grid size-9 place-items-center rounded-control bg-[rgb(176_125_46/14%)] text-gold-bright"><ChurchIcon icon={section.icon} size={18} /></span>
-                  <strong className="text-[15px] leading-snug font-semibold text-ink">{section.title}</strong>
+                  <strong className="text-[14.5px] leading-snug font-semibold [overflow-wrap:anywhere] text-ink">{section.title}</strong>
                   <span className="line-clamp-2 text-[12.5px] leading-snug text-muted">{section.description}</span>
                 </Link>
               </li>
@@ -142,8 +142,8 @@ function HubTabs({ today, groups }: { today: Parameters<typeof TodayCard>[0]["to
           </li>
         ))}
       </ul>
-      <nav className="no-scrollbar sticky top-0 z-10 -mx-4 mt-5 flex gap-1.5 overflow-x-auto bg-[var(--page-bg)] px-4 py-2" aria-label="Խմբեր">
-        {groups.map((group) => <a key={group.key} className="paper-card shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-semibold whitespace-nowrap text-ink no-underline" href={`#church-${group.key}`}>{group.title}</a>)}
+      <nav className="no-scrollbar sticky top-0 z-10 -mx-4 mt-5 flex gap-1.5 overflow-x-auto px-4 py-2" aria-label="Խմբեր">
+        {groups.map((group) => <a key={group.key} className="paper-sheet shrink-0 rounded-full border border-edge px-3.5 py-1.5 text-[13px] font-semibold whitespace-nowrap text-ink no-underline" href={`#church-${group.key}`}>{group.title}</a>)}
       </nav>
       {groups.map((group) => (
         <section key={group.key} className="mt-4 grid scroll-mt-16 gap-2" id={`church-${group.key}`} aria-label={group.title}>

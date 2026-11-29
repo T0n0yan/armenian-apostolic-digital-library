@@ -14,8 +14,8 @@ export function BlockChips({ block, draft }: { block: GuideBlock; draft?: boolea
   return (
     <span className="flex flex-wrap items-center gap-1.5">
       {block.tag ? <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-bold ${GUIDE_TAGS[block.tag].className}`}>{GUIDE_TAGS[block.tag].label}</span> : null}
-      {block.when ? <span className="inline-flex items-center gap-1 rounded-full bg-surface px-2 py-0.5 text-[11.5px] text-muted"><CalendarDays aria-hidden="true" size={12} className="shrink-0 text-gold" />{block.when}</span> : null}
       {draft ? <span className="rounded-chip bg-[rgb(178_72_63/12%)] px-2 py-0.5 text-[11px] font-bold text-danger">⚑ Ճշտել</span> : null}
+      {block.when ? <span className="flex basis-full items-start gap-1.5 text-[12.5px] leading-snug text-muted"><CalendarDays aria-hidden="true" size={13} className="mt-px shrink-0 text-gold" />{block.when}</span> : null}
     </span>
   );
 }
@@ -33,13 +33,25 @@ function QuoteSentence({ text }: { text: string }) {
   );
 }
 
+/** Սովորական նախադասությունները՝ մեկ պարբերությամբ, մեջբերումով նախադասությունը՝ առանձին։ */
+function paragraphs(lines: string[]) {
+  const out: string[] = [];
+  let plain: string[] = [];
+  for (const line of lines) {
+    if (findQuote(line)) { if (plain.length) out.push(plain.join(" ")); plain = []; out.push(line); }
+    else plain.push(line);
+  }
+  if (plain.length) out.push(plain.join(" "));
+  return out;
+}
+
 /** Բլոկի մասերը՝ ըստ իմաստի. ինչ է, ցուցակ, քայլեր, տեքստ, «Ինչու» քարտ։ */
 export function BlockParts({ block, skipLead = false, hymns = 0, video }: { block: GuideBlock; skipLead?: boolean; hymns?: number; video?: string }) {
   const text = sentences(block.text);
   const rest = skipLead && !(block as { lead?: string }).lead ? text.slice(1) : text;
   return (
     <div className="grid gap-4">
-      {rest.length ? <div className="grid gap-2">{rest.map((line, index) => <QuoteSentence key={index} text={line} />)}</div> : null}
+      {rest.length ? <div className="grid gap-2.5">{paragraphs(rest).map((part, index) => <QuoteSentence key={index} text={part} />)}</div> : null}
       {block.prepare ? (
         <section className="grid gap-2">
           <h3 className={label}>Ինչպես պատրաստվել</h3>
@@ -76,7 +88,7 @@ export function BlockParts({ block, skipLead = false, hymns = 0, video }: { bloc
       {block.why ? (
         <section className="grid gap-2.5 rounded-button bg-[rgb(217_181_111/12%)] px-4 py-3.5">
           <h3 className={label}>Ինչու</h3>
-          {sentences(block.why).map((line, index) => <QuoteSentence key={index} text={line} />)}
+          {paragraphs(sentences(block.why)).map((part, index) => <QuoteSentence key={index} text={part} />)}
         </section>
       ) : null}
       <AnswerExtras links={block.links} video={video} />
