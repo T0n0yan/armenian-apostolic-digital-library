@@ -46,7 +46,7 @@ const divider = "border-t border-[rgb(150_110_50/14%)]";
 const flag = "w-fit rounded-chip bg-[rgb(178_72_63/12%)] px-2 py-0.5 text-[11.5px] font-bold text-danger";
 
 /** Մեկ բլոկ՝ բացվող տող. վերնագիր և «երբ», սեղմելով՝ ձևանմուշի մասերը։ */
-function BlockItem({ block, first, open, draft, hymns = 0, video }: { block: GuideBlock; first: boolean; open: boolean; draft: boolean; hymns?: number; video?: string }) {
+function BlockItem({ block, first, open, draft, hymns = 0, video, slug }: { block: GuideBlock; first: boolean; open: boolean; draft: boolean; hymns?: number; video?: string; slug: string }) {
   const ref = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
     if (!open || !ref.current) return;
@@ -77,6 +77,7 @@ function BlockItem({ block, first, open, draft, hymns = 0, video }: { block: Gui
               </div>
         ) : null)}
         <AnswerExtras links={block.links} video={video} />
+        {block.more ? <Link className="w-fit text-[14px] font-semibold text-gold-bright" to={`${slug}/${block.id}`}>Մանրամասն →</Link> : null}
         {hymns ? <Link className="w-fit text-[14px] font-semibold text-gold-bright" to={`/church/sharakanner?hour=${block.id}`}>Շարականներ՝ {hymns} →</Link> : null}
       </div>
     </details>
@@ -107,7 +108,7 @@ export default function ChurchGuide({ loaderData }: Route.ComponentProps) {
         <section className="mt-6 grid gap-2" aria-labelledby="guide-blocks">
           <h2 className={groupTitle} id="guide-blocks">Սեղմեք՝ կարդալու համար</h2>
           <div className={`${card} overflow-hidden`}>
-            {guide.body.blocks.map((block, index) => <BlockItem key={block.id} block={block} first={index === 0} open={hash === block.id} draft={!checked} hymns={hymns[block.id]} video={videos[block.id]} />)}
+            {guide.body.blocks.map((block, index) => <BlockItem key={block.id} block={block} first={index === 0} open={hash === block.id} draft={!checked} hymns={hymns[block.id]} video={videos[block.id]} slug={`/church/${guide.slug}`} />)}
           </div>
         </section>
       ) : null}
