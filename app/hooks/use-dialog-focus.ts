@@ -13,12 +13,16 @@ const FOCUSABLE = 'button:not(:disabled), a[href], input:not(:disabled):not([typ
 export function useDialogFocus(container: RefObject<HTMLElement | null>, active: boolean, onEscape?: () => void) {
   const escape = useRef(onEscape);
   escape.current = onEscape;
+  // Բացող կոճակը հիշվում է render-ի պահին, մինչև `autoFocus`-ը focus-ը կտանի պատուհանի ներս։
+  const opener = useRef<HTMLElement | null>(null);
+  if (!active) opener.current = null;
+  else if (!opener.current && typeof document !== "undefined") opener.current = document.activeElement as HTMLElement | null;
 
   useEffect(() => {
     if (!active) return;
     const element = container.current;
     if (!element) return;
-    const previous = document.activeElement as HTMLElement | null;
+    const previous = opener.current;
     const controls = () => Array.from(element.querySelectorAll<HTMLElement>(FOCUSABLE))
       .filter((item) => item.tabIndex >= 0 && item.getClientRects().length > 0);
     if (!element.contains(document.activeElement)) element.focus({ preventScroll: true });
