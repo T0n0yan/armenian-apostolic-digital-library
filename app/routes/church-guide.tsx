@@ -113,7 +113,7 @@ export default function ChurchGuide({ loaderData }: Route.ComponentProps) {
               <span className="grid min-w-0 flex-1 gap-1.5">
                 <span className="font-noto text-[19px] leading-snug font-semibold text-ink">{block.title}</span>
                 <BlockChips block={block} draft={!checked} />
-                <span className="reading-body line-clamp-2 text-[14px] leading-[1.55] text-muted group-open:hidden">{blockLead(block)}</span>
+                <span className="reading-body line-clamp-2 text-[14px] leading-[1.55] text-muted group-open:hidden" data-closed-only>{blockLead(block)}</span>
               </span>
               <ChevronDown className="mt-1.5 shrink-0 text-gold transition-transform duration-300 group-open:rotate-180" aria-hidden="true" size={19} />
             </summary>
@@ -132,7 +132,7 @@ export default function ChurchGuide({ loaderData }: Route.ComponentProps) {
             <h2 className={sectionTitle} id="guide-faq">Հաճախ հարցնում են</h2>
             <span className={countBadge}>{faq.length}</span>
           </div>
-          <div className={`${card} px-1`}>
+          <div className={`${card} px-1`} data-smooth-box>
             {faq.map((item, index) => (
               <details key={item.q} id={`faq-${index}`} className={`guide-card group scroll-mt-24 ${index ? divider : ""}`}>
                 <summary onClick={onSummaryClick} className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-3 py-2 text-[15px] font-medium text-ink [&::-webkit-details-marker]:hidden">
