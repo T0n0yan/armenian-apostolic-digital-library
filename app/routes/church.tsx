@@ -1,5 +1,5 @@
 import { env } from "cloudflare:workers";
-import { ChevronRight } from "lucide-react";
+import { ArrowRight, ChevronRight } from "lucide-react";
 import { useRef } from "react";
 import { Link, useSearchParams } from "react-router";
 import { ChurchSearchField, ChurchSearchResults } from "../components/church-search";
@@ -12,7 +12,8 @@ import { CHURCH_SUBTITLE, CHURCH_TITLE } from "../data/church";
 import { listGuides } from "../data/guides.server";
 import { GUIDE_SECTIONS, guidePath, type GuideSection } from "../utils/guides";
 import { seoMeta } from "../utils/seo";
-import { QUICK_LINKS, TodayCard } from "../components/guide-parts";
+import { Ornament, QUICK_LINKS, RuleTitle, ringIcon, TodayCard, TodayPlate } from "../components/guide-parts";
+import divider2 from "../assets/divider2.webp";
 import { listOverrides } from "../data/calendar.server";
 import { remember } from "../data/memory-cache.server";
 import { todayLine } from "../utils/church-calendar";
@@ -54,13 +55,21 @@ export default function Church({ loaderData }: Route.ComponentProps) {
     <PageShell>
       <SiteNav />
       <PageHeader backTo="/" backLabel="Գրադարան" title="" onSearch={() => input.current?.focus()} />
+      {variant === "c" ? (
+        <header className="mt-2 grid justify-items-center gap-2 px-1 text-center">
+          <h1 className="m-0 font-noto text-[30px] leading-[38px] font-semibold tracking-[-0.3px] text-ink min-[560px]:text-[36px] min-[560px]:leading-[44px]">{CHURCH_TITLE}</h1>
+          <img src={divider2} alt="" width={1200} height={126} decoding="async" className="h-[40px] w-full object-contain" />
+          <p className="m-0 max-w-[420px] text-[14px] leading-[1.6] text-muted">{CHURCH_SUBTITLE}</p>
+        </header>
+      ) : (
       <header className="mt-2 grid gap-1.5 px-1">
         <h1 className="m-0 font-noto text-[30px] leading-[38px] font-semibold tracking-[-0.3px] text-ink min-[560px]:text-[36px] min-[560px]:leading-[44px]">{CHURCH_TITLE}</h1>
         <p className="m-0 text-[14.5px] leading-[1.6] text-muted">{CHURCH_SUBTITLE}</p>
       </header>
+      )}
       <ChurchSearchField ref={input} />
 
-      {query ? <ChurchSearchResults query={query} /> : variant === "a" ? <HubGrid today={today} groups={groups} /> : variant === "b" ? <HubTabs today={today} groups={groups} /> : (<>
+      {query ? <ChurchSearchResults query={query} /> : variant === "a" ? <HubGrid today={today} groups={groups} /> : variant === "b" ? <HubTabs today={today} groups={groups} /> : variant === "c" ? <HubOrnate today={today} groups={groups} /> : (<>
       {groups.map((group) => (
         <section key={group.key} className="mt-6 grid gap-2" aria-labelledby={`church-${group.key}`}>
           <h2 className={groupTitle} id={`church-${group.key}`}>{group.title}</h2>
@@ -164,6 +173,49 @@ function HubTabs({ today, groups }: { today: Parameters<typeof TodayCard>[0]["to
           </ul>
         </section>
       ))}
+    </>
+  );
+}
+
+/** Տարբերակ Գ. համաչափ, կենտրոնացված, զարդանախշ բաժանարարներով։ */
+function HubOrnate({ today, groups }: { today: Parameters<typeof TodayCard>[0]["today"]; groups: HubGroup[] }) {
+  return (
+    <>
+      <div className="mt-5"><TodayPlate today={today} /></div>
+      <ul className="m-0 mt-3 grid list-none grid-cols-2 gap-2.5 p-0">
+        {QUICK_LINKS.map(({ title, to, icon: Icon }) => (
+          <li key={to} className="grid">
+            <Link className="paper-card grid min-h-[118px] content-center justify-items-center gap-2.5 rounded-card px-3 py-4 text-center text-inherit no-underline" to={to}>
+              <span className={`${ringIcon} size-12`}><Icon aria-hidden="true" size={22} strokeWidth={1.7} /></span>
+              <strong className="font-noto text-[15px] leading-snug font-semibold text-balance text-ink">{title}</strong>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <Ornament className="mt-7" />
+      <nav className="mt-4 flex flex-wrap justify-center gap-2" aria-label="Խմբեր">
+        {groups.map((group) => <a key={group.key} className="paper-card rounded-full px-3.5 py-1.5 text-[13px] font-semibold text-ink no-underline" href={`#church-${group.key}`}>{group.title}</a>)}
+      </nav>
+      {groups.map((group) => (
+        <section key={group.key} className="mt-8 grid scroll-mt-6 gap-3" id={`church-${group.key}`} aria-label={group.title}>
+          <RuleTitle>{group.title}</RuleTitle>
+          <ul className="m-0 grid list-none gap-2.5 p-0">
+            {group.items.map((section) => (
+              <li key={section.slug}>
+                <Link className="paper-card flex min-h-[76px] items-center gap-3.5 px-3.5 py-3 text-inherit no-underline" to={section.path}>
+                  <span className={`${ringIcon} size-[42px]`}><ChurchIcon icon={section.icon} size={21} /></span>
+                  <span className="grid min-w-0 flex-1 gap-0.5">
+                    <strong className="font-noto text-[16px] leading-[22px] font-semibold text-ink">{section.title}</strong>
+                    <span className="line-clamp-2 text-[12.5px] leading-snug text-faint">{section.description}</span>
+                  </span>
+                  <ArrowRight className="mr-1 shrink-0 text-gold" aria-hidden="true" size={18} strokeWidth={1.8} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      <Ornament className="mt-8" />
     </>
   );
 }

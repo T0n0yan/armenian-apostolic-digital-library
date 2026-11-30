@@ -1,4 +1,5 @@
 import { CalendarDays, ChevronLeft, ChevronRight, Circle, DoorOpen, Droplets, Flower2, Leaf, type LucideIcon } from "lucide-react";
+import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { AnswerExtras } from "./answer-extras";
 import { dayMonth, weekdayName, type todayLine } from "../utils/church-calendar";
@@ -21,9 +22,18 @@ export function BlockChips({ block, draft }: { block: GuideBlock; draft?: boolea
 }
 
 /** Նախադասություն, որի մեջ Աստվածաշնչի մեջբերումը մեծ է ու ընդգծված։ */
-function QuoteSentence({ text }: { text: string }) {
+function QuoteSentence({ text, ornate = false }: { text: string; ornate?: boolean }) {
   const quote = findQuote(text);
   if (!quote) return <p className={body}>{text}</p>;
+  if (ornate) return (
+    <figure className="m-0 grid gap-2">
+      {quote.before ? <p className={body}>{quote.before}</p> : null}
+      <blockquote className="reading-body m-0 grid justify-items-center gap-1.5 px-2 py-1 text-center">
+        <span className="font-noto text-[18px] leading-[1.6] text-balance text-ink">«{quote.quote}»</span>
+        <figcaption className="text-[12.5px] font-semibold text-gold-bright">{quote.ref}{quote.after.replace(/^։$/u, "")}</figcaption>
+      </blockquote>
+    </figure>
+  );
   return (
     <figure className="m-0 grid gap-1.5">
       {quote.before ? <p className="reading-body m-0 text-[14px] leading-[1.6] text-muted">{quote.before}</p> : null}
@@ -45,16 +55,20 @@ function paragraphs(lines: string[]) {
   return out;
 }
 
+function PartTitle({ ornate, children }: { ornate: boolean; children: ReactNode }) {
+  return ornate ? <RuleTitle as="h3">{children}</RuleTitle> : <h3 className={label}>{children}</h3>;
+}
+
 /** Բլոկի մասերը՝ ըստ իմաստի. ինչ է, ցուցակ, քայլեր, տեքստ, «Ինչու» քարտ։ */
-export function BlockParts({ block, skipLead = false, hymns = 0, video }: { block: GuideBlock; skipLead?: boolean; hymns?: number; video?: string }) {
+export function BlockParts({ block, skipLead = false, hymns = 0, video, ornate = false }: { block: GuideBlock; skipLead?: boolean; hymns?: number; video?: string; ornate?: boolean }) {
   const text = sentences(block.text);
   const rest = skipLead && !(block as { lead?: string }).lead ? text.slice(1) : text;
   return (
     <div className="grid gap-4">
-      {rest.length ? <div className="grid gap-2.5">{paragraphs(rest).map((part, index) => <QuoteSentence key={index} text={part} />)}</div> : null}
+      {rest.length ? <div className="grid gap-2.5">{paragraphs(rest).map((part, index) => <QuoteSentence key={index} text={part} ornate={ornate} />)}</div> : null}
       {block.prepare ? (
         <section className="grid gap-2">
-          <h3 className={label}>Ինչպես պատրաստվել</h3>
+          <PartTitle ornate={ornate}>Ինչպես պատրաստվել</PartTitle>
           <ul className="m-0 grid list-none gap-2 p-0">
             {sentences(block.prepare).map((line, index) => (
               <li key={index} className="flex gap-2.5">
@@ -67,7 +81,7 @@ export function BlockParts({ block, skipLead = false, hymns = 0, video }: { bloc
       ) : null}
       {block.steps ? (
         <section className="grid gap-2">
-          <h3 className={label}>Ընթացքը</h3>
+          <PartTitle ornate={ornate}>Ընթացքը</PartTitle>
           <ol className="m-0 grid list-none p-0">
             {stepList(block.steps).map((line, index, all) => (
               <li key={index} className="relative flex gap-3 pb-3 last:pb-0">
@@ -81,14 +95,14 @@ export function BlockParts({ block, skipLead = false, hymns = 0, video }: { bloc
       ) : null}
       {block.prayer ? (
         <section className="grid gap-1.5">
-          <h3 className={label}>Տեքստ</h3>
+          <PartTitle ornate={ornate}>Տեքստ</PartTitle>
           <p className={`${body} prayer-text whitespace-pre-line`}>{block.prayer}</p>
         </section>
       ) : null}
       {block.why ? (
         <section className="grid gap-2.5 rounded-button bg-[rgb(217_181_111/12%)] px-4 py-3.5">
-          <h3 className={label}>Ինչու</h3>
-          {paragraphs(sentences(block.why)).map((part, index) => <QuoteSentence key={index} text={part} />)}
+          <PartTitle ornate={ornate}>Ինչու</PartTitle>
+          {paragraphs(sentences(block.why)).map((part, index) => <QuoteSentence key={index} text={part} ornate={ornate} />)}
         </section>
       ) : null}
       <AnswerExtras links={block.links} video={video} />
@@ -134,5 +148,45 @@ export function GuideNav({ prev, next }: { prev: GuideNeighbor; next: GuideNeigh
       {prev ? <Link className={tile} to={prev.path}><span className="flex items-center gap-1 text-[12px] text-muted"><ChevronLeft aria-hidden="true" size={14} />Նախորդը</span><strong className="text-[14.5px] leading-snug font-semibold text-ink">{prev.title}</strong></Link> : <span />}
       {next ? <Link className={`${tile} text-right`} to={next.path}><span className="flex items-center justify-end gap-1 text-[12px] text-muted">Հաջորդը<ChevronRight aria-hidden="true" size={14} /></span><strong className="text-[14.5px] leading-snug font-semibold text-ink">{next.title}</strong></Link> : null}
     </nav>
+  );
+}
+
+/** Ոսկե խաչ երկու մարող գծերի միջև (ինչպես բաժինների ներածություններում)։ */
+export function Ornament({ className = "" }: { className?: string }) {
+  return (
+    <span className={`flex items-center justify-center gap-2.5 text-gold ${className}`} aria-hidden="true">
+      <span className="h-px w-16 bg-[linear-gradient(90deg,transparent,currentColor)]" />
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><path d="M5.2 0h1.6v4.4H11V6H6.8v6H5.2V6H1V4.4h4.2Z" /></svg>
+      <span className="h-px w-16 bg-[linear-gradient(90deg,currentColor,transparent)]" />
+    </span>
+  );
+}
+
+/** Կենտրոնացված փոքր վերնագիր՝ երկու կողմից մարող գծերով։ */
+export function RuleTitle({ children, id, as: Tag = "h2" }: { children: ReactNode; id?: string; as?: "h2" | "h3" }) {
+  return (
+    <Tag id={id} className="m-0 flex items-center gap-3 text-center text-[12px] font-bold tracking-[1.6px] text-gold uppercase">
+      <span aria-hidden="true" className="h-px flex-1 bg-[linear-gradient(90deg,transparent,rgb(176_125_46/55%))]" />
+      <span className="max-w-[75%]">{children}</span>
+      <span aria-hidden="true" className="h-px flex-1 bg-[linear-gradient(90deg,rgb(176_125_46/55%),transparent)]" />
+    </Tag>
+  );
+}
+
+/** Պատկերակ՝ բարակ ոսկե օղակով (գլխավոր էջի քարտերի նման)։ */
+export const ringIcon = "grid shrink-0 place-items-center rounded-full border border-[rgb(217_181_111/38%)] bg-[radial-gradient(circle_at_35%_30%,rgb(255_255_255/18%),transparent_65%)] text-gold-bright shadow-[inset_0_1px_0_rgb(255_255_255/18%)]";
+
+/** «Այսօր»՝ կենտրոնացված քարտ։ */
+export function TodayPlate({ today }: { today: ReturnType<typeof todayLine> }) {
+  const title = today.feasts.join(" · ");
+  return (
+    <Link className="paper-card grid justify-items-center gap-1.5 rounded-card px-5 py-4 text-center text-inherit no-underline" to={`/church/calendar#${today.day}`}>
+      <span className="text-[11px] font-bold tracking-[1.6px] text-gold uppercase">Այսօր</span>
+      <span className="text-[13px] text-muted">{dayMonth(today.day)}, {weekdayName(today.day).toLowerCase()}</span>
+      {title ? <span className="font-noto text-[19px] leading-snug font-semibold text-balance text-ink">{title}</span> : null}
+      {today.fast ? <span className="inline-flex items-center gap-1.5 text-[13.5px] text-ink"><Leaf aria-hidden="true" size={14} className="text-success" />{today.fast}</span> : null}
+      {!title && !today.fast ? <span className="font-noto text-[17px] text-ink">Տոն կամ պահք չկա</span> : null}
+      <span className="mt-0.5 inline-flex items-center gap-0.5 text-[12.5px] font-semibold text-gold-bright">Տոնացույց<ChevronRight aria-hidden="true" size={14} /></span>
+    </Link>
   );
 }
