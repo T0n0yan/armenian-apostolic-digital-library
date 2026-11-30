@@ -1,17 +1,17 @@
 // Շարականներ (`hymns`, migration 0063)։
 import type { GuideStatus } from "./guides";
 
-/** Ժամերը՝ Ժամերգությունների ուղեցույցի բլոկների id-ներով (/church/hours#gisherayin)։ */
+/** Ժամերը՝ Ժամերգությունների ուղեցույցի բլոկների id-ներով (/church/hours#night)։ */
 export const HOURS = {
-  gisherayin: "Գիշերային ժամ",
-  aravotyan: "Առավոտյան ժամ",
-  arevagal: "Արևագալի ժամ",
-  errord: "Երրորդ ժամ",
-  vetserord: "Վեցերորդ ժամ",
-  innerord: "Իններորդ ժամ",
-  yerekoyan: "Երեկոյան ժամ",
-  khaghaghakan: "Խաղաղական ժամ",
-  hangstyan: "Հանգստյան ժամ",
+  night: "Գիշերային ժամ",
+  morning: "Առավոտյան ժամ",
+  sunrise: "Արևագալի ժամ",
+  "third-hour": "Երրորդ ժամ",
+  "sixth-hour": "Վեցերորդ ժամ",
+  "ninth-hour": "Իններորդ ժամ",
+  evening: "Երեկոյան ժամ",
+  peace: "Խաղաղական ժամ",
+  rest: "Հանգստյան ժամ",
   patarag: "Սուրբ Պատարագ",
 } as const;
 export type Hour = keyof typeof HOURS;

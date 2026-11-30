@@ -78,7 +78,7 @@ function BlockItem({ block, first, open, draft, hymns = 0, video, slug }: { bloc
         ) : null)}
         <AnswerExtras links={block.links} video={video} />
         {block.more ? <Link className="w-fit text-[14px] font-semibold text-gold-bright" to={`${slug}/${block.id}`}>Մանրամասն →</Link> : null}
-        {hymns ? <Link className="w-fit text-[14px] font-semibold text-gold-bright" to={`/church/sharakanner?hour=${block.id}`}>Շարականներ՝ {hymns} →</Link> : null}
+        {hymns ? <Link className="w-fit text-[14px] font-semibold text-gold-bright" to={`/church/hymnal?hour=${block.id}`}>Շարականներ՝ {hymns} →</Link> : null}
       </div>
     </details>
   );
