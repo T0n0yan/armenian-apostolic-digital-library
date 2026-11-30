@@ -447,6 +447,22 @@
 .psalm-tile { background-image: radial-gradient(120% 80% at 50% 0%, rgb(226 194 126 / 13%), transparent 62%); }
 .psalm-tile::before { content: ""; position: absolute; inset: 4px; z-index: -1; border: 0.5px solid rgb(217 181 111 / 26%); border-radius: calc(var(--radius-control) - 4px); pointer-events: none; }
 .paper-panel { border-radius: var(--radius-panel); }
+
+/* Ուղեցույցի բացվող քարտը՝ սահուն բացվում և փակվում է (0,3 վրկ, միայն սեղմելիս)։
+   Որտեղ բրաուզերը չի կարողանում (հին Safari), բացվում է միանգամից։ */
+.guide-card { interpolate-size: allow-keywords; }
+.guide-card::details-content {
+  block-size: 0;
+  overflow: clip;
+  transition: block-size .3s cubic-bezier(.2, .7, .2, 1), content-visibility .3s allow-discrete;
+}
+.guide-card[open]::details-content { block-size: auto; }
+.guide-card[open] > .guide-card-body { animation: guide-reveal .3s ease backwards; }
+@keyframes guide-reveal { from { opacity: 0; transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) {
+  .guide-card::details-content { transition: none; }
+  .guide-card[open] > .guide-card-body { animation: none; }
+}
 }
 
 
