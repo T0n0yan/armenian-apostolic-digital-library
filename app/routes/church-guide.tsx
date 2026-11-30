@@ -124,6 +124,7 @@ export default function ChurchGuide({ loaderData }: Route.ComponentProps) {
             <div className="guide-card-body grid gap-4 px-5 pb-4">
               <span aria-hidden="true" className="h-px bg-[linear-gradient(90deg,transparent,rgb(176_125_46/40%),transparent)]" />
               <BlockParts block={block} hymns={hymns[block.id]} video={videos[block.id]} />
+              {block.more ? <Link className="w-fit text-[14px] font-semibold text-gold-bright" to={`${path}/${block.id}`}>Մանրամասն →</Link> : null}
               <div className="flex justify-center"><ShareButton className={share} pageUrl={`${path}#${block.id}`} label /></div>
             </div>
           </details>

@@ -139,6 +139,7 @@ export default function AdminGuide({ loaderData, actionData }: Route.ComponentPr
                 </label>
               ))}
               <label className={fieldLabel}>Խարիսխ (#)<input className={fieldControl} value={block.id} onChange={(event) => setBlock(index, { id: event.target.value.toLowerCase() })} pattern="[a-z0-9\-]{1,40}" /><span className={fieldHint}>Լատինատառ. հղումը՝ {guidePath(guide)}#{block.id}</span></label>
+              <label className={fieldLabel}>Մանրամասն (առանձին էջ)<textarea className={`${area} min-h-40`} value={block.more ?? ""} onChange={(event) => setBlock(index, { more: event.target.value })} /><span className={fieldHint}>«## Վերնագիր»՝ նոր մաս, «? Հարց»՝ նոր հարց (պատասխանը՝ հաջորդ տողերում), «Աղբյուր. …»՝ աղբյուր։ Լրացված լինելու դեպքում բլոկի տակ երևում է «Մանրամասն →»։</span></label>
               <LinksEditor links={block.links ?? []} onChange={(links) => setBlock(index, { links })} />
               {guide.body.blocks.some((saved) => saved.id === block.id) ? (
                 <div className="grid gap-1.5"><span className="text-[13px] font-[720]">Տեսանյութ</span><ChurchAudioUpload id={`gvideo-${guide.slug}--${block.id}`} audio={videos[`gvideo-${guide.slug}--${block.id}`] ?? null} video /></div>
