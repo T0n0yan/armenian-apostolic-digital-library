@@ -8,14 +8,11 @@ const EASE = "cubic-bezier(.32, .72, 0, 1)";
 /** Ընթացիկ անիմացիայի ավարտը (արագ կրկնակի սեղմման դեպքում՝ միանգամից ավարտին հասցնելու համար)։ */
 const running = new WeakMap<HTMLDetailsElement, () => void>();
 
-/** Էջում տարրից հետո եկողները (իր և ծնողների հաջորդ քույր-եղբայրները), միայն էկրանին մոտ գտնվողները։ */
+/** Էջում տարրից հետո եկողները (իր և ծնողների հաջորդ քույր-եղբայրները)։ */
 function followers(element: Element) {
   const list: HTMLElement[] = [];
-  const limit = window.innerHeight * 1.5;
   for (let node: Element | null = element; node && node !== document.body; node = node.parentElement) {
-    for (let next = node.nextElementSibling; next; next = next.nextElementSibling) {
-      if (next instanceof HTMLElement && next.getBoundingClientRect().top < limit) list.push(next);
-    }
+    for (let next = node.nextElementSibling; next; next = next.nextElementSibling) if (next instanceof HTMLElement) list.push(next);
   }
   return list;
 }
