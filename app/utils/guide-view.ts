@@ -1,5 +1,5 @@
 // Ուղեցույցի տեքստի մատուցում. տեքստը չի փոխվում, միայն բաժանվում է մասերի (քայլեր, ցուցակ, մեջբերում)։
-import type { GuideBlock, GuideBody } from "./guides";
+import type { GuideBlock } from "./guides";
 
 /** Նախադասություններ՝ ըստ «։»-ի (հայերեն վերջակետ) և նոր տողի։ «.»-ով չենք բաժանում՝ «Եփես. 4.5», «Ս. Գրիգոր»։ */
 export function sentences(text: string) {
@@ -21,11 +21,4 @@ export type QuotePart = { before: string; quote: string; ref: string; after: str
 export function findQuote(sentence: string): QuotePart | null {
   const match = /^(.*?)«([^«»]{12,})»\s*\(([^()]{2,40})\)(.*)$/u.exec(sentence);
   return match ? { before: match[1].trim(), quote: match[2], ref: match[3], after: match[4].trim() } : null;
-}
-
-/** Կարդալու ժամանակը րոպեներով (~160 բառ րոպեում)։ */
-export function readingMinutes(body: GuideBody, summary = "") {
-  const parts = [summary, ...body.blocks.flatMap((block) => [block.text, block.prepare, block.steps, block.prayer, block.why]), ...body.faq.flatMap((item) => [item.q, item.a])];
-  const words = parts.join(" ").split(/\s+/u).filter(Boolean).length;
-  return Math.max(1, Math.round(words / 160));
 }
