@@ -1,6 +1,6 @@
 import { env } from "cloudflare:workers";
 import { CalendarDays, ChevronDown, Pencil } from "lucide-react";
-import { Link } from "react-router";
+import { Link, redirect } from "react-router";
 import type { Route } from "./+types/church-guide-detail";
 import { can, getOptionalTelegramAdmin } from "../auth/admin.server";
 import { card, groupTitle, SourceNote } from "../components/etiquette-ui";
@@ -8,11 +8,15 @@ import { PageHeader, PageShell } from "../components/page-layout";
 import { SiteNav } from "../components/site-nav";
 import { CHURCH_TITLE } from "../data/church";
 import { getGuide } from "../data/guides.server";
+import { newGuideBlockId } from "../utils/guide-old-ids";
 import { GUIDE_TAGS, isGuideSlug, parseGuideMore } from "../utils/guides";
 import { breadcrumbJsonLd, NOINDEX, seoMeta } from "../utils/seo";
 
-// Ուղեցույցի մեկ բլոկի մանրամասն էջը (օր.՝ /church/sacraments/mkrtutyun)։ Տեքստը՝ բլոկի «more» դաշտից։
+// Ուղեցույցի մեկ բլոկի մանրամասն էջը (օր.՝ /church/sacraments/baptism)։ Տեքստը՝ բլոկի «more» դաշտից։
 export async function loader({ request, params }: Route.LoaderArgs) {
+  // Հին լատինատառ id-ն (օր.՝ mkrtutyun) տանում է նոր անգլերեն հասցեին։
+  const renamed = newGuideBlockId(params.section, params.block);
+  if (renamed) throw redirect(`/church/${params.section}/${renamed}`, 301);
   const guide = isGuideSlug(params.section) ? await getGuide(env.DB, params.section) : null;
   const block = guide?.kind === "guide" ? guide.body.blocks.find((item) => item.id === params.block) : undefined;
   if (!guide || !block?.more) throw new Response("Not Found", { status: 404 });

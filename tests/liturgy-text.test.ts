@@ -23,9 +23,9 @@ test("ժողովրդի պատասխանները և ձայնագրության հ
 
 test("շարականների ֆիլտրը", async () => {
   const { filterHymns, isHour } = await import("../app/utils/hymns");
-  const hymns = [{ feast: "Զատիկ", hour: "aravotyan" as const, mode: "Ա ձայն" }, { feast: "Ծնունդ", hour: "" as const, mode: "Բ կողմ" }];
+  const hymns = [{ feast: "Զատիկ", hour: "morning" as const, mode: "Ա ձայն" }, { feast: "Ծնունդ", hour: "" as const, mode: "Բ կողմ" }];
   assert.equal(filterHymns(hymns, {}).length, 2);
-  assert.equal(filterHymns(hymns, { feast: "Զատիկ", hour: "aravotyan" }).length, 1);
+  assert.equal(filterHymns(hymns, { feast: "Զատիկ", hour: "morning" }).length, 1);
   assert.equal(filterHymns(hymns, { mode: "Գ ձայն" }).length, 0);
-  assert.ok(isHour("gisherayin") && !isHour("noon"));
+  assert.ok(isHour("night") && !isHour("noon"));
 });

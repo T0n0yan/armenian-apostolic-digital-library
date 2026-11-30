@@ -25,12 +25,12 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 export function meta({ loaderData }: Route.MetaArgs) {
   const hymn = loaderData?.hymn;
   if (!hymn) return [{ title: "Շարական — Apostolic.am" }];
-  const path = `/church/sharakanner/${hymn.id}`;
+  const path = `/church/hymnal/${hymn.id}`;
   const tags = seoMeta({
     title: `${hymn.title}. Շարականներ — Apostolic.am`,
     description: [hymn.feast, hymn.mode, hymn.performer].filter(Boolean).join(" · ") || "Շարական",
     path,
-    jsonLd: [breadcrumbJsonLd([{ name: "Գլխավոր", path: "/" }, { name: CHURCH_TITLE, path: "/church" }, { name: "Շարականներ", path: "/church/sharakanner" }, { name: hymn.title, path }])],
+    jsonLd: [breadcrumbJsonLd([{ name: "Գլխավոր", path: "/" }, { name: CHURCH_TITLE, path: "/church" }, { name: "Շարականներ", path: "/church/hymnal" }, { name: hymn.title, path }])],
   });
   return hymn.status === "draft" ? [...tags, ...NOINDEX] : tags;
 }
@@ -42,7 +42,7 @@ export default function ChurchHymn({ loaderData }: Route.ComponentProps) {
   return (
     <PageShell>
       <SiteNav />
-      <PageHeader backTo="/church/sharakanner" backLabel="Շարականներ" title="" showSearch={false} />
+      <PageHeader backTo="/church/hymnal" backLabel="Շարականներ" title="" showSearch={false} />
       <header className="mt-2 grid gap-2 px-1">
         <h1 className="m-0 font-noto text-[26px] leading-[34px] font-semibold tracking-[-0.3px] text-ink min-[560px]:text-[32px] min-[560px]:leading-[40px]">{hymn.title}</h1>
         <div className="flex flex-wrap items-center gap-2">

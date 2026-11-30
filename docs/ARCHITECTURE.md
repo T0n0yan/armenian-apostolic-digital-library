@@ -341,7 +341,7 @@ flowchart LR
   CH --> CHQ["/church/questions Հարց ու պատասխան"]
   CH --> CHC["/church/calendar Տոնացույց և պահքի օրեր"]
   CH --> CHP["/church/patarag Պատարագամատույց"]
-  CH --> CHH["/church/sharakanner Շարականներ"] --> CHH1["/church/sharakanner/:id"]
+  CH --> CHH["/church/hymnal Շարականներ"] --> CHH1["/church/hymnal/:id"]
   PLACES --> PLACE["/places/:id"]
   PLACES --> PNEW["/places/new նոր սրբավայր"]
   HOME --> MY["/my-year Իմ տարին"]
@@ -375,11 +375,12 @@ flowchart TD
   GQ --> FAQ["/church/questions<br/>«Չգտա՞ք․ հարցրեք» → բոտ → Support խումբ"]
   CD --> CAL["/church/calendar<br/>Զատկից հաշվարկ + ուղղումներ"] --> TODAY["գլխավոր էջ՝ «Այսօր» տող"]
   LL --> PAT["/church/patarag<br/>հետևել / ձայնով տող առ տող"]
-  HY --> HYP["/church/sharakanner · /:id"] --> HRS["/church/hours (Ժամերգություններ)<br/>ամեն ժամի տակ՝ շարականները"]
+  HY --> HYP["/church/hymnal · /:id"] --> HRS["/church/hours (Ժամերգություններ)<br/>ամեն ժամի տակ՝ շարականները"]
   R2 -->|"/church-media/:file?v=չափը"| PAT & HYP
 ```
 
 - **Հղումներ և տեսանյութեր պատասխանների տակ** (`components/answer-extras.tsx`, խմբագիրը՝ `links-editor.tsx`)՝ ուղեցույցի բլոկում (`links` մարմնի JSON-ում) և ՀՏՀ-ում (`guide_questions.links_json`, migration 0064)։ Հասցեն՝ կայքի էջ (`/…`) կամ `https://…` (օր.՝ YouTube կոնկրետ րոպեից), մնացածը մերժվում է (`normalizeLinks`)։ Տեսանյութը՝ `church_audio`-ում `qvideo-<id>` կամ `gvideo-<slug>--<բլոկ>` անունով, R2 `church/`, գիշերը սեղմվում է `optimize-videos.ts`-ով (նույն բանալիով, աղբյուր `church`)։
+- **Հասցեների կանոն** (տիրոջ որոշում, 2026-11-30)՝ հասկացությունները անգլերեն (`/church/sacraments/baptism`, `/church/hours#morning`, `/church/hymnal`), հատուկ անունները լատինատառ (`matagh`, `vardapet`, `aradjavorats`)։ Հին լատինատառ id-ները՝ `app/utils/guide-old-ids.ts`, 301-ով տանում են նորերին (migration 0071)։
 - **ՀՏՀ** (`/church/questions`)՝ թեմաներով (`QUESTION_TOPICS`), տարբեր է `/questions`-ից (Աստվածաշնչի հարցեր)։ Էջի ներքևում «Գրեք ձեր հարցը» ձևը → `question_submissions` (անանուն, կապը՝ կամավոր, 1 տարի, `WRITE_RATE_LIMIT`, բոտերի թակարդ դաշտ) → `/admin/questions`՝ «Դարձնել հարց»։ Ոչինչ չգտնելիս՝ «Չգտա՞ք․ հարցրեք» (`t.me/<bot>?start=contact` → Support խումբ)։ `search_misses`-ում պահվում է միայն բառը, օրը և աղբյուրը (`church`՝ /church-ի որոնում, `library`՝ կայքի որոնման զրո արդյունք)։
 - **Տոնացույց** (`app/utils/church-calendar.ts`)՝ Մայր Աթոռի 2026 թ. տոնացույցից հանված կանոններ (թեստը համեմատում է ամբողջ ցանկը)․ շարժականները՝ Զատկից (`easterDay`), Վերափոխումից (օգոստոսի 15-ին մոտ կիրակի) և Խաչվերացից (սեպտեմբերի 14-ին մոտ կիրակի), պահքերը՝ Մեծ պահք և տասը շաբաթապահք (Բարեկենդանին հաջորդող երկուշաբթի–ուրբաթ) + չորեքշաբթի/ուրբաթ (բացի Զատիկ→Հոգեգալուստ և հունվարի 6–13)։ Ադմինը համեմատում է Մայր Աթոռի տոնացույցի հետ. «Թաքցնել» կամ «Ավելացնել» (`calendar_days`)։ ⚑ ամբողջ հաշվարկը պետք է ստուգի քահանան։ Գլխավոր էջի «Այսօր» տողը՝ `todayLine()` (ուղղումները քեշվում են 10 րոպե)։
 - **Պատարագամատույց** (`/church/patarag`)՝ «Գրաբար / Աշխարհաբար / Երկուսը», տառի չափ, «Էկրանը չմարի» (Screen Wake Lock), ժողովրդի (`people`, `all`) տողերը ընդգծված։ Ձայնագրությամբ՝ ընթացիկ տողը լուսավորվում է ըստ `start`-ի (`lineAt`), սեղմելով տողը՝ այնտեղից։ Ժամանակները նշում է ադմինը՝ նվագելիս «Տողը սկսվեց» (ինչպես `psalm-timings`-ը)։ Տեքստը մուտքագրում է տերը. սկզբում՝ 4 «ՕՐԻՆԱԿ» տող։

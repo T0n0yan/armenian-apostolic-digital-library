@@ -102,7 +102,7 @@ export default function AdminHymns({ loaderData, actionData }: Route.ComponentPr
       <SiteNav />
       <PageHeader showSearch={false} backTo="/admin/guides" backLabel="Կարգեր և վարքեր" title="Շարականներ" />
       <div className="mt-4 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
-        <p className="m-0 px-1 text-[14px] text-muted">Էջը՝ <Link className="text-gold-bright" to="/church/sharakanner">/church/sharakanner</Link>։ «Ժամ»-ը կապում է շարականը Ժամերգությունների էջի հետ։</p>
+        <p className="m-0 px-1 text-[14px] text-muted">Էջը՝ <Link className="text-gold-bright" to="/church/hymnal">/church/hymnal</Link>։ «Ժամ»-ը կապում է շարականը Ժամերգությունների էջի հետ։</p>
         {actionData && "error" in actionData ? <p className="m-0 text-[13px] text-danger">{actionData.error}</p> : null}
         <h2 className="m-0 px-1 text-[12px] font-bold tracking-[1.2px] text-gold uppercase">Նոր շարական</h2>
         <HymnForm key={`new-${loaderData.hymns.length}`} />

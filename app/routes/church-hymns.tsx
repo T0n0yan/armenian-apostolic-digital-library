@@ -18,8 +18,8 @@ export function meta({}: Route.MetaArgs) {
   return seoMeta({
     title: `${TITLE}. ${CHURCH_TITLE} — Apostolic.am`,
     description: "Հայ Եկեղեցու շարականները՝ ըստ տոնի և ժամի, ձայնեղանակով և ձայնագրությամբ։",
-    path: "/church/sharakanner",
-    jsonLd: [breadcrumbJsonLd([{ name: "Գլխավոր", path: "/" }, { name: CHURCH_TITLE, path: "/church" }, { name: TITLE, path: "/church/sharakanner" }])],
+    path: "/church/hymnal",
+    jsonLd: [breadcrumbJsonLd([{ name: "Գլխավոր", path: "/" }, { name: CHURCH_TITLE, path: "/church" }, { name: TITLE, path: "/church/hymnal" }])],
   });
 }
 
@@ -77,7 +77,7 @@ export default function ChurchHymns({ loaderData }: Route.ComponentProps) {
           <ul className={`${card} m-0 list-none p-0`}>
             {shown.map((hymn, index) => (
               <li key={hymn.id} className={index ? divider : ""}>
-                <Link className="flex min-h-[64px] items-center gap-3 px-4 py-3 text-inherit no-underline" to={`/church/sharakanner/${hymn.id}`}>
+                <Link className="flex min-h-[64px] items-center gap-3 px-4 py-3 text-inherit no-underline" to={`/church/hymnal/${hymn.id}`}>
                   <span className="grid min-w-0 flex-1 gap-0.5">
                     <strong className="font-noto text-[15.5px] leading-snug font-semibold text-ink">{hymn.title}</strong>
                     <span className="text-[12.5px] leading-snug text-muted">{[hymn.feast, hymn.hour ? HOURS[hymn.hour] : "", hymn.mode, hymn.performer].filter(Boolean).join(" · ")}</span>
