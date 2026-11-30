@@ -134,7 +134,7 @@ export function HighlightSheet({ item, onClose, onChange, onDelete, showOpen = f
             <button key={emoji} type="button" onClick={() => pickEmoji(emoji)} aria-pressed={current.emoji === emoji}
               className={`grid size-10 cursor-pointer place-items-center rounded-full border text-[19px] ${current.emoji === emoji ? "border-[rgb(217_181_111/70%)] bg-[rgb(217_181_111/18%)]" : "border-edge bg-subtle"}`}>{emoji}</button>
           ))}
-          <input className="h-10 w-[74px] rounded-full border border-[var(--field-border)] bg-control px-3 text-center text-[17px] text-ink outline-none" value={customEmoji} inputMode="text" maxLength={16}
+          <input className="h-10 w-[74px] rounded-full border border-[var(--field-border)] bg-control px-3 text-center text-[17px] text-ink outline-none focus:border-[rgb(217_181_111/48%)] focus:shadow-[0_0_0_3px_rgb(217_181_111/10%)]" value={customEmoji} inputMode="text" maxLength={16}
             placeholder="այլ" aria-label="Ձեր սմայլիկը" onChange={(event) => setCustomEmoji(event.target.value)}
             onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); addEmoji(); } }} />
           {customEmoji ? (
