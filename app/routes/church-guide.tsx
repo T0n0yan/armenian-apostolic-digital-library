@@ -9,7 +9,8 @@ import { PageHeader, PageShell } from "../components/page-layout";
 import { SiteNav } from "../components/site-nav";
 import { CHURCH_TITLE } from "../data/church";
 import { getGuide, listGuides } from "../data/guides.server";
-import { BlockChips, BlockParts, GuideNav, type GuideNeighbor } from "../components/guide-parts";
+import { BlockChips, BlockParts, GuideNav, Ornament, RuleTitle, ringIcon, type GuideNeighbor } from "../components/guide-parts";
+import divider2 from "../assets/divider2.webp";
 import { ShareButton } from "../components/share-button";
 import { blockLead, readingMinutes } from "../utils/guide-view";
 import { hymnCountsByHour } from "../data/hymns.server";
@@ -99,6 +100,7 @@ export default function ChurchGuide({ loaderData }: Route.ComponentProps) {
   // Դիզայնի փորձ. ?v=a (առանձին քարտեր) և ?v=b (բաց ընթերցանություն)։
   const variant = useSearchParams()[0].get("v");
   if (variant === "a" || variant === "b") return <GuideNew data={loaderData} hash={hash} variant={variant} />;
+  if (variant === "c") return <GuideOrnate data={loaderData} hash={hash} />;
   return (
     <PageShell>
       <SiteNav />
@@ -261,6 +263,100 @@ function GuideNew({ data, hash, variant }: { data: Route.ComponentProps["loaderD
       ) : null}
 
       <GuideNav prev={prev} next={next} />
+      <SourceNote sources={guide.sources} reviewing={!checked} />
+    </PageShell>
+  );
+}
+
+/** Հայերեն տառերով համարներ (Ա, Բ, Գ…), ինչպես «Վարք եկեղեցում»-ում։ */
+const LETTERS = "ԱԲԳԴԵԶԷԸԹԺԻԼԽԾԿՀՁՂՃՄ";
+const letter = (index: number) => LETTERS[index] ?? String(index + 1);
+
+/** Տարբերակ Գ. համաչափ, կենտրոնացված, զարդանախշ բաժանարարներով։ */
+function GuideOrnate({ data, hash }: { data: Route.ComponentProps["loaderData"]; hash: string }) {
+  const { guide, editor, hymns, videos, prev, next } = data;
+  const checked = guide.status === "published";
+  const blocks = guide.body.blocks;
+  const path = `/church/${guide.slug}`;
+  useEffect(() => { if (hash) jump(hash); }, [hash]);
+  return (
+    <PageShell>
+      <SiteNav />
+      <PageHeader backTo="/church" backLabel={CHURCH_TITLE} title="" />
+      <header className="mt-2 grid justify-items-center gap-2 px-1 text-center">
+        <h1 className="m-0 font-noto text-[30px] leading-[38px] font-semibold tracking-[-0.3px] text-ink min-[560px]:text-[36px] min-[560px]:leading-[44px]">{guide.title}</h1>
+        <img src={divider2} alt="" width={1200} height={126} decoding="async" className="h-[40px] w-full object-contain" />
+        <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[12.5px] text-muted">
+          <span className="inline-flex items-center gap-1"><Clock aria-hidden="true" size={13} className="text-gold" />{readingMinutes(guide.body, guide.summary)} րոպե</span>
+          {blocks.length ? <span>· {blocks.length} մաս ·</span> : null}
+          <span className={`rounded-chip px-2 py-0.5 text-[11px] font-bold ${checked ? "bg-[rgb(61_118_80/16%)] text-success" : "bg-[rgb(217_181_111/20%)] text-gold-bright"}`}>{GUIDE_STATUSES[guide.status]}{checked && guide.verifiedBy ? ` · ${guide.verifiedBy}` : ""}</span>
+        </div>
+        {editor ? <Link className="inline-flex items-center gap-1 text-[13px] font-semibold text-gold-bright" to={`/admin/guides/${guide.slug}`}><Pencil aria-hidden="true" size={13} />Խմբագրել</Link> : null}
+        {guide.summary ? <p className="reading-body m-0 mt-1 max-w-[520px] text-[15px] leading-[1.75] text-ink">{guide.summary}</p> : null}
+      </header>
+
+      {blocks.length > 1 ? (
+        <nav className="mt-7 grid gap-3" aria-labelledby="guide-toc">
+          <RuleTitle id="guide-toc">Բովանդակություն</RuleTitle>
+          <ol className={`${card} m-0 grid list-none p-1.5`}>
+            {blocks.map((block, index) => (
+              <li key={block.id} className={index ? divider : ""}>
+                <a className="flex min-h-12 items-center gap-3 rounded-button px-2.5 py-2 text-inherit no-underline hover:bg-[rgb(217_181_111/10%)]" href={`#${block.id}`} onClick={(event) => { event.preventDefault(); jump(block.id); }}>
+                  <span className={`${ringIcon} size-8 font-noto text-[14px] font-semibold`}>{letter(index)}</span>
+                  <span className="min-w-0 flex-1 text-[15px] leading-snug font-medium text-ink">{block.title}</span>
+                  <ChevronDown className="shrink-0 text-faint" aria-hidden="true" size={16} />
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      ) : null}
+
+      <Ornament className="mt-8" />
+
+      <div className="mt-6 grid gap-3">
+        {blocks.map((block, index) => (
+          <details key={block.id} id={block.id} className={`${card} group scroll-mt-4`}>
+            <summary className="flex cursor-pointer list-none items-start gap-3.5 px-4 py-4 [&::-webkit-details-marker]:hidden">
+              <span className={`${ringIcon} size-11 font-noto text-[18px] font-semibold`}>{letter(index)}</span>
+              <span className="grid min-w-0 flex-1 gap-1.5 pt-0.5">
+                <span className="font-noto text-[19px] leading-snug font-semibold text-ink">{block.title}</span>
+                <BlockChips block={block} draft={!checked} />
+                <span className="reading-body line-clamp-2 text-[14px] leading-[1.55] text-muted group-open:hidden">{blockLead(block)}</span>
+              </span>
+              <ChevronDown className="mt-2.5 shrink-0 text-gold transition-transform group-open:rotate-180" aria-hidden="true" size={18} />
+            </summary>
+            <div className="grid gap-4 px-4 pb-4">
+              <span aria-hidden="true" className="h-px bg-[linear-gradient(90deg,transparent,rgb(176_125_46/40%),transparent)]" />
+              <BlockParts block={block} hymns={hymns[block.id]} video={videos[block.id]} ornate />
+              <div className="flex justify-center"><ShareButton className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-semibold text-gold-bright hover:bg-[rgb(217_181_111/12%)] [&>span]:leading-none" pageUrl={`${path}#${block.id}`} label /></div>
+            </div>
+          </details>
+        ))}
+      </div>
+
+      {guide.body.faq.length ? (
+        <section className="mt-9 grid gap-3" aria-labelledby="guide-faq">
+          <RuleTitle id="guide-faq">Հաճախ հարցնում են</RuleTitle>
+          <div className={`${card} px-1`}>
+            {guide.body.faq.map((item, index) => (
+              <details key={item.q} id={`faq-${index}`} className={`group scroll-mt-24 ${index ? divider : ""}`}>
+                <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-3 py-2 text-[15px] font-medium text-ink [&::-webkit-details-marker]:hidden">
+                  {item.q}
+                  <ChevronDown className="shrink-0 text-gold transition-transform group-open:rotate-180" aria-hidden="true" size={18} />
+                </summary>
+                <div className="grid gap-2 px-3 pb-3">
+                  <p className="reading-body m-0 text-[14.5px] leading-[1.65] text-ink">{item.a}</p>
+                  <ShareButton className="inline-flex w-fit items-center gap-1.5 justify-self-end rounded-full px-3 py-1 text-[12.5px] font-semibold text-gold-bright hover:bg-[rgb(217_181_111/12%)]" pageUrl={`${path}#faq-${index}`} label />
+                </div>
+              </details>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      <GuideNav prev={prev} next={next} />
+      <Ornament className="mt-8" />
       <SourceNote sources={guide.sources} reviewing={!checked} />
     </PageShell>
   );
