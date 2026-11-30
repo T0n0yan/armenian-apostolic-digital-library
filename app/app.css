@@ -1,4 +1,7 @@
 @import "tailwindcss" source(".");
+/* group-open՝ միայն <details>-ի [open]-ով։ Tailwind-ի սովորականը (:popover-open, :open) Chrome-ում ցանկացած
+   քարտ բացելիս ամբողջ էջի ոճն էր վերահաշվում (1100+ տարր), և բացվելը կտրտվում էր (2026-11-30)։ */
+@custom-variant group-open (&:is(:where(.group)[open] *));
 
 @font-face {
   font-family: "Noto Serif Armenian";
