@@ -236,8 +236,8 @@ export default function AdminPlaces({ loaderData, actionData }: Route.ComponentP
                   <p className="m-0 text-[13px] text-muted">Սա լրացում է քարտեզում արդեն եղած տեղի համար՝ <a className="text-gold-bright" href={`/admin/places/${submission.placeId}`}>{submission.placeId}</a>։ «Ավելացնել տեղին»-ը լրացված դաշտերը կդնի տեղի մեջ, պատմությունն ու նկարները կավելացնի եղածներին։</p>
                 ) : (
                 <div className="grid gap-2">
-                  <input className={fieldControl} name="name" placeholder="Տեղի անունը, օր.՝ Սուրբ Գրիգոր Լուսավորիչ" defaultValue={submission.placeName || submission.notes.split("\n")[0].replace(/^\d+\.\s*/u, "").slice(0, 80)} required />
-                  {submission.latitude === null ? <input className={fieldControl} name="coordinates" placeholder="40.1617, 44.2913 կամ Google Maps-ի հղում" /> : null}
+                  <input className={fieldControl} name="name" aria-label="Տեղի անունը" placeholder="Տեղի անունը, օր.՝ Սուրբ Գրիգոր Լուսավորիչ" defaultValue={submission.placeName || submission.notes.split("\n")[0].replace(/^\d+\.\s*/u, "").slice(0, 80)} required />
+                  {submission.latitude === null ? <input className={fieldControl} name="coordinates" aria-label="Կոորդինատներ կամ Google Maps-ի հղում" placeholder="40.1617, 44.2913 կամ Google Maps-ի հղում" /> : null}
                 </div>
                 )}
                 <div className="flex flex-wrap items-start gap-2">
@@ -332,8 +332,8 @@ export default function AdminPlaces({ loaderData, actionData }: Route.ComponentP
             {shown.length > 150 ? <p className="m-0 text-center text-[12.5px] text-faint">Ցույց է տրված 150-ը {shown.length}-ից. նեղացրեք ֆիլտրը կամ գրեք անունը։ Ներբեռնումը և պատճենումը ներառում են բոլոր {shown.length}-ը։</p> : null}
           </div>
           <Form method="post" preventScrollReset className="grid gap-2 border-t border-edge pt-3 min-[560px]:grid-cols-[1fr_1fr_auto]">
-            <input className={fieldControl} name="name" placeholder="Նոր տեղի անունը" required />
-            <input className={fieldControl} name="coordinates" placeholder="40.1617, 44.2913 կամ Google Maps-ի հղում" required />
+            <input className={fieldControl} name="name" aria-label="Նոր տեղի անունը" placeholder="Նոր տեղի անունը" required />
+            <input className={fieldControl} name="coordinates" aria-label="Նոր տեղի կոորդինատները կամ Google Maps-ի հղումը" placeholder="40.1617, 44.2913 կամ Google Maps-ի հղում" required />
             <button className={primaryButton} type="submit" name="intent" value="new" disabled={busy}><Plus aria-hidden="true" size={16} /> Ավելացնել</button>
             {actionData?.error && actionData.submissionId === 0 ? <p className="m-0 text-[13px] text-danger min-[560px]:col-span-3">{actionData.error}</p> : null}
           </Form>
@@ -404,7 +404,7 @@ function BlocklistSection({ blocklist, places, busy, error, canEdit }: { blockli
         {blocklist.length === 0 ? <span className="text-[13px] text-faint">Ցուցակը դատարկ է։</span> : null}
       </div>
       {canEdit ? <Form method="post" preventScrollReset className="flex flex-wrap gap-2">
-        <input className={`${fieldControl} min-w-0 flex-1`} name="word" placeholder="Նոր բառ կամ անուն, օր.՝ Բեթել" required minLength={2} maxLength={60} />
+        <input className={`${fieldControl} min-w-0 flex-1`} name="word" aria-label="Նոր բառ կամ անուն" placeholder="Նոր բառ կամ անուն, օր.՝ Բեթել" required minLength={2} maxLength={60} />
         <button className={primaryButton} type="submit" name="intent" value="block-add" disabled={busy}><Plus aria-hidden="true" size={16} /> Ավելացնել</button>
       </Form> : null}
       {error ? <p className="m-0 text-[13px] text-danger">{error}</p> : null}

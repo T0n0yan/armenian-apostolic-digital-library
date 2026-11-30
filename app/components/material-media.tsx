@@ -139,6 +139,15 @@ function AudioControls({ elementRef, state, fallbackDuration, audio }: {
           onChange={(event) => seekTo(Number(event.currentTarget.value))}
           style={{ "--progress": `${progress}%` } as React.CSSProperties}
           aria-label="Նվագարկման դիրք"
+          // TalkBack-ը կարդում է «1:05 / 3:40», ոչ թե «65.3»։
+          aria-valuetext={`${clock(time)} / ${clock(duration)}`}
+          // Սլաքներով՝ 5 վայրկյան (step-ը 0.1 է, որ մատով քաշելը սահուն լինի)։
+          onKeyDown={(event) => {
+            const delta = event.key === "ArrowRight" || event.key === "ArrowUp" ? 5 : event.key === "ArrowLeft" || event.key === "ArrowDown" ? -5 : 0;
+            if (!delta || !duration) return;
+            event.preventDefault();
+            seekTo(Math.min(duration, Math.max(0, time + delta)));
+          }}
         />
         <div className="flex justify-between text-[11px] text-faint tabular-nums">
           <span>{clock(time)}</span>
