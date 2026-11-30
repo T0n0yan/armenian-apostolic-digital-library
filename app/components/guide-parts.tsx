@@ -144,9 +144,9 @@ export function GuideNav({ prev, next }: { prev: GuideNeighbor; next: GuideNeigh
   if (!prev && !next) return null;
   const tile = "paper-card grid min-h-[68px] content-center gap-0.5 rounded-card px-3.5 py-3 text-inherit no-underline";
   return (
-    <nav className="mt-6 grid grid-cols-2 gap-2" aria-label="Այլ ուղեցույցներ">
-      {prev ? <Link className={tile} to={prev.path}><span className="flex items-center gap-1 text-[12px] text-muted"><ChevronLeft aria-hidden="true" size={14} />Նախորդը</span><strong className="text-[14.5px] leading-snug font-semibold text-ink">{prev.title}</strong></Link> : <span />}
-      {next ? <Link className={`${tile} text-right`} to={next.path}><span className="flex items-center justify-end gap-1 text-[12px] text-muted">Հաջորդը<ChevronRight aria-hidden="true" size={14} /></span><strong className="text-[14.5px] leading-snug font-semibold text-ink">{next.title}</strong></Link> : null}
+    <nav className={`mt-6 grid gap-2 ${prev && next ? "grid-cols-2" : "mx-auto w-full max-w-[260px]"}`} aria-label="Այլ ուղեցույցներ">
+      {prev ? <Link className={`${tile} ${next ? "" : "justify-items-center text-center"}`} to={prev.path}><span className="flex items-center gap-1 text-[12px] text-muted"><ChevronLeft aria-hidden="true" size={14} />Նախորդը</span><strong className="text-[14.5px] leading-snug font-semibold text-ink">{prev.title}</strong></Link> : null}
+      {next ? <Link className={`${tile} ${prev ? "text-right" : "justify-items-center text-center"}`} to={next.path}><span className={`flex items-center gap-1 ${prev ? "justify-end" : "justify-center"} text-[12px] text-muted`}>Հաջորդը<ChevronRight aria-hidden="true" size={14} /></span><strong className="text-[14.5px] leading-snug font-semibold text-ink">{next.title}</strong></Link> : null}
     </nav>
   );
 }
