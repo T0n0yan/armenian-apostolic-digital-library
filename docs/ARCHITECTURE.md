@@ -1181,6 +1181,16 @@ export function normalizeWord(word: string) {
 
 ## 25. Ինչպես փոխել. բաղադրատոմսեր
 
+### Մատչելիություն (TalkBack, VoiceOver, ստեղնաշար)
+- Նոր պատուհան (ամբողջ էկրանով կամ ներքևից)՝ `BottomSheet`, կամ `useDialogFocus(ref, open, onClose)` (`app/hooks/use-dialog-focus.ts`).
+  focus-ը մտնում է պատուհան (`tabIndex={-1}`, `outline-none`), Tab-ը մնում է ներսում, Esc-ը՝ նույնը, ինչ «Փակել»-ը, փակվելիս
+  focus-ը վերադառնում է բացող կոճակին։ Պատուհանին՝ `role="dialog" aria-modal="true" aria-label`։
+- Որոնման դաշտի հուշումները (`search-suggestions.tsx`) դաշտը դարձնում են combobox (`aria-expanded`, `aria-activedescendant`).
+  focus-ը մնում է դաշտում, տարբերակները կոճակներ չեն։ Առաջին Esc-ը փակում է միայն ցուցակը։
+- Ամեն դաշտ ունի անուն՝ `<label>` կամ `aria-label` (placeholder-ը անուն չէ)։ Սխալ՝ `aria-invalid` + `aria-describedby` սխալի `id`-ին։
+- Միայն պատկերակով կոճակին՝ `aria-label`, պատկերակին՝ `aria-hidden="true"`։ Սեղմվող տարրը՝ `<button>`, ոչ թե `div onClick`։
+- Ստուգում՝ axe-core (Playwright) և accessibility tree (`locator.ariaSnapshot()`)։
+
 ### Նոր էջ
 1. Ստեղծել `app/routes/my-page.tsx` (`loader` տվյալի համար, `default` կոմպոնենտ էջի համար, `meta` վերնագրի համար)։
 2. Գրանցել `app/routes.ts`-ում՝ `route("my-page", "routes/my-page.tsx")` (**կոնկրետ հասցեները՝ `:section`-ից առաջ**)։

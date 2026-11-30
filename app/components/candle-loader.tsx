@@ -138,6 +138,18 @@ export function CandleLoader() {
     return () => { active = false; timers.forEach(clearTimeout); };
   }, []);
 
+  // Ստեղնաշարով. Esc, Enter կամ բացատ՝ նույնը, ինչ սեղմելը (բաց թողնել ներածությունը)։
+  useEffect(() => {
+    if (phase === "hidden" || phase === "removed") return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" && event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      skip();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  });
+
   if (phase === "removed") return null;
   return (
       <div className="candle-loader" data-phase={phase} data-skip={skipped ? "" : undefined} onClick={skip} role="status" aria-live="polite" aria-label={`Բարի գալուստ գրադարան. ${VERSE_LINES.join(" ")} (${VERSE_REF})`} aria-hidden={phase === "hidden"}>
