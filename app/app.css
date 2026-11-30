@@ -447,8 +447,6 @@
 .psalm-tile { background-image: radial-gradient(120% 80% at 50% 0%, rgb(226 194 126 / 13%), transparent 62%); }
 .psalm-tile::before { content: ""; position: absolute; inset: 4px; z-index: -1; border: 0.5px solid rgb(217 181 111 / 26%); border-radius: calc(var(--radius-control) - 4px); pointer-events: none; }
 .paper-panel { border-radius: var(--radius-panel); }
-
-}
 }
 
 
