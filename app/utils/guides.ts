@@ -24,6 +24,8 @@ export type GuideBlock = {
   prayer?: string;
   /** Ինչու։ */
   why?: string;
+  /** Ինչպես դիմել (օր.՝ հոգևորականներին)։ */
+  address?: string;
   /** Հղումներ (կայքի էջ կամ արտաքին՝ օր.՝ YouTube-ի տեսանյութ կոնկրետ րոպեից)։ */
   links?: GuideLink[];
 };
@@ -83,6 +85,7 @@ export const BLOCK_PARTS = [
   ["steps", "Ընթացքը"],
   ["prayer", "Տեքստ"],
   ["why", "Ինչու"],
+  ["address", "Ինչպես դիմել"],
 ] as const;
 
 export const isGuideSlug = (value: unknown): value is string => typeof value === "string" && /^[a-z0-9-]{2,40}$/u.test(value);

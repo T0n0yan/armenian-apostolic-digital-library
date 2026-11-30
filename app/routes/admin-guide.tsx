@@ -49,7 +49,7 @@ export async function action({ request, params }: Route.ActionArgs) {
 
 const small = "inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-full border border-edge bg-subtle px-3 text-[12.5px] font-bold text-ink disabled:opacity-40";
 const area = `${fieldControl} min-h-[96px] resize-y leading-relaxed`;
-const PART_HINTS: Record<string, string> = { prepare: "Ինչ բերել, ինչպես պատրաստվել", steps: "Ինչ է կատարվում՝ հերթով", prayer: "Աղոթքի կամ արարողության տեքստը", why: "Իմաստը, Սուրբ Գրքի հղում" };
+const PART_HINTS: Record<string, string> = { prepare: "Ինչ բերել, ինչպես պատրաստվել", steps: "Ինչ է կատարվում՝ հերթով", prayer: "Աղոթքի կամ արարողության տեքստը", why: "Իմաստը, Սուրբ Գրքի հղում", address: "Օր.՝ Դիմում են՝ «Օրհնեցե՛ք, Տե՛ր հայր»" };
 
 function move<T>(list: T[], index: number, step: number) {
   const next = [...list];

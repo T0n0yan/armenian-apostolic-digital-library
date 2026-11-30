@@ -50,18 +50,55 @@ function paragraphs(lines: string[]) {
 /** Փոքր ոսկե շեղանկյուն՝ ցուցակի կետ։ */
 const diamond = <span aria-hidden="true" className="mt-[10px] size-[6px] shrink-0 rotate-45 rounded-[1px] bg-gold" />;
 
+/** «⚑ Ճշտել» նշանը տեքստում՝ կետ չէ, այլ փոքր պիտակ ցուցակի տակ։ */
+const FLAG = /\s*⚑\s*Ճշտել\.?\s*/gu;
+const hasFlag = (text: string) => /⚑\s*Ճշտել/u.test(text);
+const listItems = (text: string) => sentences(text.replace(FLAG, " ")).filter(Boolean);
+function Flag() {
+  return <span className="w-fit rounded-chip bg-[rgb(178_72_63/12%)] px-2 py-0.5 text-[11px] font-bold text-danger">⚑ Ճշտել</span>;
+}
+
+/** Ոսկե բարակ շրջանակ, վերնագիրը՝ շրջանակի գծի վրա (legend)։ */
+function Frame({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <fieldset className="m-0 mt-1 grid min-w-0 gap-2.5 rounded-button border border-[rgb(176_125_46/42%)] px-4 pt-1 pb-4">
+      <legend className="mx-auto px-2.5 text-[12px] font-bold tracking-[1.6px] text-gold uppercase">{title}</legend>
+      {children}
+    </fieldset>
+  );
+}
+
+/** «Ինչ է» տեքստը. պարբերություններ, իսկ «- »-ով սկսվող տողերը՝ ցուցակ։ */
+function TextParts({ text }: { text: string }) {
+  const groups: Array<{ list: boolean; lines: string[] }> = [];
+  for (const line of text.split(/\n+/u).map((item) => item.trim()).filter(Boolean)) {
+    const list = /^[-–•]\s+/u.test(line);
+    const value = line.replace(/^[-–•]\s+/u, "");
+    const last = groups[groups.length - 1];
+    if (last && last.list === list) last.lines.push(value); else groups.push({ list, lines: [value] });
+  }
+  return (
+    <div className="grid gap-2.5">
+      {groups.map((group, index) => group.list
+        ? <ul key={index} className="m-0 grid list-none gap-2 p-0">{group.lines.map((line, row) => <li key={row} className="flex gap-3">{diamond}<span className={body}>{line}</span></li>)}</ul>
+        : paragraphs(group.lines.flatMap(sentences)).map((part, row) => <QuoteSentence key={`${index}-${row}`} text={part} />))}
+    </div>
+  );
+}
+
 /** Բլոկի մասերը՝ ըստ իմաստի. ինչ է, ցուցակ, քայլեր, տեքստ, «Ինչու» շրջանակ։ */
 export function BlockParts({ block, hymns = 0, video }: { block: GuideBlock; hymns?: number; video?: string }) {
   const steps = block.steps ? stepList(block.steps) : [];
   return (
     <div className="grid gap-4">
-      {block.text ? <div className="grid gap-2.5">{paragraphs(sentences(block.text)).map((part, index) => <QuoteSentence key={index} text={part} />)}</div> : null}
+      {block.text ? <TextParts text={block.text} /> : null}
       {block.prepare ? (
         <section className="grid gap-2.5">
           <RuleTitle as="h3">Ինչպես պատրաստվել</RuleTitle>
           <ul className="m-0 grid list-none gap-2 p-0">
-            {sentences(block.prepare).map((line, index) => <li key={index} className="flex gap-3">{diamond}<span className={body}>{line}</span></li>)}
+            {listItems(block.prepare).map((line, index) => <li key={index} className="flex gap-3">{diamond}<span className={body}>{line}</span></li>)}
           </ul>
+          {hasFlag(block.prepare) ? <Flag /> : null}
         </section>
       ) : null}
       {steps.length ? (
@@ -87,13 +124,8 @@ export function BlockParts({ block, hymns = 0, video }: { block: GuideBlock; hym
           <p className={`${body} prayer-text whitespace-pre-line`}>{block.prayer}</p>
         </section>
       ) : null}
-      {block.why ? (
-        // «Ինչու»՝ բարակ ոսկե շրջանակ, վերնագիրը շրջանակի գծի վրա (legend)
-        <fieldset className="m-0 mt-1 grid min-w-0 gap-2.5 rounded-button border border-[rgb(176_125_46/42%)] px-4 pt-1 pb-4">
-          <legend className="mx-auto px-2.5 text-[12px] font-bold tracking-[1.6px] text-gold uppercase">Ինչու</legend>
-          {paragraphs(sentences(block.why)).map((part, index) => <QuoteSentence key={index} text={part} />)}
-        </fieldset>
-      ) : null}
+      {block.why ? <Frame title="Ինչու">{paragraphs(sentences(block.why)).map((part, index) => <QuoteSentence key={index} text={part} />)}</Frame> : null}
+      {block.address ? <Frame title="Ինչպես դիմել">{paragraphs(sentences(block.address)).map((part, index) => <QuoteSentence key={index} text={part} />)}</Frame> : null}
       <AnswerExtras links={block.links} video={video} />
       {hymns ? <Link className="w-fit text-[14px] font-semibold text-gold-bright" to={`/church/sharakanner?hour=${block.id}`}>Շարականներ՝ {hymns} →</Link> : null}
     </div>
