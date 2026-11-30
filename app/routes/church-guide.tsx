@@ -14,6 +14,7 @@ import { countBadge, sectionHeader, sectionTitle } from "../components/ui-styles
 import divider2 from "../assets/divider2.webp";
 import { ShareButton } from "../components/share-button";
 import { blockLead } from "../utils/guide-view";
+import { onSummaryClick } from "../utils/smooth-details";
 import { hymnCountsByHour } from "../data/hymns.server";
 import { listChurchAudio } from "../data/liturgy-text.server";
 import { guidePath, isGuideSlug, type Guide } from "../utils/guides";
@@ -112,7 +113,7 @@ export default function ChurchGuide({ loaderData }: Route.ComponentProps) {
       <div className="mt-6 grid gap-3">
         {blocks.map((block) => (
           <details key={block.id} id={block.id} className={`${card} guide-card group scroll-mt-4`}>
-            <summary className="flex cursor-pointer list-none items-start gap-3 px-5 py-4 [&::-webkit-details-marker]:hidden">
+            <summary onClick={onSummaryClick} className="flex cursor-pointer list-none items-start gap-3 px-5 py-4 [&::-webkit-details-marker]:hidden">
               <span className="grid min-w-0 flex-1 gap-1.5">
                 <span className="font-noto text-[19px] leading-snug font-semibold text-ink">{block.title}</span>
                 <BlockChips block={block} draft={!checked} />
@@ -138,7 +139,7 @@ export default function ChurchGuide({ loaderData }: Route.ComponentProps) {
           <div className={`${card} px-1`}>
             {faq.map((item, index) => (
               <details key={item.q} id={`faq-${index}`} className={`guide-card group scroll-mt-24 ${index ? divider : ""}`}>
-                <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-3 py-2 text-[15px] font-medium text-ink [&::-webkit-details-marker]:hidden">
+                <summary onClick={onSummaryClick} className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-3 py-2 text-[15px] font-medium text-ink [&::-webkit-details-marker]:hidden">
                   {item.q}
                   <ChevronDown className="shrink-0 text-gold transition-transform duration-300 group-open:rotate-180" aria-hidden="true" size={18} />
                 </summary>
