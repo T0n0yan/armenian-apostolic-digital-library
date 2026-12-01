@@ -102,6 +102,33 @@ function RuleLinks({ topic, ruleId, links, canEdit }: { topic: string; ruleId: s
 const divider = "border-t border-[rgb(150_110_50/14%)]";
 const kindText: Record<string, string> = { canon: "text-success", tradition: "text-gold-bright", advice: "text-muted", superstition: "text-danger" };
 
+/** «Ավելին»՝ կանոնի խորը բացատրությունը, փակ է, մինչև ընթերցողը չբացի։ */
+function RuleMore({ rule }: { rule: EtiquetteRule }) {
+  if (!rule.more?.length) return null;
+  return (
+    <details className="group/more rounded-button border border-[rgb(150_110_50/18%)]">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-3.5 py-2 text-[14px] font-semibold text-gold-bright [&::-webkit-details-marker]:hidden">
+        Ավելին՝ ծագումը, խորհուրդը, հարցեր
+        <ChevronDown className="shrink-0 transition-transform group-open/more:rotate-180" aria-hidden="true" size={16} />
+      </summary>
+      <div className="grid gap-4 px-3.5 pt-1 pb-3.5">
+        {rule.more.map((part) => (
+          <section key={part.title} className="grid gap-1.5">
+            <h3 className="m-0 text-[14.5px] font-semibold text-ink">{part.title}</h3>
+            <p className="reading-body m-0 whitespace-pre-line text-[14.5px] leading-[1.7] text-ink">{part.text}</p>
+          </section>
+        ))}
+        {rule.sources?.length ? (
+          <div className="grid gap-1 border-t border-[rgb(150_110_50/14%)] pt-2.5 text-[12.5px] leading-relaxed text-muted">
+            <span className="font-semibold">Աղբյուրներ</span>
+            {rule.sources.map((source) => <span key={source}>{source}</span>)}
+          </div>
+        ) : null}
+      </div>
+    </details>
+  );
+}
+
 /** Մեկ կանոն՝ բացվող տող. վերնագիրը միշտ երևում է, պատասխանը՝ սեղմելով։ */
 function RuleItem({ rule, first, open, icon, children }: { rule: EtiquetteRule; first: boolean; open: boolean; icon: ReactNode; children: ReactNode }) {
   const ref = useRef<HTMLDetailsElement>(null);
@@ -158,6 +185,7 @@ export default function EtiquetteTopic({ loaderData }: Route.ComponentProps) {
                 icon={<span className="grid size-[22px] shrink-0 place-items-center rounded-full bg-[rgb(61_118_80/15%)] text-success" aria-hidden="true"><Check size={13} strokeWidth={3} /></span>}>
                 {rule.style === "prayer" ? <PrayerText text={rule.what} /> : <p className="reading-body m-0 whitespace-pre-line text-[15px] leading-[1.7] text-ink">{rule.what}</p>}
                 {rule.why ? <p className="reading-body m-0 whitespace-pre-line rounded-button bg-[rgb(217_181_111/12%)] px-3.5 py-2.5 text-[14px] leading-[1.65] text-ink"><span className="font-semibold text-gold-bright">Ինչու. </span>{rule.why}</p> : null}
+                <RuleMore rule={rule} />
                 <RuleLinks topic={topic.slug} ruleId={rule.id} links={linksFor(rule.id)} canEdit={canEdit} />
                 <span className={`text-[12px] font-semibold ${kindText[rule.kind]}`}>{RULE_KINDS[rule.kind].label}՝ {RULE_KINDS[rule.kind].hint}</span>
               </RuleItem>
