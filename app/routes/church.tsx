@@ -1,5 +1,5 @@
 import { env } from "cloudflare:workers";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ChevronDown } from "lucide-react";
 import { useRef } from "react";
 import { Link, useSearchParams } from "react-router";
 import { ChurchSearchField, ChurchSearchResults } from "../components/church-search";
@@ -13,6 +13,7 @@ import { listGuides } from "../data/guides.server";
 import { GUIDE_SECTIONS, guidePath, type GuideSection } from "../utils/guides";
 import { seoMeta } from "../utils/seo";
 import { Ornament, QUICK_LINKS, RuleTitle, ringIcon, TodayPlate } from "../components/guide-parts";
+import { onSummaryClick } from "../utils/smooth-details";
 import divider2 from "../assets/divider2.webp";
 import { listOverrides } from "../data/calendar.server";
 import { remember } from "../data/memory-cache.server";
@@ -38,11 +39,13 @@ export async function loader({ request }: Route.LoaderArgs) {
   };
 }
 
-/** «Կարգեր և վարքեր»՝ «Այսօր», արագ կոճակներ և ենթաբաժինները՝ խմբերով (ուղեցույցները՝ բազայից)։ */
+/** «Կարգեր և վարքեր»՝ «Այսօր» տող, «Սկսել այստեղից» (3 մուտք) և բացվող խմբեր (տիրոջ ընտրած Բ տարբերակ)։ */
 export default function Church({ loaderData }: Route.ComponentProps) {
   const { editor, sections, today } = loaderData;
   // Սևագրերը այստեղ չեն երևում (ոչ ոքի). խմբագիրը դրանք գտնում է /admin/guides-ում։
-  const groups = (Object.keys(GUIDE_SECTIONS) as GuideSection[]).map((key) => ({ key, title: GUIDE_SECTIONS[key], items: sections.filter((section) => section.section === key) })).filter((group) => group.items.length);
+  // «Սկսել այստեղից»-ի ուղեցույցները խմբերում չեն կրկնվում (դատարկ խումբը, օր.՝ «Վարք», չի երևում)։
+  const quick = new Set(QUICK_LINKS.map((link) => link.slug));
+  const groups = (Object.keys(GUIDE_SECTIONS) as GuideSection[]).map((key) => ({ key, title: GUIDE_SECTIONS[key], items: sections.filter((section) => section.section === key && !quick.has(section.slug)) })).filter((group) => group.items.length);
   const input = useRef<HTMLInputElement>(null);
   const query = (useSearchParams()[0].get("q") ?? "").trim();
   return (
@@ -59,39 +62,55 @@ export default function Church({ loaderData }: Route.ComponentProps) {
       {query ? <ChurchSearchResults query={query} /> : (
         <>
           <div className="mt-5"><TodayPlate today={today} /></div>
-          <ul className="m-0 mt-3 grid list-none grid-cols-2 gap-2.5 p-0">
-            {QUICK_LINKS.map(({ title, to, icon: Icon }) => (
-              <li key={to} className="grid">
-                <Link className="paper-card grid min-h-[118px] content-center justify-items-center gap-2.5 rounded-card px-3 py-4 text-center text-inherit no-underline" to={to}>
-                  <span className={`${ringIcon} size-12`}><Icon aria-hidden="true" size={22} strokeWidth={1.7} /></span>
-                  <strong className="font-noto text-[15px] leading-snug font-semibold text-balance text-ink">{title}</strong>
+          <div className="mt-6"><RuleTitle>Սկսել այստեղից</RuleTitle></div>
+          <ul className="m-0 mt-3 grid list-none grid-cols-3 gap-2 p-0">
+            {QUICK_LINKS.map(({ title, slug, to, icon: Icon }) => (
+              <li key={slug} className="grid">
+                <Link className="paper-card grid min-h-[104px] content-center justify-items-center gap-2 rounded-card px-1.5 py-3 text-center text-inherit no-underline" to={sections.find((section) => section.slug === slug)?.path ?? to}>
+                  <span className={`${ringIcon} size-10`}><Icon aria-hidden="true" size={19} strokeWidth={1.7} /></span>
+                  <strong className="font-noto text-[13.5px] leading-snug font-semibold text-balance text-ink">{title}</strong>
                 </Link>
               </li>
             ))}
           </ul>
-          <Ornament className="mt-7" />
-          <nav className="mt-4 flex flex-wrap justify-center gap-2" aria-label="Խմբեր">
-            {groups.map((group) => <a key={group.key} className="paper-card rounded-full px-3.5 py-1.5 text-[13px] font-semibold text-ink no-underline" href={`#church-${group.key}`}>{group.title}</a>)}
-          </nav>
-          {groups.map((group) => (
-            <section key={group.key} className="mt-8 grid scroll-mt-6 gap-3" id={`church-${group.key}`} aria-label={group.title}>
-              <RuleTitle>{group.title}</RuleTitle>
-              <ul className="m-0 grid list-none gap-2.5 p-0">
-                {group.items.map((section) => (
-                  <li key={section.slug}>
-                    <Link className="paper-card flex min-h-[76px] items-center gap-3.5 px-3.5 py-3 text-inherit no-underline" to={section.path}>
-                      <span className={`${ringIcon} size-[42px]`}><ChurchIcon icon={section.icon} size={21} /></span>
-                      <span className="grid min-w-0 flex-1 gap-0.5">
-                        <strong className="font-noto text-[16px] leading-[22px] font-semibold text-ink">{section.title}</strong>
-                        <span className="line-clamp-2 text-[12.5px] leading-snug text-faint">{section.description}</span>
-                      </span>
-                      <ArrowRight className="mr-1 shrink-0 text-gold" aria-hidden="true" size={18} strokeWidth={1.8} />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
+          <div className="mt-7"><RuleTitle>Բոլոր բաժինները</RuleTitle></div>
+          <div className="mt-3 grid gap-2.5">
+            {groups.map((group, index) => group.items.length === 1 ? (
+              // Մեկ ուղեցույցով խումբը (Հարց ու պատասխան)՝ ուղղակի հղում, բացվելու կարիք չունի։
+              <Link key={group.key} className="paper-card flex min-h-[76px] items-center gap-3.5 px-3.5 py-3 text-inherit no-underline" to={group.items[0].path}>
+                <span className={`${ringIcon} size-[42px]`}><ChurchIcon icon={group.items[0].icon} size={21} /></span>
+                <span className="grid min-w-0 flex-1 gap-0.5">
+                  <strong className="font-noto text-[16px] leading-[22px] font-semibold text-ink">{group.title}</strong>
+                  <span className="line-clamp-2 text-[12.5px] leading-snug text-faint">{group.items[0].description}</span>
+                </span>
+                <ArrowRight className="mr-1 shrink-0 text-gold" aria-hidden="true" size={18} strokeWidth={1.8} />
+              </Link>
+            ) : (
+              <details key={group.key} className="paper-card group overflow-hidden rounded-card" id={`church-${group.key}`} open={index === 0}>
+                <summary className="flex min-h-[76px] cursor-pointer list-none items-center gap-3.5 px-3.5 py-3" onClick={onSummaryClick}>
+                  <span className={`${ringIcon} size-[42px]`}><ChurchIcon icon={group.items[0].icon} size={21} /></span>
+                  <span className="grid min-w-0 flex-1 gap-0.5">
+                    <strong className="font-noto text-[16px] leading-[22px] font-semibold text-ink">{group.title}</strong>
+                    <span className="line-clamp-2 text-[12.5px] leading-snug text-faint">{group.items.map((item) => item.title).join(" · ")}</span>
+                  </span>
+                  <ChevronDown className="mr-1 shrink-0 text-gold transition-transform group-open:rotate-180" aria-hidden="true" size={18} strokeWidth={1.8} />
+                </summary>
+                <ul className="m-0 list-none p-0">
+                  {group.items.map((section) => (
+                    <li key={section.slug} className="border-t border-edge">
+                      <Link className="flex min-h-[64px] items-center gap-3 py-3 pr-3.5 pl-[70px] text-inherit no-underline" to={section.path}>
+                        <span className="grid min-w-0 flex-1 gap-0.5">
+                          <strong className="font-noto text-[15px] leading-[21px] font-semibold text-ink">{section.title}</strong>
+                          <span className="line-clamp-2 text-[12.5px] leading-snug text-faint">{section.description}</span>
+                        </span>
+                        <ArrowRight className="mr-1 shrink-0 text-gold" aria-hidden="true" size={17} strokeWidth={1.8} />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            ))}
+          </div>
           <Ornament className="mt-8" />
         </>
       )}
