@@ -1,8 +1,8 @@
-import { CalendarDays, ChevronLeft, ChevronRight, DoorOpen, Droplets, Flower2, Leaf, type LucideIcon } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, Compass, DoorOpen, Leaf, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { AnswerExtras } from "./answer-extras";
-import { dayMonth, weekdayName, type todayLine } from "../utils/church-calendar";
+import { dayMonth, type todayLine } from "../utils/church-calendar";
 import { GUIDE_TAGS, type GuideBlock } from "../utils/guides";
 import { findQuote, sentences, stepList } from "../utils/guide-view";
 
@@ -133,11 +133,11 @@ export function BlockParts({ block, hymns = 0, video }: { block: GuideBlock; hym
 }
 
 /** Ամենահաճախ փնտրվողները։ */
-export const QUICK_LINKS: Array<{ title: string; to: string; icon: LucideIcon }> = [
-  { title: "Առաջին անգամ եկեղեցում", to: "/church/etiquette", icon: DoorOpen },
-  { title: "Մկրտություն", to: "/church/sacraments#mkrtutyun", icon: Droplets },
-  { title: "Մահ և թաղում", to: "/church/remembrance", icon: Flower2 },
-  { title: "Պահք", to: "/church/fasting", icon: Leaf },
+/** «Սկսել այստեղից»՝ 3 արագ մուտք (տիրոջ ընտրած Բ տարբերակ, 2026-12-01)։ Այս ուղեցույցները ներքևի խմբերում չեն կրկնվում։ */
+export const QUICK_LINKS: Array<{ title: string; slug: string; to: string; icon: LucideIcon }> = [
+  { title: "Առաջին անգամ եկեղեցում", slug: "etiquette", to: "/church/etiquette", icon: DoorOpen },
+  { title: "Ի՞նչ անել, երբ…", slug: "when", to: "/church/when", icon: Compass },
+  { title: "Տոնացույց և պահքեր", slug: "calendar", to: "/church/calendar", icon: CalendarDays },
 ];
 
 export type GuideNeighbor = { title: string; path: string } | null;
@@ -179,17 +179,18 @@ export function RuleTitle({ children, id, as: Tag = "h2" }: { children: ReactNod
 /** Պատկերակ՝ բարակ ոսկե օղակով (գլխավոր էջի քարտերի նման)։ */
 export const ringIcon = "grid shrink-0 place-items-center rounded-full border border-[rgb(217_181_111/38%)] bg-[radial-gradient(circle_at_35%_30%,rgb(255_255_255/18%),transparent_65%)] text-gold-bright shadow-[inset_0_1px_0_rgb(255_255_255/18%)]";
 
-/** «Այսօր»՝ կենտրոնացված քարտ։ */
+/** «Այսօր»՝ մեկ բարակ տող. տոնը և պահքը, սեղմելով՝ տոնացույց։ */
 export function TodayPlate({ today }: { today: ReturnType<typeof todayLine> }) {
   const title = today.feasts.join(" · ");
   return (
-    <Link className="paper-card grid justify-items-center gap-1.5 rounded-card px-5 py-4 text-center text-inherit no-underline" to={`/church/calendar#${today.day}`}>
-      <span className="text-[11px] font-bold tracking-[1.6px] text-gold uppercase">Այսօր</span>
-      <span className="text-[13px] text-muted">{dayMonth(today.day)}, {weekdayName(today.day).toLowerCase()}</span>
-      {title ? <span className="font-noto text-[19px] leading-snug font-semibold text-balance text-ink">{title}</span> : null}
-      {today.fast ? <span className="inline-flex items-center gap-1.5 text-[13.5px] text-ink"><Leaf aria-hidden="true" size={14} className="text-success" />{today.fast}</span> : null}
-      {!title && !today.fast ? <span className="font-noto text-[17px] text-ink">Տոն կամ պահք չկա</span> : null}
-      <span className="mt-0.5 inline-flex items-center gap-0.5 text-[12.5px] font-semibold text-gold-bright">Տոնացույց<ChevronRight aria-hidden="true" size={14} /></span>
+    <Link className="paper-card flex min-h-12 items-center gap-2.5 rounded-card px-4 py-2.5 text-inherit no-underline" to={`/church/calendar#${today.day}`}>
+      <span className="shrink-0 text-[11px] font-bold tracking-[1.6px] text-gold uppercase">Այսօր</span>
+      <span className="shrink-0 text-[12.5px] text-muted">{dayMonth(today.day)}</span>
+      <span className="min-w-0 flex-1 text-[14px] leading-snug text-ink">
+        {title || (today.fast ? "" : "Տոն կամ պահք չկա")}
+        {today.fast ? <span className="inline-flex items-center gap-1 whitespace-nowrap">{title ? " · " : ""}<Leaf aria-hidden="true" size={13} className="text-success" />{today.fast}</span> : null}
+      </span>
+      <ChevronRight className="shrink-0 text-gold" aria-hidden="true" size={17} />
     </Link>
   );
 }
