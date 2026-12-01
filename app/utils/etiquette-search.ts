@@ -21,7 +21,7 @@ export function searchEtiquette(query: string, limit = 20, guides: SearchableGui
     if (topic.status === "soon") continue;
     const base = `/church/etiquette/${topic.slug}`;
     for (const rule of topic.rules) {
-      const rank = score(rule.title, rule.what, rule.why, topic.title);
+      const rank = score(rule.title, rule.what, rule.why, ...(rule.more ?? []).flatMap((part) => [part.title, part.text]), topic.title);
       if (rank) hits.push({ href: `${base}#${rule.id}`, title: rule.title, text: rule.what, topic: topic.title, rank });
     }
     for (const [index, item] of (topic.faq ?? []).entries()) {
