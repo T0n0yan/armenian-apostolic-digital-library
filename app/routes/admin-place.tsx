@@ -190,11 +190,14 @@ function PhotoUpload({ disabled }: { disabled: boolean }) {
     setPreparing(true);
     const form = new FormData();
     form.set("intent", "photos");
-    for (const file of picked) {
-      const blob = await toWebp(file);
-      form.append("photos", blob, blob === file ? file.name : photoName(blob));
+    try {
+      for (const file of picked) {
+        const blob = await toWebp(file);
+        form.append("photos", blob, blob === file ? file.name : photoName(blob));
+      }
+    } finally {
+      setPreparing(false);
     }
-    setPreparing(false);
     void submit(form, { method: "post", encType: "multipart/form-data", preventScrollReset: true });
   };
   const off = disabled || preparing;
@@ -202,7 +205,7 @@ function PhotoUpload({ disabled }: { disabled: boolean }) {
     <label className={`${smallButton} ${off ? "opacity-60" : ""}`}>
       <ImagePlus aria-hidden="true" size={14} /> {preparing ? "Պատրաստվում է…" : disabled ? "Վերբեռնվում է…" : "Ավելացնել նկարներ"}
       <input className="sr-only" type="file" accept="image/*" multiple disabled={off}
-        onChange={(event) => { const list = event.currentTarget.files; void pick(list).finally(() => { event.currentTarget.value = ""; }); }} />
+        onChange={(event) => { const input = event.currentTarget; void pick(input.files).finally(() => { input.value = ""; }); }} />
     </label>
   );
 }
