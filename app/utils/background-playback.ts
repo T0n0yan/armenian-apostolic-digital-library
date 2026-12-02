@@ -23,6 +23,13 @@ let visiblePause: { media: HTMLMediaElement; at: number } | null = null;
 const allSpares = new Set<HTMLAudioElement>();
 /** Վերադառնալիս տեսանյութը սկսում է, ձայնը դեռ նվագում է մինչև պատկերը գնա (դադար չլինի)։ */
 let finishing: HTMLAudioElement | null = null;
+/**
+ * Android. Chrome-ը թաքնված էջում ՆՈՐ ձայն չի թողնում սկսել (play()-ը սպասում է, մինչև էջը նորից երևա),
+ * դրա համար թաքնվելու պահին սկսած ֆոնի ձայնը լռում էր, և տեսանյութը «կանգնում» էր (տիրոջ վիդեոն,
+ * 2026-12-03)։ Հիմա ձայնը սկսում է տեսանյութի հետ միասին՝ լուռ (volume 0) և համաժամ, իսկ թաքնվելիս
+ * միայն բարձրանում է. նոր play() պետք չէ։ Գինը. տեսանյութը նվագելիս նրա ձայնը բեռնվում է նաև առանձին։
+ */
+let shadow: { video: HTMLVideoElement; audio: HTMLAudioElement } | null = null;
 
 const RESUME_WINDOW_MS = 2000;
 const EARLY_PAUSE_MS = 700;
@@ -74,6 +81,25 @@ function bindActions() {
 function isIOS() {
   const ua = navigator.userAgent;
   return /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+}
+
+function isAndroid() {
+  return /Android/i.test(navigator.userAgent);
+}
+
+/** Լուռ ուղեկից ձայնը սկսում է տեսանյութի հետ (միայն Android, էջը երևում է)։ */
+function startShadow(video: HTMLVideoElement) {
+  if (!isAndroid() || isInPip(video)) return;
+  const spare = spareFor(video);
+  if (!spare) return;
+  const { audio } = spare;
+  audio.preload = "auto";
+  audio.volume = 0;
+  audio.playbackRate = video.playbackRate;
+  audio.setAttribute("aria-label", title(video));
+  if (Math.abs(audio.currentTime - video.currentTime) > 0.3) audio.currentTime = video.currentTime;
+  shadow = { video, audio };
+  void audio.play().catch(() => { if (shadow?.audio === audio) shadow = null; });
 }
 
 function isMobile() {
@@ -160,7 +186,8 @@ function finishHandoff() {
     if (finishing === audio) finishing = null;
     if (handoff) return;
     video.currentTime = audio.currentTime;
-    audio.pause();
+    // Android-ում ձայնը չի կանգնում, այլ լռում է և մնում ուղեկից (հաջորդ դուրս գալու համար)
+    if (isAndroid() && !video.paused) { audio.volume = 0; shadow = { video, audio }; } else audio.pause();
   };
   finishing = audio;
   // Ապահովության համար. եթե տեսանյութի «playing»-ը չեկավ, 1,5 վրկ հետո ձայնը այլևս պաշտպանված չէ
@@ -188,7 +215,7 @@ export function installBackgroundPlayback() {
     if (document.visibilityState === "visible") {
       if (handoff && handoff.video === event.target) finishHandoff();
       else if (handoff) { handoff.audio.pause(); handoff = null; }
-      silenceSpares(finishing);
+      silenceSpares(finishing ?? (shadow?.video === event.target ? shadow.audio : null));
     }
     active = event.target;
     userPaused = false;
@@ -196,6 +223,8 @@ export function installBackgroundPlayback() {
     if (event.target instanceof HTMLVideoElement && isMobile()) {
       const spare = spareFor(event.target);
       if (spare) spare.audio.preload = "auto";
+      // Վերադառնալիս ձայնը դեռ լսվում է (finishing). լռելու է և ուղեկից դառնալու stop()-ում
+      if (document.visibilityState === "visible" && finishing !== spare?.audio) startShadow(event.target);
     }
   }, true);
 
@@ -207,6 +236,13 @@ export function installBackgroundPlayback() {
     if (!(video instanceof HTMLVideoElement) || video.paused || document.visibilityState !== "visible") return;
     for (const audio of allSpares) {
       if (audio.paused || audio === finishing) continue;
+      if (shadow?.audio === audio && shadow.video === video) {
+        // Ուղեկիցը լուռ է և համաժամ (շեղումը՝ ուղղվում է)
+        audio.volume = 0;
+        if (audio.playbackRate !== video.playbackRate) audio.playbackRate = video.playbackRate;
+        if (Math.abs(audio.currentTime - video.currentTime) > 0.35) audio.currentTime = video.currentTime;
+        continue;
+      }
       audio.pause();
       if (handoff?.audio === audio) handoff = null;
     }
@@ -217,7 +253,7 @@ export function installBackgroundPlayback() {
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState !== "visible") return;
     window.setTimeout(() => {
-      for (const audio of allSpares) if (!audio.paused && audio !== handoff?.audio && audio !== finishing) audio.pause();
+      for (const audio of allSpares) if (!audio.paused && audio !== handoff?.audio && audio !== finishing && audio !== shadow?.audio) audio.pause();
     }, 1600);
   });
 
@@ -236,7 +272,15 @@ export function installBackgroundPlayback() {
     if (document.visibilityState === "visible") {
       // Մարդը կանգնեցրեց էջի նվագարկիչը. ֆոնի ոչ մի ձայն չպետք է շարունակի
       finishing = null;
-      silenceSpares();
+      // Ուղեկիցը կանգնում է մի պահ հետո. Android-ը երբեմն կանգնեցնում է տեսանյութը թաքնվելուց
+      // մի պահ ԱՌԱՋ, և այդ դեպքում ուղեկիցը պետք է դեռ նվագի, որ ձայնը շարունակվի ֆոնում
+      silenceSpares(shadow?.video === media ? shadow.audio : null);
+      if (shadow?.video === media) {
+        const companion = shadow;
+        window.setTimeout(() => {
+          if (document.visibilityState === "visible" && companion.video.paused && shadow === companion) { companion.audio.pause(); shadow = null; }
+        }, EARLY_PAUSE_MS + 100);
+      }
       if (!userPaused && !media.ended) visiblePause = { media, at: Date.now() };
     }
     if (!browserPause) return;
@@ -253,6 +297,18 @@ export function installBackgroundPlayback() {
     // Կանգնեց թաքնվելուց մի պահ առաջ (բրաուզերը, ոչ թե մարդը)՝ ձայնը նույնպես շարունակում է
     const earlyPause = !!media && visiblePause?.media === media && Date.now() - visiblePause.at < EARLY_PAUSE_MS;
     visiblePause = null;
-    if (isMobile() && media instanceof HTMLVideoElement && (!media.paused || earlyPause) && !media.ended && media.isConnected) startHandoff(media);
+    if (!(isMobile() && media instanceof HTMLVideoElement && (!media.paused || earlyPause) && !media.ended && media.isConnected)) return;
+    // Android. լուռ ուղեկիցը արդեն նվագում է՝ միայն ձայնը բարձրացնել (նոր play() պետք չէ)
+    if (shadow && shadow.video === media && !shadow.audio.paused && !isInPip(media)) {
+      const { audio } = shadow;
+      shadow = null;
+      handoff = { video: media, audio };
+      audio.muted = media.muted;
+      audio.volume = media.volume;
+      if (!media.paused) media.pause();
+      setSession(audio);
+      return;
+    }
+    startHandoff(media);
   });
 }
