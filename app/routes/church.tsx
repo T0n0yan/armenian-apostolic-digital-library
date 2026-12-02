@@ -1,7 +1,7 @@
 import { env } from "cloudflare:workers";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { useRef } from "react";
-import { Link, useSearchParams } from "react-router";
+import { Link, useSearchParams, type ShouldRevalidateFunctionArgs } from "react-router";
 import { ChurchSearchField, ChurchSearchResults } from "../components/church-search";
 import type { Route } from "./+types/church";
 import { can, getOptionalTelegramAdmin } from "../auth/admin.server";
@@ -22,6 +22,15 @@ import { yerevanDay } from "../utils/liturgy";
 
 export function meta({}: Route.MetaArgs) {
   return seoMeta({ title: `${CHURCH_TITLE} — Apostolic.am`, description: `${CHURCH_SUBTITLE}՝ պարզ և կարճ։`, path: "/church" });
+}
+
+/** Որոնման ?q= փոխվելիս էջի տվյալները նորից չբերել (որոնումը առանձին API է)։ */
+export function shouldRevalidate({ currentUrl, nextUrl, formMethod, defaultShouldRevalidate }: ShouldRevalidateFunctionArgs) {
+  if (!formMethod && currentUrl.pathname === nextUrl.pathname) {
+    const strip = (url: URL) => { const params = new URLSearchParams(url.search); params.delete("q"); return params.toString(); };
+    if (strip(currentUrl) === strip(nextUrl)) return false;
+  }
+  return defaultShouldRevalidate;
 }
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -68,7 +77,8 @@ export default function Church({ loaderData }: Route.ComponentProps) {
               <li key={slug} className="grid">
                 <Link className="paper-card grid min-h-[104px] content-center justify-items-center gap-2 rounded-card px-1.5 py-3 text-center text-inherit no-underline" to={sections.find((section) => section.slug === slug)?.path ?? to}>
                   <span className={`${ringIcon} size-10`}><Icon aria-hidden="true" size={19} strokeWidth={1.7} /></span>
-                  <strong className="font-noto text-[13.5px] leading-snug font-semibold text-balance text-ink">{title}</strong>
+                  {/* Վերնագրի տեղը միշտ 2 տող է, որ մեկ տողանոցի պատկերակը ցածր չիջնի (3 քարտերը մի գծով) */}
+                  <strong className="grid min-h-[2.75em] place-items-center font-noto text-[13.5px] leading-snug font-semibold text-balance text-ink">{title}</strong>
                 </Link>
               </li>
             ))}

@@ -68,6 +68,8 @@ function armenianReadings(token: string) {
   // Բառի սկզբի vo/ye-ն՝ Ո/Ե (voxormi → ողորմի)։
   const spoken = token.replace(/^vo/u, "o").replace(/^ye/u, "e");
   if (spoken !== token) readings.add(foldOrthography(latinToArmenian(spoken)));
+  // «x»-ը գրում են և՛ Ղ-ի, և՛ Խ-ի տեղը (glxashor → գլխաշոր, xach → խաչ)
+  if (token.includes("x")) readings.add(foldOrthography(latinToArmenian(spoken.replaceAll("x", "kh"))));
   return [...readings].filter((reading) => /\p{Script=Armenian}/u.test(reading));
 }
 
@@ -88,6 +90,19 @@ function nearestWords(reading: string, vocabulary: SearchVocabulary, take: numbe
   if (length >= 4) {
     for (const [word, count] of vocabulary.words) {
       if (word !== reading && word.startsWith(reading)) candidates.push({ word, score: 0.9, count });
+    }
+  }
+  // Տառասխալով բառի սկիզբ (գլխաշր → գլխաշորով, xachakneq → խաչակնքվել)՝ համեմատվում է բառի նույն երկարության սկզբի հետ
+  if (length >= 5) {
+    const near = Math.max(1, limit - 1);
+    for (const [word, count] of vocabulary.words) {
+      const letters = Array.from(word);
+      if (letters.length <= length) continue;
+      for (const size of [length, length + 1]) {
+        const head = letters.slice(0, size).join("");
+        const distance = Math.min(editDistance(reading, head, near), editDistance(target, loose(head), near) + 0.5);
+        if (distance <= near) { candidates.push({ word, score: distance + 0.6, count }); break; }
+      }
     }
   }
   candidates.sort((left, right) => left.score - right.score || right.count - left.count);
