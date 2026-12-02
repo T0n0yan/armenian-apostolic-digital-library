@@ -1,6 +1,8 @@
 import { env } from "cloudflare:workers";
 import { CalendarDays, ChevronDown, Pencil } from "lucide-react";
-import { Link, redirect } from "react-router";
+import { Link, redirect, useLocation } from "react-router";
+import { onSummaryClick } from "../utils/smooth-details";
+import { useFindFlash } from "../utils/find-flash";
 import type { Route } from "./+types/church-guide-detail";
 import { can, getOptionalTelegramAdmin } from "../auth/admin.server";
 import { card, groupTitle, SourceNote } from "../components/etiquette-ui";
@@ -47,6 +49,8 @@ export function meta({ loaderData }: Route.MetaArgs) {
 const divider = "border-t border-[rgb(150_110_50/14%)]";
 
 export default function ChurchGuideDetail({ loaderData }: Route.ComponentProps) {
+  // Որոնումից եկած՝ գտնված բառը մի պահ վառվում է և մարում (utils/find-flash.ts)
+  useFindFlash(useLocation().pathname, "main");
   const { guide, block, more, editor } = loaderData;
   const back = `/church/${guide.slug}`;
   return (
@@ -76,7 +80,7 @@ export default function ChurchGuideDetail({ loaderData }: Route.ComponentProps) 
             <div className={`${card} px-1`}>
               {more.faq.map((item, index) => (
                 <details key={item.q} className={`group ${index ? divider : ""}`}>
-                  <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-3 py-2 text-[15px] font-medium text-ink [&::-webkit-details-marker]:hidden">
+                  <summary onClick={onSummaryClick} className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-3 py-2 text-[15px] font-medium text-ink [&::-webkit-details-marker]:hidden">
                     {item.q}
                     <ChevronDown className="shrink-0 text-faint transition-transform group-open:rotate-180" aria-hidden="true" size={18} />
                   </summary>
