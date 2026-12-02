@@ -48,3 +48,20 @@ export function searchEtiquette(query: string, limit = 20, guides: SearchableGui
   }
   return hits.sort((left, right) => right.rank - left.rank).slice(0, limit);
 }
+
+/** Բաժնի բոլոր տեքստերը՝ «Գուցե նկատի ունեիք…»-ի բառարանի համար։ */
+export function churchSearchTexts(guides: SearchableGuide[], questions: Array<{ question: string; answer: string }>) {
+  const texts: string[] = [];
+  for (const topic of ETIQUETTE_TOPICS) {
+    texts.push(topic.title);
+    for (const rule of topic.rules) texts.push(rule.title, rule.what, rule.why ?? "");
+    for (const item of topic.faq ?? []) texts.push(item.q, item.a);
+  }
+  for (const guide of guides) {
+    texts.push(guide.title);
+    for (const block of guide.body.blocks) texts.push(block.title, block.text, block.when ?? "", block.why ?? "", block.prepare ?? "", block.steps ?? "");
+    for (const item of guide.body.faq) texts.push(item.q, item.a);
+  }
+  for (const item of questions) texts.push(item.question, item.answer);
+  return texts.filter(Boolean);
+}
