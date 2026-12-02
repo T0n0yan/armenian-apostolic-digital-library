@@ -163,6 +163,8 @@ function finishHandoff() {
     audio.pause();
   };
   finishing = audio;
+  // Ապահովության համար. եթե տեսանյութի «playing»-ը չեկավ, 1,5 վրկ հետո ձայնը այլևս պաշտպանված չէ
+  window.setTimeout(() => { if (finishing === audio) finishing = null; }, 1500);
   // Android Chrome-ը վերադառնալիս ինքն է շարունակում իր կանգնեցրած տեսանյութը (թողած տեղից).
   // այդ դեպքում «playing»-ը արդեն եղել է, և առաջ ֆոնի ձայնը շարունակում էր տեսանյութի հետ միասին։
   if (!video.paused) { stop(); setSession(video); return; }
@@ -196,6 +198,28 @@ export function installBackgroundPlayback() {
       if (spare) spare.audio.preload = "auto";
     }
   }, true);
+
+  // Պահակ. էջը երևում է, և տեսանյութը իրոք նվագում է (timeupdate) → ֆոնի ոչ մի ձայն չպետք է նվագի։
+  // Ինչ ճանապարհով էլ ձայնը մնացած լինի (ծանուցումից ▶, Chrome-ի ինքնուրույն շարունակում),
+  // երկու ձայն միասին այլևս չի լինում։
+  document.addEventListener("timeupdate", (event) => {
+    const video = event.target;
+    if (!(video instanceof HTMLVideoElement) || video.paused || document.visibilityState !== "visible") return;
+    for (const audio of allSpares) {
+      if (audio.paused || audio === finishing) continue;
+      audio.pause();
+      if (handoff?.audio === audio) handoff = null;
+    }
+  }, true);
+
+  // Էջ վերադառնալիս ֆոնի ձայնը նվագում է, իսկ տեսանյութը՝ ոչ. ձայնը շարունակում է (finishHandoff),
+  // իսկ եթե այդ ձայնը արդեն կապ չունի էջի որևէ տեսանյութի հետ՝ կանգնում է։
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState !== "visible") return;
+    window.setTimeout(() => {
+      for (const audio of allSpares) if (!audio.paused && audio !== handoff?.audio && audio !== finishing) audio.pause();
+    }, 1600);
+  });
 
   // iPhone. ֆոնի ձայնը «բացվում» է մարդու ցանկացած սեղմումով, քանի դեռ էջում տեսանյութ կա։
   if (isIOS()) {
