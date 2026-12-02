@@ -17,8 +17,20 @@ let active: HTMLMediaElement | null = null;
 let handoff: { video: HTMLVideoElement; audio: HTMLAudioElement } | null = null;
 let hiddenAt = 0;
 let userPaused = false;
+/** Էջը դեռ երևում էր, երբ տեսանյութը կանգնեց (Android Chrome-ը երբեմն կանգնեցնում է թաքնվելուց մի պահ առաջ)։ */
+let visiblePause: { media: HTMLMediaElement; at: number } | null = null;
+/** Բոլոր ֆոնի ձայները, որ ոչ մեկը «կորած» չմնա և տեսանյութի հետ միասին չնվագի։ */
+const allSpares = new Set<HTMLAudioElement>();
+/** Վերադառնալիս տեսանյութը սկսում է, ձայնը դեռ նվագում է մինչև պատկերը գնա (դադար չլինի)։ */
+let finishing: HTMLAudioElement | null = null;
 
 const RESUME_WINDOW_MS = 2000;
+const EARLY_PAUSE_MS = 700;
+
+/** Ֆոնի ձայները, բացի `keep`-ից, կանգնում են (էջի տեսանյութը կամ ձայնագրությունը արդեն նվագում է)։ */
+function silenceSpares(keep: HTMLAudioElement | null = null) {
+  for (const audio of allSpares) if (audio !== keep && !audio.paused) audio.pause();
+}
 
 function title(media: HTMLMediaElement) {
   return media.getAttribute("aria-label") || document.title || "Apostolic.am";
@@ -88,6 +100,7 @@ function spareFor(video: HTMLVideoElement) {
     audio.src = source;
     spare = { audio, unlocked: false };
     spares.set(video, spare);
+    allSpares.add(audio);
   }
   return spare;
 }
@@ -144,14 +157,20 @@ function finishHandoff() {
   if (audio.currentTime > 0) video.currentTime = audio.currentTime;
   if (!playing) { audio.pause(); setSession(video); return; }
   const stop = () => {
+    if (finishing === audio) finishing = null;
     if (handoff) return;
     video.currentTime = audio.currentTime;
     audio.pause();
   };
+  finishing = audio;
+  // Android Chrome-ը վերադառնալիս ինքն է շարունակում իր կանգնեցրած տեսանյութը (թողած տեղից).
+  // այդ դեպքում «playing»-ը արդեն եղել է, և առաջ ֆոնի ձայնը շարունակում էր տեսանյութի հետ միասին։
+  if (!video.paused) { stop(); setSession(video); return; }
   video.addEventListener("playing", stop, { once: true });
   void video.play().then(() => setSession(video)).catch(() => {
     // Տեսանյութը չմիացավ. ձայնը շարունակում է, ինչպես կար։
     video.removeEventListener("playing", stop);
+    finishing = null;
     handoff = { video, audio };
   });
 }
@@ -163,6 +182,12 @@ export function installBackgroundPlayback() {
 
   document.addEventListener("play", (event) => {
     if (!(event.target instanceof HTMLMediaElement)) return;
+    // Էջում ինչ-որ բան սկսեց նվագել. ֆոնի ձայնը (եթե դեռ նվագում է) այլևս պետք չէ
+    if (document.visibilityState === "visible") {
+      if (handoff && handoff.video === event.target) finishHandoff();
+      else if (handoff) { handoff.audio.pause(); handoff = null; }
+      silenceSpares(finishing);
+    }
     active = event.target;
     userPaused = false;
     setSession(event.target);
@@ -184,6 +209,12 @@ export function installBackgroundPlayback() {
     // Բրաուզերը կանգնեցրեց հենց թաքնվելու պահին (ոչ թե մարդը). մեկ անգամ նորից միացնել։
     const browserPause = document.visibilityState === "hidden" && !userPaused && !media.ended
       && Date.now() - hiddenAt < RESUME_WINDOW_MS;
+    if (document.visibilityState === "visible") {
+      // Մարդը կանգնեցրեց էջի նվագարկիչը. ֆոնի ոչ մի ձայն չպետք է շարունակի
+      finishing = null;
+      silenceSpares();
+      if (!userPaused && !media.ended) visiblePause = { media, at: Date.now() };
+    }
     if (!browserPause) return;
     if (media instanceof HTMLVideoElement) startHandoff(media);
     else void media.play().catch(() => {});
@@ -195,6 +226,9 @@ export function installBackgroundPlayback() {
     // Հեռախոսում ձայնը միանում է անմիջապես, նախքան բրաուզերը կանգնեցնի տեսանյութը։
     // Համակարգչում ֆոնում տեսանյութը չի կանգնում, այնտեղ ոչինչ չի փոխվում։
     const media = active;
-    if (isMobile() && media instanceof HTMLVideoElement && !media.paused && !media.ended && media.isConnected) startHandoff(media);
+    // Կանգնեց թաքնվելուց մի պահ առաջ (բրաուզերը, ոչ թե մարդը)՝ ձայնը նույնպես շարունակում է
+    const earlyPause = !!media && visiblePause?.media === media && Date.now() - visiblePause.at < EARLY_PAUSE_MS;
+    visiblePause = null;
+    if (isMobile() && media instanceof HTMLVideoElement && (!media.paused || earlyPause) && !media.ended && media.isConnected) startHandoff(media);
   });
 }
