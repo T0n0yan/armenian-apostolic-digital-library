@@ -1,18 +1,27 @@
 // Բացվող քարտի (<details>) սահուն բացում/փակում։
 //
-// Ինչու ոչ ուղղակի `height`-ը. բարձրությունը անիմացնելը ամեն կադրում նորից է դասավորում ամբողջ էջը։
-// Չափված է staging-ում (դանդաղ հեռախոս, 6× արգելակ). `height`՝ 26–35 մվ կադրը, 70 մվ ցատկերով
-// (կտրտում էր), ներքևի տարբերակը՝ 16 մվ, առանց ոչ մի ուշացած կադրի։
+// Երեք տարբերակ է չափվել staging-ում, դանդաղ հեռախոսի պայմաններում (6× արգելակ).
+//   • `height`-ի անիմացիա՝ 26–35 մվ կադրը, 70 մվ ցատկերով (ամեն կադրում ամբողջ էջը նորից է դասավորվում),
+//   • clip-path՝ ձեռքով, requestAnimationFrame-ով՝ 16 մվ, բայց անիմացիայի ընթացքում հիմնական թելը
+//     զբաղված է 50–120 մվ։ 60 հերցի դեպքում չի երևում, 120 հերցի էկրանին՝ երևում է կտրտում,
+//     իսկ թույլ հեռախոսում՝ ավելի վատ,
+//   • ներքևի տարբերակը (Web Animations API)՝ հիմնական թելի աշխատանքը 0 մվ։ Չափված է նաև
+//     ուղիղ՝ հիմնական թելը 200 մվ արհեստականորեն զբաղեցնելիս անիմացիան շարունակում է գնալ
+//     (7 նոր կադր), այսինքն բրաուզերն այն տանում է կոմպոզիտորի վրա, ոչ թե JS-ի։
 //
 // Ինչպես է արված. էջը մեկ անգամ դասավորվում է վերջնական վիճակով (ներքևի քարտերը միանգամից իրենց
-// նոր տեղում են), հետո՝
-//   • քարտը «աճում/փոքրանում» է clip-path-ով՝ իր իսկական կլորացումով (միայն ներկում, ոչ դասավորում),
-//   • ներքևի քարտերը սահում են transform-ով (կոմպոզիտոր, առանց ներկման)։
+// նոր տեղում են), հետո բրաուզերին տրվում են երկու հատ պատրաստ անիմացիա՝
+//   • քարտը «աճում/փոքրանում» է clip-path-ով՝ իր իսկական կլորացումով,
+//   • ներքևի քարտերը սահում են transform-ով։
+// JS-ը կադրերի մեջ ոչինչ չի անում։
+//
 // Կարևոր. clip-ի ձախ/աջ եզրերը 0 են, որ ներքևի անկյունների կլորացումը ընկնի հենց քարտի եզրերին
 // (նախկինում բացասական եզրերի պատճառով ներքևի անկյունները ուղիղ էին դառնում)։
 
 const DURATION = 340;
-/** Արագ սկիզբ, փափուկ ավարտ։ */
+/** Արագ սկիզբ, փափուկ ավարտ (easeOutCubic)։ */
+const EASING = "cubic-bezier(0.33, 1, 0.68, 1)";
+/** Նույնը՝ թվով, ոլորման ուղղման համար։ */
 const ease = (t: number) => 1 - Math.pow(1 - t, 3);
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
@@ -71,28 +80,40 @@ export function toggleDetails(details: HTMLDetailsElement, open = !details.open)
     const shift = closed.tops[index] - opened.tops[index];
     return Math.abs(shift) >= 1 && Math.min(closed.tops[index], opened.tops[index]) < limit ? [{ element, shift }] : [];
   });
-  // Քարտերի սեղմման CSS transition-ը (transform 0,26 վրկ) այստեղ խանգարում է՝ ներքևի քարտերը
-  // ուշանում էին և վերջում թռնում։ `will-change` դիտավորյալ չի դրվում. նրանից Android-ում
-  // կլորացված անկյունները դառնում են ատամնավոր։
-  moving.forEach(({ element }) => { element.style.transition = "none"; });
 
-  // p՝ 0 (փակ տեսք) … 1 (բաց տեսք)
-  const paint = (p: number) => {
-    boxes.forEach((box, index) => { box.style.clipPath = `inset(0 0 ${(cuts[index] * (1 - p)).toFixed(1)}px 0 round ${radii[index]})`; });
-    moving.forEach(({ element, shift }) => { element.style.transform = `translateY(${(shift * (1 - p)).toFixed(1)}px)`; });
-    if (endY !== startY) window.scrollTo(0, endY + (startY - endY) * p);
-  };
+  // Բրաուզերին տրվում են պատրաստ անիմացիաներ՝ փակ տեսքից դեպի բաց տեսք, փակելիս՝ հետ (reverse)։
+  // Քարտերի սեղմման CSS transition-ը (transform 0,26 վրկ) այստեղ խանգարում է։ `will-change` դիտավորյալ
+  // չի դրվում. նրանից Android-ում կլորացված անկյունները դառնում են ատամնավոր։
+  const options: KeyframeAnimationOptions = { duration: DURATION, easing: EASING, direction: open ? "normal" : "reverse", fill: "both" };
+  const animations = boxes.map((box, index) => box.animate(
+    [{ clipPath: `inset(0 0 ${cuts[index].toFixed(1)}px 0 round ${radii[index]})` }, { clipPath: `inset(0 0 0px 0 round ${radii[index]})` }],
+    options,
+  ));
+  moving.forEach(({ element, shift }) => {
+    element.style.transition = "none";
+    animations.push(element.animate([{ transform: `translateY(${shift.toFixed(1)}px)` }, { transform: "none" }], options));
+  });
 
+  // Ոլորման ուղղումը (միայն էջի վերջում փակելիս) անիմացիա չի ընդունում՝ կադրերով է
   let frame = 0;
+  if (endY !== startY) {
+    const start = performance.now();
+    const step = (now: number) => {
+      const t = clamp((now - start) / DURATION);
+      window.scrollTo(0, endY + (startY - endY) * (open ? ease(t) : 1 - ease(t)));
+      if (t < 1) frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+  }
+
   let done = false;
   const finish = () => {
     if (done) return;
     done = true;
     cancelAnimationFrame(frame);
+    animations.forEach((animation) => animation.cancel());
     if (!open) details.open = false;
     if (endY !== startY) window.scrollTo(0, endY);
-    boxes.forEach((box) => { box.style.clipPath = ""; });
-    moving.forEach(({ element }) => { element.style.transform = ""; });
     // Փակվելուց հետո կարճ տեքստը հայտնվում է սահուն, ոչ թե միանգամից
     if (!open) lead?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: "ease-out" });
     html.style.overflowAnchor = anchor;
@@ -101,15 +122,7 @@ export function toggleDetails(details: HTMLDetailsElement, open = !details.open)
     if (running.get(details) === finish) running.delete(details);
   };
   running.set(details, finish);
-
-  paint(open ? 0 : 1);
-  const start = performance.now();
-  const step = (now: number) => {
-    const t = clamp((now - start) / DURATION);
-    paint(open ? ease(t) : 1 - ease(t));
-    if (t < 1) frame = requestAnimationFrame(step); else finish();
-  };
-  frame = requestAnimationFrame(step);
+  animations[0].finished.then(finish, () => {});
 }
 
 /** React-ի summary onClick-ի համար։ */
