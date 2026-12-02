@@ -1,4 +1,6 @@
 import { env } from "cloudflare:workers";
+import { useFindFlash } from "../utils/find-flash";
+import { onSummaryClick } from "../utils/smooth-details";
 import { ChevronDown, MessageCircleQuestion, Pencil, Search, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useFetcher, useLocation } from "react-router";
@@ -16,7 +18,8 @@ import { fieldControl, primaryButton } from "../components/ui-styles";
 import { rateKey, tooMany, withinRateLimit, type RateLimiter } from "../utils/rate-limit";
 import { ASK_URL, QUESTION_TOPICS, SUBMISSION_LIMITS, type QuestionTopic } from "../utils/questions";
 import { breadcrumbJsonLd, seoMeta } from "../utils/seo";
-import { matchSearchableText, parseTelegramSearchQuery } from "../../shared/telegram-search";
+import { parseTelegramSearchQuery } from "../../shared/telegram-search";
+import { searchEtiquette } from "../utils/etiquette-search";
 
 const TITLE = "Հարց ու պատասխան";
 
@@ -77,11 +80,15 @@ function AskBox() {
 export default function ChurchQuestions({ loaderData }: Route.ComponentProps) {
   const { questions, videos, editor } = loaderData;
   const [query, setQuery] = useState("");
-  const hash = decodeURIComponent(useLocation().hash.slice(1));
+  const location = useLocation();
+  const hash = decodeURIComponent(location.hash.slice(1));
+  // Որոնումից եկած՝ գտնված բառը մի պահ վառվում է և մարում (utils/find-flash.ts)
+  useFindFlash(location.pathname, "main");
   const shown = useMemo(() => {
-    const parsed = parseTelegramSearchQuery(query);
-    if (!parsed.normalized) return questions;
-    return questions.filter((item) => matchSearchableText(item.question, parsed) || matchSearchableText(item.answer, parsed));
+    if (!parseTelegramSearchQuery(query).normalized) return questions;
+    // Նույն որոնումը, ինչ ամբողջ բաժնում (հոմանիշներ, առանց բառի ներսում պատահական համընկնումների)
+    const found = new Set(searchEtiquette(query, 500, [], questions).flatMap((hit) => hit.href.startsWith("/church/questions#q-") ? [hit.href.slice("/church/questions#".length)] : []));
+    return questions.filter((item) => found.has(`q-${item.id}`));
   }, [query, questions]);
   const topics = (Object.keys(QUESTION_TOPICS) as QuestionTopic[]).map((topic) => ({ topic, items: shown.filter((item) => item.topic === topic) })).filter((group) => group.items.length);
 
@@ -115,7 +122,7 @@ export default function ChurchQuestions({ loaderData }: Route.ComponentProps) {
           <div className={`${card} px-1`}>
             {items.map((item, index) => (
               <details key={item.id} id={`q-${item.id}`} className={`group scroll-mt-24 ${index ? divider : ""}`}>
-                <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-3 py-2.5 text-[15px] font-medium text-ink [&::-webkit-details-marker]:hidden">
+                <summary onClick={onSummaryClick} className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-3 py-2.5 text-[15px] font-medium text-ink [&::-webkit-details-marker]:hidden">
                   {item.question}
                   <ChevronDown className="shrink-0 text-faint transition-transform group-open:rotate-180" aria-hidden="true" size={18} />
                 </summary>

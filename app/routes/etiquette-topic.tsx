@@ -1,4 +1,6 @@
 import { env } from "cloudflare:workers";
+import { useFindFlash } from "../utils/find-flash";
+import { onSummaryClick } from "../utils/smooth-details";
 import { Check, ChevronDown, ChevronLeft, ChevronRight, ExternalLink, Plus, X } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useLocation, useNavigate, useRevalidator, useRouteLoaderData } from "react-router";
@@ -139,7 +141,7 @@ function RuleItem({ rule, first, open, icon, children }: { rule: EtiquetteRule; 
   }, [open]);
   return (
     <details ref={ref} id={rule.id} className={`group scroll-mt-24 ${first ? "" : divider}`}>
-      <summary className="flex min-h-[56px] cursor-pointer list-none items-center gap-3 px-4 py-3 hover:bg-[rgb(217_181_111/8%)] [&::-webkit-details-marker]:hidden">
+      <summary onClick={onSummaryClick} className="flex min-h-[56px] cursor-pointer list-none items-center gap-3 px-4 py-3 hover:bg-[rgb(217_181_111/8%)] [&::-webkit-details-marker]:hidden">
         {icon}
         <span className="flex-1 text-[15.5px] leading-snug font-semibold text-ink">{rule.title}</span>
         <ChevronDown className="shrink-0 text-faint transition-transform group-open:rotate-180" aria-hidden="true" size={18} />
@@ -163,7 +165,10 @@ export default function EtiquetteTopic({ loaderData }: Route.ComponentProps) {
   const prev = ready[at - 1];
   const next = ready[at + 1];
   // Հղումով եկած կանոնը (#headscarf) բաց է։
-  const hash = decodeURIComponent(useLocation().hash.slice(1));
+  const location = useLocation();
+  const hash = decodeURIComponent(location.hash.slice(1));
+  // Որոնումից եկած՝ գտնված բառը մի պահ վառվում է և մարում (utils/find-flash.ts)
+  useFindFlash(location.pathname, "main");
 
   return (
     <PageShell>
@@ -215,7 +220,7 @@ export default function EtiquetteTopic({ loaderData }: Route.ComponentProps) {
           <div className={`${card} px-1`}>
             {topic.faq.map((item, index) => (
               <details key={item.q} id={`faq-${index}`} className={`group scroll-mt-24 ${index ? divider : ""}`}>
-                <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-3 py-2 text-[15px] font-medium text-ink [&::-webkit-details-marker]:hidden">
+                <summary onClick={onSummaryClick} className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-3 py-2 text-[15px] font-medium text-ink [&::-webkit-details-marker]:hidden">
                   {item.q}
                   <ChevronDown className="shrink-0 text-faint transition-transform group-open:rotate-180" aria-hidden="true" size={18} />
                 </summary>

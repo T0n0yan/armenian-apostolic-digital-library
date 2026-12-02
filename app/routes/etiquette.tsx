@@ -1,12 +1,12 @@
-import { ChevronRight, Search, X } from "lucide-react";
-import { useMemo, useRef } from "react";
+import { ChevronRight } from "lucide-react";
+import { useRef } from "react";
 import { Link, useSearchParams } from "react-router";
 import type { Route } from "./+types/etiquette";
 import { card, groupTitle, TopicIcon } from "../components/etiquette-ui";
 import { PageHeader, PageShell } from "../components/page-layout";
 import { SiteNav } from "../components/site-nav";
 import { ETIQUETTE_INTRO, ETIQUETTE_TOPICS, POPULAR_QUESTIONS } from "../data/etiquette";
-import { searchEtiquette } from "../utils/etiquette-search";
+import { ChurchSearchField, ChurchSearchResults } from "../components/church-search";
 import { CHURCH_TITLE } from "../data/church";
 import { seoMeta } from "../utils/seo";
 
@@ -23,13 +23,11 @@ const divider = "border-t border-[rgb(150_110_50/14%)]";
 
 /** «Վարք եկեղեցում»՝ որոնում, հաճախ տրվող հարցեր, բաժիններ, շուտով ավելացողները։ */
 export default function Etiquette() {
-  const [params, setParams] = useSearchParams();
+  const [params] = useSearchParams();
   const query = params.get("q") ?? "";
   const input = useRef<HTMLInputElement>(null);
-  const hits = useMemo(() => (query.trim() ? searchEtiquette(query) : []), [query]);
   const ready = ETIQUETTE_TOPICS.filter((topic) => topic.status !== "soon");
   const soon = ETIQUETTE_TOPICS.filter((topic) => topic.status === "soon");
-  const setQuery = (value: string) => setParams(value ? { q: value } : {}, { replace: true, preventScrollReset: true });
 
   return (
     <PageShell>
@@ -41,38 +39,10 @@ export default function Etiquette() {
         <p className="m-0 text-[14.5px] leading-[1.6] text-muted">{ETIQUETTE_INTRO}</p>
       </header>
 
-      <label className="search-field mt-5 flex min-h-[52px] items-center gap-2.5 pr-2 pl-4">
-        <Search aria-hidden="true" size={18} className="shrink-0 text-muted" />
-        <span className="sr-only">Փնտրել վարքի կանոններում</span>
-        <input ref={input} className="min-w-0 flex-1 border-0 bg-transparent text-[16px] text-ink outline-none placeholder:text-faint" type="search" enterKeyHint="search"
-          value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Օրինակ՝ գլխաշոր, մոմ, քահանա" />
-        {query ? <button type="button" className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-faint hover:text-ink" onClick={() => setQuery("")} aria-label="Մաքրել"><X aria-hidden="true" size={17} /></button> : null}
-      </label>
+      <ChurchSearchField ref={input} placeholder="Օրինակ՝ գլխաշոր, մոմ, քահանա" />
 
       {query.trim() ? (
-        <section className="mt-5 grid gap-2" aria-live="polite" aria-labelledby="etq-found">
-          <h2 className={groupTitle} id="etq-found">{hits.length ? `Գտնվեց՝ ${hits.length}` : "Ոչինչ չգտնվեց"}</h2>
-          {hits.length ? (
-            <ul className={`${card} m-0 list-none p-0`}>
-              {hits.map((hit, index) => (
-                <li key={hit.href} className={index ? divider : ""}>
-                  <Link className={`${row} items-start py-3`} to={hit.href}>
-                    <span className="grid min-w-0 flex-1 gap-0.5">
-                      <span className="text-[11.5px] font-semibold text-gold">{hit.topic}</span>
-                      <strong className="font-noto text-[15.5px] leading-snug font-semibold text-ink">{hit.title}</strong>
-                      <span className="line-clamp-2 text-[13px] leading-snug text-muted">{hit.text}</span>
-                    </span>
-                    <ChevronRight className="mt-6 shrink-0 text-faint" aria-hidden="true" size={18} />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className={`${card} m-0 px-4 py-4 text-[14px] leading-relaxed text-ink`}>
-              Այս հարցի պատասխանը դեռ չունենք։ <Link className="font-semibold text-gold-bright" to="/kap">Գրեք մեզ</Link>, և այն կավելացնենք։
-            </p>
-          )}
-        </section>
+        <ChurchSearchResults query={query.trim()} />
       ) : (
         <>
           

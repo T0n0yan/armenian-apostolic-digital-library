@@ -61,7 +61,7 @@ import { psalmNumber } from "../utils/psalm-number";
 import { RouteErrorPage } from "../components/error-page";
 import { loadSearchIndex, rootSearchState, searchTitles, translateQuery } from "../utils/local-search";
 import { normalizeTelegramSearchText } from "../../shared/telegram-search";
-import { useChurchSearch } from "../components/church-search";
+import { Marked, rememberHit, useChurchSearch } from "../components/church-search";
 import { recordMiss } from "../data/questions.server";
 import { buildSearchVocabulary, correctSearchQuery, type SearchCorrection, type SearchVocabulary } from "../../shared/search-correction";
 import { searchVocabulary } from "../data/search-correction.server";
@@ -69,6 +69,7 @@ import { PLACE_KINDS, placeThumbUrl, type PlaceKind } from "../utils/places";
 import { useRememberFind } from "../utils/find-flash";
 
 const PLACES_SECTION = "places";
+const CHURCH_SECTION = "church";
 
 function readDate(value: string | null) {
   return value && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : "";
@@ -133,9 +134,12 @@ export function meta({}: Route.MetaArgs) {
 /** «Սրբավայրեր» in the section list: the places page searches its own map. */
 function placesSectionRedirect(href: string) {
   const url = new URL(href);
-  if (url.searchParams.get("category") !== PLACES_SECTION) return;
+  const section = url.searchParams.get("category");
+  if (section !== PLACES_SECTION && section !== CHURCH_SECTION) return;
   const query = (url.searchParams.get("q") ?? "").trim().slice(0, 120);
-  throw redirect(query ? `/places?q=${encodeURIComponent(query)}` : "/places");
+  // «Կարգեր և վարքեր»-ը ունի իր որոնումը (ուղեցույցներ, վարք, ՀՏՀ)
+  const page = section === CHURCH_SECTION ? "/church" : "/places";
+  throw redirect(query ? `${page}?q=${encodeURIComponent(query)}` : page);
 }
 
 const EXACT_MATCHES = new Set(["exact-token", "exact-primary", "message-id"]);
@@ -518,6 +522,7 @@ const SearchForm = memo(function SearchForm({
                   {category.name}
                 </option>
               ))}
+              <option value={CHURCH_SECTION}>Կարգեր և վարքեր</option>
               <option value={PLACES_SECTION}>Սրբավայրեր</option>
             </select>
           </label>
@@ -894,10 +899,10 @@ function EtiquetteMatches({ query }: { query: string }) {
       <ul className="m-0 grid list-none gap-2 p-0 min-[560px]:grid-cols-2">
         {hits.map((hit) => (
           <li key={hit.href}>
-            <Link className="paper-card grid gap-0.5 px-3.5 py-2.5 text-inherit no-underline" to={hit.href}>
+            <Link className="paper-card grid gap-0.5 px-3.5 py-2.5 text-inherit no-underline" to={hit.href} onClick={() => rememberHit(hit)}>
               <span className="text-[11.5px] font-semibold text-gold-bright">{hit.topic}</span>
-              <strong className="font-noto text-[14px] leading-snug text-ink">{hit.title}</strong>
-              <span className="line-clamp-1 text-[12.5px] text-muted">{hit.text}</span>
+              <strong className="font-noto text-[14px] leading-snug text-ink"><Marked text={hit.title} mark={hit.titleMark} /></strong>
+              <span className="line-clamp-2 text-[12.5px] text-muted"><Marked text={hit.text} mark={hit.textMark} /></span>
             </Link>
           </li>
         ))}

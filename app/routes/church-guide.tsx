@@ -1,4 +1,5 @@
 import { env } from "cloudflare:workers";
+import { useFindFlash } from "../utils/find-flash";
 import { ArrowDown, ChevronDown, Pencil } from "lucide-react";
 import { useEffect } from "react";
 import { Link, useLocation } from "react-router";
@@ -67,7 +68,10 @@ function jump(id: string) {
 /** «Կարգեր և վարքեր»-ի ուղեցույցի էջ (Յոթ խորհուրդներ, Հիշատակության օրեր և այլն)։ */
 export default function ChurchGuide({ loaderData }: Route.ComponentProps) {
   const { guide, editor, hymns, videos, prev, next } = loaderData;
-  const hash = decodeURIComponent(useLocation().hash.slice(1));
+  const location = useLocation();
+  const hash = decodeURIComponent(location.hash.slice(1));
+  // Որոնումից եկած՝ գտնված բառը մի պահ վառվում է և մարում (utils/find-flash.ts)
+  useFindFlash(location.pathname, "main");
   const checked = guide.status === "published";
   const blocks = guide.body.blocks;
   const faq = guide.body.faq;
@@ -137,7 +141,7 @@ export default function ChurchGuide({ loaderData }: Route.ComponentProps) {
             <h2 className={sectionTitle} id="guide-faq">Հաճախ հարցնում են</h2>
             <span className={countBadge}>{faq.length}</span>
           </div>
-          <div className={`${card} px-1`} data-smooth-box>
+          <div className={`${card} px-1`}>
             {faq.map((item, index) => (
               <details key={item.q} id={`faq-${index}`} className={`guide-card group scroll-mt-24 ${index ? divider : ""}`}>
                 <summary onClick={onSummaryClick} className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-3 py-2 text-[15px] font-medium text-ink [&::-webkit-details-marker]:hidden">
