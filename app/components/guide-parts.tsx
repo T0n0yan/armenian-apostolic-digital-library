@@ -145,11 +145,13 @@ export type GuideNeighbor = { title: string; path: string } | null;
 /** Էջի վերջում՝ «Նախորդը / Հաջորդը» նույն խմբում։ */
 export function GuideNav({ prev, next }: { prev: GuideNeighbor; next: GuideNeighbor }) {
   if (!prev && !next) return null;
-  const tile = "paper-card grid min-h-[68px] content-center gap-0.5 rounded-card px-3.5 py-3 text-inherit no-underline";
+  // Երկուսն էլ կան՝ պիտակները («Նախորդը», «Հաջորդը») նույն գծին են, որ քարտերը սիմետրիկ երևան
+  // (առաջ ամեն քարտ իր տեքստը կենտրոնացնում էր առանձին, և երկար վերնագրի դեպքում պիտակները շեղվում էին)։
+  const tile = `paper-card grid min-h-[68px] gap-0.5 rounded-card px-3.5 py-3 text-inherit no-underline ${prev && next ? "content-start" : "content-center justify-items-center text-center"}`;
   return (
     <nav className={`mt-6 grid gap-2 ${prev && next ? "grid-cols-2" : "mx-auto w-full max-w-[260px]"}`} aria-label="Այլ ուղեցույցներ">
-      {prev ? <Link className={`${tile} ${next ? "" : "justify-items-center text-center"}`} to={prev.path}><span className="flex items-center gap-1 text-[12px] text-muted"><ChevronLeft aria-hidden="true" size={14} />Նախորդը</span><strong className="text-[14.5px] leading-snug font-semibold text-ink">{prev.title}</strong></Link> : null}
-      {next ? <Link className={`${tile} ${prev ? "text-right" : "justify-items-center text-center"}`} to={next.path}><span className={`flex items-center gap-1 ${prev ? "justify-end" : "justify-center"} text-[12px] text-muted`}>Հաջորդը<ChevronRight aria-hidden="true" size={14} /></span><strong className="text-[14.5px] leading-snug font-semibold text-ink">{next.title}</strong></Link> : null}
+      {prev ? <Link className={tile} to={prev.path}><span className="flex items-center gap-1 text-[12px] text-muted"><ChevronLeft aria-hidden="true" size={14} />Նախորդը</span><strong className="text-[14.5px] leading-snug font-semibold text-ink">{prev.title}</strong></Link> : null}
+      {next ? <Link className={`${tile} ${prev ? "text-right" : ""}`} to={next.path}><span className={`flex items-center gap-1 ${prev ? "justify-end" : "justify-center"} text-[12px] text-muted`}>Հաջորդը<ChevronRight aria-hidden="true" size={14} /></span><strong className="text-[14.5px] leading-snug font-semibold text-ink">{next.title}</strong></Link> : null}
     </nav>
   );
 }
