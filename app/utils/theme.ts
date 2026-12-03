@@ -7,6 +7,7 @@ import {
   THEME_STORAGE_KEY,
   type TextSizePreference,
   type ThemePreference,
+  uiScale,
 } from "../../shared/theme";
 
 export { THEME_STORAGE_KEY, TEXT_SIZE_DEFAULT, TEXT_SIZE_MAX, TEXT_SIZE_MIN, TEXT_SIZE_STORAGE_KEY, type TextSizePreference, type ThemePreference } from "../../shared/theme";
@@ -99,5 +100,8 @@ export function applyThemePreference(preference: ThemePreference) {
 }
 
 export function applyTextSize(size: TextSizePreference) {
-  window.document.documentElement.style.setProperty("--reading-size", `${size}px`);
+  const root = window.document.documentElement;
+  root.style.setProperty("--reading-size", `${size}px`);
+  // Ընթերցանության տեքստը px-ով է, ուստի UI-ի մասշտաբը նրան կրկնակի չի մեծացնում
+  root.style.setProperty("--ui-scale", String(uiScale(size)));
 }

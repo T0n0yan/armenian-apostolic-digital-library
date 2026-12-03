@@ -98,6 +98,7 @@ export default [
   route("church-media/:file", "routes/church-media.ts"),
   route("church/etiquette/:topic", "routes/etiquette-topic.tsx"),
   route("church/when", "routes/church-when.tsx"),
+  route("church/when/:id", "routes/church-when-item.tsx"),
   route("church/:section", "routes/church-guide.tsx"),
   route("church/:section/:block", "routes/church-guide-detail.tsx"),
   // Հին հասցեները՝ 301

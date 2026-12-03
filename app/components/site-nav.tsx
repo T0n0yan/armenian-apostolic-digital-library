@@ -202,7 +202,8 @@ export const SiteNav = memo(function SiteNav({ showAdminLink = false }: SiteNavP
               <X aria-hidden="true" size={18} />
             </button>
           </div>
-          {view === "settings" ? (
+          {/* Փակ մենյուի պարունակությունը DOM-ում չկա. նրա h2-ները չեն երևում վերնագրերի ծառում h1-ից առաջ */}
+          {!isOpen && !closing ? null : view === "settings" ? (
             <div className="menu-view no-scrollbar rounded-card max-h-[min(72svh,660px)] overflow-y-auto overscroll-contain pr-0.5" key="settings"><SettingsPanel /></div>
           ) : (
           <div className="menu-view no-scrollbar rounded-card grid max-h-[min(72svh,660px)] gap-3 overflow-y-auto overscroll-contain pr-0.5" key="main">

@@ -13,6 +13,7 @@ import { getGuide } from "../data/guides.server";
 import { newGuideBlockId } from "../utils/guide-old-ids";
 import { GUIDE_TAGS, isGuideSlug, parseGuideMore } from "../utils/guides";
 import { breadcrumbJsonLd, NOINDEX, seoMeta } from "../utils/seo";
+import { TextWithLists } from "../components/text-with-lists";
 
 // Ուղեցույցի մեկ բլոկի մանրամասն էջը (օր.՝ /church/sacraments/baptism)։ Տեքստը՝ բլոկի «more» դաշտից։
 export async function loader({ request, params }: Route.LoaderArgs) {
@@ -70,7 +71,7 @@ export default function ChurchGuideDetail({ loaderData }: Route.ComponentProps) 
         {more.sections.map((section, index) => (
           <section key={index} className={`${card} grid gap-2 px-4 py-4`}>
             {section.title ? <h2 className="m-0 text-[17px] font-semibold text-gold-bright">{section.title}</h2> : null}
-            <p className="reading-body m-0 whitespace-pre-line text-[15px] leading-[1.75] text-ink">{section.text}</p>
+            <TextWithLists className="reading-body text-[15px] leading-[1.75] text-ink" text={section.text} />
           </section>
         ))}
 
@@ -84,7 +85,7 @@ export default function ChurchGuideDetail({ loaderData }: Route.ComponentProps) 
                     {item.q}
                     <ChevronDown className="shrink-0 text-faint transition-transform group-open:rotate-180" aria-hidden="true" size={18} />
                   </summary>
-                  <p className="reading-body m-0 whitespace-pre-line px-3 pb-3 text-[14.5px] leading-[1.7] text-ink">{item.a}</p>
+                  <div className="grid gap-2 px-3 pb-3"><TextWithLists className="reading-body text-[14.5px] leading-[1.7] text-ink" text={item.a} /></div>
                 </details>
               ))}
             </div>

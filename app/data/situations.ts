@@ -6,7 +6,7 @@
 export type SituationLink = { title: string; url: string };
 
 export type Situation = {
-  /** Հասցեի խարիսխ՝ /church/when#<id> */
+  /** Էջի հասցեն՝ /church/when/<id> */
   id: string;
   title: string;
   /** Պատկերակ (SITUATION_ICONS) */
