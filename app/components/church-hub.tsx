@@ -9,24 +9,27 @@ export const SITUATION_ICONS: Record<Situation["icon"], LucideIcon> = {
 };
 
 /**
- * «Ի՞նչ է պատահել»՝ իրավիճակների կոմպակտ քարտեր (պատկերակը ձախում, տեքստը աջում)։ Հեռախոսում 2 սյունակ,
+ * «Ի՞նչ է պատահել»՝ իրավիճակների կոմպակտ քարտեր (պատկերակը ձախում, տեքստը աջում)։ Հեռախոսում 2 սյունակ (մեծ տառաչափով՝ 1),
  * կենտ վերջինը՝ ամբողջ լայնությամբ. լայն էկրանին 3 կամ 4 սյունակ, վերջին տողը՝ կենտրոնում։
  */
 export function SituationCards({ items }: { items: Array<Pick<Situation, "id" | "title" | "icon">> }) {
   return (
-    <ul className="m-0 grid list-none grid-cols-2 gap-2 p-0 [&>li:last-child:nth-child(odd)]:col-span-2 min-[720px]:flex min-[720px]:flex-wrap min-[720px]:justify-center">
+    // Container query rem-ով. մեծ տառաչափի դեպքում (16-ից մեծ) հեռախոսում 1 սյունակ, որ բառերը չկտրվեն
+    <div className="@container">
+    <ul className="m-0 grid list-none grid-cols-1 gap-2 p-0 @min-[22rem]:grid-cols-2 @min-[22rem]:[&>li:last-child:nth-child(odd)]:col-span-2 min-[720px]:flex min-[720px]:flex-wrap min-[720px]:justify-center">
       {items.map((item) => {
         const Icon = SITUATION_ICONS[item.icon];
         return (
           <li key={item.id} className="grid min-[720px]:basis-[calc((100%-1rem)/3)] min-[1024px]:basis-[calc((100%-1.5rem)/4)]">
             <Link className="paper-card flex min-h-16 items-center gap-2.5 rounded-card px-3 py-2.5 text-inherit no-underline" to={`/church/when/${item.id}`}>
               <span className={`${ringIcon} size-8`} aria-hidden="true"><Icon size={16} strokeWidth={1.7} /></span>
-              <span className="min-w-0 flex-1 text-left font-noto text-body-sm leading-snug font-semibold text-ink [overflow-wrap:anywhere]">{item.title}</span>
+              <span className="min-w-0 flex-1 text-left font-noto text-body-sm leading-snug font-semibold text-ink [overflow-wrap:break-word]">{item.title}</span>
             </Link>
           </li>
         );
       })}
     </ul>
+    </div>
   );
 }
 
