@@ -13,12 +13,18 @@ export type UploadTile = {
   /** Պահված ֆայլի բանալին (սերվերի պատասխանից)։ */
   key?: string;
   blob?: Blob;
+  /** Բրաուզերը չի կարող ցույց տալ (HEIC). սալիկում պատկերակ է։ */
+  noPreview?: boolean;
 };
 
 /** Ադմինի նկարի առավելագույնը (սերվերը նույնն է ստուգում)։ */
 export const PLACE_PHOTO_MAX_BYTES = 15_000_000;
 
 const ACCEPTED = new Set(["image/jpeg", "image/png", "image/webp"]);
+
+function isHeicFile(file: File) {
+  return /^image\/hei[cf]/u.test(file.type) || /\.hei[cf]$/iu.test(file.name);
+}
 
 /** Ֆայլի վերջավորությունը մեծատառերով (AVIF, HEIC…), որ սխալի տեքստը հասկանալի լինի։ */
 function extension(name: string) {
@@ -30,8 +36,13 @@ function extension(name: string) {
  * Նկարը պատրաստում է ուղարկելու. դառնում է թեթև WebP։ Եթե բրաուզերը չի կարողանում բացել այն
  * (օր.՝ AVIF կամ HEIC հին բրաուզերում), վերադարձնում է հասկանալի սխալ, ոչ թե լուռ բաց թողնում։
  */
-export async function preparePhoto(file: File, maxBytes: number): Promise<{ blob: Blob } | { error: string }> {
+export async function preparePhoto(file: File, maxBytes: number): Promise<{ blob: Blob; noPreview?: boolean } | { error: string }> {
   const blob = await toWebp(file).catch(() => file);
+  // Android-ի Chrome-ը HEIC չի բացում. ուղարկում ենք ինչպես կա, սերվերը դարձնում է WebP (Cloudflare Images)։
+  if (!ACCEPTED.has(blob.type) && isHeicFile(file)) {
+    if (file.size > maxBytes) return { error: `Շատ մեծ է (մինչև ${Math.round(maxBytes / 1_000_000)} ՄԲ)։` };
+    return { blob: file, noPreview: true };
+  }
   if (!ACCEPTED.has(blob.type)) {
     const ext = extension(file.name);
     return { error: `${ext ? `${ext} ձևաչափը` : "Այս ֆայլը"} չի բացվում։ Պահեք JPG կամ PNG։` };
