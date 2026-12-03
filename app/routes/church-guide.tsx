@@ -20,7 +20,6 @@ import { hymnCountsByHour } from "../data/hymns.server";
 import { listChurchAudio } from "../data/liturgy-text.server";
 import { guidePath, isGuideSlug, type Guide } from "../utils/guides";
 import { breadcrumbJsonLd, NOINDEX, seoMeta } from "../utils/seo";
-import { VesselsGallery } from "../vessels3d/gallery";
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   const guide = isGuideSlug(params.section) ? await getGuide(env.DB, params.section) : null;
@@ -87,8 +86,6 @@ export default function ChurchGuide({ loaderData }: Route.ComponentProps) {
         {guide.summary ? <p className="reading-body m-0 max-w-[520px] text-[15px] leading-[1.75] text-ink">{guide.summary}</p> : null}
       </header>
 
-      {/* Եկեղեցական սպասք՝ 3D (առայժմ միայն staging-ում) */}
-      {guide.slug === "symbols" ? <VesselsGallery /> : null}
 
       {blocks.length > 1 ? (
         <nav className="mt-7 grid gap-[11px]" aria-labelledby="guide-toc">
