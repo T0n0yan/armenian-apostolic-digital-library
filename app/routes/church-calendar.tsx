@@ -9,7 +9,7 @@ import { PageHeader, PageShell } from "../components/page-layout";
 import { SiteNav } from "../components/site-nav";
 import { listOverrides } from "../data/calendar.server";
 import { CHURCH_TITLE } from "../data/church";
-import { CALENDAR_KINDS, dayMonth, fastPeriods, MONTHS, todayLine, weekdayName, yearFeasts, type CalendarEntry } from "../utils/church-calendar";
+import { CALENDAR_KINDS, dayMonth, fastPeriods, MONTHS, todayLine, weekdayName, weekdayShort, yearFeasts, type CalendarEntry } from "../utils/church-calendar";
 import { yerevanDay } from "../utils/liturgy";
 import { breadcrumbJsonLd, seoMeta } from "../utils/seo";
 
@@ -31,10 +31,11 @@ export async function loader({ request }: Route.LoaderArgs) {
   const year = Number.isInteger(asked) && asked >= 2000 && asked <= 2100 ? asked : Number(today.slice(0, 4));
   const [overrides, admin] = await Promise.all([listOverrides(env.DB, year), getOptionalTelegramAdmin(request, env.DB).catch(() => null)]);
   const feasts = yearFeasts(year, overrides);
-  // Տարվա վերջում (դեկտեմբեր կամ այլևս տոն չկա)՝ հաջորդ տարվա հունվարն էլ
+  // Տարվա վերջում (դեկտեմբեր կամ այլևս տոն չկա)՝ հաջորդ տարվա հունվարն ու փետրվարը էլ
+  // (նույն yearFeasts-ն ու ուղղումներն են «Այսօր» քարտի «Հաջորդը»-ի հետևում)
   const current = today.startsWith(`${year}-`);
   const nextStart = current && (today.slice(5, 7) === "12" || !feasts.some((entry) => entry.day > today))
-    ? yearFeasts(year + 1, await listOverrides(env.DB, year + 1).catch(() => [])).filter((entry) => entry.day.slice(5, 7) === "01")
+    ? yearFeasts(year + 1, await listOverrides(env.DB, year + 1).catch(() => [])).filter((entry) => entry.day.slice(5, 7) <= "02")
     : [];
   return { year, today: todayLine(today, current ? overrides : []), feasts, nextStart, periods: fastPeriods(year), editor: can(admin, "guides") };
 }
@@ -53,7 +54,12 @@ function MonthList({ name, items, today, id }: { name: string; items: Row[]; tod
         {items.map((entry, index) => (
           <li key={`${entry.day}-${entry.title}`} id={items.findIndex((item) => item.day === entry.day) === index ? entry.day : undefined} data-day={entry.day}
             className={`flex scroll-mt-24 items-center gap-3 px-4 py-2.5 ${index ? divider : ""} ${entry.day === today ? "bg-[rgb(217_181_111/14%)]" : ""}`}>
-            <span className="w-[96px] shrink-0 text-sm leading-snug text-muted">{dateLabel(entry.day)}</span>
+            {/* Մեծ թիվ + կրճատ օր (ամիսը արդեն վերնագրում է), էկրանի ընթերցիչին՝ ամբողջական ամսաթիվը */}
+            <span className="grid w-11 shrink-0 justify-items-center leading-none" aria-hidden="true">
+              <span className="font-noto text-xl font-semibold tabular-nums text-ink">{Number(entry.day.slice(8, 10))}</span>
+              <span className="mt-1 text-sm text-muted">{weekdayShort(entry.day)}</span>
+            </span>
+            <span className="sr-only">{dateLabel(entry.day)}</span>
             <span className="grid min-w-0 flex-1 gap-1">
               <span className={`text-base leading-snug text-ink ${entry.kind === "taghavar" || entry.today ? "font-semibold" : ""}`}>{entry.title}</span>
               {entry.today ? null : <span className={`w-fit rounded-chip px-2 py-0.5 text-sm font-semibold ${CALENDAR_KINDS[entry.kind].className}`}>{CALENDAR_KINDS[entry.kind].label}</span>}
@@ -65,10 +71,14 @@ function MonthList({ name, items, today, id }: { name: string; items: Row[]; tod
   );
 }
 
-/** Հասցեի #օրը (կամ այսօրը)՝ էկրանի մեջտեղում. եթե այդ օրը տող չունի, ամենամոտ հաջորդը։ Անցած ամիսը բացվում է։ */
+/**
+ * Հասցեի #օրը (կամ այսօրը)՝ էկրանի մեջտեղում. եթե այդ օրը տող չունի, ամենամոտ հաջորդը։ Անցած ամիսը բացվում է։
+ * Հասցեով եկած տողը 2 վրկ նուրբ ընդգծվում է (անիմացիան՝ app.css, .calendar-flash)։
+ */
 function useScrollToDay(fallback: string | null) {
   useEffect(() => {
-    const wanted = /^#\d{4}-\d{2}-\d{2}$/.test(window.location.hash) ? window.location.hash.slice(1) : fallback;
+    const asked = /^#\d{4}-\d{2}-\d{2}$/.test(window.location.hash) ? window.location.hash.slice(1) : null;
+    const wanted = asked ?? fallback;
     if (!wanted) return;
     const rows = Array.from(document.querySelectorAll<HTMLElement>("[data-day]"));
     const target = rows.find((row) => (row.dataset.day ?? "") >= wanted);
@@ -76,6 +86,10 @@ function useScrollToDay(fallback: string | null) {
     const folded = target.closest("details");
     if (folded) folded.open = true;
     target.scrollIntoView({ block: "center" });
+    if (!asked) return;
+    target.classList.add("calendar-flash");
+    const timer = window.setTimeout(() => target.classList.remove("calendar-flash"), 2000);
+    return () => window.clearTimeout(timer);
   }, [fallback]);
 }
 
@@ -116,7 +130,15 @@ export default function ChurchCalendar({ loaderData }: Route.ComponentProps) {
         </details>
       ) : null}
       {coming.map((month) => <MonthList key={month.name} name={month.name} items={month.items} today={today.day} id={`m-${month.index}`} />)}
-      {nextStart.length ? <MonthList name={`${MONTHS[0]} ${year + 1}`} items={nextStart} today={today.day} id="m-next" /> : null}
+      {MONTHS.slice(0, 2).map((name, index) => {
+        const items = nextStart.filter((entry) => Number(entry.day.slice(5, 7)) === index + 1);
+        return items.length ? <MonthList key={name} name={`${name} ${year + 1}`} items={items} today={today.day} id={`m-next-${index}`} /> : null;
+      })}
+      {current ? (
+        <p className="mt-4 mb-0 text-center">
+          <Link className="search-field inline-flex min-h-11 items-center rounded-full px-5 text-base font-semibold text-gold-bright no-underline" to={`?year=${year + 1}`}>Շարունակությունը՝ {year + 1} →</Link>
+        </p>
+      ) : null}
 
       <section className="mt-6 grid gap-2" aria-labelledby="fasts">
         <h2 className={groupTitle} id="fasts">Պահքեր</h2>

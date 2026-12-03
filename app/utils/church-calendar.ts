@@ -166,6 +166,9 @@ export function todayLine(day: string, overrides: CalendarOverride[] = []) {
 export const MONTHS = ["Հունվար", "Փետրվար", "Մարտ", "Ապրիլ", "Մայիս", "Հունիս", "Հուլիս", "Օգոստոս", "Սեպտեմբեր", "Հոկտեմբեր", "Նոյեմբեր", "Դեկտեմբեր"];
 export const WEEKDAYS = ["Կիրակի", "Երկուշաբթի", "Երեքշաբթի", "Չորեքշաբթի", "Հինգշաբթի", "Ուրբաթ", "Շաբաթ"];
 export const weekdayName = (day: string) => WEEKDAYS[weekday(day)];
+/** Շաբաթվա օրվա կրճատ անունը (օրացույցի նեղ սյունակի համար)։ */
+export const WEEKDAYS_SHORT = ["կիր.", "երկ.", "երք.", "չրք.", "հնգ.", "ուրբ.", "շբթ."];
+export const weekdayShort = (day: string) => WEEKDAYS_SHORT[weekday(day)];
 /** «6 հունվարի»՝ YYYY-MM-DD-ից (տեղական ժամային գոտին չի ազդում)։ */
 export const dayMonth = (day: string) => formatDayMonth(new Date(Number(day.slice(0, 4)), Number(day.slice(5, 7)) - 1, Number(day.slice(8, 10))));
 
