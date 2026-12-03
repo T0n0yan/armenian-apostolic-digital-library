@@ -20,6 +20,7 @@ import { getTodayAndNext } from "../utils/church-calendar";
 import { guidePath } from "../utils/guides";
 import { yerevanDay } from "../utils/liturgy";
 import { seoMeta } from "../utils/seo";
+import { TextWithLists } from "../components/text-with-lists";
 
 export function meta({}: Route.MetaArgs) {
   return seoMeta({ title: `${CHURCH_TITLE} — Apostolic.am`, description: `${CHURCH_SUBTITLE}՝ պարզ և կարճ։`, path: "/church" });
@@ -46,7 +47,11 @@ export async function loader({ request }: Route.LoaderArgs) {
   const day = yerevanDay();
   const [guides, overrides, questions] = await Promise.all([
     listGuides(env.DB),
-    remember(env.DB, `calendar-${day.slice(0, 4)}`, 600_000, () => listOverrides(env.DB, Number(day.slice(0, 4)))).catch(() => []),
+    // Այս և հաջորդ տարվա ուղղումները՝ նույնը, ինչ օրացույցն է ցույց տալիս («Հաջորդը»-ն էլ համընկնում է)
+    Promise.all([0, 1].map((shift) => {
+      const year = Number(day.slice(0, 4)) + shift;
+      return remember(env.DB, `calendar-${year}`, 600_000, () => listOverrides(env.DB, year)).catch(() => []);
+    })).then((lists) => lists.flat()),
     remember(env.DB, "church-questions", 60_000, () => listQuestions(env.DB)).catch(() => []),
   ]);
   const featured = FEATURED_QUESTIONS.map((id) => questions.find((item) => item.id === id)).filter((item) => item !== undefined);
@@ -91,10 +96,11 @@ export default function Church({ loaderData }: Route.ComponentProps) {
 
       <section className="mt-8 grid gap-3" id="sections" aria-labelledby="church-all">
         <h2 className="sr-only" id="church-all">Բոլոր բաժինները</h2>
-        <div className="grid gap-6 min-[1024px]:grid-cols-2 min-[1024px]:gap-x-5">
+        {/* Դեսքթոփում՝ CSS սյունակներ. խմբերը չեն կտրվում, սյունակները հավասարակշռվում են առանց անցքերի */}
+        <div className="grid gap-6 min-[1024px]:block min-[1024px]:columns-2 min-[1024px]:gap-x-5">
           {groups.map((group) => (
-            <section key={group.key} className="grid content-start gap-2.5" aria-labelledby={`church-${group.key}`}>
-              <h2 className={h2} id={`church-${group.key}`}>{group.title}</h2>
+            <section key={group.key} className="grid content-start gap-2.5 break-inside-avoid min-[1024px]:mb-6" aria-labelledby={`church-${group.key}`}>
+              <h3 className={h2} id={`church-${group.key}`}>{group.title}</h3>
               <ul className="paper-card m-0 list-none overflow-hidden rounded-card p-0">
                 {group.items.map((section, index) => (
                   <li key={section.slug} className={index ? "border-t border-edge" : ""}>
@@ -126,7 +132,7 @@ export default function Church({ loaderData }: Route.ComponentProps) {
                     <ChevronDown className="shrink-0 text-gold transition-transform group-open:rotate-180" aria-hidden="true" size={18} />
                   </summary>
                   <div className="grid gap-2 px-4 pb-4">
-                    <p className="reading-body m-0 whitespace-pre-line text-base leading-[1.65] text-ink">{item.answer}</p>
+                    <TextWithLists className="reading-body text-base leading-[1.65] text-ink" text={item.answer} />
                     <Link className="inline-flex min-h-11 w-fit items-center text-sm font-semibold text-gold-bright" to={`/church/questions#q-${item.id}`}>Ավելին →</Link>
                   </div>
                 </details>

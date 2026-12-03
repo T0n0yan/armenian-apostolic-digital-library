@@ -364,6 +364,9 @@
   box-shadow: 0 1px 2px rgb(40 20 40 / 6%);
   transition: border-color 160ms ease, box-shadow 160ms ease;
 }
+/* Դաշտի ներսում ուղղանկյուն շրջանակ չկա. focus-ը՝ ամբողջ կլորացված դաշտի վրա, կայքի միասնական ոճով */
+.search-field input:focus-visible { outline: none; }
+.search-field:has(input:focus-visible) { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
 .search-field:focus-within, .search-field.is-open { border-color: rgb(217 181 111 / 55%); box-shadow: 0 0 0 3px rgb(217 181 111 / 14%); }
 .search-go {
   display: grid; place-items: center; flex-shrink: 0; width: 40px; height: 40px; padding: 0;
@@ -1220,3 +1223,13 @@ li[data-audio-playing] > a:not(.aspect-square)::after {
 }
 /* Գլխավոր էջի բաժնի քարտում՝ սլաքից ձախ, մեջտեղում։ */
 li[data-audio-playing] > a.paper-card.flex::after { top: 50%; right: 46px; translate: 0 -50%; }
+
+/* Տեքստի մեջ փոքր հղման սեղմման տարածքը՝ 44px բարձրություն, առանց տեսքը փոխելու */
+.hit-44 { position: relative; }
+.hit-44::after { content: ""; position: absolute; inset-inline: 0; top: 50%; height: 44px; transform: translateY(-50%); }
+
+/* Օրացույց. հասցեով (#2026-12-06) եկած տողը 2 վրկ նուրբ ընդգծվում է, առանց անիմացիայի՝ պարզապես ֆոնով */
+.calendar-flash { background-color: rgb(217 181 111 / 30%); animation: calendar-flash 2s ease-out; }
+@keyframes calendar-flash { from { background-color: rgb(217 181 111 / 45%); } to { background-color: rgb(217 181 111 / 14%); } }
+@media (prefers-reduced-motion: reduce) { .calendar-flash { animation: none; } }
+html[data-motion="reduced"] .calendar-flash { animation: none; }
