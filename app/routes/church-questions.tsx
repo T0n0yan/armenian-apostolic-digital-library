@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useFetcher, useLocation } from "react-router";
 import type { Route } from "./+types/church-questions";
 import { can, getOptionalTelegramAdmin } from "../auth/admin.server";
-import { ChurchSearchResults } from "../components/church-search";
+import { useChurchFind, useChurchSearchSheet } from "../components/church-search";
 import { card, groupTitle } from "../components/etiquette-ui";
 import { PageHeader, PageShell } from "../components/page-layout";
 import { SiteNav } from "../components/site-nav";
@@ -19,9 +19,8 @@ import { rateKey, tooMany, withinRateLimit, type RateLimiter } from "../utils/ra
 import { ASK_URL, QUESTION_TOPICS, SUBMISSION_LIMITS, type QuestionTopic } from "../utils/questions";
 import { breadcrumbJsonLd, seoMeta } from "../utils/seo";
 import { parseTelegramSearchQuery } from "../../shared/telegram-search";
-import { searchEtiquette } from "../utils/etiquette-search";
 
-const TITLE = "Հարց ու պատասխան";
+const TITLE = "Հաճախ տրվող հարցեր";
 
 export function meta({}: Route.MetaArgs) {
   return seoMeta({
@@ -84,12 +83,15 @@ export default function ChurchQuestions({ loaderData }: Route.ComponentProps) {
   const hash = decodeURIComponent(location.hash.slice(1));
   // Որոնումից եկած՝ գտնված բառը մի պահ վառվում է և մարում (utils/find-flash.ts)
   useFindFlash(location.pathname, "main");
+  const search = useChurchSearchSheet();
+  // Նույն որոնումը, ինչ ամբողջ բաժնում (լատինատառ, արմատ, տառասխալ, հոմանիշներ). ինդեքսը բեռնվում է առաջին տառից
+  const typed = Boolean(parseTelegramSearchQuery(query).normalized);
+  const { result } = useChurchFind(query, typed);
   const shown = useMemo(() => {
-    if (!parseTelegramSearchQuery(query).normalized) return questions;
-    // Նույն որոնումը, ինչ ամբողջ բաժնում (հոմանիշներ, առանց բառի ներսում պատահական համընկնումների)
-    const found = new Set(searchEtiquette(query, 500, [], questions).flatMap((hit) => hit.href.startsWith("/church/questions#q-") ? [hit.href.slice("/church/questions#".length)] : []));
+    if (!typed) return questions;
+    const found = new Set((result?.hits ?? []).flatMap((hit) => hit.doc.href.startsWith("/church/questions#q-") ? [hit.doc.href.slice("/church/questions#".length)] : []));
     return questions.filter((item) => found.has(`q-${item.id}`));
-  }, [query, questions]);
+  }, [typed, result, questions]);
   const topics = (Object.keys(QUESTION_TOPICS) as QuestionTopic[]).map((topic) => ({ topic, items: shown.filter((item) => item.topic === topic) })).filter((group) => group.items.length);
 
   useEffect(() => {
@@ -102,6 +104,7 @@ export default function ChurchQuestions({ loaderData }: Route.ComponentProps) {
     <PageShell>
       <SiteNav />
       <PageHeader backTo="/church" backLabel={CHURCH_TITLE} title="" showSearch={false} />
+      {search.sheet}
       <header className="mt-2 grid gap-1.5 px-1">
         <h1 className="m-0 font-noto text-[28px] leading-[36px] font-semibold tracking-[-0.3px] text-ink min-[560px]:text-[34px] min-[560px]:leading-[42px]">{TITLE}</h1>
         <p className="m-0 text-[14.5px] leading-[1.6] text-muted">Կարճ պատասխաններ հաճախ տրվող հարցերին։</p>
@@ -116,7 +119,12 @@ export default function ChurchQuestions({ loaderData }: Route.ComponentProps) {
         {query ? <button type="button" className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-faint hover:text-ink" onClick={() => setQuery("")} aria-label="Մաքրել"><X aria-hidden="true" size={17} /></button> : null}
       </label>
 
-      {query.trim() && !shown.length ? <ChurchSearchResults query={query.trim()} /> : topics.map(({ topic, items }) => (
+      {typed && !shown.length ? (
+        <div className="mt-5 grid gap-2 px-1">
+          <p className="m-0 text-base text-ink">Այս հարցերում «{query.trim()}» չգտանք։</p>
+          <button type="button" className="search-field min-h-11 w-fit cursor-pointer rounded-full px-4 text-base font-semibold text-gold-bright" onClick={() => search.openWith(query.trim())}>Փնտրել ամբողջ բաժնում</button>
+        </div>
+      ) : topics.map(({ topic, items }) => (
         <section key={topic} className="mt-6 grid gap-2" aria-labelledby={`topic-${topic}`}>
           <h2 className={groupTitle} id={`topic-${topic}`}>{QUESTION_TOPICS[topic]}</h2>
           <div className={`${card} px-1`}>
