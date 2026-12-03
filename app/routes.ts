@@ -56,10 +56,12 @@ export default [
   route("admin/places/:id", "routes/admin-place.tsx"),
   route("admin/places/:id/video", "routes/admin-place-video.ts"),
   route("admin/places/:id/3d", "routes/admin-church-model.tsx"),
+  route("admin/places/:id/photo", "routes/admin-place-photo.ts"),
   route("admin/telegram-file/:fileId", "routes/admin-telegram-file.ts"),
   // Sacred places: the map, one place, and their pictures from R2.
   route("places", "routes/places.tsx"),
   route("places/new", "routes/place-new.tsx"),
+  route("places/new/photo", "routes/place-new-photo.ts"),
   route("places/:id", "routes/place.tsx"),
   route("place-media/:placeId/:file", "routes/place-media.ts"),
   route("api/place-visits", "routes/place-visits.ts"),
