@@ -139,7 +139,7 @@ export default function AdminPatarag({ loaderData, actionData }: Route.Component
           {audio && lines.length ? <><h3 className="m-0 mt-2 text-[14px] font-bold">Տողերի ժամանակները</h3><TimingMarker lines={lines} url={audio.url} /></> : null}
         </section>
 
-        <h2 className="m-0 px-1 text-[12px] font-bold tracking-[1.2px] text-gold uppercase">Տողեր ({lines.length})</h2>
+        <h2 className="m-0 px-1 text-sm font-semibold tracking-normal text-gold">Տողեր ({lines.length})</h2>
         {lines.map((line) => editing === line.id
           ? <LineForm key={line.id} line={line} nextSort={nextSort} onDone={() => setEditing(null)} />
           : (
@@ -149,7 +149,7 @@ export default function AdminPatarag({ loaderData, actionData }: Route.Component
             </button>
           ))}
 
-        <h2 className="m-0 px-1 text-[12px] font-bold tracking-[1.2px] text-gold uppercase"><Plus aria-hidden="true" size={13} className="inline" /> Նոր տող</h2>
+        <h2 className="m-0 px-1 text-sm font-semibold tracking-normal text-gold"><Plus aria-hidden="true" size={13} className="inline" /> Նոր տող</h2>
         <LineForm key={`new-${lines.length}`} nextSort={nextSort} />
       </div>
     </PageShell>

@@ -113,7 +113,7 @@ export default function AdminGuide({ loaderData, actionData }: Route.ComponentPr
         </section>
 
         {kind === "guide" ? (<>
-          <h2 className="m-0 px-1 text-[12px] font-bold tracking-[1.2px] text-gold uppercase">Բլոկներ ({blocks.length})</h2>
+          <h2 className="m-0 px-1 text-sm font-semibold tracking-normal text-gold">Բլոկներ ({blocks.length})</h2>
           {blocks.map((block, index) => (
             <section key={index} className={`${panelSection} grid gap-3`}>
               <div className="flex flex-wrap items-center gap-1.5">
@@ -148,7 +148,7 @@ export default function AdminGuide({ loaderData, actionData }: Route.ComponentPr
           ))}
           <button className={`${small} w-fit`} type="button" onClick={() => setBlocks((old) => [...old, { id: `b${old.length + 1}`, title: "", text: "" }])}><Plus aria-hidden="true" size={14} />Ավելացնել բլոկ</button>
 
-          <h2 className="m-0 mt-2 px-1 text-[12px] font-bold tracking-[1.2px] text-gold uppercase">Հաճախ հարցնում են ({faq.length})</h2>
+          <h2 className="m-0 mt-2 px-1 text-sm font-semibold tracking-normal text-gold">Հաճախ հարցնում են ({faq.length})</h2>
           {faq.map((item, index) => (
             <section key={index} className={`${panelSection} grid gap-3`}>
               <div className="flex items-center gap-1.5">

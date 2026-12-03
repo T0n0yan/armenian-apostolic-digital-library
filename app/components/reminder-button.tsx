@@ -255,7 +255,7 @@ export function ReminderButton({ materialId, title, className, label = false, pa
         ) : null}
 
         <div className="grid gap-1.5">
-          <span className="px-1 text-[11px] font-bold tracking-[0.4px] text-gold uppercase">Ինչպես հիշեցնել</span>
+          <span className="px-1 text-sm font-semibold tracking-normal text-gold">Ինչպես հիշեցնել</span>
           <div className="grid grid-cols-2 gap-1.5 rounded-button bg-subtle p-1" role="radiogroup" aria-label="Ինչպես հիշեցնել">
             <button className={segment(channel === "push")} type="button" role="radio" aria-checked={channel === "push"} onClick={() => setChannel("push")}>🔔 Ծանուցում</button>
             <button className={segment(channel === "calendar")} type="button" role="radio" aria-checked={channel === "calendar"} onClick={() => setChannel("calendar")}>📅 Օրացույց</button>

@@ -43,7 +43,7 @@ export function DailyVerseCard() {
         <svg width="14" height="14" viewBox="0 0 12 12" fill="currentColor"><path d="M5.2 0h1.6v4.4H11V6H6.8v6H5.2V6H1V4.4h4.2Z" /></svg>
         <span className="h-px flex-1 bg-[linear-gradient(90deg,rgb(217_181_111/60%),transparent)]" />
       </span>
-      <span className="text-[10.5px] font-bold tracking-[2.6px] text-gold uppercase">Աստվածաշունչն ասում է</span>
+      <span className="text-sm font-semibold tracking-normal text-gold">Աստվածաշունչն ասում է</span>
       <blockquote className="m-0 max-w-[34ch] font-book text-[18px] leading-[1.65] text-ink [text-wrap:balance] min-[560px]:text-[20px] min-[860px]:max-w-[78ch] min-[860px]:leading-[1.55] min-[1200px]:max-w-[88ch]">
         {/* Verses that already quote a speaker keep their own quotation marks. */}
         {closeQuotes(verse.text.includes("«") ? verse.text : `«${verse.text}»`)}

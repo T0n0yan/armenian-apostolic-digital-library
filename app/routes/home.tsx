@@ -57,7 +57,7 @@ function TodayLine({today}: { today: ReturnType<typeof todayLine> }) {
     const parts = [...today.feasts, today.fast ? "Պահք" : ""].filter(Boolean);
     if (!parts.length) return null;
     return (<Link className="mx-auto mt-1 flex w-fit max-w-full items-center gap-2 px-3 py-1 text-center text-[13.5px] leading-snug text-ink no-underline" to={`/church/calendar#${today.day}`}>
-        <span className="text-[11px] font-bold tracking-[1.2px] text-gold uppercase">Այսօր</span>
+        <span className="text-sm font-semibold tracking-normal text-gold">Այսօր</span>
         <span className="min-w-0">{parts.join(" · ")}</span>
     </Link>);
 }
@@ -185,7 +185,7 @@ export default function Home({loaderData}: Route.ComponentProps) {
         <div className="hero-rise hero-rise-delay-2 mt-1"><DailyVerseCard/></div>
         <HomeSearch/>
         <section className="mt-4 grid gap-3" aria-labelledby="categories-title">
-            <h2 className="m-0 flex items-center gap-3 px-1 text-[12px] font-semibold tracking-[1.6px] text-gold uppercase" id="categories-title">
+            <h2 className="m-0 flex items-center gap-3 px-1 text-sm font-semibold tracking-normal text-gold" id="categories-title">
                 Բաժիններ
                 <span className="h-px flex-1 bg-[linear-gradient(90deg,rgb(217_181_111/45%),transparent)]" aria-hidden="true"/>
             </h2>

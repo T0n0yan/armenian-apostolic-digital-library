@@ -28,7 +28,7 @@ export function TopicIcon({ slug, size = 22 }: { slug: string; size?: number }) 
 
 /** Խմբավորված ցուցակի քարտը և խմբի վերնագիրը (բաց, կոկիկ ոճ)։ */
 export const card = "paper-panel rounded-card";
-export const groupTitle = "m-0 px-1 text-[12px] font-bold tracking-[1.2px] text-gold uppercase";
+export const groupTitle = "m-0 px-1 text-sm font-semibold tracking-normal text-gold";
 
 /** «Կարգեր և վարքեր»-ի ենթաբաժինների պատկերակները (ուղեցույցի `icon` դաշտը)։ */
 export const CHURCH_ICONS: Record<string, LucideIcon> = {

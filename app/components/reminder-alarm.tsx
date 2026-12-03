@@ -203,7 +203,7 @@ export function ReminderAlarm() {
           {counting ? <span className="absolute -right-1 -bottom-1 grid size-6 place-items-center rounded-full bg-[linear-gradient(135deg,#e2c27e,#b07d2e)] text-[12px] font-bold text-[#2a1708] tabular-nums">{secondsLeft}</span> : null}
         </span>
         <div className="grid min-w-0 gap-0.5">
-          <span className="text-[11px] font-bold tracking-[0.4px] text-gold uppercase">{counting ? `Զանգը՝ ${secondsLeft} վայրկյանից` : "Ժամանակն է կարդալու"}</span>
+          <span className="text-sm font-semibold tracking-normal text-gold">{counting ? `Զանգը՝ ${secondsLeft} վայրկյանից` : "Ժամանակն է կարդալու"}</span>
           <strong className="line-clamp-2 text-[14.5px] leading-snug text-ink">{current.title}</strong>
         </div>
         <button className="grid size-9 cursor-pointer place-items-center self-start rounded-full border-0 bg-transparent text-muted" type="button" onClick={dismiss} aria-label="Փակել"><X aria-hidden="true" size={17} /></button>

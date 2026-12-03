@@ -48,7 +48,9 @@ const quickItems = [
 // Փոքր սալիկ (պատկերակ վերևում, անունը տակը)՝ գլխավոր էջեր և «Այլ»։
 const smallTileClass = "menu-tile flex min-h-[64px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-control px-0.5 text-center text-[11px] leading-tight font-semibold text-muted no-underline outline-none hover:text-ink focus-visible:ring-3 focus-visible:ring-[rgb(217_181_111/34%)]";
 // Միայն պատկերակով սալիկ (կարգավորումներ, օգնություն, տեղադրել)։
-const iconTileClass = "menu-tile grid min-h-12 cursor-pointer place-items-center rounded-control text-gold no-underline outline-none hover:text-gold-bright focus-visible:ring-3 focus-visible:ring-[rgb(217_181_111/34%)]";
+const iconTileClass = "menu-tile grid min-h-[64px] cursor-pointer content-center justify-items-center gap-1 rounded-control px-1 py-2 text-gold no-underline outline-none hover:text-gold-bright";
+/** Պատկերակի տակի փոքր անունը (առանց տեքստի կոճակ չլինի)։ */
+const iconTileLabel = "text-center text-sm leading-tight font-semibold text-ink";
 // Ամբողջ լայնությամբ սալիկ՝ պատկերակ և անուն մեկ տողում (կառավարում, մուտք)։
 const rowTileClass = "menu-tile flex min-h-12 items-center justify-center gap-2 rounded-control px-3 text-[13px] font-semibold no-underline outline-none focus-visible:ring-3 focus-visible:ring-[rgb(217_181_111/34%)]";
 // Բաժնի սալիկ մենյուում (2 սյուն)։
@@ -189,7 +191,7 @@ export const SiteNav = memo(function SiteNav({ showAdminLink = false }: SiteNavP
         aria-modal={isOpen || undefined}
         role={isOpen ? "dialog" : undefined}
       >
-        <div className="menu-panel mb-3 w-[min(360px,calc(100vw-24px))] overflow-hidden rounded-panel p-3" data-open={isOpen || undefined} data-closing={closing || undefined} aria-hidden={!isOpen}>
+        <div className="menu-panel mb-3 w-[min(360px,calc(100vw-24px))] overflow-hidden rounded-panel p-3" data-open={isOpen || undefined} data-closing={closing || undefined} aria-hidden={!isOpen} inert={!isOpen}>
           <div className="flex items-center justify-between px-2 pt-1 pb-2">
             {view === "settings" ? (
               <button className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border-0 bg-transparent px-1 text-[13px] font-bold text-gold-bright" type="button" onClick={() => setView("main")}>
@@ -226,7 +228,7 @@ export const SiteNav = memo(function SiteNav({ showAdminLink = false }: SiteNavP
 
             {topicItems.length > 0 ? (
               <section className="grid gap-1" aria-labelledby="menu-topics">
-                <h2 className="m-0 px-2 text-[11px] font-bold tracking-[1.2px] text-gold uppercase" id="menu-topics">Բաժիններ</h2>
+                <h2 className="m-0 px-2 text-sm font-semibold tracking-normal text-gold" id="menu-topics">Բաժիններ</h2>
                 <ul className="m-0 grid list-none grid-cols-2 gap-1.5 p-0">
                   {topicItems.map((topic) => {
                     return (
@@ -259,7 +261,7 @@ export const SiteNav = memo(function SiteNav({ showAdminLink = false }: SiteNavP
             <section className="grid gap-2 border-t border-edge pt-3" aria-label="Կարգավորումներ և օգնություն">
               {/* Վերնագիրը և նամակների կոճակը մեկ տողում (նամակները՝ միայն երկու կողմին, root-ը ուրիշներին null է տալիս)։ */}
               <div className="flex min-h-7 items-center justify-between">
-                <h2 className="m-0 px-2 text-[11px] font-bold tracking-[1.2px] text-gold uppercase">Կարգավորումներ</h2>
+                <h2 className="m-0 px-2 text-sm font-semibold tracking-normal text-gold">Կարգավորումներ</h2>
                 {/* Չատը փակ է (PRIVATE_CHAT_OPEN), կոճակը թաքցված է։ */}
                 {rootData?.privateChat && PRIVATE_CHAT_OPEN ? (
                   <NavLink className="relative mr-1 grid size-7 place-items-center rounded-full text-faint no-underline hover:text-gold-bright" to="/namak" aria-label="Նամակներ" title="Նամակներ" tabIndex={isOpen ? 0 : -1} onClick={() => setIsOpen(false)}>
@@ -268,22 +270,25 @@ export const SiteNav = memo(function SiteNav({ showAdminLink = false }: SiteNavP
                   </NavLink>
                 ) : null}
               </div>
-              {/* Միայն պատկերակներ (անունը՝ title-ում և էկրանի ընթերցողի համար), նույն ոճով։ */}
+              {/* Պատկերակ և տակը՝ փոքր անուն։ */}
               <ul className={`m-0 grid list-none gap-1.5 p-0 ${canInstall ? "grid-cols-3" : "grid-cols-2"}`}>
                 <li>
-                  <button className={`${iconTileClass} w-full`} type="button" tabIndex={isOpen ? 0 : -1} onClick={() => setView("settings")} aria-label="Լույս, տառատեսակ, տառաչափ" title="Լույս, տառատեսակ, տառաչափ">
+                  <button className={`${iconTileClass} w-full`} type="button" tabIndex={isOpen ? 0 : -1} onClick={() => setView("settings")} title="Լույս, տառատեսակ, տառաչափ">
                     <Settings2 aria-hidden="true" size={20} strokeWidth={1.8} />
+                    <span className={iconTileLabel}>Լույս և տառեր</span>
                   </button>
                 </li>
                 <li>
-                  <NavLink className={({ isActive }) => `${iconTileClass} ${isActive ? "text-gold-bright" : ""}`} to="/ognutyun" end tabIndex={isOpen ? 0 : -1} onClick={() => setIsOpen(false)} aria-label="Օգնություն՝ տեսանյութեր" title="Օգնություն">
+                  <NavLink className={({ isActive }) => `${iconTileClass} ${isActive ? "text-gold-bright" : ""}`} to="/ognutyun" end tabIndex={isOpen ? 0 : -1} onClick={() => setIsOpen(false)} title="Օգնություն՝ տեսանյութեր">
                     <CircleHelp aria-hidden="true" size={20} strokeWidth={1.8} />
+                    <span className={iconTileLabel}>Օգնություն</span>
                   </NavLink>
                 </li>
                 {canInstall ? (
                   <li>
-                    <button className={`${iconTileClass} w-full`} type="button" tabIndex={isOpen ? 0 : -1} onClick={() => { setIsOpen(false); window.dispatchEvent(new Event(INSTALL_REQUEST_EVENT)); }} aria-label="Ավելացնել գլխավոր էկրանին" title="Ավելացնել գլխավոր էկրանին">
+                    <button className={`${iconTileClass} w-full`} type="button" tabIndex={isOpen ? 0 : -1} onClick={() => { setIsOpen(false); window.dispatchEvent(new Event(INSTALL_REQUEST_EVENT)); }} title="Ավելացնել գլխավոր էկրանին">
                       <Smartphone aria-hidden="true" size={20} strokeWidth={1.8} />
+                      <span className={iconTileLabel}>Գլխավոր էկրան</span>
                     </button>
                   </li>
                 ) : null}
