@@ -168,3 +168,19 @@ export const WEEKDAYS = ["Կիրակի", "Երկուշաբթի", "Երեքշաբ
 export const weekdayName = (day: string) => WEEKDAYS[weekday(day)];
 /** «6 հունվարի»՝ YYYY-MM-DD-ից (տեղական ժամային գոտին չի ազդում)։ */
 export const dayMonth = (day: string) => formatDayMonth(new Date(Number(day.slice(0, 4)), Number(day.slice(5, 7)) - 1, Number(day.slice(8, 10))));
+
+/** Օրերի տարբերությունը (YYYY-MM-DD, նահանջ տարիներն էլ ճիշտ)։ */
+export const daysBetween = (from: string, to: string) => Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY_MS);
+
+export type TodayAndNext = ReturnType<typeof todayLine> & { next: { title: string; day: string; inDays: number } | null };
+
+/**
+ * «Այսօր» քարտը. այսօրվա տոները և պահքը, և հաջորդ տոնը (անցնում է տարվա սահմանը՝ դեկտեմբերից հունվար)։
+ * `day`-ը Երևանի օրն է (`yerevanDay()`), ուղղումները՝ ադմինից։ Մեռելոցները «հաջորդը» չեն համարվում։
+ */
+export function getTodayAndNext(day: string, overrides: CalendarOverride[] = []): TodayAndNext {
+  const year = Number(day.slice(0, 4));
+  const next = [...yearFeasts(year, overrides), ...yearFeasts(year + 1, overrides)]
+    .find((entry) => entry.day > day && (entry.kind === "taghavar" || entry.kind === "feast"));
+  return { ...todayLine(day, overrides), next: next ? { title: next.title, day: next.day, inDays: daysBetween(day, next.day) } : null };
+}

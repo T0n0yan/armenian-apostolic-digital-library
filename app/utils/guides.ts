@@ -64,7 +64,7 @@ export const GUIDE_SECTIONS = {
   year: "Տոներ և պահքեր",
   church: "Եկեղեցին և հավատը",
   conduct: "Վարք",
-  questions: "Հարց ու պատասխան",
+  questions: "Հաճախ տրվող հարցեր",
 } as const;
 export type GuideSection = keyof typeof GUIDE_SECTIONS;
 export const isGuideSection = (value: unknown): value is GuideSection => typeof value === "string" && value in GUIDE_SECTIONS;
