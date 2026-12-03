@@ -243,7 +243,8 @@
 
 @layer base {
   *, *::before, *::after { box-sizing: border-box; }
-  html { min-width: 320px; min-height: 100%; background: var(--page-bg); }
+  /* «Տառաչափ» կարգավորումը մեծացնում է ամբողջ UI-ը (rem-ով գրվածը), 100%-ը՝ բրաուզերի տառաչափից */
+  html { min-width: 320px; min-height: 100%; background: var(--page-bg); font-size: calc(100% * var(--ui-scale, 1)); }
   body { min-width: 320px; min-height: 100%; margin: 0; overflow-x: hidden; background: var(--body-background); color: var(--ink); font-family: var(--font-sans); font-synthesis: none; text-rendering: optimizeLegibility; }
   h1, h2, h3 { font-family: var(--font-noto); }
   a, button, input, select, textarea, summary { -webkit-tap-highlight-color: transparent; }
