@@ -19,6 +19,7 @@ import { rateKey, tooMany, withinRateLimit, type RateLimiter } from "../utils/ra
 import { ASK_URL, QUESTION_TOPICS, SUBMISSION_LIMITS, type QuestionTopic } from "../utils/questions";
 import { breadcrumbJsonLd, seoMeta } from "../utils/seo";
 import { parseTelegramSearchQuery } from "../../shared/telegram-search";
+import { TextWithLists } from "../components/text-with-lists";
 
 const TITLE = "Հաճախ տրվող հարցեր";
 
@@ -135,7 +136,7 @@ export default function ChurchQuestions({ loaderData }: Route.ComponentProps) {
                   <ChevronDown className="shrink-0 text-faint transition-transform group-open:rotate-180" aria-hidden="true" size={18} />
                 </summary>
                 <div className="grid gap-2 px-3 pb-3">
-                  <p className="reading-body m-0 whitespace-pre-line text-[14.5px] leading-[1.65] text-ink">{item.answer}</p>
+                  <TextWithLists className="reading-body text-[14.5px] leading-[1.65] text-ink" text={item.answer} />
                   <AnswerExtras links={item.links} video={videos[String(item.id)]} />
                   {item.status !== "published" ? <span className="w-fit rounded-chip bg-[rgb(178_72_63/12%)] px-2 py-0.5 text-[11.5px] font-bold text-danger">⚑ Ճշտել · Ստուգման մեջ</span> : null}
                 </div>
