@@ -224,7 +224,7 @@ export function ChurchSearchSheet({ onClose }: { onClose: () => void }) {
     <div className="fixed inset-0 z-[90] flex justify-center min-[720px]:items-start min-[720px]:p-6 min-[720px]:pt-[8vh]" role="dialog" aria-modal="true" aria-label="Որոնում «Կարգեր և վարքեր»-ում">
       <button type="button" className="absolute inset-0 hidden cursor-default border-0 bg-[rgb(20_10_24/40%)] p-0 min-[720px]:block" aria-label="Փակել" tabIndex={-1} onClick={close} />
       <div ref={panel} className="paper-sheet relative flex h-full w-full flex-col overflow-hidden min-[720px]:h-auto min-[720px]:max-h-[84vh] min-[720px]:max-w-[680px] min-[720px]:rounded-panel min-[720px]:border">
-        <div className="flex items-center gap-2 border-b border-edge p-3 pt-[calc(var(--tg-inset-top,0px)+12px)] min-[720px]:pt-3">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-edge p-3 pt-[calc(var(--tg-inset-top,0px)+12px)] pb-1 min-[720px]:pt-3">
           <form role="search" className="search-field flex min-h-12 min-w-0 flex-1 items-center gap-2.5 pr-1.5 pl-4" onSubmit={(event) => event.preventDefault()}>
             <Search aria-hidden="true" size={18} className="shrink-0 text-muted" />
             <label className="sr-only" htmlFor={`${listId}-input`}>Փնտրել կարգերում և վարքերում</label>
@@ -235,6 +235,11 @@ export function ChurchSearchSheet({ onClose }: { onClose: () => void }) {
             {query ? <button type="button" className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-faint hover:text-ink" onClick={() => { setQuery(""); input.current?.focus(); }} aria-label="Մաքրել"><X aria-hidden="true" size={17} /></button> : null}
           </form>
           <button type="button" className="min-h-11 shrink-0 cursor-pointer rounded-full border-0 bg-transparent px-3 text-base font-semibold text-gold-bright hover:text-ink" onClick={close}>Փակել</button>
+          {/* Որտեղ ենք փնտրում և ելք դեպի ամբողջ կայքի որոնումը */}
+          <p className="m-0 flex basis-full flex-wrap items-center gap-x-2 px-1 text-sm text-muted">
+            <span>Փնտրում ենք «Կարգեր և վարքեր»-ում</span>
+            <Link className="inline-flex min-h-11 items-center font-semibold text-gold-bright" to={`/search${query.trim() ? `?q=${encodeURIComponent(query.trim())}` : ""}`} onClick={close}>Փնտրել ամբողջ կայքում →</Link>
+          </p>
         </div>
 
         <div className="grid min-h-0 flex-1 content-start gap-3 overflow-y-auto overscroll-contain p-3 pb-[calc(var(--tg-inset-bottom,0px)+16px)]" aria-live="polite">
