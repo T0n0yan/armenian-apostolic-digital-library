@@ -4,8 +4,13 @@ import { PLACE_CHOICES } from "./support-relay";
 
 /** The site's «Ավելացնել սրբավայր» form: reading and checking what was sent (data/place-web.server.ts saves it). */
 export const WEB_PHOTO_LIMIT = 8;
-const PHOTO_BYTES = 8_000_000;
+export const PHOTO_BYTES = 8_000_000;
 export const PHOTO_TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+/** Ընտրելուն պես վերբեռնված նկարների ժամանակավոր տեղը (ուղարկելիս տեղափոխվում են, մնացածը՝ գիշերը ջնջվում)։ */
+export const PENDING_PHOTOS = "submissions/pending/";
+/** Օգտատիրոջ ժամանակավոր թղթապանակը. id-ից միայն անվտանգ նշանները։ */
+export const pendingFolder = (userId: string) => `${PENDING_PHOTOS}${userId.replace(/[^\w-]/gu, "_").slice(0, 80)}/`;
+const PENDING_KEY = /^submissions\/pending\/[\w-]{1,80}\/[\w-]{1,64}\.(?:jpg|png|webp)$/u;
 // A reader can't flood the list: this many unhandled places at once.
 export const OPEN_LIMIT = 5;
 const MAX_TEXT = 1500;
@@ -35,7 +40,9 @@ export function readWebPlace(form: FormData) {
     return (part.options as readonly string[]).includes(picked) ? setAccessPart(text, part.key, picked) : text;
   }, "");
   const photos = form.getAll("photos").filter((value): value is File => value instanceof File && value.size > 0);
-  if (photos.length > WEB_PHOTO_LIMIT) errors.photos = `Առավելագույնը ${WEB_PHOTO_LIMIT} նկար։`;
+  // Արդեն վերբեռնված նկարների բանալիները (նոր ձևը). ֆայլերը՝ հին բաց էջերի համար։
+  const photoKeys = [...new Set(form.getAll("photoKeys").map((value) => String(value)).filter((key) => PENDING_KEY.test(key)))];
+  if (photos.length + photoKeys.length > WEB_PHOTO_LIMIT) errors.photos = `Առավելագույնը ${WEB_PHOTO_LIMIT} նկար։`;
   else if (photos.some((file) => !PHOTO_TYPES[file.type] || file.size > PHOTO_BYTES)) errors.photos = "Նկարները պետք է լինեն JPG, PNG կամ WebP, յուրաքանչյուրը մինչև 8 ՄԲ։";
   const credit = form.get("credit") === "name";
   return {
@@ -53,6 +60,7 @@ export function readWebPlace(form: FormData) {
       creditName: credit ? clean(form.get("creditName"), 80) : "",
     },
     photos,
+    photoKeys,
   };
 }
 

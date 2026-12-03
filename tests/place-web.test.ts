@@ -35,3 +35,14 @@ test("a place that isn't working keeps no Liturgy or clergy", () => {
   assert.equal(fields.liturgy, "");
   assert.equal(fields.clergy, "");
 });
+
+test("photos picked earlier come back as keys from the reader's own folder only", () => {
+  const base: Array<[string, string]> = [["name", "Սուրբ Աստվածածին"], ["kind", "chapel"], ["location", "https://www.google.com/maps?q=40.1500,44.0400"]];
+  const { photoKeys, errors } = readWebPlace(form([...base,
+    ["photoKeys", "submissions/pending/google_1/abc123.webp"], ["photoKeys", "submissions/pending/google_1/abc123.webp"],
+    ["photoKeys", "places/x/photo.webp"], ["photoKeys", "submissions/pending/../x.webp"], ["photoKeys", "submissions/pending/a/b.svg"]]));
+  assert.deepEqual(errors, {});
+  assert.deepEqual(photoKeys, ["submissions/pending/google_1/abc123.webp"]);
+  const many = Array.from({ length: 9 }, (_, index): [string, string] => ["photoKeys", `submissions/pending/u/p${index}.jpg`]);
+  assert.ok(readWebPlace(form([...base, ...many])).errors.photos);
+});
