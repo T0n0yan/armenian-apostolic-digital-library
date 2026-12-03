@@ -20,6 +20,7 @@ import { hymnCountsByHour } from "../data/hymns.server";
 import { listChurchAudio } from "../data/liturgy-text.server";
 import { guidePath, isGuideSlug, type Guide } from "../utils/guides";
 import { breadcrumbJsonLd, NOINDEX, seoMeta } from "../utils/seo";
+import { VesselsGallery } from "../vessels3d/gallery";
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   const guide = isGuideSlug(params.section) ? await getGuide(env.DB, params.section) : null;
@@ -86,6 +87,9 @@ export default function ChurchGuide({ loaderData }: Route.ComponentProps) {
         {guide.summary ? <p className="reading-body m-0 max-w-[520px] text-[15px] leading-[1.75] text-ink">{guide.summary}</p> : null}
       </header>
 
+      {/* Եկեղեցական սպասք՝ 3D (առայժմ միայն staging-ում) */}
+      {guide.slug === "symbols" ? <VesselsGallery /> : null}
+
       {blocks.length > 1 ? (
         <nav className="mt-7 grid gap-[11px]" aria-labelledby="guide-toc">
           <div className={sectionHeader}>
@@ -124,6 +128,7 @@ export default function ChurchGuide({ loaderData }: Route.ComponentProps) {
             <div className="guide-card-body grid gap-4 px-5 pb-4">
               <span aria-hidden="true" className="h-px bg-[linear-gradient(90deg,transparent,rgb(176_125_46/40%),transparent)]" />
               <BlockParts block={block} hymns={hymns[block.id]} video={videos[block.id]} />
+              {block.more ? <Link className="w-fit text-[14px] font-semibold text-gold-bright" to={`${path}/${block.id}`}>Մանրամասն →</Link> : null}
               <div className="flex justify-center"><ShareButton className={share} pageUrl={`${path}#${block.id}`} label /></div>
             </div>
           </details>

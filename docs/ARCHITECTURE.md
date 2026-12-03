@@ -337,10 +337,11 @@ flowchart LR
   CH --> ETQ["/church/etiquette Վարք եկեղեցում"]
   ETQ --> ETQT["/church/etiquette/:topic"]
   CH --> CHG["/church/:section ուղեցույց (բազայից, guides)"]
+  CHG --> CHD["/church/:section/:block մանրամասն էջ (բլոկի more)"]
   CH --> CHQ["/church/questions Հարց ու պատասխան"]
   CH --> CHC["/church/calendar Տոնացույց և պահքի օրեր"]
   CH --> CHP["/church/patarag Պատարագամատույց"]
-  CH --> CHH["/church/sharakanner Շարականներ"] --> CHH1["/church/sharakanner/:id"]
+  CH --> CHH["/church/hymnal Շարականներ"] --> CHH1["/church/hymnal/:id"]
   PLACES --> PLACE["/places/:id"]
   PLACES --> PNEW["/places/new նոր սրբավայր"]
   HOME --> MY["/my-year Իմ տարին"]
@@ -372,7 +373,7 @@ flowchart TD
   GQ --> FAQ["/church/questions<br/>«Չգտա՞ք․ հարցրեք» → բոտ → Support խումբ"]
   CD --> CAL["/church/calendar<br/>Զատկից հաշվարկ + ուղղումներ"] --> TODAY["գլխավոր էջ՝ «Այսօր» տող"]
   LL --> PAT["/church/patarag<br/>հետևել / ձայնով տող առ տող"]
-  HY --> HYP["/church/sharakanner · /:id"] --> HRS["/church/hours (Ժամերգություններ)<br/>ամեն ժամի տակ՝ շարականները"]
+  HY --> HYP["/church/hymnal · /:id"] --> HRS["/church/hours (Ժամերգություններ)<br/>ամեն ժամի տակ՝ շարականները"]
   R2 -->|"/church-media/:file?v=չափը"| PAT & HYP
 ```
 
