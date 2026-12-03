@@ -1,6 +1,6 @@
 import { bumpCacheEpoch } from "../data/site-refresh.server";
 import { env } from "cloudflare:workers";
-import { Check, Copy, Download, ImagePlus, RefreshCw, Star, Trash2, Upload, Video } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Copy, Download, ImagePlus, RefreshCw, Star, Trash2, Upload, Video } from "lucide-react";
 import { useState } from "react";
 import { data, Form, Link, redirect, useNavigation, useRevalidator, useSearchParams, useSubmit } from "react-router";
 
@@ -14,6 +14,8 @@ import { fieldControl, fieldHint, fieldLabel, panelSection, primaryButton } from
 import { deletePlace, getPlace, setPlacePictures, storePlaceFile, updatePlace } from "../data/places.server";
 import { sniffImageType } from "../utils/image-magic";
 import { convertPlacePhotos, oldPhotos, photoName, toWebp } from "../utils/image-webp";
+import { UploadTileView, usePhotoUploads } from "../components/photo-upload-tiles";
+import { PLACE_PHOTO_MAX_BYTES } from "../utils/photo-upload";
 import { AccessField, ScheduleField } from "../components/place-schedule";
 import { addServant } from "../utils/place-answers";
 import { CLERGY_RANKS, clergyName, formatClergy } from "../utils/clergy-titles";
@@ -110,6 +112,16 @@ async function performAction({ request, params }: Route.ActionArgs) {
     await setPlacePictures(DB, place.id, { photos: intent === "cover" ? [key, ...rest] : rest });
     return redirect(`/admin/places/${place.id}`);
   }
+  // Նկարը մեկ տեղ առաջ կամ հետ (առաջին տեղը գլխավորն է). ֆայլերը չեն փոխվում, միայն հերթականությունը։
+  if (intent === "move-back" || intent === "move-forward") {
+    const from = place.photos.indexOf(text("key"));
+    const to = from + (intent === "move-back" ? -1 : 1);
+    if (from < 0 || to < 0 || to >= place.photos.length) return redirect(`/admin/places/${place.id}`);
+    const photos = [...place.photos];
+    [photos[from], photos[to]] = [photos[to], photos[from]];
+    await setPlacePictures(DB, place.id, { photos });
+    return redirect(`/admin/places/${place.id}`);
+  }
   if (intent === "remove-video") {
     if (place.videoUrl.startsWith("places/")) await MEDIA.delete(place.videoUrl);
     await setPlacePictures(DB, place.id, { videoUrl: "" });
@@ -180,33 +192,52 @@ function VideoUpload({ placeId, hasVideo }: { placeId: string; hasVideo: boolean
 const smallButton = "inline-flex min-h-9 w-fit cursor-pointer items-center gap-1.5 rounded-control border border-edge bg-subtle px-2.5 text-[12.5px] font-semibold text-ink";
 const textarea = `${fieldControl} min-h-[110px] resize-y leading-relaxed`;
 
-/** Նկարների վերբեռնում. ամեն նկար բրաուզերում դառնում է WebP, հետո միայն ուղարկվում։ */
-function PhotoUpload({ disabled }: { disabled: boolean }) {
-  const submit = useSubmit();
-  const [preparing, setPreparing] = useState(false);
-  const pick = async (list: FileList | null) => {
-    const picked = [...(list ?? [])].slice(0, 12);
-    if (!picked.length) return;
-    setPreparing(true);
-    const form = new FormData();
-    form.set("intent", "photos");
-    try {
-      for (const file of picked) {
-        const blob = await toWebp(file);
-        form.append("photos", blob, blob === file ? file.name : photoName(blob));
-      }
-    } finally {
-      setPreparing(false);
-    }
-    void submit(form, { method: "post", encType: "multipart/form-data", preventScrollReset: true });
-  };
-  const off = disabled || preparing;
+/** Փոքր կոճակ միայն պատկերակով (անունը՝ aria-label և title)։ */
+const iconButton = "grid h-9 w-full cursor-pointer place-items-center rounded-control border border-edge bg-subtle text-ink disabled:cursor-default disabled:opacity-40";
+
+/**
+ * Լուսանկարներ. ամեն նկարի տակ՝ տեղափոխել ← →, դարձնել գլխավոր, ներբեռնել, փոխարինել, ջնջել։
+ * Նոր նկարները ընտրելուն պես հայտնվում են ցուցակի վերջում (skeleton → առաջընթաց → ✓ կամ սխալ)։
+ */
+function PlacePhotos({ place, busy }: { place: { id: string; photos: string[] }; busy: boolean }) {
+  const revalidator = useRevalidator();
+  const uploads = usePhotoUploads(`/admin/places/${place.id}/photo`, PLACE_PHOTO_MAX_BYTES, async () => {
+    await revalidator.revalidate();
+    uploads.clearDone();
+  });
+  const last = place.photos.length - 1;
   return (
-    <label className={`${smallButton} ${off ? "opacity-60" : ""}`}>
-      <ImagePlus aria-hidden="true" size={14} /> {preparing ? "Պատրաստվում է…" : disabled ? "Վերբեռնվում է…" : "Ավելացնել նկարներ"}
-      <input className="sr-only" type="file" accept="image/*" multiple disabled={off}
-        onChange={(event) => { const input = event.currentTarget; void pick(input.files).finally(() => { input.value = ""; }); }} />
-    </label>
+    <>
+      <div className="grid grid-cols-2 gap-3 min-[560px]:grid-cols-4">
+        {place.photos.map((key, index) => (
+          <figure key={key} className="m-0 grid content-start gap-1.5">
+            <div className="relative">
+              <img className="aspect-[4/3] w-full rounded-control object-cover" src={placeMediaUrl(key)} alt="" loading="lazy" />
+              {index === 0 ? <span className="absolute top-1.5 left-1.5 rounded-chip bg-[rgb(17_8_22/72%)] px-1.5 py-0.5 text-[11px] font-semibold text-[#f0d79e]">★ Գլխավոր</span> : null}
+              <span className="absolute right-1.5 bottom-1.5 rounded-chip bg-[rgb(17_8_22/60%)] px-1.5 text-[11px] font-semibold text-white">{index + 1}</span>
+            </div>
+            <Form method="post" preventScrollReset className="grid grid-cols-3 gap-1">
+              <input type="hidden" name="key" value={key} />
+              <button className={iconButton} type="submit" name="intent" value="move-back" disabled={busy || index === 0} aria-label="Տեղափոխել առաջ" title="Տեղափոխել առաջ"><ChevronLeft aria-hidden="true" size={16} /></button>
+              <button className={iconButton} type="submit" name="intent" value="move-forward" disabled={busy || index === last} aria-label="Տեղափոխել հետ" title="Տեղափոխել հետ"><ChevronRight aria-hidden="true" size={16} /></button>
+              {index > 0
+                ? <button className={iconButton} type="submit" name="intent" value="cover" disabled={busy} aria-label="Դարձնել գլխավոր" title="Դարձնել գլխավոր"><Star aria-hidden="true" size={15} /></button>
+                : <span className={`${iconButton} cursor-default text-gold`} title="Գլխավոր նկարը"><Star aria-hidden="true" size={15} fill="currentColor" /></span>}
+              <a className={iconButton} href={placeMediaUrl(key)} download={`${place.id}-${index + 1}${key.slice(key.lastIndexOf("."))}`} aria-label="Ներբեռնել" title="Ներբեռնել"><Download aria-hidden="true" size={15} /></a>
+              <ReplacePhoto photoKey={key} disabled={busy} />
+              <button className={`${iconButton} text-danger`} type="submit" name="intent" value="remove-photo" disabled={busy} aria-label="Ջնջել" title="Ջնջել"
+                onClick={(event) => { if (!window.confirm("Ջնջե՞լ այս նկարը։")) event.preventDefault(); }}><Trash2 aria-hidden="true" size={15} /></button>
+            </Form>
+          </figure>
+        ))}
+        {uploads.tiles.map((tile) => <UploadTileView key={tile.id} tile={tile} onRemove={() => uploads.remove(tile.id)} onRetry={() => uploads.retry(tile)} />)}
+      </div>
+      <label className={`${smallButton} ${uploads.busy ? "opacity-70" : ""}`}>
+        <ImagePlus aria-hidden="true" size={14} /> {uploads.busy ? "Նկարները վերբեռնվում են…" : "Ավելացնել նկարներ"}
+        <input className="sr-only" type="file" accept="image/*" multiple
+          onChange={(event) => { const input = event.currentTarget; uploads.add([...(input.files ?? [])].slice(0, 20)); input.value = ""; }} />
+      </label>
+    </>
   );
 }
 
@@ -230,8 +261,8 @@ function ReplacePhoto({ photoKey, disabled }: { photoKey: string; disabled: bool
   };
   const off = disabled || preparing;
   return (
-    <label className={`${smallButton} ${off ? "opacity-60" : ""}`}>
-      <RefreshCw aria-hidden="true" size={13} /> {preparing ? "Պատրաստվում է…" : "Փոխարինել"}
+    <label className={`${iconButton} ${off ? "opacity-40" : ""}`} title="Փոխարինել" aria-label={preparing ? "Պատրաստվում է" : "Փոխարինել"}>
+      <RefreshCw aria-hidden="true" size={15} className={preparing ? "animate-search-spin" : undefined} />
       <input className="sr-only" type="file" accept="image/*" disabled={off}
         onChange={(event) => { const input = event.currentTarget; void pick(input.files?.[0]).finally(() => { input.value = ""; }); }} />
     </label>
@@ -304,7 +335,7 @@ export default function AdminPlace({ loaderData, actionData }: Route.ComponentPr
       <div className="mt-4 grid gap-5">
         {place.published ? <Link className="w-fit text-[13px] text-gold-bright" to={`/places/${place.id}`}>Բացել կայքում →</Link> : null}
 
-        <Form method="post" preventScrollReset className={`${panelSection} grid gap-4`}>
+        <Form id="place-form" method="post" preventScrollReset className={`${panelSection} grid gap-4`}>
           <label className={fieldLabel}>Անունը<input className={fieldControl} name="name" defaultValue={place.name} required /></label>
           <div className="grid gap-4 min-[560px]:grid-cols-2">
             <label className={fieldLabel}>Տեսակը
@@ -339,12 +370,26 @@ export default function AdminPlace({ loaderData, actionData }: Route.ComponentPr
           <label className={fieldLabel}>Ուղարկողի անունը (եթե համաձայն է)<input className={fieldControl} name="creditName" defaultValue={place.creditName} /></label>
           <label className="flex items-center gap-2 text-[14px] text-ink"><input type="checkbox" name="verified" defaultChecked={place.verified} /> Տեղեկությունը ստուգված է հոգևորականների կողմից (առանց սրա կայքում երևում է «⚑ Ճշտել»)</label>
           <label className="flex items-center gap-2 text-[14px] font-semibold text-ink"><input type="checkbox" name="published" defaultChecked={place.published} /> Ցույց տալ քարտեզում</label>
-          <div className="flex flex-wrap items-center gap-3">
-            <button className={primaryButton} type="submit" name="intent" value="save" disabled={busy}><Check aria-hidden="true" size={16} /> Պահել</button>
-            {saved ? <span className="text-[13px] text-gold-bright">Պահված է ✓</span> : null}
-            {actionData?.error ? <span className="text-[13px] text-danger">{actionData.error}</span> : null}
-          </div>
         </Form>
+
+        <section className={`${panelSection} grid gap-3`}>
+          <h2 className="m-0 text-[16px] font-bold text-ink">Լուսանկարներ ({place.photos.length}) և տեսանյութ</h2>
+          <p className="m-0 text-[12.5px] text-muted">Առաջինը գլխավորն է. այն երևում է քարտեզի պատուհանում և որպես կլոր նշան, քանի դեռ գծանկար չկա։ Հերթականությունը փոխվում է ← → սլաքներով։ Նկարները պահվում են միանգամից։</p>
+          {actionData?.error ? <span className="text-[13px] text-danger">{actionData.error}</span> : null}
+          <PlacePhotos place={place} busy={busy} />
+          <div className="flex flex-wrap gap-2">
+            <ConvertPhotos placeId={place.id} photos={place.photos} />
+            <VideoUpload placeId={place.id} hasVideo={place.videoUrl.startsWith("places/")} />
+          </div>
+          {place.videoUrl.startsWith("places/") ? (
+            <figure className="m-0 grid max-w-[360px] gap-1.5">
+              <video className="w-full rounded-control bg-black" src={placeMediaUrl(place.videoUrl)} controls preload="metadata" playsInline />
+              <Form method="post" preventScrollReset onSubmit={(event) => { if (!window.confirm("Ջնջե՞լ տեսանյութը։")) event.preventDefault(); }}>
+                <button className={smallButton} type="submit" name="intent" value="remove-video" disabled={busy}><Trash2 aria-hidden="true" size={13} /> Ջնջել տեսանյութը</button>
+              </Form>
+            </figure>
+          ) : null}
+        </section>
 
         <section className={`${panelSection} grid gap-3`}>
           <h2 className="m-0 text-[16px] font-bold text-ink">Գծանկար քարտեզի համար</h2>
@@ -366,40 +411,12 @@ export default function AdminPlace({ loaderData, actionData }: Route.ComponentPr
           </div>
         </section>
 
-        <section className={`${panelSection} grid gap-3`}>
-          <h2 className="m-0 text-[16px] font-bold text-ink">Լուսանկարներ ({place.photos.length}) և տեսանյութ</h2>
-          <p className="m-0 text-[12.5px] text-muted">Առաջինը գլխավորն է. այն երևում է քարտեզի պատուհանում և որպես կլոր նշան, քանի դեռ գծանկար չկա։</p>
-          <div className="grid grid-cols-2 gap-2 min-[560px]:grid-cols-4">
-            {place.photos.map((key, index) => (
-              <figure key={key} className="m-0 grid gap-1.5">
-                <img className="aspect-[4/3] w-full rounded-control object-cover" src={placeMediaUrl(key)} alt="" loading="lazy" />
-                <Form method="post" preventScrollReset className="flex flex-wrap gap-1.5">
-                  <input type="hidden" name="key" value={key} />
-                  {index > 0 ? <button className={smallButton} type="submit" name="intent" value="cover" disabled={busy}><Star aria-hidden="true" size={13} /> Գլխավոր</button> : <span className="text-[12px] text-gold-bright">★ Գլխավոր</span>}
-                  <button className={smallButton} type="submit" name="intent" value="remove-photo" disabled={busy} aria-label="Ջնջել"><Trash2 aria-hidden="true" size={13} /></button>
-                </Form>
-                <div className="flex flex-wrap gap-1.5">
-                  <a className={smallButton} href={placeMediaUrl(key)} download={`${place.id}-${index + 1}${key.slice(key.lastIndexOf("."))}`}><Download aria-hidden="true" size={13} /> Ներբեռնել</a>
-                  <ReplacePhoto photoKey={key} disabled={busy} />
-                </div>
-              </figure>
-            ))}
-          </div>
+        <div className={`${panelSection} flex flex-wrap items-center gap-3`}>
+          <button className={primaryButton} form="place-form" type="submit" name="intent" value="save" disabled={busy}><Check aria-hidden="true" size={16} /> Պահել</button>
+          {saved ? <span className="text-[13px] text-gold-bright">Պահված է ✓</span> : null}
           {actionData?.error ? <span className="text-[13px] text-danger">{actionData.error}</span> : null}
-          <div className="flex flex-wrap gap-2">
-            <PhotoUpload disabled={busy} />
-            <ConvertPhotos placeId={place.id} photos={place.photos} />
-            <VideoUpload placeId={place.id} hasVideo={place.videoUrl.startsWith("places/")} />
-          </div>
-          {place.videoUrl.startsWith("places/") ? (
-            <figure className="m-0 grid max-w-[360px] gap-1.5">
-              <video className="w-full rounded-control bg-black" src={placeMediaUrl(place.videoUrl)} controls preload="metadata" playsInline />
-              <Form method="post" preventScrollReset onSubmit={(event) => { if (!window.confirm("Ջնջե՞լ տեսանյութը։")) event.preventDefault(); }}>
-                <button className={smallButton} type="submit" name="intent" value="remove-video" disabled={busy}><Trash2 aria-hidden="true" size={13} /> Ջնջել տեսանյութը</button>
-              </Form>
-            </figure>
-          ) : null}
-        </section>
+          <span className={fieldHint}>Պահում է վերևի տեքստերը։ Նկարները, գծանկարը և տեսանյութը պահվում են միանգամից։</span>
+        </div>
 
         {loaderData.canDelete ? (
         <Form method="post" preventScrollReset className="flex justify-end" onSubmit={(event) => { if (!window.confirm(`Ջնջե՞լ «${place.name}»-ը և նրա բոլոր նկարները։`)) event.preventDefault(); }}>

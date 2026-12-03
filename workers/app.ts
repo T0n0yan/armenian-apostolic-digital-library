@@ -6,6 +6,7 @@ import { dispatchCloudSync } from "../app/data/site-refresh.server";
 import { ensureWebhookUpdates } from "../app/data/telegram-bot-replies.server";
 import { removeOldData } from "../app/data/retention.server";
 import { removeOldStories } from "../app/data/stories.server";
+import { removeStalePendingPhotos } from "../app/data/place-web.server";
 import { openChatSocket, readChatBackground, readChatFile, uploadChatFile } from "../app/data/private-chat.server";
 import { CHAT_BACKGROUND_PATH, CHAT_SOCKET_PATH, CHAT_UPLOAD_PATH, PRIVATE_CHAT_OPEN } from "../app/utils/private-chat";
 import { isLibraryPath } from "../app/utils/material-path";
@@ -133,6 +134,8 @@ export default {
     context.waitUntil(removeOldData(data.DB, data.TEST_DATA_DAYS).catch((error: unknown) => console.error("clean-up", error)));
     // Mini App-ի story-ի ժամանակավոր նկարները (app/data/stories.server.ts)։
     context.waitUntil(removeOldStories(data.MEDIA).catch((error: unknown) => console.error("stories clean-up", error)));
+    // «Ավելացնել սրբավայր»-ում ընտրված, բայց չուղարկված նկարները (app/data/place-web.server.ts)։
+    context.waitUntil(removeStalePendingPhotos(data.MEDIA).catch((error: unknown) => console.error("pending photos clean-up", error)));
   },
   async fetch(request, env, context) {
     // Անձնական չատի socket-ը (101 պատասխանը չպետք է վերափաթաթվի secure()-ով)։
