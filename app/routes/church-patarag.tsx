@@ -128,7 +128,7 @@ export default function ChurchPatarag({ loaderData }: Route.ComponentProps) {
                   className={`grid gap-1.5 border-l-[3px] px-4 py-3 ${line.index === active ? "border-l-[var(--color-gold)] bg-[rgb(217_181_111/14%)]" : people ? "border-l-[rgb(217_181_111/70%)] bg-[rgb(217_181_111/8%)]" : "border-l-transparent"} ${timed && line.start !== null ? "cursor-pointer" : ""}`}
                   onClick={timed ? () => seek(line.index) : undefined}>
                   {line.rubric ? <p className="m-0 text-[13px] leading-snug text-muted italic">{line.rubric}</p> : null}
-                  <span className={`text-[11px] font-bold tracking-[1.2px] uppercase ${people ? "text-gold-bright" : "text-gold"}`}>{SPEAKERS[line.speaker]}</span>
+                  <span className={`text-sm font-semibold tracking-normal ${people ? "text-gold-bright" : "text-gold"}`}>{SPEAKERS[line.speaker]}</span>
                   {mode !== "ashkharhabar" && line.grabar ? <p className={`prayer-text m-0 whitespace-pre-line leading-[1.6] text-ink ${people ? "font-semibold" : ""}`} style={{ fontSize: SIZES[size] }}>{line.grabar}</p> : null}
                   {mode !== "grabar" && line.ashkharhabar ? <p className={`reading-body m-0 whitespace-pre-line leading-[1.6] ${mode === "both" ? "text-muted" : "text-ink"} ${people && mode === "ashkharhabar" ? "font-semibold" : ""}`} style={{ fontSize: SIZES[size] - (mode === "both" ? 2 : 0) }}>{line.ashkharhabar}</p> : null}
                   {line.note ? <p className="m-0 rounded-button bg-subtle px-3 py-2 text-[13px] leading-snug text-muted">{line.note}</p> : null}

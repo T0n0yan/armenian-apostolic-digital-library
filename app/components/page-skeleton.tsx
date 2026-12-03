@@ -149,7 +149,7 @@ function TopicIntroBones({ section }: { section: Section }) {
 function ListHeading() {
   return (
     <span className="flex items-center justify-between gap-2.5 px-1">
-      <span className="text-[12px] font-semibold tracking-[1.6px] text-gold uppercase">Նյութեր</span>
+      <span className="text-sm font-semibold tracking-normal text-gold">Նյութեր</span>
       <Bone className="h-3 w-6 rounded-full" />
     </span>
   );
@@ -427,7 +427,7 @@ function Home() {
         <span className="search-go"><ArrowRight aria-hidden="true" size={18} /></span>
       </span>
       <div className="mt-4 grid gap-3">
-        <span className="m-0 flex items-center gap-3 px-1 text-[12px] font-semibold tracking-[1.6px] text-gold uppercase">Բաժիններ<span className="h-px flex-1 bg-[linear-gradient(90deg,rgb(217_181_111/45%),transparent)]" /></span>
+        <span className="m-0 flex items-center gap-3 px-1 text-sm font-semibold tracking-normal text-gold">Բաժիններ<span className="h-px flex-1 bg-[linear-gradient(90deg,rgb(217_181_111/45%),transparent)]" /></span>
         <ol className="m-0 grid list-none gap-2.5 p-0 min-[560px]:grid-cols-2 min-[960px]:grid-cols-3">
           {order.map((category) => (
             <li key={category.id} className="paper-card relative flex min-h-[76px] items-center gap-[14px] px-3.5 py-3 min-[560px]:min-h-[88px] min-[560px]:p-[16px]">

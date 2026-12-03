@@ -1,6 +1,6 @@
 import {useEffect, useRef, useState, type ReactNode} from "react";
 import {ArrowLeft, Search} from "lucide-react";
-import {Link} from "react-router";
+import {Link, useNavigate} from "react-router";
 
 import {paperPanel} from "./ui-styles";
 import {PageFind} from "./page-find";
@@ -62,20 +62,20 @@ export function PageShell({children, width = "content"}: PageShellProps) {
     const maxWidth = width === "library" ? "max-w-[1180px]" : width === "admin" ? "max-w-[1160px]" : "max-w-[940px]";
 
     return (<main
-        className={`relative mx-auto flex min-h-svh w-full flex-col ${maxWidth} pt-[calc(var(--tg-inset-top,0px)+12px)] pr-[calc(var(--tg-inset-right,0px)+14px)] pb-[calc(var(--tg-inset-bottom,0px)+88px)] pl-[calc(var(--tg-inset-left,0px)+14px)] min-[560px]:pt-[calc(var(--tg-inset-top,0px)+20px)] min-[560px]:pr-[calc(var(--tg-inset-right,0px)+24px)] min-[560px]:pb-[calc(var(--tg-inset-bottom,0px)+28px)] min-[560px]:pl-[calc(var(--tg-inset-left,0px)+24px)] min-[960px]:pr-[calc(var(--tg-inset-right,0px)+32px)] min-[960px]:pb-[calc(var(--tg-inset-bottom,0px)+28px)] min-[960px]:pl-[calc(var(--tg-inset-left,0px)+32px)] min-[1440px]:pt-[calc(var(--tg-inset-top,0px)+26px)]`}
+        className={`relative mx-auto flex min-h-svh w-full flex-col ${maxWidth} pt-[calc(var(--tg-inset-top,0px)+12px)] pr-[calc(var(--tg-inset-right,0px)+14px)] pb-[calc(var(--tg-inset-bottom,0px)+var(--fab-space))] pl-[calc(var(--tg-inset-left,0px)+14px)] min-[560px]:pt-[calc(var(--tg-inset-top,0px)+20px)] min-[560px]:pr-[calc(var(--tg-inset-right,0px)+24px)]  min-[560px]:pl-[calc(var(--tg-inset-left,0px)+24px)] min-[960px]:pr-[calc(var(--tg-inset-right,0px)+32px)]  min-[960px]:pl-[calc(var(--tg-inset-left,0px)+32px)] min-[1440px]:pt-[calc(var(--tg-inset-top,0px)+26px)]`}
     >
         {children}
         {/* A quiet line at the very bottom of the page, however short the content: it should not draw the eye. */}
-        <footer className="mt-auto grid pt-12 justify-items-center gap-1 text-center text-[12px] leading-relaxed text-muted">
+        <footer className="mt-auto grid pt-12 justify-items-center gap-1 text-center text-sm leading-relaxed text-muted">
             <span>© {new Date().getFullYear()} Apostolic.am։ Բոլոր իրավունքները պաշտպանված են։</span>
             <nav className="flex flex-wrap items-center justify-center gap-x-2" aria-label="Կայքի մասին">
-              <Link className="inline-flex min-h-8 items-center text-muted no-underline hover:underline" to="/mer-masin">Մեր մասին</Link>
+              <Link className="inline-flex min-h-11 items-center px-1 text-muted no-underline hover:underline" to="/mer-masin">Մեր մասին</Link>
               <span aria-hidden="true" className="text-faint select-none">·</span>
-              <Link className="inline-flex min-h-8 items-center text-muted no-underline hover:underline" to="/kap">Կապ</Link>
+              <Link className="inline-flex min-h-11 items-center px-1 text-muted no-underline hover:underline" to="/kap">Կապ</Link>
               <span aria-hidden="true" className="text-faint select-none">·</span>
-              <Link className="inline-flex min-h-8 items-center text-muted no-underline hover:underline" to="/ognutyun">Օգնություն</Link>
+              <Link className="inline-flex min-h-11 items-center px-1 text-muted no-underline hover:underline" to="/ognutyun">Օգնություն</Link>
               <span aria-hidden="true" className="text-faint select-none">·</span>
-              <Link className="inline-flex min-h-8 items-center text-muted no-underline hover:underline" to="/privacy">Գաղտնիություն</Link>
+              <Link className="inline-flex min-h-11 items-center px-1 text-muted no-underline hover:underline" to="/privacy">Գաղտնիություն</Link>
             </nav>
         </footer>
     </main>);
@@ -158,6 +158,20 @@ export function ExpandingSearch({open, onOpen, label = "Որոնում", childre
 /** «← բաժին» հղումը. բաժնի էջը վերադառնում է սեղմված նյութի մոտ (use-return-anchor.ts)։ */
 const BACK_STATE = { back: true };
 
+/**
+ * «← Ծնող» կոճակը (ամբողջ կայքում). եթե մարդը եկել է կայքի ներսից (պատմության մեջ կա նախորդ էջ),
+ * վերադառնում է այնտեղ իսկական «հետ»-ով (ոլորման դիրքը վերականգնվում է), իսկ ուղիղ եկածը (հղում, Google,
+ * նոր ներդիր)՝ ծնող էջ (`to`)։ react-router-ը պատմության ամեն քայլին տալիս է `idx`. 0՝ առաջին էջն է։
+ */
+export function BackLink({to, className, children}: { to: string; className: string; children: ReactNode }) {
+    const navigate = useNavigate();
+    return (<Link className={className} to={to} state={BACK_STATE} onClick={(event) => {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const index = (window.history.state as { idx?: number } | null)?.idx ?? 0;
+        if (index > 0) { event.preventDefault(); navigate(-1); }
+    }}>{children}</Link>);
+}
+
 function HeaderBar({action, backLabel, backTo, children, description, eyebrow, home = false, onSearch, search, ornate = false, showSearch = true, title}: PageHeaderProps) {
     return (<header
         className="
@@ -180,14 +194,13 @@ function HeaderBar({action, backLabel, backTo, children, description, eyebrow, h
             min-[1440px]:pt-[34px]
             ">
         {(backTo && backLabel) || (showSearch && !home) || action ? (<div className="relative flex min-h-11 w-full items-center gap-2">
-            {backTo && backLabel ? (<Link
-                className="inline-flex min-h-[30px] min-w-0 items-center gap-[7px] rounded-control px-[2px] text-[13px] font-bold text-gold-bright no-underline transition-colors hover:text-ink focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[rgb(217_181_111/42%)]"
+            {backTo && backLabel ? (<BackLink
+                className="inline-flex min-h-11 min-w-0 items-center gap-[7px] rounded-control px-[2px] text-sm font-bold text-gold-bright no-underline transition-colors hover:text-ink"
                 to={backTo}
-                state={BACK_STATE}
             >
                 <ArrowLeft aria-hidden="true" size={17} strokeWidth={2}/>
                 <span className="truncate">{backLabel}</span>
-            </Link>) : null}
+            </BackLink>) : null}
             {showSearch && !home ? (search
                 ? <ExpandingSearch open={search.open} onOpen={search.onOpen} label={search.label}>{search.field}</ExpandingSearch>
                 : <HeaderSearchLink onSearch={onSearch}/>) : null}

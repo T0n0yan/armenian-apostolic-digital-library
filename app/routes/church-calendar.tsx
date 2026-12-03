@@ -1,5 +1,6 @@
 import { env } from "cloudflare:workers";
 import { ChevronLeft, ChevronRight, Pencil } from "lucide-react";
+import { useEffect } from "react";
 import { Link } from "react-router";
 import type { Route } from "./+types/church-calendar";
 import { can, getOptionalTelegramAdmin } from "../auth/admin.server";
@@ -8,7 +9,7 @@ import { PageHeader, PageShell } from "../components/page-layout";
 import { SiteNav } from "../components/site-nav";
 import { listOverrides } from "../data/calendar.server";
 import { CHURCH_TITLE } from "../data/church";
-import { CALENDAR_KINDS, dayMonth, fastPeriods, MONTHS, todayLine, weekdayName, yearFeasts } from "../utils/church-calendar";
+import { CALENDAR_KINDS, dayMonth, fastPeriods, MONTHS, todayLine, weekdayName, yearFeasts, type CalendarEntry } from "../utils/church-calendar";
 import { yerevanDay } from "../utils/liturgy";
 import { breadcrumbJsonLd, seoMeta } from "../utils/seo";
 
@@ -29,53 +30,93 @@ export async function loader({ request }: Route.LoaderArgs) {
   const asked = Number(new URL(request.url).searchParams.get("year"));
   const year = Number.isInteger(asked) && asked >= 2000 && asked <= 2100 ? asked : Number(today.slice(0, 4));
   const [overrides, admin] = await Promise.all([listOverrides(env.DB, year), getOptionalTelegramAdmin(request, env.DB).catch(() => null)]);
-  return { year, today: todayLine(today, today.startsWith(`${year}-`) ? overrides : []), feasts: yearFeasts(year, overrides), periods: fastPeriods(year), editor: can(admin, "guides") };
+  const feasts = yearFeasts(year, overrides);
+  // Տարվա վերջում (դեկտեմբեր կամ այլևս տոն չկա)՝ հաջորդ տարվա հունվարն էլ
+  const current = today.startsWith(`${year}-`);
+  const nextStart = current && (today.slice(5, 7) === "12" || !feasts.some((entry) => entry.day > today))
+    ? yearFeasts(year + 1, await listOverrides(env.DB, year + 1).catch(() => [])).filter((entry) => entry.day.slice(5, 7) === "01")
+    : [];
+  return { year, today: todayLine(today, current ? overrides : []), feasts, nextStart, periods: fastPeriods(year), editor: can(admin, "guides") };
 }
 
 const divider = "border-t border-[rgb(150_110_50/14%)]";
 const dateLabel = (day: string) => `${dayMonth(day)}, ${weekdayName(day).toLocaleLowerCase("hy")}`;
 
-/** Տարվա տոները և պահքերը՝ ամիս առ ամիս։ */
+type Row = CalendarEntry & { today?: boolean };
+
+/** Ամսվա ցուցակը. ամեն օրվա առաջին տողը ունի id="YYYY-MM-DD" (հասցեի #օր-ի համար)։ */
+function MonthList({ name, items, today, id }: { name: string; items: Row[]; today: string; id: string }) {
+  return (
+    <section className="mt-6 grid gap-2" aria-labelledby={id}>
+      <h2 className={groupTitle} id={id}>{name}</h2>
+      <ul className={`${card} m-0 list-none p-0`}>
+        {items.map((entry, index) => (
+          <li key={`${entry.day}-${entry.title}`} id={items.findIndex((item) => item.day === entry.day) === index ? entry.day : undefined} data-day={entry.day}
+            className={`flex scroll-mt-24 items-center gap-3 px-4 py-2.5 ${index ? divider : ""} ${entry.day === today ? "bg-[rgb(217_181_111/14%)]" : ""}`}>
+            <span className="w-[96px] shrink-0 text-sm leading-snug text-muted">{dateLabel(entry.day)}</span>
+            <span className="grid min-w-0 flex-1 gap-1">
+              <span className={`text-base leading-snug text-ink ${entry.kind === "taghavar" || entry.today ? "font-semibold" : ""}`}>{entry.title}</span>
+              {entry.today ? null : <span className={`w-fit rounded-chip px-2 py-0.5 text-sm font-semibold ${CALENDAR_KINDS[entry.kind].className}`}>{CALENDAR_KINDS[entry.kind].label}</span>}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Հասցեի #օրը (կամ այսօրը)՝ էկրանի մեջտեղում. եթե այդ օրը տող չունի, ամենամոտ հաջորդը։ Անցած ամիսը բացվում է։ */
+function useScrollToDay(fallback: string | null) {
+  useEffect(() => {
+    const wanted = /^#\d{4}-\d{2}-\d{2}$/.test(window.location.hash) ? window.location.hash.slice(1) : fallback;
+    if (!wanted) return;
+    const rows = Array.from(document.querySelectorAll<HTMLElement>("[data-day]"));
+    const target = rows.find((row) => (row.dataset.day ?? "") >= wanted);
+    if (!target) return;
+    const folded = target.closest("details");
+    if (folded) folded.open = true;
+    target.scrollIntoView({ block: "center" });
+  }, [fallback]);
+}
+
+/** Տարվա տոները և պահքերը՝ ամիս առ ամիս. անցած ամիսները ծալված են, էջը բացվում է այսօրվա վրա։ */
 export default function ChurchCalendar({ loaderData }: Route.ComponentProps) {
-  const { year, today, feasts, periods, editor } = loaderData;
-  const months = MONTHS.map((name, index) => ({ name, items: feasts.filter((entry) => Number(entry.day.slice(5, 7)) === index + 1) })).filter((month) => month.items.length);
+  const { year, today, feasts, nextStart, periods, editor } = loaderData;
+  const current = today.day.startsWith(`${year}-`);
+  // Այսօրը՝ առանձին տող, եթե այդ օրը տոն չկա (որ #այսօր հասցեն միշտ գտնվի)
+  const rows: Row[] = current && !feasts.some((entry) => entry.day === today.day)
+    ? [...feasts, { day: today.day, title: `Այսօր՝ ${today.fast ? `պահքի օր (${today.fast})` : "սովորական օր"}`, kind: "feast", today: true } satisfies Row].sort((left, right) => left.day.localeCompare(right.day))
+    : feasts;
+  const months = MONTHS.map((name, index) => ({ name, index, items: rows.filter((entry) => Number(entry.day.slice(5, 7)) === index + 1) })).filter((month) => month.items.length);
+  const thisMonth = current ? Number(today.day.slice(5, 7)) - 1 : -1;
+  const past = months.filter((month) => month.index < thisMonth);
+  const coming = months.filter((month) => month.index >= thisMonth);
+  useScrollToDay(current ? today.day : null);
   return (
     <PageShell>
       <SiteNav />
       <PageHeader backTo="/church" backLabel={CHURCH_TITLE} title="" showSearch={false} />
       <header className="mt-2 grid gap-1.5 px-1">
-        <h1 className="m-0 font-noto text-[28px] leading-[36px] font-semibold tracking-[-0.3px] text-ink min-[560px]:text-[34px] min-[560px]:leading-[42px]">{TITLE}</h1>
+        <h1 className="m-0 font-noto text-[1.75rem] leading-tight font-semibold tracking-[-0.3px] text-ink min-[560px]:text-[2.125rem]">{TITLE}</h1>
         <div className="flex items-center gap-2">
-          <Link className="grid size-9 place-items-center rounded-full text-gold-bright" to={`?year=${year - 1}`} aria-label={`${year - 1}`}><ChevronLeft aria-hidden="true" size={18} /></Link>
-          <strong className="text-[18px] tabular-nums text-ink">{year}</strong>
-          <Link className="grid size-9 place-items-center rounded-full text-gold-bright" to={`?year=${year + 1}`} aria-label={`${year + 1}`}><ChevronRight aria-hidden="true" size={18} /></Link>
-          {editor ? <Link className="ml-auto inline-flex items-center gap-1 text-[13px] font-semibold text-gold-bright" to={`/admin/calendar?year=${year}`}><Pencil aria-hidden="true" size={13} />Ուղղել</Link> : null}
+          <Link className="grid size-11 place-items-center rounded-full text-gold-bright" to={`?year=${year - 1}`} aria-label={`${year - 1}`}><ChevronLeft aria-hidden="true" size={18} /></Link>
+          <strong className="text-lg tabular-nums text-ink">{year}</strong>
+          <Link className="grid size-11 place-items-center rounded-full text-gold-bright" to={`?year=${year + 1}`} aria-label={`${year + 1}`}><ChevronRight aria-hidden="true" size={18} /></Link>
+          {editor ? <Link className="ml-auto inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-gold-bright" to={`/admin/calendar?year=${year}`}><Pencil aria-hidden="true" size={13} />Ուղղել</Link> : null}
         </div>
       </header>
 
-      {today.day.startsWith(`${year}-`) ? (
-        <section className={`${card} mt-4 grid gap-1 px-4 py-3.5`} aria-label="Այսօր">
-          <span className={groupTitle + " !px-0"}>Այսօր՝ {dateLabel(today.day)}</span>
-          <span className="text-[15.5px] leading-snug text-ink">{[...today.feasts, today.fast ? `Պահք (${today.fast})` : ""].filter(Boolean).join(" · ") || "Սովորական օր"}</span>
-        </section>
+      {past.length ? (
+        <details className="group mt-4">
+          <summary className="search-field inline-flex min-h-11 cursor-pointer list-none items-center rounded-full px-4 text-base font-semibold text-gold-bright [&::-webkit-details-marker]:hidden">
+            <span className="group-open:hidden">Ցույց տալ անցածը ({past.length} ամիս)</span>
+            <span className="hidden group-open:inline">Թաքցնել անցածը</span>
+          </summary>
+          {past.map((month) => <MonthList key={month.name} name={month.name} items={month.items} today={today.day} id={`m-${month.index}`} />)}
+        </details>
       ) : null}
-
-      {months.map((month) => (
-        <section key={month.name} className="mt-6 grid gap-2" aria-labelledby={`m-${month.name}`}>
-          <h2 className={groupTitle} id={`m-${month.name}`}>{month.name}</h2>
-          <ul className={`${card} m-0 list-none p-0`}>
-            {month.items.map((entry, index) => (
-              <li key={`${entry.day}-${entry.title}`} id={entry.day} className={`flex items-center gap-3 px-4 py-2.5 ${index ? divider : ""} ${entry.day === today.day ? "bg-[rgb(217_181_111/10%)]" : ""}`}>
-                <span className="w-[92px] shrink-0 text-[12.5px] leading-snug text-muted">{dateLabel(entry.day)}</span>
-                <span className="grid min-w-0 flex-1 gap-1">
-                  <span className={`text-[15px] leading-snug ${entry.kind === "taghavar" ? "font-semibold text-ink" : "text-ink"}`}>{entry.title}</span>
-                  <span className={`w-fit rounded-chip px-2 py-0.5 text-[11px] font-bold ${CALENDAR_KINDS[entry.kind].className}`}>{CALENDAR_KINDS[entry.kind].label}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
+      {coming.map((month) => <MonthList key={month.name} name={month.name} items={month.items} today={today.day} id={`m-${month.index}`} />)}
+      {nextStart.length ? <MonthList name={`${MONTHS[0]} ${year + 1}`} items={nextStart} today={today.day} id="m-next" /> : null}
 
       <section className="mt-6 grid gap-2" aria-labelledby="fasts">
         <h2 className={groupTitle} id="fasts">Պահքեր</h2>

@@ -28,6 +28,7 @@ export default [
   route("api/material-layout", "routes/material-layout-api.ts"),
   route("api/etiquette-links", "routes/etiquette-links-api.ts"),
   route("api/church-search", "routes/church-search-api.ts"),
+  route("api/church-index", "routes/church-index-api.ts"),
   route("api/saved-verses", "routes/saved-verses.ts"),
   route("api/highlights", "routes/highlights-api.ts"),
   route("api/church-points", "routes/church-points.ts"),
@@ -96,6 +97,7 @@ export default [
   route("church/sharakanner/:id?", "routes/church-hymns-redirect.ts"),
   route("church-media/:file", "routes/church-media.ts"),
   route("church/etiquette/:topic", "routes/etiquette-topic.tsx"),
+  route("church/when", "routes/church-when.tsx"),
   route("church/:section", "routes/church-guide.tsx"),
   route("church/:section/:block", "routes/church-guide-detail.tsx"),
   // Հին հասցեները՝ 301

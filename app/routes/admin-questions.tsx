@@ -133,10 +133,10 @@ export default function AdminQuestions({ loaderData, actionData }: Route.Compone
           ) : <p className="m-0 text-[14px]">Դեռ ոչինչ։</p>}
         </section>
 
-        <h2 className="m-0 px-1 text-[12px] font-bold tracking-[1.2px] text-gold uppercase">Նոր հարց</h2>
+        <h2 className="m-0 px-1 text-sm font-semibold tracking-normal text-gold">Նոր հարց</h2>
         <QuestionForm key={prefill ?? "new"} prefill={prefill ?? ""} onDone={() => setPrefill(null)} />
 
-        <h2 className="m-0 px-1 text-[12px] font-bold tracking-[1.2px] text-gold uppercase">Հարցեր ({loaderData.questions.length})</h2>
+        <h2 className="m-0 px-1 text-sm font-semibold tracking-normal text-gold">Հարցեր ({loaderData.questions.length})</h2>
         {loaderData.questions.map((item) => editing === item.id
           ? <QuestionForm key={item.id} item={item} video={loaderData.videos[`qvideo-${item.id}`]} onDone={() => setEditing(null)} />
           : (

@@ -62,7 +62,7 @@ function Flag() {
 function Frame({ title, children }: { title: string; children: ReactNode }) {
   return (
     <fieldset className="m-0 mt-1 grid min-w-0 gap-2.5 rounded-button border border-[rgb(176_125_46/42%)] px-4 pt-1 pb-4">
-      <legend className="mx-auto px-2.5 text-[12px] font-bold tracking-[1.6px] text-gold uppercase">{title}</legend>
+      <legend className="mx-auto px-2.5 text-sm font-semibold tracking-normal text-gold">{title}</legend>
       {children}
     </fieldset>
   );
@@ -170,7 +170,7 @@ export function Ornament({ className = "" }: { className?: string }) {
 /** Կենտրոնացված փոքր վերնագիր՝ երկու կողմից մարող գծերով։ */
 export function RuleTitle({ children, id, as: Tag = "h2" }: { children: ReactNode; id?: string; as?: "h2" | "h3" }) {
   return (
-    <Tag id={id} className="m-0 flex items-center gap-3 text-center text-[12px] font-bold tracking-[1.6px] text-gold uppercase">
+    <Tag id={id} className="m-0 flex items-center gap-3 text-center text-sm font-semibold tracking-normal text-gold">
       <span aria-hidden="true" className="h-px flex-1 bg-[linear-gradient(90deg,transparent,rgb(176_125_46/55%))]" />
       <span className="max-w-[75%]">{children}</span>
       <span aria-hidden="true" className="h-px flex-1 bg-[linear-gradient(90deg,rgb(176_125_46/55%),transparent)]" />
@@ -186,7 +186,7 @@ export function TodayPlate({ today }: { today: ReturnType<typeof todayLine> }) {
   const title = today.feasts.join(" · ");
   return (
     <Link className="paper-card flex min-h-12 items-center gap-2.5 rounded-card px-4 py-2.5 text-inherit no-underline" to={`/church/calendar#${today.day}`}>
-      <span className="shrink-0 text-[11px] font-bold tracking-[1.6px] text-gold uppercase">Այսօր</span>
+      <span className="shrink-0 text-sm font-semibold tracking-normal text-gold">Այսօր</span>
       <span className="shrink-0 text-[12.5px] text-muted">{dayMonth(today.day)}</span>
       <span className="min-w-0 flex-1 text-[14px] leading-snug text-ink">
         {title || (today.fast ? "" : "Տոն կամ պահք չկա")}

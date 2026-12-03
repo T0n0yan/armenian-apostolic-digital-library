@@ -1,0 +1,55 @@
+// «Կարգեր և վարքեր»-ի որոնման քարտերը՝ բոլոր բաժիններից (մաքուր ֆունկցիա, թեստերի համար էլ)։
+import { CHURCH_ALIASES } from "./church-aliases";
+import { ETIQUETTE_TOPICS } from "./etiquette";
+import { SITUATIONS } from "./situations";
+import type { FindDoc } from "../utils/church-find";
+import { GUIDE_SECTIONS, guidePath, type Guide } from "../utils/guides";
+
+/** Ներքին նշումները (⚑ Ճշտել) որոնման հատվածում չեն երևում։ */
+const clean = (text = "") => text.replace(/\s*⚑\s*Ճշտել\.?/g, "").trim();
+const join = (...parts: Array<string | undefined>) => parts.map((part) => clean(part)).filter(Boolean).join("\n");
+const words = (href: string) => [...(CHURCH_ALIASES[href]?.aliases ?? []), ...(CHURCH_ALIASES[href]?.questions ?? [])];
+
+export const WHEN_TITLE = "Ի՞նչ անել, երբ…";
+export const FAQ_TITLE = "Հաճախ տրվող հարցեր";
+
+export function churchDocs(guides: Guide[], questions: Array<{ id: number; question: string; answer: string }>): FindDoc[] {
+  const docs: FindDoc[] = [];
+
+  for (const item of SITUATIONS) {
+    docs.push({
+      href: `/church/when#${item.id}`, section: WHEN_TITLE, title: item.title, kind: "situation",
+      aliases: [...item.aliases, ...item.questions], summary: item.short,
+      body: join(...item.steps, ...item.prepare, ...item.faq.flatMap((faq) => [faq.q, faq.a])),
+    });
+  }
+
+  for (const topic of ETIQUETTE_TOPICS) {
+    if (topic.status === "soon") continue;
+    const base = `/church/etiquette/${topic.slug}`;
+    docs.push({ href: base, section: "Վարք եկեղեցում", title: topic.title, kind: "topic", aliases: words(base), summary: join(topic.description, topic.summary) });
+    for (const rule of topic.rules) docs.push({ href: `${base}#${rule.id}`, section: topic.title, title: rule.title, kind: "rule", summary: clean(rule.what), body: clean(rule.why) });
+    for (const [index, faq] of (topic.faq ?? []).entries()) docs.push({ href: `${base}#faq-${index}`, section: topic.title, title: faq.q, kind: "faq", summary: clean(faq.a) });
+  }
+
+  for (const guide of guides) {
+    const base = guidePath(guide);
+    docs.push({
+      href: base, section: GUIDE_SECTIONS[guide.section] ?? "Կարգեր և վարքեր", title: guide.slug === "questions" ? FAQ_TITLE : guide.title,
+      kind: "guide", aliases: words(base), summary: join(guide.description, guide.summary),
+    });
+    if (guide.kind !== "guide" || guide.slug === "when") continue;
+    for (const block of guide.body.blocks) {
+      const href = `${base}#${block.id}`;
+      docs.push({
+        href, section: guide.title, title: block.title, kind: "block", aliases: words(href), tags: guide.title,
+        summary: clean(block.text), body: join(block.when, block.prepare, block.steps, block.why),
+      });
+    }
+    for (const [index, faq] of guide.body.faq.entries()) docs.push({ href: `${base}#faq-${index}`, section: guide.title, title: faq.q, kind: "faq", summary: clean(faq.a) });
+  }
+
+  for (const item of questions) docs.push({ href: `/church/questions#q-${item.id}`, section: FAQ_TITLE, title: item.question, kind: "question", summary: clean(item.answer) });
+
+  return docs;
+}

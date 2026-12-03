@@ -1,12 +1,11 @@
 import { ChevronRight } from "lucide-react";
-import { useRef } from "react";
-import { Link, useSearchParams } from "react-router";
+import { Link } from "react-router";
 import type { Route } from "./+types/etiquette";
 import { card, groupTitle, TopicIcon } from "../components/etiquette-ui";
 import { PageHeader, PageShell } from "../components/page-layout";
 import { SiteNav } from "../components/site-nav";
 import { ETIQUETTE_INTRO, ETIQUETTE_TOPICS, POPULAR_QUESTIONS } from "../data/etiquette";
-import { ChurchSearchField, ChurchSearchResults } from "../components/church-search";
+import { useChurchSearchSheet } from "../components/church-search";
 import { CHURCH_TITLE } from "../data/church";
 import { seoMeta } from "../utils/seo";
 
@@ -21,30 +20,24 @@ export function meta({}: Route.MetaArgs) {
 const row = "flex min-h-[60px] items-center gap-3.5 px-4 py-2.5 text-inherit no-underline";
 const divider = "border-t border-[rgb(150_110_50/14%)]";
 
-/** «Վարք եկեղեցում»՝ որոնում, հաճախ տրվող հարցեր, բաժիններ, շուտով ավելացողները։ */
+/** «Վարք եկեղեցում»՝ հաճախ տրվող հարցեր, բաժիններ, շուտով ավելացողները։ */
 export default function Etiquette() {
-  const [params] = useSearchParams();
-  const query = params.get("q") ?? "";
-  const input = useRef<HTMLInputElement>(null);
+  const search = useChurchSearchSheet();
   const ready = ETIQUETTE_TOPICS.filter((topic) => topic.status !== "soon");
   const soon = ETIQUETTE_TOPICS.filter((topic) => topic.status === "soon");
 
   return (
     <PageShell>
       <SiteNav />
-      <PageHeader backTo="/church" backLabel={CHURCH_TITLE} title="" onSearch={() => input.current?.focus()} />
+      <PageHeader backTo="/church" backLabel={CHURCH_TITLE} title="" onSearch={search.open} />
+      {search.sheet}
 
       <header className="mt-2 grid gap-1.5 px-1">
         <h1 className="m-0 font-noto text-[30px] leading-[38px] font-semibold tracking-[-0.3px] text-ink min-[560px]:text-[36px] min-[560px]:leading-[44px]">Վարք եկեղեցում</h1>
         <p className="m-0 text-[14.5px] leading-[1.6] text-muted">{ETIQUETTE_INTRO}</p>
       </header>
 
-      <ChurchSearchField ref={input} placeholder="Օրինակ՝ գլխաշոր, մոմ, քահանա" />
-
-      {query.trim() ? (
-        <ChurchSearchResults query={query.trim()} />
-      ) : (
-        <>
+      <>
           
           <section className="mt-5 grid gap-2" aria-labelledby="etq-topics">
             <h2 className={groupTitle} id="etq-topics">Բաժիններ</h2>
@@ -95,8 +88,7 @@ export default function Etiquette() {
             </section>
           ) : null}
 
-        </>
-      )}
+      </>
 
       <p className="mx-auto mt-6 mb-0 max-w-[520px] text-center text-[12.5px] leading-relaxed text-muted">
         Այս բաժինը հիմնված է Հայ Առաքելական Եկեղեցու հոգևորականների գրքերի վրա։ Ձեր կոնկրետ դեպքի համար դիմեք ձեր ծխի քահանային։ Հարց ունե՞ք՝ <Link className="text-gold-bright" to="/kap">գրեք մեզ</Link>։

@@ -254,7 +254,7 @@ function GlossaryCard({ open, onClose }: { open: Open; onClose: () => void }) {
         <div className="grid gap-2 px-4 pt-3 pb-4">
           <div className="flex items-center justify-between gap-2">
             {/* Պիտակը՝ ըստ բաժնի. բառ, անձնանուն կամ տեղանուն։ */}
-            <span className="flex items-center gap-1.5 text-[10.5px] font-bold tracking-[1.4px] text-gold uppercase">
+            <span className="flex items-center gap-1.5 text-sm font-semibold tracking-normal text-gold">
               {term.kind === "person" ? <User aria-hidden="true" size={13} /> : term.kind === "place" ? <MapPin aria-hidden="true" size={13} /> : <BookOpenText aria-hidden="true" size={13} />}
               {term.kind === "person" ? "Անձնանուն" : term.kind === "place" ? "Տեղանուն" : "Բառարան"}
             </span>

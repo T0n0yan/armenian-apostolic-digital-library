@@ -231,7 +231,7 @@ export const DailyReadingCard = memo(function DailyReadingCard({ material }: { m
               <span className="mt-1.5 max-w-full truncate px-1 text-[9.5px] tracking-[-0.1px] font-semibold text-muted">{parts?.month ?? ""}</span>
             </span>
             <span className="grid min-w-0 gap-1">
-              <span className="text-[11px] font-semibold tracking-[0.4px] text-gold uppercase">{parts?.weekday ?? material.title}</span>
+              <span className="text-sm font-semibold tracking-normal text-gold">{parts?.weekday ?? material.title}</span>
               {daily?.feast
                 ? <strong className="font-noto text-[14px] leading-[1.35] font-semibold text-ink [overflow-wrap:anywhere]">{daily.feast}</strong>
                 : <strong className="font-noto text-[14px] leading-[1.35] font-semibold text-ink">Օրվա ընթերցումներ</strong>}

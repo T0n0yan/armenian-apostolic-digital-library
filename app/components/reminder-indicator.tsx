@@ -118,7 +118,7 @@ export function ReminderSheet({ open, onClose }: { open: boolean; onClose: () =>
       {missed.length ? (
         <section className="grid gap-1.5">
           <span className="flex items-center justify-between px-1">
-            <span className="text-[11px] font-bold tracking-[0.4px] text-[rgb(205_70_55)] uppercase">Ժամանակն է կարդալու</span>
+            <span className="text-sm font-semibold tracking-normal text-[rgb(205_70_55)]">Ժամանակն է կարդալու</span>
             {missed.length > 1 && stackOpen ? <button className="cursor-pointer border-0 bg-transparent p-0 text-[11px] font-semibold text-muted" type="button" onClick={() => setStackOpen(false)}>Հավաքել</button> : null}
           </span>
           {/* Մի քանի զանգածը դարսվում են ծանուցումների պես. սեղմելով բացվում են։ */}
@@ -138,7 +138,7 @@ export function ReminderSheet({ open, onClose }: { open: boolean; onClose: () =>
       ) : null}
       {reminders.length || !missed.length ? (
         <section className="grid gap-1.5">
-          {missed.length ? <span className="px-1 text-[11px] font-bold tracking-[0.4px] text-gold uppercase">Դրված</span> : null}
+          {missed.length ? <span className="px-1 text-sm font-semibold tracking-normal text-gold">Դրված</span> : null}
           <ReminderList />
         </section>
       ) : null}

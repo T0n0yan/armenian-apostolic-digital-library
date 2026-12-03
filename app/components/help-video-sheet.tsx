@@ -67,7 +67,7 @@ export function HelpVideoSheet({ videos, index, onIndex, onClose, mode = "help" 
       <div className="grid w-full max-w-[400px] gap-3 rounded-panel border border-[rgb(217_181_111/45%)] paper-sheet p-3 shadow-[0_24px_60px_rgb(20_10_4/45%)]">
         <div className="flex items-start gap-2 px-1 pt-1">
           <div className="grid min-w-0 flex-1 gap-0.5">
-            <span className="text-[11.5px] font-bold tracking-[1.2px] text-gold uppercase">{mode === "onboarding" ? "Ինչպես օգտվել կայքից" : "Օգնություն"}</span>
+            <span className="text-sm font-semibold tracking-normal text-gold">{mode === "onboarding" ? "Ինչպես օգտվել կայքից" : "Օգնություն"}</span>
             <strong className="font-noto text-[16.5px] leading-snug text-ink">{video.title}</strong>
           </div>
           {mode === "onboarding" ? (

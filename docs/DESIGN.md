@@ -81,7 +81,13 @@ Liquid glass-ը հանված է 2026-11-25 (տիրոջ որոշում). blur-ը,
 - Ոսկեգույն՝ `text-gold` / `text-gold-bright` (պատկերակներ, ակտիվ վիճակ), հիմնական տեքստ՝
   `text-ink`, երկրորդական՝ `text-muted`, նշումներ՝ `text-faint` (միայն ոչ կարևոր տեքստի համար)։
 - Գլխավոր գործողություն՝ ոսկեգույն գրադիենտ `linear-gradient(135deg,#e2c27e,#b07d2e)`, տեքստը `#2a1708`։
-- Գլխատառերով փոքր վերնագրեր՝ `text-[11px] font-bold tracking-[1.2px] text-gold uppercase`։
+- Փոքր վերնագրեր (2026-12-04-ից)՝ առանց մեծատառի. `text-sm font-semibold tracking-normal text-gold` (sentence case)։
+- Տառաչափ՝ միայն սանդղակից (rem, `app.css` @theme). `text-sm`/`text-caption` 14px (նվազագույնը), `text-body-sm` 15px,
+  `text-base`/`text-body` 16px, `text-lg`/`text-title-sm` 18px, `text-xl`/`text-title` 20px, `text-h2` 24px, `text-h1` 30px։
+  Նոր կոդում `text-[12.5px]`-ի նման թվեր չգրել (հին էջերում դեռ կան, փոխվում են աստիճանաբար)։
+- Բաց թեմայի կոնտրաստը ≥4,5:1 (WCAG AA)՝ `--muted #6a5844`, `--faint #685a48`, `--gold #7a5419`, քարտ՝ 88% անթափանց։
+- Focus՝ մեկ ոճ ամբողջ կայքում (`--focus-ring`, 3px), սեղմման տարածք՝ առնվազն 44×44px (`min-h-11`)։
+- Էջի ներքևում FAB-ի տեղը՝ `--fab-space` (90px), `PageShell`-ը ինքն է թողնում։
 
 ## 6. Որոնում. «Գուցե նկատի ունեիք»
 

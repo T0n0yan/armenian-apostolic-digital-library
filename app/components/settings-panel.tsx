@@ -1,5 +1,5 @@
 import { BookOpen, Check, Church, Code2, LocateFixed, Monitor, Moon, Sparkles, Sun, SunMoon, Type } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 import { useRouteLoaderData } from "react-router";
 
 import {
@@ -54,11 +54,13 @@ function Setting({ icon, title, hint, children }: { icon: ReactNode; title: stri
   );
 }
 
+/** Անջատիչ՝ տեսանելի անունով (aria-labelledby), որ էկրանի ընթերցիչը կարդա, թե ինչ է միացնում։ */
 function Switch({ checked, onChange, label }: { checked: boolean; onChange: (value: boolean) => void; label: string }) {
+  const id = useId();
   return (
-    <button className="flex min-h-11 w-full cursor-pointer items-center justify-between rounded-control border border-edge bg-subtle px-3.5 text-[13.5px] font-semibold text-ink" type="button" role="switch" aria-checked={checked} onClick={() => onChange(!checked)}>
-      {label}
-      <span className={`relative h-6 w-11 rounded-full transition-colors ${checked ? "bg-[linear-gradient(135deg,#e2c27e,#b07d2e)]" : "bg-[rgb(120_100_80/30%)]"}`}>
+    <button className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-control border border-edge bg-subtle px-3.5 text-left text-sm font-semibold text-ink" type="button" role="switch" aria-checked={checked} aria-labelledby={id} onClick={() => onChange(!checked)}>
+      <span id={id}>{label}</span>
+      <span aria-hidden="true" className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${checked ? "bg-[linear-gradient(135deg,#e2c27e,#b07d2e)]" : "bg-[rgb(120_100_80/30%)]"}`}>
         <span className={`absolute top-0.5 size-5 rounded-full bg-white shadow transition-[left] duration-200 ${checked ? "left-[22px]" : "left-0.5"}`} />
       </span>
     </button>
