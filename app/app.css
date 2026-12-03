@@ -62,12 +62,30 @@
 
 @theme inline {
   --spacing: 4px;
-  --text-sm: 14px;
-  --text-sm--line-height: 20px;
-  --text-base: 16px;
-  --text-base--line-height: 24px;
-  --text-lg: 18px;
-  --text-lg--line-height: 26px;
+  /*
+   * Տառաչափերի սանդղակը (rem, որ բրաուզերի մեծացումն աշխատի). caption-ը ամենափոքրն է՝ 14px։
+   * text-sm = caption, text-base = body, text-lg = title-sm, text-xl = title, text-2xl = h2, text-3xl = h1։
+   */
+  --text-caption: 0.875rem;
+  --text-caption--line-height: 1.25rem;
+  --text-body-sm: 0.9375rem;
+  --text-body-sm--line-height: 1.4rem;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5rem;
+  --text-title-sm: 1.125rem;
+  --text-title-sm--line-height: 1.625rem;
+  --text-title: 1.25rem;
+  --text-title--line-height: 1.75rem;
+  --text-h2: 1.5rem;
+  --text-h2--line-height: 2rem;
+  --text-h1: 1.875rem;
+  --text-h1--line-height: 2.375rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.625rem;
   --radius-sm: 4px;
   --radius-md: 6px;
   --radius-lg: 8px;
@@ -98,13 +116,25 @@
 }
 
 :root {
+  /* FAB-ի (մենյուի կլոր կոճակ) տեղը էջի ներքևում՝ 62px + 12px հեռավորություն + 16px, որ ոչինչ չծածկի */
+  --fab-space: 90px;
+}
+
+/* Մեկ focus ոճ ամբողջ կայքում (ստեղնաշարով անցնելիս). */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+:root {
   /* Light theme: warm parchment, so the gold ornaments and icons sit naturally on it. */
   color-scheme: light;
   --ink: #2e2116;
-  --muted: #6c5a45;
-  --faint: #8b7860;
-  --gold: #9a6a20;
+  --muted: #6a5844; /* WCAG AA ≥4,5:1 (2026-12) */
+  --faint: #685a48;
+  --gold: #7a5419;
   --gold-bright: #7a5010;
+  --focus-ring: rgb(122 80 16 / 70%);
   --plum: #7d3c56;
   --danger: #b2483f;
   --page-bg: #ecdfc2;
@@ -124,8 +154,8 @@
   --fab-border: rgb(168 120 50 / 38%);
   --fab-shadow: 0 10px 30px rgb(92 64 30 / 22%);
   /* Մակերեսներ (docs/DESIGN.md). քարտ ու վահանակ՝ կիսաթափանց թուղթ, մենյու ու պատուհան՝ անթափանց։ */
-  --card-bg: rgb(255 252 244 / 56%);
-  --card-bg-hover: rgb(255 252 244 / 72%);
+  --card-bg: rgb(255 252 244 / 88%); /* անթափանց, որ ֆոնի տեքստուրան տեքստին չխանգարի */
+  --card-bg-hover: rgb(255 252 244 / 94%);
   --card-edge: rgb(255 255 255 / 62%);
   --soft-shadow: 0 1px 2px rgb(92 64 30 / 8%), 0 8px 22px rgb(92 64 30 / 10%);
   --menu-bg: rgb(242 231 206);
@@ -141,6 +171,7 @@
   --faint: #8e8197;
   --gold: #d9b56f;
   --gold-bright: #f0d397;
+  --focus-ring: rgb(240 211 151 / 70%);
   --plum: #7c4a8f;
   --danger: #ef9188;
   --page-bg: #100817;
@@ -180,6 +211,7 @@
     --faint: #8e8197;
     --gold: #d9b56f;
     --gold-bright: #f0d397;
+    --focus-ring: rgb(240 211 151 / 70%);
     --plum: #7c4a8f;
     --danger: #ef9188;
     --page-bg: #100817;
@@ -444,7 +476,7 @@
 }
 .paper-card:hover { background: var(--card-bg-hover); transform: translateY(-1px); }
 .paper-card:active { transform: scale(.982); }
-.paper-card:focus-visible { outline: 3px solid rgb(217 181 111 / 45%); outline-offset: 2px; }
+.paper-card:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
 .paper-card.is-opening { background: var(--card-bg-hover); border-color: rgb(217 181 111 / 45%); }
 /* Սաղմոսի սալիկ. վերևից թեթև ոսկեգույն լույս, ներսում բարակ շրջանակ (ստատիկ, առանց անիմացիայի)։ */
 .psalm-tile { background-image: radial-gradient(120% 80% at 50% 0%, rgb(226 194 126 / 13%), transparent 62%); }
