@@ -2,7 +2,7 @@ import { env } from "cloudflare:workers";
 
 import type { Route } from "./+types/place-new-photo";
 import { requireSameOriginUserRequest, requireTelegramUser } from "../auth/telegram-user.server";
-import { sniffImageType } from "../utils/image-magic";
+import { normalizePhoto } from "../data/photo-normalize.server";
 import { pendingFolder, PHOTO_BYTES, PHOTO_TYPES } from "../utils/place-web-form";
 import { rateKey, withinRateLimit, type RateLimiter } from "../utils/rate-limit";
 
@@ -22,10 +22,11 @@ export async function action({ request }: Route.ActionArgs) {
   const bytes = new Uint8Array(await request.arrayBuffer());
   if (!bytes.byteLength) return Response.json({ error: "Ֆայլը դատարկ է։" }, { status: 400 });
   if (bytes.byteLength > PHOTO_BYTES) return Response.json({ error: tooBig }, { status: 413 });
-  // Իսկական տեսակը՝ առաջին բայթերով. ծպտված HTML/SVG/script չի պահվում (A-11)։
-  const type = sniffImageType(bytes);
-  if (!type) return Response.json({ error: "Սա JPG, PNG կամ WebP նկար չէ։" }, { status: 400 });
-  const key = `${pendingFolder(user.id)}${crypto.randomUUID().replaceAll("-", "")}.${PHOTO_TYPES[type]}`;
-  await (env as unknown as { MEDIA: R2Bucket }).MEDIA.put(key, bytes, { httpMetadata: { contentType: type } });
+  // Իսկական տեսակը՝ առաջին բայթերով. ծպտված HTML/SVG/script չի պահվում (A-11), HEIC-ը դառնում է WebP։
+  const { MEDIA, IMAGES } = env as unknown as { MEDIA: R2Bucket; IMAGES?: ImagesBinding };
+  const photo = await normalizePhoto(bytes, IMAGES);
+  if ("error" in photo) return Response.json({ error: photo.error }, { status: 400 });
+  const key = `${pendingFolder(user.id)}${crypto.randomUUID().replaceAll("-", "")}.${PHOTO_TYPES[photo.type]}`;
+  await MEDIA.put(key, photo.bytes, { httpMetadata: { contentType: photo.type } });
   return Response.json({ ok: true, key });
 }

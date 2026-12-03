@@ -1,4 +1,4 @@
-import { Check, ImageOff, RotateCw, X } from "lucide-react";
+import { Check, Image as ImageIcon, ImageOff, RotateCw, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { newTiles, preparePhoto, sendPhoto, type UploadTile } from "../utils/photo-upload";
@@ -31,9 +31,12 @@ export function usePhotoUploads(url: string, maxBytes: number, onUploaded?: () =
         const ready = await preparePhoto(job.file!, maxBytes);
         if ("error" in ready) { update(job.id, { status: "error", error: ready.error }); continue; }
         blob = ready.blob;
-        const preview = URL.createObjectURL(blob);
-        previews.current.add(preview);
-        update(job.id, { preview, blob });
+        if (ready.noPreview) update(job.id, { blob, noPreview: true });
+        else {
+          const preview = URL.createObjectURL(blob);
+          previews.current.add(preview);
+          update(job.id, { preview, blob });
+        }
       }
       update(job.id, { status: "uploading", progress: 0, error: undefined });
       const sent = await sendPhoto(url, blob, (share) => update(job.id, { progress: share }));
@@ -85,6 +88,8 @@ export function UploadTileView({ tile, aspect = "aspect-[4/3]", onRemove, onRetr
           ? <img className={`size-full object-cover ${tile.status === "error" ? "opacity-40" : ""}`} src={tile.preview} alt="" />
           : tile.status === "error"
             ? <span className="grid size-full place-items-center bg-subtle text-faint"><ImageOff aria-hidden="true" size={26} /></span>
+            : tile.noPreview
+            ? <span className="grid size-full place-items-center gap-1 bg-subtle text-[11px] text-muted"><ImageIcon aria-hidden="true" size={26} className="text-gold" />HEIC</span>
             : <span className="page-bone block size-full" />}
         {!moving ? (
           <button type="button" aria-label="Հանել նկարը" onClick={onRemove}
