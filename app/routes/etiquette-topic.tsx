@@ -141,10 +141,10 @@ function RuleItem({ rule, first, open, icon, children }: { rule: EtiquetteRule; 
   }, [open]);
   return (
     <details ref={ref} id={rule.id} className={`group scroll-mt-24 ${first ? "" : divider}`}>
-      <summary onClick={onSummaryClick} className="flex min-h-[56px] cursor-pointer list-none items-center gap-3 px-4 py-3 hover:bg-[rgb(217_181_111/8%)] [&::-webkit-details-marker]:hidden">
+      <summary onClick={onSummaryClick} className="paper-row flex min-h-[56px] cursor-pointer list-none items-center gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
         {icon}
         <span className="flex-1 text-[15.5px] leading-snug font-semibold text-ink">{rule.title}</span>
-        <ChevronDown className="shrink-0 text-faint transition-transform group-open:rotate-180" aria-hidden="true" size={18} />
+        <ChevronDown className="disclosure-chevron" aria-hidden="true" size={18} />
       </summary>
       <div className="grid gap-2.5 px-4 pb-4 pl-[50px]">{children}</div>
     </details>
@@ -220,9 +220,9 @@ export default function EtiquetteTopic({ loaderData }: Route.ComponentProps) {
           <div className={`${card} px-1`}>
             {topic.faq.map((item, index) => (
               <details key={item.q} id={`faq-${index}`} className={`group scroll-mt-24 ${index ? divider : ""}`}>
-                <summary onClick={onSummaryClick} className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-3 py-2 text-[15px] font-medium text-ink [&::-webkit-details-marker]:hidden">
+                <summary onClick={onSummaryClick} className="paper-row flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-3 py-2 text-[15px] font-medium text-ink [&::-webkit-details-marker]:hidden">
                   {item.q}
-                  <ChevronDown className="shrink-0 text-faint transition-transform group-open:rotate-180" aria-hidden="true" size={18} />
+                  <ChevronDown className="disclosure-chevron" aria-hidden="true" size={18} />
                 </summary>
                 <p className="reading-body m-0 px-3 pb-3 text-[14.5px] leading-[1.65] text-ink">{item.a}</p>
               </details>

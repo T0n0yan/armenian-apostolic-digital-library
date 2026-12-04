@@ -37,6 +37,7 @@ import { NotesPanel } from "../components/notes-panel";
 import { parseMaterialId } from "../../shared/telegram-bridge-contract";
 import { useSavedMaterials } from "../hooks/use-saved-materials";
 import { RouteErrorPage } from "../components/error-page";
+import { onSummaryClick } from "../utils/smooth-details";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -151,14 +152,14 @@ const SavedGroup = memo(function SavedGroup({ group, open, query }: {
 
   return (
     <details className="group overflow-hidden paper-panel animate-rise-in" open={open}>
-      <summary className="grid min-h-[66px] cursor-pointer list-none grid-cols-[34px_minmax(0,1fr)_auto_20px] items-center gap-2.5 px-[13px] py-[11px] outline-none focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-[rgb(217_181_111/42%)]">
+      <summary onClick={onSummaryClick} className="paper-row grid min-h-[66px] cursor-pointer list-none grid-cols-[34px_minmax(0,1fr)_auto_20px] items-center gap-2.5 px-[13px] py-[11px] outline-none focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-[rgb(217_181_111/42%)]">
         <CategoryIcon categoryId={group.categoryId} categoryName={group.categoryName} size={20} strokeWidth={1.8} />
         <span className="grid gap-0.5">
           <strong className="text-[13px]">{group.categoryName}</strong>
           <small className="text-[11px] text-faint">{materials.length} պահված նյութ</small>
         </span>
         <span className="grid h-8 min-w-8 place-items-center rounded-full border border-edge px-2 text-[12px] text-gold-bright tabular-nums">{materials.length}</span>
-        <ChevronDown className="text-gold transition-transform duration-[180ms] group-open:rotate-180" aria-hidden="true" size={18} />
+        <ChevronDown className="disclosure-chevron" aria-hidden="true" size={18} />
       </summary>
       <ol className="m-0 grid list-none gap-2.5 px-[9px] pb-[9px]">
         {materials.map((material) => (

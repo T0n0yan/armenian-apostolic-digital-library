@@ -123,7 +123,7 @@ export default function ChurchGuide({ loaderData }: Route.ComponentProps) {
                 <BlockChips block={block} draft={!checked} />
                 <span className="reading-body line-clamp-2 text-[14px] leading-[1.55] text-muted group-open:hidden" data-closed-only>{blockLead(block)}</span>
               </span>
-              <ChevronDown className="mt-1.5 shrink-0 text-gold transition-transform duration-300 group-open:rotate-180" aria-hidden="true" size={19} />
+              <ChevronDown className="disclosure-chevron mt-1.5" aria-hidden="true" size={19} />
             </summary>
             <div className="guide-card-body grid gap-4 px-5 pb-4">
               <span aria-hidden="true" className="h-px bg-[linear-gradient(90deg,transparent,rgb(176_125_46/40%),transparent)]" />
@@ -144,9 +144,9 @@ export default function ChurchGuide({ loaderData }: Route.ComponentProps) {
           <div className={`${card} px-1`}>
             {faq.map((item, index) => (
               <details key={item.q} id={`faq-${index}`} className={`guide-card group scroll-mt-24 ${index ? divider : ""}`}>
-                <summary onClick={onSummaryClick} className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-3 py-2 text-[15px] font-medium text-ink [&::-webkit-details-marker]:hidden">
+                <summary onClick={onSummaryClick} className="paper-row flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-3 py-2 text-[15px] font-medium text-ink [&::-webkit-details-marker]:hidden">
                   {item.q}
-                  <ChevronDown className="shrink-0 text-gold transition-transform duration-300 group-open:rotate-180" aria-hidden="true" size={18} />
+                  <ChevronDown className="disclosure-chevron" aria-hidden="true" size={18} />
                 </summary>
                 <div className="guide-card-body grid gap-2 px-3 pb-3">
                   <p className="reading-body m-0 text-[14.5px] leading-[1.65] text-ink">{item.a}</p>

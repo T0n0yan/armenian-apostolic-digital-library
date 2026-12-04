@@ -10,6 +10,7 @@ import { TextWithLists } from "../components/text-with-lists";
 import { CHURCH_TITLE } from "../data/church";
 import { SITUATIONS, type Situation } from "../data/situations";
 import { breadcrumbJsonLd, seoMeta } from "../utils/seo";
+import { onSummaryClick } from "../utils/smooth-details";
 
 const LIST_TITLE = "Ի՞նչ անել, երբ…";
 
@@ -69,9 +70,9 @@ function SituationBlock({ item }: { item: Situation }) {
             {item.faq.map((faq, index) => (
               <li key={faq.q} className={index ? "border-t border-edge" : ""}>
                 <details className="group">
-                  <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 px-3 py-2.5 [&::-webkit-details-marker]:hidden">
+                  <summary onClick={onSummaryClick} className="paper-row flex min-h-11 cursor-pointer list-none items-center gap-3 px-3 py-2.5 [&::-webkit-details-marker]:hidden">
                     <span className="min-w-0 flex-1 text-base leading-snug font-semibold text-ink">{faq.q}</span>
-                    <ChevronDown className="shrink-0 text-gold transition-transform group-open:rotate-180" aria-hidden="true" size={17} />
+                    <ChevronDown className="disclosure-chevron" aria-hidden="true" size={17} />
                   </summary>
                   <div className="grid gap-2 px-3 pb-3"><TextWithLists className="reading-body text-base leading-[1.6] text-ink" text={faq.a} /></div>
                 </details>
