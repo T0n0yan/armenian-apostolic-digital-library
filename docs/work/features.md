@@ -39,6 +39,7 @@
 10. ✓ (`feat/spiritual-guide`, staging) Նոր բաժիններից առաջ՝ բաժինների մեկ ցանկ (անուն, հասցե, նկար, պատկերակ, քարտի տեսակ, ներածություն, որոնման տեքստ)։ Հիմա մեկ բաժինը գրված է 12 ֆայլում (`material-path.ts`, `utils/category-image.ts`, `category-icon.tsx`, `category-cards.tsx`, `page-skeleton.tsx`, `card-variant.ts` և `category.tsx` (կրկնվող «video»), `seo.ts`, `og-cards.server.ts`, `media-url.server.ts`, `materials.server.ts`, `telegram-bridge-contract.ts`). մեկը մոռանալիս բաժինը կիսատ կաշխատի։ Ավելացրեց «Բագեր» չաթը (2026-11-25)։
 
 ## Արված
+- 2026-12-04 — «Կարգեր և վարքեր»-ի դիզայն (տիրոջ հաստատմամբ). «Ի՞նչ է պատահել»՝ 8 հավասար քարտ, «Այսօր»՝ 3 մաս, բաժինները՝ առանձին քարտեր, հովերը՝ միայն մկնիկի տակի տողին/քարտին, բոլոր բացվող բլոկները՝ նույն սահուն անիմացիայով (`DESIGN.md`) — `feat/church-ux`, միայն staging
 - 2026-11-25 — Հիշեցումները բացվում են ներքևից բարձրացող պատուհանով (drawer)՝ բռնակով, ներքև քաշելով փակվում է։ `BottomSheet`-ը ստացավ `swipeToClose`։ Ճյուղ՝ `ccr-817b41a2-4q61i7`
 - 2026-11-25 — Հիշեցումներ. զանգակը էկրանին միայն զանգած ու չկարդացած հիշեցման համար, դրվածները՝ մենյուում «Հիշեցումներ» սալիկով («Իմ անկյունը»-ի կողքին), ամեն մեկի կողքին «Կարդալ հիմա» և «Չեղարկել»։ PR [#226](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/226)
 - 2026-11-21 — Glisse liquid glass-ը փորձվեց staging-ում (մենյու, քարտեր, պատուհաններ, կարգավորումներ) և հանվեց. հեռախոսում ահավոր կտրտում էր։ Ճյուղը՝ `feat/glisse-staging`, main-ում չէ։
@@ -46,7 +47,6 @@
 - 2026-11-21 — Թեման փոխվում է սահուն (View Transition, 420 մվ), մենյուն այլևս չի թարթում։ Ճյուղ՝ `fix/theme-crossfade`
 - 2026-11-21 — Թեման փոխելիս կախվելը. ընտրված կոճակը երևում է անմիջապես, թեման՝ հաջորդ կադրում, առանց անիմացիաների և մենյուի blur-ի (`data-theme-switching`)։ Պատասխանը ~2 անգամ արագ։ Ճյուղ՝ `fix/theme-switch-lag`
 - 2026-11-21 — Կենդանի բեկումը (#215) հանված է՝ հեռախոսում կտրտում էր. մնացել է միայն թեթև հաստ ապակու եզրը։ Ճյուղ՝ `fix/liquid-glass-smooth`
-- 2026-11-21 — Ապակու իսկական բեկում (liquid glass). բաց մենյուում և պատուհաններում եզրին ետևի պատկերը ծռվում է, միայն Chromium-ում (Android, Chrome) — [#215](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/215)
 
 ## Կարևոր մյուսների համար
 - 2026-11-28 — Migration-ներ 0057–0066 զբաղված են (`feat/spiritual-guide`, staging)՝ guides, guide_questions, search_misses, calendar_days, liturgy_lines, church_audio, hymns։ Նոր migration-ը՝ 0067-ից։ Նոր իրավունք՝ `guides`։ Բաժնի տվյալները այժմ `app/utils/sections.ts`-ում են (Հերթ 10)։ `app/data/church.ts`-ում `CHURCH_SECTIONS` այլևս չկա՝ ուղեցույցները բազայում են։

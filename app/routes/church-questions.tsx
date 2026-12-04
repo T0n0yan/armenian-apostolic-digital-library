@@ -131,9 +131,9 @@ export default function ChurchQuestions({ loaderData }: Route.ComponentProps) {
           <div className={`${card} px-1`}>
             {items.map((item, index) => (
               <details key={item.id} id={`q-${item.id}`} className={`group scroll-mt-24 ${index ? divider : ""}`}>
-                <summary onClick={onSummaryClick} className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-3 py-2.5 text-[15px] font-medium text-ink [&::-webkit-details-marker]:hidden">
+                <summary onClick={onSummaryClick} className="paper-row flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-3 py-2.5 text-[15px] font-medium text-ink [&::-webkit-details-marker]:hidden">
                   {item.question}
-                  <ChevronDown className="shrink-0 text-faint transition-transform group-open:rotate-180" aria-hidden="true" size={18} />
+                  <ChevronDown className="disclosure-chevron" aria-hidden="true" size={18} />
                 </summary>
                 <div className="grid gap-2 px-3 pb-3">
                   <TextWithLists className="reading-body text-[14.5px] leading-[1.65] text-ink" text={item.answer} />
