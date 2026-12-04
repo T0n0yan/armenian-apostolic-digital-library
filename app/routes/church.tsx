@@ -21,6 +21,7 @@ import { guidePath } from "../utils/guides";
 import { yerevanDay } from "../utils/liturgy";
 import { seoMeta } from "../utils/seo";
 import { TextWithLists } from "../components/text-with-lists";
+import { onSummaryClick } from "../utils/smooth-details";
 
 export function meta({}: Route.MetaArgs) {
   return seoMeta({ title: `${CHURCH_TITLE} — Apostolic.am`, description: `${CHURCH_SUBTITLE}՝ պարզ և կարճ։`, path: "/church" });
@@ -85,10 +86,7 @@ export default function Church({ loaderData }: Route.ComponentProps) {
       </header>
 
       <section className="mt-6 grid gap-3" aria-labelledby="church-what">
-        <div className="flex items-baseline justify-between gap-3">
-          <h2 className={h2} id="church-what">Ի՞նչ է պատահել</h2>
-          <Link className="inline-flex min-h-11 items-center px-1 text-sm font-semibold text-gold-bright" to="/church/when">Բոլորը →</Link>
-        </div>
+        <h2 className={h2} id="church-what">Ի՞նչ է պատահել</h2>
         <SituationCards items={SITUATIONS} />
       </section>
 
@@ -96,21 +94,21 @@ export default function Church({ loaderData }: Route.ComponentProps) {
 
       <section className="mt-8 grid gap-3" id="sections" aria-labelledby="church-all">
         <h2 className="sr-only" id="church-all">Բոլոր բաժինները</h2>
-        {/* Դեսքթոփում՝ CSS սյունակներ. խմբերը չեն կտրվում, սյունակները հավասարակշռվում են առանց անցքերի */}
-        <div className="grid gap-6 min-[1024px]:block min-[1024px]:columns-2 min-[1024px]:gap-x-5">
+        {/* Խմբերը իրար տակ, ամբողջ լայնությամբ. ներսում ամեն բաժին առանձին քարտ է (լայն էկրանին 2 սյունակ) */}
+        <div className="grid gap-7">
           {groups.map((group) => (
-            <section key={group.key} className="grid content-start gap-2.5 break-inside-avoid min-[1024px]:mb-6" aria-labelledby={`church-${group.key}`}>
+            <section key={group.key} className="@container grid content-start gap-2.5" aria-labelledby={`church-${group.key}`}>
               <h3 className={h2} id={`church-${group.key}`}>{group.title}</h3>
-              <ul className="paper-card m-0 list-none overflow-hidden rounded-card p-0">
-                {group.items.map((section, index) => (
-                  <li key={section.slug} className={index ? "border-t border-edge" : ""}>
-                    <Link className="flex min-h-[64px] items-center gap-3 px-3.5 py-3 text-inherit no-underline" to={section.path}>
+              <ul className="m-0 grid list-none grid-cols-1 gap-2 p-0 @min-[40rem]:auto-rows-fr @min-[40rem]:grid-cols-2 @min-[40rem]:gap-3">
+                {group.items.map((section) => (
+                  <li key={section.slug} className="grid">
+                    <Link className="paper-card flex min-h-[72px] items-center gap-3 rounded-card px-4 py-3.5 text-inherit no-underline" to={section.path}>
                       <span className={`${ringIcon} size-10`} aria-hidden="true"><ChurchIcon icon={section.icon} size={19} /></span>
                       <span className="grid min-w-0 flex-1 gap-0.5">
                         <strong className="font-noto text-base leading-snug font-semibold text-ink">{section.title}</strong>
-                        <span className="line-clamp-2 text-sm leading-snug text-muted">{section.description}</span>
+                        <span className="text-sm leading-snug text-muted">{section.description}</span>
                       </span>
-                      <ArrowRight className="shrink-0 text-gold" aria-hidden="true" size={17} strokeWidth={1.8} />
+                      <ArrowRight className="row-arrow shrink-0 text-gold" aria-hidden="true" size={17} strokeWidth={1.8} />
                     </Link>
                   </li>
                 ))}
@@ -126,10 +124,10 @@ export default function Church({ loaderData }: Route.ComponentProps) {
           <ul className="paper-card m-0 list-none overflow-hidden rounded-card p-0">
             {questions.map((item, index) => (
               <li key={item.id} className={index ? "border-t border-edge" : ""}>
-                <details className="group">
-                  <summary className="flex min-h-[56px] cursor-pointer list-none items-center gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
+                <details>
+                  <summary onClick={onSummaryClick} className="paper-row flex min-h-[56px] cursor-pointer list-none items-center gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
                     <span className="min-w-0 flex-1 font-noto text-base leading-snug font-semibold text-ink">{item.question}</span>
-                    <ChevronDown className="shrink-0 text-gold transition-transform group-open:rotate-180" aria-hidden="true" size={18} />
+                    <ChevronDown className="disclosure-chevron" aria-hidden="true" size={18} />
                   </summary>
                   <div className="grid gap-2 px-4 pb-4">
                     <TextWithLists className="reading-body text-base leading-[1.65] text-ink" text={item.answer} />

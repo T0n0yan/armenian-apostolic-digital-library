@@ -67,6 +67,7 @@ import { buildSearchVocabulary, correctSearchQuery, type SearchCorrection, type 
 import { searchVocabulary } from "../data/search-correction.server";
 import { PLACE_KINDS, placeThumbUrl, type PlaceKind } from "../utils/places";
 import { useRememberFind } from "../utils/find-flash";
+import { onSummaryClick } from "../utils/smooth-details";
 
 const PLACES_SECTION = "places";
 const CHURCH_SECTION = "church";
@@ -497,11 +498,11 @@ const SearchForm = memo(function SearchForm({
             filters.dateTo
         )}
       >
-        <summary className="flex min-h-[46px] cursor-pointer list-none items-center gap-2 px-3.5 text-[13px] font-[720] text-muted">
+        <summary onClick={onSummaryClick} className="paper-row flex min-h-[46px] cursor-pointer list-none items-center gap-2 px-3.5 text-[13px] font-[720] text-muted">
           <Filter aria-hidden="true" size={17} strokeWidth={1.9} />
           Զտել արդյունքները
           <ChevronDown
-            className="ml-auto transition-transform duration-[180ms] group-open:rotate-180"
+            className="disclosure-chevron ml-auto"
             aria-hidden="true"
             size={18}
           />

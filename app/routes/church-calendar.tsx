@@ -12,6 +12,7 @@ import { CHURCH_TITLE } from "../data/church";
 import { CALENDAR_KINDS, dayMonth, fastPeriods, MONTHS, todayLine, weekdayName, weekdayShort, yearFeasts, type CalendarEntry } from "../utils/church-calendar";
 import { yerevanDay } from "../utils/liturgy";
 import { breadcrumbJsonLd, seoMeta } from "../utils/seo";
+import { onSummaryClick } from "../utils/smooth-details";
 
 const TITLE = "Տոնացույց և պահքի օրեր";
 
@@ -122,7 +123,7 @@ export default function ChurchCalendar({ loaderData }: Route.ComponentProps) {
 
       {past.length ? (
         <details className="group mt-4">
-          <summary className="search-field inline-flex min-h-11 cursor-pointer list-none items-center rounded-full px-4 text-base font-semibold text-gold-bright [&::-webkit-details-marker]:hidden">
+          <summary onClick={onSummaryClick} className="search-field inline-flex min-h-11 cursor-pointer list-none items-center rounded-full px-4 text-base font-semibold text-gold-bright [&::-webkit-details-marker]:hidden">
             <span className="group-open:hidden">Ցույց տալ անցածը ({past.length} ամիս)</span>
             <span className="hidden group-open:inline">Թաքցնել անցածը</span>
           </summary>

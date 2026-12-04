@@ -45,6 +45,7 @@ import type { CategoryPersonal } from "../data/category-personal.server";
 import { SECTION_IDS, SECTIONS, sectionInfo } from "../utils/sections";
 import { NOINDEX, SITE_NAME, breadcrumbJsonLd, sectionImage, seoMeta } from "../utils/seo";
 import { RouteErrorPage } from "../components/error-page";
+import { onSummaryClick } from "../utils/smooth-details";
 
 type CategoryMaterial = PublicMaterial | SearchMaterial;
 type CategoryLayout = "default" | "psalm-grid" | "portrait" | "text" | "video" | "calendar";
@@ -679,9 +680,9 @@ export default function Category({ loaderData }: Route.ComponentProps) {
         ) : null}
         {loaderData.moreLinks.length ? (
           <details className="group mt-4">
-            <summary className="paper-card flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-[14px] font-semibold text-ink [&::-webkit-details-marker]:hidden">
+            <summary onClick={onSummaryClick} className="paper-card flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-[14px] font-semibold text-ink [&::-webkit-details-marker]:hidden">
               <span>Բաժնի բոլոր նյութերը</span>
-              <span className="shrink-0 text-[12.5px] font-normal text-muted">{loaderData.moreLinks.length} <span className="inline-block transition-transform group-open:rotate-90">›</span></span>
+              <span className="shrink-0 text-[12.5px] font-normal text-muted">{loaderData.moreLinks.length} <ChevronDown className="disclosure-chevron inline" aria-hidden="true" size={15} /></span>
             </summary>
             <ul className="paper-card m-0 mt-2 grid list-none gap-1 p-3 text-[14px] min-[560px]:grid-cols-2">
               {loaderData.moreLinks.map((link) => <li key={link.path}><a className="block rounded-control px-2 py-1.5 text-ink no-underline hover:bg-subtle" href={link.path}>{link.title}</a></li>)}

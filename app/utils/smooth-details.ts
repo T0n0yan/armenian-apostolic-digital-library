@@ -84,6 +84,8 @@ export function toggleDetails(details: HTMLDetailsElement, open = !details.open)
   // Բրաուզերին տրվում են պատրաստ անիմացիաներ՝ փակ տեսքից դեպի բաց տեսք, փակելիս՝ հետ (reverse)։
   // Քարտերի սեղմման CSS transition-ը (transform 0,26 վրկ) այստեղ խանգարում է։ `will-change` դիտավորյալ
   // չի դրվում. նրանից Android-ում կլորացված անկյունները դառնում են ատամնավոր։
+  // Փակելիս սլաքը (`disclosure-chevron`) պտտվում է հենց սկզբում, ոչ թե անիմացիայի վերջում
+  if (!open) details.dataset.closing = "";
   const options: KeyframeAnimationOptions = { duration: DURATION, easing: EASING, direction: open ? "normal" : "reverse", fill: "both" };
   const animations = boxes.map((box, index) => box.animate(
     [{ clipPath: `inset(0 0 ${cuts[index].toFixed(1)}px 0 round ${radii[index]})` }, { clipPath: `inset(0 0 0px 0 round ${radii[index]})` }],
@@ -113,6 +115,7 @@ export function toggleDetails(details: HTMLDetailsElement, open = !details.open)
     cancelAnimationFrame(frame);
     animations.forEach((animation) => animation.cancel());
     if (!open) details.open = false;
+    delete details.dataset.closing;
     if (endY !== startY) window.scrollTo(0, endY);
     // Փակվելուց հետո կարճ տեքստը հայտնվում է սահուն, ոչ թե միանգամից
     if (!open) lead?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: "ease-out" });
