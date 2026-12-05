@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 
-import { isFreshPlace, type PataragBook, partOf, PLACE_TTL, sectionsOf, visibleIn } from "../app/utils/patarag-book";
+import { hasText, isFreshPlace, type PataragBook, PLACE_TTL, sectionsOf, visibleIn } from "../app/utils/patarag-book";
 
 const book = JSON.parse(readFileSync("app/data/patarag-book.json", "utf8")) as PataragBook;
 const texts = (row: PataragBook["rows"][number]) => JSON.stringify(row);
@@ -18,15 +18,18 @@ test("Պատարագամատույց. նշիչներ և markdown չեն մնաց
   for (const row of book.rows) assert.doesNotMatch(texts(row), /\[\[|\*\*|<!--/u, `էջ ${row.page}`);
 });
 
-test("Պատարագամատույց. Հոգեհանգստյան կարգը առանձին մաս է", () => {
-  const requiem = partOf(book, "hogehangist");
-  const liturgy = partOf(book, "patarag");
-  assert.ok(requiem.rows.length > 10);
-  assert.ok(requiem.rows.every((row) => row.page >= book.requiemFrom));
-  assert.equal(requiem.rows[0].k, "h");
-  assert.ok(liturgy.rows.every((row) => row.page < book.requiemFrom));
-  assert.equal(liturgy.rows.length + requiem.rows.length, book.rows.length);
-  assert.equal(requiem.offset, liturgy.rows.length);
+test("Պատարագամատույց. միայն Սուրբ Պատարագը (Հոգեհանգստյան կարգը՝ էջ 56-ից, կայքում չկա)", () => {
+  assert.ok(book.rows.length > 300);
+  assert.ok(book.rows.every((row) => row.page <= 55));
+  assert.ok(!JSON.stringify(book).includes("Հոգեհանգստ"));
+});
+
+test("Պատարագամատույց. միայն ծածուկ ունեցող թարգմանությունը սեղմելով չի բացվում (դատարկ կլիներ)", () => {
+  const onlySecret = book.rows.find((row) => row.k === "say" && row.g && row.g.paras.length && row.g.paras.every((para) => "secret" in para));
+  assert.ok(onlySecret && onlySecret.k === "say");
+  assert.equal(hasText(onlySecret.g), false);
+  const spoken = book.rows.find((row) => row.k === "say" && row.g?.paras.some((para) => "t" in para));
+  assert.ok(spoken && spoken.k === "say" && hasText(spoken.g));
 });
 
 test("Պատարագամատույց. ծածուկի նշում կա, բացատրությունները բոլոր ռեժիմներում են (փակ)", () => {
@@ -54,16 +57,16 @@ test("Պատարագամատույց. «Որտե՞ղ ենք»-ի պահերը ի
 });
 
 test("Պատարագամատույց. բաժինները՝ ըստ վերնագրերի, եզակի id-ներով, տողերի համարները ամբողջ գրքից", () => {
-  const { rows, offset } = partOf(book, "hogehangist");
-  const sections = sectionsOf(rows, "hogehangist", offset);
+  const sections = sectionsOf(book.rows);
   assert.equal(new Set(sections.map((section) => section.id)).size, sections.length);
-  assert.equal(sections.flatMap((section) => section.rows)[0].index, offset + 1);
+  for (const section of sections) for (const { row, index } of section.rows) assert.equal(book.rows[index], row);
 });
 
-test("Պատարագամատույց. վերջին տեղը հիշվում է 3 ժամ և միայն նույն մասի համար", () => {
+test("Պատարագամատույց. վերջին տեղը հիշվում է 3 ժամ (հին Հոգեհանգստինը՝ ոչ)", () => {
   const now = Date.now();
-  assert.equal(isFreshPlace({ part: "patarag", row: 40, t: now - 1000 }, "patarag", now), true);
-  assert.equal(isFreshPlace({ part: "patarag", row: 40, t: now - PLACE_TTL - 1 }, "patarag", now), false);
-  assert.equal(isFreshPlace({ part: "hogehangist", row: 40, t: now }, "patarag", now), false);
-  assert.equal(isFreshPlace(null, "patarag", now), false);
+  assert.equal(isFreshPlace({ row: 40, t: now - 1000 }, now), true);
+  assert.equal(isFreshPlace({ part: "patarag", row: 40, t: now - 1000 }, now), true);
+  assert.equal(isFreshPlace({ row: 40, t: now - PLACE_TTL - 1 }, now), false);
+  assert.equal(isFreshPlace({ part: "hogehangist", row: 40, t: now }, now), false);
+  assert.equal(isFreshPlace(null, now), false);
 });

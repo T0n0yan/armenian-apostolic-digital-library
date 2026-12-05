@@ -9,8 +9,8 @@ import { fileURLToPath } from "node:url";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SOURCE = join(ROOT, "docs/pataragamatuyc");
 const OUTPUT = join(ROOT, "app/data/patarag-book.json");
-const PAGES = 61;
-const REQUIEM_FROM = 56; // Հոգեհանգստյան կարգը՝ էջ 56–61
+// Միայն Պատարագը (էջ 1–55)։ Էջ 56–61-ը Հոգեհանգստյան կարգն է, տիրոջ որոշմամբ կայքում չկա։
+const PAGES = 55;
 const report = process.argv.includes("--report");
 
 /** Ով է ասում. գրաբար և աշխարհաբար վերնագրերը → մեկ բանալի։ */
@@ -367,7 +367,12 @@ for (let index = 0; index < PAGES; index += 1) {
     const previous = rows.at(-1);
     // Իրար հաջորդող բացատրությունները՝ մեկ «Ի՞նչ է կատարվում»-ի մեջ
     if (row.k === "explain" && previous?.k === "explain" && previous.page === page) previous.a += `\n\n${row.a}`;
-    else rows.push(row);
+    else if (row.k === "sign" && previous?.k === "sign" && previous.sign === row.sign) continue; // նույն նշանը անընդմեջ (էջի սահմանին)
+    else {
+      // Տարբեր նշաններ անընդմեջ՝ միջևում ծածուկ աղոթք է եղել (էջ 15, 47). ցույց տալ նշումը
+      if (row.k === "sign" && previous?.k === "sign") rows.push({ k: "secret", page });
+      rows.push(row);
+    }
     if (!["explain", "sign", "image"].includes(row.k) && (!pair.g || !pair.a)) {
       const item = pair.g ?? pair.a;
       const sample = item.k === "say" ? item.paras.find((para) => para.t)?.t : item.k === "rubric" ? item.lines[0] : item.text;
@@ -375,10 +380,6 @@ for (let index = 0; index < PAGES; index += 1) {
     }
   }
 }
-
-// Մասերը (h1). մինչև առաջինը՝ «Նախապատրաստություն», էջ 56-ից՝ Հոգեհանգստյան կարգ (այնտեղ արդեն h1 կա)։
-const firstRequiem = rows.findIndex((row) => row.page >= REQUIEM_FROM);
-if (rows[firstRequiem]?.k !== "h" || rows[firstRequiem].level !== 1) throw new Error("Էջ 56-ը պետք է սկսվի Հոգեհանգստյան կարգի h1 վերնագրով");
 
 // Ինքնաստուգում. ծածուկ և չասվող տեքստը կայք չի գնում
 const shown = new Set(rows.flatMap((row) => [row.g, row.a]).flatMap((side) => side?.paras?.map((para) => para.t) ?? (Array.isArray(side) ? side : [])));
@@ -410,7 +411,7 @@ rows.forEach((row, index) => {
 });
 if (landmarks.length < 10) throw new Error(`«Որտե՞ղ ենք» ցանկը կարճ է (${landmarks.length}). փոխվե՞լ են վերնագրերը`);
 
-const book = { version: 2, pages: PAGES, requiemFrom: REQUIEM_FROM, music, landmarks, rows };
+const book = { version: 3, pages: PAGES, music, landmarks, rows };
 writeFileSync(OUTPUT, `${JSON.stringify(book)}\n`);
 console.log(`patarag-book.json՝ ${rows.length} տող, ${(JSON.stringify(book).length / 1024).toFixed(0)} KB, չզուգակցված՝ ${unmatched.length}, նոտաներ առանց տեքստի՝ ${notes.length}`);
 if (report) {
