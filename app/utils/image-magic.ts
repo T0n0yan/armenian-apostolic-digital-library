@@ -12,3 +12,9 @@ export function sniffImageType(bytes: Uint8Array): "image/jpeg" | "image/png" | 
   if (bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46 && bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50) return "image/webp";
   return null;
 }
+
+/** HEIC/HEIF (Android-ի և iPhone-ի լուսանկարները). «ftyp» + heic/heix/mif1… (ISO BMFF)։ */
+export function isHeic(bytes: Uint8Array) {
+  if (bytes.length < 12 || String.fromCharCode(...bytes.slice(4, 8)) !== "ftyp") return false;
+  return ["heic", "heix", "heim", "heis", "hevc", "hevx", "mif1", "msf1"].includes(String.fromCharCode(...bytes.slice(8, 12)));
+}
