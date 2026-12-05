@@ -49,18 +49,54 @@ function writePreference(key: string, value: unknown) {
   try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* մասնավոր պատուհան */ }
 }
 
-/** Էկրանը չի մարում (Screen Wake Lock), քանի դեռ միացված է և էջը բաց է։ */
+/**
+ * Էկրանը չի մարում (Screen Wake Lock), քանի դեռ միացված է և էջը բաց է։
+ * held՝ lock-ը հիմա իսկապես կա՞ (մերժվել է, բրաուզերը չի աջակցում, էջը հետին պլանում է → false)։
+ * Նորից փորձում է՝ էջին վերադառնալիս, lock-ը կորցնելիս, առաջին սեղմումով/scroll-ով (Safari)։
+ */
 function useWakeLock(on: boolean) {
+  const [held, setHeld] = useState(false);
+  const retry = useRef<() => void>(() => {});
   useEffect(() => {
     if (!on || !("wakeLock" in navigator)) return;
     let lock: WakeLockSentinel | null = null;
     let active = true;
-    const request = () => navigator.wakeLock.request("screen").then((sentinel) => { if (active) lock = sentinel; else void sentinel.release(); }).catch(() => null);
-    const again = () => { if (document.visibilityState === "visible") void request(); };
-    void request();
-    document.addEventListener("visibilitychange", again);
-    return () => { active = false; document.removeEventListener("visibilitychange", again); void lock?.release(); };
+    let pending = false;
+    let lastTry = 0;
+    const request = (force = false) => {
+      if (!active || pending || lock || document.visibilityState !== "visible") return;
+      if (!force && Date.now() - lastTry < 3000) return; // մերժումից հետո ամեն scroll-ին չփորձել
+      pending = true;
+      lastTry = Date.now();
+      navigator.wakeLock.request("screen").then((sentinel) => {
+        if (!active) return void sentinel.release();
+        lock = sentinel;
+        setHeld(true);
+        sentinel.addEventListener("release", () => { if (lock === sentinel) { lock = null; setHeld(false); } });
+      }).catch(() => setHeld(false)).finally(() => { pending = false; });
+    };
+    const onVisible = () => request(true);
+    // Անջատիչին սեղմելը ինքն է որոշում (թե չէ նույն սեղմումը միացնում ու անմիջապես անջատում է)
+    const onTouch = (event: PointerEvent) => { if (!(event.target instanceof Element && event.target.closest("[data-wake-switch]"))) request(true); };
+    const onScroll = () => request();
+    retry.current = () => request(true);
+    request(true);
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("pointerdown", onTouch, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      active = false;
+      retry.current = () => {};
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("pointerdown", onTouch);
+      window.removeEventListener("scroll", onScroll);
+      const current = lock;
+      lock = null;
+      setHeld(false);
+      void current?.release();
+    };
   }, [on]);
+  return { held, retry: () => retry.current() };
 }
 
 /** Լայն էկրա՞ն (կողք կողքի ռեժիմը միայն այնտեղ է)։ */
@@ -236,7 +272,9 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
     setAwake(readPreference(KEY.awake, true));
     setReady(true);
   }, []);
-  useWakeLock(ready && awake);
+  const wake = useWakeLock(ready && awake);
+  // Անջատիչը ցույց է տալիս իրական վիճակը. մերժվել է՝ անջատված, սեղմելով՝ նորից փորձել
+  const awakeShown = awake && wake.held;
 
   // Վերջին տեղը. reload-ից հետո՝ անմիջապես, նոր բացելիս (3 ժամվա ընթացքում)՝ «Շարունակել» առաջարկով
   useEffect(() => {
@@ -412,10 +450,10 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
             <button type="button" className={`${segment} ml-auto !flex-none px-4 ${look.compact ? segmentOn : ""}`} aria-pressed={look.compact} onClick={() => setCompact(!look.compact)}>Կոմպակտ</button>
           </div>
         </section>
-        <button type="button" className="flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-button border-0 bg-subtle px-4 text-left text-[14px] text-ink" role="switch" aria-checked={awake} onClick={() => setAwakeChoice(!awake)}>
+        <button type="button" className="flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-button border-0 bg-subtle px-4 text-left text-[14px] text-ink" role="switch" data-wake-switch aria-checked={awakeShown} onClick={() => (awake && !wake.held ? wake.retry() : setAwakeChoice(!awake))}>
           <span><span className="font-semibold">Էկրանը չմարի</span><span className="block text-[12.5px] text-muted">Պատարագի ընթացքում հեռախոսը չի քնի</span></span>
-          <span className={`relative h-6 w-10 shrink-0 rounded-full transition-colors ${awake ? "bg-gold" : "bg-[rgb(120_86_40/25%)]"}`} aria-hidden="true">
-            <span className={`absolute top-0.5 size-5 rounded-full bg-white shadow transition-[left] ${awake ? "left-[18px]" : "left-0.5"}`} />
+          <span className={`relative h-6 w-10 shrink-0 rounded-full transition-colors ${awakeShown ? "bg-gold" : "bg-[rgb(120_86_40/25%)]"}`} aria-hidden="true">
+            <span className={`absolute top-0.5 size-5 rounded-full bg-white shadow transition-[left] ${awakeShown ? "left-[18px]" : "left-0.5"}`} />
           </span>
         </button>
       </BottomSheet>
