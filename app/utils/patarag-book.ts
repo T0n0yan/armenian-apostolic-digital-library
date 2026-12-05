@@ -16,7 +16,29 @@ export type BookRow = { page: number } & (
   | { k: "say"; who: Who; music?: string; g?: Side; a?: Side }
 );
 
-export type Music = { file: string | null; title: string };
+/** Նոտա. file՝ սկանը (public/patarag), abc՝ նոտագրությունը (եթե արդեն գրված է, կայքը նկարում է ինքը)։ */
+export type Music = { file: string | null; title: string; abc?: string };
+
+/**
+ * Նոտաների տողերում բառերի միջև դնում է անտեսանելի տակտագիծ «[|]», որ նեղ էկրանին տողը ցանկացած բառից հետո կտրվի։
+ * Կամարի «( … )» ներսում չի դնում (այլապես կամարը կկիսվեր, վերջին նոտան՝ մենակ մնար)։
+ */
+export function breakable(abc: string) {
+  return abc.split("\n").map((line) => {
+    if (/^[A-Za-z]:|^%/u.test(line)) return line;
+    let depth = 0;
+    let out = "";
+    const tokens = line.trim().split(/\s+/u);
+    tokens.forEach((token, index) => {
+      const bar = /^[|:[\]]+$/u.test(token);
+      const previousBar = index > 0 && /^[|:[\]]+$/u.test(tokens[index - 1]);
+      if (index > 0) out += depth === 0 && !bar && !previousBar ? " [|] " : " ";
+      out += token;
+      for (const char of token) depth += char === "(" ? 1 : char === ")" ? -1 : 0;
+    });
+    return out;
+  }).join("\n");
+}
 export type Landmark = { row: number; page: number; title: string };
 export type PataragBook = {
   version: number; pages: number;

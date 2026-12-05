@@ -2,7 +2,7 @@
 // Պատարագամատույց. docs/pataragamatuyc/{grabar,ashkharhabar}/NNN.md → app/data/patarag-book.json։
 // Գրաբարն ու աշխարհաբարը զուգակցվում են ըստ էջի և խոսողների հերթականության (LCS)։
 // Չզուգակցվածները տպվում են ստուգման ցուցակով։ Գործարկում՝ node scripts/build-pataragamatuyc.mjs [--report]
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -358,6 +358,8 @@ const ashkharhabar = parseLanguage("ashkharhabar");
 applyMusic(grabar, "grabar", notes);
 applyMusic(ashkharhabar, "ashkharhabar", notes);
 
+/** Տողում միայն ծածուկ աղոթք է (երկու լեզվով էլ բարձրաձայն տեքստ չկա)։ */
+const onlySecret = (row) => row?.k === "secret" || (row?.k === "say" && [row.g, row.a].every((side) => !side || side.paras.every((para) => "secret" in para)));
 const rows = [];
 const unmatched = [];
 for (let index = 0; index < PAGES; index += 1) {
@@ -368,6 +370,7 @@ for (let index = 0; index < PAGES; index += 1) {
     // Իրար հաջորդող բացատրությունները՝ մեկ «Ի՞նչ է կատարվում»-ի մեջ
     if (row.k === "explain" && previous?.k === "explain" && previous.page === page) previous.a += `\n\n${row.a}`;
     else if (row.k === "sign" && previous?.k === "sign" && previous.sign === row.sign) continue; // նույն նշանը անընդմեջ (էջի սահմանին)
+    else if (onlySecret(row) && onlySecret(previous)) continue; // ծածուկ աղոթքներ անընդմեջ՝ մեկ նշում
     else {
       // Տարբեր նշաններ անընդմեջ՝ միջևում ծածուկ աղոթք է եղել (էջ 15, 47). ցույց տալ նշումը
       if (row.k === "sign" && previous?.k === "sign") rows.push({ k: "secret", page });
@@ -387,16 +390,24 @@ const leaked = [...hiddenLines].filter((line) => !openLines.has(line) && shown.h
 if (leaked.length) throw new Error(`Թաքնված տեքստ է ընկել JSON-ի մեջ.\n${leaked.slice(0, 5).join("\n")}`);
 
 // Նոտաները՝ ID → { սկան, անուն } (նույն նոտան կարող է կրկնվել տարբեր էջերում)
+// Նոտաները՝ ABC նոտագրությամբ (docs/pataragamatuyc/notes/<ID>.abc), կայքում նկարվում են abcjs-ով։ «%» տողերը՝ մեկնաբանություն
+const NOTES = join(SOURCE, "notes");
+const noteAbc = (id) => {
+  const file = join(NOTES, `${id}.abc`);
+  return existsSync(file) ? readFileSync(file, "utf8").split("\n").filter((line) => line.trim() && !line.startsWith("%")).join("\n") : null;
+};
 const music = {};
 for (const row of rows) {
   if (row.k !== "say" || !row.music || music[row.music]) continue;
-  music[row.music] = { file: scanFile(row.music, true), title: musicTitles.get(row.music) ?? "" };
+  const abc = noteAbc(row.music);
+  music[row.music] = { file: scanFile(row.music, true), title: musicTitles.get(row.music) ?? "", ...(abc ? { abc } : {}) };
 }
 
 // «Որտե՞ղ ենք». ճանաչելի պահերը (վարագույրը՝ ամեն անգամ, ըստ աշխարհաբար տեքստի)
 const text = (value) => JSON.stringify(value ?? "");
 const LANDMARKS = [
   [(row) => row.k === "say" && row.music === "004", "«Խորհուրդ խորին»"],
+  [(row) => row.k === "h" && row.g === "Խոստովանանք", "Խոստովանություն"],
   [(row) => row.k === "rubric" && text(row.g).includes("զԱւետարանն Ճաշու"), "Ավետարանի ընթերցում"],
   [(row) => row.k === "h" && row.g === "Հանգանակ Հաւատոյ", "«Հավատամք» (Հանգանակ)"],
   [(row) => row.k === "h" && row.g === "Երգ Սրովբէական", "«Սուրբ, Սուրբ, Սուրբ»"],

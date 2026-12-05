@@ -2,6 +2,7 @@ import { ChevronDown, Info, Minus, Music, Plus, Type } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import type { Route } from "./+types/patarag";
 import { BottomSheet } from "../components/bottom-sheet";
+import { PataragNotes } from "../components/patarag-notes";
 import { PageHeader, PageShell } from "../components/page-layout";
 import { SiteNav } from "../components/site-nav";
 import { getPataragBook } from "../data/patarag-book.server";
@@ -33,6 +34,12 @@ const SIZES = [13, 14, 15, 16, 18, 20, 23, 26];
 const DEFAULT_SIZE = 3; // 16px
 const KEY = { mode: "patarag-book-mode", font: "patarag-book-font", size: "patarag-book-size2", compact: "patarag-book-compact", awake: "patarag-book-awake", place: "patarag-book-place" };
 
+/** Նկարների թուղթը. բաց թեմայում՝ սպիտակ, մուգում՝ հին գրքի կրեմագույն էջ (սպիտակը չի կուրացնում, գծերը մնում են)։ */
+const PAPER_CSS = `.patarag-paper{background:#fff}
+:root[data-theme="dark"] .patarag-paper{background:#d9ccb2}
+:root[data-theme="dark"] .patarag-paper img{mix-blend-mode:multiply;filter:brightness(.97)}
+@media (prefers-color-scheme:dark){:root:not([data-theme]) .patarag-paper{background:#d9ccb2}
+:root:not([data-theme]) .patarag-paper img{mix-blend-mode:multiply;filter:brightness(.97)}}`;
 const segment = "min-h-11 flex-1 cursor-pointer rounded-button border-0 bg-transparent px-2 text-[13.5px] font-semibold text-muted no-underline grid place-items-center";
 const segmentOn = "bg-[rgb(217_181_111/18%)] text-ink shadow-[inset_0_0_0_1px_rgb(217_181_111/45%)]";
 const roundButton = "grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border border-edge bg-subtle text-ink disabled:opacity-40";
@@ -132,12 +139,12 @@ const SPEAKER_WORDS: Record<string, true> = Object.fromEntries(
 );
 
 type RowProps = {
-  row: BookRow; index: number; mode: TextMode; look: Look; open: boolean;
-  music: Record<string, MusicScan>; onToggle: (index: number) => void; onShow: (picture: Picture) => void;
+  row: BookRow; index: number; mode: TextMode; look: Look; open: boolean; notesOpen: boolean;
+  music: Record<string, MusicScan>; onToggle: (index: number) => void; onNotes: (index: number) => void; onShow: (picture: Picture) => void;
 };
 type Picture = { src: string; caption: string; wide?: boolean };
 
-function Row({ row, index, mode, look, open, music, onToggle, onShow }: RowProps): ReactNode {
+function Row({ row, index, mode, look, open, notesOpen, music, onToggle, onNotes, onShow }: RowProps): ReactNode {
   const id = `r-${index}`;
   if (row.k === "sign") {
     return (
@@ -164,7 +171,7 @@ function Row({ row, index, mode, look, open, music, onToggle, onShow }: RowProps
   if (row.k === "image") {
     return (
       <li id={id} data-row={index} className="scroll-mt-24 px-4 py-3">
-        <button type="button" className="mx-auto block w-full max-w-[260px] cursor-zoom-in rounded-button border-0 bg-white p-2" onClick={() => onShow({ src: `/patarag/${row.file}.webp`, caption: row.caption })} aria-label={`Մեծացնել նկարը. ${row.caption}`}>
+        <button type="button" className="mx-auto block w-full max-w-[260px] cursor-zoom-in rounded-button border-0 patarag-paper p-2" onClick={() => onShow({ src: `/patarag/${row.file}.webp`, caption: row.caption })} aria-label={`Մեծացնել նկարը. ${row.caption}`}>
           <img className="block h-auto w-full" src={`/patarag/${row.file}.webp`} width={row.w} height={row.h} alt={row.caption} loading="lazy" decoding="async" />
         </button>
       </li>
@@ -178,20 +185,21 @@ function Row({ row, index, mode, look, open, music, onToggle, onShow }: RowProps
   const other = main === "g" ? "a" : "g";
   // Սեղմելը բացում է միայն եթե մյուս լեզվում բարձրաձայն տեքստ կա (ոչ միայն ծածուկ)
   const toggle = !side && Boolean(row[main]) && (row.k === "rubric" ? Boolean(row[other]?.length) : hasText(row[other]));
-  const handle = toggle ? {
-    role: "button", tabIndex: 0, "aria-expanded": open,
-    onClick: (event: MouseEvent) => { if (!window.getSelection()?.toString().trim() && !(event.target as Element).closest("button, a")) onToggle(index); },
+  // Մկնիկ/մատ՝ ամբողջ տողի վրա, ստեղնաշար/screen reader՝ տեքստի մասի վրա (կոճակը կոճակի մեջ չլինի)
+  const click = toggle ? { onClick: (event: MouseEvent) => { if (!window.getSelection()?.toString().trim() && !(event.target as Element).closest("button, a")) onToggle(index); } } : {};
+  const keys = toggle ? {
+    role: "button", tabIndex: 0, "aria-expanded": open, "aria-controls": `t-${index}`,
     onKeyDown: (event: KeyboardEvent) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onToggle(index); } },
   } : {};
 
   if (row.k === "rubric") {
     const lines = (key: "g" | "a", muted = false) => row[key]?.map((line, at) => <p key={`${key}${at}`} className={`m-0 ${rubricText} ${muted ? "opacity-80" : ""}`}>{line}</p>);
     return (
-      <li id={id} data-row={index} className={`scroll-mt-24 grid gap-1 px-4 py-3 ${toggle ? "cursor-pointer" : ""} ${side ? "lg:grid-cols-2 lg:gap-6" : ""}`} {...handle}>
-        {side ? <><div>{lines("g")}</div><div>{lines("a")}</div></> : <>
+      <li id={id} data-row={index} className={`scroll-mt-24 grid gap-1 px-4 py-3 ${toggle ? "cursor-pointer" : ""} ${side ? "lg:grid-cols-2 lg:gap-6" : ""}`} {...click}>
+        {side ? <><div>{lines("g")}</div><div>{lines("a")}</div></> : <div className="grid gap-1 rounded-button outline-offset-4" {...keys}>
           {lines(row[main] ? main : other)}
-          {open ? <div className="mt-1 border-t border-edge pt-2">{lines(other, true)}</div> : null}
-        </>}
+          {open ? <div id={`t-${index}`} className="mt-1 border-t border-edge pt-2">{lines(other, true)}</div> : null}
+        </div>}
       </li>
     );
   }
@@ -205,14 +213,16 @@ function Row({ row, index, mode, look, open, music, onToggle, onShow }: RowProps
   const speaker = row.who === "label" || row.who === "cont" ? "" : known ? written : WHO_LABEL[language][row.who] ?? "";
   const scan = row.music ? music[row.music] : undefined;
   return (
-    <li id={id} data-row={index} className={`scroll-mt-24 grid gap-1.5 border-l-[3px] px-4 py-3 ${toggle ? "cursor-pointer" : ""} ${people ? "border-l-[rgb(217_181_111/70%)] bg-[rgb(217_181_111/8%)]" : "border-l-transparent"}`} {...handle}>
+    <li id={id} data-row={index} className={`scroll-mt-24 grid grid-cols-[minmax(0,1fr)] gap-1.5 border-l-[3px] px-4 py-3 ${toggle ? "cursor-pointer" : ""} ${people ? "border-l-[rgb(217_181_111/70%)] bg-[rgb(217_181_111/8%)]" : "border-l-transparent"}`} {...click}>
       {speaker || scan ? (
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           {speaker ? <span className={`text-sm font-semibold ${people ? "text-gold-bright" : "text-gold"}`}>{speaker}</span> : null}
           {scan ? (
             <button type="button" className="inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-full border border-edge bg-subtle px-2.5 text-[12.5px] font-semibold text-gold-bright disabled:cursor-default"
-              disabled={!scan.file} onClick={() => scan.file && onShow({ src: `/patarag/${scan.file}.webp`, caption: scan.title, wide: true })}
-              aria-label={scan.file ? `Երգվում է. ցույց տալ նոտաները (${scan.title})` : "Երգվում է"}>
+              disabled={!scan.abc && !scan.file}
+              onClick={() => scan.abc ? onNotes(index) : scan.file && onShow({ src: `/patarag/${scan.file}.webp`, caption: scan.title, wide: true })}
+              {...(scan.abc ? { "aria-expanded": notesOpen, "aria-controls": `n-${index}` } : {})}
+              aria-label={scan.abc || scan.file ? `Երգվում է. ${scan.abc && notesOpen ? "փակել" : "ցույց տալ"} նոտաները (${scan.title})` : "Երգվում է"}>
               <Music aria-hidden="true" size={13} />Երգվում է
             </button>
           ) : null}
@@ -224,10 +234,19 @@ function Row({ row, index, mode, look, open, music, onToggle, onShow }: RowProps
           <div>{row.g ? <Paragraphs paras={row.g.paras} look={look} /> : null}</div>
           <div>{row.a ? <Paragraphs paras={row.a.paras} look={look} muted /> : null}</div>
         </div>
-      ) : <>
+      ) : <div className="grid gap-1.5 rounded-button outline-offset-4" {...keys}>
         <Paragraphs paras={shown.paras} look={look} />
-        {open && row[other] ? <div className="mt-1 border-t border-edge pt-2"><Paragraphs paras={row[other]!.paras.filter((para) => !("secret" in para))} look={look} muted /></div> : null}
-      </>}
+        {open && row[other] ? <div id={`t-${index}`} className="mt-1 border-t border-edge pt-2"><Paragraphs paras={row[other]!.paras.filter((para) => !("secret" in para))} look={look} muted /></div> : null}
+      </div>}
+      {scan?.abc && notesOpen ? (
+        <div id={`n-${index}`} className="mt-1 grid min-w-0 gap-1 border-t border-edge pt-2">
+          <PataragNotes abc={scan.abc} title={scan.title} />
+          {scan.file ? (
+            <button type="button" className="justify-self-start cursor-pointer border-0 bg-transparent p-0 text-[12px] text-faint underline underline-offset-2"
+              onClick={() => onShow({ src: `/patarag/${scan.file}.webp`, caption: scan.title, wide: true })}>Նոտաները գրքում (սկան)</button>
+          ) : null}
+        </div>
+      ) : null}
     </li>
   );
 }
@@ -242,6 +261,7 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
   const [awake, setAwake] = useState(true);
   const [ready, setReady] = useState(false);
   const [opened, setOpened] = useState<Set<number>>(() => new Set());
+  const [notesOpen, setNotesOpen] = useState<Set<number>>(() => new Set());
   const [sheet, setSheet] = useState<"contents" | "look" | null>(null);
   const [picture, setPicture] = useState<Picture | null>(null);
   const [current, setCurrent] = useState(0);
@@ -268,29 +288,34 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
   // Անջատիչը ցույց է տալիս իրական վիճակը. մերժվել է՝ անջատված, սեղմելով՝ նորից փորձել
   const awakeShown = awake && wake.held;
 
-  // Վերջին տեղը. reload-ից հետո՝ անմիջապես, նոր բացելիս (3 ժամվա ընթացքում)՝ «Շարունակել» առաջարկով
+  // Վերջին տեղը (3 ժամ). ինքնուրույն չենք ոլորում (տեղը կարող էր սխալ լինել), ներքևում՝ «Շարունակե՞լ…»
   useEffect(() => {
     if (!ready) return;
+    window.localStorage.removeItem("patarag-book-size"); // հին բանալի
     const place = readPreference<SavedPlace | null>(KEY.place, null);
     if (location.hash || !isFreshPlace(place, Date.now()) || place.row <= 2) return;
-    const reload = (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined)?.type === "reload";
-    if (reload) requestAnimationFrame(() => document.getElementById(`r-${place.row}`)?.scrollIntoView({ block: "start" }));
-    else setResume(place);
+    history.scrollRestoration = "manual";
+    window.scrollTo(0, 0);
+    setResume(place);
+    return () => { history.scrollRestoration = "auto"; };
   }, [ready]);
 
-  // Ընթացիկ տողը (scrollspy). պահվում է 2 վայրկյանը մեկ, ոչ ամեն ոլորման ժամանակ
+  // Ընթացիկ տողը. վերևի գոտուց անմիջապես ներքև գտնվող տողը (ամեն ոլորումից հետո, նաև ակնթարթային թռիչքից)։
+  // Պահվում է 2 վայրկյանը մեկ, ոչ ամեն ոլորման ժամանակ
   useEffect(() => {
     if (!ready) return;
-    const visible = new Map<number, number>();
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        const index = Number((entry.target as HTMLElement).dataset.row);
-        if (entry.isIntersecting) visible.set(index, entry.boundingClientRect.top); else visible.delete(index);
-      }
-      if (visible.size) setCurrent(Math.min(...visible.keys()));
-    }, { rootMargin: "-96px 0px -55% 0px" });
-    document.querySelectorAll("[data-row]").forEach((element) => observer.observe(element));
-    return () => observer.disconnect();
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      const hit = document.elementFromPoint(window.innerWidth / 2, 110)?.closest<HTMLElement>("[data-row]");
+      if (hit) setCurrent(Number(hit.dataset.row));
+      else if (window.scrollY < 50) setCurrent(0);
+    };
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(measure); };
+    measure();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => { cancelAnimationFrame(frame); window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); };
   }, [ready, mode, rows]);
   const currentRef = useRef(current);
   currentRef.current = current;
@@ -306,9 +331,23 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
   const goTo = (target: string) => {
     setSheet(null);
     setResume(null);
-    // Պատուհանը փակվելուց հետո (scroll lock-ը հանվում է)
-    window.setTimeout(() => document.getElementById(target)?.scrollIntoView({ block: "start" }), 60);
+    // Պատուհանը փակվելուց հետո (scroll lock-ը հանվում է). հասցեում՝ #հղում (կիսվելու համար), տողը մի պահ վառվում է
+    window.setTimeout(() => {
+      const element = document.getElementById(target);
+      if (!element) return;
+      element.scrollIntoView({ block: "start" });
+      history.replaceState(history.state, "", `#${target}`);
+      if (!element.hasAttribute("tabindex")) element.setAttribute("tabindex", "-1");
+      element.focus({ preventScroll: true });
+      const row = element.matches("li") ? element : element.closest("section")?.querySelector("li") ?? element;
+      row.animate?.([{ backgroundColor: "rgb(217 181 111 / 32%)" }, { backgroundColor: "rgb(217 181 111 / 0%)" }], { duration: 1800, easing: "ease-out" });
+    }, 60);
   };
+  const toggleNotes = useCallback((index: number) => setNotesOpen((previous) => {
+    const next = new Set(previous);
+    if (next.has(index)) next.delete(index); else next.add(index);
+    return next;
+  }), []);
   const toggle = useCallback((index: number) => setOpened((previous) => {
     const next = new Set(previous);
     if (next.has(index)) next.delete(index); else next.add(index);
@@ -328,6 +367,7 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
   return (
     <PageShell>
       <SiteNav />
+      <style>{PAPER_CSS}</style>
       <PageHeader backTo="/" backLabel="Գլխավոր" title={TITLE} />
       <p className="m-0 px-1 text-center text-[14px] leading-[1.6] text-muted">
         Սեղմեք տողի վրա՝ {mode === "ashkharhabar" ? "գրաբար բնագիրը" : "աշխարհաբար թարգմանությունը"} տեսնելու համար։ Ժողովրդի պատասխաններն ընդգծված են։
@@ -347,8 +387,8 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
       </div>
 
       {resume ? (
-        <div className="paper-card mt-3 flex items-center gap-2 rounded-card py-1.5 pr-1.5 pl-4 text-[14px]">
-          <span className="min-w-0 flex-1 text-muted">Շարունակե՞լ այնտեղից, որտեղ կանգնել էիք՝ <span className="text-ink">{sectionTitle(sectionOf(resume.row))}</span></span>
+        <div className="paper-sheet fixed inset-x-3 bottom-[calc(var(--tg-inset-bottom,0px)+84px)] z-20 mx-auto flex max-w-[440px] items-center gap-2 rounded-card py-1.5 pr-1.5 pl-4 text-[14px] shadow-lg" role="status">
+          <span className="min-w-0 flex-1 text-muted">Շարունակե՞լ՝ <span className="text-ink">{sectionTitle(sectionOf(resume.row))}</span></span>
           <button type="button" className={`${segment} ${segmentOn} !flex-none px-4`} onClick={() => goTo(`r-${resume.row}`)}>Շարունակել</button>
           <button type="button" className={`${segment} !flex-none px-3`} onClick={() => setResume(null)} aria-label="Ոչ">✕</button>
         </div>
@@ -360,7 +400,7 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
         return (
           <section key={section.id} id={section.id} className="mt-6 grid scroll-mt-24 gap-2">
             {heading ? (
-              <header id={`r-${section.headingIndex}`} className="scroll-mt-24 px-1">
+              <header id={`r-${section.headingIndex}`} data-row={section.headingIndex} className="scroll-mt-24 px-1 outline-none">
                 {heading.level === 1
                   ? <h2 className="m-0 font-noto text-[22px] leading-tight font-semibold text-gold-bright">{headingText(heading, mode)}</h2>
                   : <h3 className={`m-0 font-noto font-semibold text-gold ${heading.level === 2 ? "text-[17px]" : "text-[15px]"}`}>{headingText(heading, mode)}</h3>}
@@ -369,7 +409,7 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
             {visible.length ? (
               <ol className="paper-card m-0 list-none overflow-hidden rounded-card p-0 pb-1">
                 {visible.map(({ row, index }) => {
-                  return <Row key={index} row={row} index={index} mode={mode} look={look} open={opened.has(index)} music={music} onToggle={toggle} onShow={setPicture} />;
+                  return <Row key={index} row={row} index={index} mode={mode} look={look} open={opened.has(index)} notesOpen={notesOpen.has(index)} music={music} onToggle={toggle} onNotes={toggleNotes} onShow={setPicture} />;
                 })}
               </ol>
             ) : null}
@@ -381,13 +421,13 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
         ⚑ Ճշտել. տեքստը ստուգվում է հոգևորականի կողմից։
       </p>
 
-      <BottomSheet open={sheet === "contents"} onClose={() => setSheet(null)} label="Բովանդակություն" className="gap-4 p-4" swipeToClose>
+      <BottomSheet open={sheet === "contents"} onClose={() => setSheet(null)} label="Բովանդակություն" className="!max-h-[60svh] gap-4 p-4" swipeToClose>
         {landmarks.length ? (
           <section className="grid gap-1.5">
             <h2 className={sheetTitle}>Որտե՞ղ ենք</h2>
             <div className="grid gap-1">
               {landmarks.map((mark) => (
-                <button key={mark.row} type="button" className={`${segment} !justify-items-start !px-3 text-left ${mark === currentMark ? segmentOn : ""}`} onClick={() => goTo(`r-${mark.row}`)}>
+                <button key={mark.row} type="button" className={`${segment} !justify-items-start !px-3 text-left ${mark === currentMark ? segmentOn : ""}`} aria-current={mark === currentMark ? "true" : undefined} onClick={() => goTo(`r-${mark.row}`)}>
                   <span>{mark.title}</span>
                 </button>
               ))}
@@ -399,7 +439,7 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
           <ol className="m-0 grid list-none gap-0.5 p-0">
             {sections.filter((section) => section.heading).map((section) => (
               <li key={section.id}>
-                <button type="button" className={`${segment} w-full !justify-items-start text-left ${section.heading!.level === 1 ? "!text-ink" : section.heading!.level === 2 ? "!pl-6" : "!pl-9 !font-normal"} ${section === currentSection ? segmentOn : ""}`} onClick={() => goTo(section.id)}>
+                <button type="button" className={`${segment} w-full !justify-items-start text-left ${section.heading!.level === 1 ? "!text-ink" : section.heading!.level === 2 ? "!pl-6" : "!pl-9 !font-normal"} ${section === currentSection ? segmentOn : ""}`} aria-current={section === currentSection ? "true" : undefined} onClick={() => goTo(`r-${section.headingIndex}`)}>
                   {headingText(section.heading!, mode)}
                 </button>
               </li>
@@ -443,7 +483,7 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
 
       <BottomSheet open={Boolean(picture)} onClose={() => setPicture(null)} label={picture?.caption ?? "Նկար"} className={`gap-2 p-3 ${picture?.wide ? "!max-w-[960px]" : ""}`} swipeToClose>
         {picture ? <>
-          <div className="overflow-x-auto rounded-button bg-white p-2">
+          <div className="overflow-x-auto rounded-button patarag-paper p-2">
             <img className={`block h-auto ${picture.wide ? "w-full min-w-[640px]" : "w-full"}`} src={picture.src} alt={picture.caption} />
           </div>
           <p className="m-0 text-center text-[13px] text-muted">{picture.caption}</p>
