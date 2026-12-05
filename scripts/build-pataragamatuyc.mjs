@@ -55,8 +55,6 @@ const PAGE_ONE = {
 };
 /** Ցուցում-վերնագրեր առանց «·»-ի (դրանց տակ երգն է)։ */
 const LABELS = { "Դպրաց դասը երգում է զգեստավորման շարականը": "choir" };
-/** Էջեր, որոնք սկսվում են նախորդ էջի տեքստի շարունակությամբ (էջ 2՝ Սաղմոս ՃԼԱ-ի վերջը)։ */
-const CONTINUES = new Set([2]);
 
 // Ինքնաստուգման համար. թաքնված տողերը JSON-ում չպետք է լինեն (եթե նույն տողը այլ տեղ բաց չէ, օր.՝ «Փառք Հօր…»)
 const hiddenLines = new Set();
@@ -120,7 +118,7 @@ function parsePage(source, page, lang, state) {
     const body = line.replace(/^\*\*/u, "");
     const isText = !/^(\[\[|#|\*[^*])/u.test(line) && !/^\*\*\*/u.test(line);
     const opening = !started;
-    if (opening && isText && state.last && (CONTINUES.has(page) || body[0] !== body[0].toUpperCase())) {
+    if (opening && isText && state.last && body[0] !== body[0].toUpperCase()) {
       // Նախորդ էջի միավորի շարունակությունը («պատրաս-» + «տեմ:» → մեկ բառ, կիսատ նախադասությունը՝ նույն պարբերությունում)
       const bold = /^\*\*(.+)\*\*$/u.exec(line);
       const text = bold ? bold[1] : line;
@@ -173,7 +171,7 @@ function parsePage(source, page, lang, state) {
       items.push(unit);
       continue;
     }
-    if (!unit && !bold && line.endsWith("·") && next && !next.startsWith("[[") && !next.startsWith("#")) {
+    if (!unit && !bold && line.endsWith("·") && next && (!next.startsWith("[[") || next === "[[ծածուկ]]") && !next.startsWith("#")) {
       // «Շապկին·», «…ասէ·». ցուցում-վերնագիր, որի տակ աղոթքն է
       unit = { k: "say", who: "label", label: line.slice(0, -1), joinable: true, paras: [] };
       items.push(unit);
