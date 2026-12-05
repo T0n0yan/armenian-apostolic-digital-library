@@ -12,6 +12,8 @@ export default [
   route("privacy", "routes/privacy.tsx"),
   route("mer-masin", "routes/about.tsx"),
   route("kap", "routes/contact.tsx"),
+  // Պատարագամատույց (app/data/patarag-book.json)
+  route("patarag", "routes/patarag.tsx"),
   route("settings", "routes/settings.tsx"),
   route("telegram/session", "routes/telegram-session.ts"),
   route("telegram/webhook", "routes/telegram-webhook.ts"),

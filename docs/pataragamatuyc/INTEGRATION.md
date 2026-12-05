@@ -1,5 +1,11 @@
 # Պատարագամատույցի ինտեգրում կայքում — պլան
 
+> **Տիրոջ որոշում (2026-12-05).** Ինտեգրումը արված է **առանձին էջով** `/patarag` (`app/routes/patarag.tsx`),
+> նույն `feat/pataragamatuyc` ճյուղում, առանց D1-ի և migration-ի, որ «Կարգեր և վարքեր»-ի (`feat/spiritual-guide`,
+> `/church/patarag`, `liturgy_lines`) հետ ոչ մի կապ չունենա և կարողանա production գնալ առանձին։ Ներքևի 1–3 քայլերը
+> (ճյուղ `feat/spiritual-guide`, migration) այլևս չեն գործում. մանրամասները՝ `docs/ARCHITECTURE.md` «Պատարագամատույց»։
+> Թարմացնել տեքստը՝ md ֆայլերը → `node scripts/build-pataragamatuyc.mjs --report`։
+
 ## Ինչ ունենք
 
 - `docs/pataragamatuyc/grabar/NNN.md`, `ashkharhabar/NNN.md` — գրքի 61 էջը (1–55 Պատարագ, 56–61 Հոգեհանգստյան կարգ),
