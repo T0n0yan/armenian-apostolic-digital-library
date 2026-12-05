@@ -2,7 +2,7 @@
 // Պատարագամատույց. docs/pataragamatuyc/{grabar,ashkharhabar}/NNN.md → app/data/patarag-book.json։
 // Գրաբարն ու աշխարհաբարը զուգակցվում են ըստ էջի և խոսողների հերթականության (LCS)։
 // Չզուգակցվածները տպվում են ստուգման ցուցակով։ Գործարկում՝ node scripts/build-pataragamatuyc.mjs [--report]
-import { readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -60,6 +60,14 @@ const LABELS = { "Դպրաց դասը երգում է զգեստավորման �
 const hiddenLines = new Set();
 const openLines = new Set();
 
+const musicTitles = new Map(); // նոտայի ID → անուն (առաջին անգամ)
+const noteMusic = (marker) => {
+  const [id, ...rest] = marker.split(" — ");
+  const title = rest.join(" — ").replace(/\s*\((?:շարունակ|կրկնության)[^)]*\)/gu, "").trim();
+  if (!musicTitles.has(id.trim())) musicTitles.set(id.trim(), title);
+  return { id: id.trim(), title };
+};
+
 const readPage = (lang, page) => readFileSync(join(SOURCE, lang, `${String(page).padStart(3, "0")}.md`), "utf8");
 
 /** Մեկ լեզվի բոլոր էջերը → տարրերի ցուցակ ըստ էջի։ Թաքնված հատվածների վիճակը անցնում է էջից էջ։ */
@@ -104,7 +112,9 @@ function parsePage(source, page, lang, state) {
       continue;
     }
     const speaker = line.match(/^\*([^*].*)·\*$/u);
-    if (state.hidden) {
+    // Ծածուկ հատվածի ներսում վերնագրերն ու նկարները աղոթք չեն. մնում են տեսանելի (օր.՝ էջ 9 «Առաջադրութիւնն»)
+    const passes = state.hidden === "secret" && (/^#{1,3} /u.test(line) || line.startsWith("[[նկար: "));
+    if (state.hidden && !passes) {
       // Թաքնված տեքստը կայքում չկա. ծածուկի ներսում խոսողը, թավ տեքստը կամ խոսողի տակի տողը՝ աղոթք է։
       if (state.hidden === "secret" && line && !line.startsWith("[[") && (speaker || /^\*\*/u.test(line) || state.secret.inUnit || unit)) speech();
       if (speaker) unit = { k: "say", hiddenOnly: true };
@@ -135,14 +145,15 @@ function parsePage(source, page, lang, state) {
     if (heading) { items.push({ k: "h", level: heading[1].length, text: heading[2] }); unit = null; continue; }
     const marker = line.match(/^\[\[(նշան|նոտա|նկար|զարդ): (.+)\]\]$/u);
     if (marker) {
-      if (marker[1] === "նոտա" && unit && !unit.paras.length) { unit.music = marker[2].split(" — ")[0].trim(); continue; } // խոսողի տակ դրված նոտա
+      if (marker[1] === "նոտա" && unit && !unit.paras.length) { unit.music = noteMusic(marker[2]).id; continue; } // խոսողի տակ դրված նոտա
       unit = null;
       if (marker[1] === "նշան") items.push({ k: "sign", sign: marker[2] });
-      if (marker[1] === "նոտա") {
+      if (marker[1] === "նոտա") items.push({ k: "music", ...noteMusic(marker[2]), syllables: syllables.get(marker[2]) ?? "" });
+      if (marker[1] === "նկար") {
         const [id, ...rest] = marker[2].split(" — ");
-        items.push({ k: "music", id: id.trim(), title: rest.join(" — ").trim(), syllables: syllables.get(marker[2]) ?? "" });
+        items.push({ k: "image", id: id.trim(), caption: rest.join(" — ").trim() });
       }
-      continue; // նկարներն ու զարդերը՝ վերջին փուլում
+      continue; // զարդերը չեն ցուցադրվում
     }
     if (line.startsWith("[[")) throw new Error(`${lang} էջ ${page}: անհայտ նշիչ ${line}`);
     if (speaker) {
@@ -254,7 +265,7 @@ function finalize(items) {
 // Պատասխանողները (դպիրներ, ժողովուրդ, բոլորը) երկու լեզվում երբեմն տարբեր են նշված (օր.՝ «Հայր մեր», էջ 41)։
 const RESPONSE = new Set(["choir", "people", "all", "cont"]);
 const keyOf = (item) => item.k === "h" ? `h${item.level}` : item.k === "say" ? `say:${RESPONSE.has(item.who) ? "response" : item.who}` : item.k;
-const aligned = (item) => item.k !== "explain";
+const aligned = (item) => item.k !== "explain" && item.k !== "image";
 
 /** Երկու ցուցակի LCS-ով զուգակցում → տողեր { g, a }։ */
 function align(grabar, ashkharhabar) {
@@ -274,20 +285,22 @@ function align(grabar, ashkharhabar) {
     else if (j < right.length && (i === left.length || table[i][j + 1] >= table[i + 1][j])) pairs.push([null, right[j++]]);
     else pairs.push([left[i++], null]);
   }
-  // Աշխարհաբարի բացատրությունները՝ իրենց նախորդ տարրից հետո
+  // Բացատրություններն ու նկարները՝ իրենց լեզվի նախորդ տարրից հետո
   const rows = [];
-  const explainsAfter = new Map();
-  let previous = null;
-  for (const item of ashkharhabar) {
-    if (aligned(item)) { previous = item; continue; }
-    const list = explainsAfter.get(previous) ?? [];
-    list.push(item);
-    explainsAfter.set(previous, list);
+  const extrasAfter = new Map();
+  for (const [lang, list] of [["g", grabar], ["a", ashkharhabar]]) {
+    let previous = null;
+    for (const item of list) {
+      if (aligned(item)) { previous = item; continue; }
+      const extras = extrasAfter.get(previous) ?? [];
+      extras.push({ [lang]: item });
+      extrasAfter.set(previous, extras);
+    }
   }
-  for (const item of explainsAfter.get(null) ?? []) rows.push({ a: item });
+  rows.push(...(extrasAfter.get(null) ?? []));
   for (const [g, a] of pairs) {
     rows.push({ ...(g ? { g } : {}), ...(a ? { a } : {}) });
-    for (const item of (a && explainsAfter.get(a)) ?? []) rows.push({ a: item });
+    rows.push(...((g && extrasAfter.get(g)) ?? []), ...((a && extrasAfter.get(a)) ?? []));
   }
   return rows;
 }
@@ -299,11 +312,43 @@ function compact({ g, a }, page) {
   if (base.k === "sign") return { ...row, sign: (a ?? g).sign };
   if (base.k === "secret") return row;
   if (base.k === "explain") return { ...row, a: base.text };
+  if (base.k === "image") {
+    const file = scanFile(base.id, false);
+    return { ...row, id: base.id, caption: base.caption, file, ...webpSize(file) };
+  }
   if (base.k === "h") return { ...row, level: base.level, ...(g ? { g: g.text } : {}), ...(a ? { a: a.text } : {}) };
   if (base.k === "rubric") return { ...row, ...(g ? { g: g.lines } : {}), ...(a ? { a: a.lines } : {}) };
   const who = g && g.who !== "cont" ? g.who : a && a.who !== "cont" ? a.who : "cont";
   const side = (item) => ({ label: item.label, paras: item.paras, ...(item.rebuilt ? { rebuilt: true } : {}) });
   return { ...row, who, ...((g ?? a).music || a?.music ? { music: g?.music ?? a.music } : {}), ...(g ? { g: side(g) } : {}), ...(a ? { a: side(a) } : {}) };
+}
+
+// Սկաները՝ docs/pataragamatuyc/scans (կայքում՝ public/patarag/<անուն>.webp, build-pataragamatuyc-images.mjs)
+const SCANS = readdirSync(join(SOURCE, "scans")).sort();
+const missingScans = [];
+/** «044-1» → 044-1-hamberdutyun, նոտա «012-1» → 012-nota-1-…, «004» → 004-nota-…, «020-2» → 020-nota-1-2-… */
+const SCAN_ALIAS = { "017-1": "016-1" }; // էջ 17-ի նոտան էջ 16-ի շարունակությունն է (նույն սկանը)
+function scanFile(key, music) {
+  const id = (music && SCAN_ALIAS[key]) || key;
+  const [page, number] = id.split("-");
+  const found = SCANS.find((file) => {
+    if (!music) return file.startsWith(`${id}-`) && !file.includes("-nota-");
+    if (!file.startsWith(`${page}-nota-`)) return false;
+    const numbers = file.slice(`${page}-nota-`.length).match(/^(?:\d+-)*/u)[0].split("-").filter(Boolean);
+    return number ? numbers.includes(number) : !numbers.length;
+  });
+  if (!found) { missingScans.push(id); return null; }
+  return found.replace(/\.\w+$/u, "");
+}
+
+/** WebP-ի չափերը (public/patarag), որ նկարը բեռնվելիս էջը չցատկի։ */
+function webpSize(file) {
+  const data = readFileSync(join(ROOT, "public/patarag", `${file}.webp`));
+  const chunk = data.toString("ascii", 12, 16);
+  if (chunk === "VP8X") return { w: data.readUIntLE(24, 3) + 1, h: data.readUIntLE(27, 3) + 1 };
+  if (chunk === "VP8 ") return { w: data.readUInt16LE(26) & 0x3fff, h: data.readUInt16LE(28) & 0x3fff };
+  if (chunk === "VP8L") { const bits = data.readUInt32LE(21); return { w: (bits & 0x3fff) + 1, h: ((bits >> 14) & 0x3fff) + 1 }; }
+  throw new Error(`${file}.webp. անհայտ ձևաչափ ${chunk}`);
 }
 
 const notes = [];
@@ -319,8 +364,11 @@ for (let index = 0; index < PAGES; index += 1) {
   const page = index + 1;
   for (const pair of align(finalize(grabar[index].items), finalize(ashkharhabar[index].items))) {
     const row = compact(pair, page);
-    rows.push(row);
-    if (row.k !== "explain" && row.k !== "sign" && (!pair.g || !pair.a)) {
+    const previous = rows.at(-1);
+    // Իրար հաջորդող բացատրությունները՝ մեկ «Ի՞նչ է կատարվում»-ի մեջ
+    if (row.k === "explain" && previous?.k === "explain" && previous.page === page) previous.a += `\n\n${row.a}`;
+    else rows.push(row);
+    if (!["explain", "sign", "image"].includes(row.k) && (!pair.g || !pair.a)) {
       const item = pair.g ?? pair.a;
       const sample = item.k === "say" ? item.paras.find((para) => para.t)?.t : item.k === "rubric" ? item.lines[0] : item.text;
       unmatched.push(`էջ ${page}: միայն ${pair.g ? "գրաբար" : "աշխարհաբար"} · ${keyOf(item)} · ${(sample ?? "ծածուկ").slice(0, 70)}`);
@@ -337,7 +385,32 @@ const shown = new Set(rows.flatMap((row) => [row.g, row.a]).flatMap((side) => si
 const leaked = [...hiddenLines].filter((line) => !openLines.has(line) && shown.has(line));
 if (leaked.length) throw new Error(`Թաքնված տեքստ է ընկել JSON-ի մեջ.\n${leaked.slice(0, 5).join("\n")}`);
 
-const book = { version: 1, pages: PAGES, requiemFrom: REQUIEM_FROM, rows };
+// Նոտաները՝ ID → { սկան, անուն } (նույն նոտան կարող է կրկնվել տարբեր էջերում)
+const music = {};
+for (const row of rows) {
+  if (row.k !== "say" || !row.music || music[row.music]) continue;
+  music[row.music] = { file: scanFile(row.music, true), title: musicTitles.get(row.music) ?? "" };
+}
+
+// «Որտե՞ղ ենք». ճանաչելի պահերը (վարագույրը՝ ամեն անգամ, ըստ աշխարհաբար տեքստի)
+const text = (value) => JSON.stringify(value ?? "");
+const LANDMARKS = [
+  [(row) => row.k === "say" && row.music === "004", "«Խորհուրդ խորին»"],
+  [(row) => row.k === "rubric" && text(row.g).includes("զԱւետարանն Ճաշու"), "Ավետարանի ընթերցում"],
+  [(row) => row.k === "h" && row.g === "Հանգանակ Հաւատոյ", "«Հավատամք» (Հանգանակ)"],
+  [(row) => row.k === "h" && row.g === "Երգ Սրովբէական", "«Սուրբ, Սուրբ, Սուրբ»"],
+  [(row) => row.k === "h" && row.g === "Աղօթք Տէրունական", "«Հայր մեր»"],
+  [(row) => row.k === "h" && row.g === "Սուրբ Հաղորդութիւն", "Սուրբ Հաղորդություն"],
+  [(row) => row.k === "h" && row.g === "Արձակման Աւետարան", "Արձակման Ավետարան"],
+  [(row) => row.k === "rubric" && text(row.g).includes("զվարագոյր"), (row) => /[Բբ]աց/u.test(text(row.a)) ? "Վարագույրը բացվում է" : "Վարագույրը փակվում է"],
+];
+const landmarks = [];
+rows.forEach((row, index) => {
+  for (const [test, title] of LANDMARKS) if (test(row)) landmarks.push({ row: index, page: row.page, title: typeof title === "function" ? title(row) : title });
+});
+if (landmarks.length < 10) throw new Error(`«Որտե՞ղ ենք» ցանկը կարճ է (${landmarks.length}). փոխվե՞լ են վերնագրերը`);
+
+const book = { version: 2, pages: PAGES, requiemFrom: REQUIEM_FROM, music, landmarks, rows };
 writeFileSync(OUTPUT, `${JSON.stringify(book)}\n`);
 console.log(`patarag-book.json՝ ${rows.length} տող, ${(JSON.stringify(book).length / 1024).toFixed(0)} KB, չզուգակցված՝ ${unmatched.length}, նոտաներ առանց տեքստի՝ ${notes.length}`);
 if (report) {
@@ -345,6 +418,9 @@ if (report) {
   for (const line of rebuilt) console.log(`- ${line}`);
   console.log("\n## Նոտաներ առանց տեքստի");
   for (const line of notes) console.log(`- ${line}`);
+  console.log(`\n## Սկան չունեցող նոտաներ/նկարներ՝ ${[...new Set(missingScans)].join(", ") || "չկան"}`);
+  console.log("\n## «Որտե՞ղ ենք»");
+  for (const mark of landmarks) console.log(`- էջ ${mark.page}: ${mark.title}`);
   console.log("\n## Չզուգակցված տողեր");
   for (const line of unmatched) console.log(`- ${line}`);
 }
