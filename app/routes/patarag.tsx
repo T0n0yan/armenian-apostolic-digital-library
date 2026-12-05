@@ -1,34 +1,31 @@
 import { ChevronDown, Info, Minus, Music, Plus, Type } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
-import { Link } from "react-router";
 import type { Route } from "./+types/patarag";
 import { BottomSheet } from "../components/bottom-sheet";
 import { PageHeader, PageShell } from "../components/page-layout";
 import { SiteNav } from "../components/site-nav";
 import { getPataragBook } from "../data/patarag-book.server";
 import {
-  type BookFont, type BookPart, type BookRow, type Music as MusicScan, type Para, type SavedPlace, type Side, type TextMode,
-  headingText, isFreshPlace, isPeople, partOf, SECRET_NOTE, sectionsOf, SIGNS, visibleIn, WHO_LABEL,
+  type BookFont, type BookRow, type Music as MusicScan, type Para, type SavedPlace, type Side, type TextMode,
+  hasText, headingText, isFreshPlace, isPeople, SECRET_NOTE, sectionsOf, SIGNS, visibleIn, WHO_LABEL,
 } from "../utils/patarag-book";
 import { breadcrumbJsonLd, pageTitle, seoMeta } from "../utils/seo";
 
 const TITLE = "Պատարագամատույց";
 const PATH = "/patarag";
-const PARTS: Array<[BookPart, string]> = [["patarag", "Սուրբ Պատարագ"], ["hogehangist", "Հոգեհանգիստ"]];
-const bookPart = (url: string): BookPart => new URL(url).searchParams.get("mas") === "hogehangist" ? "hogehangist" : "patarag";
 
 export function meta({}: Route.MetaArgs) {
   return seoMeta({
     title: pageTitle(TITLE, "Սուրբ Պատարագ"),
-    description: "Հայաստանյայց Առաքելական Եկեղեցու Սուրբ Պատարագի և Հոգեհանգստյան կարգի տեքստը՝ գրաբար և աշխարհաբար, կանգնելու, նստելու և ծնկելու նշաններով։",
+    description: "Հայաստանյայց Առաքելական Եկեղեցու Սուրբ Պատարագի տեքստը՝ գրաբար և աշխարհաբար, կանգնելու, նստելու և ծնկելու նշաններով։",
     path: PATH,
     jsonLd: [breadcrumbJsonLd([{ name: "Գլխավոր", path: "/" }, { name: TITLE, path: PATH }])],
   });
 }
 
-export function loader({ request }: Route.LoaderArgs) {
-  const part = bookPart(request.url);
-  return { part, ...partOf(getPataragBook(), part) };
+export function loader() {
+  const { rows, landmarks, music } = getPataragBook();
+  return { rows, landmarks, music };
 }
 
 // Կարգավորումներ (localStorage)
@@ -135,29 +132,26 @@ const SPEAKER_WORDS: Record<string, true> = Object.fromEntries(
 );
 
 type RowProps = {
-  row: BookRow; index: number; mode: TextMode; look: Look; open: boolean; pageMark: number | null;
+  row: BookRow; index: number; mode: TextMode; look: Look; open: boolean;
   music: Record<string, MusicScan>; onToggle: (index: number) => void; onShow: (picture: Picture) => void;
 };
 type Picture = { src: string; caption: string; wide?: boolean };
 
-function Row({ row, index, mode, look, open, pageMark, music, onToggle, onShow }: RowProps): ReactNode {
+function Row({ row, index, mode, look, open, music, onToggle, onShow }: RowProps): ReactNode {
   const id = `r-${index}`;
-  const page = pageMark ? <span className="float-right ml-2 text-[11px] text-faint" aria-label={`Գրքի էջ ${pageMark}`}>էջ {pageMark}</span> : null;
   if (row.k === "sign") {
     return (
       <li id={id} data-row={index} className="scroll-mt-24 px-4 pt-3">
-        {page}
         <span className="inline-flex items-center gap-1.5 rounded-chip border border-edge bg-subtle px-2 py-0.5 text-[12.5px] font-semibold text-gold-bright">
           <span aria-hidden="true">{row.sign}</span>{SIGNS[row.sign] ?? row.sign}
         </span>
       </li>
     );
   }
-  if (row.k === "secret") return <li id={id} data-row={index} className="scroll-mt-24 px-4 py-1.5 text-[12.5px] text-faint italic">{page}{SECRET_NOTE}</li>;
+  if (row.k === "secret") return <li id={id} data-row={index} className="scroll-mt-24 px-4 py-1.5 text-[12.5px] text-faint italic">{SECRET_NOTE}</li>;
   if (row.k === "explain") {
     return (
       <li id={id} data-row={index} className="scroll-mt-24 px-4 py-1.5">
-        {page}
         <details className="group">
           <summary className="inline-flex min-h-8 cursor-pointer list-none items-center gap-1.5 text-[13px] font-semibold text-muted [&::-webkit-details-marker]:hidden">
             <Info aria-hidden="true" size={15} />Ի՞նչ է կատարվում
@@ -170,7 +164,6 @@ function Row({ row, index, mode, look, open, pageMark, music, onToggle, onShow }
   if (row.k === "image") {
     return (
       <li id={id} data-row={index} className="scroll-mt-24 px-4 py-3">
-        {page}
         <button type="button" className="mx-auto block w-full max-w-[260px] cursor-zoom-in rounded-button border-0 bg-white p-2" onClick={() => onShow({ src: `/patarag/${row.file}.webp`, caption: row.caption })} aria-label={`Մեծացնել նկարը. ${row.caption}`}>
           <img className="block h-auto w-full" src={`/patarag/${row.file}.webp`} width={row.w} height={row.h} alt={row.caption} loading="lazy" decoding="async" />
         </button>
@@ -183,7 +176,8 @@ function Row({ row, index, mode, look, open, pageMark, music, onToggle, onShow }
   // Հիմնական լեզուն և թարգմանությունը (սեղմելով բացվում է հենց տողի տակ)
   const main = mode === "ashkharhabar" ? "a" : "g";
   const other = main === "g" ? "a" : "g";
-  const toggle = !side && Boolean(row[other]) && Boolean(row[main]);
+  // Սեղմելը բացում է միայն եթե մյուս լեզվում բարձրաձայն տեքստ կա (ոչ միայն ծածուկ)
+  const toggle = !side && Boolean(row[main]) && (row.k === "rubric" ? Boolean(row[other]?.length) : hasText(row[other]));
   const handle = toggle ? {
     role: "button", tabIndex: 0, "aria-expanded": open,
     onClick: (event: MouseEvent) => { if (!window.getSelection()?.toString().trim() && !(event.target as Element).closest("button, a")) onToggle(index); },
@@ -194,7 +188,6 @@ function Row({ row, index, mode, look, open, pageMark, music, onToggle, onShow }
     const lines = (key: "g" | "a", muted = false) => row[key]?.map((line, at) => <p key={`${key}${at}`} className={`m-0 ${rubricText} ${muted ? "opacity-80" : ""}`}>{line}</p>);
     return (
       <li id={id} data-row={index} className={`scroll-mt-24 grid gap-1 px-4 py-3 ${toggle ? "cursor-pointer" : ""} ${side ? "lg:grid-cols-2 lg:gap-6" : ""}`} {...handle}>
-        {page}
         {side ? <><div>{lines("g")}</div><div>{lines("a")}</div></> : <>
           {lines(row[main] ? main : other)}
           {open ? <div className="mt-1 border-t border-edge pt-2">{lines(other, true)}</div> : null}
@@ -213,7 +206,6 @@ function Row({ row, index, mode, look, open, pageMark, music, onToggle, onShow }
   const scan = row.music ? music[row.music] : undefined;
   return (
     <li id={id} data-row={index} className={`scroll-mt-24 grid gap-1.5 border-l-[3px] px-4 py-3 ${toggle ? "cursor-pointer" : ""} ${people ? "border-l-[rgb(217_181_111/70%)] bg-[rgb(217_181_111/8%)]" : "border-l-transparent"}`} {...handle}>
-      {page}
       {speaker || scan ? (
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           {speaker ? <span className={`text-sm font-semibold ${people ? "text-gold-bright" : "text-gold"}`}>{speaker}</span> : null}
@@ -240,9 +232,9 @@ function Row({ row, index, mode, look, open, pageMark, music, onToggle, onShow }
   );
 }
 
-/** Սուրբ Պատարագի և Հոգեհանգստյան կարգի տեքստը՝ եկեղեցում հետևելու համար։ */
+/** Սուրբ Պատարագի տեքստը՝ եկեղեցում հետևելու համար։ */
 export default function Patarag({ loaderData }: Route.ComponentProps) {
-  const { part, rows, offset, landmarks, music } = loaderData;
+  const { rows, landmarks, music } = loaderData;
   const wide = useWide();
   const [savedMode, setSavedMode] = useState<TextMode>("grabar");
   const [look, setLook] = useState<Look>({ font: "book", size: SIZES[DEFAULT_SIZE], compact: false });
@@ -252,10 +244,10 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
   const [opened, setOpened] = useState<Set<number>>(() => new Set());
   const [sheet, setSheet] = useState<"contents" | "look" | null>(null);
   const [picture, setPicture] = useState<Picture | null>(null);
-  const [current, setCurrent] = useState(offset);
+  const [current, setCurrent] = useState(0);
   const [resume, setResume] = useState<SavedPlace | null>(null);
   const mode: TextMode = savedMode === "side" && !wide ? "grabar" : savedMode;
-  const sections = useMemo(() => sectionsOf(rows, part, offset), [rows, part, offset]);
+  const sections = useMemo(() => sectionsOf(rows), [rows]);
   // Տողի բաժինը. վերջին բաժինը, որի առաջին տողը ≤ index (առանց տողերի վերնագրերը բաց են թողնվում)
   const sectionOf = useCallback((index: number) => [...sections].reverse().find((section) => Math.min(section.headingIndex < 0 ? Infinity : section.headingIndex, section.rows[0]?.index ?? Infinity) <= index) ?? sections[0], [sections]);
   const currentSection = sectionOf(current);
@@ -280,11 +272,11 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
   useEffect(() => {
     if (!ready) return;
     const place = readPreference<SavedPlace | null>(KEY.place, null);
-    if (location.hash || !isFreshPlace(place, part, Date.now()) || place.row <= offset + 2) return;
+    if (location.hash || !isFreshPlace(place, Date.now()) || place.row <= 2) return;
     const reload = (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined)?.type === "reload";
     if (reload) requestAnimationFrame(() => document.getElementById(`r-${place.row}`)?.scrollIntoView({ block: "start" }));
     else setResume(place);
-  }, [ready, part, offset]);
+  }, [ready]);
 
   // Ընթացիկ տողը (scrollspy). պահվում է 2 վայրկյանը մեկ, ոչ ամեն ոլորման ժամանակ
   useEffect(() => {
@@ -305,11 +297,11 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
   useEffect(() => {
     if (!ready) return;
     let last = -1;
-    const save = () => { if (currentRef.current !== last && window.scrollY > 300) { last = currentRef.current; writePreference(KEY.place, { part, row: last, t: Date.now() }); } };
+    const save = () => { if (currentRef.current !== last && window.scrollY > 300) { last = currentRef.current; writePreference(KEY.place, { row: last, t: Date.now() }); } };
     const timer = window.setInterval(save, 2000);
     window.addEventListener("pagehide", save);
     return () => { window.clearInterval(timer); window.removeEventListener("pagehide", save); save(); };
-  }, [ready, part]);
+  }, [ready]);
 
   const goTo = (target: string) => {
     setSheet(null);
@@ -333,7 +325,6 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
   const setCompact = (compact: boolean) => { setLook((value) => ({ ...value, compact })); writePreference(KEY.compact, compact); };
   const setAwakeChoice = (on: boolean) => { setAwake(on); writePreference(KEY.awake, on); };
 
-  let lastPage = 0;
   return (
     <PageShell>
       <SiteNav />
@@ -342,12 +333,6 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
         Սեղմեք տողի վրա՝ {mode === "ashkharhabar" ? "գրաբար բնագիրը" : "աշխարհաբար թարգմանությունը"} տեսնելու համար։ Ժողովրդի պատասխաններն ընդգծված են։
       </p>
 
-      <nav className="paper-card mt-4 flex gap-1 rounded-card p-1.5" aria-label="Մաս">
-        {PARTS.map(([value, label]) => (
-          <Link key={value} to={value === "patarag" ? PATH : `${PATH}?mas=${value}`} replace
-            className={`${segment} ${part === value ? segmentOn : ""}`} aria-current={part === value ? "page" : undefined}>{label}</Link>
-        ))}
-      </nav>
       <p className="m-0 mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Նշաններ">
         {Object.entries(SIGNS).slice(0, 3).map(([sign, label]) => <span key={sign}><span className="font-semibold text-gold-bright" aria-hidden="true">{sign}</span> {label}</span>)}
       </p>
@@ -384,9 +369,7 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
             {visible.length ? (
               <ol className="paper-card m-0 list-none overflow-hidden rounded-card p-0 pb-1">
                 {visible.map(({ row, index }) => {
-                  const pageMark = row.page !== lastPage ? row.page : null;
-                  lastPage = row.page;
-                  return <Row key={index} row={row} index={index} mode={mode} look={look} open={opened.has(index)} pageMark={pageMark} music={music} onToggle={toggle} onShow={setPicture} />;
+                  return <Row key={index} row={row} index={index} mode={mode} look={look} open={opened.has(index)} music={music} onToggle={toggle} onShow={setPicture} />;
                 })}
               </ol>
             ) : null}
@@ -405,7 +388,7 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
             <div className="grid gap-1">
               {landmarks.map((mark) => (
                 <button key={mark.row} type="button" className={`${segment} !justify-items-start !px-3 text-left ${mark === currentMark ? segmentOn : ""}`} onClick={() => goTo(`r-${mark.row}`)}>
-                  <span>{mark.title} <span className="font-normal text-faint">· էջ {mark.page}</span></span>
+                  <span>{mark.title}</span>
                 </button>
               ))}
             </div>
