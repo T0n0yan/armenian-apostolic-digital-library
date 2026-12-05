@@ -14,6 +14,9 @@ importers:
 
   .:
     dependencies:
+      abcjs:
+        specifier: 6.7.3
+        version: 6.7.3
       big-integer:
         specifier: ^1.6.52
         version: 1.6.52
@@ -913,6 +916,9 @@ packages:
 
   '@webgpu/types@0.1.74':
     resolution: {integrity: sha512-lgiI4hbuLcI9unnm2cL/tvCaQU45dp0xcLWJh5uB/9MBGvIA4F8XIk7nSiBeg+K4xWGYwgZKn80LmERI5CxoTA==}
+
+  abcjs@6.7.3:
+    resolution: {integrity: sha512-yAf6kPrhwJuH4Amy1ZynX01rH74wWXJRULPpn4KpBur5aUr+NzZP9OZCNsN6thfH83NXJS00WB2mrg9hXNesbQ==}
 
   accepts@2.0.0:
     resolution: {integrity: sha512-5cvg6CtKwfgdmVqY1WIiXKc3Q1bkRqGLi+2W/6ao+6Y7gu/RCwRuAhGEzh5B4KlszSuTLgZYuqFqo5bImjNKng==}
@@ -2597,6 +2603,8 @@ snapshots:
   '@types/webxr@0.5.24': {}
 
   '@webgpu/types@0.1.74': {}
+
+  abcjs@6.7.3: {}
 
   accepts@2.0.0:
     dependencies:

@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 
-import { hasText, isFreshPlace, type PataragBook, PLACE_TTL, sectionsOf, visibleIn } from "../app/utils/patarag-book";
+import { breakable, hasText, isFreshPlace, type PataragBook, PLACE_TTL, sectionsOf, visibleIn } from "../app/utils/patarag-book";
 
 const book = JSON.parse(readFileSync("app/data/patarag-book.json", "utf8")) as PataragBook;
 const texts = (row: PataragBook["rows"][number]) => JSON.stringify(row);
@@ -69,4 +69,17 @@ test("Պատարագամատույց. վերջին տեղը հիշվում է 3 
   assert.equal(isFreshPlace({ row: 40, t: now - PLACE_TTL - 1 }, now), false);
   assert.equal(isFreshPlace({ part: "hogehangist", row: 40, t: now }, now), false);
   assert.equal(isFreshPlace(null, now), false);
+});
+
+test("Պատարագամատույց. նոտաները (ABC). բառերի միջև՝ անտեսանելի տակտագիծ, կամարի ներսում՝ ոչ", () => {
+  assert.equal(breakable("K:F\nG2 (BA) (F3G/F/ E8) |]\nw: Խոր _ րէ"), "K:F\nG2 [|] (BA) [|] (F3G/F/ E8) |]\nw: Խոր _ րէ");
+  assert.equal(breakable("c2 | c2 [|] d2"), "c2 | c2 [|] d2");
+  const written = Object.entries(book.music).filter(([, scan]) => scan.abc);
+  assert.ok(written.length >= 3);
+  for (const [id, scan] of written) {
+    assert.match(scan.abc!, /^X:1$/mu, id);
+    assert.match(scan.abc!, /^K:/mu, id);
+    assert.doesNotMatch(scan.abc!, /^%/mu, id);
+    assert.doesNotMatch(scan.abc!.split("\n").filter((line) => line.startsWith("w:")).join(" "), /\p{L}_|_\p{L}/u, `${id}. «_»-ը բառին կպած չլինի (abcjs-ը տպում է)`);
+  }
 });
