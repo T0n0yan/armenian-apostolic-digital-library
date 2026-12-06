@@ -83,3 +83,12 @@ test("Պատարագամատույց. նոտաները (ABC). բառերի մի�
     assert.doesNotMatch(scan.abc!.split("\n").filter((line) => line.startsWith("w:")).join(" "), /\p{L}_|_\p{L}/u, `${id}. «_»-ը բառին կպած չլինի (abcjs-ը տպում է)`);
   }
 });
+
+test("Պատարագամատույց. սկսվում է Տերունական աղոթքով (քահանա, առանց նոտաների), «Որտե՞ղ ենք»-ում՝ առաջինը", () => {
+  const [heading, prayer] = book.rows;
+  assert.equal(heading.k === "h" && heading.g, "Աղօթք Տէրունական");
+  assert.ok(prayer.k === "say" && prayer.who === "priest" && !prayer.music && prayer.g?.paras[0] && "t" in prayer.g.paras[0] && prayer.g.paras[0].t.startsWith("Հայր մեր"));
+  assert.equal(book.landmarks[0].row, 0);
+  assert.ok(!book.landmarks.some((mark) => mark.title === "Խոստովանություն"));
+  assert.equal(book.landmarks.filter((mark) => mark.title.includes("Հայր մեր")).length, 2);
+});

@@ -407,16 +407,27 @@ for (const row of rows) {
 const text = (value) => JSON.stringify(value ?? "");
 const LANDMARKS = [
   [(row) => row.k === "say" && row.music === "004", "«Խորհուրդ խորին»"],
-  [(row) => row.k === "h" && row.g === "Խոստովանանք", "Խոստովանություն"],
   [(row) => row.k === "rubric" && text(row.g).includes("զԱւետարանն Ճաշու"), "Ավետարանի ընթերցում"],
   [(row) => row.k === "h" && row.g === "Հանգանակ Հաւատոյ", "«Հավատամք» (Հանգանակ)"],
   [(row) => row.k === "h" && row.g === "Երգ Սրովբէական", "«Սուրբ, Սուրբ, Սուրբ»"],
-  [(row) => row.k === "h" && row.g === "Աղօթք Տէրունական", "«Հայր մեր»"],
+  [(row) => row.k === "h" && row.g === "Աղօթք Տէրունական" && row.page > 1, "«Հայր մեր»"],
   [(row) => row.k === "h" && row.g === "Սուրբ Հաղորդութիւն", "Սուրբ Հաղորդություն"],
   [(row) => row.k === "h" && row.g === "Արձակման Աւետարան", "Արձակման Ավետարան"],
   [(row) => row.k === "rubric" && text(row.g).includes("զվարագոյր"), (row) => /[Բբ]աց/u.test(text(row.a)) ? "Վարագույրը բացվում է" : "Վարագույրը փակվում է"],
 ];
-const landmarks = [];
+// Տիրոջ որոշմամբ (2026-12-06) Պատարագը սկսվում է Տերունական աղոթքով, որ քահանան ասում է զգեստավորվելուց առաջ։
+// Գրքի այս տեղում այն չկա. տեքստը վերցվում է էջ 41-ից (առանց նոտաների), ⚑ Ճշտել քահանայի հետ։
+{
+  const lordsPrayer = rows.find((row) => row.k === "say" && row.music === "041-1");
+  if (!lordsPrayer) throw new Error("Էջ 41-ի «Հայր մեր»-ը (նոտա 041-1) չի գտնվել");
+  const plain = (side, label) => ({ label, paras: side.paras.map(({ t }) => ({ t })) });
+  rows.unshift(
+    { k: "h", page: 1, level: 1, g: "Աղօթք Տէրունական", a: "Տերունական աղոթք" },
+    { k: "say", page: 1, who: "priest", g: plain(lordsPrayer.g, "Քահանայն"), a: plain(lordsPrayer.a, "Քահանան") },
+  );
+}
+
+const landmarks = [{ row: 0, page: 1, title: "Սկիզբ՝ «Հայր մեր»" }];
 rows.forEach((row, index) => {
   for (const [test, title] of LANDMARKS) if (test(row)) landmarks.push({ row: index, page: row.page, title: typeof title === "function" ? title(row) : title });
 });
