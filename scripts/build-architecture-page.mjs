@@ -1,11 +1,23 @@
 // docs/ARCHITECTURE.md → docs/architecture.html (ինտերակտիվ էջ՝ սխեմաներ, քայլ առ քայլ անիմացիա, որոնում)։
 // Աշխատեցնել՝ node scripts/build-architecture-page.mjs
 // Փոփոխությունները միշտ անել md-ում, հետո նորից աշխատեցնել այս ֆայլը. HTML-ը ձեռքով չխմբագրել։
-import { readFileSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 
 const source = new URL("../docs/ARCHITECTURE.md", import.meta.url);
 const target = new URL("../docs/architecture.html", import.meta.url);
-const md = readFileSync(source, "utf8");
+// Սովորելու ուղին՝ առաջինը, ֆայլերի ցուցակը (նախ թարմացվում է)՝ վերջինը։
+execFileSync(process.execPath, [fileURLToPath(new URL("./build-file-map.mjs", import.meta.url))], { stdio: "inherit" });
+const extra = (name) => {
+  const url = new URL(`../docs/architecture/${name}`, import.meta.url);
+  return existsSync(url) ? readFileSync(url, "utf8") : "";
+};
+const main = readFileSync(source, "utf8");
+const firstSection = main.search(/^## (?!Բովանդակություն)/m);
+const md = firstSection === -1
+  ? `${main}\n\n${extra("learn.md")}\n\n${extra("files.md")}`
+  : `${main.slice(0, firstSection)}${extra("learn.md")}\n\n${main.slice(firstSection)}\n\n${extra("files.md")}`;
 
 const escape = (text) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const slug = (text) => text.toLowerCase().replace(/[^\p{L}\p{N} -]/gu, "").trim().replace(/ /g, "-");

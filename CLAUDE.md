@@ -7,6 +7,9 @@ Read them only when the task needs it, and only the needed section (see "Saving 
 **Whenever you add or change a feature, page, table, workflow or service, update `docs/ARCHITECTURE.md`
 in the same branch**, then rebuild the interactive page with `node scripts/build-architecture-page.mjs`
 (it writes `docs/architecture.html`; never read or edit the HTML by hand). The owner reads it to understand the site.
+**New file → add its one-line Armenian note to `docs/architecture/file-notes.md`** (`check.sh` lists files without one);
+the file list (`docs/architecture/files.md`: URL, who uses it, tables, schedule, tests) is generated, never edit it.
+The «Քարտեզ» chat owns deepening the map (`docs/work/architecture.md`).
 **Design rules** (radius scale, surfaces, fields, button groups): `docs/DESIGN.md` — follow them for any UI change.
 
 ## Talking to the owner
@@ -28,6 +31,7 @@ Each chat has one lane and one work file in `docs/work/`:
 | Բագեր | Things that are broken on the site, Mini App or bot | `docs/work/bugs.md` |
 | Նոր հնարավորություններ | New features, pages, design, content tools | `docs/work/features.md` |
 | Ինտեգրացիաներ | Telegram group and bot settings, BotFather, Google, Cloudflare, email | `docs/work/integrations.md` |
+| Քարտեզ | The architecture map: `docs/ARCHITECTURE.md`, `docs/architecture/` | `docs/work/architecture.md` |
 
 `docs/work/README.md` is the shared overview (lanes, decisions everyone must know).
 
