@@ -410,24 +410,38 @@ const LANDMARKS = [
   [(row) => row.k === "rubric" && text(row.g).includes("զԱւետարանն Ճաշու"), "Ավետարանի ընթերցում"],
   [(row) => row.k === "h" && row.g === "Հանգանակ Հաւատոյ", "«Հավատամք» (Հանգանակ)"],
   [(row) => row.k === "h" && row.g === "Երգ Սրովբէական", "«Սուրբ, Սուրբ, Սուրբ»"],
-  [(row) => row.k === "h" && row.g === "Աղօթք Տէրունական" && row.page > 1, "«Հայր մեր»"],
+  [(row) => row.k === "h" && row.g === "Աղօթք Տէրունական" && row.page > 4, "«Հայր մեր»"],
   [(row) => row.k === "h" && row.g === "Սուրբ Հաղորդութիւն", "Սուրբ Հաղորդություն"],
   [(row) => row.k === "h" && row.g === "Արձակման Աւետարան", "Արձակման Ավետարան"],
   [(row) => row.k === "rubric" && text(row.g).includes("զվարագոյր"), (row) => /[Բբ]աց/u.test(text(row.a)) ? "Վարագույրը բացվում է" : "Վարագույրը փակվում է"],
 ];
-// Տիրոջ որոշմամբ (2026-12-06) Պատարագը սկսվում է Տերունական աղոթքով, որ քահանան ասում է զգեստավորվելուց առաջ։
+// Կայքում թաքցվողը՝ docs/pataragamatuyc/kayqum-chcucvogh.json (մայր ֆայլերը չեն փոխվում)
+const findRow = ({ page, text: part }, what) => {
+  const index = rows.findIndex((row) => row.page === page && text(row.g).includes(part));
+  if (index < 0) throw new Error(`${what}. էջ ${page}-ում «${part}» տող չկա`);
+  return index;
+};
+for (const cut of JSON.parse(readFileSync(join(SOURCE, "kayqum-chcucvogh.json"), "utf8")).cuts) {
+  const from = findRow(cut.from, "Թաքցնելու սկիզբը");
+  const to = findRow(cut.to, "Թաքցնելու վերջը");
+  if (to <= from) throw new Error(`Թաքցնելու վերջը սկզբից առաջ է. ${cut.why}`);
+  rows.splice(from, to - from);
+}
+
+// Տիրոջ որոշմամբ (2026-12-06) զգեստավորումից հետո քահանան ասում է Տերունական աղոթքը, ապա սկսվում է Պատարագը։
 // Գրքի այս տեղում այն չկա. տեքստը վերցվում է էջ 41-ից (առանց նոտաների), ⚑ Ճշտել քահանայի հետ։
+const startRow = findRow({ page: 4, text: "գան առաջի Սրբոյ Սեղանոյն" }, "«Հայր մեր»-ի տեղը");
 {
   const lordsPrayer = rows.find((row) => row.k === "say" && row.music === "041-1");
   if (!lordsPrayer) throw new Error("Էջ 41-ի «Հայր մեր»-ը (նոտա 041-1) չի գտնվել");
   const plain = (side, label) => ({ label, paras: side.paras.map(({ t }) => ({ t })) });
-  rows.unshift(
-    { k: "h", page: 1, level: 1, g: "Աղօթք Տէրունական", a: "Տերունական աղոթք" },
-    { k: "say", page: 1, who: "priest", g: plain(lordsPrayer.g, "Քահանայն"), a: plain(lordsPrayer.a, "Քահանան") },
+  rows.splice(startRow, 0,
+    { k: "h", page: 4, level: 1, g: "Աղօթք Տէրունական", a: "Տերունական աղոթք" },
+    { k: "say", page: 4, who: "priest", g: plain(lordsPrayer.g, "Քահանայն"), a: plain(lordsPrayer.a, "Քահանան") },
   );
 }
 
-const landmarks = [{ row: 0, page: 1, title: "Սկիզբ՝ «Հայր մեր»" }];
+const landmarks = [{ row: 0, page: 1, title: "Զգեստավորում" }, { row: startRow, page: 4, title: "Սկիզբ՝ «Հայր մեր»" }];
 rows.forEach((row, index) => {
   for (const [test, title] of LANDMARKS) if (test(row)) landmarks.push({ row: index, page: row.page, title: typeof title === "function" ? title(row) : title });
 });
