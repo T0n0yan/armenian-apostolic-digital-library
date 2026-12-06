@@ -84,11 +84,16 @@ test("Պատարագամատույց. նոտաները (ABC). բառերի մի�
   }
 });
 
-test("Պատարագամատույց. սկսվում է Տերունական աղոթքով (քահանա, առանց նոտաների), «Որտե՞ղ ենք»-ում՝ առաջինը", () => {
-  const [heading, prayer] = book.rows;
+test("Պատարագամատույց. զգեստավորումից՝ միայն բացատրությունը, հետո Տերունական աղոթք (քահանա, առանց նոտաների)", () => {
+  const [, vesting, explain, heading, prayer] = book.rows;
+  assert.equal(vesting.k === "h" && vesting.g, "Զգեստաւորումն");
+  assert.equal(explain.k, "explain");
   assert.equal(heading.k === "h" && heading.g, "Աղօթք Տէրունական");
   assert.ok(prayer.k === "say" && prayer.who === "priest" && !prayer.music && prayer.g?.paras[0] && "t" in prayer.g.paras[0] && prayer.g.paras[0].t.startsWith("Հայր մեր"));
-  assert.equal(book.landmarks[0].row, 0);
+  // Զգեստավորման աղոթքները թաքցված են, բայց մայր ֆայլում մնում են
+  assert.ok(!JSON.stringify(book.rows).includes("Զգեցո ինձ, Տէր"));
+  assert.ok(readFileSync("docs/pataragamatuyc/grabar/003.md", "utf8").includes("Զգեցո ինձ, Տէր"));
+  assert.deepEqual(book.landmarks.slice(0, 2).map((mark) => mark.row), [0, 3]);
   assert.ok(!book.landmarks.some((mark) => mark.title === "Խոստովանություն"));
   assert.equal(book.landmarks.filter((mark) => mark.title.includes("Հայր մեր")).length, 2);
 });
