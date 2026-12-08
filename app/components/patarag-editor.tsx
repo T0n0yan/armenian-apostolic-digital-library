@@ -1,5 +1,5 @@
 // Պատարագամատույցի խմբագրիչ (միայն staging, գլխավոր ադմին)։ Ամեն փոփոխություն միանգամից պահվում է որպես նոր տարբերակ։
-import { ArrowDown, ArrowUp, Pencil, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, LoaderCircle, Pencil, Plus, Trash2 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { BottomSheet } from "./bottom-sheet";
 import { fieldControl, fieldHint, fieldLabel } from "./ui-styles";
@@ -27,6 +27,31 @@ export function RowTools({ index, count, onEdit, onMove, onAdd, onDelete }: {
 }
 
 /** Նոր տողի տեսակի ընտրություն։ */
+/** Հաստատում՝ կայքի ներսում (բրաուզերի confirm-ը Telegram-ում և արգելափակելուց հետո չի աշխատում)։ */
+export type Ask = { text: string; label: string; busy: string; run: () => Promise<unknown> };
+export function ConfirmSheet({ ask, onClose }: { ask: Ask | null; onClose: () => void }) {
+  const [busy, setBusy] = useState(false);
+  // Փակվելու ընթացքում տեքստը մնում է (ask-ը արդեն null է)
+  const [last, setLast] = useState<Ask | null>(ask);
+  useEffect(() => { setBusy(false); if (ask) setLast(ask); }, [ask]);
+  const go = async () => {
+    if (!ask || busy) return;
+    setBusy(true);
+    try { await ask.run(); } finally { setBusy(false); onClose(); }
+  };
+  return (
+    <BottomSheet open={ask !== null} onClose={() => { if (!busy) onClose(); }} label={last?.label ?? ""} className="gap-3 p-4">
+      <p className="m-0 text-[14px] text-ink">{last?.text}</p>
+      <div className="flex gap-2">
+        <button type="button" className={`${button} flex-1`} onClick={onClose} disabled={busy}>Ոչ</button>
+        <button type="button" className={`${button} inline-flex flex-1 items-center justify-center gap-2 text-[#b3261e]`} onClick={() => void go()} disabled={busy} aria-busy={busy}>
+          {busy ? <><LoaderCircle aria-hidden="true" size={16} className="animate-spin" />{last?.busy}</> : last?.label}
+        </button>
+      </div>
+    </BottomSheet>
+  );
+}
+
 export function KindPicker({ open, onPick, onClose }: { open: boolean; onPick: (kind: RowKind) => void; onClose: () => void }) {
   return (
     <BottomSheet open={open} onClose={onClose} label="Ի՞նչ ավելացնել" className="gap-2 p-4" swipeToClose>
@@ -61,9 +86,9 @@ const Field = ({ label, hint, children }: { label: string; hint?: string; childr
 );
 
 /** Մեկ տողի խմբագրում (տեսակից կախված դաշտեր)։ */
-export function RowEditor({ initial, music, title, onSave, onClose }: {
+export function RowEditor({ initial, music, title, onSave, onClose, onDelete }: {
   initial: BookRow | null; music: Record<string, Music>; title: string;
-  onSave: (row: BookRow, change: MusicChange) => void; onClose: () => void;
+  onSave: (row: BookRow, change: MusicChange) => void; onClose: () => void; onDelete?: () => void;
 }) {
   const [row, setRow] = useState<BookRow | null>(initial);
   const [texts, setTexts] = useState<Record<string, string>>({});
@@ -193,6 +218,7 @@ export function RowEditor({ initial, music, title, onSave, onClose }: {
       <div className="flex gap-2">
         <button type="button" className={primary} onClick={save} disabled={Boolean(busy) || (row.k === "image" && !row.src && !row.file)}>Պահպանել</button>
         <button type="button" className={button} onClick={onClose}>Չեղարկել</button>
+        {onDelete ? <button type="button" className={`${button} ml-auto inline-flex items-center gap-1.5 text-[#b3261e]`} onClick={onDelete}><Trash2 aria-hidden="true" size={15} />Ջնջել</button> : null}
       </div>
     </BottomSheet>
   );
