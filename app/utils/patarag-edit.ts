@@ -172,3 +172,55 @@ export function diffRows(before: BookRow[], after: BookRow[]): Change[] {
   }
   return changes;
 }
+
+/**
+ * Չեղարկում է մեկ պահպանման փոփոխությունը (before → after) ընթացիկ գրքում՝ առանց հետագա փոփոխությունները կորցնելու.
+ * ջնջված տողը վերադառնում է իր տեղը (նախորդ տողից հետո), ավելացվածը հանվում է, փոխվածը՝ հետ փոխվում։
+ * at՝ առաջին փոխված տողը (էջը այնտեղ է բերվում)։
+ */
+export function undoChange(before: BookRow[], after: BookRow[], current: BookRow[]): { rows: BookRow[]; at: number | null } {
+  const key = (row: BookRow) => JSON.stringify(row);
+  const a = before.map(key);
+  const b = after.map(key);
+  const table = Array.from({ length: a.length + 1 }, () => new Uint16Array(b.length + 1));
+  for (let i = a.length - 1; i >= 0; i -= 1) for (let j = b.length - 1; j >= 0; j -= 1) {
+    table[i][j] = a[i] === b[j] ? table[i + 1][j + 1] + 1 : Math.max(table[i + 1][j], table[i][j + 1]);
+  }
+  const ops: Array<{ kind: "added" | "removed"; i: number; j: number }> = [];
+  for (let i = 0, j = 0; i < a.length || j < b.length;) {
+    if (i < a.length && j < b.length && a[i] === b[j]) { i += 1; j += 1; }
+    else if (i < a.length && (j === b.length || table[i + 1][j] >= table[i][j + 1])) ops.push({ kind: "removed", i: i++, j });
+    else ops.push({ kind: "added", i, j: j++ });
+  }
+  const rows = [...current];
+  const keys = () => rows.map(key);
+  /** Նույն տողը ընթացիկ գրքում՝ սպասվող տեղին ամենամոտը (կրկնվող տողերի համար, օր.՝ «Տէր ողորմեա»)։ */
+  const near = (wanted: string, place: number) => {
+    let best = -1;
+    keys().forEach((value, index) => { if (value === wanted && (best < 0 || Math.abs(index - place) < Math.abs(best - place))) best = index; });
+    return best;
+  };
+  let at: number | null = null;
+  const mark = (index: number) => { at = at === null ? index : Math.min(at, index); };
+  for (let k = 0; k < ops.length; k += 1) {
+    const op = ops[k];
+    const next = ops[k + 1];
+    if (op.kind === "removed" && next?.kind === "added" && before[op.i].k === after[next.j].k) {
+      // Փոխված տող. հետ փոխել
+      const found = near(b[next.j], next.j);
+      if (found >= 0) { rows[found] = before[op.i]; mark(found); }
+      k += 1;
+    } else if (op.kind === "added") {
+      const found = near(b[op.j], op.j);
+      if (found >= 0) { rows.splice(found, 1); mark(Math.max(0, found - 1)); }
+    } else {
+      // Ջնջված տող. դնել նախորդ տողից հետո (կամ հաջորդից առաջ)
+      const previous = op.i > 0 ? near(a[op.i - 1], op.i - 1) : -1;
+      const following = previous < 0 && op.i + 1 < a.length ? near(a[op.i + 1], op.i) : -1;
+      const place = previous >= 0 ? previous + 1 : following >= 0 ? following : Math.min(op.i, rows.length);
+      rows.splice(place, 0, before[op.i]);
+      mark(place);
+    }
+  }
+  return { rows, at };
+}

@@ -3,7 +3,7 @@ import { env } from "cloudflare:workers";
 import type { Route } from "./+types/patarag-edit";
 import { requireOwner, requireSameOrigin } from "../auth/admin.server";
 import {
-  editorEnabled, getPataragVersion, listPataragVersions, pataragVersionChanges, repoPataragBook, savePataragBook, StaleVersionError,
+  editorEnabled, getPataragVersion, listPataragVersions, pataragVersionChanges, repoPataragBook, savePataragBook, StaleVersionError, undoPataragVersion,
 } from "../data/patarag-book.server";
 
 type Bindings = { DB: D1Database; MEDIA: R2Bucket };
@@ -43,6 +43,11 @@ export async function action({ request }: Route.ActionArgs) {
     if (body.intent === "save") {
       const saved = await savePataragBook(DB, body.book, body.base, String(body.note ?? ""), admin.email);
       return Response.json({ version: saved.id, landmarks: saved.book.landmarks });
+    }
+    if (body.intent === "undo" && typeof body.id === "number") {
+      const undone = await undoPataragVersion(DB, body.id, body.base, admin.email);
+      if (!undone) return Response.json({ error: "Այդ տարբերակը չկա։" }, { status: 404 });
+      return Response.json(undone);
     }
     if (body.intent === "restore" && typeof body.id === "number") {
       const old = body.id === 0 ? repoPataragBook() : await getPataragVersion(DB, body.id);

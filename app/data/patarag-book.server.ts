@@ -4,7 +4,7 @@
 import { env } from "cloudflare:workers";
 import book from "./patarag-book.json";
 import { computeLandmarks, type PataragBook } from "../utils/patarag-book";
-import { checkBook, diffRows } from "../utils/patarag-edit";
+import { checkBook, diffRows, undoChange } from "../utils/patarag-edit";
 import { applyPatches } from "../utils/patarag-patches";
 
 const repoBook = book as PataragBook;
@@ -67,11 +67,27 @@ export async function getPataragVersion(database: D1Database, id: number) {
 }
 
 /** Ինչ է փոխվել այս տարբերակում նախորդի համեմատ (առաջինի համար՝ գրքի սկզբնականի)։ */
-export async function pataragVersionChanges(database: D1Database, id: number) {
+async function versionPair(database: D1Database, id: number) {
   const current = await getPataragVersion(database, id);
   if (!current) return null;
   const previous = await database.prepare("SELECT body FROM patarag_book_versions WHERE id < ? ORDER BY id DESC LIMIT 1").bind(id).first<{ body: string }>();
-  return diffRows(previous ? (JSON.parse(previous.body) as PataragBook).rows : repoBook.rows, current.rows);
+  return { before: previous ? (JSON.parse(previous.body) as PataragBook).rows : repoBook.rows, after: current.rows };
+}
+export async function pataragVersionChanges(database: D1Database, id: number) {
+  const pair = await versionPair(database, id);
+  return pair ? diffRows(pair.before, pair.after) : null;
+}
+
+/** Չեղարկում է միայն id տարբերակի փոփոխությունը ընթացիկ գրքում (հետագաները մնում են)։ */
+export async function undoPataragVersion(database: D1Database, id: number, base: number, by: string) {
+  const pair = await versionPair(database, id);
+  const current = base ? await getPataragVersion(database, base) : repoBook;
+  if (!pair || !current) return null;
+  const { rows, at } = undoChange(pair.before, pair.after, current.rows);
+  const first = diffRows(pair.before, pair.after)[0];
+  const note = `Չեղարկվեց (${id})${first ? `. ${first.before ?? first.text}` : ""}`.slice(0, 200);
+  const saved = await savePataragBook(database, { ...current, rows }, base, note, by);
+  return { version: saved.id, at };
 }
 
 /** Ռեպոյի JSON-ը (առաջին պահպանումից առաջ վերադառնալու համար)։ */
