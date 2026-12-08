@@ -1,6 +1,7 @@
 // Պատարագամատույցի խմբագրիչ (staging). տողերի տեսակները, տեքստ ↔ պարբերություններ, ստուգում։
 import type { BookRow, Music, Para, PataragBook, Side, Who } from "./patarag-book";
 import { SIGNS } from "./patarag-book";
+import { isDayKey } from "./patarag-day";
 
 export type RowKind = BookRow["k"];
 
@@ -88,7 +89,8 @@ export function checkBook(input: unknown): PataragBook {
   const rows = input.rows.map((value): BookRow => {
     if (!isObject(value) || typeof value.page !== "number" || !Number.isFinite(value.page)) throw new Error("Սխալ տող");
     const row = checkRow(value as Record<string, unknown> & { page: number });
-    return value.check === true ? { ...row, check: true } : row;
+    const marked = value.check === true ? { ...row, check: true } : row;
+    return isDayKey(value.day) ? { ...marked, day: value.day } : marked;
   });
   const patches = Array.isArray(input.patches) && input.patches.every((id) => isText(id, 100)) ? input.patches as string[] : undefined;
   const music: Record<string, Music> = {};

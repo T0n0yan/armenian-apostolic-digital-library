@@ -2,6 +2,7 @@
 // Ամեն փոփոխություն գտնում է տողերը իրենց տեքստով և կիրառվում է մեկ անգամ՝ տիրոջ վերջին տարբերակի վրա
 // (patches-ում գրանցվում է id-ն)։ Չգտնված տողերի դեպքում բաց է թողնվում, գիրքը չի փչանում։
 import type { BookRow, Music, PataragBook, Side } from "./patarag-book";
+import type { DayKey } from "./patarag-day";
 
 export type Patch = { id: string; note: string; apply: (rows: BookRow[], music: Record<string, Music>) => void };
 
@@ -128,6 +129,24 @@ export const PATCHES: Patch[] = [
           ] },
         },
       );
+    },
+  },
+  {
+    id: "2026-12-08-ereqsrbean",
+    note: "Claude. Երեքսրբեանը՝ ըստ օրվա (տարբերակների նշում)",
+    apply(rows) {
+      const start = rows.findIndex((row) => row.k === "h" && text(row).includes("Երեքսրբեան"));
+      if (start < 0) throw new Missing();
+      const marks: Array<[string, DayKey]> = [
+        ["Յարութեան Կիւրակէից", "harutyun"], ["որ յարեար ի մեռելոց", "harutyun"], ["որ յայտնեցար վասն մեր", "haytnutyun"],
+        ["որ եկիր եւ գալոց ես", "galoc"], ["որ եկիր ի փոխումն", "pokhum"], ["որ խաչեցար վասն մեր", "khach"],
+      ];
+      const area = rows.slice(start + 1, start + 12);
+      for (const [needle, key] of marks) {
+        const row = area.find((item) => !item.day && text(item).includes(needle));
+        if (!row) throw new Missing();
+        row.day = key;
+      }
     },
   },
 ];
