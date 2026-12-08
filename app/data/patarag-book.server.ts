@@ -22,8 +22,23 @@ const KEEP = 300;
  * Ցույց տրվող գիրքը և նրա տարբերակը։ Վերջին պահպանվածը, բացի այն դեպքից, երբ ռեպոյի JSON-ը արտահանվել է
  * այդ նույն (կամ ավելի նոր) տարբերակից և հետո փոխվել (editBase), այդ դեպքում ռեպոյինը։
  */
+/**
+ * Մեկանգամյա ուղղում (2026-12-09, տիրոջ խնդրանքով). 28–68 տարբերակները նկարը տեղափոխելիս սլաքների սխալից խառնեցին
+ * հարևան տողերը. վերադարձնում ենք 27-ի վիճակը՝ միայն եթե վերջինը դեռ 68-ն է (հետո խմբագրած լինելու դեպքում՝ ոչինչ չի անում)։
+ */
+const REWIND = { to: 27, last: 68, note: "Claude. Վերադարձ տարբերակ 27-ին. 28–68 տեղափոխումները (նկար «Ողջոյն» և հարևան տողերը) չեղարկվեցին" };
+async function rewindOnce(database: D1Database) {
+  const latest = await database.prepare("SELECT MAX(id) AS id FROM patarag_book_versions").first<{ id: number | null }>();
+  if (latest?.id !== REWIND.last) return;
+  const first = await database.prepare("SELECT note FROM patarag_book_versions WHERE id = ?").bind(REWIND.to + 1).first<{ note: string }>();
+  if (!first?.note.startsWith("Տեղափոխվեց")) return;
+  const old = await getPataragVersion(database, REWIND.to);
+  if (old) await savePataragBook(database, old, REWIND.last, REWIND.note, "Claude").catch(() => null);
+}
+
 export async function loadPataragBook(database: D1Database): Promise<{ book: PataragBook; version: number }> {
   if (!editorEnabled()) return { book: getPataragBook(), version: 0 };
+  await rewindOnce(database).catch(() => null);
   const latest = await database.prepare("SELECT id, body FROM patarag_book_versions ORDER BY id DESC LIMIT 1")
     .first<{ id: number; body: string }>().catch(() => null);
   const version = latest?.id ?? 0;

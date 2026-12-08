@@ -48,6 +48,7 @@ const PAPER_CSS = `.patarag-paper{background:#fff}
 :root[data-theme="dark"] .patarag-paper{background:#d9ccb2}
 :root[data-theme="dark"] .patarag-paper img{mix-blend-mode:multiply;filter:brightness(.97)}
 [data-edit]{padding-right:5.25rem!important}
+[data-moved]{outline:2px solid rgb(217 181 111/80%);outline-offset:-2px;transition:outline-color .4s}
 [data-check]{--check:#b3261e;box-shadow:inset 3px 0 0 var(--check);background:rgb(179 38 30/7%)!important}
 :root[data-theme="dark"] [data-check]{--check:#f08a80}
 [data-check]::before{content:"⚑ Ստուգել";display:block;color:var(--check);font-size:12px;font-weight:600;font-style:normal;margin-bottom:2px}
@@ -292,6 +293,10 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState("");
   const [ask, setAsk] = useState<Ask | null>(null);
+  const follow = useRef<{ row: number; top: number } | null>(null);
+  const versionRef = useRef(version);
+  versionRef.current = version;
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
   /** Սխալը՝ էկրանին (alert-ը կարող է արգելափակված լինել)։ */
   const fail = (message: string) => {
     setSaving(`⚠ ${message}`);
@@ -302,26 +307,33 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
   const [historyOpen, setHistoryOpen] = useState(false);
 
   /** Պահում է գրքի նոր վիճակը որպես նոր տարբերակ (չհաջողվելիս՝ հետ է բերում)։ */
-  const commit = async (nextRows: BookRow[], nextMusic: Record<string, MusicScan>, note: string) => {
+  const commit = (nextRows: BookRow[], nextMusic: Record<string, MusicScan>, note: string) => {
     const previous = book;
     setBook({ ...book, rows: nextRows, music: nextMusic });
     setSaving("պահվում է…");
-    try {
-      const response = await fetch("/patarag-edit", {
-        method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ intent: "save", base: version, note, book: { ...loaderData.meta, rows: nextRows, music: nextMusic } }),
-      });
-      const result = await response.json() as { version?: number; landmarks?: typeof landmarks; error?: string };
-      if (!response.ok || !result.version) throw new Error(result.error ?? "Չպահպանվեց");
-      setVersion(result.version);
-      setBook((value) => ({ ...value, landmarks: result.landmarks ?? value.landmarks }));
-      setSaving(`✓ Պահված է (տարբերակ ${result.version})`);
-      window.setTimeout(() => setSaving((value) => value.startsWith("✓") ? "" : value), 2000);
-    } catch (error) {
-      setBook(previous);
-      fail(error instanceof Error ? error.message : "Չպահպանվեց");
-    }
+    // Պահպանումները՝ հերթով. արագ սեղմելիս յուրաքանչյուրը գնում է նախորդի նոր տարբերակի վրա (այլապես՝ «հնացած» սխալ)
+    const run = queue.current.then(async () => {
+      try {
+        const response = await fetch("/patarag-edit", {
+          method: "POST", headers: { "content-type": "application/json" },
+          body: JSON.stringify({ intent: "save", base: versionRef.current, note, book: { ...loaderData.meta, rows: nextRows, music: nextMusic } }),
+        });
+        const result = await response.json() as { version?: number; landmarks?: typeof landmarks; error?: string };
+        if (!response.ok || !result.version) throw new Error(result.error ?? "Չպահպանվեց");
+        versionRef.current = result.version;
+        setVersion(result.version);
+        setBook((value) => ({ ...value, landmarks: result.landmarks ?? value.landmarks }));
+        setSaving(`✓ Պահված է (տարբերակ ${result.version})`);
+        window.setTimeout(() => setSaving((value) => value.startsWith("✓") ? "" : value), 2000);
+      } catch (error) {
+        setBook(previous);
+        fail(error instanceof Error ? error.message : "Չպահպանվեց");
+      }
+    });
+    queue.current = run;
+    return run;
   };
+
   const short = rowSummary;
   // Խմբագրման ռեժիմը միացնելիս/անջատելիս էկրանին նույն տողը մնում է նույն տեղում (կոճակները տողերը չեն տեղաշարժում)
   const anchor = useRef<{ row: number; top: number } | null>(null);
@@ -346,6 +358,9 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
     void commit(nextRows, nextMusic, `${target.fresh ? "Ավելացվեց" : "Փոխվեց"}. ${short(row)}`);
   };
   const moveRow = (index: number, step: -1 | 1) => {
+    // Էջը հետևում է տեղափոխված տողին, որ նույն սլաքը նորից սեղմելիս նույն տողը շարժվի
+    const element = document.getElementById(`r-${index}`);
+    follow.current = element ? { row: index + step, top: element.getBoundingClientRect().top } : null;
     const nextRows = [...rows];
     const [row] = nextRows.splice(index, 1);
     nextRows.splice(index + step, 0, row);
@@ -357,6 +372,17 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
   };
   const revalidator = useRevalidator();
   const scrollTo = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    const kept = follow.current;
+    follow.current = null;
+    const element = kept && document.getElementById(`r-${kept.row}`);
+    if (!kept || !element) return;
+    window.scrollBy(0, element.getBoundingClientRect().top - kept.top);
+    // Կարճ ընդգծում՝ որ երևա, թե որ տողը տեղափոխվեց
+    document.querySelectorAll("[data-moved]").forEach((node) => node.removeAttribute("data-moved"));
+    element.setAttribute("data-moved", "");
+    window.setTimeout(() => element.removeAttribute("data-moved"), 1600);
+  }, [rows]);
   useEffect(() => {
     const at = scrollTo.current;
     if (at === null) return;
@@ -365,7 +391,7 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
   }, [rows]);
   const undo = (id: number, note: string) => setAsk({ text: `Չեղարկե՞լ այս փոփոխությունը. «${note || id}»`, label: "Չեղարկել", busy: "Չեղարկվում է…", run: () => undoNow(id) });
   const undoNow = async (id: number) => {
-    const response = await fetch("/patarag-edit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ intent: "undo", id, base: version }) });
+    const response = await fetch("/patarag-edit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ intent: "undo", id, base: versionRef.current }) });
     const result = await response.json() as { error?: string; at?: number | null };
     if (!response.ok) { fail(result.error ?? "Չստացվեց"); return; }
     setHistoryOpen(false);
@@ -375,7 +401,7 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
   };
   const restore = (id: number) => setAsk({ text: id ? `Վերադարձնե՞լ տարբերակ ${id}-ը` : "Վերադարձնե՞լ գրքի սկզբնական տարբերակը (բոլոր փոփոխությունները կչեղարկվեն, պատմության մեջ կմնան)", label: "Վերադարձնել", busy: "Վերադարձվում է…", run: () => restoreNow(id) });
   const restoreNow = async (id: number) => {
-    const response = await fetch("/patarag-edit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ intent: "restore", id, base: version }) });
+    const response = await fetch("/patarag-edit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ intent: "restore", id, base: versionRef.current }) });
     const result = await response.json() as { error?: string };
     if (!response.ok) { fail(result.error ?? "Չստացվեց"); return; }
     window.location.reload();
