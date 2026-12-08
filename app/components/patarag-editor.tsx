@@ -224,7 +224,7 @@ function Changes({ id }: { id: number }) {
 }
 
 /** Պատմություն. ամեն պահպանված տարբերակ, ինչ է փոխվել, «Վերադարձնել»՝ այն դառնում է նոր տարբերակ (ոչինչ չի ջնջվում)։ */
-export function HistorySheet({ open, onClose, onRestore }: { open: boolean; onClose: () => void; onRestore: (id: number) => void }) {
+export function HistorySheet({ open, onClose, onRestore, onUndo }: { open: boolean; onClose: () => void; onRestore: (id: number) => void; onUndo: (id: number, note: string) => void }) {
   const [versions, setVersions] = useState<Version[] | null>(null);
   const [shown, setShown] = useState<number | null>(null);
   useEffect(() => {
@@ -237,14 +237,14 @@ export function HistorySheet({ open, onClose, onRestore }: { open: boolean; onCl
   return (
     <BottomSheet open={open} onClose={onClose} label="Պատմություն" className="!max-h-[85svh] gap-2 overflow-y-auto p-4" swipeToClose>
       <h2 className="m-0 text-[15px] font-semibold text-ink">Պատմություն</h2>
-      <p className="m-0 text-[12.5px] text-muted">«Ի՞նչ փոխվեց»՝ այդ պահպանման փոփոխությունները։ «Վերադարձնել»՝ այդ տարբերակը դառնում է ընթացիկ, իսկ մնացածը պատմության մեջ մնում են, ուստի միշտ կարելի է նորից վերադառնալ։</p>
+      <p className="m-0 text-[12.5px] text-muted">«Ի՞նչ փոխվեց»՝ այդ պահպանման փոփոխությունները։ «Չեղարկել»՝ հետ է բերում միայն այդ փոփոխությունը՝ իր տեղում (օր.՝ ջնջված տողը վերադառնում է), իսկ հետագա փոփոխությունները մնում են։ Չեղարկումն էլ է պահվում պատմության մեջ։</p>
       {versions === null ? <p className="m-0 text-[13px] text-muted">Բեռնվում է…</p> : null}
       {versions?.map((version, index) => (
         <div key={version.id} className="grid gap-1.5 rounded-button bg-subtle px-3 py-2 text-[13px]">
           <div className="flex flex-wrap items-center gap-2">
             <span className="min-w-0 flex-1"><b className="text-ink">{version.id}</b> · {when(version.at)}{version.by === "Claude" ? " · Claude" : ""}<span className="block text-muted">{version.note || "փոփոխություն"}</span></span>
             <button type="button" className={tool} onClick={() => setShown(shown === version.id ? null : version.id)} aria-expanded={shown === version.id}>Ի՞նչ փոխվեց</button>
-            {index > 0 ? <button type="button" className={tool} onClick={() => onRestore(version.id)}>Վերադարձնել</button> : <span className="text-[12px] font-semibold text-gold-bright">ընթացիկ</span>}
+            <button type="button" className={tool} onClick={() => onUndo(version.id, version.note)}>Չեղարկել</button>
           </div>
           {shown === version.id ? <Changes id={version.id} /> : null}
         </div>

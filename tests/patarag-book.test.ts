@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 
-import { checkBook, diffRows, parasToText, textToParas } from "../app/utils/patarag-edit";
+import { checkBook, diffRows, parasToText, textToParas, undoChange } from "../app/utils/patarag-edit";
 import { applyPatches } from "../app/utils/patarag-patches";
 import { dayVariant, easterDay, liturgyDay } from "../app/utils/patarag-day";
 import { breakable, computeLandmarks, hasText, isFreshPlace, type PataragBook, PLACE_TTL, sameVoice, sectionsOf, visibleIn } from "../app/utils/patarag-book";
@@ -197,4 +197,19 @@ test("Երեքսրբեան. օրվա տարբերակը", () => {
   const rows = applyPatches(book).book.rows.filter((row) => row.day);
   assert.deepEqual(rows.map((row) => row.day), ["harutyun", "harutyun", "haytnutyun", "galoc", "pokhum", "khach"]);
   assert.equal(checkBook({ ...book, rows }).rows.every((row) => row.day), true);
+});
+
+test("Չեղարկել մեկ փոփոխությունը՝ իր տեղում, հետագաները պահելով", () => {
+  const say = (t: string) => ({ k: "explain", page: 1, a: t }) as PataragBook["rows"][number];
+  const v1 = [say("Ա"), say("Տ"), say("Բ"), say("Տ"), say("Գ")];
+  const v2 = [say("Ա"), say("Տ"), say("Բ"), say("Գ")]; // ջնջվեց երկրորդ «Տ»-ն
+  const v3 = [say("Ա"), say("Տ"), say("Բ"), say("Գ"), say("Դ")]; // հետո ավելացավ «Դ»
+  const undone = undoChange(v1, v2, v3);
+  assert.deepEqual(undone.rows.map((row) => row.k === "explain" && row.a), ["Ա", "Տ", "Բ", "Տ", "Գ", "Դ"]);
+  assert.equal(undone.at, 3);
+  const added = undoChange(v3.slice(0, 4), v3, undone.rows);
+  assert.deepEqual(added.rows.map((row) => row.k === "explain" && row.a), ["Ա", "Տ", "Բ", "Տ", "Գ"]);
+  const changed = undoChange([say("Ա"), say("Բ")], [say("Ա"), say("Բ2")], [say("Ա"), say("Բ2"), say("Գ")]);
+  assert.deepEqual(changed.rows.map((row) => row.k === "explain" && row.a), ["Ա", "Բ", "Գ"]);
+  assert.equal(changed.at, 1);
 });

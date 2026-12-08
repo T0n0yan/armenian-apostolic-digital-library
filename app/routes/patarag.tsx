@@ -1,6 +1,7 @@
 import { env } from "cloudflare:workers";
 import { ChevronDown, History, Info, Minus, Music, Pencil, Plus, Trash2, Type } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
+import { useRevalidator } from "react-router";
 import type { Route } from "./+types/patarag";
 import { BottomSheet } from "../components/bottom-sheet";
 import { PataragNotes } from "../components/patarag-notes";
@@ -349,6 +350,24 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
     if (!window.confirm(`Ջնջե՞լ այս տողը. «${short(rows[index])}»`)) return;
     void commit(rows.filter((_, at) => at !== index), music, `Ջնջվեց. ${short(rows[index])}`);
   };
+  const revalidator = useRevalidator();
+  const scrollTo = useRef<number | null>(null);
+  useEffect(() => {
+    const at = scrollTo.current;
+    if (at === null) return;
+    scrollTo.current = null;
+    requestAnimationFrame(() => document.getElementById(`r-${at}`)?.scrollIntoView({ block: "center" }));
+  }, [rows]);
+  const undo = async (id: number, note: string) => {
+    if (!window.confirm(`Չեղարկե՞լ այս փոփոխությունը. «${note || id}»`)) return;
+    const response = await fetch("/patarag-edit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ intent: "undo", id, base: version }) });
+    const result = await response.json() as { error?: string; at?: number | null };
+    if (!response.ok) { window.alert(result.error ?? "Չստացվեց"); return; }
+    setHistoryOpen(false);
+    // Էջը բերում ենք վերադարձված տողի մոտ, ոչ թե սկիզբ
+    scrollTo.current = typeof result.at === "number" ? result.at : null;
+    await revalidator.revalidate();
+  };
   const restore = async (id: number) => {
     if (!window.confirm(id ? `Վերադարձնե՞լ տարբերակ ${id}-ը` : "Վերադարձնե՞լ գրքի սկզբնական տարբերակը (բոլոր փոփոխությունները կչեղարկվեն, պատմության մեջ կմնան)")) return;
     const response = await fetch("/patarag-edit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ intent: "restore", id, base: version }) });
@@ -642,7 +661,7 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
           setTarget({ at, row, fresh: true });
         }} />
         {target ? <RowEditor initial={target.row} music={music} title={target.fresh ? "Նոր տող" : "Խմբագրել"} onSave={saveRow} onClose={() => setTarget(null)} /> : null}
-        <HistorySheet open={historyOpen} onClose={() => setHistoryOpen(false)} onRestore={(id) => void restore(id)} />
+        <HistorySheet open={historyOpen} onClose={() => setHistoryOpen(false)} onRestore={(id) => void restore(id)} onUndo={(id, note) => void undo(id, note)} />
       </> : null}
     </PageShell>
   );
