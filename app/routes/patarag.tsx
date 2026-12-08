@@ -8,7 +8,7 @@ import { PataragNotes } from "../components/patarag-notes";
 import { PageHeader, PageShell } from "../components/page-layout";
 import { SiteNav } from "../components/site-nav";
 import { getOptionalTelegramAdmin } from "../auth/admin.server";
-import { HistorySheet, insertRow, KindPicker, RowEditor, RowTools, type MusicChange } from "../components/patarag-editor";
+import { type Ask, ConfirmSheet, HistorySheet, insertRow, KindPicker, RowEditor, RowTools, type MusicChange } from "../components/patarag-editor";
 import { editorEnabled, loadPataragBook } from "../data/patarag-book.server";
 import {
   type BookFont, type BookRow, type Music as MusicScan, type Para, type SavedPlace, type Side, type TextMode,
@@ -165,10 +165,10 @@ function Row({ row, index, mode, look, open, notesOpen, continued, music, onTogg
   // Խմբագրիչ. կարմիր «⚑ Ստուգել» և տողի վրա մատիտ (կարդալու ռեժիմում)
   const marks = { ...(row.check ? { "data-check": "" } : {}), ...(onQuickEdit ? { "data-edit": "" } : {}) };
   const edit = onQuickEdit ? (
-    <button type="button" className={quickEdit} aria-label="Խմբագրել այս տողը" title="Խմբագրել" onClick={(event) => { event.stopPropagation(); onQuickEdit(index); }}><Pencil aria-hidden="true" size={13} /></button>
+    <button type="button" className={`${quickEdit} ${continued ? "!top-0" : ""}`} aria-label="Խմբագրել այս տողը" title="Խմբագրել" onClick={(event) => { event.stopPropagation(); onQuickEdit(index); }}><Pencil aria-hidden="true" size={13} /></button>
   ) : null;
   const drop = onQuickDelete ? (
-    <button type="button" className={`${quickEdit} !right-11 text-[#b3261e]`} aria-label="Ջնջել այս տողը" title="Ջնջել" onClick={(event) => { event.stopPropagation(); onQuickDelete(index); }}><Trash2 aria-hidden="true" size={13} /></button>
+    <button type="button" className={`${quickEdit} ${continued ? "!top-0" : ""} !right-11 text-[#b3261e]`} aria-label="Ջնջել այս տողը" title="Ջնջել" onClick={(event) => { event.stopPropagation(); onQuickDelete(index); }}><Trash2 aria-hidden="true" size={13} /></button>
   ) : null;
   if (row.k === "sign") {
     return (
@@ -291,6 +291,12 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
   const canEdit = loaderData.editor !== null;
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState("");
+  const [ask, setAsk] = useState<Ask | null>(null);
+  /** Սխալը՝ էկրանին (alert-ը կարող է արգելափակված լինել)։ */
+  const fail = (message: string) => {
+    setSaving(`⚠ ${message}`);
+    window.setTimeout(() => setSaving((value) => value.startsWith("⚠") ? "" : value), 6000);
+  };
   const [target, setTarget] = useState<{ at: number; row: BookRow; fresh: boolean } | null>(null);
   const [insertAfter, setInsertAfter] = useState<number | null>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
@@ -313,8 +319,7 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
       window.setTimeout(() => setSaving((value) => value.startsWith("✓") ? "" : value), 2000);
     } catch (error) {
       setBook(previous);
-      setSaving("");
-      window.alert(error instanceof Error ? error.message : "Չպահպանվեց");
+      fail(error instanceof Error ? error.message : "Չպահպանվեց");
     }
   };
   const short = rowSummary;
@@ -347,8 +352,8 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
     void commit(nextRows, music, `Տեղափոխվեց. ${short(row)}`);
   };
   const deleteRow = (index: number) => {
-    if (!window.confirm(`Ջնջե՞լ այս տողը. «${short(rows[index])}»`)) return;
-    void commit(rows.filter((_, at) => at !== index), music, `Ջնջվեց. ${short(rows[index])}`);
+    setAsk({ text: `Ջնջե՞լ այս տողը. «${short(rows[index])}»`, label: "Ջնջել", busy: "Ջնջվում է…",
+      run: () => commit(rows.filter((_, at) => at !== index), music, `Ջնջվեց. ${short(rows[index])}`) });
   };
   const revalidator = useRevalidator();
   const scrollTo = useRef<number | null>(null);
@@ -358,21 +363,21 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
     scrollTo.current = null;
     requestAnimationFrame(() => document.getElementById(`r-${at}`)?.scrollIntoView({ block: "center" }));
   }, [rows]);
-  const undo = async (id: number, note: string) => {
-    if (!window.confirm(`Չեղարկե՞լ այս փոփոխությունը. «${note || id}»`)) return;
+  const undo = (id: number, note: string) => setAsk({ text: `Չեղարկե՞լ այս փոփոխությունը. «${note || id}»`, label: "Չեղարկել", busy: "Չեղարկվում է…", run: () => undoNow(id) });
+  const undoNow = async (id: number) => {
     const response = await fetch("/patarag-edit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ intent: "undo", id, base: version }) });
     const result = await response.json() as { error?: string; at?: number | null };
-    if (!response.ok) { window.alert(result.error ?? "Չստացվեց"); return; }
+    if (!response.ok) { fail(result.error ?? "Չստացվեց"); return; }
     setHistoryOpen(false);
     // Էջը բերում ենք վերադարձված տողի մոտ, ոչ թե սկիզբ
     scrollTo.current = typeof result.at === "number" ? result.at : null;
     await revalidator.revalidate();
   };
-  const restore = async (id: number) => {
-    if (!window.confirm(id ? `Վերադարձնե՞լ տարբերակ ${id}-ը` : "Վերադարձնե՞լ գրքի սկզբնական տարբերակը (բոլոր փոփոխությունները կչեղարկվեն, պատմության մեջ կմնան)")) return;
+  const restore = (id: number) => setAsk({ text: id ? `Վերադարձնե՞լ տարբերակ ${id}-ը` : "Վերադարձնե՞լ գրքի սկզբնական տարբերակը (բոլոր փոփոխությունները կչեղարկվեն, պատմության մեջ կմնան)", label: "Վերադարձնել", busy: "Վերադարձվում է…", run: () => restoreNow(id) });
+  const restoreNow = async (id: number) => {
     const response = await fetch("/patarag-edit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ intent: "restore", id, base: version }) });
     const result = await response.json() as { error?: string };
-    if (!response.ok) { window.alert(result.error ?? "Չստացվեց"); return; }
+    if (!response.ok) { fail(result.error ?? "Չստացվեց"); return; }
     window.location.reload();
   };
   const tools = (index: number) => editing ? (
@@ -660,8 +665,9 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
           setInsertAfter(null);
           setTarget({ at, row, fresh: true });
         }} />
-        {target ? <RowEditor initial={target.row} music={music} title={target.fresh ? "Նոր տող" : "Խմբագրել"} onSave={saveRow} onClose={() => setTarget(null)} /> : null}
-        <HistorySheet open={historyOpen} onClose={() => setHistoryOpen(false)} onRestore={(id) => void restore(id)} onUndo={(id, note) => void undo(id, note)} />
+        {target ? <RowEditor initial={target.row} music={music} title={target.fresh ? "Նոր տող" : "Խմբագրել"} onSave={saveRow} onClose={() => setTarget(null)} onDelete={target.fresh ? undefined : () => { const at = target.at; setTarget(null); deleteRow(at); }} /> : null}
+        <HistorySheet open={historyOpen} onClose={() => setHistoryOpen(false)} onRestore={restore} onUndo={undo} />
+        <ConfirmSheet ask={ask} onClose={() => setAsk(null)} />
       </> : null}
     </PageShell>
   );
