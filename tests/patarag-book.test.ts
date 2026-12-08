@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 
-import { breakable, hasText, isFreshPlace, type PataragBook, PLACE_TTL, sectionsOf, visibleIn } from "../app/utils/patarag-book";
+import { breakable, hasText, isFreshPlace, type PataragBook, PLACE_TTL, sameVoice, sectionsOf, visibleIn } from "../app/utils/patarag-book";
 
 const book = JSON.parse(readFileSync("app/data/patarag-book.json", "utf8")) as PataragBook;
 const texts = (row: PataragBook["rows"][number]) => JSON.stringify(row);
@@ -41,13 +41,32 @@ test("Պատարագամատույց. ծածուկի նշում կա, բացատ
   assert.equal(visibleIn(onlyAshkharhabar, "ashkharhabar"), true);
 });
 
-test("Պատարագամատույց. նկարներն ու նոտաները ունեն WebP ֆայլ", () => {
-  const files = [
-    ...book.rows.flatMap((row) => row.k === "image" ? [row.file] : []),
-    ...Object.values(book.music).flatMap((scan) => scan.file ? [scan.file] : []),
-  ];
-  assert.ok(files.length > 60);
+test("Պատարագամատույց. նկարները ունեն WebP ֆայլ, նոտաների սկաները կայքում չկան (միայն ABC)", () => {
+  const files = book.rows.flatMap((row) => row.k === "image" ? [row.file] : []);
+  assert.ok(files.length > 10);
   for (const file of files) assert.ok(existsSync(`public/patarag/${file}.webp`), file);
+  for (const scan of Object.values(book.music)) {
+    assert.equal(scan.file, null, scan.title);
+    assert.ok(scan.abc, scan.title);
+  }
+  assert.ok(!readdirSync("public/patarag").some((file) => file.includes("-nota-")));
+});
+
+test("Պատարագամատույց. Խոստովանության կարգը (էջ 48–49) կայքում չկա, վարագույրի բացումը մնում է", () => {
+  const all = JSON.stringify(book.rows);
+  assert.ok(!all.includes("Խոստովանութիւնն եւ Արձակումն"));
+  assert.ok(!all.includes("Մեղայ ամենասուրբ Երրորդութեանն"));
+  assert.ok(readFileSync("docs/pataragamatuyc/grabar/048.md", "utf8").includes("Մեղայ ամենասուրբ Երրորդութեանն"));
+  const communion = book.rows.findIndex((row) => row.k === "h" && row.g === "Սուրբ Հաղորդութիւն");
+  assert.ok(book.rows.slice(communion - 3, communion).some((row) => row.k === "rubric" && JSON.stringify(row.g).includes("զվարագոյրն")));
+});
+
+test("Պատարագամատույց. նույն խոսողի հաջորդական տողերում անունը մեկ անգամ է", () => {
+  const choir = (text: string) => ({ page: 1, k: "say" as const, who: "choir" as const, g: { label: "Դպիրքն", paras: [{ t: text }] } });
+  assert.equal(sameVoice(choir("Ա"), choir("Բ")), true);
+  assert.equal(sameVoice(undefined, choir("Ա")), false);
+  assert.equal(sameVoice({ ...choir("Ա"), who: "priest" }, choir("Բ")), false);
+  assert.equal(sameVoice({ page: 1, k: "rubric", g: ["Ցուցում"] }, choir("Բ")), false);
 });
 
 test("Պատարագամատույց. «Որտե՞ղ ենք»-ի պահերը իրենց տողերին են", () => {
