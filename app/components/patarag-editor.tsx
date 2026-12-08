@@ -16,7 +16,7 @@ export function RowTools({ index, count, onEdit, onMove, onAdd, onDelete }: {
   index: number; count: number; onEdit: () => void; onMove: (step: -1 | 1) => void; onAdd: () => void; onDelete: () => void;
 }) {
   return (
-    <div className="flex flex-wrap gap-1.5 border-t border-dashed border-edge px-4 py-2" data-editor-tools>
+    <div className="flex flex-wrap gap-1.5 border-b border-dashed border-edge px-4 pt-0.5 pb-2.5" data-editor-tools>
       <button type="button" className={tool} onClick={onEdit}><Pencil aria-hidden="true" size={13} />Խմբագրել</button>
       <button type="button" className={tool} onClick={() => onMove(-1)} disabled={index === 0} aria-label="Տեղափոխել վերև"><ArrowUp aria-hidden="true" size={14} /></button>
       <button type="button" className={tool} onClick={() => onMove(1)} disabled={index === count - 1} aria-label="Տեղափոխել ներքև"><ArrowDown aria-hidden="true" size={14} /></button>
