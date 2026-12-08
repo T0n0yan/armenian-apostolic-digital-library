@@ -3,7 +3,7 @@ import { env } from "cloudflare:workers";
 import type { Route } from "./+types/patarag-edit";
 import { requireOwner, requireSameOrigin } from "../auth/admin.server";
 import {
-  editorEnabled, getPataragVersion, listPataragVersions, repoPataragBook, savePataragBook, StaleVersionError,
+  editorEnabled, getPataragVersion, listPataragVersions, pataragVersionChanges, repoPataragBook, savePataragBook, StaleVersionError,
 } from "../data/patarag-book.server";
 
 type Bindings = { DB: D1Database; MEDIA: R2Bucket };
@@ -15,6 +15,8 @@ const STALE = "Գիրքը այս ընթացքում փոխվել է (մեկ այ
 export async function loader({ request }: Route.LoaderArgs) {
   if (!editorEnabled()) return new Response(null, { status: 404 });
   await requireOwner(request, env.DB);
+  const changes = Number(new URL(request.url).searchParams.get("changes"));
+  if (changes > 0) return Response.json({ changes: await pataragVersionChanges(env.DB, changes) });
   return Response.json({ versions: await listPataragVersions(env.DB) });
 }
 

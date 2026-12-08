@@ -1,18 +1,19 @@
 import { env } from "cloudflare:workers";
-import { ChevronDown, Info, Minus, Music, Pencil, Plus, Type } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
+import { ChevronDown, History, Info, Minus, Music, Pencil, Plus, Type } from "lucide-react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import type { Route } from "./+types/patarag";
 import { BottomSheet } from "../components/bottom-sheet";
 import { PataragNotes } from "../components/patarag-notes";
 import { PageHeader, PageShell } from "../components/page-layout";
 import { SiteNav } from "../components/site-nav";
 import { getOptionalTelegramAdmin } from "../auth/admin.server";
-import { EditorBar, HistorySheet, insertRow, KindPicker, RowEditor, RowTools, type MusicChange } from "../components/patarag-editor";
+import { HistorySheet, insertRow, KindPicker, RowEditor, RowTools, type MusicChange } from "../components/patarag-editor";
 import { editorEnabled, loadPataragBook } from "../data/patarag-book.server";
 import {
   type BookFont, type BookRow, type Music as MusicScan, type Para, type SavedPlace, type Side, type TextMode,
   hasText, headingText, imageSrc, isFreshPlace, isPeople, sameVoice, SECRET_NOTE, sectionsOf, SIGNS, visibleIn, WHO_LABEL,
 } from "../utils/patarag-book";
+import { rowSummary } from "../utils/patarag-edit";
 import { breadcrumbJsonLd, pageTitle, seoMeta } from "../utils/seo";
 
 const TITLE = "Պատարագամատույց";
@@ -32,7 +33,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   // Խմբագրիչը՝ միայն staging-ում (PATARAG_EDITOR) և միայն գլխավոր ադմինի համար
   const editor = editorEnabled() && (await getOptionalTelegramAdmin(request, env.DB).catch(() => null))?.owner ? version : null;
   const { rows, landmarks, music } = book;
-  return { rows, landmarks, music, meta: { version: book.version, pages: book.pages }, editor };
+  return { rows, landmarks, music, meta: { version: book.version, pages: book.pages, patches: book.patches }, editor };
 }
 
 // Կարգավորումներ (localStorage)
@@ -44,6 +45,10 @@ const KEY = { mode: "patarag-book-mode", font: "patarag-book-font", size: "patar
 const PAPER_CSS = `.patarag-paper{background:#fff}
 :root[data-theme="dark"] .patarag-paper{background:#d9ccb2}
 :root[data-theme="dark"] .patarag-paper img{mix-blend-mode:multiply;filter:brightness(.97)}
+[data-edit]{padding-right:2.75rem!important}
+[data-check]{--check:#b3261e;box-shadow:inset 3px 0 0 var(--check);background:rgb(179 38 30/7%)!important}
+:root[data-theme="dark"] [data-check]{--check:#f08a80}
+[data-check]::before{content:"⚑ Ստուգել";display:block;color:var(--check);font-size:12px;font-weight:600;font-style:normal;margin-bottom:2px}
 @media (prefers-color-scheme:dark){:root:not([data-theme]) .patarag-paper{background:#d9ccb2}
 :root:not([data-theme]) .patarag-paper img{mix-blend-mode:multiply;filter:brightness(.97)}}`;
 const segment = "min-h-11 flex-1 cursor-pointer rounded-button border-0 bg-transparent px-2 text-[13.5px] font-semibold text-muted no-underline grid place-items-center";
@@ -147,39 +152,49 @@ const SPEAKER_WORDS: Record<string, true> = Object.fromEntries(
 type RowProps = {
   row: BookRow; index: number; mode: TextMode; look: Look; open: boolean; notesOpen: boolean; continued: boolean;
   music: Record<string, MusicScan>; onToggle: (index: number) => void; onNotes: (index: number) => void; onShow: (picture: Picture) => void;
+  onQuickEdit?: (index: number) => void;
 };
+const quickEdit = "absolute top-1.5 right-1.5 z-[1] grid size-8 cursor-pointer place-items-center rounded-full border border-edge bg-subtle text-muted";
 type Picture = { src: string; caption: string; wide?: boolean };
 
-function Row({ row, index, mode, look, open, notesOpen, continued, music, onToggle, onNotes, onShow }: RowProps): ReactNode {
+function Row({ row, index, mode, look, open, notesOpen, continued, music, onToggle, onNotes, onShow, onQuickEdit }: RowProps): ReactNode {
   const id = `r-${index}`;
+  // Խմբագրիչ. կարմիր «⚑ Ստուգել» և տողի վրա մատիտ (կարդալու ռեժիմում)
+  const marks = { ...(row.check ? { "data-check": "" } : {}), ...(onQuickEdit ? { "data-edit": "" } : {}) };
+  const edit = onQuickEdit ? (
+    <button type="button" className={quickEdit} aria-label="Խմբագրել այս տողը" title="Խմբագրել" onClick={(event) => { event.stopPropagation(); onQuickEdit(index); }}><Pencil aria-hidden="true" size={13} /></button>
+  ) : null;
   if (row.k === "sign") {
     return (
-      <li id={id} data-row={index} className="scroll-mt-24 px-4 pt-3">
+      <li id={id} data-row={index} {...marks} className="relative scroll-mt-24 px-4 pt-3">
         <span className="inline-flex items-center gap-1.5 rounded-chip border border-edge bg-subtle px-2 py-0.5 text-[12.5px] font-semibold text-gold-bright">
           <span aria-hidden="true">{row.sign}</span>{SIGNS[row.sign] ?? row.sign}
         </span>
+        {edit}
       </li>
     );
   }
-  if (row.k === "secret") return <li id={id} data-row={index} className="scroll-mt-24 px-4 py-1.5 text-[12.5px] text-faint italic">{SECRET_NOTE}</li>;
+  if (row.k === "secret") return <li id={id} data-row={index} {...marks} className="relative scroll-mt-24 px-4 py-1.5 text-[12.5px] text-faint italic">{SECRET_NOTE}{edit}</li>;
   if (row.k === "explain") {
     return (
-      <li id={id} data-row={index} className="scroll-mt-24 px-4 py-1.5">
+      <li id={id} data-row={index} {...marks} className="relative scroll-mt-24 px-4 py-1.5">
         <details className="group">
           <summary className="inline-flex min-h-8 cursor-pointer list-none items-center gap-1.5 text-[13px] font-semibold text-muted [&::-webkit-details-marker]:hidden">
             <Info aria-hidden="true" size={15} />Ի՞նչ է կատարվում
           </summary>
           <p className="m-0 mt-1 whitespace-pre-line rounded-button bg-subtle px-3 py-2 text-[13.5px] leading-snug text-muted">{row.a}</p>
         </details>
+        {edit}
       </li>
     );
   }
   if (row.k === "image") {
     return (
-      <li id={id} data-row={index} className="scroll-mt-24 px-4 py-3">
+      <li id={id} data-row={index} {...marks} className="relative scroll-mt-24 px-4 py-3">
         <button type="button" className="mx-auto block w-full max-w-[260px] cursor-zoom-in rounded-button border-0 patarag-paper p-2" onClick={() => onShow({ src: imageSrc(row), caption: row.caption })} aria-label={`Մեծացնել նկարը. ${row.caption}`}>
           <img className="block h-auto w-full" src={imageSrc(row)} width={row.w} height={row.h} alt={row.caption} loading="lazy" decoding="async" />
         </button>
+        {edit}
       </li>
     );
   }
@@ -201,11 +216,12 @@ function Row({ row, index, mode, look, open, notesOpen, continued, music, onTogg
   if (row.k === "rubric") {
     const lines = (key: "g" | "a", muted = false) => row[key]?.map((line, at) => <p key={`${key}${at}`} className={`m-0 ${rubricText} ${muted ? "opacity-80" : ""}`}>{line}</p>);
     return (
-      <li id={id} data-row={index} className={`scroll-mt-24 grid gap-1 px-4 py-3 ${toggle ? "cursor-pointer" : ""} ${side ? "lg:grid-cols-2 lg:gap-6" : ""}`} {...click}>
+      <li id={id} data-row={index} {...marks} className={`relative scroll-mt-24 grid gap-1 px-4 py-3 ${toggle ? "cursor-pointer" : ""} ${side ? "lg:grid-cols-2 lg:gap-6" : ""}`} {...click}>
         {side ? <><div>{lines("g")}</div><div>{lines("a")}</div></> : <div className="grid gap-1 rounded-button outline-offset-4" {...keys}>
           {lines(row[main] ? main : other)}
           {open ? <div id={`t-${index}`} className="mt-1 border-t border-edge pt-2">{lines(other, true)}</div> : null}
         </div>}
+        {edit}
       </li>
     );
   }
@@ -220,7 +236,7 @@ function Row({ row, index, mode, look, open, notesOpen, continued, music, onTogg
   const speaker = continued || row.who === "label" || row.who === "cont" ? "" : known ? written : WHO_LABEL[language][row.who] ?? "";
   const scan = row.music ? music[row.music] : undefined;
   return (
-    <li id={id} data-row={index} className={`scroll-mt-24 grid grid-cols-[minmax(0,1fr)] gap-1.5 border-l-[3px] px-4 ${continued ? "pt-1 pb-3" : "py-3"} ${toggle ? "cursor-pointer" : ""} ${people ? "border-l-[rgb(217_181_111/70%)] bg-[rgb(217_181_111/8%)]" : "border-l-transparent"}`} {...click}>
+    <li id={id} data-row={index} {...marks} className={`relative scroll-mt-24 grid grid-cols-[minmax(0,1fr)] gap-1.5 border-l-[3px] px-4 ${continued ? "pt-1 pb-3" : "py-3"} ${toggle ? "cursor-pointer" : ""} ${people ? "border-l-[rgb(217_181_111/70%)] bg-[rgb(217_181_111/8%)]" : "border-l-transparent"}`} {...click}>
       {speaker || scan ? (
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           {speaker ? <span className={`text-sm font-semibold ${people ? "text-gold-bright" : "text-gold"}`}>{speaker}</span> : null}
@@ -250,6 +266,7 @@ function Row({ row, index, mode, look, open, notesOpen, continued, music, onTogg
           <PataragNotes abc={scan.abc} title={scan.title} />
         </div>
       ) : null}
+      {edit}
     </li>
   );
 }
@@ -285,18 +302,29 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
       if (!response.ok || !result.version) throw new Error(result.error ?? "Չպահպանվեց");
       setVersion(result.version);
       setBook((value) => ({ ...value, landmarks: result.landmarks ?? value.landmarks }));
-      setSaving("");
+      setSaving(`✓ Պահված է (տարբերակ ${result.version})`);
+      window.setTimeout(() => setSaving((value) => value.startsWith("✓") ? "" : value), 2000);
     } catch (error) {
       setBook(previous);
       setSaving("");
       window.alert(error instanceof Error ? error.message : "Չպահպանվեց");
     }
   };
-  const short = (row: BookRow) => {
-    const text = row.k === "say" ? (row.g ?? row.a)?.paras.find((para) => "t" in para) : null;
-    const value = text && "t" in text ? text.t : row.k === "h" ? row.g ?? row.a ?? "" : row.k === "rubric" ? (row.g ?? row.a ?? [])[0] ?? "" : row.k === "explain" ? row.a : row.k;
-    return value.slice(0, 40);
+  const short = rowSummary;
+  // Խմբագրման ռեժիմը միացնելիս/անջատելիս էկրանին նույն տողը մնում է նույն տեղում (կոճակները տողերը չեն տեղաշարժում)
+  const anchor = useRef<{ row: number; top: number } | null>(null);
+  const switchEditing = (on: boolean) => {
+    const element = document.getElementById(`r-${current}`);
+    anchor.current = element ? { row: current, top: element.getBoundingClientRect().top } : null;
+    setEditing(on);
   };
+  useLayoutEffect(() => {
+    const kept = anchor.current;
+    anchor.current = null;
+    const element = kept && document.getElementById(`r-${kept.row}`);
+    if (kept && element) window.scrollBy(0, element.getBoundingClientRect().top - kept.top);
+  }, [editing]);
+  const quickEdit = canEdit && !editing ? (index: number) => setTarget({ at: index, row: rows[index], fresh: false }) : undefined;
   const saveRow = (row: BookRow, change: MusicChange) => {
     if (!target) return;
     const nextRows = [...rows];
@@ -451,15 +479,9 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
         {Object.entries(SIGNS).slice(0, 3).map(([sign, label]) => <span key={sign}><span className="font-semibold text-gold-bright" aria-hidden="true">{sign}</span> {label}</span>)}
       </p>
 
-      {/* Խմբագրիչ (staging, գլխավոր ադմին) */}
-      {canEdit ? (editing ? <>
-        <EditorBar status={saving} version={version} onHistory={() => setHistoryOpen(true)} onExit={() => setEditing(false)} />
-        <button type="button" className="mt-2 inline-flex min-h-9 cursor-pointer items-center gap-1 self-start rounded-button border border-edge bg-subtle px-3 text-[13px] font-semibold text-ink" onClick={() => setInsertAfter(-1)}><Plus aria-hidden="true" size={14} />Ավելացնել ամենասկզբում</button>
-      </> : (
-        <button type="button" className="mx-auto mt-3 inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-button border border-edge bg-subtle px-3 text-[13px] font-semibold text-ink" onClick={() => { setEditing(true); setSavedMode("grabar"); }}>
-          <Pencil aria-hidden="true" size={14} />Խմբագրել Պատարագամատույցը
-        </button>
-      )) : null}
+      {editing ? (
+        <button type="button" className="mt-3 inline-flex min-h-9 cursor-pointer items-center gap-1 self-start rounded-button border border-edge bg-subtle px-3 text-[13px] font-semibold text-ink" onClick={() => setInsertAfter(-1)}><Plus aria-hidden="true" size={14} />Ավելացնել ամենասկզբում</button>
+      ) : null}
 
       {/* Վերևի բարակ գոտի. ընթացիկ մասը (բացում է բովանդակությունը) և Aa */}
       <div className="paper-sheet sticky top-2 z-10 mt-3 flex items-center gap-1.5 rounded-card p-1.5">
@@ -467,9 +489,16 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
           <span className="truncate">{sectionTitle(currentSection)}</span>
           <ChevronDown aria-hidden="true" size={16} className="shrink-0 text-gold-bright" />
         </button>
+        {editing ? <button type="button" className={roundButton} onClick={() => setHistoryOpen(true)} aria-label="Պատմություն" title="Պատմություն"><History aria-hidden="true" size={17} /></button> : null}
+        {canEdit ? (
+          <button type="button" className={`${roundButton} ${editing ? "!border-[rgb(217_181_111/70%)] !bg-[rgb(217_181_111/22%)] text-gold-bright" : ""}`} onClick={() => switchEditing(!editing)} aria-pressed={editing} aria-label="Խմբագրման ռեժիմ" title="Խմբագրման ռեժիմ"><Pencil aria-hidden="true" size={17} /></button>
+        ) : null}
         <button type="button" className={roundButton} onClick={() => setSheet("look")} aria-label="Լեզու, տառ, էկրան" title="Լեզու, տառ, էկրան"><Type aria-hidden="true" size={18} /></button>
       </div>
 
+      {canEdit && saving ? (
+        <div className="paper-sheet fixed inset-x-3 bottom-[calc(var(--tg-inset-bottom,0px)+84px)] z-30 mx-auto w-fit rounded-card px-4 py-2 text-[13px] text-ink shadow-lg" role="status">{saving}</div>
+      ) : null}
       {resume ? (
         <div className="paper-sheet fixed inset-x-3 bottom-[calc(var(--tg-inset-bottom,0px)+84px)] z-20 mx-auto flex max-w-[440px] items-center gap-2 rounded-card py-1.5 pr-1.5 pl-4 text-[14px] shadow-lg" role="status">
           <span className="min-w-0 flex-1 text-muted">Շարունակե՞լ՝ <span className="text-ink">{sectionTitle(sectionOf(resume.row))}</span></span>
@@ -484,7 +513,8 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
         return (
           <section key={section.id} id={section.id} className="mt-6 grid scroll-mt-24 gap-2">
             {heading ? (
-              <header id={`r-${section.headingIndex}`} data-row={section.headingIndex} className="scroll-mt-24 px-1 outline-none">
+              <header id={`r-${section.headingIndex}`} data-row={section.headingIndex} {...(heading.check ? { "data-check": "" } : {})} {...(quickEdit ? { "data-edit": "" } : {})} className="relative scroll-mt-24 rounded-button px-1 outline-none">
+                {quickEdit ? <button type="button" className="absolute top-0 right-0 grid size-8 cursor-pointer place-items-center rounded-full border border-edge bg-subtle text-muted" aria-label="Խմբագրել վերնագիրը" onClick={() => quickEdit(section.headingIndex)}><Pencil aria-hidden="true" size={13} /></button> : null}
                 {heading.level === 1
                   ? <h2 className="m-0 font-noto text-[22px] leading-tight font-semibold text-gold-bright">{headingText(heading, mode)}</h2>
                   : <h3 className={`m-0 font-noto font-semibold text-gold ${heading.level === 2 ? "text-[17px]" : "text-[15px]"}`}>{headingText(heading, mode)}</h3>}
@@ -495,7 +525,7 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
               <ol className="paper-card m-0 list-none overflow-hidden rounded-card p-0 pb-1">
                 {visible.map(({ row, index }, at) => {
                   return [
-                    <Row key={index} row={row} index={index} mode={mode} look={look} open={opened.has(index)} notesOpen={notesOpen.has(index)} continued={!editing && sameVoice(visible[at - 1]?.row, row)} music={music} onToggle={toggle} onNotes={toggleNotes} onShow={setPicture} />,
+                    <Row key={index} row={row} index={index} mode={mode} look={look} open={opened.has(index)} notesOpen={notesOpen.has(index)} continued={!editing && sameVoice(visible[at - 1]?.row, row)} music={music} onToggle={toggle} onNotes={toggleNotes} onShow={setPicture} onQuickEdit={quickEdit} />,
                     tools(index),
                   ];
                 })}

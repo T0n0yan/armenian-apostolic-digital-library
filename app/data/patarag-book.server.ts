@@ -4,12 +4,13 @@
 import { env } from "cloudflare:workers";
 import book from "./patarag-book.json";
 import { computeLandmarks, type PataragBook } from "../utils/patarag-book";
-import { checkBook } from "../utils/patarag-edit";
+import { checkBook, diffRows } from "../utils/patarag-edit";
+import { applyPatches } from "../utils/patarag-patches";
 
 const repoBook = book as PataragBook;
 
-/** Production-ում միշտ ռեպոյի JSON-ն է։ */
-export const getPataragBook = () => repoBook;
+/** Production-ում ռեպոյի JSON-ն է (Claude-ի փոփոխությունները՝ հիշողության մեջ)։ */
+export const getPataragBook = () => applyPatches(repoBook).book;
 
 /** Խմբագրիչը միացվա՞ծ է այս կայքում (միայն staging)։ */
 export const editorEnabled = () => (env as unknown as { PATARAG_EDITOR?: string }).PATARAG_EDITOR === "1";
@@ -22,12 +23,20 @@ const KEEP = 300;
  * այդ նույն (կամ ավելի նոր) տարբերակից և հետո փոխվել (editBase), այդ դեպքում ռեպոյինը։
  */
 export async function loadPataragBook(database: D1Database): Promise<{ book: PataragBook; version: number }> {
-  if (!editorEnabled()) return { book: repoBook, version: 0 };
+  if (!editorEnabled()) return { book: getPataragBook(), version: 0 };
   const latest = await database.prepare("SELECT id, body FROM patarag_book_versions ORDER BY id DESC LIMIT 1")
     .first<{ id: number; body: string }>().catch(() => null);
-  if (!latest) return { book: repoBook, version: 0 };
-  if (repoBook.editBase !== undefined && repoBook.editBase >= latest.id) return { book: repoBook, version: latest.id };
-  return { book: JSON.parse(latest.body) as PataragBook, version: latest.id };
+  const version = latest?.id ?? 0;
+  const stored = !latest || (repoBook.editBase !== undefined && repoBook.editBase >= latest.id) ? repoBook : JSON.parse(latest.body) as PataragBook;
+  // Claude-ի նոր փոփոխությունները՝ տիրոջ վերջին տարբերակի վրա, որպես նոր տարբերակ (պատմության մեջ երևում է)
+  const { book, notes } = applyPatches(stored);
+  if (!notes.length) return { book: stored, version };
+  try {
+    const saved = await savePataragBook(database, book, version, notes.join(" · "), "Claude");
+    return { book: saved.book, version: saved.id };
+  } catch {
+    return { book, version }; // մեկ այլ հարցում արդեն պահեց
+  }
 }
 
 export class StaleVersionError extends Error {}
@@ -55,6 +64,14 @@ export async function listPataragVersions(database: D1Database) {
 export async function getPataragVersion(database: D1Database, id: number) {
   const row = await database.prepare("SELECT body FROM patarag_book_versions WHERE id = ?").bind(id).first<{ body: string }>();
   return row ? JSON.parse(row.body) as PataragBook : null;
+}
+
+/** Ինչ է փոխվել այս տարբերակում նախորդի համեմատ (առաջինի համար՝ գրքի սկզբնականի)։ */
+export async function pataragVersionChanges(database: D1Database, id: number) {
+  const current = await getPataragVersion(database, id);
+  if (!current) return null;
+  const previous = await database.prepare("SELECT body FROM patarag_book_versions WHERE id < ? ORDER BY id DESC LIMIT 1").bind(id).first<{ body: string }>();
+  return diffRows(previous ? (JSON.parse(previous.body) as PataragBook).rows : repoBook.rows, current.rows);
 }
 
 /** Ռեպոյի JSON-ը (առաջին պահպանումից առաջ վերադառնալու համար)։ */

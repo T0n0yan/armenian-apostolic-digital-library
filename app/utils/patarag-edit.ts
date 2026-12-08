@@ -87,6 +87,20 @@ export function checkBook(input: unknown): PataragBook {
   if (input.rows.length > 5000) throw new Error("Շատ տողեր");
   const rows = input.rows.map((value): BookRow => {
     if (!isObject(value) || typeof value.page !== "number" || !Number.isFinite(value.page)) throw new Error("Սխալ տող");
+    const row = checkRow(value as Record<string, unknown> & { page: number });
+    return value.check === true ? { ...row, check: true } : row;
+  });
+  const patches = Array.isArray(input.patches) && input.patches.every((id) => isText(id, 100)) ? input.patches as string[] : undefined;
+  const music: Record<string, Music> = {};
+  for (const [id, value] of Object.entries(input.music)) {
+    if (!/^[\w-]{1,60}$/u.test(id) || !isObject(value) || !isText(value.title, 300)) throw new Error("Սխալ նոտա");
+    const abc = optionalText(value.abc, 20_000);
+    music[id] = { file: null, title: value.title, ...(abc ? { abc } : {}) };
+  }
+  return { version: typeof input.version === "number" ? input.version : 2, pages: typeof input.pages === "number" ? input.pages : 0, music, landmarks: [], rows, ...(patches ? { patches } : {}) };
+}
+
+function checkRow(value: Record<string, unknown> & { page: number }): BookRow {
     const page = Math.max(0, Math.round(value.page));
     switch (value.k) {
       case "h": {
@@ -112,12 +126,47 @@ export function checkBook(input: unknown): PataragBook {
       }
       default: throw new Error("Անհայտ տողի տեսակ");
     }
-  });
-  const music: Record<string, Music> = {};
-  for (const [id, value] of Object.entries(input.music)) {
-    if (!/^[\w-]{1,60}$/u.test(id) || !isObject(value) || !isText(value.title, 300)) throw new Error("Սխալ նոտա");
-    const abc = optionalText(value.abc, 20_000);
-    music[id] = { file: null, title: value.title, ...(abc ? { abc } : {}) };
+}
+
+/** Տողի կարճ նկարագիրը (պատմության և հաստատման համար)։ */
+export function rowSummary(row: BookRow) {
+  const first = row.k === "say" ? (row.g ?? row.a)?.paras.find((para) => "t" in para) : null;
+  const value = first && "t" in first ? first.t
+    : row.k === "h" ? row.g ?? row.a ?? ""
+    : row.k === "rubric" ? (row.g ?? row.a ?? [])[0] ?? ""
+    : row.k === "explain" ? row.a
+    : row.k === "sign" ? `նշան ${row.sign}`
+    : row.k === "image" ? `նկար. ${row.caption}`
+    : "ծածուկի նշում";
+  return value.length > 70 ? `${value.slice(0, 70)}…` : value;
+}
+
+export type Change = { kind: "added" | "removed" | "changed"; text: string; before?: string };
+
+/** Ինչ է փոխվել երկու տարբերակների միջև (տող առ տող, LCS)։ */
+export function diffRows(before: BookRow[], after: BookRow[]): Change[] {
+  const a = before.map((row) => JSON.stringify(row));
+  const b = after.map((row) => JSON.stringify(row));
+  const table = Array.from({ length: a.length + 1 }, () => new Uint16Array(b.length + 1));
+  for (let i = a.length - 1; i >= 0; i -= 1) for (let j = b.length - 1; j >= 0; j -= 1) {
+    table[i][j] = a[i] === b[j] ? table[i + 1][j + 1] + 1 : Math.max(table[i + 1][j], table[i][j + 1]);
   }
-  return { version: typeof input.version === "number" ? input.version : 2, pages: typeof input.pages === "number" ? input.pages : 0, music, landmarks: [], rows };
+  const raw: Array<{ kind: "added" | "removed"; row: BookRow }> = [];
+  let i = 0;
+  let j = 0;
+  while (i < a.length || j < b.length) {
+    if (i < a.length && j < b.length && a[i] === b[j]) { i += 1; j += 1; }
+    else if (i < a.length && (j === b.length || table[i + 1][j] >= table[i][j + 1])) raw.push({ kind: "removed", row: before[i++] });
+    else raw.push({ kind: "added", row: after[j++] });
+  }
+  // «Հանվեց» + «Ավելացավ» նույն տեսակի տողի համար՝ «Փոխվեց»
+  const changes: Change[] = [];
+  for (let k = 0; k < raw.length; k += 1) {
+    const next = raw[k + 1];
+    if (raw[k].kind === "removed" && next?.kind === "added" && next.row.k === raw[k].row.k) {
+      changes.push({ kind: "changed", before: rowSummary(raw[k].row), text: rowSummary(next.row) });
+      k += 1;
+    } else changes.push({ kind: raw[k].kind, text: rowSummary(raw[k].row) });
+  }
+  return changes;
 }

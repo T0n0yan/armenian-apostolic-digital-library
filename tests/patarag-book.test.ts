@@ -3,7 +3,8 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 
-import { checkBook, parasToText, textToParas } from "../app/utils/patarag-edit";
+import { checkBook, diffRows, parasToText, textToParas } from "../app/utils/patarag-edit";
+import { applyPatches } from "../app/utils/patarag-patches";
 import { breakable, computeLandmarks, hasText, isFreshPlace, type PataragBook, PLACE_TTL, sameVoice, sectionsOf, visibleIn } from "../app/utils/patarag-book";
 
 const book = JSON.parse(readFileSync("app/data/patarag-book.json", "utf8")) as PataragBook;
@@ -142,4 +143,33 @@ test("Պատարագամատույց խմբագրիչ. ստուգումը ընդ
   assert.throws(() => checkBook({ ...book, rows: [{ k: "image", page: 1, id: "x", caption: "", file: "", w: 1, h: 1, src: "https://evil.example/x.png" }] }));
   assert.throws(() => checkBook({ ...book, rows: [{ k: "say", page: 1, who: "hacker" }] }));
   assert.equal("x" in checkBook({ ...book, rows: [{ k: "secret", page: 1, x: 1 }] }).rows[0], false);
+});
+
+test("Պատարագամատույց. Claude-ի փոփոխությունները կիրառվում են մեկ անգամ, բոլոր տողերը գտնվում են", () => {
+  const { book: patched, notes } = applyPatches(book);
+  assert.ok(notes.length > 0 && notes.every((note) => !note.includes("չկիրառվեց")), notes.join("\n"));
+  assert.deepEqual(applyPatches(patched).notes, []);
+  const at = (test: (row: PataragBook["rows"][number]) => boolean) => patched.rows.findIndex(test);
+  const curtain = at((row) => row.k === "rubric" && JSON.stringify(row).includes("քարշեսցեն զվարագոյրն"));
+  const flower = at((row) => row.k === "say" && row.music === "nor-tsaghik");
+  const chosen = at((row) => JSON.stringify(row).includes("Ընտրեալդ յԱստուծոյ"));
+  const opens = at((row) => row.k === "rubric" && JSON.stringify(row).includes("Բացցեն զվարագոյրն"));
+  assert.ok(curtain < flower && flower < chosen && chosen < opens);
+  assert.ok(patched.rows[chosen].check && patched.rows[flower].check);
+  assert.ok(!patched.rows.some((row) => row.k === "h" && JSON.stringify(row).includes("Նարեկացւոյն")));
+  const hymn = patched.rows.find((row) => row.k === "say" && JSON.stringify(row.g).includes("Որ գերագոյն քան զերկինս"));
+  assert.ok(hymn?.k === "say" && hymn.a?.paras.length === 3 && !hymn.check);
+  assert.ok(checkBook(patched).rows.length === patched.rows.length);
+});
+
+test("Պատարագամատույց խմբագրիչ. «Ի՞նչ փոխվեց»", () => {
+  const rows = book.rows.slice(0, 6);
+  const edited = structuredClone(rows);
+  edited.splice(2, 1);
+  edited.push({ k: "sign", page: 1, sign: "↓" });
+  const changes = diffRows(rows, edited);
+  assert.deepEqual(changes.map((change) => change.kind), ["removed", "added"]);
+  const renamed = structuredClone(rows);
+  if (renamed[0].k === "h") renamed[0].g = "Նոր";
+  assert.deepEqual(diffRows(rows, renamed).map((change) => [change.kind, change.text]), [["changed", "Նոր"]]);
 });
