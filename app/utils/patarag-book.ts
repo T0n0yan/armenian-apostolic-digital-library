@@ -11,7 +11,7 @@ export type BookRow = { page: number } & (
   | { k: "sign"; sign: string }
   | { k: "secret" }
   | { k: "explain"; a: string }
-  | { k: "image"; id: string; caption: string; file: string; w: number; h: number }
+  | { k: "image"; id: string; caption: string; file: string; w: number; h: number; src?: string }
   | { k: "rubric"; g?: string[]; a?: string[] }
   | { k: "say"; who: Who; music?: string; g?: Side; a?: Side }
 );
@@ -42,6 +42,8 @@ export function breakable(abc: string) {
 export type Landmark = { row: number; page: number; title: string };
 export type PataragBook = {
   version: number; pages: number;
+  /** Խմբագրիչի տարբերակը, որից արտահանվել է այս JSON-ը (ռեպոյի փոփոխությունները խմբագրիչի վրա դնելու համար)։ */
+  editBase?: number;
   music: Record<string, Music>; landmarks: Landmark[]; rows: BookRow[];
 };
 
@@ -111,3 +113,26 @@ export type SavedPlace = { row: number; t: number; part?: string };
 /** part՝ հին տարբերակից (երբ Հոգեհանգիստն էլ կար). այդ տեղը չի վերցվում։ */
 export const isFreshPlace = (place: SavedPlace | null, now: number): place is SavedPlace =>
   Boolean(place && (place.part === undefined || place.part === "patarag") && now - place.t < PLACE_TTL && place.row >= 0);
+
+/** Նկարի հասցեն. խմբագրիչով վերբեռնվածը՝ src (R2), գրքինը՝ public/patarag։ */
+export const imageSrc = (row: { file: string; src?: string }) => row.src ?? `/patarag/${row.file}.webp`;
+
+const json = (value: unknown) => JSON.stringify(value ?? "");
+/** «Որտե՞ղ ենք»-ի պահերը տողերից (նույն կանոնները, ինչ scripts/build-pataragamatuyc.mjs-ում)։ Խմբագրիչը նորից է հաշվում ամեն պահպանման ժամանակ։ */
+export function computeLandmarks(rows: BookRow[]): Landmark[] {
+  const marks: Landmark[] = [];
+  const add = (row: number, title: string) => { if (!marks.some((mark) => mark.row === row)) marks.push({ row, page: rows[row].page, title }); };
+  if (rows.length) add(0, "Զգեստավորում");
+  rows.forEach((row, index) => {
+    if (row.k === "h" && row.g === "Աղօթք Տէրունական" && row.page <= 4) add(index, "Սկիզբ՝ «Հայր մեր»");
+    else if (row.k === "say" && row.music === "004") add(index, "«Խորհուրդ խորին»");
+    else if (row.k === "rubric" && json(row.g).includes("զԱւետարանն Ճաշու")) add(index, "Ավետարանի ընթերցում");
+    else if (row.k === "h" && row.g === "Հանգանակ Հաւատոյ") add(index, "«Հավատամք» (Հանգանակ)");
+    else if (row.k === "h" && row.g === "Երգ Սրովբէական") add(index, "«Սուրբ, Սուրբ, Սուրբ»");
+    else if (row.k === "h" && row.g === "Աղօթք Տէրունական") add(index, "«Հայր մեր»");
+    else if (row.k === "h" && row.g === "Սուրբ Հաղորդութիւն") add(index, "Սուրբ Հաղորդություն");
+    else if (row.k === "h" && row.g === "Արձակման Աւետարան") add(index, "Արձակման Ավետարան");
+    else if (row.k === "rubric" && json(row.g).includes("զվարագոյր")) add(index, /[Բբ]աց/u.test(json(row.a)) ? "Վարագույրը բացվում է" : "Վարագույրը փակվում է");
+  });
+  return marks;
+}

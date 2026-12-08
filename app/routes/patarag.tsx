@@ -1,14 +1,17 @@
-import { ChevronDown, Info, Minus, Music, Plus, Type } from "lucide-react";
+import { env } from "cloudflare:workers";
+import { ChevronDown, Info, Minus, Music, Pencil, Plus, Type } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import type { Route } from "./+types/patarag";
 import { BottomSheet } from "../components/bottom-sheet";
 import { PataragNotes } from "../components/patarag-notes";
 import { PageHeader, PageShell } from "../components/page-layout";
 import { SiteNav } from "../components/site-nav";
-import { getPataragBook } from "../data/patarag-book.server";
+import { getOptionalTelegramAdmin } from "../auth/admin.server";
+import { EditorBar, HistorySheet, insertRow, KindPicker, RowEditor, RowTools, type MusicChange } from "../components/patarag-editor";
+import { editorEnabled, loadPataragBook } from "../data/patarag-book.server";
 import {
   type BookFont, type BookRow, type Music as MusicScan, type Para, type SavedPlace, type Side, type TextMode,
-  hasText, headingText, isFreshPlace, isPeople, sameVoice, SECRET_NOTE, sectionsOf, SIGNS, visibleIn, WHO_LABEL,
+  hasText, headingText, imageSrc, isFreshPlace, isPeople, sameVoice, SECRET_NOTE, sectionsOf, SIGNS, visibleIn, WHO_LABEL,
 } from "../utils/patarag-book";
 import { breadcrumbJsonLd, pageTitle, seoMeta } from "../utils/seo";
 
@@ -24,9 +27,12 @@ export function meta({}: Route.MetaArgs) {
   });
 }
 
-export function loader() {
-  const { rows, landmarks, music } = getPataragBook();
-  return { rows, landmarks, music };
+export async function loader({ request }: Route.LoaderArgs) {
+  const { book, version } = await loadPataragBook(env.DB);
+  // Խմբագրիչը՝ միայն staging-ում (PATARAG_EDITOR) և միայն գլխավոր ադմինի համար
+  const editor = editorEnabled() && (await getOptionalTelegramAdmin(request, env.DB).catch(() => null))?.owner ? version : null;
+  const { rows, landmarks, music } = book;
+  return { rows, landmarks, music, meta: { version: book.version, pages: book.pages }, editor };
 }
 
 // Կարգավորումներ (localStorage)
@@ -171,8 +177,8 @@ function Row({ row, index, mode, look, open, notesOpen, continued, music, onTogg
   if (row.k === "image") {
     return (
       <li id={id} data-row={index} className="scroll-mt-24 px-4 py-3">
-        <button type="button" className="mx-auto block w-full max-w-[260px] cursor-zoom-in rounded-button border-0 patarag-paper p-2" onClick={() => onShow({ src: `/patarag/${row.file}.webp`, caption: row.caption })} aria-label={`Մեծացնել նկարը. ${row.caption}`}>
-          <img className="block h-auto w-full" src={`/patarag/${row.file}.webp`} width={row.w} height={row.h} alt={row.caption} loading="lazy" decoding="async" />
+        <button type="button" className="mx-auto block w-full max-w-[260px] cursor-zoom-in rounded-button border-0 patarag-paper p-2" onClick={() => onShow({ src: imageSrc(row), caption: row.caption })} aria-label={`Մեծացնել նկարը. ${row.caption}`}>
+          <img className="block h-auto w-full" src={imageSrc(row)} width={row.w} height={row.h} alt={row.caption} loading="lazy" decoding="async" />
         </button>
       </li>
     );
@@ -250,7 +256,78 @@ function Row({ row, index, mode, look, open, notesOpen, continued, music, onTogg
 
 /** Սուրբ Պատարագի տեքստը՝ եկեղեցում հետևելու համար։ */
 export default function Patarag({ loaderData }: Route.ComponentProps) {
-  const { rows, landmarks, music } = loaderData;
+  // Գիրքը՝ վիճակում, որ խմբագրիչը փոխի առանց էջը վերբեռնելու
+  const [book, setBook] = useState({ rows: loaderData.rows, music: loaderData.music, landmarks: loaderData.landmarks });
+  const [version, setVersion] = useState(loaderData.editor ?? 0);
+  useEffect(() => {
+    setBook({ rows: loaderData.rows, music: loaderData.music, landmarks: loaderData.landmarks });
+    setVersion(loaderData.editor ?? 0);
+  }, [loaderData]);
+  const { rows, landmarks, music } = book;
+  const canEdit = loaderData.editor !== null;
+  const [editing, setEditing] = useState(false);
+  const [saving, setSaving] = useState("");
+  const [target, setTarget] = useState<{ at: number; row: BookRow; fresh: boolean } | null>(null);
+  const [insertAfter, setInsertAfter] = useState<number | null>(null);
+  const [historyOpen, setHistoryOpen] = useState(false);
+
+  /** Պահում է գրքի նոր վիճակը որպես նոր տարբերակ (չհաջողվելիս՝ հետ է բերում)։ */
+  const commit = async (nextRows: BookRow[], nextMusic: Record<string, MusicScan>, note: string) => {
+    const previous = book;
+    setBook({ ...book, rows: nextRows, music: nextMusic });
+    setSaving("պահվում է…");
+    try {
+      const response = await fetch("/patarag-edit", {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ intent: "save", base: version, note, book: { ...loaderData.meta, rows: nextRows, music: nextMusic } }),
+      });
+      const result = await response.json() as { version?: number; landmarks?: typeof landmarks; error?: string };
+      if (!response.ok || !result.version) throw new Error(result.error ?? "Չպահպանվեց");
+      setVersion(result.version);
+      setBook((value) => ({ ...value, landmarks: result.landmarks ?? value.landmarks }));
+      setSaving("");
+    } catch (error) {
+      setBook(previous);
+      setSaving("");
+      window.alert(error instanceof Error ? error.message : "Չպահպանվեց");
+    }
+  };
+  const short = (row: BookRow) => {
+    const text = row.k === "say" ? (row.g ?? row.a)?.paras.find((para) => "t" in para) : null;
+    const value = text && "t" in text ? text.t : row.k === "h" ? row.g ?? row.a ?? "" : row.k === "rubric" ? (row.g ?? row.a ?? [])[0] ?? "" : row.k === "explain" ? row.a : row.k;
+    return value.slice(0, 40);
+  };
+  const saveRow = (row: BookRow, change: MusicChange) => {
+    if (!target) return;
+    const nextRows = [...rows];
+    if (target.fresh) nextRows.splice(target.at, 0, row); else nextRows[target.at] = row;
+    const nextMusic = change ? { ...music, [change.id]: change.entry } : music;
+    setTarget(null);
+    void commit(nextRows, nextMusic, `${target.fresh ? "Ավելացվեց" : "Փոխվեց"}. ${short(row)}`);
+  };
+  const moveRow = (index: number, step: -1 | 1) => {
+    const nextRows = [...rows];
+    const [row] = nextRows.splice(index, 1);
+    nextRows.splice(index + step, 0, row);
+    void commit(nextRows, music, `Տեղափոխվեց. ${short(row)}`);
+  };
+  const deleteRow = (index: number) => {
+    if (!window.confirm(`Ջնջե՞լ այս տողը. «${short(rows[index])}»`)) return;
+    void commit(rows.filter((_, at) => at !== index), music, `Ջնջվեց. ${short(rows[index])}`);
+  };
+  const restore = async (id: number) => {
+    if (!window.confirm(id ? `Վերադարձնե՞լ տարբերակ ${id}-ը` : "Վերադարձնե՞լ գրքի սկզբնական տարբերակը (բոլոր փոփոխությունները կչեղարկվեն, պատմության մեջ կմնան)")) return;
+    const response = await fetch("/patarag-edit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ intent: "restore", id, base: version }) });
+    const result = await response.json() as { error?: string };
+    if (!response.ok) { window.alert(result.error ?? "Չստացվեց"); return; }
+    window.location.reload();
+  };
+  const tools = (index: number) => editing ? (
+    <li key={`t-${index}`} className="list-none">
+      <RowTools index={index} count={rows.length} onEdit={() => setTarget({ at: index, row: rows[index], fresh: false })}
+        onMove={(step) => moveRow(index, step)} onAdd={() => setInsertAfter(index)} onDelete={() => deleteRow(index)} />
+    </li>
+  ) : null;
   const wide = useWide();
   const [savedMode, setSavedMode] = useState<TextMode>("grabar");
   const [look, setLook] = useState<Look>({ font: "book", size: SIZES[DEFAULT_SIZE], compact: false });
@@ -374,6 +451,16 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
         {Object.entries(SIGNS).slice(0, 3).map(([sign, label]) => <span key={sign}><span className="font-semibold text-gold-bright" aria-hidden="true">{sign}</span> {label}</span>)}
       </p>
 
+      {/* Խմբագրիչ (staging, գլխավոր ադմին) */}
+      {canEdit ? (editing ? <>
+        <EditorBar status={saving} version={version} onHistory={() => setHistoryOpen(true)} onExit={() => setEditing(false)} />
+        <button type="button" className="mt-2 inline-flex min-h-9 cursor-pointer items-center gap-1 self-start rounded-button border border-edge bg-subtle px-3 text-[13px] font-semibold text-ink" onClick={() => setInsertAfter(-1)}><Plus aria-hidden="true" size={14} />Ավելացնել ամենասկզբում</button>
+      </> : (
+        <button type="button" className="mx-auto mt-3 inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-button border border-edge bg-subtle px-3 text-[13px] font-semibold text-ink" onClick={() => { setEditing(true); setSavedMode("grabar"); }}>
+          <Pencil aria-hidden="true" size={14} />Խմբագրել Պատարագամատույցը
+        </button>
+      )) : null}
+
       {/* Վերևի բարակ գոտի. ընթացիկ մասը (բացում է բովանդակությունը) և Aa */}
       <div className="paper-sheet sticky top-2 z-10 mt-3 flex items-center gap-1.5 rounded-card p-1.5">
         <button type="button" className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-1.5 rounded-button border-0 bg-transparent px-3 text-left text-[14px] font-semibold text-ink" onClick={() => setSheet("contents")} aria-label={`Բովանդակություն. հիմա՝ ${sectionTitle(currentSection)}`}>
@@ -392,7 +479,7 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
       ) : null}
 
       {sections.map((section) => {
-        const visible = section.rows.filter(({ row }) => visibleIn(row, mode));
+        const visible = editing ? section.rows : section.rows.filter(({ row }) => visibleIn(row, mode));
         const heading = section.heading;
         return (
           <section key={section.id} id={section.id} className="mt-6 grid scroll-mt-24 gap-2">
@@ -401,12 +488,16 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
                 {heading.level === 1
                   ? <h2 className="m-0 font-noto text-[22px] leading-tight font-semibold text-gold-bright">{headingText(heading, mode)}</h2>
                   : <h3 className={`m-0 font-noto font-semibold text-gold ${heading.level === 2 ? "text-[17px]" : "text-[15px]"}`}>{headingText(heading, mode)}</h3>}
+                {editing ? <ol className="paper-card m-0 mt-1 list-none overflow-hidden rounded-card p-0">{tools(section.headingIndex)}</ol> : null}
               </header>
             ) : null}
             {visible.length ? (
               <ol className="paper-card m-0 list-none overflow-hidden rounded-card p-0 pb-1">
                 {visible.map(({ row, index }, at) => {
-                  return <Row key={index} row={row} index={index} mode={mode} look={look} open={opened.has(index)} notesOpen={notesOpen.has(index)} continued={sameVoice(visible[at - 1]?.row, row)} music={music} onToggle={toggle} onNotes={toggleNotes} onShow={setPicture} />;
+                  return [
+                    <Row key={index} row={row} index={index} mode={mode} look={look} open={opened.has(index)} notesOpen={notesOpen.has(index)} continued={!editing && sameVoice(visible[at - 1]?.row, row)} music={music} onToggle={toggle} onNotes={toggleNotes} onShow={setPicture} />,
+                    tools(index),
+                  ];
                 })}
               </ol>
             ) : null}
@@ -486,6 +577,15 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
           <p className="m-0 text-center text-[13px] text-muted">{picture.caption}</p>
         </> : null}
       </BottomSheet>
+      {canEdit ? <>
+        <KindPicker open={insertAfter !== null} onClose={() => setInsertAfter(null)} onPick={(kind) => {
+          const { row, at } = insertRow(rows, insertAfter ?? -1, kind);
+          setInsertAfter(null);
+          setTarget({ at, row, fresh: true });
+        }} />
+        {target ? <RowEditor initial={target.row} music={music} title={target.fresh ? "Նոր տող" : "Խմբագրել"} onSave={saveRow} onClose={() => setTarget(null)} /> : null}
+        <HistorySheet open={historyOpen} onClose={() => setHistoryOpen(false)} onRestore={(id) => void restore(id)} />
+      </> : null}
     </PageShell>
   );
 }
