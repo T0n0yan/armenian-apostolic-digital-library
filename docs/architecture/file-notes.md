@@ -337,6 +337,7 @@
 - `app/utils/outside-close.ts` — Պատուհանը փակվում է դրսում սեղմելիս կամ Escape-ով։
 - `app/utils/patarag-book.ts` — Պատարագամատույցի գրքի տիպերը։
 - `app/utils/patarag-edit.ts` — Պատարագամատույցի խմբագրիչի օգնականները (ստուգում, տեքստ ↔ պարբերություններ)։
+- `app/utils/patarag-patches.ts` — Claude-ի փոփոխությունները Պատարագամատույցում՝ տիրոջ խմբագրածի վրա, մեկ անգամ։
 - `app/utils/personal-data.ts` — Էջի անձնական մասը բեռնելը և պահելը։
 - `app/utils/personal-storage.ts` — Սարքում պահված անձնական տվյալների մաքրում ելքի ժամանակ։
 - `app/utils/photo-upload.ts` — Նկարի պատրաստում և վերբեռնում։

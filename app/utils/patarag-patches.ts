@@ -1,0 +1,113 @@
+// Claude-ի (կոդից) փոփոխությունները Պատարագամատույցում, երբ տերը արդեն խմբագրում է կայքում (staging)։
+// Ամեն փոփոխություն գտնում է տողերը իրենց տեքստով և կիրառվում է մեկ անգամ՝ տիրոջ վերջին տարբերակի վրա
+// (patches-ում գրանցվում է id-ն)։ Չգտնված տողերի դեպքում բաց է թողնվում, գիրքը չի փչանում։
+import type { BookRow, Music, PataragBook, Side } from "./patarag-book";
+
+export type Patch = { id: string; note: string; apply: (rows: BookRow[], music: Record<string, Music>) => void };
+
+const text = (row: BookRow) => JSON.stringify(row);
+class Missing extends Error {}
+function take(rows: BookRow[], test: (row: BookRow) => boolean) {
+  const index = rows.findIndex(test);
+  if (index < 0) throw new Missing();
+  return rows.splice(index, 1)[0];
+}
+/** Տներ՝ դատարկ տողով բաժանված, ամեն տան առաջին տողը՝ բացատով։ */
+const stanzas = (lines: string[]) => {
+  const paras: Side["paras"] = [];
+  let gap = false;
+  for (const line of lines) {
+    if (!line) { gap = true; continue; }
+    paras.push({ t: line, b: true, ...(gap ? { gap: true } : {}) });
+    gap = false;
+  }
+  return paras;
+};
+
+const REFRAIN_G = ["Երեւեալ լոյս յարութեան, աւետիս,", "ի խաւարի ստուերաց մահու, աւետիս:", "Յարեաւ Քրիստոս, աւետիս:"];
+const REFRAIN_A = ["Հայտնվեց հարության լույսը, ավետիս,", "մահվան ստվերների խավարում, ավետիս:", "Քրիստոս հարություն առավ, ավետիս:"];
+
+export const PATCHES: Patch[] = [
+  {
+    id: "2026-12-08-varagujr",
+    note: "Claude. վարագույրի հատված՝ «Նոր ծաղիկ», Առաջադրություն, եպիսկոպոսի դեպքը (կարմիր), թափոր",
+    apply(rows, music) {
+      // 1. Նարեկացու աղոթքի վերնագիրը (աղոթքը ծածուկ է) և նրա «↓»-ը՝ բացատրության մեջ
+      const narek = rows.findIndex((row) => row.k === "h" && text(row).includes("Նարեկացւոյն"));
+      if (narek < 0) throw new Missing();
+      rows.splice(narek, rows[narek + 1]?.k === "sign" ? 2 : 1);
+      // 2. Առաջադրություն (վերնագիր + նկար), նկարից հետո «↓»-ը ավելորդ է
+      const arajH = take(rows, (row) => row.k === "h" && row.g === "Առաջադրութիւնն");
+      const imageAt = rows.findIndex((row) => row.k === "image" && row.id === "009-1");
+      if (imageAt < 0) throw new Missing();
+      const [arajImage] = rows.splice(imageAt, rows[imageAt + 1]?.k === "sign" ? 2 : 1);
+      // 3. Եպիսկոպոսի դեպքը՝ կարմիր (ստուգել)
+      const chosen = take(rows, (row) => row.k === "say" && text(row).includes("Ընտրեալդ յԱստուծոյ"));
+      const bless = take(rows, (row) => row.k === "say" && row.who === "deacon" && text(row).includes("Օրհնեա, տէր") && row.page === 9);
+      const bishop = take(rows, (row) => row.k === "say" && row.who === "bishop" && text(row).includes("Զի Քո է գթութիւն"));
+      // 4. Ամենը՝ վարագույրի փակվելու ցուցումից (և «↓»-ից) հետո
+      const curtain = rows.findIndex((row) => row.k === "rubric" && text(row).includes("քարշեսցեն զվարագոյրն"));
+      if (curtain < 0) throw new Missing();
+      const at = curtain + (rows[curtain + 1]?.k === "sign" ? 2 : 1);
+      const page = rows[curtain].page;
+      music["nor-tsaghik"] = music["nor-tsaghik"] ?? { file: null, title: "Նոր ծաղիկ" };
+      rows.splice(at, 0,
+        { k: "explain", page, check: true, a: "Վարագույրը փակ է։ Նրա հետևում պատարագիչը ծածուկ կարդում է Սուրբ Գրիգոր Նարեկացու աղոթքը Սուրբ Հոգուն, ապա կատարվում է Առաջադրությունը. Սուրբ Սեղանի վրա պատրաստվում են Պատարագի հացն ու գինին։ Այդ ընթացքում դպիրները երգում են «Նոր ծաղիկ» մեղեդին։ ⚑ Ճշտել" },
+        arajH,
+        arajImage,
+        { k: "h", page, level: 3, check: true, g: "Նոր ծաղիկ", a: "«Նոր ծաղիկ» (մեղեդի)" },
+        {
+          k: "say", page, who: "choir", music: "nor-tsaghik", check: true,
+          g: { label: "Դպիրքն", paras: stanzas(["Նոր ծաղիկ պայծառ ցուցաւ, այսօր ի նոր գերեզմանէն:", ...REFRAIN_G, "", "Երփնազարդ հոգւոցն տունկք կանաչացան կենդանութեամբ:", ...REFRAIN_G, "", "Րենական լուսոյ սաղարթք, ի հոգեւոր գարնան փթթեալք:", ...REFRAIN_G]) },
+          a: { label: "Դպիրները", paras: stanzas(["Նոր ու պայծառ ծաղիկ երեւաց այսօր նոր գերեզմանից:", ...REFRAIN_A, "", "Հոգիների գունազարդ տնկիները կանաչեցին կենդանությամբ:", ...REFRAIN_A, "", "Լույսի սաղարթները ծաղկեցին հոգեւոր գարնանը (⚑ «Րենական» բառը՝ ճշտել):", ...REFRAIN_A]) },
+        },
+        { k: "explain", page, check: true, a: "Եթե պատարագիչը եպիսկոպոս է, «Նոր ծաղիկ»-ի փոխարեն դպիրները երգում են «Ընտրեալդ»-ը, մինչ եպիսկոպոսը կարդում է Նարեկացու աղոթքը (գրքի ցուցումը վերևում)։ ⚑ Ստուգել" },
+        { ...chosen, check: true }, { ...bless, check: true }, { ...bishop, check: true },
+      );
+      // 5. Թափորի նկարից հետո՝ ինչ է կատարվում
+      const procession = rows.findIndex((row) => row.k === "image" && row.id === "011-1");
+      if (procession < 0) throw new Missing();
+      rows.splice(procession + 1, 0, { k: "explain", page: rows[procession].page, check: true, a: "Վարագույրը բացված է։ Քահանան խնկարկելով իջնում է և թափորով անցնում եկեղեցու միջով՝ խնկարկելով ու օրհնելով ժողովրդին։ Դպիրները շարունակում են երգել. «Նոր ծաղիկ»-ից հետո անմիջապես անցնում են «Որ գերագոյն» շարականին։ ⚑ Ճշտել" });
+      // 6. «Բարեխօսութեամբ մօր Քո»՝ առանձին (ստուգել՝ երգվո՞ւմ է), «Որ գերագոյն»-ը՝ իր աշխարհաբարով
+      const hymn = rows.findIndex((row) => row.k === "say" && row.who === "choir" && text(row).includes("Բարեխօսութեամբ մօր Քո եւ կուսի"));
+      if (hymn < 0) throw new Missing();
+      const row = rows[hymn] as Extract<BookRow, { k: "say" }>;
+      let end = hymn + 1;
+      const translated: Side["paras"] = [];
+      while (rows[end]?.k === "say" && (rows[end] as Extract<BookRow, { k: "say" }>).who === "cont" && !(rows[end] as Extract<BookRow, { k: "say" }>).g) {
+        translated.push(...((rows[end] as Extract<BookRow, { k: "say" }>).a?.paras ?? []));
+        end += 1;
+      }
+      if (!row.g || row.g.paras.length < 2 || !translated.length) throw new Missing();
+      rows.splice(hymn, end - hymn,
+        { ...row, check: true, g: { ...row.g, paras: row.g.paras.slice(0, 1) } },
+        { k: "say", page: row.page, who: "choir", g: { label: "", paras: row.g.paras.slice(1) }, a: { label: "", paras: translated } },
+      );
+    },
+  },
+];
+
+/** Կիրառում է դեռ չկիրառված փոփոխությունները. changed՝ եթե ինչ-որ բան կիրառվեց։ */
+export function applyPatches(book: PataragBook): { book: PataragBook; notes: string[] } {
+  const done = new Set(book.patches ?? []);
+  const pending = PATCHES.filter((patch) => !done.has(patch.id));
+  if (!pending.length) return { book, notes: [] };
+  const notes: string[] = [];
+  let rows = book.rows;
+  let music = book.music;
+  for (const patch of pending) {
+    const nextRows = structuredClone(rows);
+    const nextMusic = structuredClone(music);
+    try {
+      patch.apply(nextRows, nextMusic);
+      rows = nextRows;
+      music = nextMusic;
+      notes.push(patch.note);
+    } catch (error) {
+      if (!(error instanceof Missing)) throw error;
+      notes.push(`${patch.note} (չկիրառվեց. տողերը փոխված են)`);
+    }
+    done.add(patch.id);
+  }
+  return { book: { ...book, rows, music, patches: [...done] }, notes };
+}

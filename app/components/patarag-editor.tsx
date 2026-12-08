@@ -1,15 +1,15 @@
 // Պատարագամատույցի խմբագրիչ (միայն staging, գլխավոր ադմին)։ Ամեն փոփոխություն միանգամից պահվում է որպես նոր տարբերակ։
-import { ArrowDown, ArrowUp, History, Pencil, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Pencil, Plus, Trash2 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { BottomSheet } from "./bottom-sheet";
 import { fieldControl, fieldHint, fieldLabel } from "./ui-styles";
 import { type BookRow, type Music, SIGNS } from "../utils/patarag-book";
-import { KIND_LABEL, linesToText, newRow, parasToText, textToLines, textToParas, WHO_CHOICES, type RowKind } from "../utils/patarag-edit";
+import { type Change, KIND_LABEL, linesToText, newRow, parasToText, textToLines, textToParas, WHO_CHOICES, type RowKind } from "../utils/patarag-edit";
 
 const tool = "inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-button border border-edge bg-subtle px-2.5 text-[12.5px] font-semibold text-ink disabled:opacity-40";
 const button = "min-h-11 cursor-pointer rounded-button border border-edge bg-subtle px-4 text-[14px] font-semibold text-ink disabled:opacity-50";
 const primary = "min-h-11 cursor-pointer rounded-button border-0 bg-gold px-5 text-[14px] font-semibold text-[#1d1408] disabled:opacity-50";
-const area = `${fieldControl} min-h-28 font-book text-[15px] leading-relaxed`;
+const area = `${fieldControl} min-h-32 max-h-[60svh] [field-sizing:content] font-book text-[15px] leading-relaxed`;
 
 /** Տողի տակ՝ խմբագրել, տեղափոխել, ավելացնել ներքևում, ջնջել։ */
 export function RowTools({ index, count, onEdit, onMove, onAdd, onDelete }: {
@@ -22,17 +22,6 @@ export function RowTools({ index, count, onEdit, onMove, onAdd, onDelete }: {
       <button type="button" className={tool} onClick={() => onMove(1)} disabled={index === count - 1} aria-label="Տեղափոխել ներքև"><ArrowDown aria-hidden="true" size={14} /></button>
       <button type="button" className={tool} onClick={onAdd} title="Ավելացնել նոր տող այս տողի տակ"><Plus aria-hidden="true" size={14} />Ավելացնել</button>
       <button type="button" className={`${tool} text-[#b3261e]`} onClick={onDelete} aria-label="Ջնջել տողը"><Trash2 aria-hidden="true" size={14} /></button>
-    </div>
-  );
-}
-
-/** Խմբագրման գոտի. վիճակը, պատմությունը, դուրս գալը։ */
-export function EditorBar({ status, version, onHistory, onExit }: { status: string; version: number; onHistory: () => void; onExit: () => void }) {
-  return (
-    <div className="paper-card mt-3 flex flex-wrap items-center gap-2 rounded-card border border-[rgb(217_181_111/60%)] px-3 py-2 text-[13px]" role="status">
-      <span className="min-w-0 flex-1 text-muted"><b className="text-ink">Խմբագրման ռեժիմ</b> · {status || (version ? `պահված է, տարբերակ ${version}` : "դեռ փոփոխություն չկա")}</span>
-      <button type="button" className={tool} onClick={onHistory}><History aria-hidden="true" size={14} />Պատմություն</button>
-      <button type="button" className={tool} onClick={onExit}>Ավարտել</button>
     </div>
   );
 }
@@ -193,6 +182,10 @@ export function RowEditor({ initial, music, title, onSave, onClose }: {
         <Field label="Նկարագրություն"><input className={fieldControl} value={row.caption} onChange={(event) => setRow({ ...row, caption: event.target.value })} /></Field>
       </> : null}
       {row.k === "secret" ? <p className="m-0 text-[13.5px] text-muted">Այս տողը ցույց է տալիս «Քահանան ծածուկ աղոթում է» նշումը։</p> : null}
+      <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-button bg-[rgb(179_38_30/8%)] px-3 text-[14px] font-semibold text-[#b3261e]">
+        <input type="checkbox" className="size-5" checked={Boolean(row.check)} onChange={(event) => setRow({ ...row, check: event.target.checked || undefined })} />
+        ⚑ Ստուգել (կայքում կարմիրով)
+      </label>
       <Field label="Գրքի էջը" hint="Միայն տեղը հիշելու համար (կայքում չի երևում)">
         <input className={fieldControl} type="number" min={0} value={row.page} onChange={(event) => setRow({ ...row, page: Number(event.target.value) || 0 })} />
       </Field>
@@ -207,27 +200,60 @@ export function RowEditor({ initial, music, title, onSave, onClose }: {
 
 type Version = { id: number; note: string; by: string; at: string };
 
-/** Պատմություն. ամեն պահպանված տարբերակ, «Վերադարձնել»՝ այն դառնում է նոր տարբերակ։ */
+const CHANGE_MARK: Record<Change["kind"], [string, string]> = { added: ["+", "text-[#2e7d32]"], removed: ["−", "text-[#b3261e]"], changed: ["~", "text-gold-bright"] };
+
+/** Մեկ տարբերակի փոփոխությունները (նախորդի համեմատ)։ */
+function Changes({ id }: { id: number }) {
+  const [changes, setChanges] = useState<Change[] | null>(null);
+  useEffect(() => {
+    void fetch(`/patarag-edit?changes=${id}`).then((response) => response.json() as Promise<{ changes: Change[] | null }>).then((data) => setChanges(data.changes ?? [])).catch(() => setChanges([]));
+  }, [id]);
+  if (!changes) return <p className="m-0 text-[12.5px] text-muted">Բեռնվում է…</p>;
+  if (!changes.length) return <p className="m-0 text-[12.5px] text-muted">Տեքստը նույնն է, ինչ նախորդում։</p>;
+  return (
+    <ul className="m-0 grid list-none gap-1 p-0 text-[12.5px] leading-snug">
+      {changes.slice(0, 60).map((change, index) => (
+        <li key={index} className="flex gap-1.5">
+          <b className={CHANGE_MARK[change.kind][1]}>{CHANGE_MARK[change.kind][0]}</b>
+          <span className="min-w-0">{change.before ? <><s className="text-muted">{change.before}</s> → </> : null}{change.text}</span>
+        </li>
+      ))}
+      {changes.length > 60 ? <li className="text-muted">… և ևս {changes.length - 60}</li> : null}
+    </ul>
+  );
+}
+
+/** Պատմություն. ամեն պահպանված տարբերակ, ինչ է փոխվել, «Վերադարձնել»՝ այն դառնում է նոր տարբերակ (ոչինչ չի ջնջվում)։ */
 export function HistorySheet({ open, onClose, onRestore }: { open: boolean; onClose: () => void; onRestore: (id: number) => void }) {
   const [versions, setVersions] = useState<Version[] | null>(null);
+  const [shown, setShown] = useState<number | null>(null);
   useEffect(() => {
     if (!open) return;
     setVersions(null);
+    setShown(null);
     void fetch("/patarag-edit").then((response) => response.json() as Promise<{ versions: Version[] }>).then((data) => setVersions(data.versions)).catch(() => setVersions([]));
   }, [open]);
   const when = (at: string) => new Date(at).toLocaleString("hy-AM", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   return (
-    <BottomSheet open={open} onClose={onClose} label="Պատմություն" className="!max-h-[80svh] gap-2 overflow-y-auto p-4" swipeToClose>
+    <BottomSheet open={open} onClose={onClose} label="Պատմություն" className="!max-h-[85svh] gap-2 overflow-y-auto p-4" swipeToClose>
       <h2 className="m-0 text-[15px] font-semibold text-ink">Պատմություն</h2>
-      <p className="m-0 text-[12.5px] text-muted">«Վերադարձնել»՝ այդ տարբերակը դառնում է ընթացիկ (նորերը չեն ջնջվում, պատմության մեջ մնում են)։</p>
+      <p className="m-0 text-[12.5px] text-muted">«Ի՞նչ փոխվեց»՝ այդ պահպանման փոփոխությունները։ «Վերադարձնել»՝ այդ տարբերակը դառնում է ընթացիկ, իսկ մնացածը պատմության մեջ մնում են, ուստի միշտ կարելի է նորից վերադառնալ։</p>
       {versions === null ? <p className="m-0 text-[13px] text-muted">Բեռնվում է…</p> : null}
       {versions?.map((version, index) => (
-        <div key={version.id} className="flex items-center gap-2 rounded-button bg-subtle px-3 py-2 text-[13px]">
-          <span className="min-w-0 flex-1"><b className="text-ink">{version.id}</b> · {when(version.at)} · <span className="text-muted">{version.note || "փոփոխություն"}</span></span>
-          {index > 0 ? <button type="button" className={tool} onClick={() => onRestore(version.id)}>Վերադարձնել</button> : <span className="text-[12px] text-gold-bright">ընթացիկ</span>}
+        <div key={version.id} className="grid gap-1.5 rounded-button bg-subtle px-3 py-2 text-[13px]">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="min-w-0 flex-1"><b className="text-ink">{version.id}</b> · {when(version.at)}{version.by === "Claude" ? " · Claude" : ""}<span className="block text-muted">{version.note || "փոփոխություն"}</span></span>
+            <button type="button" className={tool} onClick={() => setShown(shown === version.id ? null : version.id)} aria-expanded={shown === version.id}>Ի՞նչ փոխվեց</button>
+            {index > 0 ? <button type="button" className={tool} onClick={() => onRestore(version.id)}>Վերադարձնել</button> : <span className="text-[12px] font-semibold text-gold-bright">ընթացիկ</span>}
+          </div>
+          {shown === version.id ? <Changes id={version.id} /> : null}
         </div>
       ))}
-      <button type="button" className={`${tool} justify-self-start`} onClick={() => onRestore(0)}>Վերադարձնել գրքի սկզբնական տարբերակը</button>
+      <details className="mt-2 text-[12.5px] text-muted">
+        <summary className="cursor-pointer">Բոլոր փոփոխությունները չեղարկել…</summary>
+        <p className="my-1">Գիրքը կվերադառնա սկզբնական վիճակին (Claude-ի փոփոխությունները կմնան)։ Ձեր փոփոխությունները չեն ջնջվի. դրանք պատմության մեջ են, և կարող եք վերադարձնել։</p>
+        <button type="button" className={`${tool} text-[#b3261e]`} onClick={() => onRestore(0)}>Չեղարկել բոլորը</button>
+      </details>
     </BottomSheet>
   );
 }

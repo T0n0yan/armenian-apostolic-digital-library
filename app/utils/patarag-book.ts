@@ -6,7 +6,8 @@ export type Who = "priest" | "deacon" | "choir" | "people" | "all" | "bishop" | 
 export type Para = { t: string; b?: boolean; gap?: boolean } | { secret: true };
 export type Side = { label: string; paras: Para[]; rebuilt?: boolean };
 
-export type BookRow = { page: number } & (
+/** check՝ կարմիրով «⚑ Ստուգել» (տերը/քահանան պետք է ստուգի)։ */
+export type BookRow = { page: number; check?: boolean } & (
   | { k: "h"; level: 1 | 2 | 3; g?: string; a?: string }
   | { k: "sign"; sign: string }
   | { k: "secret" }
@@ -44,6 +45,8 @@ export type PataragBook = {
   version: number; pages: number;
   /** Խմբագրիչի տարբերակը, որից արտահանվել է այս JSON-ը (ռեպոյի փոփոխությունները խմբագրիչի վրա դնելու համար)։ */
   editBase?: number;
+  /** Արդեն կիրառված փոփոխությունների id-ները (app/data/patarag-patches.ts)։ */
+  patches?: string[];
   music: Record<string, Music>; landmarks: Landmark[]; rows: BookRow[];
 };
 
