@@ -160,6 +160,10 @@ test("Պատարագամատույց. Claude-ի փոփոխությունները
   const hymn = patched.rows.find((row) => row.k === "say" && JSON.stringify(row.g).includes("Որ գերագոյն քան զերկինս"));
   assert.ok(hymn?.k === "say" && hymn.a?.paras.length === 3 && !hymn.check);
   assert.ok(checkBook(patched).rows.length === patched.rows.length);
+  // Ճաշու սաղմոսն ու շարականը՝ ցուցման տակ, հարցերի համարները՝ բացատրություններում
+  const chashu = at((row) => row.k === "rubric" && JSON.stringify(row).includes("զՃաշու սաղմոսն"));
+  assert.ok(JSON.stringify(patched.rows.slice(chashu + 1, chashu + 6)).includes("Զթագաւորն փառաց Քրիստոս"));
+  for (const number of ["3", "5", "7", "9"]) assert.ok(patched.rows.some((row) => row.k === "explain" && row.a.endsWith(`⚑ Հարց ${number}`)), number);
 });
 
 test("Պատարագամատույց խմբագրիչ. «Ի՞նչ փոխվեց»", () => {
