@@ -1,5 +1,5 @@
 import { env } from "cloudflare:workers";
-import { ChevronDown, History, Info, Minus, Music, Pencil, Plus, Type } from "lucide-react";
+import { ChevronDown, History, Info, Minus, Music, Pencil, Plus, Trash2, Type } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import type { Route } from "./+types/patarag";
 import { BottomSheet } from "../components/bottom-sheet";
@@ -45,7 +45,7 @@ const KEY = { mode: "patarag-book-mode", font: "patarag-book-font", size: "patar
 const PAPER_CSS = `.patarag-paper{background:#fff}
 :root[data-theme="dark"] .patarag-paper{background:#d9ccb2}
 :root[data-theme="dark"] .patarag-paper img{mix-blend-mode:multiply;filter:brightness(.97)}
-[data-edit]{padding-right:2.75rem!important}
+[data-edit]{padding-right:5.25rem!important}
 [data-check]{--check:#b3261e;box-shadow:inset 3px 0 0 var(--check);background:rgb(179 38 30/7%)!important}
 :root[data-theme="dark"] [data-check]{--check:#f08a80}
 [data-check]::before{content:"⚑ Ստուգել";display:block;color:var(--check);font-size:12px;font-weight:600;font-style:normal;margin-bottom:2px}
@@ -153,16 +153,20 @@ type RowProps = {
   row: BookRow; index: number; mode: TextMode; look: Look; open: boolean; notesOpen: boolean; continued: boolean;
   music: Record<string, MusicScan>; onToggle: (index: number) => void; onNotes: (index: number) => void; onShow: (picture: Picture) => void;
   onQuickEdit?: (index: number) => void;
+  onQuickDelete?: (index: number) => void;
 };
 const quickEdit = "absolute top-1.5 right-1.5 z-[1] grid size-8 cursor-pointer place-items-center rounded-full border border-edge bg-subtle text-muted";
 type Picture = { src: string; caption: string; wide?: boolean };
 
-function Row({ row, index, mode, look, open, notesOpen, continued, music, onToggle, onNotes, onShow, onQuickEdit }: RowProps): ReactNode {
+function Row({ row, index, mode, look, open, notesOpen, continued, music, onToggle, onNotes, onShow, onQuickEdit, onQuickDelete }: RowProps): ReactNode {
   const id = `r-${index}`;
   // Խմբագրիչ. կարմիր «⚑ Ստուգել» և տողի վրա մատիտ (կարդալու ռեժիմում)
   const marks = { ...(row.check ? { "data-check": "" } : {}), ...(onQuickEdit ? { "data-edit": "" } : {}) };
   const edit = onQuickEdit ? (
     <button type="button" className={quickEdit} aria-label="Խմբագրել այս տողը" title="Խմբագրել" onClick={(event) => { event.stopPropagation(); onQuickEdit(index); }}><Pencil aria-hidden="true" size={13} /></button>
+  ) : null;
+  const drop = onQuickDelete ? (
+    <button type="button" className={`${quickEdit} !right-11 text-[#b3261e]`} aria-label="Ջնջել այս տողը" title="Ջնջել" onClick={(event) => { event.stopPropagation(); onQuickDelete(index); }}><Trash2 aria-hidden="true" size={13} /></button>
   ) : null;
   if (row.k === "sign") {
     return (
@@ -170,11 +174,11 @@ function Row({ row, index, mode, look, open, notesOpen, continued, music, onTogg
         <span className="inline-flex items-center gap-1.5 rounded-chip border border-edge bg-subtle px-2 py-0.5 text-[12.5px] font-semibold text-gold-bright">
           <span aria-hidden="true">{row.sign}</span>{SIGNS[row.sign] ?? row.sign}
         </span>
-        {edit}
+        {edit}{drop}
       </li>
     );
   }
-  if (row.k === "secret") return <li id={id} data-row={index} {...marks} className="relative scroll-mt-24 px-4 py-1.5 text-[12.5px] text-faint italic">{SECRET_NOTE}{edit}</li>;
+  if (row.k === "secret") return <li id={id} data-row={index} {...marks} className="relative scroll-mt-24 px-4 py-1.5 text-[12.5px] text-faint italic">{SECRET_NOTE}{edit}{drop}</li>;
   if (row.k === "explain") {
     return (
       <li id={id} data-row={index} {...marks} className="relative scroll-mt-24 px-4 py-1.5">
@@ -184,7 +188,7 @@ function Row({ row, index, mode, look, open, notesOpen, continued, music, onTogg
           </summary>
           <p className="m-0 mt-1 whitespace-pre-line rounded-button bg-subtle px-3 py-2 text-[13.5px] leading-snug text-muted">{row.a}</p>
         </details>
-        {edit}
+        {edit}{drop}
       </li>
     );
   }
@@ -194,7 +198,7 @@ function Row({ row, index, mode, look, open, notesOpen, continued, music, onTogg
         <button type="button" className="mx-auto block w-full max-w-[260px] cursor-zoom-in rounded-button border-0 patarag-paper p-2" onClick={() => onShow({ src: imageSrc(row), caption: row.caption })} aria-label={`Մեծացնել նկարը. ${row.caption}`}>
           <img className="block h-auto w-full" src={imageSrc(row)} width={row.w} height={row.h} alt={row.caption} loading="lazy" decoding="async" />
         </button>
-        {edit}
+        {edit}{drop}
       </li>
     );
   }
@@ -221,7 +225,7 @@ function Row({ row, index, mode, look, open, notesOpen, continued, music, onTogg
           {lines(row[main] ? main : other)}
           {open ? <div id={`t-${index}`} className="mt-1 border-t border-edge pt-2">{lines(other, true)}</div> : null}
         </div>}
-        {edit}
+        {edit}{drop}
       </li>
     );
   }
@@ -266,7 +270,7 @@ function Row({ row, index, mode, look, open, notesOpen, continued, music, onTogg
           <PataragNotes abc={scan.abc} title={scan.title} />
         </div>
       ) : null}
-      {edit}
+      {edit}{drop}
     </li>
   );
 }
@@ -515,6 +519,7 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
             {heading ? (
               <header id={`r-${section.headingIndex}`} data-row={section.headingIndex} {...(heading.check ? { "data-check": "" } : {})} {...(quickEdit ? { "data-edit": "" } : {})} className="relative scroll-mt-24 rounded-button px-1 outline-none">
                 {quickEdit ? <button type="button" className="absolute top-0 right-0 grid size-8 cursor-pointer place-items-center rounded-full border border-edge bg-subtle text-muted" aria-label="Խմբագրել վերնագիրը" onClick={() => quickEdit(section.headingIndex)}><Pencil aria-hidden="true" size={13} /></button> : null}
+                {quickEdit ? <button type="button" className="absolute top-0 right-9.5 grid size-8 cursor-pointer place-items-center rounded-full border border-edge bg-subtle text-[#b3261e]" aria-label="Ջնջել վերնագիրը" onClick={() => deleteRow(section.headingIndex)}><Trash2 aria-hidden="true" size={13} /></button> : null}
                 {heading.level === 1
                   ? <h2 className="m-0 font-noto text-[22px] leading-tight font-semibold text-gold-bright">{headingText(heading, mode)}</h2>
                   : <h3 className={`m-0 font-noto font-semibold text-gold ${heading.level === 2 ? "text-[17px]" : "text-[15px]"}`}>{headingText(heading, mode)}</h3>}
@@ -525,7 +530,7 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
               <ol className="paper-card m-0 list-none overflow-hidden rounded-card p-0 pb-1">
                 {visible.map(({ row, index }, at) => {
                   return [
-                    <Row key={index} row={row} index={index} mode={mode} look={look} open={opened.has(index)} notesOpen={notesOpen.has(index)} continued={!editing && sameVoice(visible[at - 1]?.row, row)} music={music} onToggle={toggle} onNotes={toggleNotes} onShow={setPicture} onQuickEdit={quickEdit} />,
+                    <Row key={index} row={row} index={index} mode={mode} look={look} open={opened.has(index)} notesOpen={notesOpen.has(index)} continued={!editing && sameVoice(visible[at - 1]?.row, row)} music={music} onToggle={toggle} onNotes={toggleNotes} onShow={setPicture} onQuickEdit={quickEdit} onQuickDelete={quickEdit ? deleteRow : undefined} />,
                     tools(index),
                   ];
                 })}
