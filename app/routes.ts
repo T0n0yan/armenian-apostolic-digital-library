@@ -14,6 +14,9 @@ export default [
   route("kap", "routes/contact.tsx"),
   // Պատարագամատույց (app/data/patarag-book.json)
   route("patarag", "routes/patarag.tsx"),
+  // Պատարագամատույցի խմբագրիչ (միայն staging, PATARAG_EDITOR) և նրա նկարները
+  route("patarag-edit", "routes/patarag-edit.ts"),
+  route("patarag-media/:file", "routes/patarag-media.ts"),
   route("settings", "routes/settings.tsx"),
   route("telegram/session", "routes/telegram-session.ts"),
   route("telegram/webhook", "routes/telegram-webhook.ts"),

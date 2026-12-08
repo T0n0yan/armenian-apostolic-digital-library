@@ -3,7 +3,8 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 
-import { breakable, hasText, isFreshPlace, type PataragBook, PLACE_TTL, sameVoice, sectionsOf, visibleIn } from "../app/utils/patarag-book";
+import { checkBook, parasToText, textToParas } from "../app/utils/patarag-edit";
+import { breakable, computeLandmarks, hasText, isFreshPlace, type PataragBook, PLACE_TTL, sameVoice, sectionsOf, visibleIn } from "../app/utils/patarag-book";
 
 const book = JSON.parse(readFileSync("app/data/patarag-book.json", "utf8")) as PataragBook;
 const texts = (row: PataragBook["rows"][number]) => JSON.stringify(row);
@@ -120,4 +121,25 @@ test("Պատարագամատույց. զգեստավորումից՝ միայն 
   assert.deepEqual(book.landmarks.slice(0, 2).map((mark) => mark.row), [0, 3]);
   assert.ok(!book.landmarks.some((mark) => mark.title === "Խոստովանություն"));
   assert.equal(book.landmarks.filter((mark) => mark.title.includes("Հայր մեր")).length, 2);
+});
+
+test("Պատարագամատույց խմբագրիչ. «Որտե՞ղ ենք»-ը նույնն է, ինչ սկրիպտինը", () => {
+  assert.deepEqual(computeLandmarks(book.rows).map(({ row, title }) => [row, title]), book.landmarks.map(({ row, title }) => [row, title]));
+});
+
+test("Պատարագամատույց խմբագրիչ. տեքստ ↔ պարբերություններ (թավ, բացատ, ծածուկ) առանց կորստի", () => {
+  for (const row of book.rows) {
+    if (row.k !== "say") continue;
+    for (const side of [row.g, row.a]) if (side) assert.deepEqual(textToParas(parasToText(side.paras)), side.paras);
+  }
+  assert.deepEqual(textToParas("Ա\n**Բ**\n\nԳ\n[[ծածուկ]]"), [{ t: "Ա" }, { t: "Բ", b: true }, { t: "Գ", gap: true }, { secret: true }]);
+});
+
+test("Պատարագամատույց խմբագրիչ. ստուգումը ընդունում է գիրքը, մերժում է օտար դաշտերն ու նկարի հասցեները", () => {
+  const checked = checkBook(book);
+  assert.equal(checked.rows.length, book.rows.length);
+  assert.deepEqual(JSON.parse(JSON.stringify(checked.rows)), JSON.parse(JSON.stringify(book.rows)));
+  assert.throws(() => checkBook({ ...book, rows: [{ k: "image", page: 1, id: "x", caption: "", file: "", w: 1, h: 1, src: "https://evil.example/x.png" }] }));
+  assert.throws(() => checkBook({ ...book, rows: [{ k: "say", page: 1, who: "hacker" }] }));
+  assert.equal("x" in checkBook({ ...book, rows: [{ k: "secret", page: 1, x: 1 }] }).rows[0], false);
 });

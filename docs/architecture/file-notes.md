@@ -48,6 +48,8 @@
 - `app/routes/about.tsx` — «Մեր մասին» էջը։
 - `app/routes/contact.tsx` — «Կապ» էջը (էլ. հասցեներ, Telegram)։
 - `app/routes/patarag.tsx` — Պատարագամատույցի գիրքը (գրաբար և աշխարհաբար կողք կողքի, սկաներով)։
+- `app/routes/patarag-edit.ts` — Պատարագամատույցի խմբագրիչ (staging). պահպանում, պատմություն, նկարի վերբեռնում։
+- `app/routes/patarag-media.ts` — Խմբագրիչով վերբեռնված Պատարագամատույցի նկարները R2-ից։
 - `app/routes/settings.tsx` — Կարգավորումներ. թեմա, տառաչափ, տառատեսակ, անիմացիաներ։
 - `app/routes/telegram-session.ts` — Mini App-ում մուտք. ստուգում է Telegram-ի տվյալները և բացում նստաշրջան։
 - `app/routes/telegram-webhook.ts` — Բոտի «դուռը». Telegram-ը այստեղ է ուղարկում խմբի նոր գրառումները և բոտին գրած հաղորդագրությունները։
@@ -259,6 +261,7 @@
 - `app/components/page-layout.tsx` — Էջի ընդհանուր շրջանակ, վերնագիր, դատարկ վիճակ։
 - `app/components/page-skeleton.tsx` — Ամեն էջի կմախքը, մինչ էջը կբեռնվի։
 - `app/components/patarag-notes.tsx` — Պատարագի նոտաները (ABC նոտագրությունից)։
+- `app/components/patarag-editor.tsx` — Պատարագամատույցի խմբագրման գործիքները (տողի կոճակներ, խմբագրման պատուհան, պատմություն)։
 - `app/components/photo-gallery.tsx` — Նկարների պատկերասրահ (ամբողջ էկրանով դիտում)։
 - `app/components/photo-upload-tiles.tsx` — Նկարների վերբեռնման սալիկներ (տոկոսով)։
 - `app/components/place-schedule.tsx` — Սրբավայրի ժամերի և մուտքի ընտրիչներ։
@@ -333,6 +336,7 @@
 - `app/utils/og-card-layout.ts` — Հղման նախադիտման քարտի դասավորությունը։
 - `app/utils/outside-close.ts` — Պատուհանը փակվում է դրսում սեղմելիս կամ Escape-ով։
 - `app/utils/patarag-book.ts` — Պատարագամատույցի գրքի տիպերը։
+- `app/utils/patarag-edit.ts` — Պատարագամատույցի խմբագրիչի օգնականները (ստուգում, տեքստ ↔ պարբերություններ)։
 - `app/utils/personal-data.ts` — Էջի անձնական մասը բեռնելը և պահելը։
 - `app/utils/personal-storage.ts` — Սարքում պահված անձնական տվյալների մաքրում ելքի ժամանակ։
 - `app/utils/photo-upload.ts` — Նկարի պատրաստում և վերբեռնում։
