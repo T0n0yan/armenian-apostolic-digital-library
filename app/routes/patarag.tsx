@@ -8,7 +8,7 @@ import { SiteNav } from "../components/site-nav";
 import { getPataragBook } from "../data/patarag-book.server";
 import {
   type BookFont, type BookRow, type Music as MusicScan, type Para, type SavedPlace, type Side, type TextMode,
-  hasText, headingText, isFreshPlace, isPeople, SECRET_NOTE, sectionsOf, SIGNS, visibleIn, WHO_LABEL,
+  hasText, headingText, isFreshPlace, isPeople, sameVoice, SECRET_NOTE, sectionsOf, SIGNS, visibleIn, WHO_LABEL,
 } from "../utils/patarag-book";
 import { breadcrumbJsonLd, pageTitle, seoMeta } from "../utils/seo";
 
@@ -139,12 +139,12 @@ const SPEAKER_WORDS: Record<string, true> = Object.fromEntries(
 );
 
 type RowProps = {
-  row: BookRow; index: number; mode: TextMode; look: Look; open: boolean; notesOpen: boolean;
+  row: BookRow; index: number; mode: TextMode; look: Look; open: boolean; notesOpen: boolean; continued: boolean;
   music: Record<string, MusicScan>; onToggle: (index: number) => void; onNotes: (index: number) => void; onShow: (picture: Picture) => void;
 };
 type Picture = { src: string; caption: string; wide?: boolean };
 
-function Row({ row, index, mode, look, open, notesOpen, music, onToggle, onNotes, onShow }: RowProps): ReactNode {
+function Row({ row, index, mode, look, open, notesOpen, continued, music, onToggle, onNotes, onShow }: RowProps): ReactNode {
   const id = `r-${index}`;
   if (row.k === "sign") {
     return (
@@ -210,19 +210,20 @@ function Row({ row, index, mode, look, open, notesOpen, music, onToggle, onNotes
   const written = shown.label ?? "";
   const known = written in SPEAKER_WORDS;
   const instruction = row.who === "label" || (written && !known) ? written : "";
-  const speaker = row.who === "label" || row.who === "cont" ? "" : known ? written : WHO_LABEL[language][row.who] ?? "";
+  // Նույն խոսողը շարունակում է՝ անունը կրկին չի գրվում
+  const speaker = continued || row.who === "label" || row.who === "cont" ? "" : known ? written : WHO_LABEL[language][row.who] ?? "";
   const scan = row.music ? music[row.music] : undefined;
   return (
-    <li id={id} data-row={index} className={`scroll-mt-24 grid grid-cols-[minmax(0,1fr)] gap-1.5 border-l-[3px] px-4 py-3 ${toggle ? "cursor-pointer" : ""} ${people ? "border-l-[rgb(217_181_111/70%)] bg-[rgb(217_181_111/8%)]" : "border-l-transparent"}`} {...click}>
+    <li id={id} data-row={index} className={`scroll-mt-24 grid grid-cols-[minmax(0,1fr)] gap-1.5 border-l-[3px] px-4 ${continued ? "pt-1 pb-3" : "py-3"} ${toggle ? "cursor-pointer" : ""} ${people ? "border-l-[rgb(217_181_111/70%)] bg-[rgb(217_181_111/8%)]" : "border-l-transparent"}`} {...click}>
       {speaker || scan ? (
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           {speaker ? <span className={`text-sm font-semibold ${people ? "text-gold-bright" : "text-gold"}`}>{speaker}</span> : null}
           {scan ? (
             <button type="button" className="inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-full border border-edge bg-subtle px-2.5 text-[12.5px] font-semibold text-gold-bright disabled:cursor-default"
-              disabled={!scan.abc && !scan.file}
-              onClick={() => scan.abc ? onNotes(index) : scan.file && onShow({ src: `/patarag/${scan.file}.webp`, caption: scan.title, wide: true })}
+              disabled={!scan.abc}
+              onClick={() => onNotes(index)}
               {...(scan.abc ? { "aria-expanded": notesOpen, "aria-controls": `n-${index}` } : {})}
-              aria-label={scan.abc || scan.file ? `Երգվում է. ${scan.abc && notesOpen ? "փակել" : "ցույց տալ"} նոտաները (${scan.title})` : "Երգվում է"}>
+              aria-label={scan.abc ? `Երգվում է. ${notesOpen ? "փակել" : "ցույց տալ"} նոտաները (${scan.title})` : "Երգվում է"}>
               <Music aria-hidden="true" size={13} />Երգվում է
             </button>
           ) : null}
@@ -241,10 +242,6 @@ function Row({ row, index, mode, look, open, notesOpen, music, onToggle, onNotes
       {scan?.abc && notesOpen ? (
         <div id={`n-${index}`} className="mt-1 grid min-w-0 gap-1 border-t border-edge pt-2">
           <PataragNotes abc={scan.abc} title={scan.title} />
-          {scan.file ? (
-            <button type="button" className="justify-self-start cursor-pointer border-0 bg-transparent p-0 text-[12px] text-faint underline underline-offset-2"
-              onClick={() => onShow({ src: `/patarag/${scan.file}.webp`, caption: scan.title, wide: true })}>Նոտաները գրքում (սկան)</button>
-          ) : null}
         </div>
       ) : null}
     </li>
@@ -408,8 +405,8 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
             ) : null}
             {visible.length ? (
               <ol className="paper-card m-0 list-none overflow-hidden rounded-card p-0 pb-1">
-                {visible.map(({ row, index }) => {
-                  return <Row key={index} row={row} index={index} mode={mode} look={look} open={opened.has(index)} notesOpen={notesOpen.has(index)} music={music} onToggle={toggle} onNotes={toggleNotes} onShow={setPicture} />;
+                {visible.map(({ row, index }, at) => {
+                  return <Row key={index} row={row} index={index} mode={mode} look={look} open={opened.has(index)} notesOpen={notesOpen.has(index)} continued={sameVoice(visible[at - 1]?.row, row)} music={music} onToggle={toggle} onNotes={toggleNotes} onShow={setPicture} />;
                 })}
               </ol>
             ) : null}

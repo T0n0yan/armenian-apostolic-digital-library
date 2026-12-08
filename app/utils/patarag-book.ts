@@ -65,6 +65,16 @@ export const SIGNS: Record<string, string> = {
 
 export const SECRET_NOTE = "Քահանան ծածուկ աղոթում է";
 
+/**
+ * Նույն ձայնը շարունակվում է (օր.՝ դպիրները երգում են իրար հետևից). նախորդ ցույց տրվող տողը նույն խոսողի «say» է,
+ * ուստի անունը («Դպիրքն») կրկին չի գրվում (տիրոջ որոշում, 2026-12-08)։
+ */
+export function sameVoice(previous: BookRow | undefined, row: BookRow) {
+  if (previous?.k !== "say" || row.k !== "say") return false;
+  if (row.who === "label" || row.who === "cont") return false;
+  return previous.who === row.who;
+}
+
 /** Ժողովրդի պատասխանները ընդգծվում են։ */
 export const isPeople = (who: Who) => who === "people" || who === "all";
 

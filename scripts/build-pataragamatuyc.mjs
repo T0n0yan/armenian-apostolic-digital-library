@@ -400,7 +400,8 @@ const music = {};
 for (const row of rows) {
   if (row.k !== "say" || !row.music || music[row.music]) continue;
   const abc = noteAbc(row.music);
-  music[row.music] = { file: scanFile(row.music, true), title: musicTitles.get(row.music) ?? "", ...(abc ? { abc } : {}) };
+  // Նոտաների սկաները կայքում չեն երևում (տիրոջ որոշում, 2026-12-08). միայն ABC նոտագրությունը
+  music[row.music] = { file: null, title: musicTitles.get(row.music) ?? "", ...(abc ? { abc } : {}) };
 }
 
 // «Որտե՞ղ ենք». ճանաչելի պահերը (վարագույրը՝ ամեն անգամ, ըստ աշխարհաբար տեքստի)
@@ -417,7 +418,8 @@ const LANDMARKS = [
 ];
 // Կայքում թաքցվողը՝ docs/pataragamatuyc/kayqum-chcucvogh.json (մայր ֆայլերը չեն փոխվում)
 const findRow = ({ page, text: part }, what) => {
-  const index = rows.findIndex((row) => row.page === page && text(row.g).includes(part));
+  // Նշանի տողը (↑, ↘…) գտնվում է իր նշանով
+  const index = rows.findIndex((row) => row.page === page && text(row.g ?? row.sign).includes(part));
   if (index < 0) throw new Error(`${what}. էջ ${page}-ում «${part}» տող չկա`);
   return index;
 };
