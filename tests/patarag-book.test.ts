@@ -5,6 +5,7 @@ import test from "node:test";
 
 import { checkBook, diffRows, parasToText, textToParas } from "../app/utils/patarag-edit";
 import { applyPatches } from "../app/utils/patarag-patches";
+import { dayVariant, easterDay, liturgyDay } from "../app/utils/patarag-day";
 import { breakable, computeLandmarks, hasText, isFreshPlace, type PataragBook, PLACE_TTL, sameVoice, sectionsOf, visibleIn } from "../app/utils/patarag-book";
 
 const book = JSON.parse(readFileSync("app/data/patarag-book.json", "utf8")) as PataragBook;
@@ -176,4 +177,24 @@ test("Պատարագամատույց խմբագրիչ. «Ի՞նչ փոխվեց»
   const renamed = structuredClone(rows);
   if (renamed[0].k === "h") renamed[0].g = "Նոր";
   assert.deepEqual(diffRows(rows, renamed).map((change) => [change.kind, change.text]), [["changed", "Նոր"]]);
+});
+
+test("Երեքսրբեան. օրվա տարբերակը", () => {
+  assert.equal(easterDay(2026), "2026-04-05");
+  assert.equal(easterDay(2027), "2027-03-28");
+  assert.equal(dayVariant("2026-04-05").key, "harutyun");
+  assert.equal(dayVariant("2026-03-29").key, "galoc"); // Ծաղկազարդ
+  assert.equal(dayVariant("2026-05-24").key, "galoc"); // Հոգեգալուստ
+  assert.equal(dayVariant("2026-07-12").key, "haytnutyun"); // Վարդավառ
+  assert.equal(dayVariant("2026-08-16").key, "pokhum");
+  assert.equal(dayVariant("2026-09-13").key, "khach"); // Խաչվերաց
+  assert.equal(dayVariant("2026-12-13").key, "harutyun");
+  assert.equal(dayVariant("2027-01-06").key, "haytnutyun");
+  const day = liturgyDay("2026-12-08");
+  assert.equal(day.day, "2026-12-13");
+  assert.match(day.line, /^Մոտակա կիրակի՝ 13 դեկտեմբերի/);
+  assert.match(liturgyDay("2026-12-13").line, /^Այսօր՝ կիրակի, 13 դեկտեմբերի/);
+  const rows = applyPatches(book).book.rows.filter((row) => row.day);
+  assert.deepEqual(rows.map((row) => row.day), ["harutyun", "harutyun", "haytnutyun", "galoc", "pokhum", "khach"]);
+  assert.equal(checkBook({ ...book, rows }).rows.every((row) => row.day), true);
 });

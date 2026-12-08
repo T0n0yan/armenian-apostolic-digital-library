@@ -14,6 +14,7 @@ import {
   hasText, headingText, imageSrc, isFreshPlace, isPeople, sameVoice, SECRET_NOTE, sectionsOf, SIGNS, visibleIn, WHO_LABEL,
 } from "../utils/patarag-book";
 import { rowSummary } from "../utils/patarag-edit";
+import { liturgyDay, yerevanToday } from "../utils/patarag-day";
 import { breadcrumbJsonLd, pageTitle, seoMeta } from "../utils/seo";
 
 const TITLE = "Պատարագամատույց";
@@ -33,7 +34,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   // Խմբագրիչը՝ միայն staging-ում (PATARAG_EDITOR) և միայն գլխավոր ադմինի համար
   const editor = editorEnabled() && (await getOptionalTelegramAdmin(request, env.DB).catch(() => null))?.owner ? version : null;
   const { rows, landmarks, music } = book;
-  return { rows, landmarks, music, meta: { version: book.version, pages: book.pages, patches: book.patches }, editor };
+  return { rows, landmarks, music, meta: { version: book.version, pages: book.pages, patches: book.patches }, editor, today: liturgyDay(yerevanToday()) };
 }
 
 // Կարգավորումներ (localStorage)
@@ -280,6 +281,7 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
   // Գիրքը՝ վիճակում, որ խմբագրիչը փոխի առանց էջը վերբեռնելու
   const [book, setBook] = useState({ rows: loaderData.rows, music: loaderData.music, landmarks: loaderData.landmarks });
   const [version, setVersion] = useState(loaderData.editor ?? 0);
+  const today = loaderData.today;
   useEffect(() => {
     setBook({ rows: loaderData.rows, music: loaderData.music, landmarks: loaderData.landmarks });
     setVersion(loaderData.editor ?? 0);
@@ -513,6 +515,15 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
 
       {sections.map((section) => {
         const visible = editing ? section.rows : section.rows.filter(({ row }) => visibleIn(row, mode));
+        // Երեքսրբեան. այս օրվա տարբերակը, մյուսները՝ փակ «Այլ օրերին» ցանկում
+        const dayRows = editing ? [] : visible.filter(({ row }) => row.day);
+        const chosen = dayRows.some(({ row }) => row.day === today.key) ? today.key : null;
+        const others = chosen ? dayRows.filter(({ row }) => row.day !== chosen) : [];
+        const firstChosen = chosen ? dayRows.find(({ row }) => row.day === chosen)?.index : undefined;
+        const lastDay = chosen ? dayRows.at(-1)?.index : undefined;
+        const rowOf = ({ row, index }: (typeof visible)[number], previous?: BookRow) => (
+          <Row key={index} row={row} index={index} mode={mode} look={look} open={opened.has(index)} notesOpen={notesOpen.has(index)} continued={!editing && sameVoice(previous, row)} music={music} onToggle={toggle} onNotes={toggleNotes} onShow={setPicture} onQuickEdit={quickEdit} onQuickDelete={quickEdit ? deleteRow : undefined} />
+        );
         const heading = section.heading;
         return (
           <section key={section.id} id={section.id} className="mt-6 grid scroll-mt-24 gap-2">
@@ -528,10 +539,22 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
             ) : null}
             {visible.length ? (
               <ol className="paper-card m-0 list-none overflow-hidden rounded-card p-0 pb-1">
-                {visible.map(({ row, index }, at) => {
+                {visible.map((item, at) => {
+                  const { row, index } = item;
+                  const hidden = others.includes(item);
                   return [
-                    <Row key={index} row={row} index={index} mode={mode} look={look} open={opened.has(index)} notesOpen={notesOpen.has(index)} continued={!editing && sameVoice(visible[at - 1]?.row, row)} music={music} onToggle={toggle} onNotes={toggleNotes} onShow={setPicture} onQuickEdit={quickEdit} onQuickDelete={quickEdit ? deleteRow : undefined} />,
-                    tools(index),
+                    index === firstChosen ? <li key={`day-${index}`} className="px-4 pt-3 text-[12.5px] font-semibold text-gold-bright">{today.line}</li> : null,
+                    hidden ? null : rowOf(item, index === firstChosen ? undefined : visible[at - 1]?.row),
+                    hidden ? null : tools(index),
+                    index === lastDay ? (
+                      <li key={`days-${index}`} className="px-4 pt-3">
+                        <details className="rounded-button border border-edge bg-subtle">
+                          <summary className="cursor-pointer px-3 py-2 text-[13.5px] font-semibold text-gold-bright">Այլ օրերին</summary>
+                          <ol className="m-0 list-none p-0 pb-2">{others.map((other, place) => rowOf(other, others[place - 1]?.row))}</ol>
+                          <p className="m-0 px-3 pb-2 text-[12px] text-faint">Օրը որոշվում է Զատկի և տոների հաշվարկով։ ⚑ Հարց 13</p>
+                        </details>
+                      </li>
+                    ) : null,
                   ];
                 })}
               </ol>

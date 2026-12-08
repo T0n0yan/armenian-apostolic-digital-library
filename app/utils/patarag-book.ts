@@ -2,12 +2,13 @@
 // docs/pataragamatuyc-ի md ֆայլերից), նկարներն ու նոտաները՝ public/patarag/*.webp։
 // Ծածուկ և չասվող տեքստը JSON-ում չկա։
 
+import type { DayKey } from "./patarag-day";
 export type Who = "priest" | "deacon" | "choir" | "people" | "all" | "bishop" | "label" | "cont";
 export type Para = { t: string; b?: boolean; gap?: boolean } | { secret: true };
 export type Side = { label: string; paras: Para[]; rebuilt?: boolean };
 
 /** check՝ կարմիրով «⚑ Ստուգել» (տերը/քահանան պետք է ստուգի)։ */
-export type BookRow = { page: number; check?: boolean } & (
+export type BookRow = { page: number; check?: boolean; day?: DayKey } & (
   | { k: "h"; level: 1 | 2 | 3; g?: string; a?: string }
   | { k: "sign"; sign: string }
   | { k: "secret" }
