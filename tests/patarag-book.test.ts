@@ -112,10 +112,11 @@ test("Պատարագամատույց. զգեստավորումից՝ միայն 
   // Զգեստավորման աղոթքները թաքցված են, բայց մայր ֆայլում մնում են
   assert.ok(!JSON.stringify(book.rows).includes("Զգեցո ինձ, Տէր"));
   assert.ok(readFileSync("docs/pataragamatuyc/grabar/003.md", "utf8").includes("Զգեցո ինձ, Տէր"));
-  // Խոստովանանքը (էջ 5) կայքում չկա, բայց մայր ֆայլում մնում է
-  assert.ok(!book.rows.some((row) => row.k === "h" && row.g === "Խոստովանանք"));
-  assert.ok(!JSON.stringify(book.rows.filter((row) => row.page < 10)).includes("Խոստովանիմ առաջի Աստուծոյ"));
-  assert.ok(readFileSync("docs/pataragamatuyc/grabar/005.md", "utf8").includes("Խոստովանիմ առաջի Աստուծոյ"));
+  // Քահանայի Խոստովանանքը (էջ 5–6) կայքում է (վերադարձված 2026-12-08), եպիսկոպոսի մասին բացատրությամբ
+  const confession = book.rows.findIndex((row) => row.k === "h" && row.g === "Խոստովանանք");
+  assert.ok(confession > 0);
+  assert.ok(JSON.stringify(book.rows[confession + 1]).includes("Խոստովանիմ առաջի Աստուծոյ"));
+  assert.ok(book.rows.some((row) => row.k === "explain" && row.a.includes("եպիսկոպոսը")));
   assert.deepEqual(book.landmarks.slice(0, 2).map((mark) => mark.row), [0, 3]);
   assert.ok(!book.landmarks.some((mark) => mark.title === "Խոստովանություն"));
   assert.equal(book.landmarks.filter((mark) => mark.title.includes("Հայր մեր")).length, 2);

@@ -423,11 +423,17 @@ const findRow = ({ page, text: part }, what) => {
   if (index < 0) throw new Error(`${what}. էջ ${page}-ում «${part}» տող չկա`);
   return index;
 };
-for (const cut of JSON.parse(readFileSync(join(SOURCE, "kayqum-chcucvogh.json"), "utf8")).cuts) {
+const siteRules = JSON.parse(readFileSync(join(SOURCE, "kayqum-chcucvogh.json"), "utf8"));
+for (const cut of siteRules.cuts) {
   const from = findRow(cut.from, "Թաքցնելու սկիզբը");
   const to = findRow(cut.to, "Թաքցնելու վերջը");
   if (to <= from) throw new Error(`Թաքցնելու վերջը սկզբից առաջ է. ${cut.why}`);
   rows.splice(from, to - from);
+}
+// Կայքի համար ավելացվող բացատրություններ (գրքում չկան)՝ նշված տողից հետո
+for (const add of siteRules.adds ?? []) {
+  const after = findRow(add.after, "Բացատրության տեղը");
+  rows.splice(after + 1, 0, { k: "explain", page: add.after.page, a: add.a });
 }
 
 // Տիրոջ որոշմամբ (2026-12-06) զգեստավորումից հետո քահանան ասում է Տերունական աղոթքը, ապա սկսվում է Պատարագը։
