@@ -44,7 +44,7 @@ export const GRQOUYK_STEPS: Step[] = [
   { k: "rubric", has: "Քահանայն եւ սպասաւորք սեղանոյն ելցեն", hide: true },
   { k: "say", has: "Ի յարկի սրբութեան", inc: [0, 6] },
   // էջ 9. վարագույրի հետևում՝ օրվա մեղեդին («Նոր ծաղիկ»՝ օրինակ). եպիսկոպոսի դեպքը գրքույկում չկա
-  { k: "h", has: "Նոր ծաղիկ", before: [vary("Օրվա մեղեդին", "Վարագույրի հետևում կատարվող արարողության ընթացքում դպիրները երգում են օրվան համապատասխան մեղեդի։ Ստորև՝ օրինակ. «Նոր ծաղիկ»։")] },
+  { k: "say", has: "\"nor-tsaghik\"", before: [vary("Օրվա մեղեդին", "Վարագույրի հետևում կատարվող արարողության ընթացքում դպիրները երգում են օրվան համապատասխան մեղեդի։ Ստորև՝ օրինակ. «Նոր ծաղիկ»։")] },
   { k: "explain", has: "Եթե պատարագիչը եպիսկոպոս է", hide: true },
   { k: "say", has: "Ընտրեալդ յԱստուծոյ", hide: true },
   { k: "say", has: "Օրհնեա, տէր", hide: true },
@@ -138,12 +138,26 @@ function withStanza(side: Side | undefined, stanza: string[]): Side | undefined 
   return { ...side, paras: [...side.paras.slice(0, at), ...added, ...side.paras.slice(at)] };
 }
 
+/** Քանի տող առաջ է փնտրվում հաջորդ քայլը (տերը կարող էր տողեր ջնջել. հեռու չթռչելու համար)։ */
+const WINDOW = 30;
+
+/** Հանում է գրքույկի բոլոր նշումները (կրկին կիրառելուց առաջ)։ Տիրոջ տողերը այս դաշտերը չունեն։ */
+export function clearGrqouyk(rows: BookRow[]) {
+  const kept = rows.filter((row) => row.only !== "short" && row.k !== "vary").map((row) => {
+    const copy = { ...row };
+    delete copy.only;
+    delete copy.inc;
+    return copy;
+  });
+  rows.splice(0, rows.length, ...kept);
+}
+
 /** Գրքույկի նշումները կիրառում է տողերի վրա (տեղում)։ Վերադարձնում է չգտնված քայլերը (թեստի համար)։ */
 export function applyGrqouyk(rows: BookRow[]): Step[] {
   const missing: Step[] = [];
   let cursor = 0;
   for (const step of GRQOUYK_STEPS) {
-    let at = rows.findIndex((row, index) => index >= cursor && (!step.k || row.k === step.k)
+    let at = rows.findIndex((row, index) => index >= cursor && index < cursor + WINDOW && (!step.k || row.k === step.k)
       && (!step.plain || (row.k === "say" && !row.music)) && !row.only && json(row).includes(step.has));
     if (at < 0) { missing.push(step); continue; }
     const page = rows[at].page;
