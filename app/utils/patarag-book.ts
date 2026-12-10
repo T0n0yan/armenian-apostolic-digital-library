@@ -13,8 +13,9 @@ export type Side = { label: string; paras: Para[]; rebuilt?: boolean };
  */
 export type BookView = "short" | "full";
 export type Incipit = [number, number];
-/** Գրքույկի գրաբարը («Գրքույկ» տեսքում՝ կապույտի փոխարեն). t՝ պարբերությունները \n-ով, l՝ խոսողի անունը, w՝ խոսողը։ */
-export type Booklet = { t: string; l?: string; w?: Who };
+/** Գրքույկի գրաբարը («Գրքույկ» տեսքում՝ կապույտի փոխարեն). t՝ պարբերությունները \n-ով, l՝ խոսողի անունը, w՝ խոսողը,
+ *  v՝ աղոթքը փոխվում է ըստ օրվա (օր.՝ «զյարութիւնդ»). «Ամբողջ աղոթքը» կոճակ չկա, որ մարդ սխալ տեքստ չկարդա։ */
+export type Booklet = { t: string; l?: string; w?: Who; v?: true };
 
 /** check՝ կարմիրով «⚑ Ստուգել» (տերը/քահանան պետք է ստուգի)։ */
 export type BookRow = { page: number; check?: boolean; day?: DayKey; only?: BookView; inc?: Incipit; bk?: Booklet } & (
@@ -179,5 +180,5 @@ export function bookletRow(row: BookRow, view: BookView, whole: boolean): { row:
   const a = row.a && row.inc ? { ...row.a, paras: incipitParas(row.a, row.inc).paras } : row.a;
   const next: BookRow = { ...row, who, g, a };
   delete next.inc;
-  return { row: next, cut: Boolean(row.inc) };
+  return { row: next, cut: Boolean(row.inc) && !row.bk.v };
 }
