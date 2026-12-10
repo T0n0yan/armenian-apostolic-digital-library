@@ -170,6 +170,11 @@ export const PATCHES: Patch[] = [
     note: "Claude. Կայքում՝ միայն սպիտակ գրքույկը. ծածուկ աղոթքները, կապույտի նշաններն ու ավելորդը հանված են, նշանները՝ գրքույկից",
     apply(rows) { applyGrqouykOnly(rows); },
   },
+  {
+    id: "2026-12-10-grqouyk-3",
+    note: "Claude. Կանգնել/նստել/ծնկել նշանները՝ ինչպես առաջ, ըստ օրվա փոխվող աղոթքներում՝ առանց «Ամբողջ աղոթքը»-ի",
+    apply(rows) { clearGrqouyk(rows); applyGrqouyk(rows); applyGrqouykText(rows); applyGrqouykOnly(rows); },
+  },
 ];
 
 /** Կիրառում է դեռ չկիրառված փոփոխությունները. changed՝ եթե ինչ-որ բան կիրառվեց։ */

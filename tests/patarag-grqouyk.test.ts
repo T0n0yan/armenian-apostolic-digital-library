@@ -11,7 +11,7 @@ const book = JSON.parse(readFileSync("app/data/patarag-book.json", "utf8")) as P
 const text = (row: PataragBook["rows"][number]) => JSON.stringify(row);
 
 test("Գրքույկ. բոլոր քայլերը գտնում են իրենց տողը (մինչ այդ եղած փոփոխություններից հետո)", () => {
-  const before = applyPatches({ ...book, patches: ["2026-12-10-grqouyk", "2026-12-10-grqouyk-2", "2026-12-10-grqouyk-text", "2026-12-10-grqouyk-only"] }).book;
+  const before = applyPatches({ ...book, patches: ["2026-12-10-grqouyk", "2026-12-10-grqouyk-2", "2026-12-10-grqouyk-text", "2026-12-10-grqouyk-only", "2026-12-10-grqouyk-3"] }).book;
   const rows = structuredClone(before.rows);
   assert.deepEqual(applyGrqouyk(rows).map((step) => step.has), []);
   // «Ամեն» կրկնված տողը տերը ավելացրել է միայն staging-ում (ռեպոյի գրքում չկա)
@@ -108,8 +108,13 @@ test("Գրքույկ. կայքում միայն գրքույկն է՝ առանց
   assert.ok(!short.some((row) => row.k === "secret" || row.k === "vary"));
   assert.ok(!short.some((row) => row.k === "h" && /Ոսկեբերան/u.test(row.g ?? "")));
   assert.ok(!short.some((row) => row.k !== "explain" && (text(row).includes("Խոստովանիմ առաջի Աստուծոյ") || text(row).includes("Նոր ծաղիկ"))));
-  // Կանգնել/նստել՝ միայն գրքույկի 12 նշանը
-  assert.deepEqual(short.filter((row) => row.k === "sign").map((row) => row.k === "sign" ? row.sign : ""),
-    ["↓", "↑", "↓", "↑", "↓", "↑", "↓", "↑", "↓", "↑", "↓", "↑"]);
+  // Կանգնել/նստել/ծնկել՝ կապույտից (ծնկելն էլ), առանց իրար հաջորդող նույն նշանի
+  const signs = short.flatMap((row) => row.k === "sign" ? [row.sign] : []);
+  assert.ok(signs.length > 10 && signs.includes("↘"));
+  assert.ok(signs.every((sign, index) => index === 0 || sign !== signs[index - 1]));
+  // Ըստ օրվա փոխվող աղոթքը («զյարութիւնդ»)՝ առանց «Ամբողջ աղոթքը»-ի
+  const varying = short.find((row) => row.k === "say" && row.bk?.t.startsWith("Ի մէջ տաճարիս"))!;
+  assert.equal(varying.k === "say" && varying.bk?.v, true);
+  assert.equal(bookletRow(varying, "short", false).cut, false);
   assert.ok(!short.some((row) => row.k === "say" && !row.bk && row.g?.paras.some((para) => "t" in para && /^Տէր,? ողորմեա:$/u.test(para.t))));
 });
