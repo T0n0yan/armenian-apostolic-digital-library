@@ -223,3 +223,58 @@ export function applyGrqouykText(rows: BookRow[], steps: GrqouykText[] = GRQOUYK
   }
   return missing;
 }
+
+/** Գրքույկի կանգնել/նստել նշանները (շրջանակով «Կ»՝ ↑, «Ն»՝ ↓) և «օրինակ» վերնագրերը՝ այն տողից առաջ, որի մեջ կա has։ */
+const GRQOUYK_MARKS: { has: string; sign?: string; caption?: string[] }[] = [
+  { has: "«Ի յարկի Քում սրբութեան»-ից հետո", sign: "↓" },
+  { has: "Բարեխօսութեամբ մօր Քո եւ կուսի ընկալ", sign: "↑" },
+  { has: "Միածին Որդի եւ Բանդ", caption: ["Ժամամուտ", "Ժամամուտի օրինակ (Հարության ժամամուտ)"] },
+  { has: "\"Եւ եւս խաղաղութեան զՏէր աղաչեսցուք:\"", sign: "↓" },
+  { has: "Ալէլուիա, օրթի:", sign: "↑" },
+  { has: "Մի՛ ոք յերախայից", sign: "↓" },
+  { has: "Հրեշտակային կարգաւորութեամբ", caption: ["Սրբասացության օրինակ (երգվում է Կիրակի օրերին, Ծաղկազարդին, Եկեղեցու և Հրեշտակների տոներին)"] },
+  { has: "Մինչ դպրաց դասը երգում է օրվա սրբասացությունը", sign: "↑" },
+  { has: "Ընդ որս եւ մեզ այց", sign: "↓" },
+  { has: "Եւս առաւել զեպիսկոպոսապետն", sign: "↑" },
+  { has: "Գոհութիւն եւ փառաբանութիւն մատուցանեմք", sign: "↓" },
+  { has: "ՀԱՅՐ մեր", sign: "↑" },
+  { has: "Լցաք ի բարութեանց", sign: "↓" },
+  { has: "\"t\":\"Օրթի:\"", sign: "↑" },
+];
+
+/** Կայքում՝ միայն սպիտակ գրքույկը (տիրոջ որոշում, 2026-12-10). կապույտից մնում են միայն թարգմանությունը, բացատրությունները,
+ *  նկարներն ու բաժինների վերնագրերը։ Ծածուկ աղոթքները, կապույտի նշանները, «Փոխվում է ըստ օրվա» տուփերը և գրքույկում չեղածը՝ թաքցված։
+ *  Վերադարձնում է չգտնված նշանները։ */
+export function applyGrqouykOnly(rows: BookRow[]): string[] {
+  const hide = (row: BookRow) => {
+    if (row.k === "sign" || row.k === "secret" || row.k === "vary") return true;
+    if (row.k === "h") return /Ոսկեբերան|^Նոր ծաղիկ$/u.test(row.g ?? "");
+    if (row.k !== "say" || row.bk) return false;
+    const text = row.g?.paras.filter((para) => "t" in para && para.t.trim()) ?? [];
+    return text.length === 0 || row.music === "nor-tsaghik" || json(row).includes("Խոստովանիմ առաջի Աստուծոյ");
+  };
+  for (let index = rows.length - 1; index >= 0; index -= 1) {
+    const row = rows[index];
+    if (row.only === "full" || !hide(row)) continue;
+    if (row.only === "short") rows.splice(index, 1); else rows[index] = { ...row, only: "full" };
+  }
+  // Գրքույկում դպիրների պատասխանը միշտ «Տէ՛ր, ողորմեա՛:» է
+  rows.forEach((row, index) => {
+    if (row.k !== "say" || row.bk || row.only === "full") return;
+    const text = row.g?.paras.flatMap((para) => "t" in para && para.t.trim() ? [para.t.trim()] : []) ?? [];
+    if (text.length === 1 && /^Տէր,? ողորմեա:$/u.test(text[0])) rows[index] = { ...row, bk: { t: "Տէ՛ր, ողորմեա՛:" } };
+  });
+  const missing: string[] = [];
+  let cursor = 0;
+  for (const mark of GRQOUYK_MARKS) {
+    const at = rows.findIndex((row, index) => index >= cursor && index < cursor + 150 && row.only !== "full" && json(row).includes(mark.has));
+    if (at < 0) { missing.push(mark.has); continue; }
+    const page = rows[at].page;
+    const item: BookRow = mark.sign
+      ? { k: "sign", page, sign: mark.sign, only: "short" }
+      : { k: "rubric", page, only: "short", g: mark.caption, a: mark.caption };
+    rows.splice(at, 0, item);
+    cursor = at + 2;
+  }
+  return missing;
+}
