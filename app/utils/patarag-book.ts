@@ -13,9 +13,11 @@ export type Side = { label: string; paras: Para[]; rebuilt?: boolean };
  */
 export type BookView = "short" | "full";
 export type Incipit = [number, number];
+/** Գրքույկի գրաբարը («Գրքույկ» տեսքում՝ կապույտի փոխարեն). t՝ պարբերությունները \n-ով, l՝ խոսողի անունը, w՝ խոսողը։ */
+export type Booklet = { t: string; l?: string; w?: Who };
 
 /** check՝ կարմիրով «⚑ Ստուգել» (տերը/քահանան պետք է ստուգի)։ */
-export type BookRow = { page: number; check?: boolean; day?: DayKey; only?: BookView; inc?: Incipit } & (
+export type BookRow = { page: number; check?: boolean; day?: DayKey; only?: BookView; inc?: Incipit; bk?: Booklet } & (
   | { k: "h"; level: 1 | 2 | 3; g?: string; a?: string }
   | { k: "sign"; sign: string }
   | { k: "secret" }
@@ -87,7 +89,9 @@ export const SECRET_NOTE = "Քահանան ծածուկ աղոթում է";
 export function sameVoice(previous: BookRow | undefined, row: BookRow) {
   if (previous?.k !== "say" || row.k !== "say") return false;
   if (row.who === "label" || row.who === "cont") return false;
-  return previous.who === row.who;
+  // Գրքույկում դպիրները երբեմն երկու դաս են («Դպիրք 1», «Դպիրք 2»)
+  const choir = (value: BookRow) => value.k === "say" ? value.g?.label?.match(/ \d$/u)?.[0] ?? "" : "";
+  return previous.who === row.who && choir(previous) === choir(row);
 }
 
 /** Ժողովրդի պատասխանները ընդգծվում են։ */
@@ -159,4 +163,21 @@ export function computeLandmarks(rows: BookRow[]): Landmark[] {
     else if (row.k === "rubric" && json(row.g).includes("զվարագոյր")) add(index, /[Բբ]աց/u.test(json(row.a)) ? "Վարագույրը բացվում է" : "Վարագույրը փակվում է");
   });
   return marks;
+}
+
+/** Գրքույկի դպիրների դասերի անունները (խոսողի անուն են, ոչ թե ցուցում)։ */
+export const BOOKLET_SPEAKERS = ["Դպիր", "Դպիրք 1", "Դպիրք 2", "Դպիրներ 1", "Դպիրներ 2"];
+
+/** «Գրքույկ» տեսքում տողի գրաբարը գրքույկից է (bk)։ Աղոթքի սկիզբը (inc) գրքույկն ինքն է գրում «…»-ով.
+ *  cut՝ կա «Ամբողջ աղոթքը» կոճակ (բացելիս՝ կապույտ գրքի ամբողջ տեքստը)։ */
+export function bookletRow(row: BookRow, view: BookView, whole: boolean): { row: BookRow; cut: boolean } {
+  if (view !== "short" || row.k !== "say" || !row.bk || (whole && row.inc)) return { row, cut: false };
+  const { t, l, w } = row.bk;
+  const who = w ?? row.who;
+  const label = l ?? (w ? WHO_LABEL.grabar[w] ?? "" : row.g?.label ?? "");
+  const g: Side = { label, paras: t.split("\n").map((line) => ({ t: line })) };
+  const a = row.a && row.inc ? { ...row.a, paras: incipitParas(row.a, row.inc).paras } : row.a;
+  const next: BookRow = { ...row, who, g, a };
+  delete next.inc;
+  return { row: next, cut: Boolean(row.inc) };
 }

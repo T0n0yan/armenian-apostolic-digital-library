@@ -3,6 +3,8 @@
 // որ աղոթքից է միայն սկիզբը (inc), և ավելացվում է գրքույկում եղած, բայց կապույտում չեղածը (only: "short")։
 // Գրքույկի լուսանկարները՝ docs/pataragamatuyc/grqouyk/, տարբերությունները՝ hamematutyun-grqouyk.md։ Տողերը գտնվում են տեքստով, հերթականությամբ. չգտնվածը բաց է թողնվում։
 import type { BookRow, Incipit, Para, Side, Who } from "./patarag-book";
+import { WHO_LABEL } from "./patarag-book";
+import { GRQOUYK_TEXT } from "./patarag-grqouyk-text";
 
 const json = (row: BookRow) => JSON.stringify(row);
 const lines = (...texts: string[]): Para[] => texts.map((t) => ({ t, b: true }));
@@ -147,6 +149,7 @@ export function clearGrqouyk(rows: BookRow[]) {
     const copy = { ...row };
     delete copy.only;
     delete copy.inc;
+    delete copy.bk;
     return copy;
   });
   rows.splice(0, rows.length, ...kept);
@@ -174,6 +177,49 @@ export function applyGrqouyk(rows: BookRow[]): Step[] {
     }
     if (step.after) { rows.splice(at + 1, 0, ...fresh(step.after)); at += step.after.length; }
     cursor = at + 1;
+  }
+  return missing;
+}
+
+/** Գրքույկի տեքստի քայլ (տվյալները՝ patarag-grqouyk-text.ts)։ */
+export type GrqouykText = {
+  has: string; k: BookRow["k"]; t?: string; l?: string; w?: Who; hide?: true; note?: string;
+  split?: { t: string; p: number[]; l?: string; w: Who }[];
+};
+
+/** «Դպիրք 1» → «Դպիրներ 1» (աշխարհաբարի անունը)։ */
+const ashkharhabarLabel = (label: string | undefined, who: Who) =>
+  label ? label.replace(/^Դպիրք/u, "Դպիրներ") : WHO_LABEL.ashkharhabar[who] ?? "";
+
+/** Գրքույկի գրաբարը՝ բառ առ բառ (2026-12-10). կապույտի տողերը մնում են «Ամբողջական»-ի համար։ Վերադարձնում է չգտնվածները։ */
+export function applyGrqouykText(rows: BookRow[], steps: GrqouykText[] = GRQOUYK_TEXT): GrqouykText[] {
+  const missing: GrqouykText[] = [];
+  let cursor = 0;
+  for (const step of steps) {
+    const at = rows.findIndex((row, index) => index >= cursor && index < cursor + WINDOW && row.k === step.k
+      && row.only !== "full" && json(row).includes(step.has));
+    if (at < 0) { missing.push(step); continue; }
+    const row = rows[at];
+    const added: BookRow[] = [];
+    if (step.t !== undefined && row.k === "say") {
+      rows[at] = { ...row, bk: { t: step.t, ...(step.l !== undefined ? { l: step.l } : {}), ...(step.w ? { w: step.w } : {}) } };
+    }
+    if (step.split && row.k === "say") {
+      step.split.forEach((part, index) => {
+        const paras = part.p.flatMap((p) => row.a?.paras[p] ? [row.a.paras[p]] : []);
+        added.push({ k: "say", page: row.page, who: part.w, only: "short", ...(index === 0 && row.music ? { music: row.music } : {}),
+          g: { label: part.l ?? WHO_LABEL.grabar[part.w] ?? "", paras: [{ t: part.t }] },
+          ...(paras.length ? { a: { label: ashkharhabarLabel(part.l, part.w), paras } } : {}) });
+      });
+    }
+    if (step.note) added.push({ k: "rubric", page: row.page, only: "short", g: [step.note], a: [step.note] });
+    let next = at + 1;
+    if (step.hide || step.split) {
+      // գրքույկում չկա. Claude-ի ավելացրածը (only: short) ջնջվում է, կապույտինը մնում է «Ամբողջական»-ում
+      if (row.only === "short") { rows.splice(at, 1); next = at; } else rows[at] = { ...rows[at], only: "full" };
+    }
+    rows.splice(next, 0, ...added);
+    cursor = next + added.length;
   }
   return missing;
 }
