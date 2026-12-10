@@ -1,5 +1,7 @@
 import { BarChart3, ExternalLink, MapPin, TriangleAlert } from "lucide-react";
 import { localDay } from "../utils/local-day";
+import { Link } from "react-router";
+import { sitePathForTelegramLink } from "../utils/material-path";
 import { createContext, Fragment, useContext, useState, type ReactNode } from "react";
 
 import type {
@@ -18,6 +20,16 @@ import { isPsalmLabel, richContentStartsWithTitle } from "../utils/material-titl
 import { richInlineText } from "../utils/text";
 import { isVerseReference } from "../utils/verse-reference";
 import { preloadTrchnatar } from "../utils/trchnatar";
+
+const linkClass = "font-semibold text-gold-bright underline decoration-gold/35 underline-offset-3";
+
+/** Հղում. խմբի գրառման Telegram-ի հղումը բացվում է կայքում (նույն ներդիրում), մնացածը՝ նոր ներդիրում։ */
+function TextLink({ url, child }: { url: string | null; child: ReactNode }) {
+  const sitePath = sitePathForTelegramLink(url);
+  if (sitePath) return <Link className={linkClass} to={sitePath} prefetch="intent">{child}</Link>;
+  const href = safeHref(url);
+  return href ? <a className={linkClass} href={href} target="_blank" rel="noreferrer">{child}</a> : <>{child}</>;
+}
 
 function safeHref(value: string | null) {
   if (!value) return null;
@@ -41,7 +53,7 @@ function entityWrapper(entity: BridgeTextEntity, child: ReactNode, key: string) 
     // Inline quotes: a left bar breaks apart when a quote wraps, so they are set in a softer tone.
     case "blockquote":
     case "expandable-blockquote": return <span className="text-muted" key={key}>{child}</span>;
-    case "link": { const href = safeHref(entity.url); return href ? <a className="font-semibold text-gold-bright underline decoration-gold/35 underline-offset-3" href={href} target="_blank" rel="noreferrer" key={key}>{child}</a> : child; }
+    case "link": return <TextLink url={entity.url} child={child} key={key} />;
     case "mention":
     case "hashtag":
     case "cashtag":
@@ -157,8 +169,7 @@ function RichInlineNodes({ nodes, hit, cursor, ornate }: { nodes: BridgeRichInli
     if (node.type === "superscript") return <sup key={key}>{child}</sup>;
     if (node.type === "mark") return <mark className="bg-gold/20 text-inherit" key={key}>{child}</mark>;
     if (node.type === "link") {
-      const href = safeHref(node.url);
-      return href ? <a className="font-semibold text-gold-bright underline decoration-gold/35 underline-offset-3" href={href} target="_blank" rel="noreferrer" key={key}>{child}</a> : <Fragment key={key}>{child}</Fragment>;
+      return <TextLink url={node.url} child={child} key={key} />;
     }
     return <Fragment key={key}>{child}</Fragment>;
   });
