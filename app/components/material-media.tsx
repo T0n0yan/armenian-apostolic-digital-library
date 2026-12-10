@@ -167,10 +167,11 @@ function AudioControls({ elementRef, state, fallbackDuration, audio }: {
         </button>
       </div>
       {countdown ? (
-        <p className="m-0 flex items-center justify-center gap-3 text-[13px] text-muted" role="status">
+        // div, ոչ p. սաղմոսի էջում p-երը աղոթքագրքի տառատեսակով են (.prayer-text)։
+        <div className="flex items-center justify-center gap-3 font-sans text-[13px] text-muted" role="status">
           <span className="tabular-nums">Հաջորդը՝ <strong className="font-semibold text-gold-bright">Սաղմոս {countdown.next}</strong> · {countdown.seconds}</span>
           <button className="min-h-9 cursor-pointer rounded-control border border-edge bg-subtle px-3 text-[12px] font-bold text-gold-bright" type="button" onClick={cancelPsalmCountdown}>Չեղարկել</button>
-        </p>
+        </div>
       ) : null}
     </div>
   );
