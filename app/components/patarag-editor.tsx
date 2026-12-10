@@ -101,8 +101,8 @@ export function RowEditor({ initial, music, title, onSave, onClose, onDelete }: 
     setBusy("");
     if (!initial) return;
     setTexts({
-      g: initial.k === "say" ? parasToText(initial.g?.paras ?? []) : initial.k === "rubric" ? linesToText(initial.g) : initial.k === "h" ? initial.g ?? "" : "",
-      a: initial.k === "say" ? parasToText(initial.a?.paras ?? []) : initial.k === "rubric" ? linesToText(initial.a) : initial.k === "h" || initial.k === "explain" ? initial.a ?? "" : "",
+      g: initial.k === "say" ? parasToText(initial.g?.paras ?? []) : initial.k === "rubric" ? linesToText(initial.g) : initial.k === "h" ? initial.g ?? "" : initial.k === "vary" ? initial.title : "",
+      a: initial.k === "say" ? parasToText(initial.a?.paras ?? []) : initial.k === "rubric" ? linesToText(initial.a) : initial.k === "h" || initial.k === "explain" || initial.k === "vary" ? initial.a ?? "" : "",
       gLabel: initial.k === "say" ? initial.g?.label ?? "" : "",
       aLabel: initial.k === "say" ? initial.a?.label ?? "" : "",
     });
@@ -130,6 +130,7 @@ export function RowEditor({ initial, music, title, onSave, onClose, onDelete }: 
     } else if (row.k === "rubric") next = { ...row, g: textToLines(texts.g), a: textToLines(texts.a) };
     else if (row.k === "h") next = { ...row, g: texts.g.trim(), a: texts.a.trim() };
     else if (row.k === "explain") next = { ...row, a: texts.a.trim() };
+    else if (row.k === "vary") next = { ...row, title: texts.g.trim(), a: texts.a.trim() };
     onSave(next, change);
   };
 
@@ -192,6 +193,13 @@ export function RowEditor({ initial, music, title, onSave, onClose, onDelete }: 
         <Field label="Աշխարհաբար"><input className={fieldControl} value={texts.a} onChange={set("a")} lang="hy" /></Field>
       </> : null}
       {row.k === "explain" ? <Field label="Բացատրություն" hint="Կայքում բացվում է «Ի՞նչ է կատարվում» կոճակով"><textarea className={area} value={texts.a} onChange={set("a")} lang="hy" /></Field> : null}
+      {row.k === "vary" ? <>
+        <Field label="Ինչն է փոխվում"><input className={fieldControl} value={texts.g} onChange={set("g")} lang="hy" /></Field>
+        <Field label="Բացատրություն"><textarea className={area} value={texts.a} onChange={set("a")} lang="hy" /></Field>
+      </> : null}
+      {row.only ? (
+        <p className="m-0 text-[13px] text-muted">Այս տողը երևում է միայն {row.only === "short" ? "«Գրքույկ»" : "«Ամբողջական»"} տեսքում։</p>
+      ) : null}
       {row.k === "sign" ? (
         <Field label="Նշան">
           <select className={fieldControl} value={row.sign} onChange={(event) => setRow({ ...row, sign: event.target.value })}>

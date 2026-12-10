@@ -7,12 +7,21 @@ export type Who = "priest" | "deacon" | "choir" | "people" | "all" | "bishop" | 
 export type Para = { t: string; b?: boolean; gap?: boolean } | { secret: true };
 export type Side = { label: string; paras: Para[]; rebuilt?: boolean };
 
+/**
+ * Գրքի երկու տեսքը. «short»՝ սպիտակ գրքույկի պես (հիմնականը), «full»՝ ամբողջական գիրքը (կապույտը)։
+ * only՝ տողը երևում է միայն այդ տեսքում. inc՝ գրքույկում ցույց է տրվում միայն [պարբերություն, բառերի քանակ]-ը «…»-ով։
+ */
+export type BookView = "short" | "full";
+export type Incipit = [number, number];
+
 /** check՝ կարմիրով «⚑ Ստուգել» (տերը/քահանան պետք է ստուգի)։ */
-export type BookRow = { page: number; check?: boolean; day?: DayKey } & (
+export type BookRow = { page: number; check?: boolean; day?: DayKey; only?: BookView; inc?: Incipit } & (
   | { k: "h"; level: 1 | 2 | 3; g?: string; a?: string }
   | { k: "sign"; sign: string }
   | { k: "secret" }
   | { k: "explain"; a: string }
+  /** Տեղ, որը փոխվում է ըստ օրվա (title՝ ինչն է փոխվում, a՝ բացատրություն). հաջորդող տողերը՝ օրինակ։ */
+  | { k: "vary"; title: string; a: string }
   | { k: "image"; id: string; caption: string; file: string; w: number; h: number; src?: string }
   | { k: "rubric"; g?: string[]; a?: string[] }
   | { k: "say"; who: Who; music?: string; g?: Side; a?: Side }
@@ -100,11 +109,22 @@ export function sectionsOf(rows: BookRow[]): BookSection[] {
 /** Կողմում կա՞ բարձրաձայն տեքստ (ոչ միայն ծածուկ)՝ սեղմելով ցույց տալու համար։ */
 export const hasText = (side?: Side) => Boolean(side?.paras.some((para) => "t" in para && para.t.trim()));
 
-/** Տողը ցույց տրվո՞ւմ է ընտրված լեզվով (նշանները, նկարները, բացատրությունները՝ միշտ)։ */
-export function visibleIn(row: BookRow, mode: TextMode) {
-  if (row.k === "sign" || row.k === "secret" || row.k === "image" || row.k === "explain") return true;
+/** Տողը ցույց տրվո՞ւմ է ընտրված լեզվով և տեսքով (նշանները, նկարները, բացատրությունները՝ միշտ)։ */
+export function visibleIn(row: BookRow, mode: TextMode, view: BookView = "full") {
+  if (row.only && row.only !== view) return false;
+  if (row.k === "sign" || row.k === "secret" || row.k === "image" || row.k === "explain" || row.k === "vary") return true;
   if (mode === "side") return Boolean(row.g ?? row.a);
   return mode === "grabar" ? Boolean(row.g) : Boolean(row.a);
+}
+
+/** Գրքույկի տեսքում՝ միայն սկիզբը «…»-ով (ինչպես սպիտակ գրքույկում)։ Ամբողջը արդեն կարճ է՝ առանց «…»-ի։ */
+export function incipitParas(side: Side, inc: Incipit): { paras: Para[]; cut: boolean } {
+  const para = side.paras[inc[0]];
+  if (!para || "secret" in para) return { paras: side.paras, cut: false };
+  const words = para.t.split(/\s+/u).filter(Boolean);
+  const more = side.paras.some((other, index) => index !== inc[0] && "t" in other && other.t.trim());
+  if (words.length <= inc[1]) return { paras: [{ ...para, gap: false, ...(more ? { t: `${para.t} …` } : {}) }], cut: more };
+  return { paras: [{ ...para, gap: false, t: `${words.slice(0, inc[1]).join(" ").replace(/[,·:.]$/u, "")} …` }], cut: true };
 }
 
 /** Վերնագիրը ընտրված լեզվով (չկա՝ մյուսը)։ */
