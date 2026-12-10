@@ -1,4 +1,4 @@
-import { AlertCircle, ChevronLeft, ChevronRight, FileText, Headphones, ImageIcon, LoaderCircle, Pause, Play, RotateCcw, RotateCw, Video, X } from "lucide-react";
+import { AlertCircle, ChevronLeft, ChevronRight, FileText, Headphones, ImageIcon, LoaderCircle, Pause, Play, RotateCcw, RotateCw, SkipForward, Video, X } from "lucide-react";
 import { lockScroll } from "../utils/scroll-lock";
 import { createContext, memo, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type SyntheticEvent } from "react";
 import { createPortal } from "react-dom";
@@ -30,7 +30,9 @@ import { useVideoPoster } from "../utils/video-frame";
 import { browserCanPlay, isRetryableMediaError, mediaPlaybackLabel, mediaPlaybackStateForEvent, mediaSources, type MediaPlaybackState } from "../utils/media-playback";
 import { materialPath } from "../utils/material-path";
 import { dockVideo, enableAutoPip, takeDockedVideo } from "../utils/video-dock";
-import { dockAudio, takeDockedAudio } from "../utils/audio-dock";
+import { adoptDockedAudio, dockAudio, takeDockedAudio } from "../utils/audio-dock";
+import { cancelPsalmCountdown, getPsalmCountdown, onPsalmAdvance, psalmTitle, stepPsalm, watchPsalmAudio } from "../utils/psalm-chain";
+import { PsalmCountdownRing, usePsalmCountdown } from "./psalm-countdown";
 import { watchVideoPosition } from "../utils/video-position";
 
 function durationLabel(seconds: number | null) {
@@ -82,11 +84,14 @@ function clock(seconds: number) {
 }
 
 /** Custom audio controls: large play button, scrubber with elapsed/remaining time, ±15 s skips. */
-function AudioControls({ elementRef, state, fallbackDuration }: {
+function AudioControls({ elementRef, state, fallbackDuration, audio }: {
   elementRef: React.RefObject<HTMLMediaElement | null>;
   state: MediaPlaybackState;
   fallbackDuration: number | null;
+  /** Սաղմոսի նվագարկիչը՝ հաջորդ սաղմոսի հաշվարկի համար։ */
+  audio: HTMLAudioElement | null;
 }) {
+  const countdown = usePsalmCountdown(audio);
   const [time, setTime] = useState(0);
   const [duration, setDuration] = useState(fallbackDuration ?? 0);
   const [paused, setPaused] = useState(true);
@@ -105,15 +110,17 @@ function AudioControls({ elementRef, state, fallbackDuration }: {
   }, [elementRef]);
   const element = () => elementRef.current;
   const toggle = () => {
-    const audio = element();
-    if (!audio) return;
-    if (audio.paused) void audio.play().catch(() => {});
-    else audio.pause();
+    // Հաշվարկի ժամանակ կոճակը հաջորդ սաղմոսը միացնում է հիմա։
+    if (countdown && audio) { void stepPsalm(audio, 1); return; }
+    const media = element();
+    if (!media) return;
+    if (media.paused) void media.play().catch(() => {});
+    else media.pause();
   };
   const seekTo = (seconds: number) => {
-    const audio = element();
-    if (!audio) return;
-    audio.currentTime = Math.max(0, Math.min(seconds, duration || seconds));
+    const media = element();
+    if (!media) return;
+    media.currentTime = Math.max(0, Math.min(seconds, duration || seconds));
   };
   const busy = !paused && (state === "buffering" || state === "seeking" || state === "metadata");
   const progress = duration > 0 ? Math.min(100, (time / duration) * 100) : 0;
@@ -141,63 +148,52 @@ function AudioControls({ elementRef, state, fallbackDuration }: {
         <button className={skip} type="button" onClick={() => seekTo(time - 15)} aria-label="15 վայրկյան ետ">
           <RotateCcw aria-hidden="true" size={21} strokeWidth={1.8} />
         </button>
+        <span className="relative grid">
+        {countdown ? <PsalmCountdownRing /> : null}
         <button
           className="grid size-[60px] cursor-pointer place-items-center rounded-full border-0 bg-[linear-gradient(160deg,#e4bd70,#b08035)] text-[#2b1a0b] shadow-[0_10px_24px_rgb(120_80_20/35%),inset_0_1px_0_rgb(255_255_255/45%)] outline-none transition-transform active:scale-95 focus-visible:ring-4 focus-visible:ring-[rgb(217_181_111/40%)]"
           type="button"
           onClick={toggle}
-          aria-label={paused ? "Նվագարկել" : "Դադարեցնել"}
+          aria-label={countdown ? `Միացնել Սաղմոս ${countdown.next}-ը հիմա` : paused ? "Նվագարկել" : "Դադարեցնել"}
         >
-          {busy ? <LoaderCircle className="motion-safe:animate-spin" aria-hidden="true" size={24} />
+          {countdown ? <SkipForward aria-hidden="true" size={24} fill="currentColor" />
+            : busy ? <LoaderCircle className="motion-safe:animate-spin" aria-hidden="true" size={24} />
             : paused ? <Play aria-hidden="true" size={24} fill="currentColor" className="translate-x-0.5" />
               : <Pause aria-hidden="true" size={24} fill="currentColor" />}
         </button>
+        </span>
         <button className={skip} type="button" onClick={() => seekTo(time + 15)} aria-label="15 վայրկյան առաջ">
           <RotateCw aria-hidden="true" size={21} strokeWidth={1.8} />
         </button>
       </div>
+      {countdown ? (
+        <p className="m-0 flex items-center justify-center gap-3 text-[13px] text-muted" role="status">
+          <span className="tabular-nums">Հաջորդը՝ <strong className="font-semibold text-gold-bright">Սաղմոս {countdown.next}</strong> · {countdown.seconds}</span>
+          <button className="min-h-9 cursor-pointer rounded-control border border-edge bg-subtle px-3 text-[12px] font-bold text-gold-bright" type="button" onClick={cancelPsalmCountdown}>Չեղարկել</button>
+        </p>
+      ) : null}
     </div>
   );
 }
 
-/** Սաղմոսը ավարտվելուց այսքան հետո բացվում և նվագում է հաջորդը։ */
-const NEXT_PSALM_DELAY_MS = 3000;
+type PsalmInfo = { number: number; path: string; next: number | null; previous: number | null };
 
-function StreamingMedia({ asset, kind, ratio, nextPath }: { asset: MaterialMedia; kind: "audio" | "video"; ratio?: string; nextPath?: string }) {
+function StreamingMedia({ asset, kind, ratio, psalm: psalmProp }: { asset: MaterialMedia; kind: "audio" | "video"; ratio?: string; psalm?: PsalmInfo }) {
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const psalm = useMemo(() => psalmProp, [psalmProp?.number, psalmProp?.path, psalmProp?.next, psalmProp?.previous]);
   const elementRef = useRef<HTMLMediaElement | null>(null);
   const navigate = useNavigate();
   const routerLocation = useLocation();
-  const nextTimer = useRef<number | undefined>(undefined);
-  // Նախորդ սաղմոսը ավարտվեց և բացեց այս էջը՝ նվագել միանգամից (բրաուզերը կարող է չթողնել, այդ դեպքում «Նվագարկել»)։
-  useEffect(() => {
-    const element = elementRef.current;
-    if (kind !== "audio" || !element || !(routerLocation.state as { autoplay?: boolean } | null)?.autoplay) return;
-    void element.play().catch(() => {});
-    // Միայն էջը բացվելիս։
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  // Սաղմոսը ավարտվեց՝ 3 վրկ հետո հաջորդը. նորից միացնելը կամ էջից գնալը չեղարկում է։
-  useEffect(() => {
-    const element = elementRef.current;
-    if (!nextPath || !element) return;
-    const cancel = () => { window.clearTimeout(nextTimer.current); nextTimer.current = undefined; };
-    const onEnded = () => {
-      cancel();
-      nextTimer.current = window.setTimeout(() => {
-        nextTimer.current = undefined;
-        // Մարդը արդեն այլ էջում է կամ նորից է լսում՝ չփոխել։
-        if (!element.isConnected || !element.paused) return;
-        void navigate(nextPath, { state: { autoplay: true } });
-      }, NEXT_PSALM_DELAY_MS);
-    };
-    element.addEventListener("ended", onEnded);
-    element.addEventListener("play", cancel);
-    return () => { cancel(); element.removeEventListener("ended", onEnded); element.removeEventListener("play", cancel); };
-  }, [nextPath, navigate]);
+  // Սաղմոսների շղթա. ներքևի գոտուց եկած նվագարկիչը (նույն սաղմոսը), որը էջը վերցնում է իրենի փոխարեն։
+  const slotRef = useRef<HTMLSpanElement | null>(null);
+  const adoptedRef = useRef(false);
+  const [activeAudio, setActiveAudio] = useState<HTMLAudioElement | null>(null);
   const [state, setState] = useState<MediaPlaybackState>("initial");
   // Posters come from inside the video when its first frame is black (fade-in).
   const { poster: capturedPoster, ref: posterRef } = useVideoPoster(kind === "video" ? asset.url : null, kind === "video" ? asset.thumbnailUrl : null);
   const poster = capturedPoster ?? undefined;
-  const ref = useCallback((element: HTMLMediaElement | null) => { elementRef.current = element; }, []);
+  // Էջից հեռանալիս ref-ը չի զրոյացվում. գոտին պետք է ստանա հենց նվագող նվագարկիչը (իրենը կամ վերցրածը)։
+  const ref = useCallback((element: HTMLMediaElement | null) => { if (element && !adoptedRef.current) elementRef.current = element; }, []);
   // A file that fails to load is tried again from the next address (the site's own /media copy,
   // then a fresh request); the reader only sees an error once every address has failed.
   const [attempt, setAttempt] = useState(0);
@@ -250,6 +246,17 @@ function StreamingMedia({ asset, kind, ratio, nextPath }: { asset: MaterialMedia
   useEffect(() => {
     const element = elementRef.current;
     if (kind !== "audio" || !element) return;
+    // Գոտում հենց այս սաղմոսն է՝ վերցնել նույն նվագարկիչը, որ չկանգնի (iPhone-ը նորը չէր միացնի)։
+    const adopted = psalm && slotRef.current ? adoptDockedAudio(sources, slotRef.current) : null;
+    if (adopted) {
+      adoptedRef.current = true;
+      elementRef.current = adopted;
+      setActiveAudio(adopted);
+      return;
+    }
+    setActiveAudio(element instanceof HTMLAudioElement ? element : null);
+    // Նախորդ սաղմոսը ավարտվեց և բացեց այս էջը, բայց նվագարկիչը չհասավ՝ փորձել այստեղ։
+    if (psalm && (routerLocation.state as { autoplay?: boolean } | null)?.autoplay) void element.play().catch(() => {});
     const docked = takeDockedAudio(sources);
     if (docked && docked.time > 0) {
       resume.current = docked;
@@ -262,13 +269,19 @@ function StreamingMedia({ asset, kind, ratio, nextPath }: { asset: MaterialMedia
   // Էջից հեռանալիս նվագող ձայնագրությունը չի կանգնում. ներքևում երևում է կառավարման գոտին։
   useLayoutEffect(() => {
     if (kind !== "audio") return;
-    const element = elementRef.current;
     const href = location.pathname;
     const heading = document.querySelector<HTMLElement>("article[data-highlight-title]")?.dataset.highlightTitle;
     // Սաղմոսը ճանաչում են համարով. «Սաղմոս 47»։
-    const psalm = /^\/psalms\/(\d+)/.exec(href)?.[1];
-    const title = psalm ? `Սաղմոս ${psalm}` : heading || asset.title || asset.altText || "Ձայնագրություն";
-    return () => { if (element instanceof HTMLAudioElement) dockAudio(element, title, href); };
+    const number = /^\/psalms\/(\d+)/.exec(href)?.[1];
+    const title = number ? psalmTitle(Number(number)) : heading || asset.title || asset.altText || "Ձայնագրություն";
+    return () => {
+      // Հենց այս պահին նվագողը (սաղմոսների շղթայում նույն նվագարկիչը արդեն հաջորդ սաղմոսն է)։
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      const element = elementRef.current;
+      if (!(element instanceof HTMLAudioElement)) return;
+      const chained = element.dataset.psalm;
+      dockAudio(element, chained ? psalmTitle(Number(chained)) : title, element.dataset.psalmPath || href);
+    };
   }, [kind, asset.title, asset.altText]);
   // Էջից հեռանալիս նվագող տեսանյութը չի կանգնում. տեղափոխվում է էկրանի անկյուն։
   useLayoutEffect(() => {
@@ -279,6 +292,17 @@ function StreamingMedia({ asset, kind, ratio, nextPath }: { asset: MaterialMedia
     const href = location.pathname;
     return () => { if (element instanceof HTMLVideoElement) dockVideo(element, label, href); };
   }, [kind, asset.altText, asset.title]);
+  // Սաղմոսների շղթա. ավարտվելուց հետո հաշվարկ և հաջորդը (utils/psalm-chain.ts)։
+  useEffect(() => {
+    if (!psalm || !activeAudio) return;
+    watchPsalmAudio(activeAudio, psalm);
+    // Հաջորդը սկսեց նվագել այս նվագարկչով՝ բացել նրա էջը (այն կվերցնի նույն նվագարկիչը)։
+    return onPsalmAdvance((audio, info) => {
+      if (audio === activeAudio && audio.isConnected) void navigate(info.path, { state: { autoplay: true } });
+    });
+  }, [psalm, activeAudio, navigate]);
+  // Էջից գնալը հաշվարկը չեղարկում է։
+  useEffect(() => () => { if (activeAudio && getPsalmCountdown()?.audio === activeAudio) cancelPsalmCountdown(); }, [activeAudio]);
   // Coming back online retries by itself.
   useEffect(() => {
     if (!failed) return;
@@ -331,6 +355,8 @@ function StreamingMedia({ asset, kind, ratio, nextPath }: { asset: MaterialMedia
     },
     onError: (event: SyntheticEvent<HTMLMediaElement>) => {
       const element = event.currentTarget;
+      // Շղթան արդեն այլ սաղմոս է նվագում այս նվագարկչով. նրա սխալը psalm-chain-ն է մշակում։
+      if (psalm && element.dataset.psalm && Number(element.dataset.psalm) !== psalm.number) return;
       const errorCode = element.error?.code ?? null;
       if (errorCode !== 1 && sourceIndex < sources.length - 1) {
         if (element.currentTime > 0) resume.current = { time: element.currentTime, play: state === "playing" || state === "buffering" };
@@ -359,6 +385,8 @@ function StreamingMedia({ asset, kind, ratio, nextPath }: { asset: MaterialMedia
         </video>
       ) : (
         <>
+          {/* Գոտուց վերցրած նվագարկիչը դրվում է այստեղ, իրենից առաջ (ընդգծումը գտնում է էջի առաջին audio-ն)։ */}
+          {psalm ? <span ref={slotRef} hidden /> : null}
           <audio controlsList="nodownload"
             {...common}
             controls={false}
@@ -366,7 +394,7 @@ function StreamingMedia({ asset, kind, ratio, nextPath }: { asset: MaterialMedia
             className="hidden"
             aria-label={asset.altText || (asset.kind === "voice" ? "Telegram ձայնային հաղորդագրություն" : "Telegram հրապարակման աուդիո")}
           />
-          <AudioControls elementRef={elementRef} state={state} fallbackDuration={asset.duration} />
+          <AudioControls key={activeAudio && adoptedRef.current ? "adopted" : "own"} elementRef={elementRef} state={state} fallbackDuration={asset.duration} audio={psalm ? activeAudio : null} />
         </>
       )}
       <PlaybackStatus state={state} onRetry={retry} />
@@ -480,6 +508,7 @@ function PhotoMedia({ asset, priority }: { asset: MaterialMedia; priority: boole
 
 export function MaterialMediaItem({ asset, priority = false }: { asset: MaterialMedia; priority?: boolean }) {
   const psalmNav = useContext(PsalmNavContext);
+  const { pathname } = useLocation();
   if (!asset.url) return <PendingMedia asset={asset} />;
   const ratio = asset.width && asset.height ? `${asset.width} / ${asset.height}` : "16 / 10";
 
@@ -494,6 +523,8 @@ export function MaterialMediaItem({ asset, priority = false }: { asset: Material
   if (asset.kind === "audio" || asset.kind === "voice") {
     // Telegram metadata can hold only invisible characters (soft hyphen, zero-width space).
     const psalm = /սաղմոս\S*\s*(\d{1,3})/iu.exec(asset.title ?? "")?.[1] ?? null;
+    const pageNumber = /^\/psalms\/(\d+)/u.exec(pathname)?.[1] ?? psalm;
+    const psalmInfo = psalm && psalmNav && pageNumber ? { number: Number(pageNumber), path: pathname, next: psalmNav.next?.number ?? null, previous: psalmNav.previous?.number ?? null } : undefined;
     const performerText = asset.performer?.trim() ?? "";
     const performer = /[\p{L}\p{N}]/u.test(performerText.replace(/[\u3164\u115F\u1160\uFFA0]/gu, "")) ? performerText : null;
     return (
@@ -513,7 +544,7 @@ export function MaterialMediaItem({ asset, priority = false }: { asset: Material
         {psalm && psalmNav ? <PsalmStep link={psalmNav.next} direction="next" /> : null}
         </div>
         {asset.waveform ? <Waveform encoded={asset.waveform} /> : null}
-        <div className="w-full"><StreamingMedia asset={asset} kind="audio" nextPath={psalm && psalmNav?.next ? materialPath(psalmNav.next.id, "category_psalms", { psalm: psalmNav.next.number }) : undefined} /></div>
+        <div className="w-full"><StreamingMedia asset={asset} kind="audio" psalm={psalmInfo} /></div>
       </div>
     );
   }
