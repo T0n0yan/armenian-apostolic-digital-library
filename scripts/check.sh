@@ -43,4 +43,7 @@ if ! pnpm -s lint >"$log" 2>&1; then
   exit 1
 fi
 
+# Քարտեզ. նոր ֆայլերը, որոնք դեռ բացատրություն չունեն docs/architecture/file-notes.md-ում (չի ձախողում)։
+node scripts/build-file-map.mjs --check || true
+
 echo "✓ build, թեստեր, tsc, lint — ամեն ինչ կարգին է"
