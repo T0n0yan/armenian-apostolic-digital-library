@@ -65,7 +65,7 @@ export function countryName(code: string): string {
 
 /** Ադմինի թվերը. մարզեր, Հայաստանի և աշխարհի քաղաքներ, երկրներ։ */
 export type LocationStats = {
-  regions: Array<{ code: string; count: number }>;
+  regions: Array<{ code: string; count: number; precise: number }>;
   cities: Array<{ city: string; country: string; latitude: number; longitude: number; count: number }>;
   countries: Array<{ country: string; count: number }>;
   located: number;

@@ -165,7 +165,11 @@ export function VisitorMap({ stats }: { stats: LocationStats }) {
 
   const tabClass = (active: boolean) => `inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-control border-0 bg-transparent text-[13px] font-bold ${active ? "chip-on text-gold-bright" : "text-muted"}`;
   const regionRows = Object.keys(AM_REGIONS)
-    .map((code) => ({ key: code, label: AM_REGIONS[code], count: regionCount.get(code) ?? 0 }))
+    .map((code) => {
+      // Քանիսն են տեղորոշումից (ճշգրիտ), մնացածը՝ IP-ով։
+      const precise = stats.regions.find((row) => row.code === code)?.precise ?? 0;
+      return { key: code, label: precise ? `${AM_REGIONS[code]} (${precise}-ը՝ ճշգրիտ)` : AM_REGIONS[code], count: regionCount.get(code) ?? 0 };
+    })
     .filter((row) => row.count > 0).sort((a, b) => b.count - a.count);
   const armeniaCities = topRows(stats.cities.filter((row) => row.country === "AM").map((row) => ({ key: row.city, label: cityName(row.city, "AM"), count: row.count })));
   const worldCities = topRows(stats.cities.filter((row) => row.country !== "AM").map((row) => ({ key: `${row.country}:${row.city}`, label: `${row.city}, ${countryName(row.country)}`, count: row.count })));
