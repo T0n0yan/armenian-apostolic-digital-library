@@ -1,5 +1,5 @@
 import { env } from "cloudflare:workers";
-import { ChevronDown, History, Info, Minus, Music, Pencil, Plus, Trash2, Type } from "lucide-react";
+import { CalendarDays, ChevronDown, History, Info, Minus, Music, Pencil, Plus, Trash2, Type } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { useRevalidator } from "react-router";
 import type { Route } from "./+types/patarag";
@@ -11,8 +11,8 @@ import { getOptionalTelegramAdmin } from "../auth/admin.server";
 import { type Ask, ConfirmSheet, HistorySheet, insertRow, KindPicker, RowEditor, RowTools, type MusicChange } from "../components/patarag-editor";
 import { editorEnabled, loadPataragBook } from "../data/patarag-book.server";
 import {
-  type BookFont, type BookRow, type Music as MusicScan, type Para, type SavedPlace, type Side, type TextMode,
-  hasText, headingText, imageSrc, isFreshPlace, isPeople, sameVoice, SECRET_NOTE, sectionsOf, SIGNS, visibleIn, WHO_LABEL,
+  type BookFont, type BookRow, type BookView, type Music as MusicScan, type Para, type SavedPlace, type Side, type TextMode,
+  hasText, headingText, imageSrc, incipitParas, isFreshPlace, isPeople, sameVoice, SECRET_NOTE, sectionsOf, SIGNS, visibleIn, WHO_LABEL,
 } from "../utils/patarag-book";
 import { rowSummary } from "../utils/patarag-edit";
 import { liturgyDay, yerevanToday } from "../utils/patarag-day";
@@ -41,7 +41,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 // Կարգավորումներ (localStorage)
 const SIZES = [13, 14, 15, 16, 18, 20, 23, 26];
 const DEFAULT_SIZE = 3; // 16px
-const KEY = { mode: "patarag-book-mode", font: "patarag-book-font", size: "patarag-book-size2", compact: "patarag-book-compact", awake: "patarag-book-awake", place: "patarag-book-place" };
+const KEY = { mode: "patarag-book-mode", font: "patarag-book-font", size: "patarag-book-size2", compact: "patarag-book-compact", awake: "patarag-book-awake", place: "patarag-book-place", view: "patarag-book-view" };
 
 /** Նկարների թուղթը. բաց թեմայում՝ սպիտակ, մուգում՝ հին գրքի կրեմագույն էջ (սպիտակը չի կուրացնում, գծերը մնում են)։ */
 const PAPER_CSS = `.patarag-paper{background:#fff}
@@ -153,7 +153,9 @@ const SPEAKER_WORDS: Record<string, true> = Object.fromEntries(
 );
 
 type RowProps = {
-  row: BookRow; index: number; mode: TextMode; look: Look; open: boolean; notesOpen: boolean; continued: boolean;
+  row: BookRow; index: number; mode: TextMode; view: BookView; look: Look; open: boolean; notesOpen: boolean; continued: boolean;
+  /** Գրքույկի տեսքում՝ սկզբի փոխարեն ամբողջ տեքստը բացված է */
+  whole: boolean; onWhole: (index: number) => void;
   music: Record<string, MusicScan>; onToggle: (index: number) => void; onNotes: (index: number) => void; onShow: (picture: Picture) => void;
   onQuickEdit?: (index: number) => void;
   onQuickDelete?: (index: number) => void;
@@ -161,7 +163,7 @@ type RowProps = {
 const quickEdit = "absolute top-1.5 right-1.5 z-[1] grid size-8 cursor-pointer place-items-center rounded-full border border-edge bg-subtle text-muted";
 type Picture = { src: string; caption: string; wide?: boolean };
 
-function Row({ row, index, mode, look, open, notesOpen, continued, music, onToggle, onNotes, onShow, onQuickEdit, onQuickDelete }: RowProps): ReactNode {
+function Row({ row, index, mode, view, look, open, notesOpen, continued, whole, onWhole, music, onToggle, onNotes, onShow, onQuickEdit, onQuickDelete }: RowProps): ReactNode {
   const id = `r-${index}`;
   // Խմբագրիչ. կարմիր «⚑ Ստուգել» և տողի վրա մատիտ (կարդալու ռեժիմում)
   const marks = { ...(row.check ? { "data-check": "" } : {}), ...(onQuickEdit ? { "data-edit": "" } : {}) };
@@ -191,6 +193,18 @@ function Row({ row, index, mode, look, open, notesOpen, continued, music, onTogg
           </summary>
           <p className="m-0 mt-1 whitespace-pre-line rounded-button bg-subtle px-3 py-2 text-[13.5px] leading-snug text-muted">{row.a}</p>
         </details>
+        {edit}{drop}
+      </li>
+    );
+  }
+  if (row.k === "vary") {
+    return (
+      <li id={id} data-row={index} {...marks} className="relative scroll-mt-24 px-4 pt-4 pb-1">
+        <div className="rounded-button border border-[rgb(217_181_111/55%)] bg-[rgb(217_181_111/10%)] px-3 py-2.5">
+          <p className="m-0 inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-gold-bright"><CalendarDays aria-hidden="true" size={14} />Փոխվում է ըստ օրվա</p>
+          <p className="m-0 mt-0.5 text-[15px] font-semibold text-ink">{row.title}</p>
+          {row.a ? <p className="m-0 mt-1 whitespace-pre-line text-[13.5px] leading-snug text-muted">{row.a}</p> : null}
+        </div>
         {edit}{drop}
       </li>
     );
@@ -242,6 +256,16 @@ function Row({ row, index, mode, look, open, notesOpen, continued, music, onTogg
   // Նույն խոսողը շարունակում է՝ անունը կրկին չի գրվում
   const speaker = continued || row.who === "label" || row.who === "cont" ? "" : known ? written : WHO_LABEL[language][row.who] ?? "";
   const scan = row.music ? music[row.music] : undefined;
+  // Գրքույկ. պատարագչի աղոթքից՝ միայն սկիզբը «…»-ով, կոճակով բացվում է ամբողջը
+  const short = (value?: Side) => value && row.inc && view === "short" && !whole ? incipitParas(value, row.inc) : null;
+  const cut = Boolean(short(shown)?.cut);
+  const textOf = (value: Side) => short(value)?.paras ?? value.paras;
+  const more = cut || (whole && row.inc && view === "short") ? (
+    <button type="button" className="inline-flex min-h-8 cursor-pointer items-center gap-1 justify-self-start rounded-full border border-edge bg-subtle px-2.5 text-[12.5px] font-semibold text-muted"
+      aria-expanded={whole} onClick={() => onWhole(index)}>
+      <ChevronDown aria-hidden="true" size={13} className={whole ? "rotate-180" : ""} />{whole ? "Կարճ" : "Ամբողջ աղոթքը"}
+    </button>
+  ) : null;
   return (
     <li id={id} data-row={index} {...marks} className={`relative scroll-mt-24 grid grid-cols-[minmax(0,1fr)] gap-1.5 border-l-[3px] px-4 ${continued ? "pt-1 pb-3" : "py-3"} ${toggle ? "cursor-pointer" : ""} ${people ? "border-l-[rgb(217_181_111/70%)] bg-[rgb(217_181_111/8%)]" : "border-l-transparent"}`} {...click}>
       {speaker || scan ? (
@@ -261,13 +285,14 @@ function Row({ row, index, mode, look, open, notesOpen, continued, music, onTogg
       {instruction ? <p className={`m-0 ${rubricText}`}>{instruction}</p> : null}
       {side ? (
         <div className="grid gap-6 lg:grid-cols-2">
-          <div>{row.g ? <Paragraphs paras={row.g.paras} look={look} /> : null}</div>
-          <div>{row.a ? <Paragraphs paras={row.a.paras} look={look} muted /> : null}</div>
+          <div>{row.g ? <Paragraphs paras={textOf(row.g)} look={look} /> : null}</div>
+          <div>{row.a ? <Paragraphs paras={textOf(row.a)} look={look} muted /> : null}</div>
         </div>
       ) : <div className="grid gap-1.5 rounded-button outline-offset-4" {...keys}>
-        <Paragraphs paras={shown.paras} look={look} />
-        {open && row[other] ? <div id={`t-${index}`} className="mt-1 border-t border-edge pt-2"><Paragraphs paras={row[other]!.paras.filter((para) => !("secret" in para))} look={look} muted /></div> : null}
+        <Paragraphs paras={textOf(shown)} look={look} />
+        {open && row[other] ? <div id={`t-${index}`} className="mt-1 border-t border-edge pt-2"><Paragraphs paras={textOf(row[other]!).filter((para) => !("secret" in para))} look={look} muted /></div> : null}
       </div>}
+      {more}
       {scan?.abc && notesOpen ? (
         <div id={`n-${index}`} className="mt-1 grid min-w-0 gap-1 border-t border-edge pt-2">
           <PataragNotes abc={scan.abc} title={scan.title} />
@@ -419,6 +444,8 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
   const [awake, setAwake] = useState(true);
   const [ready, setReady] = useState(false);
   const [opened, setOpened] = useState<Set<number>>(() => new Set());
+  const [view, setView] = useState<BookView>("short");
+  const [wholeOpen, setWholeOpen] = useState<Set<number>>(() => new Set());
   const [notesOpen, setNotesOpen] = useState<Set<number>>(() => new Set());
   const [sheet, setSheet] = useState<"contents" | "look" | null>(null);
   const [picture, setPicture] = useState<Picture | null>(null);
@@ -440,6 +467,7 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
     setSizeIndex(index);
     setLook({ font: readPreference<BookFont>(KEY.font, "book"), size: SIZES[index], compact: readPreference(KEY.compact, false) });
     setAwake(readPreference(KEY.awake, true));
+    setView(readPreference<BookView>(KEY.view, "short") === "full" ? "full" : "short");
     setReady(true);
   }, []);
   const wake = useWakeLock(ready && awake);
@@ -491,7 +519,10 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
     setResume(null);
     // Պատուհանը փակվելուց հետո (scroll lock-ը հանվում է). հասցեում՝ #հղում (կիսվելու համար), տողը մի պահ վառվում է
     window.setTimeout(() => {
-      const element = document.getElementById(target);
+      // Գրքույկի տեսքում թաքնված տողի փոխարեն՝ հաջորդ երևացողը
+      const wanted = /^r-\d+$/u.test(target) ? Number(target.slice(2)) : -1;
+      const element = document.getElementById(target)
+        ?? (wanted >= 0 ? [...document.querySelectorAll<HTMLElement>("[data-row]")].find((item) => Number(item.dataset.row) >= wanted) : undefined);
       if (!element) return;
       element.scrollIntoView({ block: "start" });
       history.replaceState(history.state, "", `#${target}`);
@@ -511,6 +542,12 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
     if (next.has(index)) next.delete(index); else next.add(index);
     return next;
   }), []);
+  const toggleWhole = useCallback((index: number) => setWholeOpen((previous) => {
+    const next = new Set(previous);
+    if (next.has(index)) next.delete(index); else next.add(index);
+    return next;
+  }), []);
+  const chooseView = (next: BookView) => { setView(next); setWholeOpen(new Set()); writePreference(KEY.view, next); };
   const chooseMode = (next: TextMode) => { setSavedMode(next); setOpened(new Set()); writePreference(KEY.mode, next); };
   const resize = (step: number) => {
     const next = Math.max(0, Math.min(SIZES.length - 1, sizeIndex + step));
@@ -564,7 +601,7 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
       ) : null}
 
       {sections.map((section) => {
-        const visible = editing ? section.rows : section.rows.filter(({ row }) => visibleIn(row, mode));
+        const visible = editing ? section.rows : section.rows.filter(({ row }) => visibleIn(row, mode, view));
         // Երեքսրբեան. այս օրվա տարբերակը, մյուսները՝ փակ «Այլ օրերին» ցանկում
         const dayRows = editing ? [] : visible.filter(({ row }) => row.day);
         const chosen = dayRows.some(({ row }) => row.day === today.key) ? today.key : null;
@@ -572,7 +609,7 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
         const firstChosen = chosen ? dayRows.find(({ row }) => row.day === chosen)?.index : undefined;
         const lastDay = chosen ? dayRows.at(-1)?.index : undefined;
         const rowOf = ({ row, index }: (typeof visible)[number], previous?: BookRow) => (
-          <Row key={index} row={row} index={index} mode={mode} look={look} open={opened.has(index)} notesOpen={notesOpen.has(index)} continued={!editing && sameVoice(previous, row)} music={music} onToggle={toggle} onNotes={toggleNotes} onShow={setPicture} onQuickEdit={quickEdit} onQuickDelete={quickEdit ? deleteRow : undefined} />
+          <Row key={index} row={row} index={index} mode={mode} view={view} look={look} open={opened.has(index)} whole={wholeOpen.has(index)} onWhole={toggleWhole} notesOpen={notesOpen.has(index)} continued={!editing && sameVoice(previous, row)} music={music} onToggle={toggle} onNotes={toggleNotes} onShow={setPicture} onQuickEdit={quickEdit} onQuickDelete={quickEdit ? deleteRow : undefined} />
         );
         const heading = section.heading;
         return (
@@ -645,6 +682,17 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
       </BottomSheet>
 
       <BottomSheet open={sheet === "look"} onClose={() => setSheet(null)} label="Լեզու, տառ, էկրան" className="gap-4 p-4" swipeToClose>
+        <section className="grid gap-1.5">
+          <h2 className={sheetTitle}>Տեքստ</h2>
+          <div className="paper-card flex gap-1 rounded-card p-1.5" role="group" aria-label="Տեքստ">
+            {([["short", "Գրքույկ"], ["full", "Ամբողջական"]] as Array<[BookView, string]>).map(([value, label]) => (
+              <button key={value} type="button" className={`${segment} ${view === value ? segmentOn : ""}`} aria-pressed={view === value} onClick={() => chooseView(value)}>{label}</button>
+            ))}
+          </div>
+          <p className="m-0 text-[12.5px] leading-snug text-muted">{view === "short"
+            ? "Ինչպես եկեղեցու գրքույկում. ամբողջությամբ՝ ժողովրդի և դպիրների մասը, քահանայի աղոթքներից՝ սկիզբը։"
+            : "Ամբողջական գիրքը՝ քահանայի բոլոր բարձրաձայն աղոթքներով և ցուցումներով։"}</p>
+        </section>
         <section className="grid gap-1.5">
           <h2 className={sheetTitle}>Լեզու</h2>
           <div className="paper-card flex gap-1 rounded-card p-1.5" role="group" aria-label="Լեզու">

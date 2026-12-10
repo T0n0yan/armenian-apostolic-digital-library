@@ -14,6 +14,7 @@ export const KIND_LABEL: Record<RowKind, string> = {
   sign: "Նշան (կանգնել, նստել…)",
   image: "Նկար",
   secret: "Ծածուկ աղոթքի նշում",
+  vary: "Փոխվում է ըստ օրվա (նշում)",
 };
 
 export const WHO_CHOICES: Array<[Who, string]> = [
@@ -57,6 +58,7 @@ export function newRow(kind: RowKind, page: number): BookRow {
     case "sign": return { k: "sign", page, sign: "↑" };
     case "image": return { k: "image", page, id: "", caption: "", file: "", w: 0, h: 0 };
     case "secret": return { k: "secret", page };
+    case "vary": return { k: "vary", page, title: "", a: "" };
   }
 }
 
@@ -82,6 +84,9 @@ const lines = (value: unknown) => {
   return value as string[];
 };
 
+const isIncipit = (value: unknown): value is [number, number] =>
+  Array.isArray(value) && value.length === 2 && value.every((item) => Number.isInteger(item) && item >= 0 && item < 1000);
+
 /** Ստուգում է խմբագրիչից եկած գիրքը (միայն ծանոթ դաշտերը, առանց ավելորդի)։ */
 export function checkBook(input: unknown): PataragBook {
   if (!isObject(input) || !Array.isArray(input.rows) || !isObject(input.music)) throw new Error("Սխալ գիրք");
@@ -89,7 +94,9 @@ export function checkBook(input: unknown): PataragBook {
   const rows = input.rows.map((value): BookRow => {
     if (!isObject(value) || typeof value.page !== "number" || !Number.isFinite(value.page)) throw new Error("Սխալ տող");
     const row = checkRow(value as Record<string, unknown> & { page: number });
-    const marked = value.check === true ? { ...row, check: true } : row;
+    const marked: BookRow = { ...row, ...(value.check === true ? { check: true } : {}),
+      ...(value.only === "short" || value.only === "full" ? { only: value.only } : {}),
+      ...(isIncipit(value.inc) ? { inc: [value.inc[0], value.inc[1]] as [number, number] } : {}) };
     return isDayKey(value.day) ? { ...marked, day: value.day } : marked;
   });
   const patches = Array.isArray(input.patches) && input.patches.every((id) => isText(id, 100)) ? input.patches as string[] : undefined;
@@ -112,6 +119,7 @@ function checkRow(value: Record<string, unknown> & { page: number }): BookRow {
       case "sign": if (!isText(value.sign, 20) || !(value.sign in SIGNS)) throw new Error("Սխալ նշան"); return { k: "sign", page, sign: value.sign };
       case "secret": return { k: "secret", page };
       case "explain": if (!isText(value.a)) throw new Error("Սխալ բացատրություն"); return { k: "explain", page, a: value.a };
+      case "vary": if (!isText(value.title, 300) || !isText(value.a)) throw new Error("Սխալ նշում"); return { k: "vary", page, title: value.title, a: value.a };
       case "image": {
         if (!isText(value.id, 100) || !isText(value.caption, 500) || !isText(value.file, 200) || typeof value.w !== "number" || typeof value.h !== "number") throw new Error("Սխալ նկար");
         const src = optionalText(value.src, 300);
@@ -137,6 +145,7 @@ export function rowSummary(row: BookRow) {
     : row.k === "h" ? row.g ?? row.a ?? ""
     : row.k === "rubric" ? (row.g ?? row.a ?? [])[0] ?? ""
     : row.k === "explain" ? row.a
+    : row.k === "vary" ? `փոխվում է. ${row.title}`
     : row.k === "sign" ? `նշան ${row.sign}`
     : row.k === "image" ? `նկար. ${row.caption}`
     : "ծածուկի նշում";

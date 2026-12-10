@@ -3,6 +3,7 @@
 // (patches-ում գրանցվում է id-ն)։ Չգտնված տողերի դեպքում բաց է թողնվում, գիրքը չի փչանում։
 import type { BookRow, Music, PataragBook, Side } from "./patarag-book";
 import type { DayKey } from "./patarag-day";
+import { applyGrqouyk } from "./patarag-grqouyk";
 
 export type Patch = { id: string; note: string; apply: (rows: BookRow[], music: Record<string, Music>) => void };
 
@@ -148,6 +149,11 @@ export const PATCHES: Patch[] = [
         row.day = key;
       }
     },
+  },
+  {
+    id: "2026-12-10-grqouyk",
+    note: "Claude. Սպիտակ գրքույկը՝ հիմնական տեսք («Գրքույկ»). քահանայի աղոթքներից՝ սկիզբը, օրից կախված տեղերի նշումներ, գրքույկի հավելումները",
+    apply(rows) { applyGrqouyk(rows); },
   },
 ];
 

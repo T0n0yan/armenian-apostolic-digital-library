@@ -163,7 +163,7 @@ test("Պատարագամատույց. Claude-ի փոփոխությունները
   assert.ok(checkBook(patched).rows.length === patched.rows.length);
   // Ճաշու սաղմոսն ու շարականը՝ ցուցման տակ, հարցերի համարները՝ բացատրություններում
   const chashu = at((row) => row.k === "rubric" && JSON.stringify(row).includes("զՃաշու սաղմոսն"));
-  assert.ok(JSON.stringify(patched.rows.slice(chashu + 1, chashu + 6)).includes("Զթագաւորն փառաց Քրիստոս"));
+  assert.ok(JSON.stringify(patched.rows.slice(chashu + 1, chashu + 8)).includes("Զթագաւորն փառաց Քրիստոս"));
   for (const number of ["3", "5", "7", "9"]) assert.ok(patched.rows.some((row) => row.k === "explain" && row.a.endsWith(`⚑ Հարց ${number}`)), number);
 });
 
