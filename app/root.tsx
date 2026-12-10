@@ -358,10 +358,11 @@ export default function App({ loaderData }: Route.ComponentProps) {
 
   // Tells the site once that this device has visited, for the admin's visitor list. A random id
   // stays in the browser; nothing else is sent. Once per device: each request costs the free plan.
+  // «-geo» բանալին նոր է. հին սարքերը մեկ անգամ ևս կուղարկեն, որ նրանց մոտավոր տեղն էլ երևա քարտեզում։
   useEffect(() => {
     let visitorId = "";
     try {
-      if (localStorage.getItem("library-presence-sent") === "1") return;
+      if (localStorage.getItem("library-presence-geo") === "1") return;
       visitorId = localStorage.getItem("library-visitor") ?? "";
       if (!visitorId) { visitorId = crypto.randomUUID(); localStorage.setItem("library-visitor", visitorId); }
     } catch { return; }
@@ -370,7 +371,7 @@ export default function App({ loaderData }: Route.ComponentProps) {
       : /Android/u.test(agent) ? "android" : /Windows/u.test(agent) ? "windows" : /Macintosh|Mac OS X/u.test(agent) ? "macos" : /Linux|CrOS/u.test(agent) ? "linux" : "other";
     const inTelegram = Boolean((window as Window & { Telegram?: { WebApp?: { initData?: string } } }).Telegram?.WebApp?.initData);
     void fetch("/api/presence", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ visitorId, platform, inTelegram }), keepalive: true })
-      .then((response) => { if (response.ok) localStorage.setItem("library-presence-sent", "1"); })
+      .then((response) => { if (response.ok) localStorage.setItem("library-presence-geo", "1"); })
       .catch(() => null);
   }, []);
 

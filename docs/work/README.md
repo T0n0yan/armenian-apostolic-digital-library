@@ -25,6 +25,7 @@
 | **Եկեղեցական սպասք 3D** (`/church/symbols`) | միայն staging | `feat/church-vessels-3d` | Ձևերը ուղղել։ ⚠ Այս ճյուղը ստեղծված է staging-ից (մեջը 3D եկեղեցիներն ու Hallmark-ն են)։ Production-ի համար միայն իր 2 commit-ը (`15628ce`, `a2c2391`, կոդը՝ `app/vessels3d/`, `public/vessels/`) cherry-pick արվում է `feat/spiritual-guide`-ի վրա |
 | **3D եկեղեցիներ** (`/church-3d`, `/admin/places/:id/3d`) | միայն staging | `ccr-bdfaa82f-qj940k` (+ `claude/epic-dirac-eps7ml`-ի 1 commit-ը staging-ում չկա) | **Սպասման, production չի գնում։** Տիրոջ հակումը՝ ոչ թե ամեն եկեղեցու մոդել, այլ եկեղեցիների տիպեր/ձևեր՝ մասերի անուններով (ուսուցողական)։ Migrations 0054–0055 |
 | **Պատարագամատույց** (`/patarag`, միայն Սուրբ Պատարագ) | միայն staging | `feat/pataragamatuyc` | 2026-12-05՝ առանձին էջ, առանց D1/migration, «Կարգեր և վարքեր»-ից անկախ (կարող է production գնալ մենակ)։ Մենյուում հղում դեռ չկա։ Տերը նայում է staging-ում |
+| **Այցելուների քարտեզ** (`/admin` → «Որտեղից են մտնում») | միայն staging | `feat/visitor-geo` | Պատրաստ է staging-ում։ Production՝ տիրոջ խոսքով. migration 0077 |
 | Աստվածաշունչ | ոչ մի տեղ | նոր ճյուղ main-ից | Պլան չկա. սկսելիս նոր տող այստեղ |
 
 ## Ընդհանուր որոշումներ (բոլորը պետք է իմանան)

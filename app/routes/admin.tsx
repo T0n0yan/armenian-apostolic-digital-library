@@ -1,4 +1,5 @@
 import { env } from "cloudflare:workers";
+import mapCss from "maplibre-gl/dist/maplibre-gl.css?url";
 import { Activity, Ban, BookOpenText, Bot, Church, CirclePlay, Gauge, Check, Crown, MapPin, MonitorSmartphone, RefreshCw, ShieldCheck, UserPlus, Users } from "lucide-react";
 import { data, Form, Link, redirect, useNavigation, useSearchParams } from "react-router";
 import { useEffect, useState } from "react";
@@ -28,7 +29,11 @@ import { siteStats, type Platform } from "../data/presence.server";
 import { bumpCacheEpoch, dispatchCloudSync } from "../data/site-refresh.server";
 import { botStatus, connectBot, postGroupWelcome, readGroupWelcome, saveGroupWelcome } from "../data/telegram-bot-replies.server";
 import { RouteErrorPage } from "../components/error-page";
+import { VisitorMap } from "../components/visitor-map";
 import { formatYerevanDateTime } from "../utils/armenian-date";
+
+// Այցելուների քարտեզի կոճակների (+/−) և աղբյուրի նշանի ոճը։
+export const links: Route.LinksFunction = () => [{ rel: "stylesheet", href: mapCss }];
 
 export function meta() {
   return [{ title: "Կառավարում — Apostolic.am" }, { name: "robots", content: "noindex, nofollow" }];
@@ -421,6 +426,8 @@ function SiteStats({ stats }: { stats: NonNullable<Route.ComponentProps["loaderD
           </ul>
         )}
       </div>
+
+      {stats.places ? <VisitorMap stats={stats.places} /> : null}
 
     </section>
   );

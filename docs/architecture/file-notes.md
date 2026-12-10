@@ -266,6 +266,7 @@
 - `app/components/photo-upload-tiles.tsx` — Նկարների վերբեռնման սալիկներ (տոկոսով)։
 - `app/components/place-schedule.tsx` — Սրբավայրի ժամերի և մուտքի ընտրիչներ։
 - `app/components/places-map.tsx` — Սրբավայրերի քարտեզը (MapLibre)։
+- `app/components/visitor-map.tsx` — Ադմինի «Որտեղից են մտնում» քարտեզը. Հայաստան (մարզեր, քաղաքներ) և Աշխարհ, տակը՝ ցանկեր։
 - `app/components/prayer-layout-editor.tsx` — Աղոթքի ձևավորման խմբագիրը (ադմին)։
 - `app/components/prayer-layout-view.tsx` — Ձևավորված աղոթքը ցույց տալը։
 - `app/components/private-chat-presence.tsx` — Անձնական չատի «առցանց է» և չկարդացածների նշանը։
@@ -296,6 +297,8 @@
 
 - `app/utils/admin-permissions.ts` — Ադմինի իրավունքների ցանկը (ինչ կարող է անել տիրոջից բացի մյուս ադմինը)։
 - `app/utils/armenia-border.ts` — Հայաստանի սահմանի կոորդինատները։
+- `app/utils/armenia-regions.ts` — Հայաստանի 11 մարզերի սահմանները (OpenStreetMap, պարզեցված, ձեռքով չփոխել)։
+- `app/utils/visitor-geo.ts` — Այցելուների տեղի օգնականներ. մարզերի, երկրների, քաղաքների հայերեն անունները։
 - `app/utils/armenian-date.ts` — Ամսաթիվը և ժամը հայերեն գրելը։
 - `app/utils/audio-dock.ts` — Ձայնը չի կանգնում այլ էջ անցնելիս (ներքևի գոտի)։
 - `app/utils/background-playback.ts` — Ձայնը չի կանգնում բրաուզերից դուրս գալիս (հեռախոսում)։
@@ -493,6 +496,7 @@
 - `scripts/generate-logo.py` — «Կենաց ծառ» լոգոն։
 - `scripts/generate-parchment-texture.py` — Մագաղաթի (ճմրթված թղթի) ֆոնը։
 - `scripts/import-osm-places.py` — Հայաստանի եկեղեցիները OpenStreetMap-ից (staging-ի քարտեզի համար)։
+- `scripts/build-armenia-regions.py` — Մարզերի սահմանները OpenStreetMap-ից բերում և պարզեցնում է (`armenia-regions.ts`)։
 - `scripts/make-og-images.py` — Բաժինների նախադիտման նկարները (1200×630)։
 - `scripts/make-story-backgrounds.py` — «Նկարով կիսվել»-ի ֆոները։
 - `scripts/split-trchnatar.py` — Թռչնատառ տառատեսակը բաժանում է ըստ տառի (արագ բեռնման համար)։
