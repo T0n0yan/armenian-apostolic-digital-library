@@ -340,23 +340,43 @@ export default function App({ loaderData }: Route.ComponentProps) {
     return () => timers.forEach((timer) => window.clearTimeout(timer));
   }, [pathname]);
 
-  // Tells the site once that this device has visited, for the admin's visitor list. A random id
-  // stays in the browser; nothing else is sent. Once per device: each request costs the free plan.
-  // «-geo» բանալին նոր է. հին սարքերը մեկ անգամ ևս կուղարկեն, որ նրանց մոտավոր տեղն էլ երևա քարտեզում։
+  // Իրական այցելու. օրը մեկ անգամ ամեն սարքից, բայց միայն իրական գործողությունից հետո՝ էջը 10 վրկ
+  // տեսանելի է եղել, կամ ոլորել/սեղմել են։ Ռոբոտները դա չեն անում։ Պատահական համարը մնում է բրաուզերում,
+  // հաշիվ կամ IP չի ուղարկվում։ Նույն հարցումով թարմանում է նաև սարքի տեսակը և մոտավոր տեղը (քարտեզի համար)։
   useEffect(() => {
+    let today = "";
     let visitorId = "";
     try {
-      if (localStorage.getItem("library-presence-geo") === "1") return;
+      today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Yerevan" }).format(new Date());
+      if (localStorage.getItem("library-visit-day") === today) return;
       visitorId = localStorage.getItem("library-visitor") ?? "";
       if (!visitorId) { visitorId = crypto.randomUUID(); localStorage.setItem("library-visitor", visitorId); }
     } catch { return; }
-    const agent = navigator.userAgent;
-    const platform = /iPhone|iPad|iPod/u.test(agent) || (/Macintosh/u.test(agent) && navigator.maxTouchPoints > 1) ? "ios"
-      : /Android/u.test(agent) ? "android" : /Windows/u.test(agent) ? "windows" : /Macintosh|Mac OS X/u.test(agent) ? "macos" : /Linux|CrOS/u.test(agent) ? "linux" : "other";
-    const inTelegram = Boolean((window as Window & { Telegram?: { WebApp?: { initData?: string } } }).Telegram?.WebApp?.initData);
-    void fetch("/api/presence", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ visitorId, platform, inTelegram }), keepalive: true })
-      .then((response) => { if (response.ok) localStorage.setItem("library-presence-geo", "1"); })
-      .catch(() => null);
+    if (navigator.webdriver) return;
+    let seconds = 0;
+    let done = false;
+    const events = ["scroll", "pointerdown", "keydown", "touchstart"] as const;
+    const stop = () => {
+      window.clearInterval(timer);
+      for (const name of events) window.removeEventListener(name, send, true);
+    };
+    function send() {
+      if (done) return;
+      done = true;
+      stop();
+      const agent = navigator.userAgent;
+      const platform = /iPhone|iPad|iPod/u.test(agent) || (/Macintosh/u.test(agent) && navigator.maxTouchPoints > 1) ? "ios"
+        : /Android/u.test(agent) ? "android" : /Windows/u.test(agent) ? "windows" : /Macintosh|Mac OS X/u.test(agent) ? "macos" : /Linux|CrOS/u.test(agent) ? "linux" : "other";
+      const inTelegram = Boolean((window as Window & { Telegram?: { WebApp?: { initData?: string } } }).Telegram?.WebApp?.initData);
+      void fetch("/api/presence", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ visitorId, platform, inTelegram, daily: true }), keepalive: true })
+        .then((response) => { if (response.ok) localStorage.setItem("library-visit-day", today); })
+        .catch(() => null);
+    }
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible" && ++seconds >= 10) send();
+    }, 1000);
+    for (const name of events) window.addEventListener(name, send, { capture: true, passive: true });
+    return stop;
   }, []);
 
   // After a new deploy, an open page may ask for scripts that no longer exist; reload it once

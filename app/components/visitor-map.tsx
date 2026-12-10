@@ -2,7 +2,7 @@ import { Globe2, MapPin } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { ARMENIA_BOUNDS } from "../utils/armenia-border";
-import { MAP_ATTRIBUTION, MAP_PALETTES, mapStyle, type MapTheme } from "../utils/map-style";
+import { MAP_PALETTES, mapStyle, type MapTheme } from "../utils/map-style";
 import { AM_REGIONS, cityName, countryName, type LocationStats } from "../utils/visitor-geo";
 // maplibre-gl 6-ի worker-ը առանձին ֆայլ է (տես places-map.tsx)։
 import maplibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
@@ -83,7 +83,8 @@ export function VisitorMap({ stats }: { stats: LocationStats }) {
         // Մկնիկի անիվը ոլորում է էջը, ոչ թե քարտեզը. մեծացնելու համար՝ +/− կոճակները կամ երկու մատով։
         map.scrollZoom.disable();
         map.addControl(new maplibre.NavigationControl({ showCompass: false }), "top-right");
-        map.addControl(new maplibre.AttributionControl({ compact: true, customAttribution: MAP_ATTRIBUTION }));
+        // Աղբյուրի նշանը գալիս է OpenFreeMap-ից. մերը չենք ավելացնում, որ չկրկնվի։
+        map.addControl(new maplibre.AttributionControl({ compact: true }));
         mapRef.current = map;
         const m = map;
 
@@ -165,7 +166,11 @@ export function VisitorMap({ stats }: { stats: LocationStats }) {
 
   const tabClass = (active: boolean) => `inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-control border-0 bg-transparent text-[13px] font-bold ${active ? "chip-on text-gold-bright" : "text-muted"}`;
   const regionRows = Object.keys(AM_REGIONS)
-    .map((code) => ({ key: code, label: AM_REGIONS[code], count: regionCount.get(code) ?? 0 }))
+    .map((code) => {
+      // Քանիսն են տեղորոշումից (ճշգրիտ), մնացածը՝ IP-ով։
+      const precise = stats.regions.find((row) => row.code === code)?.precise ?? 0;
+      return { key: code, label: precise ? `${AM_REGIONS[code]} (${precise}-ը՝ ճշգրիտ)` : AM_REGIONS[code], count: regionCount.get(code) ?? 0 };
+    })
     .filter((row) => row.count > 0).sort((a, b) => b.count - a.count);
   const armeniaCities = topRows(stats.cities.filter((row) => row.country === "AM").map((row) => ({ key: row.city, label: cityName(row.city, "AM"), count: row.count })));
   const worldCities = topRows(stats.cities.filter((row) => row.country !== "AM").map((row) => ({ key: `${row.country}:${row.city}`, label: `${row.city}, ${countryName(row.country)}`, count: row.count })));

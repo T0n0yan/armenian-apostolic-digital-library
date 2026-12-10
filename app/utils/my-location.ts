@@ -1,6 +1,7 @@
 /**
- * The reader's position for «Իմ մոտակայքում», asked only when they press the button. It stays on
- * the phone: the nearby places are worked out here, nothing is sent to the site.
+ * The reader's position for «Իմ մոտակայքում», asked only when they press the button. The nearby
+ * places are worked out on the phone; the coordinates are not sent. Only the province (marz) goes to
+ * the anonymous visit statistics (utils/region-report.ts).
  * In Telegram's Mini App the position comes from Telegram's own location access (Bot API 8.0),
  * elsewhere from the browser.
  */
@@ -73,6 +74,13 @@ function fromBrowser(precise: boolean) {
 }
 
 export async function findMyPosition({ precise = false }: { precise?: boolean } = {}): Promise<MyPosition> {
+  const position = await findPosition(precise);
+  // Վիճակագրության համար՝ միայն մարզը (հեռախոսում որոշված), տես utils/region-report.ts։
+  void import("./region-report").then(({ reportRegion }) => reportRegion(position.latitude, position.longitude)).catch(() => null);
+  return position;
+}
+
+async function findPosition(precise: boolean): Promise<MyPosition> {
   const manager = telegramLocation();
   if (manager) {
     try { return await fromTelegram(manager); } catch (failure) { if (failure === "denied") throw failure; }

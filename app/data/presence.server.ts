@@ -1,4 +1,5 @@
 import { amRegionCode, type LocationStats } from "../utils/visitor-geo";
+import { botStats, realVisitorStats } from "./visitors.server";
 
 export type Platform = "ios" | "android" | "windows" | "macos" | "linux" | "other";
 const PLATFORMS: Platform[] = ["ios", "android", "windows", "macos", "linux", "other"];
@@ -52,11 +53,22 @@ export async function touchPresence(database: D1Database, entry: { visitorId: st
   ).bind(entry.visitorId, entry.platform, entry.inTelegram ? 1 : 0, place.country, place.regionCode, place.region, place.city, place.latitude, place.longitude).run();
 }
 
+/** Ճշգրիտ մարզը՝ ընթերցողի թույլատրած տեղորոշումից (հեռախոսում որոշված կոդ, առանց կոորդինատների)։ */
+export async function setPreciseRegion(database: D1Database, entry: { visitorId: string; platform: Platform; region: string }) {
+  await database.prepare(
+    `INSERT INTO site_presence (visitor_id, platform, precise_region) VALUES (?, ?, ?)
+     ON CONFLICT (visitor_id) DO UPDATE SET precise_region = excluded.precise_region`,
+  ).bind(entry.visitorId, entry.platform, entry.region).run();
+}
+
 /** Ադմինի քարտեզի թվերը. մարզեր, քաղաքներ (կետով), երկրներ։ */
 export async function locationStats(database: D1Database): Promise<LocationStats> {
   const [regions, cities, countries] = await Promise.all([
-    database.prepare(`SELECT region_code AS code, COUNT(*) AS count FROM site_presence
-      WHERE country = 'AM' AND region_code IS NOT NULL GROUP BY region_code ORDER BY count DESC`).all<{ code: string; count: number }>(),
+    // Ճշգրիտ մարզը (տեղորոշումից) առաջնային է IP-ով որոշվածից։
+    database.prepare(`SELECT COALESCE(precise_region, region_code) AS code, COUNT(*) AS count,
+        SUM(CASE WHEN precise_region IS NOT NULL THEN 1 ELSE 0 END) AS precise FROM site_presence
+      WHERE precise_region IS NOT NULL OR (country = 'AM' AND region_code IS NOT NULL)
+      GROUP BY COALESCE(precise_region, region_code) ORDER BY count DESC`).all<{ code: string; count: number; precise: number }>(),
     database.prepare(`SELECT city, country, AVG(latitude) AS latitude, AVG(longitude) AS longitude, COUNT(*) AS count FROM site_presence
       WHERE city IS NOT NULL AND latitude IS NOT NULL AND longitude IS NOT NULL
       GROUP BY country, city ORDER BY count DESC LIMIT 400`).all<{ city: string; country: string; latitude: number; longitude: number; count: number }>(),
@@ -76,7 +88,7 @@ export async function locationStats(database: D1Database): Promise<LocationStats
  * its first visit once; see app/root.tsx).
  */
 export async function siteStats(database: D1Database) {
-  const [accounts, devices, visitors, places] = await Promise.all([
+  const [accounts, devices, visitors, places, real, bots] = await Promise.all([
     database.prepare(`SELECT COUNT(*) AS total,
         SUM(CASE WHEN telegram_id LIKE 'google:%' THEN 1 ELSE 0 END) AS google,
         SUM(CASE WHEN created_at >= strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-7 days') THEN 1 ELSE 0 END) AS week
@@ -89,6 +101,8 @@ export async function siteStats(database: D1Database) {
       FROM site_presence`).first<{ total: number; week: number | null }>(),
     // Migration-ից առաջ սյունակները չկան. այդ դեպքում քարտեզը պարզապես չի երևում։
     locationStats(database).catch(() => null),
+    realVisitorStats(database).catch(() => null),
+    botStats(database).catch(() => null),
   ]);
   const total = accounts?.total ?? 0;
   const google = accounts?.google ?? 0;
@@ -97,5 +111,7 @@ export async function siteStats(database: D1Database) {
     devices: devices.results,
     visitors: { total: visitors?.total ?? 0, week: visitors?.week ?? 0 },
     places,
+    real,
+    bots,
   };
 }
