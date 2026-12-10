@@ -902,13 +902,31 @@ flowchart TD
   A --> SP["Կիրակնօրյա պատուհան · Նախադիտում (ժամանակավոր)"]
   U --> MI["Մեդիայի հաշվառում (առանց ջնջելու)"]
   A --> VM["«Որտեղից են մտնում»՝ քարտեզ<br/>Հայաստան (մարզեր + քաղաքներ) / Աշխարհ (քաղաքներ)"]
+  A --> RV["Իրական այցելուներ (visitor_days)<br/>Ռոբոտներ (bot_hits)"]
 ```
+
+### Իրական այցելուներ և ռոբոտներ
+
+```mermaid
+flowchart LR
+  P["Բրաուզեր (root.tsx)<br/>10 վրկ տեսանելի կամ ոլորել/սեղմել,<br/>օրը մեկ անգամ (library-visit-day)"] -->|"/api/presence { daily: true }"| F{"User-Agent-ը ռոբո՞տ է<br/>(utils/bots.ts)"}
+  F -->|"ոչ"| VD[("visitor_days<br/>visitor_id + օր (Երևան)")]
+  F -->|"այո"| X["ոչինչ չի գրվում"]
+  R["Ռոբոտ (Google, Bing, GPTBot…)"] -->|"ամեն HTML էջ"| WK["workers/app.ts countBotPage()<br/>(քեշից առաջ)"] --> BH[("bot_hits<br/>օր + ռոբոտ + էջեր")]
+  VD --> ADM2["/admin → RealVisitors, BotVisits<br/>(components/visitor-stats.tsx)"]
+  BH --> ADM2
+```
+
+- «Իրական այցելու» = եզակի սարք (պատահական համար), առանց ռոբոտների, իրական գործողությամբ։ Ընդամենը, 30/7 օր, այսօր,
+  վերադարձողներ (2+ տարբեր օր), ամիսներով։ Հին «Այցելած սարքեր»-ը (`site_presence`) ներառում է ռոբոտներ (մինչև migration 0079)։
+- Ռոբոտների ցանկը՝ `BOTS` (`app/utils/bots.ts`), առաջինը համընկնողն է հաղթում։ Նոր ռոբոտ՝ նոր տող այնտեղ + թեստ (`tests/bots.test.ts`)։
+  `public/`-ի ֆայլերը (robots.txt) Worker-ին չեն հասնում, ուստի չեն հաշվվում։ Cloudflare-ի «Block AI bots»-ով արգելվածները նույնպես։
 
 ### Որտեղից են մտնում (այցելուների քարտեզ)
 
 ```mermaid
 flowchart LR
-  B["Բրաուզեր (root.tsx)<br/>մեկ անգամ ամեն սարքից"] -->|"/api/presence"| W["Worker. request.cf<br/>երկիր, մարզ, քաղաք, կետ"]
+  B["Բրաուզեր (root.tsx)<br/>օրը մեկ անգամ, իրական գործողությունից հետո"] -->|"/api/presence"| W["Worker. request.cf<br/>երկիր, մարզ, քաղաք, կետ"]
   W --> T[("site_presence<br/>country, region_code, city, latitude, longitude")]
   T -->|"locationStats()"| ADM["/admin → VisitorMap<br/>(maplibre, միայն այս էջում)"]
   RG["app/utils/armenia-regions.ts<br/>(OSM, scripts/build-armenia-regions.py)"] --> ADM
@@ -916,7 +934,7 @@ flowchart LR
 
 - Տեղը մոտավոր է (IP-ով, քաղաքի ճշտությամբ). բջջային ինտերնետը հաճախ երևում է Երևանում։ Կետը կլորացված է 2 նիշով։
 - Մարզի կոդը՝ ISO 3166-2:AM (`AM_REGIONS`, `app/utils/visitor-geo.ts`). երկրների/քաղաքների հայերեն անունները՝ նույն ֆայլում։
-- Բրաուզերի նշանը `library-presence-geo` է (նախկինում `library-presence-sent`). հին սարքերը մեկ անգամ ևս են ուղարկում։
+- Migration 0079-ից տեղը թարմանում է նույն օրական հարցումով (`library-visit-day`). հին `library-presence-geo`/`-sent` նշանները այլևս չեն օգտագործվում։
 - **Ճշգրիտ մարզ** (migration 0078, `precise_region`). երբ ընթերցողը թույլ է տալիս տեղորոշումը (`findMyPosition`.
   «Իմ մոտակայքում», եկեղեցու հիշեցում, նոր սրբավայր, նշումներ), հեռախոսում `regionAt()`-ը (`utils/region-report.ts`)
   որոշում է մարզը, և `/api/presence`-ին գնում է միայն կոդը (`{ region }`), կոորդինատները՝ ոչ։ Մեկ անգամ ամեն մարզի համար

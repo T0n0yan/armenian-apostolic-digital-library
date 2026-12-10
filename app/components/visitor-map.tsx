@@ -2,7 +2,7 @@ import { Globe2, MapPin } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { ARMENIA_BOUNDS } from "../utils/armenia-border";
-import { MAP_ATTRIBUTION, MAP_PALETTES, mapStyle, type MapTheme } from "../utils/map-style";
+import { MAP_PALETTES, mapStyle, type MapTheme } from "../utils/map-style";
 import { AM_REGIONS, cityName, countryName, type LocationStats } from "../utils/visitor-geo";
 // maplibre-gl 6-ի worker-ը առանձին ֆայլ է (տես places-map.tsx)։
 import maplibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
@@ -83,7 +83,8 @@ export function VisitorMap({ stats }: { stats: LocationStats }) {
         // Մկնիկի անիվը ոլորում է էջը, ոչ թե քարտեզը. մեծացնելու համար՝ +/− կոճակները կամ երկու մատով։
         map.scrollZoom.disable();
         map.addControl(new maplibre.NavigationControl({ showCompass: false }), "top-right");
-        map.addControl(new maplibre.AttributionControl({ compact: true, customAttribution: MAP_ATTRIBUTION }));
+        // Աղբյուրի նշանը գալիս է OpenFreeMap-ից. մերը չենք ավելացնում, որ չկրկնվի։
+        map.addControl(new maplibre.AttributionControl({ compact: true }));
         mapRef.current = map;
         const m = map;
 

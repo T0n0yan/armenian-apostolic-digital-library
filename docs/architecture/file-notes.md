@@ -298,6 +298,9 @@
 - `app/utils/admin-permissions.ts` — Ադմինի իրավունքների ցանկը (ինչ կարող է անել տիրոջից բացի մյուս ադմինը)։
 - `app/utils/armenia-border.ts` — Հայաստանի սահմանի կոորդինատները։
 - `app/utils/armenia-regions.ts` — Հայաստանի 11 մարզերի սահմանները (OpenStreetMap, պարզեցված, ձեռքով չփոխել)։
+- `app/utils/bots.ts` — Ռոբոտների ցանկը (Google, Bing, GPTBot…) և նրանց ճանաչումը ըստ User-Agent-ի։
+- `app/components/visitor-stats.tsx` — Ադմինի «Իրական այցելուներ» և «Ռոբոտներ» բլոկները։
+- `app/data/visitors.server.ts` — Իրական այցելուների (օրերով) և ռոբոտների էջերի գրառումն ու թվերը։
 - `app/utils/region-report.ts` — Տեղորոշումից հեռախոսում որոշում է մարզը և վիճակագրությանը ուղարկում միայն մարզը։
 - `app/utils/visitor-geo.ts` — Այցելուների տեղի օգնականներ. մարզերի, երկրների, քաղաքների հայերեն անունները։
 - `app/utils/armenian-date.ts` — Ամսաթիվը և ժամը հայերեն գրելը։

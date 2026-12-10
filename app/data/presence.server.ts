@@ -1,4 +1,5 @@
 import { amRegionCode, type LocationStats } from "../utils/visitor-geo";
+import { botStats, realVisitorStats } from "./visitors.server";
 
 export type Platform = "ios" | "android" | "windows" | "macos" | "linux" | "other";
 const PLATFORMS: Platform[] = ["ios", "android", "windows", "macos", "linux", "other"];
@@ -87,7 +88,7 @@ export async function locationStats(database: D1Database): Promise<LocationStats
  * its first visit once; see app/root.tsx).
  */
 export async function siteStats(database: D1Database) {
-  const [accounts, devices, visitors, places] = await Promise.all([
+  const [accounts, devices, visitors, places, real, bots] = await Promise.all([
     database.prepare(`SELECT COUNT(*) AS total,
         SUM(CASE WHEN telegram_id LIKE 'google:%' THEN 1 ELSE 0 END) AS google,
         SUM(CASE WHEN created_at >= strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-7 days') THEN 1 ELSE 0 END) AS week
@@ -100,6 +101,8 @@ export async function siteStats(database: D1Database) {
       FROM site_presence`).first<{ total: number; week: number | null }>(),
     // Migration-ից առաջ սյունակները չկան. այդ դեպքում քարտեզը պարզապես չի երևում։
     locationStats(database).catch(() => null),
+    realVisitorStats(database).catch(() => null),
+    botStats(database).catch(() => null),
   ]);
   const total = accounts?.total ?? 0;
   const google = accounts?.google ?? 0;
@@ -108,5 +111,7 @@ export async function siteStats(database: D1Database) {
     devices: devices.results,
     visitors: { total: visitors?.total ?? 0, week: visitors?.week ?? 0 },
     places,
+    real,
+    bots,
   };
 }
