@@ -105,6 +105,7 @@ export function RowEditor({ initial, music, title, onSave, onClose, onDelete }: 
       a: initial.k === "say" ? parasToText(initial.a?.paras ?? []) : initial.k === "rubric" ? linesToText(initial.a) : initial.k === "h" || initial.k === "explain" || initial.k === "vary" ? initial.a ?? "" : "",
       gLabel: initial.k === "say" ? initial.g?.label ?? "" : "",
       aLabel: initial.k === "say" ? initial.a?.label ?? "" : "",
+      bk: initial.k === "say" ? initial.bk?.t ?? "" : "",
     });
     const id = initial.k === "say" ? initial.music ?? "" : "";
     setMusicId(id);
@@ -126,6 +127,9 @@ export function RowEditor({ initial, music, title, onSave, onClose, onDelete }: 
         ...(id ? { music: id } : {}),
       };
       if (!id) delete next.music;
+      // Գրքույկի գրաբարը («Գրքույկ» տեսք). դատարկ՝ կապույտինն է երևում
+      if (row.bk && texts.bk.trim()) next = { ...next, bk: { ...row.bk, t: texts.bk.trim() } };
+      else delete next.bk;
       if (id) change = { id, entry: { file: null, title: musicEntry.title.trim(), ...(musicEntry.abc?.trim() ? { abc: musicEntry.abc.trim() } : {}) } };
     } else if (row.k === "rubric") next = { ...row, g: textToLines(texts.g), a: textToLines(texts.a) };
     else if (row.k === "h") next = { ...row, g: texts.g.trim(), a: texts.a.trim() };
@@ -153,6 +157,11 @@ export function RowEditor({ initial, music, title, onSave, onClose, onDelete }: 
             {WHO_CHOICES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
         </Field>
+        {row.bk ? (
+          <Field label="Գրաբար՝ գրքույկից («Գրքույկ» տեսք)" hint="Ամեն տող՝ առանձին պարբերություն։ Ներքևի «Գրաբար»-ը կապույտ գրքինն է («Ամբողջական» տեսք)։">
+            <textarea className={area} value={texts.bk} onChange={set("bk")} lang="hy" />
+          </Field>
+        ) : null}
         <Field label="Գրաբար" hint="Ամեն տող՝ առանձին պարբերություն։ **…**՝ թավ (բարձրաձայն/երգվող)։ Դատարկ տող՝ բացատ։ [[ծածուկ]]՝ ծածուկ աղոթքի նշում։">
           <input className={fieldControl} value={texts.gLabel} onChange={set("gLabel")} placeholder="Անունը գրաբար (օր.՝ Դպիրքն), դատարկ՝ ինքնաբերաբար" />
           <textarea className={area} value={texts.g} onChange={set("g")} lang="hy" />

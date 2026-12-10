@@ -1,5 +1,5 @@
 // Պատարագամատույցի խմբագրիչ (staging). տողերի տեսակները, տեքստ ↔ պարբերություններ, ստուգում։
-import type { BookRow, Music, Para, PataragBook, Side, Who } from "./patarag-book";
+import type { Booklet, BookRow, Music, Para, PataragBook, Side, Who } from "./patarag-book";
 import { SIGNS } from "./patarag-book";
 import { isDayKey } from "./patarag-day";
 
@@ -84,6 +84,14 @@ const lines = (value: unknown) => {
   return value as string[];
 };
 
+const WHO_KEYS = ["priest", "deacon", "choir", "people", "all", "bishop", "label", "cont"];
+/** Գրքույկի գրաբարը (տե՛ս Booklet)։ */
+const booklet = (value: unknown): Booklet | undefined => {
+  if (!isObject(value) || !isText(value.t, 20_000)) return undefined;
+  return { t: value.t, ...(isText(value.l, 300) ? { l: value.l } : {}),
+    ...(typeof value.w === "string" && WHO_KEYS.includes(value.w) ? { w: value.w as Who } : {}) };
+};
+
 const isIncipit = (value: unknown): value is [number, number] =>
   Array.isArray(value) && value.length === 2 && value.every((item) => Number.isInteger(item) && item >= 0 && item < 1000);
 
@@ -96,7 +104,8 @@ export function checkBook(input: unknown): PataragBook {
     const row = checkRow(value as Record<string, unknown> & { page: number });
     const marked: BookRow = { ...row, ...(value.check === true ? { check: true } : {}),
       ...(value.only === "short" || value.only === "full" ? { only: value.only } : {}),
-      ...(isIncipit(value.inc) ? { inc: [value.inc[0], value.inc[1]] as [number, number] } : {}) };
+      ...(isIncipit(value.inc) ? { inc: [value.inc[0], value.inc[1]] as [number, number] } : {}),
+      ...(booklet(value.bk) ? { bk: booklet(value.bk) } : {}) };
     return isDayKey(value.day) ? { ...marked, day: value.day } : marked;
   });
   const patches = Array.isArray(input.patches) && input.patches.every((id) => isText(id, 100)) ? input.patches as string[] : undefined;

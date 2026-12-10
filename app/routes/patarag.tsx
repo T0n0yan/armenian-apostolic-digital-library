@@ -12,7 +12,7 @@ import { type Ask, ConfirmSheet, HistorySheet, insertRow, KindPicker, RowEditor,
 import { editorEnabled, loadPataragBook } from "../data/patarag-book.server";
 import {
   type BookFont, type BookRow, type BookView, type Music as MusicScan, type Para, type SavedPlace, type Side, type TextMode,
-  hasText, headingText, imageSrc, incipitParas, isFreshPlace, isPeople, sameVoice, SECRET_NOTE, sectionsOf, SIGNS, visibleIn, WHO_LABEL,
+  BOOKLET_SPEAKERS, bookletRow, hasText, headingText, imageSrc, incipitParas, isFreshPlace, isPeople, sameVoice, SECRET_NOTE, sectionsOf, SIGNS, visibleIn, WHO_LABEL,
 } from "../utils/patarag-book";
 import { rowSummary } from "../utils/patarag-edit";
 import { liturgyDay, yerevanToday } from "../utils/patarag-day";
@@ -149,7 +149,7 @@ function Paragraphs({ paras, look, muted }: { paras: Para[]; look: Look; muted?:
 }
 
 const SPEAKER_WORDS: Record<string, true> = Object.fromEntries(
-  [...Object.values(WHO_LABEL.grabar), ...Object.values(WHO_LABEL.ashkharhabar), "Քահանայ"].map((label) => [label, true]),
+  [...Object.values(WHO_LABEL.grabar), ...Object.values(WHO_LABEL.ashkharhabar), "Քահանայ", ...BOOKLET_SPEAKERS].map((label) => [label, true]),
 );
 
 type RowProps = {
@@ -163,8 +163,10 @@ type RowProps = {
 const quickEdit = "absolute top-1.5 right-1.5 z-[1] grid size-8 cursor-pointer place-items-center rounded-full border border-edge bg-subtle text-muted";
 type Picture = { src: string; caption: string; wide?: boolean };
 
-function Row({ row, index, mode, view, look, open, notesOpen, continued, whole, onWhole, music, onToggle, onNotes, onShow, onQuickEdit, onQuickDelete }: RowProps): ReactNode {
+function Row({ row: original, index, mode, view, look, open, notesOpen, continued, whole, onWhole, music, onToggle, onNotes, onShow, onQuickEdit, onQuickDelete }: RowProps): ReactNode {
   const id = `r-${index}`;
+  // «Գրքույկ» տեսքում գրաբարը՝ գրքույկից
+  const { row, cut: bookCut } = bookletRow(original, view, whole);
   // Խմբագրիչ. կարմիր «⚑ Ստուգել» և տողի վրա մատիտ (կարդալու ռեժիմում)
   const marks = { ...(row.check ? { "data-check": "" } : {}), ...(onQuickEdit ? { "data-edit": "" } : {}) };
   const edit = onQuickEdit ? (
@@ -258,9 +260,9 @@ function Row({ row, index, mode, view, look, open, notesOpen, continued, whole, 
   const scan = row.music ? music[row.music] : undefined;
   // Գրքույկ. պատարագչի աղոթքից՝ միայն սկիզբը «…»-ով, կոճակով բացվում է ամբողջը
   const short = (value?: Side) => value && row.inc && view === "short" && !whole ? incipitParas(value, row.inc) : null;
-  const cut = Boolean(short(shown)?.cut);
+  const cut = bookCut || Boolean(short(shown)?.cut);
   const textOf = (value: Side) => short(value)?.paras ?? value.paras;
-  const more = cut || (whole && row.inc && view === "short") ? (
+  const more = cut || (whole && original.inc && view === "short") ? (
     <button type="button" className="inline-flex min-h-8 cursor-pointer items-center gap-1 justify-self-start rounded-full border border-edge bg-subtle px-2.5 text-[12.5px] font-semibold text-muted"
       aria-expanded={whole} onClick={() => onWhole(index)}>
       <ChevronDown aria-hidden="true" size={13} className={whole ? "rotate-180" : ""} />{whole ? "Կարճ" : "Ամբողջ աղոթքը"}

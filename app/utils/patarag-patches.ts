@@ -3,7 +3,7 @@
 // (patches-ում գրանցվում է id-ն)։ Չգտնված տողերի դեպքում բաց է թողնվում, գիրքը չի փչանում։
 import type { BookRow, Music, PataragBook, Side } from "./patarag-book";
 import type { DayKey } from "./patarag-day";
-import { applyGrqouyk, clearGrqouyk } from "./patarag-grqouyk";
+import { applyGrqouyk, applyGrqouykText, clearGrqouyk } from "./patarag-grqouyk";
 
 export type Patch = { id: string; note: string; apply: (rows: BookRow[], music: Record<string, Music>) => void };
 
@@ -159,6 +159,11 @@ export const PATCHES: Patch[] = [
     id: "2026-12-10-grqouyk-2",
     note: "Claude. Գրքույկի տեսքը՝ կրկին կիրառված (առաջինը տիրոջ ջնջած տողերի պատճառով կիսատ էր մնացել)",
     apply(rows) { clearGrqouyk(rows); applyGrqouyk(rows); },
+  },
+  {
+    id: "2026-12-10-grqouyk-text",
+    note: "Claude. «Գրքույկ» տեսքի գրաբարը՝ բառ առ բառ սպիտակ գրքույկից (կետադրություն, բառեր, խոսողներ, ցուցումներ)",
+    apply(rows) { applyGrqouykText(rows); },
   },
 ];
 

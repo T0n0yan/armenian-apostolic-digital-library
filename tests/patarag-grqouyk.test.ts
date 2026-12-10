@@ -4,15 +4,18 @@ import test from "node:test";
 
 import { checkBook } from "../app/utils/patarag-edit";
 import { applyPatches } from "../app/utils/patarag-patches";
-import { applyGrqouyk, clearGrqouyk } from "../app/utils/patarag-grqouyk";
-import { incipitParas, type PataragBook, visibleIn } from "../app/utils/patarag-book";
+import { applyGrqouyk, applyGrqouykText, clearGrqouyk } from "../app/utils/patarag-grqouyk";
+import { bookletRow, incipitParas, type PataragBook, sameVoice, visibleIn } from "../app/utils/patarag-book";
 
 const book = JSON.parse(readFileSync("app/data/patarag-book.json", "utf8")) as PataragBook;
 const text = (row: PataragBook["rows"][number]) => JSON.stringify(row);
 
 test("Գրքույկ. բոլոր քայլերը գտնում են իրենց տողը (մինչ այդ եղած փոփոխություններից հետո)", () => {
-  const before = applyPatches({ ...book, patches: ["2026-12-10-grqouyk", "2026-12-10-grqouyk-2"] }).book;
-  assert.deepEqual(applyGrqouyk(structuredClone(before.rows)).map((step) => step.has), []);
+  const before = applyPatches({ ...book, patches: ["2026-12-10-grqouyk", "2026-12-10-grqouyk-2", "2026-12-10-grqouyk-text"] }).book;
+  const rows = structuredClone(before.rows);
+  assert.deepEqual(applyGrqouyk(rows).map((step) => step.has), []);
+  // «Ամեն» կրկնված տողը տերը ավելացրել է միայն staging-ում (ռեպոյի գրքում չկա)
+  assert.deepEqual(applyGrqouykText(rows).map((step) => step.has).filter((has) => has !== '"t":"Ամեն"'), []);
 });
 
 test("Գրքույկ. քահանայի աղոթքներից՝ սկիզբը, ավելորդը՝ միայն «Ամբողջական»-ում, գրքույկի հավելումները՝ միայն «Գրքույկ»-ում", () => {
@@ -55,6 +58,7 @@ test("Գրքույկ. տիրոջ ջնջած տողերից հետո որոնու
   const again = structuredClone(rows);
   clearGrqouyk(again);
   applyGrqouyk(again);
+  applyGrqouykText(again);
   assert.deepEqual(again, rows);
   // Տերը staging-ում ջնջել է առանց նոտայի կրկնվող «Յիշեա Տէր, եւ ողորմեա» տողերը (2026-12-10)
   const owner = structuredClone(rows);
@@ -64,4 +68,34 @@ test("Գրքույկ. տիրոջ ջնջած տողերից հետո որոնու
   assert.ok(missing.length <= 4 && missing.every((has) => /Յիշեա|Տէր ողորմեա|Քեզ Տեառնդ/u.test(has)), missing.join(", "));
   assert.equal(cut.filter((row) => row.k === "vary").length, 8);
   assert.ok(cut.some((row) => JSON.stringify(row).includes("զՀանրապետութիւն Հայաստան")));
+});
+
+test("Գրքույկ. գրաբարը՝ բառ առ բառ գրքույկից, կապույտինը մնում է «Ամբողջական»-ում", () => {
+  const { rows } = applyPatches(book).book;
+  const short = rows.filter((row) => visibleIn(row, "grabar", "short")).map((row) => bookletRow(row, "short", false).row);
+  const shown = (needle: string) => short.find((row) => row.k === "say" && row.g?.paras.some((para) => "t" in para && para.t.includes(needle)));
+  // «Հայր մեր»՝ գրքույկում «Զի Քո է արքայութիւն»-ով, «Յիշեալ լիջիք»՝ «Որդւոյն»
+  assert.ok(shown("այլ փրկեա զմեզ ի չարէն: Զի Քո է արքայութիւն"));
+  assert.ok(shown("անմահ Որդւոյն Աստուծոյ"));
+  // Կապույտի տեքստը փոխված չէ
+  assert.ok(rows.some((row) => row.k === "say" && row.g?.paras.some((para) => "t" in para && para.t === "Յիշեալ լիջիք առաջի անմահ գառինն Աստուծոյ:")));
+  // Սաղմոս ՂԹ՝ երկու դասի միջև (8 տող), իրար հաջորդող դասերի անունը չի թաքնվում
+  const choirs = short.filter((row) => row.k === "say" && /^Դպիրք [12]$/u.test(row.g?.label ?? ""));
+  assert.equal(choirs.length, 8);
+  assert.equal(sameVoice(choirs[0], choirs[1]), false);
+  // Գրքույկում չեղած վերնագրերն ու ցուցումները՝ միայն «Ամբողջական»-ում
+  assert.ok(!short.some((row) => row.k === "rubric" && row.g?.[0] === "Սաղմոս ԻԵ·"));
+  assert.ok(short.some((row) => row.k === "rubric" && row.g?.[0]?.startsWith("Ս. Պատարագի ավարտին հավատացյալները")));
+});
+
+test("Գրքույկ. աղոթքի սկիզբը՝ գրքույկի բառերով, «Ամբողջ աղոթքը»-ով՝ կապույտի ամբողջ տեքստը", () => {
+  const { rows } = applyPatches(book).book;
+  const row = rows.find((item) => item.k === "say" && item.bk?.t.startsWith("Եւ վասն սրբուհւոյ Աստուածածնի"))!;
+  const cut = bookletRow(row, "short", false);
+  assert.equal(cut.cut, true);
+  assert.deepEqual(cut.row.k === "say" ? cut.row.g?.paras[0] : null, { t: "Եւ վասն սրբուհւոյ Աստուածածնի բարեխօսութեանն …" });
+  assert.equal(bookletRow(row, "short", true).row, row);
+  assert.equal(bookletRow(row, "full", false).row, row);
+  const checked = checkBook({ ...book, rows: [row] });
+  assert.deepEqual(checked.rows[0].bk, row.bk);
 });
