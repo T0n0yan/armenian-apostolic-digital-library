@@ -63,6 +63,13 @@ export function countryName(code: string): string {
   try { return countryNames?.of(code) ?? code; } catch { return code; }
 }
 
+/** Իրական այցելուներ (visitor_days)՝ ադմինի համար։ */
+export type RealVisitorStats = {
+  total: number; month: number; week: number; today: number; returning: number;
+  since: string | null;
+  months: Array<{ month: string; visitors: number }>;
+};
+
 /** Ադմինի թվերը. մարզեր, Հայաստանի և աշխարհի քաղաքներ, երկրներ։ */
 export type LocationStats = {
   regions: Array<{ code: string; count: number; precise: number }>;
