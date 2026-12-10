@@ -41,7 +41,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 // Կարգավորումներ (localStorage)
 const SIZES = [13, 14, 15, 16, 18, 20, 23, 26];
 const DEFAULT_SIZE = 3; // 16px
-const KEY = { mode: "patarag-book-mode", font: "patarag-book-font", size: "patarag-book-size2", compact: "patarag-book-compact", awake: "patarag-book-awake", place: "patarag-book-place", view: "patarag-book-view" };
+const KEY = { mode: "patarag-book-mode", font: "patarag-book-font", size: "patarag-book-size2", compact: "patarag-book-compact", awake: "patarag-book-awake", place: "patarag-book-place" };
 
 /** Նկարների թուղթը. բաց թեմայում՝ սպիտակ, մուգում՝ հին գրքի կրեմագույն էջ (սպիտակը չի կուրացնում, գծերը մնում են)։ */
 const PAPER_CSS = `.patarag-paper{background:#fff}
@@ -261,7 +261,8 @@ function Row({ row: original, index, mode, view, look, open, notesOpen, continue
   // Գրքույկ. պատարագչի աղոթքից՝ միայն սկիզբը «…»-ով, կոճակով բացվում է ամբողջը
   const short = (value?: Side) => value && row.inc && view === "short" && !whole ? incipitParas(value, row.inc) : null;
   const cut = bookCut || Boolean(short(shown)?.cut);
-  const textOf = (value: Side) => short(value)?.paras ?? value.paras;
+  // Ծածուկ աղոթքները կայքում չեն (տիրոջ որոշում)
+  const textOf = (value: Side) => (short(value)?.paras ?? value.paras).filter((para) => !("secret" in para));
   const more = cut || (whole && original.inc && view === "short") ? (
     <button type="button" className="inline-flex min-h-8 cursor-pointer items-center gap-1 justify-self-start rounded-full border border-edge bg-subtle px-2.5 text-[12.5px] font-semibold text-muted"
       aria-expanded={whole} onClick={() => onWhole(index)}>
@@ -446,7 +447,8 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
   const [awake, setAwake] = useState(true);
   const [ready, setReady] = useState(false);
   const [opened, setOpened] = useState<Set<number>>(() => new Set());
-  const [view, setView] = useState<BookView>("short");
+  // Տիրոջ որոշում (2026-12-10). կայքում միայն սպիտակ գրքույկն է, կապույտ գիրքը՝ միայն լրացման համար
+  const view: BookView = "short";
   const [wholeOpen, setWholeOpen] = useState<Set<number>>(() => new Set());
   const [notesOpen, setNotesOpen] = useState<Set<number>>(() => new Set());
   const [sheet, setSheet] = useState<"contents" | "look" | null>(null);
@@ -469,7 +471,6 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
     setSizeIndex(index);
     setLook({ font: readPreference<BookFont>(KEY.font, "book"), size: SIZES[index], compact: readPreference(KEY.compact, false) });
     setAwake(readPreference(KEY.awake, true));
-    setView(readPreference<BookView>(KEY.view, "short") === "full" ? "full" : "short");
     setReady(true);
   }, []);
   const wake = useWakeLock(ready && awake);
@@ -549,7 +550,6 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
     if (next.has(index)) next.delete(index); else next.add(index);
     return next;
   }), []);
-  const chooseView = (next: BookView) => { setView(next); setWholeOpen(new Set()); writePreference(KEY.view, next); };
   const chooseMode = (next: TextMode) => { setSavedMode(next); setOpened(new Set()); writePreference(KEY.mode, next); };
   const resize = (step: number) => {
     const next = Math.max(0, Math.min(SIZES.length - 1, sizeIndex + step));
@@ -684,17 +684,6 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
       </BottomSheet>
 
       <BottomSheet open={sheet === "look"} onClose={() => setSheet(null)} label="Լեզու, տառ, էկրան" className="gap-4 p-4" swipeToClose>
-        <section className="grid gap-1.5">
-          <h2 className={sheetTitle}>Տեքստ</h2>
-          <div className="paper-card flex gap-1 rounded-card p-1.5" role="group" aria-label="Տեքստ">
-            {([["short", "Գրքույկ"], ["full", "Ամբողջական"]] as Array<[BookView, string]>).map(([value, label]) => (
-              <button key={value} type="button" className={`${segment} ${view === value ? segmentOn : ""}`} aria-pressed={view === value} onClick={() => chooseView(value)}>{label}</button>
-            ))}
-          </div>
-          <p className="m-0 text-[12.5px] leading-snug text-muted">{view === "short"
-            ? "Ինչպես եկեղեցու գրքույկում. ամբողջությամբ՝ ժողովրդի և դպիրների մասը, քահանայի աղոթքներից՝ սկիզբը։"
-            : "Ամբողջական գիրքը՝ քահանայի բոլոր բարձրաձայն աղոթքներով և ցուցումներով։"}</p>
-        </section>
         <section className="grid gap-1.5">
           <h2 className={sheetTitle}>Լեզու</h2>
           <div className="paper-card flex gap-1 rounded-card p-1.5" role="group" aria-label="Լեզու">

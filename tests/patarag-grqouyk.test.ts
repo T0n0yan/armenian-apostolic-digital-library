@@ -4,18 +4,19 @@ import test from "node:test";
 
 import { checkBook } from "../app/utils/patarag-edit";
 import { applyPatches } from "../app/utils/patarag-patches";
-import { applyGrqouyk, applyGrqouykText, clearGrqouyk } from "../app/utils/patarag-grqouyk";
+import { applyGrqouyk, applyGrqouykOnly, applyGrqouykText, clearGrqouyk } from "../app/utils/patarag-grqouyk";
 import { bookletRow, incipitParas, type PataragBook, sameVoice, visibleIn } from "../app/utils/patarag-book";
 
 const book = JSON.parse(readFileSync("app/data/patarag-book.json", "utf8")) as PataragBook;
 const text = (row: PataragBook["rows"][number]) => JSON.stringify(row);
 
 test("Գրքույկ. բոլոր քայլերը գտնում են իրենց տողը (մինչ այդ եղած փոփոխություններից հետո)", () => {
-  const before = applyPatches({ ...book, patches: ["2026-12-10-grqouyk", "2026-12-10-grqouyk-2", "2026-12-10-grqouyk-text"] }).book;
+  const before = applyPatches({ ...book, patches: ["2026-12-10-grqouyk", "2026-12-10-grqouyk-2", "2026-12-10-grqouyk-text", "2026-12-10-grqouyk-only"] }).book;
   const rows = structuredClone(before.rows);
   assert.deepEqual(applyGrqouyk(rows).map((step) => step.has), []);
   // «Ամեն» կրկնված տողը տերը ավելացրել է միայն staging-ում (ռեպոյի գրքում չկա)
   assert.deepEqual(applyGrqouykText(rows).map((step) => step.has).filter((has) => has !== '"t":"Ամեն"'), []);
+  assert.deepEqual(applyGrqouykOnly(rows), []);
 });
 
 test("Գրքույկ. քահանայի աղոթքներից՝ սկիզբը, ավելորդը՝ միայն «Ամբողջական»-ում, գրքույկի հավելումները՝ միայն «Գրքույկ»-ում", () => {
@@ -59,6 +60,7 @@ test("Գրքույկ. տիրոջ ջնջած տողերից հետո որոնու
   clearGrqouyk(again);
   applyGrqouyk(again);
   applyGrqouykText(again);
+  applyGrqouykOnly(again);
   assert.deepEqual(again, rows);
   // Տերը staging-ում ջնջել է առանց նոտայի կրկնվող «Յիշեա Տէր, եւ ողորմեա» տողերը (2026-12-10)
   const owner = structuredClone(rows);
@@ -98,4 +100,16 @@ test("Գրքույկ. աղոթքի սկիզբը՝ գրքույկի բառերո�
   assert.equal(bookletRow(row, "full", false).row, row);
   const checked = checkBook({ ...book, rows: [row] });
   assert.deepEqual(checked.rows[0].bk, row.bk);
+});
+
+test("Գրքույկ. կայքում միայն գրքույկն է՝ առանց ծածուկ աղոթքների, կապույտի նշանների և «Փոխվում է» տուփերի", () => {
+  const { rows } = applyPatches(book).book;
+  const short = rows.filter((row) => visibleIn(row, "grabar", "short"));
+  assert.ok(!short.some((row) => row.k === "secret" || row.k === "vary"));
+  assert.ok(!short.some((row) => row.k === "h" && /Ոսկեբերան/u.test(row.g ?? "")));
+  assert.ok(!short.some((row) => row.k !== "explain" && (text(row).includes("Խոստովանիմ առաջի Աստուծոյ") || text(row).includes("Նոր ծաղիկ"))));
+  // Կանգնել/նստել՝ միայն գրքույկի 12 նշանը
+  assert.deepEqual(short.filter((row) => row.k === "sign").map((row) => row.k === "sign" ? row.sign : ""),
+    ["↓", "↑", "↓", "↑", "↓", "↑", "↓", "↑", "↓", "↑", "↓", "↑"]);
+  assert.ok(!short.some((row) => row.k === "say" && !row.bk && row.g?.paras.some((para) => "t" in para && /^Տէր,? ողորմեա:$/u.test(para.t))));
 });
