@@ -179,7 +179,8 @@ export function VisitorMap({ stats }: { stats: LocationStats }) {
         <button type="button" role="tab" aria-selected={view === "world"} className={tabClass(view === "world")} onClick={() => setView("world")}><Globe2 aria-hidden="true" size={16} /> Աշխարհ · {stats.located}</button>
       </div>
       <div className="relative h-[340px] overflow-hidden rounded-card border border-edge bg-subtle min-[620px]:h-[420px]">
-        <div ref={container} className="absolute inset-0" />
+        {/* absolute չդնել. maplibre-gl.css-ի `.maplibregl-map{position:relative}`-ը production-ում հաղթում էր, և բարձրությունը 0 էր դառնում։ */}
+        <div ref={container} className="h-full w-full" />
         {!ready && !failed ? <p className="absolute inset-0 m-0 grid place-items-center text-[12.5px] text-faint">Քարտեզը բեռնվում է…</p> : null}
         {failed ? <p className="absolute inset-0 m-0 grid place-items-center text-[12.5px] text-faint">Քարտեզը չբացվեց. թվերը ներքևում են։</p> : null}
       </div>
