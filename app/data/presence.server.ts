@@ -52,11 +52,22 @@ export async function touchPresence(database: D1Database, entry: { visitorId: st
   ).bind(entry.visitorId, entry.platform, entry.inTelegram ? 1 : 0, place.country, place.regionCode, place.region, place.city, place.latitude, place.longitude).run();
 }
 
+/** Ճշգրիտ մարզը՝ ընթերցողի թույլատրած տեղորոշումից (հեռախոսում որոշված կոդ, առանց կոորդինատների)։ */
+export async function setPreciseRegion(database: D1Database, entry: { visitorId: string; platform: Platform; region: string }) {
+  await database.prepare(
+    `INSERT INTO site_presence (visitor_id, platform, precise_region) VALUES (?, ?, ?)
+     ON CONFLICT (visitor_id) DO UPDATE SET precise_region = excluded.precise_region`,
+  ).bind(entry.visitorId, entry.platform, entry.region).run();
+}
+
 /** Ադմինի քարտեզի թվերը. մարզեր, քաղաքներ (կետով), երկրներ։ */
 export async function locationStats(database: D1Database): Promise<LocationStats> {
   const [regions, cities, countries] = await Promise.all([
-    database.prepare(`SELECT region_code AS code, COUNT(*) AS count FROM site_presence
-      WHERE country = 'AM' AND region_code IS NOT NULL GROUP BY region_code ORDER BY count DESC`).all<{ code: string; count: number }>(),
+    // Ճշգրիտ մարզը (տեղորոշումից) առաջնային է IP-ով որոշվածից։
+    database.prepare(`SELECT COALESCE(precise_region, region_code) AS code, COUNT(*) AS count,
+        SUM(CASE WHEN precise_region IS NOT NULL THEN 1 ELSE 0 END) AS precise FROM site_presence
+      WHERE precise_region IS NOT NULL OR (country = 'AM' AND region_code IS NOT NULL)
+      GROUP BY COALESCE(precise_region, region_code) ORDER BY count DESC`).all<{ code: string; count: number; precise: number }>(),
     database.prepare(`SELECT city, country, AVG(latitude) AS latitude, AVG(longitude) AS longitude, COUNT(*) AS count FROM site_presence
       WHERE city IS NOT NULL AND latitude IS NOT NULL AND longitude IS NOT NULL
       GROUP BY country, city ORDER BY count DESC LIMIT 400`).all<{ city: string; country: string; latitude: number; longitude: number; count: number }>(),
