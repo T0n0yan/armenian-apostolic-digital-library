@@ -3,7 +3,7 @@ import { useDialogFocus } from "../hooks/use-dialog-focus";
 import { lockScroll } from "../utils/scroll-lock";
 import { createContext, memo, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type SyntheticEvent } from "react";
 import { createPortal } from "react-dom";
-import { Link } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 
 import type { MaterialMedia } from "../data/material-detail.server";
 
@@ -169,8 +169,40 @@ function AudioControls({ elementRef, state, fallbackDuration }: {
   );
 }
 
-function StreamingMedia({ asset, kind, ratio }: { asset: MaterialMedia; kind: "audio" | "video"; ratio?: string }) {
+/** Սաղմոսը ավարտվելուց այսքան հետո բացվում և նվագում է հաջորդը։ */
+const NEXT_PSALM_DELAY_MS = 3000;
+
+function StreamingMedia({ asset, kind, ratio, nextPath }: { asset: MaterialMedia; kind: "audio" | "video"; ratio?: string; nextPath?: string }) {
   const elementRef = useRef<HTMLMediaElement | null>(null);
+  const navigate = useNavigate();
+  const routerLocation = useLocation();
+  const nextTimer = useRef<number | undefined>(undefined);
+  // Նախորդ սաղմոսը ավարտվեց և բացեց այս էջը՝ նվագել միանգամից (բրաուզերը կարող է չթողնել, այդ դեպքում «Նվագարկել»)։
+  useEffect(() => {
+    const element = elementRef.current;
+    if (kind !== "audio" || !element || !(routerLocation.state as { autoplay?: boolean } | null)?.autoplay) return;
+    void element.play().catch(() => {});
+    // Միայն էջը բացվելիս։
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  // Սաղմոսը ավարտվեց՝ 3 վրկ հետո հաջորդը. նորից միացնելը կամ էջից գնալը չեղարկում է։
+  useEffect(() => {
+    const element = elementRef.current;
+    if (!nextPath || !element) return;
+    const cancel = () => { window.clearTimeout(nextTimer.current); nextTimer.current = undefined; };
+    const onEnded = () => {
+      cancel();
+      nextTimer.current = window.setTimeout(() => {
+        nextTimer.current = undefined;
+        // Մարդը արդեն այլ էջում է կամ նորից է լսում՝ չփոխել։
+        if (!element.isConnected || !element.paused) return;
+        void navigate(nextPath, { state: { autoplay: true } });
+      }, NEXT_PSALM_DELAY_MS);
+    };
+    element.addEventListener("ended", onEnded);
+    element.addEventListener("play", cancel);
+    return () => { cancel(); element.removeEventListener("ended", onEnded); element.removeEventListener("play", cancel); };
+  }, [nextPath, navigate]);
   const [state, setState] = useState<MediaPlaybackState>("initial");
   // Posters come from inside the video when its first frame is black (fade-in).
   const { poster: capturedPoster, ref: posterRef } = useVideoPoster(kind === "video" ? asset.url : null, kind === "video" ? asset.thumbnailUrl : null);
@@ -494,7 +526,7 @@ export function MaterialMediaItem({ asset, priority = false }: { asset: Material
         {psalm && psalmNav ? <PsalmStep link={psalmNav.next} direction="next" /> : null}
         </div>
         {asset.waveform ? <Waveform encoded={asset.waveform} /> : null}
-        <div className="w-full"><StreamingMedia asset={asset} kind="audio" /></div>
+        <div className="w-full"><StreamingMedia asset={asset} kind="audio" nextPath={psalm && psalmNav?.next ? materialPath(psalmNav.next.id, "category_psalms", { psalm: psalmNav.next.number }) : undefined} /></div>
       </div>
     );
   }
