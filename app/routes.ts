@@ -30,6 +30,7 @@ export default [
   route("api/push", "routes/push.ts"),
   route("api/poll-vote", "routes/poll-vote.ts"),
   route("api/psalm-timings", "routes/psalm-timings.ts"),
+  route("api/psalm-audio/:number", "routes/psalm-audio-api.ts"),
   route("api/material-layout", "routes/material-layout-api.ts"),
   route("api/etiquette-links", "routes/etiquette-links-api.ts"),
   route("api/church-search", "routes/church-search-api.ts"),

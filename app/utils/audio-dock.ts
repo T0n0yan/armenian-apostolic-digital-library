@@ -6,7 +6,11 @@
  * - Նույն նյութի էջը նորից բացելիս գոտին փակվում է, և էջի նվագարկիչը շարունակում է նույն տեղից։
  * - Մեկ այլ ձայնագրություն կամ տեսանյութ միացնելիս գոտին փակվում է (միաժամանակ մեկ ձայն)։
  * - Ցանկերում այս նյութի քարտը նշվում է «Լսում եք» (`data-audio-playing`), գլխավոր էջում՝ նրա բաժինը։
+ * - Սաղմոսը ավարտվելուց հետո գոտում նվագում է հաջորդը (`psalm-chain.ts`), իսկ նրա էջը բացելիս էջը
+ *   վերցնում է հենց այս նվագարկիչը (`adoptDockedAudio`), ոչ թե միացնում իրենը։
  */
+
+import { onPsalmAdvance, psalmTitle } from "./psalm-chain";
 
 type MovableParent = HTMLElement & { moveBefore?: (node: Node, child: Node | null) => void };
 
@@ -73,7 +77,8 @@ export function dockAudio(audio: HTMLAudioElement, title: string, href: string) 
   const onOtherPlay = (event: Event) => {
     if (event.target !== audio && event.target instanceof HTMLMediaElement) closeAudioDock();
   };
-  const onEnded = () => closeAudioDock();
+  // Սաղմոսը հաջորդ ունի՝ գոտին մնում է (հաշվարկ, հետո հաջորդը), այլապես փակվում է։
+  const onEnded = () => { if (!audio.dataset.psalmNext) closeAudioDock(); };
   audio.addEventListener("ended", onEnded);
   document.addEventListener("play", onOtherPlay, true);
   docked = {
@@ -91,13 +96,44 @@ export function dockAudio(audio: HTMLAudioElement, title: string, href: string) 
   return true;
 }
 
+function sameSource(audio: HTMLAudioElement, urls: string[]) {
+  // Շղթայում ֆայլը նոր է փոխվել. currentSrc-ը կարող է դեռ հինը լինել, src-ը՝ արդեն նորը։
+  const current = [audio.src, audio.currentSrc].filter(Boolean);
+  return urls.some((url) => url && current.some((source) => source === url || source === new URL(url, location.href).href));
+}
+
+/**
+ * Սաղմոսի էջը բացելիս, եթե գոտում հենց այդ սաղմոսն է՝ էջը վերցնում է նույն նվագարկիչը (առանց
+ * կանգնելու և առանց նոր նվագարկչի, որ iPhone-ը չէր թողնի միանալ)։ Նվագարկիչը տեղափոխվում է `slot`։
+ */
+export function adoptDockedAudio(urls: string[], slot: HTMLElement) {
+  if (!docked || !docked.audio.dataset.psalm || !sameSource(docked.audio, urls)) return null;
+  const { audio, cleanup } = docked;
+  docked = null;
+  cleanup();
+  audio.classList.remove("audio-dock-audio");
+  moveInto(slot as MovableParent, audio);
+  emit();
+  markPlayingCards();
+  return audio;
+}
+
+// Գոտում հաջորդ սաղմոսը սկսեց՝ փոխել անունը և հասցեն։
+if (typeof window !== "undefined") {
+  onPsalmAdvance((audio, info) => {
+    if (docked?.audio !== audio) return;
+    docked.title = psalmTitle(info.number);
+    docked.href = info.path;
+    emit();
+    markPlayingCards();
+  });
+}
+
 /** Նույն ձայնագրության էջը նորից բացելիս՝ փակում է գոտին և ասում, որտեղից շարունակել։ */
 export function takeDockedAudio(urls: string[]) {
   if (!docked) return null;
   const { audio } = docked;
-  const source = audio.currentSrc || audio.src;
-  const same = urls.some((url) => url && (source === url || source === new URL(url, location.href).href));
-  if (!same) return null;
+  if (!sameSource(audio, urls)) return null;
   const position = { time: audio.currentTime, play: !audio.paused };
   closeAudioDock();
   return position;

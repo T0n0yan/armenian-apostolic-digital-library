@@ -1279,3 +1279,12 @@ html.church3d-lock, html.church3d-lock body { overflow: hidden; overscroll-behav
 @keyframes calendar-flash { from { background-color: rgb(217 181 111 / 45%); } to { background-color: rgb(217 181 111 / 14%); } }
 @media (prefers-reduced-motion: reduce) { .calendar-flash { animation: none; } }
 html[data-motion="reduced"] .calendar-flash { animation: none; }
+
+/* Հաջորդ սաղմոսի հաշվարկը. օղակը լցվում է կոճակի շուրջը (components/psalm-countdown.tsx)։ */
+.psalm-ring { position: absolute; inset: -6px; width: calc(100% + 12px); height: calc(100% + 12px); rotate: -90deg; pointer-events: none; overflow: visible; }
+.psalm-ring circle { fill: none; stroke-width: 3; vector-effect: non-scaling-stroke; }
+.psalm-ring-track { stroke: rgb(217 181 111 / 22%); }
+.psalm-ring-fill { stroke: var(--gold-bright); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; animation: psalm-ring var(--ring-ms, 3s) linear forwards; }
+@keyframes psalm-ring { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .psalm-ring { display: none; } }
+html[data-motion="reduced"] .psalm-ring { display: none; }
