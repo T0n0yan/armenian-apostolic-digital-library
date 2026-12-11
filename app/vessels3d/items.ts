@@ -2,7 +2,7 @@
 // Անունները և բացատրությունները սևագիր են. քահանան պետք է ստուգի (⚑ Ճշտել)։
 
 export type VesselId =
-  | "burvar" | "skih" | "kshots" | "chachanch" | "ashtanak" | "khnkaman" | "sapor" | "nshkhar"
+  | "burvar" | "skih" | "masnatup" | "kshots" | "chachanch" | "ashtanak" | "khnkaman" | "sapor" | "nshkhar"
   | "khachvar-khachelutyun" | "khachvar-astvatsatsin" | "khachvar-narekatsi";
 
 export type Vessel = { id: VesselId; title: string; text: string; thumb: string };
@@ -14,6 +14,8 @@ export const VESSELS: Vessel[] = [
     text: "Խունկ ծխելու անոթ՝ շղթաներով և զանգուլակներով։ Ներսում վառվում է ածուխը, վրան դրվում է խունկը։ Պտտեք՝ բուրվառը կճոճվի։" },
   { id: "skih", title: "Սկիհ", thumb: "/vessels/thumbs/skih.webp",
     text: "Սուրբ Պատարագի բաժակը, որի մեջ գինին Պատարագի ընթացքում դառնում է Քրիստոսի Արյուն։ Ներսը ոսկեզօծ է։ Զարդերում՝ խաչեր և նռներ։" },
+  { id: "masnatup", title: "Մասնատուփ", thumb: "/vessels/thumbs/masnatup.webp",
+    text: "Սրբերի մասունքները պահելու արծաթյա տուփ՝ գմբեթավոր կափարիչով և խաչով։ Բացեք կափարիչը՝ ներսը ոսկեզօծ է։" },
   { id: "kshots", title: "Քշոց", thumb: "/vessels/thumbs/kshots.webp",
     text: "Կլոր սկավառակ՝ սերովբեի պատկերով և զանգուլակներով, ձողի վրա։ Սարկավագները շարժում են այն Պատարագի կարևոր պահերին։ Պտտեք՝ զանգուլակները կշարժվեն։" },
   { id: "chachanch", title: "Ճաճանչ", thumb: "/vessels/thumbs/chachanch.webp",
