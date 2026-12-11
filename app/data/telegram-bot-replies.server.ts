@@ -3,11 +3,11 @@ import { CONTACT_EMAIL, SUPPORT_EMAIL } from "../utils/contact";
 
 import { answerPlaceCallback, continuePlace, startPlace } from "./place-intake.server";
 import { isLibraryPath } from "../utils/material-path";
-import { readerIdFrom, relayedText, SUPPORT_PROMPTS, supportHeader, supportKindFor, type SupportKind } from "../utils/support-relay";
+import { readerIdFrom, registeredHeader, relayedText, SUPPORT_PROMPTS, supportHeader, supportKindFor, type SupportKind, type WriteAccess } from "../utils/support-relay";
 
 type BotEnv = {
   TELEGRAM_BOT_TOKEN?: string; PUBLIC_URL?: string; SUPPORT_URL?: string;
-  SUPPORT_CHAT_ID?: string; SUPPORT_TOPIC_SUPPORT?: string; SUPPORT_TOPIC_CONTACT?: string; SUPPORT_TOPIC_PLACES?: string;
+  SUPPORT_CHAT_ID?: string; SUPPORT_TOPIC_SUPPORT?: string; SUPPORT_TOPIC_CONTACT?: string; SUPPORT_TOPIC_PLACES?: string; SUPPORT_TOPIC_REGISTERED?: string;
   DB?: D1Database;
 };
 type User = { id: number; is_bot?: boolean; first_name?: string; last_name?: string; username?: string; language_code?: string };
@@ -23,20 +23,21 @@ type Message = {
   document?: unknown; audio?: unknown; voice?: unknown; animation?: unknown;
   location?: { latitude: number; longitude: number };
   reply_to_message?: Message;
+  write_access_allowed?: WriteAccess;
 };
 type CallbackQuery = { id: string; data?: string; from: User; message?: { chat: { id: number }; message_id: number } };
 type Update = { message?: Message; callback_query?: CallbackQuery };
 
 
 function settings() {
-  const { TELEGRAM_BOT_TOKEN: token, PUBLIC_URL: site, SUPPORT_URL: support, SUPPORT_CHAT_ID: supportChat, SUPPORT_TOPIC_SUPPORT: supportTopic, SUPPORT_TOPIC_CONTACT: contactTopic, SUPPORT_TOPIC_PLACES: placesTopic, DB: db } = env as BotEnv;
+  const { TELEGRAM_BOT_TOKEN: token, PUBLIC_URL: site, SUPPORT_URL: support, SUPPORT_CHAT_ID: supportChat, SUPPORT_TOPIC_SUPPORT: supportTopic, SUPPORT_TOPIC_CONTACT: contactTopic, SUPPORT_TOPIC_PLACES: placesTopic, SUPPORT_TOPIC_REGISTERED: registeredTopic, DB: db } = env as BotEnv;
   const topic = (value?: string) => Number(value?.trim()) || undefined;
   return {
     token: token?.trim() || null,
     site: (site || "https://apostolic.am").replace(/\/+$/u, ""),
     support: support?.trim() || null,
     // The private group where readers' messages arrive (empty: the relay is off).
-    relay: Number(supportChat?.trim()) ? { chat: Number(supportChat), topics: { support: topic(supportTopic), contact: topic(contactTopic) } as Record<SupportKind, number | undefined>, places: topic(placesTopic) } : null,
+    relay: Number(supportChat?.trim()) ? { chat: Number(supportChat), topics: { support: topic(supportTopic), contact: topic(contactTopic) } as Record<SupportKind, number | undefined>, places: topic(placesTopic), registered: topic(registeredTopic) } : null,
     db: db ?? null,
   };
 }
@@ -119,6 +120,15 @@ export async function answerUpdate(update: Update) {
       text: SUPPORT_PROMPTS[asks === "/support" ? "support" : "contact"],
       reply_markup: { force_reply: true, input_field_placeholder: "Ձեր հաղորդագրությունը…" },
     });
+    return;
+  }
+  // Մարդը մուտք է գործել կայք կամ Mini App Telegram-ով. Telegram-ը բոտին ուղարկում է ծառայողական
+  // նշան։ Դա հարց չէ. գնում է «Գրանցվածներ» բաժին (եթե id-ն դեռ չկա՝ General), մարդուն ոչինչ չենք գրում։
+  if (message.write_access_allowed) {
+    if (!relay || !message.from) return;
+    const text = registeredHeader(message.write_access_allowed, message.from);
+    const posted = await callTelegram(token, "sendMessage", { chat_id: relay.chat, message_thread_id: relay.registered, text });
+    if (!posted.ok && relay.registered) await callTelegram(token, "sendMessage", { chat_id: relay.chat, text });
     return;
   }
   // Anything that isn't a command is a message for the team.
