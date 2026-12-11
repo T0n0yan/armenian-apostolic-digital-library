@@ -1,4 +1,5 @@
 import { env } from "cloudflare:workers";
+import mapCss from "maplibre-gl/dist/maplibre-gl.css?url";
 import { Activity, Ban, BookOpenText, Bot, Church, CirclePlay, Gauge, Check, Crown, MapPin, MonitorSmartphone, RefreshCw, ShieldCheck, UserPlus, Users } from "lucide-react";
 import { data, Form, Link, redirect, useNavigation, useSearchParams } from "react-router";
 import { useEffect, useState } from "react";
@@ -28,7 +29,12 @@ import { siteStats, type Platform } from "../data/presence.server";
 import { bumpCacheEpoch, dispatchCloudSync } from "../data/site-refresh.server";
 import { botStatus, connectBot, postGroupWelcome, readGroupWelcome, saveGroupWelcome } from "../data/telegram-bot-replies.server";
 import { RouteErrorPage } from "../components/error-page";
+import { VisitorMap } from "../components/visitor-map";
+import { BotVisits, RealVisitors } from "../components/visitor-stats";
 import { formatYerevanDateTime } from "../utils/armenian-date";
+
+// Այցելուների քարտեզի կոճակների (+/−) և աղբյուրի նշանի ոճը։
+export const links: Route.LinksFunction = () => [{ rel: "stylesheet", href: mapCss }];
 
 export function meta() {
   return [{ title: "Կառավարում — Apostolic.am" }, { name: "robots", content: "noindex, nofollow" }];
@@ -399,8 +405,10 @@ function SiteStats({ stats }: { stats: NonNullable<Route.ComponentProps["loaderD
         <Stat label="Գրանցված" value={stats.accounts.total} note={`+${stats.accounts.week} այս շաբաթ`} />
         <Stat label="Telegram-ով" value={stats.accounts.telegram} />
         <Stat label="Google-ով" value={stats.accounts.google} />
-        <Stat label="Այցելած սարքեր" value={stats.visitors.total} note={`+${stats.visitors.week} այս շաբաթ`} />
+        <Stat label="Այցելած սարքեր" value={stats.visitors.total} note="հին հաշվարկ, ռոբոտներով" />
       </div>
+
+      {stats.real ? <RealVisitors stats={stats.real} /> : null}
 
       <div className="grid gap-2">
         <h3 className="m-0 flex items-center gap-2 text-[14px]"><MonitorSmartphone aria-hidden="true" size={16} className="text-gold" /> Սարքեր</h3>
@@ -416,6 +424,10 @@ function SiteStats({ stats }: { stats: NonNullable<Route.ComponentProps["loaderD
           </ul>
         )}
       </div>
+
+      {stats.places ? <VisitorMap stats={stats.places} /> : null}
+
+      {stats.bots ? <BotVisits stats={stats.bots} /> : null}
 
     </section>
   );

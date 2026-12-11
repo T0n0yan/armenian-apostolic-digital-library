@@ -542,6 +542,9 @@ html[data-tg-fullscreen="true"] body::before {
 html[data-reading-font="book"] :is(.reading-body, .reading-body :is(p, li, blockquote, figcaption, span:not(.ornate-initial, .ornate-initial *))) { font-family: var(--font-book) !important; font-weight: 400; font-synthesis: weight style; }
 html[data-reading-font="serif"] :is(.reading-body, .reading-body :is(p, li, blockquote, figcaption, span:not(.ornate-initial, .ornate-initial *))) { font-family: var(--font-noto) !important; font-style: normal; }
 html[data-reading-font="sans"] :is(.reading-body, .reading-body :is(p, li, blockquote, figcaption, span:not(.ornate-initial, .ornate-initial *))) { font-family: var(--font-sans) !important; font-style: normal; }
+/* Telegram-ի շեղ տառերը կայքում էլ շեղ են. հայերեն տառատեսակները շեղ տարբերակ չունեն, ուստի
+   բրաուզերը ինքն է թեքում (font-synthesis), իսկ տառատեսակի ընտրությունը այն չի ուղղում։ */
+.reading-body :is(em, i), .reading-body :is(em, i) * { font-style: italic !important; font-synthesis: weight style; }
 /* Կմախքի վերնագիրն էլ նույն չափն ունի, այլապես էջը բացվելիս վերնագիրը նախ մեծ էր, հետո փոքրանում էր։ */
 html[data-title-size="small"] :is(main h1, .page-skeleton h1, .page-skeleton-title) { zoom: .85; }
 html[data-title-size="large"] :is(main h1, .page-skeleton h1, .page-skeleton-title) { zoom: 1.18; }
@@ -1180,3 +1183,11 @@ li[data-audio-playing] > a:not(.aspect-square)::after {
 }
 /* Գլխավոր էջի բաժնի քարտում՝ սլաքից ձախ, մեջտեղում։ */
 li[data-audio-playing] > a.paper-card.flex::after { top: 50%; right: 46px; translate: 0 -50%; }
+
+/* Հաջորդ սաղմոսի հաշվարկը. օղակը լցվում է կոճակի շուրջը (components/psalm-countdown.tsx)։ */
+.psalm-ring { position: absolute; inset: -6px; width: calc(100% + 12px); height: calc(100% + 12px); rotate: -90deg; pointer-events: none; overflow: visible; }
+.psalm-ring circle { fill: none; stroke-width: 3; vector-effect: non-scaling-stroke; }
+.psalm-ring-track { stroke: rgb(217 181 111 / 22%); }
+.psalm-ring-fill { stroke: var(--gold-bright); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; animation: psalm-ring var(--ring-ms, 3s) linear forwards; }
+@keyframes psalm-ring { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .psalm-ring { display: none; } }

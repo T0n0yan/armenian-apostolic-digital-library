@@ -10,6 +10,8 @@ import { removeStalePendingPhotos } from "../app/data/place-web.server";
 import { openChatSocket, readChatBackground, readChatFile, uploadChatFile } from "../app/data/private-chat.server";
 import { CHAT_BACKGROUND_PATH, CHAT_SOCKET_PATH, CHAT_UPLOAD_PATH, PRIVATE_CHAT_OPEN } from "../app/utils/private-chat";
 import { isLibraryPath } from "../app/utils/material-path";
+import { detectBot } from "../app/utils/bots";
+import { recordBotHit } from "../app/data/visitors.server";
 
 const requestHandler = createRequestHandler(
   () => import("virtual:react-router/server-build"),
@@ -140,6 +142,7 @@ export default {
   async fetch(request, env, context) {
     // Անձնական չատի socket-ը (101 պատասխանը չպետք է վերափաթաթվի secure()-ով)։
     const chatPath = new URL(request.url).pathname;
+    countBotPage(request, chatPath, env, context);
     if (chatPath === CHAT_SOCKET_PATH) return openChatSocket(request);
     // Չատը փակ է (PRIVATE_CHAT_OPEN). ֆայլերն ու ֆոնը՝ 404։
     if (!PRIVATE_CHAT_OPEN && chatPath.startsWith("/namak/") && chatPath !== CHAT_SOCKET_PATH) return new Response("Not found.", { status: 404 });
@@ -160,6 +163,21 @@ export default {
     return response;
   },
 } satisfies ExportedHandler<Env>;
+
+/**
+ * Ռոբոտների «ման գալը». ամեն էջ (ոչ նկար, ոչ API), որ բացում է ռոբոտը (Google, Bing, GPTBot…), մեկ հաշիվ
+ * bot_hits-ում։ Մարդու բրաուզերի հարցումները չեն գրվում։ Քեշից առաջ, որ քեշից տրված էջերն էլ հաշվվեն։
+ */
+function countBotPage(request: Request, path: string, env: Env, context: ExecutionContext) {
+  if (request.method !== "GET" && request.method !== "HEAD") return;
+  if (/^\/(api|media|assets|og|help-media|thumbs|namak|__)\//u.test(path) || path.endsWith(".data")) return;
+  // Ֆայլեր (նկար, js, css)՝ ոչ. robots.txt-ը, sitemap-ը և RSS-ը՝ այո (ռոբոտների համար են)։
+  if (/\.[a-z0-9]{2,5}$/iu.test(path) && !/\.(xml|txt)$/iu.test(path)) return;
+  const bot = detectBot(request.headers.get("user-agent"));
+  if (!bot) return;
+  const database = (env as unknown as { DB?: D1Database }).DB;
+  if (database) context.waitUntil(recordBotHit(database, bot.id).catch(() => undefined));
+}
 
 /**
  * D1 and the platform sometimes fail a request for a moment (a dropped connection, a storage
