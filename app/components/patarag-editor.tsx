@@ -228,9 +228,7 @@ export function RowEditor({ initial, music, title, onSave, onClose, onDelete }: 
         <input type="checkbox" className="size-5" checked={Boolean(row.check)} onChange={(event) => setRow({ ...row, check: event.target.checked || undefined })} />
         ⚑ Ստուգել (կայքում կարմիրով)
       </label>
-      <Field label="Գրքի էջը" hint="Միայն տեղը հիշելու համար (կայքում չի երևում)">
-        <input className={fieldControl} type="number" min={0} value={row.page} onChange={(event) => setRow({ ...row, page: Number(event.target.value) || 0 })} />
-      </Field>
+      {/* Կապույտ գրքի էջի համարը պահվում է տողում, բայց այլևս ցույց չի տրվում (տիրոջ որոշում, 2026-12-11) */}
       {busy ? <p className="m-0 text-[13px] text-gold-bright" role="status">{busy}</p> : null}
       <div className="flex gap-2">
         <button type="button" className={primary} onClick={save} disabled={Boolean(busy) || (row.k === "image" && !row.src && !row.file)}>Պահպանել</button>

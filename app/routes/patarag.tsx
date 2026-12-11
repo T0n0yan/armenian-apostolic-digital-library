@@ -1,10 +1,11 @@
 import { env } from "cloudflare:workers";
-import { CalendarDays, ChevronDown, History, Info, Minus, Music, Pencil, Plus, Trash2, Type } from "lucide-react";
+import { BookOpen, CalendarDays, ChevronDown, History, Info, ListOrdered, Minus, Music, Pencil, Plus, Search, Settings, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { useRevalidator } from "react-router";
 import type { Route } from "./+types/patarag";
 import { BottomSheet } from "../components/bottom-sheet";
 import { PataragNotes } from "../components/patarag-notes";
+import { PataragSearch, type SearchPick } from "../components/patarag-search";
 import { PageHeader, PageShell } from "../components/page-layout";
 import { SiteNav } from "../components/site-nav";
 import { getOptionalTelegramAdmin } from "../auth/admin.server";
@@ -12,14 +13,14 @@ import { type Ask, ConfirmSheet, HistorySheet, insertRow, KindPicker, RowEditor,
 import { editorEnabled, loadPataragBook } from "../data/patarag-book.server";
 import {
   type BookFont, type BookRow, type BookView, type Music as MusicScan, type Para, type SavedPlace, type Side, type TextMode,
-  BOOKLET_SPEAKERS, bookletRow, hasText, headingText, imageSrc, incipitParas, isFreshPlace, isPeople, sameVoice, SECRET_NOTE, sectionsOf, SIGNS, visibleIn, WHO_LABEL,
+  BOOKLET_SPEAKERS, bookletRow, hasText, headingText, imageSrc, incipitParas, isFreshPlace, isPeople, mainSectionsOf, momentGroups, sameVoice, SECRET_NOTE, sectionsOf, SIGNS, visibleIn, WHO_LABEL,
 } from "../utils/patarag-book";
 import { rowSummary } from "../utils/patarag-edit";
 import { liturgyDay, yerevanToday } from "../utils/patarag-day";
 import { breadcrumbJsonLd, pageTitle, seoMeta } from "../utils/seo";
 
 const TITLE = "Պատարագամատույց";
-const PATH = "/patarag";
+const PATH = "/liturgy";
 
 export function meta({}: Route.MetaArgs) {
   return seoMeta({
@@ -56,6 +57,10 @@ const PAPER_CSS = `.patarag-paper{background:#fff}
 :root:not([data-theme]) .patarag-paper img{mix-blend-mode:multiply;filter:brightness(.97)}}`;
 const segment = "min-h-11 flex-1 cursor-pointer rounded-button border-0 bg-transparent px-2 text-[13.5px] font-semibold text-muted no-underline grid place-items-center";
 const segmentOn = "bg-[rgb(217_181_111/18%)] text-ink shadow-[inset_0_0_0_1px_rgb(217_181_111/45%)]";
+/** Էջի կլոր կոճակները մենյուի վերևում. եզրագիծ և ստվեր, որ երկու թեմայում էլ երևան տեքստի վրա։ */
+const fab = "paper-fab grid size-12 cursor-pointer place-items-center rounded-full border border-[rgb(217_181_111/55%)] text-gold-bright transition-transform active:scale-95";
+/** Գրքույկի շապիկի լուսանկարը (տերը կուղարկի). null՝ դեռ չկա։ */
+const SOURCE_COVER: { src: string; w: number; h: number } | null = null;
 const roundButton = "grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border border-edge bg-subtle text-ink disabled:opacity-40";
 const rubricText = "text-[13.5px] leading-snug text-muted italic";
 const sheetTitle = "m-0 text-[13px] font-semibold text-gold";
@@ -136,14 +141,15 @@ type Look = { font: BookFont; size: number; compact: boolean };
  * Պարբերությունները՝ div-երով (ոչ p). կայքի ընդհանուր «տառատեսակ» կարգավորումը .reading-body p-ին !important է դնում,
  * իսկ div-ի սեփական font-family-ն միշտ գերակա է ժառանգվածից, ուստի էջի «Գրքային/Պարզ» ընտրությունը աշխատում է։
  */
-function Paragraphs({ paras, look, muted }: { paras: Para[]; look: Look; muted?: boolean }) {
+/** bold՝ բարձրաձայն ասվող տեքստը թավ է (ինչպես կապույտ գրքում, տիրոջ որոշում 2026-12-11)։ */
+function Paragraphs({ paras, look, muted, bold }: { paras: Para[]; look: Look; muted?: boolean; bold?: boolean }) {
   const family = look.font === "book" ? "font-book [font-synthesis:weight_style]" : "font-sans";
   return (
     <div className={`reading-body grid ${muted ? "text-muted" : "text-ink"}`} lang="hy"
       style={{ fontSize: muted ? Math.max(13, look.size - 2) : look.size, lineHeight: look.compact ? 1.45 : look.font === "book" ? 1.75 : 1.6 }}>
       {paras.map((para, index) => "secret" in para
         ? <div key={index} className="py-0.5 text-[12.5px] text-faint italic">{SECRET_NOTE}</div>
-        : <div key={index} className={`${family} ${para.b ? "font-semibold" : ""} ${para.gap ? "mt-3" : ""}`}>{para.t}</div>)}
+        : <div key={index} className={`${family} ${para.b || bold ? "font-semibold" : ""} ${para.gap ? "mt-3" : ""}`}>{para.t}</div>)}
     </div>
   );
 }
@@ -185,6 +191,8 @@ function Row({ row: original, index, mode, view, look, open, notesOpen, continue
       </li>
     );
   }
+  // Մանր վերնագիրը կարդալու տեսքում չի երևում. միայն «Որտե՞ղ ենք»-ի և որոնման նշան է
+  if (row.k === "h") return <li id={id} data-row={index} aria-hidden="true" className="h-0 scroll-mt-24 list-none overflow-hidden" />;
   if (row.k === "secret") return <li id={id} data-row={index} {...marks} className="relative scroll-mt-24 px-4 py-1.5 text-[12.5px] text-faint italic">{SECRET_NOTE}{edit}{drop}</li>;
   if (row.k === "explain") {
     return (
@@ -288,12 +296,12 @@ function Row({ row: original, index, mode, view, look, open, notesOpen, continue
       {instruction ? <p className={`m-0 ${rubricText}`}>{instruction}</p> : null}
       {side ? (
         <div className="grid gap-6 lg:grid-cols-2">
-          <div>{row.g ? <Paragraphs paras={textOf(row.g)} look={look} /> : null}</div>
-          <div>{row.a ? <Paragraphs paras={textOf(row.a)} look={look} muted /> : null}</div>
+          <div>{row.g ? <Paragraphs paras={textOf(row.g)} look={look} bold /> : null}</div>
+          <div>{row.a ? <Paragraphs paras={textOf(row.a)} look={look} muted bold /> : null}</div>
         </div>
       ) : <div className="grid gap-1.5 rounded-button outline-offset-4" {...keys}>
-        <Paragraphs paras={textOf(shown)} look={look} />
-        {open && row[other] ? <div id={`t-${index}`} className="mt-1 border-t border-edge pt-2"><Paragraphs paras={textOf(row[other]!).filter((para) => !("secret" in para))} look={look} muted /></div> : null}
+        <Paragraphs paras={textOf(shown)} look={look} bold />
+        {open && row[other] ? <div id={`t-${index}`} className="mt-1 border-t border-edge pt-2"><Paragraphs paras={textOf(row[other]!).filter((para) => !("secret" in para))} look={look} muted bold /></div> : null}
       </div>}
       {more}
       {scan?.abc && notesOpen ? (
@@ -451,16 +459,33 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
   const view: BookView = "short";
   const [wholeOpen, setWholeOpen] = useState<Set<number>>(() => new Set());
   const [notesOpen, setNotesOpen] = useState<Set<number>>(() => new Set());
-  const [sheet, setSheet] = useState<"contents" | "look" | null>(null);
+  const [sheet, setSheet] = useState<"contents" | "look" | "search" | null>(null);
   const [picture, setPicture] = useState<Picture | null>(null);
   const [current, setCurrent] = useState(0);
   const [resume, setResume] = useState<SavedPlace | null>(null);
   const mode: TextMode = savedMode === "side" && !wide ? "grabar" : savedMode;
-  const sections = useMemo(() => sectionsOf(rows), [rows]);
+  // Կարդալիս՝ միայն 5 գլխավոր մասը, խմբագրելիս՝ բոլոր վերնագրերը (գործիքներով)
+  const sections = useMemo(() => (editing ? sectionsOf(rows) : mainSectionsOf(rows)), [rows, editing]);
+  const groups = useMemo(() => momentGroups(rows, landmarks), [rows, landmarks]);
   // Տողի բաժինը. վերջին բաժինը, որի առաջին տողը ≤ index (առանց տողերի վերնագրերը բաց են թողնվում)
   const sectionOf = useCallback((index: number) => [...sections].reverse().find((section) => Math.min(section.headingIndex < 0 ? Infinity : section.headingIndex, section.rows[0]?.index ?? Infinity) <= index) ?? sections[0], [sections]);
   const currentSection = sectionOf(current);
-  const currentMark = [...landmarks].reverse().find((mark) => mark.row <= current);
+  // «Որտե՞ղ ենք». ընթացիկ պահը՝ վերջինը, որը արդեն սկսվել է
+  const currentMoment = useMemo(() => {
+    let found: number | null = null;
+    for (const group of groups) {
+      if (group.row <= current) found = group.row;
+      for (const moment of group.moments) if (moment.row <= current) found = moment.row;
+    }
+    return found;
+  }, [groups, current]);
+  /** Որոնման արդյունքի տեղը՝ «Մաս · պահ»։ */
+  const partOf = useCallback((index: number) => {
+    const group = [...groups].reverse().find((item) => item.row <= index);
+    if (!group) return TITLE;
+    const moment = [...group.moments].reverse().find((item) => item.row <= index);
+    return [headingText(group.title, "ashkharhabar"), moment?.title].filter(Boolean).join(" · ");
+  }, [groups]);
   const sectionTitle = (section: typeof sections[number] | undefined) => section?.heading ? headingText(section.heading, mode) : TITLE;
 
   // Կարգավորումները՝ բրաուզերից
@@ -531,7 +556,9 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
       history.replaceState(history.state, "", `#${target}`);
       if (!element.hasAttribute("tabindex")) element.setAttribute("tabindex", "-1");
       element.focus({ preventScroll: true });
-      const row = element.matches("li") ? element : element.closest("section")?.querySelector("li") ?? element;
+      let row: Element = element.matches("li") ? element : element.closest("section")?.querySelector("li") ?? element;
+      // Մանր վերնագրի նշանը անտեսանելի է. վառվում է հաջորդ տողը
+      while (row.getBoundingClientRect().height === 0 && row.nextElementSibling) row = row.nextElementSibling;
       row.animate?.([{ backgroundColor: "rgb(217 181 111 / 32%)" }, { backgroundColor: "rgb(217 181 111 / 0%)" }], { duration: 1800, easing: "ease-out" });
     }, 60);
   };
@@ -550,6 +577,13 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
     if (next.has(index)) next.delete(index); else next.add(index);
     return next;
   }), []);
+  /** Որոնման արդյունքը. տողին է գնում, անհրաժեշտության դեպքում բացում է ամբողջ աղոթքը կամ թարգմանությունը։ */
+  const pick = ({ row, field }: SearchPick) => {
+    if (field === "full") setWholeOpen((previous) => new Set(previous).add(row));
+    if ((field === "a" && mode === "grabar") || (field === "g" && mode === "ashkharhabar")) setOpened((previous) => new Set(previous).add(row));
+    goTo(`r-${row}`);
+  };
+  const closeSheet = useCallback(() => setSheet(null), []);
   const chooseMode = (next: TextMode) => { setSavedMode(next); setOpened(new Set()); writePreference(KEY.mode, next); };
   const resize = (step: number) => {
     const next = Math.max(0, Math.min(SIZES.length - 1, sizeIndex + step));
@@ -563,7 +597,15 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
 
   return (
     <PageShell>
-      <SiteNav />
+      <SiteNav tools={<>
+        {editing ? <button type="button" className={fab} onClick={() => setHistoryOpen(true)} aria-label="Պատմություն" title="Պատմություն"><History aria-hidden="true" size={19} /></button> : null}
+        {canEdit ? (
+          <button type="button" className={`${fab} ${editing ? "!border-[rgb(217_181_111/80%)] !bg-[rgb(217_181_111/30%)]" : ""}`} onClick={() => switchEditing(!editing)} aria-pressed={editing} aria-label="Խմբագրման ռեժիմ" title="Խմբագրման ռեժիմ"><Pencil aria-hidden="true" size={19} /></button>
+        ) : null}
+        <button type="button" className={fab} onClick={() => setSheet("search")} aria-label="Որոնել" title="Որոնել"><Search aria-hidden="true" size={20} /></button>
+        <button type="button" className={fab} onClick={() => setSheet("contents")} aria-label="Որտե՞ղ ենք. Պատարագի մասերը" title="Որտե՞ղ ենք"><ListOrdered aria-hidden="true" size={20} /></button>
+        <button type="button" className={fab} onClick={() => setSheet("look")} aria-label="Կարգավորումներ. լեզու, տառ, էկրան" title="Կարգավորումներ"><Settings aria-hidden="true" size={20} /></button>
+      </>} />
       <style>{PAPER_CSS}</style>
       <PageHeader backTo="/" backLabel="Գլխավոր" title={TITLE} />
       <p className="m-0 px-1 text-center text-[14px] leading-[1.6] text-muted">
@@ -574,28 +616,25 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
         {Object.entries(SIGNS).slice(0, 3).map(([sign, label]) => <span key={sign}><span className="font-semibold text-gold-bright" aria-hidden="true">{sign}</span> {label}</span>)}
       </p>
 
+      <section className="paper-card mt-4 grid gap-2 rounded-card p-4" aria-labelledby="patarag-source">
+        <h2 id="patarag-source" className="m-0 inline-flex items-center gap-1.5 text-[13px] font-semibold text-gold"><BookOpen aria-hidden="true" size={15} />Աղբյուրը</h2>
+        {SOURCE_COVER ? <img className="mx-auto block h-auto w-full max-w-[220px] rounded-button" src={SOURCE_COVER.src} width={SOURCE_COVER.w} height={SOURCE_COVER.h} alt="Գրքույկի շապիկը" loading="lazy" decoding="async" /> : null}
+        <p className="m-0 text-[13.5px] leading-relaxed text-muted">
+          Գրաբար տեքստը բառ առ բառ, առանց փոփոխության, թվայնացված է Սուրբ Պատարագի տպագիր գրքույկից։ Աշխարհաբար թարգմանությունը,
+          «Ի՞նչ է կատարվում» բացատրությունները, նկարներն ու նոտաները օժանդակ են՝ Պատարագամատույցի մեկ այլ հրատարակությունից։
+        </p>
+        <p className="m-0 text-[13.5px] leading-relaxed text-muted">Եկեղեցում մատուցվող Պատարագը որոշ տեղերում կարող է տարբերվել՝ ըստ օրվա, տոնի կամ եկեղեցու սովորության։</p>
+      </section>
+
       {editing ? (
         <button type="button" className="mt-3 inline-flex min-h-9 cursor-pointer items-center gap-1 self-start rounded-button border border-edge bg-subtle px-3 text-[13px] font-semibold text-ink" onClick={() => setInsertAfter(-1)}><Plus aria-hidden="true" size={14} />Ավելացնել ամենասկզբում</button>
       ) : null}
 
-      {/* Վերևի բարակ գոտի. ընթացիկ մասը (բացում է բովանդակությունը) և Aa */}
-      <div className="paper-sheet sticky top-2 z-10 mt-3 flex items-center gap-1.5 rounded-card p-1.5">
-        <button type="button" className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-1.5 rounded-button border-0 bg-transparent px-3 text-left text-[14px] font-semibold text-ink" onClick={() => setSheet("contents")} aria-label={`Բովանդակություն. հիմա՝ ${sectionTitle(currentSection)}`}>
-          <span className="truncate">{sectionTitle(currentSection)}</span>
-          <ChevronDown aria-hidden="true" size={16} className="shrink-0 text-gold-bright" />
-        </button>
-        {editing ? <button type="button" className={roundButton} onClick={() => setHistoryOpen(true)} aria-label="Պատմություն" title="Պատմություն"><History aria-hidden="true" size={17} /></button> : null}
-        {canEdit ? (
-          <button type="button" className={`${roundButton} ${editing ? "!border-[rgb(217_181_111/70%)] !bg-[rgb(217_181_111/22%)] text-gold-bright" : ""}`} onClick={() => switchEditing(!editing)} aria-pressed={editing} aria-label="Խմբագրման ռեժիմ" title="Խմբագրման ռեժիմ"><Pencil aria-hidden="true" size={17} /></button>
-        ) : null}
-        <button type="button" className={roundButton} onClick={() => setSheet("look")} aria-label="Լեզու, տառ, էկրան" title="Լեզու, տառ, էկրան"><Type aria-hidden="true" size={18} /></button>
-      </div>
-
       {canEdit && saving ? (
-        <div className="paper-sheet fixed inset-x-3 bottom-[calc(var(--tg-inset-bottom,0px)+84px)] z-30 mx-auto w-fit rounded-card px-4 py-2 text-[13px] text-ink shadow-lg" role="status">{saving}</div>
+        <div className="paper-sheet fixed right-[84px] bottom-[calc(var(--tg-inset-bottom,0px)+20px)] left-3 z-30 mx-auto w-fit rounded-card px-4 py-2 text-[13px] text-ink shadow-lg" role="status">{saving}</div>
       ) : null}
       {resume ? (
-        <div className="paper-sheet fixed inset-x-3 bottom-[calc(var(--tg-inset-bottom,0px)+84px)] z-20 mx-auto flex max-w-[440px] items-center gap-2 rounded-card py-1.5 pr-1.5 pl-4 text-[14px] shadow-lg" role="status">
+        <div className="paper-sheet fixed right-[84px] bottom-[calc(var(--tg-inset-bottom,0px)+20px)] left-3 z-20 mx-auto flex max-w-[440px] items-center gap-2 rounded-card py-1.5 pr-1.5 pl-4 text-[14px] shadow-lg" role="status">
           <span className="min-w-0 flex-1 text-muted">Շարունակե՞լ՝ <span className="text-ink">{sectionTitle(sectionOf(resume.row))}</span></span>
           <button type="button" className={`${segment} ${segmentOn} !flex-none px-4`} onClick={() => goTo(`r-${resume.row}`)}>Շարունակել</button>
           <button type="button" className={`${segment} !flex-none px-3`} onClick={() => setResume(null)} aria-label="Ոչ">✕</button>
@@ -656,34 +695,45 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
         ⚑ Ճշտել. տեքստը ստուգվում է հոգևորականի կողմից։
       </p>
 
-      <BottomSheet open={sheet === "contents"} onClose={() => setSheet(null)} label="Բովանդակություն" className="!max-h-[60svh] gap-4 p-4" swipeToClose>
-        {landmarks.length ? (
-          <section className="grid gap-1.5">
-            <h2 className={sheetTitle}>Որտե՞ղ ենք</h2>
-            <div className="grid gap-1">
-              {landmarks.map((mark) => (
-                <button key={mark.row} type="button" className={`${segment} !justify-items-start !px-3 text-left ${mark === currentMark ? segmentOn : ""}`} aria-current={mark === currentMark ? "true" : undefined} onClick={() => goTo(`r-${mark.row}`)}>
-                  <span>{mark.title}</span>
+      <BottomSheet open={sheet === "contents"} onClose={() => setSheet(null)} label="Որտե՞ղ ենք" className="!max-h-[75svh] gap-3 p-4" swipeToClose>
+        <h2 className="m-0 text-[15px] font-semibold text-ink">Որտե՞ղ ենք</h2>
+        <p className="m-0 -mt-2 text-[12.5px] text-muted">Պատարագի 5 մասը և նրանց պահերը. սեղմեք՝ այնտեղ անցնելու համար։</p>
+        <ol className="m-0 grid list-none gap-3 p-0" ref={(list) => { if (list && sheet === "contents") requestAnimationFrame(() => list.querySelector("[aria-current]")?.scrollIntoView({ block: "center" })); }}>
+          {groups.map((group, number) => {
+            const here = currentMoment === group.row;
+            return (
+              <li key={group.row} className="grid gap-1">
+                <button type="button" className={`flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-button border-0 px-2 text-left ${here ? "bg-[rgb(217_181_111/18%)]" : "bg-transparent"}`} aria-current={here ? "true" : undefined} onClick={() => goTo(`r-${group.row}`)}>
+                  <span className={`grid size-7 shrink-0 place-items-center rounded-full text-[13px] font-bold ${group.row <= current ? "bg-gold text-white" : "border border-[rgb(217_181_111/60%)] text-gold-bright"}`} aria-hidden="true">{number + 1}</span>
+                  <span className="min-w-0 flex-1 font-noto text-[15.5px] font-semibold text-ink">{headingText(group.title, "ashkharhabar")}</span>
+                  {here ? <span className="shrink-0 rounded-chip bg-gold px-1.5 py-0.5 text-[11px] font-bold text-white">Հիմա</span> : null}
                 </button>
-              ))}
-            </div>
-          </section>
-        ) : null}
-        <section className="grid gap-1.5">
-          <h2 className={sheetTitle}>Բովանդակություն</h2>
-          <ol className="m-0 grid list-none gap-0.5 p-0">
-            {sections.filter((section) => section.heading).map((section) => (
-              <li key={section.id}>
-                <button type="button" className={`${segment} w-full !justify-items-start text-left ${section.heading!.level === 1 ? "!text-ink" : section.heading!.level === 2 ? "!pl-6" : "!pl-9 !font-normal"} ${section === currentSection ? segmentOn : ""}`} aria-current={section === currentSection ? "true" : undefined} onClick={() => goTo(`r-${section.headingIndex}`)}>
-                  {headingText(section.heading!, mode)}
-                </button>
+                {group.moments.length ? (
+                  <ol className="m-0 ml-[22px] grid list-none gap-0.5 border-l-2 border-[rgb(217_181_111/35%)] py-0.5 pl-3">
+                    {group.moments.map((moment) => {
+                      const now = currentMoment === moment.row;
+                      const past = moment.row < current && !now;
+                      return (
+                        <li key={moment.row}>
+                          <button type="button" className={`relative flex min-h-10 w-full cursor-pointer items-center gap-2 rounded-button border-0 px-2 text-left text-[14px] ${now ? "bg-[rgb(217_181_111/18%)] font-semibold text-ink" : past ? "bg-transparent text-muted" : "bg-transparent text-ink"}`} aria-current={now ? "true" : undefined} onClick={() => goTo(`r-${moment.row}`)}>
+                            <span className={`absolute -left-[19px] size-2.5 rounded-full ${now ? "bg-gold-bright ring-4 ring-[rgb(217_181_111/30%)]" : past ? "bg-[rgb(217_181_111/70%)]" : "border-2 border-[rgb(217_181_111/60%)] bg-[var(--sheet-bg)]"}`} aria-hidden="true" />
+                            <span className="min-w-0 flex-1">{moment.title}</span>
+                            {now ? <span className="shrink-0 rounded-chip bg-gold px-1.5 py-0.5 text-[11px] font-bold text-white">Հիմա</span> : null}
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                ) : null}
               </li>
-            ))}
-          </ol>
-        </section>
+            );
+          })}
+        </ol>
       </BottomSheet>
+      <PataragSearch open={sheet === "search"} onClose={closeSheet} rows={rows} landmarks={landmarks} partOf={partOf} onPick={pick} />
 
-      <BottomSheet open={sheet === "look"} onClose={() => setSheet(null)} label="Լեզու, տառ, էկրան" className="gap-4 p-4" swipeToClose>
+      <BottomSheet open={sheet === "look"} onClose={() => setSheet(null)} label="Կարգավորումներ" className="gap-4 p-4" swipeToClose>
+        <h2 className="m-0 text-[15px] font-semibold text-ink">Կարգավորումներ</h2>
         <section className="grid gap-1.5">
           <h2 className={sheetTitle}>Լեզու</h2>
           <div className="paper-card flex gap-1 rounded-card p-1.5" role="group" aria-label="Լեզու">
