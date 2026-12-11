@@ -2,7 +2,7 @@
 // Անունները և բացատրությունները սևագիր են. քահանան պետք է ստուգի (⚑ Ճշտել)։
 
 export type VesselId =
-  | "burvar" | "kshots" | "chachanch" | "ashtanak" | "khnkaman" | "sapor"
+  | "burvar" | "kshots" | "chachanch" | "ashtanak" | "khnkaman" | "sapor" | "nshkhar"
   | "khachvar-khachelutyun" | "khachvar-astvatsatsin" | "khachvar-narekatsi";
 
 export type Vessel = { id: VesselId; title: string; text: string; thumb: string };
@@ -22,6 +22,8 @@ export const VESSELS: Vessel[] = [
     text: "Փոքր անոթ՝ ծակոտկեն պատերով, որտեղ խունկ է ծխվում։" },
   { id: "sapor", title: "Սափոր", thumb: "/vessels/thumbs/sapor.webp",
     text: "Արծաթյա սափոր՝ փորագրված զարդերով և խաչով մեդալիոններով։" },
+  { id: "nshkhar", title: "Հաղորդության հաց", thumb: "/vessels/thumbs/nshkhar.webp",
+    text: "Անթթխմոր հաց՝ վրան խաչ և գրություն։ Պտտեք՝ հետևի կողմը նույնպես իրական լուսանկարից է։" },
   { id: "khachvar-khachelutyun", title: "Խաչվառ՝ Խաչելություն", thumb: "/vessels/thumbs/khachvar-khachelutyun.webp",
     text: "Եկեղեցական դրոշ՝ Քրիստոսի Խաչելության պատկերով։ Տանում են թափորների ժամանակ։" },
   { id: "khachvar-astvatsatsin", title: "Խաչվառ՝ Աստվածածին", thumb: "/vessels/thumbs/khachvar-astvatsatsin.webp",

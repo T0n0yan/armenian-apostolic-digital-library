@@ -17,6 +17,7 @@ type Rows = number[][];
 type Lathe = { tex: string; w: number; h: number; axis: number; parts: Rows[]; flats: number[][]; handle?: number[][]; handleThick?: number; wrap?: Wrap };
 type Disk = { tex: string; relief: string; standTex?: string; bellTex?: string; bells?: number[][]; w: number; h: number; axis: number; diskBottom: number; parts: Rows[] };
 type Banner = { tex: string; w: number; h: number; rod: number; pole: number };
+type Bread = { tex: string; back: string; relief: string; backRelief: string; w: number; h: number; outline: number[][] };
 
 export type VesselViewer = { dispose: () => void; setAutoRotate: (on: boolean) => void; reset: () => void; toggleLid?: () => boolean };
 
@@ -612,6 +613,8 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
       await buildCenser();
     } else if (id === "kshots" || id === "chachanch") {
       await buildDisk(id);
+    } else if (id === "nshkhar") {
+      await buildBread();
     } else {
       await buildBanner(ASSETS[id] as Banner);
     }
@@ -688,6 +691,93 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
       target = new Vector3(0, HEIGHT / 2, 0);
       distance = fit(HEIGHT, width);
     }
+  }
+
+  /** Մոխրագույն նկարի պիքսելները (ռելիեֆի համար)։ */
+  function readGray(url: string) {
+    return new Promise<{ data: Uint8ClampedArray; w: number; h: number }>((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement("canvas");
+        c.width = img.naturalWidth; c.height = img.naturalHeight;
+        const ctx = c.getContext("2d")!;
+        ctx.drawImage(img, 0, 0);
+        resolve({ data: ctx.getImageData(0, 0, c.width, c.height).data, w: c.width, h: c.height });
+      };
+      img.onerror = reject;
+      img.src = url;
+    });
+  }
+
+  /**
+   * Հաղորդության հաց (նշխար). առջևը (խաչով) և հետևը (անցքերով)՝ երկուսն էլ իրական լուսանկարից,
+   * ռելիեֆը՝ գագաթների տեղաշարժով, եզրը՝ նկարի եզրագծից, թեթև կորությամբ (ինչպես կողքի նկարներում)։
+   */
+  async function buildBread() {
+    const data = ASSETS.nshkhar as Bread;
+    const [front, back, rf, rb] = await Promise.all([loadTexture(data.tex), loadTexture(data.back), readGray(data.relief), readGray(data.backRelief)]);
+    const scale = 1.8 / data.w;
+    const width = data.w * scale, height = data.h * scale;
+    const thick = width * 0.06, relief = width * 0.022, holes = width * 0.01;
+    const sample = (img: { data: Uint8ClampedArray; w: number; h: number }, u: number, v: number) => {
+      const x = Math.min(img.w - 1, Math.max(0, Math.round(u * (img.w - 1))));
+      const y = Math.min(img.h - 1, Math.max(0, Math.round((1 - v) * (img.h - 1))));
+      return img.data[(y * img.w + x) * 4] / 255;
+    };
+    // Թեթև կորություն (կողքի նկարներում հացը մի քիչ ծռված է) և գմբեթ մեջտեղում։
+    const bend = (x: number) => -0.05 * width * (x / (width / 2)) ** 2;
+    const dome = (x: number, y: number) => Math.max(0, 1 - (x / (width / 2)) ** 2 - (y / (height / 2)) ** 2) * width * 0.012;
+    const seg = 220, segY = Math.round((seg * data.h) / data.w);
+    const surface = (side: 1 | -1) => {
+      const g = new PlaneGeometry(width, height, seg, segY);
+      const p = g.attributes.position as BufferAttribute, uv = g.attributes.uv as BufferAttribute;
+      for (let i = 0; i < p.count; i++) {
+        const x = p.getX(i), y = p.getY(i), u = uv.getX(i), v = uv.getY(i);
+        const z = side === 1
+          ? thick / 2 + dome(x, y) + (sample(rf, u, v) - 0.35) * relief
+          : -(thick / 2 + dome(x, y) * 0.6) + Math.max(0, 0.5 - sample(rb, u, v)) * holes * 2;
+        p.setZ(i, z + bend(x));
+      }
+      if (side === -1) { // հետևի մակերեսը նայում է -z
+        const idx = g.index!;
+        for (let i = 0; i < idx.count; i += 3) { const a = idx.getX(i + 1); idx.setX(i + 1, idx.getX(i + 2)); idx.setX(i + 2, a); }
+      }
+      g.computeVertexNormals();
+      disposables.push(g);
+      return g;
+    };
+    const flour = (map: Texture) => {
+      const m = new MeshStandardMaterial({ map, alphaTest: 0.5, roughness: 0.93, metalness: 0, envMapIntensity: 0.25, side: FrontSide });
+      disposables.push(m);
+      return m;
+    };
+    const bread = new Group();
+    bread.add(new Mesh(surface(1), flour(front)), new Mesh(surface(-1), flour(back)));
+    // Եզրը՝ եզրագծից ծավալային կտոր, գույնը՝ առջևի նկարի եզրից։
+    const shape = new Shape(data.outline.map(([x, y]) => new Vector2((x - data.w / 2) * scale, (data.h / 2 - y) * scale)));
+    const depth = thick + relief * 0.5;
+    const rim = new ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelThickness: thick * 0.25, bevelSize: thick * 0.12, bevelSegments: 4, curveSegments: 1 });
+    rim.translate(0, 0, -depth / 2);
+    const rp = rim.attributes.position as BufferAttribute, ruv = rim.attributes.uv as BufferAttribute;
+    for (let i = 0; i < rp.count; i++) {
+      ruv.setXY(i, rp.getX(i) / width + 0.5, rp.getY(i) / height + 0.5);
+      rp.setZ(i, rp.getZ(i) + bend(rp.getX(i)));
+    }
+    rim.computeVertexNormals();
+    disposables.push(rim);
+    // Միայն կողքի պատը (ExtrudeGeometry-ի խումբ 1). կափարիչները (խումբ 0) կծածկեին առջևն ու հետևը։
+    const rimMaterial = new MeshStandardMaterial({ color: 0xe9dcc2, roughness: 0.95, metalness: 0, envMapIntensity: 0.2 });
+    const hidden = new MeshStandardMaterial({ visible: false });
+    disposables.push(rimMaterial, hidden);
+    bread.add(new Mesh(rim, [hidden, rimMaterial]));
+    bread.position.y = HEIGHT / 2;
+    bread.rotation.x = -0.12;
+    root.add(bread);
+    // Ամբողջ պտույտ՝ որ հետևի անցքերը երևան։
+    controls.minPolarAngle = 0.4;
+    controls.maxPolarAngle = Math.PI - 0.4;
+    target = new Vector3(0, HEIGHT / 2, 0);
+    distance = fit(height * 1.3, width * 1.15);
   }
 
   async function buildBanner(data: Banner) {
