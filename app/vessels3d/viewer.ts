@@ -14,7 +14,7 @@ import ASSETS from "./assets.json";
 import type { VesselId } from "./items";
 
 type Rows = number[][];
-type Lathe = { tile?: string; tex: string; w: number; h: number; axis: number; parts: Rows[]; flats: number[][]; handle?: number[][]; handleThick?: number; wrap?: Wrap; open?: boolean };
+type Lathe = { tile?: string; tex: string; w: number; h: number; axis: number; parts: Rows[]; flats: number[][]; handle?: number[][]; handleThick?: number; wrap?: Wrap; open?: boolean; inside?: "gold"; bottom?: string };
 type Disk = { tex: string; relief: string; standTex?: string; bellTex?: string; bells?: number[][]; w: number; h: number; axis: number; diskBottom: number; parts: Rows[] };
 type Banner = { tex: string; w: number; h: number; rod: number; pole: number };
 type Bread = { tex: string; back: string; relief: string; backRelief: string; w: number; h: number; outline: number[][] };
@@ -237,7 +237,10 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
     // Սափորը շատ փայլուն էր (սպիտակ). ավելի զուսպ արտացոլում։
     const material = photoMaterial(texture, data.handle ? { side: FrontSide, envMapIntensity: 0.45, metalness: 0.3, roughness: 0.5, bumpScale: 2 } : { side: FrontSide });
     // Ներսը (բաց ամանի, խնկամանի ներսը)՝ մաքուր մուգ մետաղ, ոչ թե լուսանկարի ձգված հայելին։
-    const inner = new MeshStandardMaterial({ color: tone === "gold" ? 0x6e5a36 : 0x77736d, metalness: 0.85, roughness: 0.5, envMapIntensity: 0.6, side: BackSide });
+    // Սկիհի ներսը ոսկեզօծ է (ինչպես վերևի տեսքի լուսանկարում)։
+    const inner = data.inside === "gold"
+      ? new MeshStandardMaterial({ color: 0xd9b45c, metalness: 1, roughness: 0.3, envMapIntensity: 1.15, side: BackSide })
+      : new MeshStandardMaterial({ color: tone === "gold" ? 0x6e5a36 : 0x77736d, metalness: 0.85, roughness: 0.5, envMapIntensity: 0.6, side: BackSide });
     disposables.push(inner);
     const meshes = data.parts.map((rows) => {
       const geometry = latheGeometry(rows, data.axis, data.w, data.h, scale, bottom, 160, data.tile ? { ...data.wrap, tile: true } : data.wrap, data.open);
@@ -266,6 +269,15 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
       root.add(mesh);
       return mesh;
     });
+    // Տակը՝ ներքևի տեսքի լուսանկարից (երևում է, երբ իրը շրջում են)։
+    if (data.bottom) {
+      const last = data.parts[data.parts.length - 1].at(-1)!;
+      const under = new Mesh(new CircleGeometry(last[1] * scale * 1.01, 96), photoMaterial(await loadTexture(data.bottom), { bumpScale: 0.6, side: FrontSide }));
+      under.rotation.x = Math.PI / 2;
+      under.position.y = (bottom - last[0]) * scale - 0.002;
+      disposables.push(under.geometry);
+      root.add(under);
+    }
     const maxR = Math.max(...allRows.map((row) => row[1])) * scale;
     root.add(contactShadow(maxR * 1.5));
     void tone;
@@ -718,7 +730,7 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
   }
 
   async function build() {
-    if (id === "ashtanak" || id === "khnkaman" || id === "sapor") {
+    if (id === "ashtanak" || id === "khnkaman" || id === "sapor" || id === "skih") {
       const built = await buildLathe(ASSETS[id] as Lathe, "silver");
       const { maxR } = built;
       if (id === "khnkaman") fillIncenseCup(ASSETS.khnkaman as Lathe, built.scale, built.bottom);
@@ -735,7 +747,8 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
       await buildBanner(ASSETS[id] as Banner);
     }
     // Բուրվառը՝ մի քիչ վերևից, որ ամանի մեջ ածուխն ու խունկը երևան։
-    const dir = new Vector3(0, id === "burvar" || id === "khnkaman" ? 0.45 : 0.12, 1).normalize();
+    // Սկիհը՝ թեթև վերևից, որ ոսկեզօծ ներսը երևա։
+    const dir = new Vector3(0, id === "burvar" || id === "khnkaman" ? 0.45 : id === "skih" ? 0.3 : 0.12, 1).normalize();
     camera.position.copy(target).addScaledVector(dir, distance);
     controls.target.copy(target);
     controls.minDistance = distance * 0.45;
