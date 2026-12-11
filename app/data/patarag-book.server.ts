@@ -2,14 +2,19 @@
 // Հիմքը՝ patarag-book.json (node scripts/build-pataragamatuyc.mjs)։ Staging-ում (PATARAG_EDITOR=1) տերը խմբագրում է
 // կայքում. ամեն պահպանում՝ նոր տարբերակ patarag_book_versions-ում, և էջը ցույց է տալիս վերջինը։
 import { env } from "cloudflare:workers";
-import book from "./patarag-book.json";
+import saved from "./patarag-saved.json";
 import { computeLandmarks, type PataragBook } from "../utils/patarag-book";
 import { checkBook, diffRows, undoChange } from "../utils/patarag-edit";
 import { applyPatches } from "../utils/patarag-patches";
 
-const repoBook = book as PataragBook;
+/**
+ * Տիրոջ ստուգած և հաստատած տարբերակը (staging-ի խմբագրիչից, 2026-12-11, `patarag-saved.json`)։ Production-ը միայն սա է
+ * ցույց տալիս, staging-ը՝ սա, քանի դեռ խմբագրիչում նոր տարբերակ չկա։ Կապույտ գրքի հիմքը (`patarag-book.json`)
+ * մնում է միայն թեստերի և `scripts/build-pataragamatuyc.mjs`-ի համար։ Production-ից առաջ նորից արտահանել staging-ից։
+ */
+const repoBook = saved as PataragBook;
 
-/** Production-ում ռեպոյի JSON-ն է (Claude-ի փոփոխությունները՝ հիշողության մեջ)։ */
+/** Production-ում պահված JSON-ն է (Claude-ի նոր փոփոխությունները՝ հիշողության մեջ)։ */
 export const getPataragBook = () => applyPatches(repoBook).book;
 
 /** Խմբագրիչը միացվա՞ծ է այս կայքում (միայն staging)։ */

@@ -12,8 +12,9 @@ export default [
   route("privacy", "routes/privacy.tsx"),
   route("mer-masin", "routes/about.tsx"),
   route("kap", "routes/contact.tsx"),
-  // Պատարագամատույց (app/data/patarag-book.json)
-  route("patarag", "routes/patarag.tsx"),
+  // Պատարագամատույց (app/data/patarag-saved.json). հին /patarag հասցեն՝ նորին
+  route("liturgy", "routes/patarag.tsx"),
+  route("patarag", "routes/patarag-redirect.ts"),
   // Պատարագամատույցի խմբագրիչ (միայն staging, PATARAG_EDITOR) և նրա նկարները
   route("patarag-edit", "routes/patarag-edit.ts"),
   route("patarag-media/:file", "routes/patarag-media.ts"),

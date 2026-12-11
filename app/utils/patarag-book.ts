@@ -111,6 +111,57 @@ export function sectionsOf(rows: BookRow[]): BookSection[] {
   return sections;
 }
 
+/**
+ * Կարդալու տեսքում՝ միայն գլխավոր մասերը (1-ին մակարդակ) են բաժիններ և վերնագրեր (տիրոջ որոշում, 2026-12-11).
+ * մանր վերնագրերը մնում են տողերի մեջ՝ որպես «Որտե՞ղ ենք»-ի անտեսանելի նշաններ։
+ */
+export function mainSectionsOf(rows: BookRow[]): BookSection[] {
+  const sections: BookSection[] = [];
+  rows.forEach((row, index) => {
+    if (row.k === "h" && row.level === 1) sections.push({ id: `bazhin-${sections.length + 1}`, heading: row, headingIndex: index, rows: [] });
+    else if (sections.length) sections[sections.length - 1].rows.push({ row, index });
+    else sections.push({ id: "bazhin-0", heading: null, headingIndex: -1, rows: [{ row, index }] });
+  });
+  return sections;
+}
+
+export type Moment = { row: number; title: string };
+export type MomentGroup = { row: number; title: Extract<BookRow, { k: "h" }>; moments: Moment[] };
+
+/**
+ * «Որտե՞ղ ենք». գլխավոր մասերը և նրանց պահերը (մանր վերնագրերը և վարագույրի պահերը), ժամանակագրական.
+ * նույն տողի կամ նույն անվան կրկնությունը՝ մեկ անգամ (պահի անունը՝ աշխարհաբար)։
+ */
+export function momentGroups(rows: BookRow[], landmarks: Landmark[]): MomentGroup[] {
+  const groups: MomentGroup[] = [];
+  const marks = new Map(landmarks.map((mark) => [mark.row, mark.title]));
+  const key = (title: string) => title.replace(/[«»()՝.,\s]/gu, "").toLocaleLowerCase("hy");
+  const add = (row: number, title: string) => {
+    const group = groups.at(-1);
+    if (!group || row === group.row) return;
+    const last = group.moments.at(-1);
+    if (last && (last.row === row || key(last.title) === key(title))) return;
+    group.moments.push({ row, title });
+  };
+  rows.forEach((row, index) => {
+    if (row.only === "full") return;
+    if (row.k === "h" && row.level === 1) { groups.push({ row: index, title: row, moments: [] }); return; }
+    const mark = marks.get(index);
+    if (mark) add(index, mark);
+    else if (row.k === "h") add(index, row.a ?? row.g ?? "");
+  });
+  // Վարագույրի պահերը, որոնց տողը թաքնված է (գրքույկում չկա)՝ հաջորդ երևացող տողի վրա
+  for (const mark of landmarks) {
+    if (rows[mark.row]?.only !== "full") continue;
+    const next = rows.findIndex((row, index) => index > mark.row && row.only !== "full");
+    const group = [...groups].reverse().find((item) => item.row <= next);
+    if (next < 0 || !group || group.moments.some((moment) => moment.row === next || key(moment.title) === key(mark.title))) continue;
+    group.moments.push({ row: next, title: mark.title });
+    group.moments.sort((a, b) => a.row - b.row);
+  }
+  return groups;
+}
+
 /** Կողմում կա՞ բարձրաձայն տեքստ (ոչ միայն ծածուկ)՝ սեղմելով ցույց տալու համար։ */
 export const hasText = (side?: Side) => Boolean(side?.paras.some((para) => "t" in para && para.t.trim()));
 

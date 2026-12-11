@@ -55,7 +55,8 @@ test("Գրքույկ. կարճ աղոթքը ամբողջությամբ է, «…
 });
 
 test("Գրքույկ. տիրոջ ջնջած տողերից հետո որոնումը հեռու չի թռչում, կրկին կիրառելը նույնն է տալիս", () => {
-  const { rows } = applyPatches(book).book;
+  // Նկարների և մասերի փոփոխությունը (2026-12-11) գրքույկից հետո է. այստեղ՝ առանց դրա
+  const { rows } = applyPatches({ ...book, patches: ["2026-12-11-glxavor-nkarner"] }).book;
   const again = structuredClone(rows);
   clearGrqouyk(again);
   applyGrqouyk(again);

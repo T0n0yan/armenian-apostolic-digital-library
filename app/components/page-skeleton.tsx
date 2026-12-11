@@ -53,7 +53,7 @@ function kindOf(pathname: string): Kind {
   if (first === "search") return { page: "search" };
   if (first === "saved" || first === "notes") return { page: "saved" };
   if (first === "my-year") return { page: "year" };
-  if (first === "patarag") return { page: "plain" };
+  if (first === "liturgy" || first === "patarag") return { page: "plain" };
   if (first === "ognutyun") return { page: "help" };
   if (first === "places") return { page: parts.length > 1 && second !== "new" ? "place" : parts.length > 1 ? "plain" : "places" };
   if (["admin", "namak", "auth", "settings", "mer-masin", "kap", "privacy", "etiquette", "church", "church-3d"].includes(first)) return { page: "plain" };
