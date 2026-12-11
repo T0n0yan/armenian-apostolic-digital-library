@@ -22,3 +22,6 @@ worker-configuration.d.ts
 !.dev.vars.example
 !.env.example
 docs/architecture/files.md
+
+/work/
+/.venv/
