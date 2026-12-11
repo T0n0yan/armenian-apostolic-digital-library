@@ -3,7 +3,7 @@
 // քշոցը՝ ռելիեֆով սկավառակ (խորության քարտեզից), խաչվառները՝ ծածանվող կտոր։
 import {
   ACESFilmicToneMapping, AmbientLight, BackSide, BufferAttribute, BufferGeometry, CanvasTexture, CircleGeometry, Clock, Color, CylinderGeometry,
-  ExtrudeGeometry, IcosahedronGeometry, Points, PointLight, ShaderMaterial, Shape, Vector2, NormalBlending, DynamicDrawUsage,
+  ExtrudeGeometry, IcosahedronGeometry, LatheGeometry, Points, PointLight, ShaderMaterial, Shape, Vector2, NormalBlending, DynamicDrawUsage,
   DirectionalLight, DoubleSide, FrontSide, Group, InstancedMesh, LinearFilter, Matrix4, Mesh, MeshPhysicalMaterial, MeshStandardMaterial,
   Object3D, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Quaternion, Scene, SphereGeometry, SRGBColorSpace, TextureLoader,
   TorusGeometry, Vector3, WebGLRenderer, type Material, type Texture,
@@ -14,7 +14,7 @@ import ASSETS from "./assets.json";
 import type { VesselId } from "./items";
 
 type Rows = number[][];
-type Lathe = { tex: string; w: number; h: number; axis: number; parts: Rows[]; flats: number[][]; handle?: number[][]; handleThick?: number; wrap?: Wrap };
+type Lathe = { tex: string; w: number; h: number; axis: number; parts: Rows[]; flats: number[][]; handle?: number[][]; handleThick?: number; wrap?: Wrap; open?: boolean };
 type Disk = { tex: string; relief: string; standTex?: string; bellTex?: string; bells?: number[][]; w: number; h: number; axis: number; diskBottom: number; parts: Rows[] };
 type Banner = { tex: string; w: number; h: number; rod: number; pole: number };
 type Bread = { tex: string; back: string; relief: string; backRelief: string; w: number; h: number; outline: number[][] };
@@ -45,10 +45,13 @@ export function webglAvailable() {
 type Wrap = { front: [number, number]; strip: number; reps: number };
 const tri = (x: number) => 1 - Math.abs(1 - 2 * (x - Math.floor(x)));
 
-function latheGeometry(rows: Rows, axis: number, w: number, h: number, scale: number, base: number, segments = 120, wrap?: Wrap) {
+function latheGeometry(rows: Rows, axis: number, w: number, h: number, scale: number, base: number, segments = 120, wrap?: Wrap, openTop = false) {
   // Կափարիչներ՝ վերևում և ներքևում (շառավիղ 0)։
+  // Բաց անոթի վերևի տողերը նկարի բերանի էլիպսից են (փակում են բերանը որպես հարթ տանիք). կտրել։
+  if (openTop) { let k = 0; while (k < rows.length - 4 && rows[k][1] < rows[k + 3][1] * 0.95) k++; rows = rows.slice(k); }
   const first = rows[0], last = rows[rows.length - 1];
-  const pts = [[first[0], 0, first[2], 0], ...rows, [last[0], 0, last[2], 0]];
+  // openTop՝ բաց անոթ (խնկաման). վերևի «կափարիչ» չկա, որ ներսը երևա։
+  const pts = openTop ? [...rows, [last[0], 0, last[2], 0]] : [[first[0], 0, first[2], 0], ...rows, [last[0], 0, last[2], 0]];
   const ring = segments + 1;
   const pos = new Float32Array(pts.length * ring * 3);
   const uv = new Float32Array(pts.length * ring * 2);
@@ -230,7 +233,7 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
     const inner = new MeshStandardMaterial({ color: tone === "gold" ? 0x6e5a36 : 0x77736d, metalness: 0.85, roughness: 0.5, envMapIntensity: 0.6, side: BackSide });
     disposables.push(inner);
     const meshes = data.parts.map((rows) => {
-      const geometry = latheGeometry(rows, data.axis, data.w, data.h, scale, bottom, 160, data.wrap);
+      const geometry = latheGeometry(rows, data.axis, data.w, data.h, scale, bottom, 160, data.wrap, data.open);
       const mesh = new Mesh(geometry, material);
       mesh.add(new Mesh(geometry, inner));
       disposables.push(geometry);
@@ -363,7 +366,7 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
    * ուստի ճոճելիս ծուխը հետք է թողնում։
    */
   type Lid = { center: Vector3; bottom: number; top: number; radius: number };
-  function smoke(sources: () => { at: Vector3; rate: number; out?: Vector3; speed?: number }[], obstacle?: () => Lid | null) {
+  function smoke(sources: () => { at: Vector3; rate: number; out?: Vector3; speed?: number; jitter?: number }[], obstacle?: () => Lid | null) {
     const N = 3000;
     const pos = new Float32Array(N * 3), vel = new Float32Array(N * 3), age = new Float32Array(N), life = new Float32Array(N), seed = new Float32Array(N);
     const origin = new Float32Array(N), spd = new Float32Array(N).fill(1);
@@ -423,9 +426,10 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
           const i = next; next = (next + 1) % N;
           const f = Math.random();
           // Ծնվում են նախորդ և ընթացիկ դիրքի միջև, որ արագ ճոճելիս շիթը չկտրվի։
-          pos[i * 3] = prev.x + (src.at.x - prev.x) * f + (Math.random() - 0.5) * 0.03;
-          pos[i * 3 + 1] = prev.y + (src.at.y - prev.y) * f + (Math.random() - 0.5) * 0.02;
-          pos[i * 3 + 2] = prev.z + (src.at.z - prev.z) * f + (Math.random() - 0.5) * 0.03;
+          const jt = src.jitter ?? 0.03;
+          pos[i * 3] = prev.x + (src.at.x - prev.x) * f + (Math.random() - 0.5) * jt;
+          pos[i * 3 + 1] = prev.y + (src.at.y - prev.y) * f + (Math.random() - 0.5) * jt * 0.6;
+          pos[i * 3 + 2] = prev.z + (src.at.z - prev.z) * f + (Math.random() - 0.5) * jt;
           const o = src.out;
           vel[i * 3] = ev.x * 0.15 + (o ? o.x : 0); vel[i * 3 + 1] = 0.12 + Math.random() * 0.05 + ev.y * 0.15; vel[i * 3 + 2] = ev.z * 0.15 + (o ? o.z : 0);
           age[i] = 0; spd[i] = src.speed ?? 1; life[i] = (7 + Math.random() * 3) / Math.sqrt(spd[i]); origin[i] = src.at.y;
@@ -533,6 +537,119 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
     });
   }
 
+  /** Մոխրագույն փոշոտ տեքստուրա (մոխիր, ածուխի մակերես)։ */
+  function speckTexture(base: string, light: string, dark: string, n = 2600) {
+    const c = document.createElement("canvas");
+    c.width = c.height = 256;
+    const ctx = c.getContext("2d")!;
+    ctx.fillStyle = base; ctx.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < n; i++) {
+      ctx.fillStyle = Math.random() < 0.5 ? light : dark;
+      ctx.globalAlpha = 0.15 + Math.random() * 0.4;
+      const r = Math.random() * 2.4 + 0.4;
+      ctx.beginPath(); ctx.arc(Math.random() * 256, Math.random() * 256, r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    const t = new CanvasTexture(c);
+    t.colorSpace = SRGBColorSpace;
+    disposables.push(t);
+    return t;
+  }
+
+  /**
+   * Խնկաման՝ ինչպես իրականում. եզրից մի քիչ ներքև մոխիր, վրան կլոր ածուխ (վերևում փոսիկով),
+   * փոսիկում խունկ (սաթագույն հատիկներ և սև հալված խեժ), աղոտ շիկացում և մեկ բարակ ծխի սյուն։
+   */
+  function fillIncenseCup(data: Lathe, scale: number, bottom: number) {
+    const rows = data.parts[0];
+    const rimY = (rows.find((r, k) => k + 3 < rows.length && r[1] >= rows[k + 3][1] * 0.95) ?? rows[0])[0];
+    const depth = rows[rows.length - 1][0] - rimY;
+    const level = rimY + depth * 0.07;
+    const at = (y: number) => rows.reduce((b, r) => (Math.abs(r[0] - y) < Math.abs(b[0] - y) ? r : b), rows[0]);
+    const R = at(level)[1] * scale * 0.97;
+    const y0 = (bottom - level) * scale;
+    const cup = new Group();
+    // Մոխիր՝ անհարթ, մեջտեղում մի քիչ բարձր։
+    const rings = 22, segs = 72, pos: number[] = [], uv: number[] = [], index: number[] = [];
+    for (let i = 0; i <= rings; i++) for (let j = 0; j <= segs; j++) {
+      const r = (i / rings) * R, a = (j / segs) * Math.PI * 2;
+      const x = Math.cos(a) * r, z = Math.sin(a) * r;
+      const lump = 0.012 * Math.sin(x * 41 + z * 23) * Math.cos(z * 37 - x * 11) + 0.008 * Math.sin(x * 97 + z * 71);
+      pos.push(x, y0 + (1 - (r / R) ** 2) * R * 0.08 + lump * R * 3, z);
+      uv.push(x / (2 * R) + 0.5, z / (2 * R) + 0.5);
+    }
+    for (let i = 0; i < rings; i++) for (let j = 0; j < segs; j++) {
+      const a0 = i * (segs + 1) + j, b0 = a0 + 1, c0 = a0 + segs + 1, d0 = c0 + 1;
+      index.push(a0, c0, b0, b0, c0, d0);
+    }
+    const ashG = new BufferGeometry();
+    ashG.setAttribute("position", new BufferAttribute(new Float32Array(pos), 3));
+    ashG.setAttribute("uv", new BufferAttribute(new Float32Array(uv), 2));
+    ashG.setIndex(index); ashG.computeVertexNormals();
+    const ashM = new MeshStandardMaterial({ map: speckTexture("#6a655e", "#a39e95", "#36332f"), roughness: 1, metalness: 0, side: DoubleSide });
+    disposables.push(ashG, ashM);
+    cup.add(new Mesh(ashG, ashM));
+    // Մոխրի փշրված կտորներ։
+    const chunkM = new MeshStandardMaterial({ map: speckTexture("#8a857d", "#bfbab1", "#55514b"), roughness: 1, metalness: 0, flatShading: true });
+    disposables.push(chunkM);
+    for (let i = 0; i < 5; i++) {
+      const g = new IcosahedronGeometry(1, 1);
+      disposables.push(g);
+      const m = new Mesh(g, chunkM);
+      const a = Math.random() * Math.PI * 2, d = R * (0.45 + Math.random() * 0.35);
+      m.scale.set(R * (0.12 + Math.random() * 0.1), R * 0.05, R * (0.1 + Math.random() * 0.08));
+      m.position.set(Math.cos(a) * d, y0 + R * 0.04, Math.sin(a) * d);
+      m.rotation.set(Math.random() * 0.5, Math.random() * 6, Math.random() * 0.5);
+      cup.add(m);
+    }
+    // Կլոր ածուխ՝ վերևում փոսիկով (պրոֆիլ՝ պտտման մարմին), ծածկված մոխրով։
+    const rT = R * 0.42, hT = R * 0.24;
+    const profile = [[0.001, hT * 0.62], [rT * 0.35, hT * 0.66], [rT * 0.7, hT * 0.86], [rT * 0.9, hT], [rT, hT * 0.92], [rT * 1.01, hT * 0.5], [rT, 0], [0.001, 0]].map(([x, y]) => new Vector2(x, y));
+    const tabletG = new LatheGeometry(profile, 56);
+    const tabletM = new MeshStandardMaterial({ map: speckTexture("#3f3c39", "#8f8a82", "#151413", 3400), roughness: 1, metalness: 0 });
+    disposables.push(tabletG, tabletM);
+    const tablet = new Mesh(tabletG, tabletM);
+    tablet.position.set(-R * 0.12, y0 + R * 0.06, R * 0.05);
+    tablet.rotation.set(0.12, 0.4, -0.1);
+    cup.add(tablet);
+    // Փոսիկում՝ սև հալված խեժ և սաթագույն հատիկներ։
+    const dish = new Group();
+    dish.position.set(0, hT * 0.66, 0);
+    tablet.add(dish);
+    const tarM = new MeshPhysicalMaterial({ color: 0x1b120c, roughness: 0.25, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.15 });
+    const amberM = new MeshPhysicalMaterial({ color: 0xd9a83a, roughness: 0.3, metalness: 0, clearcoat: 0.8, emissive: 0x3a2405, emissiveIntensity: 0.6 });
+    const grain = new IcosahedronGeometry(1, 2);
+    disposables.push(tarM, amberM, grain);
+    for (let i = 0; i < 6; i++) {
+      const m = new Mesh(grain, tarM);
+      const a = Math.random() * Math.PI * 2, d = rT * Math.random() * 0.45;
+      m.scale.set(rT * (0.2 + Math.random() * 0.12), rT * 0.16, rT * (0.18 + Math.random() * 0.12));
+      m.position.set(Math.cos(a) * d, rT * 0.04, Math.sin(a) * d);
+      dish.add(m);
+    }
+    for (let i = 0; i < 4; i++) {
+      const m = new Mesh(grain, amberM);
+      const a = Math.random() * Math.PI * 2, d = rT * (0.2 + Math.random() * 0.4);
+      m.scale.set(rT * (0.11 + Math.random() * 0.05), rT * 0.09, rT * (0.1 + Math.random() * 0.05));
+      m.position.set(Math.cos(a) * d, rT * 0.1, Math.sin(a) * d);
+      m.rotation.set(Math.random(), Math.random() * 3, 0);
+      dish.add(m);
+    }
+    // Աղոտ կարմիր կայծ ածուխի կողքին և թույլ շիկացում։
+    const ember = new Mesh(new SphereGeometry(rT * 0.05, 12, 8), new MeshStandardMaterial({ color: 0x330800, emissive: 0xff3a10, emissiveIntensity: 1.2 }));
+    disposables.push(ember.geometry, ember.material as Material);
+    ember.position.set(rT * 0.95, hT * 0.55, rT * 0.2);
+    tablet.add(ember);
+    const glow = new PointLight(0xff7a3a, 0.12, R * 3, 2);
+    glow.position.set(0, hT, 0);
+    tablet.add(glow);
+    tick.push((t) => { (ember.material as MeshStandardMaterial).emissiveIntensity = 0.9 + 0.5 * Math.sin(t * 2.3) * Math.sin(t * 3.7 + 1); });
+    root.add(cup);
+    // Մեկ բարակ ծխի սյուն խնկից (տեսանյութի պես՝ սկզբում ուղիղ, հետո մեղմ ալիքվում է)։
+    const src = new Vector3();
+    smoke(() => { dish.getWorldPosition(src); return [{ at: src.clone().add(new Vector3(0, rT * 0.12, 0)), rate: 75, jitter: 0.005, speed: 0.9 }]; });
+  }
+
   async function buildCenser() {
     const data = ASSETS.burvar as Lathe;
     const { scale, bottom, meshes, flats } = await buildLathe(data, "silver");
@@ -606,9 +723,12 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
 
   async function build() {
     if (id === "ashtanak" || id === "khnkaman" || id === "sapor") {
-      const { maxR } = await buildLathe(ASSETS[id] as Lathe, "silver");
-      target = new Vector3(0, HEIGHT / 2, 0);
-      distance = id === "sapor" ? fit(HEIGHT * 1.15, maxR * 3.2) : fit(HEIGHT, maxR * 2);
+      const built = await buildLathe(ASSETS[id] as Lathe, "silver");
+      const { maxR } = built;
+      if (id === "khnkaman") fillIncenseCup(ASSETS.khnkaman as Lathe, built.scale, built.bottom);
+      // Խնկաման՝ մի քիչ վերև, որ ծխի սյունը նույնպես երևա։
+      target = new Vector3(0, id === "khnkaman" ? HEIGHT * 0.72 : HEIGHT / 2, 0);
+      distance = id === "sapor" ? fit(HEIGHT * 1.15, maxR * 3.2) : id === "khnkaman" ? fit(HEIGHT * 1.75, maxR * 2.4) : fit(HEIGHT, maxR * 2);
     } else if (id === "burvar") {
       await buildCenser();
     } else if (id === "kshots" || id === "chachanch") {
@@ -619,7 +739,7 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
       await buildBanner(ASSETS[id] as Banner);
     }
     // Բուրվառը՝ մի քիչ վերևից, որ ամանի մեջ ածուխն ու խունկը երևան։
-    const dir = new Vector3(0, id === "burvar" ? 0.42 : 0.12, 1).normalize();
+    const dir = new Vector3(0, id === "burvar" || id === "khnkaman" ? 0.45 : 0.12, 1).normalize();
     camera.position.copy(target).addScaledVector(dir, distance);
     controls.target.copy(target);
     controls.minDistance = distance * 0.45;
