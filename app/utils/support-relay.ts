@@ -36,6 +36,15 @@ export function supportHeader(kind: SupportKind, user: Reader) {
   return relayHeader(LABELS[kind], user);
 }
 
+/** Telegram-ի ծառայողական նշանը, երբ մարդը թույլ է տալիս բոտին գրել իրեն (մուտք կայք, Mini App)։ */
+export type WriteAccess = { from_request?: boolean; web_app_name?: string; from_attachment_menu?: boolean };
+
+/** Նոր գրանցվածի տողը «Գրանցվածներ» բաժնի համար. որտեղից է եկել, ով է և նրա id-ն։ */
+export function registeredHeader(access: WriteAccess, user: Reader) {
+  const where = access.from_request || access.web_app_name ? "Mini App" : access.from_attachment_menu ? "կցման մենյու" : "կայք";
+  return relayHeader(`🆕 Գրանցվեց (${where})`, user);
+}
+
 /** The /place conversation: what the reader is asked and the buttons that end it. */
 export const PLACE_TEXT = {
   start: [
