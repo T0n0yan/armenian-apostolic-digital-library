@@ -718,7 +718,7 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
     const [front, back, rf, rb] = await Promise.all([loadTexture(data.tex), loadTexture(data.back), readGray(data.relief), readGray(data.backRelief)]);
     const scale = 1.8 / data.w;
     const width = data.w * scale, height = data.h * scale;
-    const thick = width * 0.06, relief = width * 0.022, holes = width * 0.01;
+    const thick = width * 0.06, relief = width * 0.03, holes = width * 0.012;
     const sample = (img: { data: Uint8ClampedArray; w: number; h: number }, u: number, v: number) => {
       const x = Math.min(img.w - 1, Math.max(0, Math.round(u * (img.w - 1))));
       const y = Math.min(img.h - 1, Math.max(0, Math.round((1 - v) * (img.h - 1))));
@@ -746,30 +746,53 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
       disposables.push(g);
       return g;
     };
+    // Ալյուրի մակերես. նկարի ստվերները (ռելիեֆը) չլվացվեն լույսից՝ գույնը մի քիչ մուգ, նկարը նաև որպես թույլ «ինքնալույս»։
     const flour = (map: Texture) => {
-      const m = new MeshStandardMaterial({ map, alphaTest: 0.5, roughness: 0.93, metalness: 0, envMapIntensity: 0.25, side: FrontSide });
+      const m = new MeshStandardMaterial({ map, alphaTest: 0.5, color: 0xb9b1a5, emissive: 0x4c4741, emissiveMap: map, roughness: 1, metalness: 0, envMapIntensity: 0.05, side: FrontSide });
       disposables.push(m);
       return m;
     };
     const bread = new Group();
     bread.add(new Mesh(surface(1), flour(front)), new Mesh(surface(-1), flour(back)));
-    // Եզրը՝ եզրագծից ծավալային կտոր, գույնը՝ առջևի նկարի եզրից։
-    const shape = new Shape(data.outline.map(([x, y]) => new Vector2((x - data.w / 2) * scale, (data.h / 2 - y) * scale)));
-    const depth = thick + relief * 0.5;
-    const rim = new ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelThickness: thick * 0.25, bevelSize: thick * 0.12, bevelSegments: 4, curveSegments: 1 });
-    rim.translate(0, 0, -depth / 2);
-    const rp = rim.attributes.position as BufferAttribute, ruv = rim.attributes.uv as BufferAttribute;
-    for (let i = 0; i < rp.count; i++) {
-      ruv.setXY(i, rp.getX(i) / width + 0.5, rp.getY(i) / height + 0.5);
-      rp.setZ(i, rp.getZ(i) + bend(rp.getX(i)));
-    }
-    rim.computeVertexNormals();
-    disposables.push(rim);
-    // Միայն կողքի պատը (ExtrudeGeometry-ի խումբ 1). կափարիչները (խումբ 0) կծածկեին առջևն ու հետևը։
-    const rimMaterial = new MeshStandardMaterial({ color: 0xe9dcc2, roughness: 0.95, metalness: 0, envMapIntensity: 0.2 });
-    const hidden = new MeshStandardMaterial({ visible: false });
-    disposables.push(rimMaterial, hidden);
-    bread.add(new Mesh(rim, [hidden, rimMaterial]));
+    // Եզր՝ կլորավուն (կիսաշրջան պրոֆիլ) հացի իրական եզրագծով. գույնը՝ նույն նկարների եզրից (առջևի կեսը՝ առջևից, հետևինը՝ հետևից)։
+    const pts = data.outline.map(([x, y]) => new Vector2((x - data.w / 2) * scale, (data.h / 2 - y) * scale));
+    const n = pts.length, K = 10;
+    const zTop = thick / 2 + relief * 0.3, zBot = -thick / 2, mid = (zTop + zBot) / 2, half = (zTop - zBot) / 2, bulge = thick * 0.38;
+    const edgeHalf = (from: number, to: number, map: Texture) => {
+      const rows = K + 1, pos = new Float32Array(rows * (n + 1) * 3), uv = new Float32Array(rows * (n + 1) * 2);
+      for (let k = 0; k < rows; k++) {
+        const ang = from + ((to - from) * k) / K;
+        for (let i = 0; i <= n; i++) {
+          const P = pts[i % n], A = pts[(i - 1 + n) % n], B = pts[(i + 1) % n];
+          let nx = B.y - A.y, ny = -(B.x - A.x);
+          const len = Math.hypot(nx, ny) || 1; nx /= len; ny /= len;
+          if (nx * P.x + ny * P.y < 0) { nx = -nx; ny = -ny; }
+          // ծայրերում (առջև/հետև) եզրը մի քիչ մտնում է մակերեսի տակ, որ արանքի գիծ չերևա
+          const tuck = Math.abs(Math.sin(ang)) > 0.99 ? 0.985 : 1;
+          const out = bulge * Math.cos(ang);
+          const q = (k * (n + 1) + i) * 3;
+          pos[q] = P.x * tuck + nx * out; pos[q + 1] = P.y * tuck + ny * out; pos[q + 2] = mid + half * Math.sin(ang) * (tuck < 1 ? 0.96 : 1) + bend(P.x);
+          // գույնը՝ եզրից մի քիչ ներս (որ ֆոնի պիքսել չվերցնի)
+          const ix = P.x * 0.955, iy = P.y * 0.955, r = (k * (n + 1) + i) * 2;
+          uv[r] = ix / width + 0.5; uv[r + 1] = iy / height + 0.5;
+        }
+      }
+      const index: number[] = [];
+      for (let k = 0; k < K; k++) for (let i = 0; i < n; i++) {
+        const a0 = k * (n + 1) + i, b0 = a0 + 1, c0 = a0 + n + 1, d0 = c0 + 1;
+        index.push(a0, b0, c0, b0, d0, c0);
+      }
+      const g = new BufferGeometry();
+      g.setAttribute("position", new BufferAttribute(pos, 3));
+      g.setAttribute("uv", new BufferAttribute(uv, 2));
+      g.setIndex(index);
+      g.computeVertexNormals();
+      disposables.push(g);
+      const m = new MeshStandardMaterial({ map, color: 0xb9b1a5, emissive: 0x4c4741, emissiveMap: map, roughness: 1, metalness: 0, envMapIntensity: 0.05, side: DoubleSide });
+      disposables.push(m);
+      return new Mesh(g, m);
+    };
+    bread.add(edgeHalf(Math.PI / 2, 0, front), edgeHalf(0, -Math.PI / 2, back));
     bread.position.y = HEIGHT / 2;
     bread.rotation.x = -0.12;
     root.add(bread);
