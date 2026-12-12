@@ -562,16 +562,27 @@ export async function buildChrismDove(ctx: Ctx) {
 
   // ---------- Թևեր ----------
   // Թևը կողքից (x, y) դասավորություն է, որը «հագցվում» է մարմնի վրա. z = մարմնի կողը + շերտ + հետևում բացվածք։
-  const wingZ = (X: number, Y: number, layer: number) =>
-    Math.max(bodyZ(X, Y), 9.5 * smooth(2, -10, X)) + 0.35 + 0.3 * layer + 0.2 * Math.max(0, 2 - X);
-  // հետևում թևերը թեթև բացվում են և ծայրերը իջնում են
+  // Թևը սահուն կոր մակերես է. նախ «թիկնոցի» պես հարթ գրկում է մարմինը (առանց մարմնի փոսիկների),
+  // հետո ուսի գծի շուրջը պտտվում է դուրս։ Առջևում (ուսին) պտույտ չկա, այնտեղ թևը կպած է մարմնին,
+  // դեպի հետևի ծայրերը սահուն բացվում է, ինչպես նկարներում։
+  const girth: number[] = [];
+  for (let i = 0; i <= 60; i++) {
+    const X = -12 + i * 0.5;
+    let m = 0;
+    for (let Y = 64; Y <= 82; Y += 1.5) m = Math.max(m, bodyZ(X, Y));
+    girth.push(m);
+  }
+  const girthAt = (X: number) => {
+    const f = Math.min(60, Math.max(0, (X + 12) * 2)), i = Math.floor(f), j = Math.min(60, i + 1);
+    return girth[i] + (girth[j] - girth[i]) * (f - i);
+  };
   const wingPoint = (X: number, Y: number, layer: number, side: number) => {
-    // թևի հետևի մասը պտտվում է դուրս (առանցքը՝ թևի վերին եզրով), հետևից թևերը բացված են կողքերի վրա
-    // ամբողջ թևը պտտվում է դուրս ուսի գծի շուրջը (մարմնից կտրված, ինչպես նկարում), հետևում՝ ավելի շատ
-    const z = wingZ(X, Y, layer) + 0.9, alpha = 0.32 + 0.4 * smooth(8, -16, X);
-    const dy = Y - 82, dz = z - 6.5;
-    const ny = 82 + dy * Math.cos(alpha) + 0.15 * dz * Math.sin(alpha), nz = 6.5 + dz * Math.cos(alpha) - dy * Math.sin(alpha);
-    return new Vector3(X, ny, side * nz);
+    const u = (Y - 72.5) / 12.5;
+    const z = Math.max(bodyZ(X, Y) + 0.3, girthAt(X) * (1 - 0.28 * u * u) + 0.3) + 0.26 * layer;
+    const alpha = 1.2 * smooth(11, -15, X); // բացվածքը՝ ուսից 0, ծայրերում ~70°
+    const py = 82, pz = girthAt(X) * 0.75;
+    const dy = Y - py, dz = z - pz;
+    return new Vector3(X, py + dy * Math.cos(alpha) + 0.2 * dz * Math.sin(alpha), side * (pz + dz * Math.cos(alpha) - dy * Math.sin(alpha)));
   };
   type Row = { from: number[]; to: number[]; n: number; root: number[]; w: number };
   const ROWS: Row[] = [
@@ -593,7 +604,7 @@ export async function buildChrismDove(ctx: Ctx) {
         const L = Math.hypot(tip[0] - root[0], tip[1] - root[1]);
         const ax = (tip[0] - root[0]) / L, ay = (tip[1] - root[1]) / L;
         const W = row.w * 1.5 * (layer === 0 ? 1 - 0.15 * t : 1); // լայն, իրար վրա ընկած
-        const lay = layer + (layer === 0 ? (1 - t) * 0.4 : t * 0.3);
+        const lay = layer + (layer === 0 ? (1 - t) * 0.25 : t * 0.15);
         const center = (s: number): [number, number] => [root[0] + ax * L * s, root[1] + ay * L * s];
         const at = (s: number, a: number) => {
           const [X, Y] = center(s);
