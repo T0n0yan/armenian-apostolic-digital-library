@@ -1,5 +1,12 @@
 import { remember } from "./memory-cache.server";
 import { blockedWords, isPlaceKind, placeSlug, type PlaceKind } from "../utils/places";
+import { normalizeRegion } from "../utils/place-regions";
+import { regionAt } from "../utils/region-report";
+
+/** Մարզը՝ փակ ցուցակի տեսքով. տեքստում մարզ չկա՝ կոորդինատից (migration 0080-ի trigger-ները այլ արժեք չեն ընդունի)։ */
+export function placeRegion(raw: string, latitude: number, longitude: number) {
+  return normalizeRegion(raw, regionAt(latitude, longitude));
+}
 
 export type Place = {
   id: string; name: string; kind: PlaceKind; latitude: number; longitude: number; region: string;
@@ -145,7 +152,7 @@ export async function createPlace(db: D1Database, fields: NewPlace) {
   await db.prepare(
     `INSERT INTO places (id, name, kind, region, latitude, longitude, credit_name, description, clergy, services, accessibility, active, liturgy, open_hours)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-  ).bind(id, fields.name, isPlaceKind(fields.kind) ? fields.kind : "church", fields.region ?? "", fields.latitude, fields.longitude, fields.creditName ?? "", fields.notes ?? "",
+  ).bind(id, fields.name, isPlaceKind(fields.kind) ? fields.kind : "church", placeRegion(fields.region ?? "", fields.latitude, fields.longitude), fields.latitude, fields.longitude, fields.creditName ?? "", fields.notes ?? "",
     fields.clergy ?? "", fields.services ?? "", fields.accessibility ?? "", fields.active ?? "", fields.liturgy ?? "", fields.openHours ?? "").run();
   return id;
 }
@@ -156,7 +163,7 @@ export function updatePlace(db: D1Database, id: string, fields: PlaceFields) {
   return db.prepare(
     `UPDATE places SET name = ?, kind = ?, latitude = ?, longitude = ?, region = ?, description = ?, clergy = ?, services = ?, accessibility = ?, active = ?, liturgy = ?, open_hours = ?,
        video_url = ?, credit_name = ?, verified = ?, published = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?`,
-  ).bind(fields.name, fields.kind, fields.latitude, fields.longitude, fields.region, fields.description, fields.clergy, fields.services, fields.accessibility, fields.active, fields.liturgy, fields.openHours,
+  ).bind(fields.name, fields.kind, fields.latitude, fields.longitude, placeRegion(fields.region, fields.latitude, fields.longitude), fields.description, fields.clergy, fields.services, fields.accessibility, fields.active, fields.liturgy, fields.openHours,
     fields.videoUrl, fields.creditName, fields.verified ? 1 : 0, fields.published ? 1 : 0, id).run();
 }
 

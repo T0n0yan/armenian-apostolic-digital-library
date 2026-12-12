@@ -34,6 +34,14 @@ import {
   writeNavigationCache,
 } from "../app/utils/navigation-cache";
 
+/** «;»-ով բաժանված մասերը՝ trigger-ի BEGIN…END մարմինը մեկ statement (wrangler-ը նույնն է անում)։ */
+function joinTriggerBodies(statements: string[], part: string) {
+  const last = statements.at(-1);
+  if (last !== undefined && /\bCREATE\s+TRIGGER\b/iu.test(last) && !/\bEND\s*$/iu.test(last)) statements[statements.length - 1] = `${last};${part}`;
+  else statements.push(part);
+  return statements;
+}
+
 const ROOT = resolve(import.meta.dirname, "..");
 const BRIDGE_SECRET = "fixture_bridge_secret_000000000000000000";
 const BOT_TOKEN = "000000000:fixture-token-not-a-secret";
@@ -1256,7 +1264,7 @@ test("cloud library flows through Worker loaders, SSR, bookmark references and p
   const mediaBucket = await mf.getR2Bucket("MEDIA");
   for (const migration of readdirSync(resolve(ROOT, "migrations")).filter((name) => name.endsWith(".sql")).sort()) {
     const statements = readFileSync(resolve(ROOT, "migrations", migration), "utf8")
-      .replace(/^\s*--.*$/gmu, "").split(";").map((statement) => statement.trim()).filter(Boolean);
+      .replace(/^\s*--.*$/gmu, "").split(";").reduce(joinTriggerBodies, [] as string[]).map((statement) => statement.trim()).filter(Boolean);
     for (const statement of statements) await database.prepare(statement).run();
   }
   await database.prepare(
@@ -1709,7 +1717,7 @@ test("production-like SSR bursts isolate client aborts without hanging healthy r
   const mediaBucket = await mf.getR2Bucket("MEDIA");
   for (const migration of readdirSync(resolve(ROOT, "migrations")).filter((name) => name.endsWith(".sql")).sort()) {
     const statements = readFileSync(resolve(ROOT, "migrations", migration), "utf8")
-      .replace(/^\s*--.*$/gmu, "").split(";").map((statement) => statement.trim()).filter(Boolean);
+      .replace(/^\s*--.*$/gmu, "").split(";").reduce(joinTriggerBodies, [] as string[]).map((statement) => statement.trim()).filter(Boolean);
     for (const statement of statements) await database.prepare(statement).run();
   }
   await seedCloudLibrary(database, mediaBucket as unknown as TestR2Bucket);
