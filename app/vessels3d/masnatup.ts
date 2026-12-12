@@ -3,7 +3,7 @@
 // Գմբեթի նիստերը նույնպես. նեղերը՝ խաչ, լայները՝ զարդանախշերով։ Գագաթի խաչը լայն կողմին զուգահեռ է։
 // Փականքի և խաչի եզրագծերը՝ առաջին նկարից (ոտքերը հանված են) (masnatup.json, scripts/vessels3d/masnatup.py)։
 import {
-  BackSide, BoxGeometry, BufferAttribute, BufferGeometry, CylinderGeometry, DoubleSide, ExtrudeGeometry, Group, Mesh, MeshStandardMaterial,
+  BackSide, BoxGeometry, BufferAttribute, FrontSide, PlaneGeometry, BufferGeometry, CylinderGeometry, DoubleSide, ExtrudeGeometry, Group, Mesh, MeshStandardMaterial,
   Shape, SphereGeometry, TorusGeometry, Vector2, type Material, type MeshStandardMaterialParameters, type Texture,
 } from "three";
 import DATA from "./masnatup.json";
@@ -155,7 +155,7 @@ export async function buildReliquary(ctx: Ctx) {
   const crossHigh = Math.max(...DATA.cross.map((p) => GROUND - p[1]));
   const crossBase = domeTop + ballR * 1.6;
   const CF = F * 0.8; // գագաթի խաչը՝ մի քիչ փոքր, ինչպես նոր նկարներում
-  const top = crossBase + (crossHigh - crossLow) * CF;
+  const top = crossBase - 1.5 + (crossHigh - crossLow) * CF * 1.3;
   // Ոտքեր չկան (տիրոջ որոշում, 2026-12-12). պատվանդանի տակը գետնին է։
   const lift = Y.foot;
   const k = ctx.height / (top - lift);
@@ -289,33 +289,30 @@ export async function buildReliquary(ctx: Ctx) {
   // Գագաթ. գունդ և խաչ (լայն կողմից՝ դեմքով, նեղից՝ կողքից)։
   const ball = add(new SphereGeometry(ballR, 32, 20), silver, lid);
   ball.position.y = domeTop + ballR * 0.6;
-  // Հայկական խաչ՝ ճյուղավոր ծայրերով, բարձրացված ներքին եզրագծով, ճյուղերի ծայրին՝ գնդիկներ, կենտրոնում՝ գնդաձև զարդ։
-  const u = ((crossHigh - crossLow) * CF) / 2.05;
+  // Հայկական խաչ՝ տիրոջ տված նկարից (masnatup-cross.webp). առջևը և հետևը՝ ռելիեֆով թիթեղ, եզրը՝ նկարի եզրագծից։
+  const AC = DATA.armCross;
+  const [acTex, acRelief] = await Promise.all([ctx.loadTexture(AC.tex), ctx.loadTexture(AC.relief)]);
+  acRelief.colorSpace = "";
+  const cs = ((crossHigh - crossLow) * CF * 1.3) / AC.h, cw = AC.w * cs, ch = AC.h * cs, thick = 2.6;
   const crossGroup = new Group();
-  crossGroup.scale.setScalar(u);
-  crossGroup.position.y = crossBase + 1.25 * u;
+  crossGroup.position.y = crossBase - 1.5;
   lid.add(crossGroup);
-  const extrude = (shape: Shape, depth: number) => {
-    const g = new ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelThickness: depth * 0.3, bevelSize: 0.022, bevelSegments: 3, curveSegments: 6 });
-    g.translate(0, 0, -depth / 2);
-    return g;
-  };
-  add(extrude(armenianCross().shape, 0.16), silver, crossGroup);
-  add(extrude(armenianCross(0.045).shape, 0.24), bright, crossGroup);
-  const bead = own(new SphereGeometry(0.075, 16, 10));
-  for (const [x, y] of armenianCross().lobes) for (const z of [-0.17, 0.17]) {
-    const m = new Mesh(bead, bright); m.position.set(x, y, z); crossGroup.add(m);
+  const faceGeo = own(new PlaneGeometry(cw, ch, 220, Math.round((220 * AC.h) / AC.w)));
+  const faceMatAC = own(new MeshStandardMaterial({
+    map: acTex, alphaTest: 0.5, displacementMap: acRelief, displacementScale: 1.4, displacementBias: -0.5, bumpMap: acRelief, bumpScale: 2,
+    metalness: 0.8, roughness: 0.38, envMapIntensity: 0.95, side: FrontSide,
+  }));
+  for (const sideZ of [1, -1]) {
+    const face = new Mesh(faceGeo, faceMatAC);
+    face.position.set(0, ch / 2, (sideZ * thick) / 2);
+    if (sideZ < 0) face.rotation.y = Math.PI;
+    crossGroup.add(face);
   }
-  for (const z of [-0.15, 0.15]) {
-    const boss = add(new SphereGeometry(0.1, 24, 16), bright, crossGroup);
-    boss.position.z = z; boss.scale.z = 0.55;
-    for (const [x, y] of [[0.17, 0.17], [-0.17, 0.17], [0.17, -0.17], [-0.17, -0.17]]) { // թևերի միջև՝ փոքր գնդիկներ
-      const m = new Mesh(bead, bright); m.position.set(x * 0.75, y * 0.75, z * 0.6); m.scale.setScalar(0.8); crossGroup.add(m);
-    }
-  }
-  // կարճ ոտիկ՝ խաչը գնդին միացնելու համար
-  const neck = add(new CylinderGeometry(0.07, 0.11, 0.22, 16), silver, crossGroup);
-  neck.position.y = -1.3;
+  const acShape = new Shape(AC.outline.map(([x, y]) => new Vector2((x - AC.w / 2) * cs, (AC.h - y) * cs)));
+  const edgeGeo = new ExtrudeGeometry(acShape, { depth: thick, bevelEnabled: false, curveSegments: 1 });
+  edgeGeo.translate(0, 0, -thick / 2);
+  const hidden = own(new MeshStandardMaterial({ visible: false }));
+  add(edgeGeo, [hidden, silver], crossGroup); // միայն կողքի պատը, առջևն ու հետևը՝ նկարով
 
   const shadow = ctx.shadow(A + 25);
   shadow.position.y = lift + 0.05;

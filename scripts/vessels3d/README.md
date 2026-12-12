@@ -22,3 +22,6 @@ cd .. && .venv/bin/python -I scripts/vessels3d/build_assets.py work design/vesse
 
 Ուշադրություն. `rm.py`-ն և `depth.py`-ն գրված են `work/` թղթապանակից աշխատելու համար (`masks/`, `depth*.png`)։
 Մեկ նկարից 3D-ի սահմանափակումները և մոտեցումները՝ `docs/ARCHITECTURE.md`, «Եկեղեցական սպասք՝ 3D»։
+
+Մասնատուփի գագաթի հայկական խաչը՝ `masnatup-cross.jpg`-ից. `work/`-ից՝ rm.py և depth.py (`mcross`), հետո
+`python3 -I ../scripts/vessels3d/masnatup_cross.py ../design/vessels/sources ../public/vessels ../app/vessels3d/masnatup.json`։
