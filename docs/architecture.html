@@ -585,7 +585,7 @@ dialog.big::backdrop { background: rgb(0 0 0 / 55%); }
   <ul><li><b>«Իմ մոտակայքում»-ի սխալները</b> (<code>app/utils/my-location.ts</code>, <code>app/components/location-help.tsx</code>)․ սխալի կոդ 1՝ մերժված,</li></ul>
   <p>  2՝ GPS-ն անջատված, 3՝ timeout։ «Փորձել կրկին»-ը ցույց է տալիս «Ստուգում եմ…», կրկնված սխալի դեպքում՝ «դեռ արգելված է»։   Մերժումը ոչ մի տեղ չի պահվում, կանչը միշտ արվում է։ Մերժվածի դեպքում <code>permissions</code> onchange-ով էջը ինքը նորից փորձում է։</p>
 </section>
-<section id="12-բոտը" class="part" data-text="12. բոտը  թիմի փակ խմբի բաժինները (`wrangler.jsonc` vars). `support_topic_support`՝ տեխնիկական, `support_topic_contact`՝ հարցեր և առաջարկներ, `support_topic_places`՝ սրբավայրեր, `support_topic_registered`՝ գրանցվածներ։ երբ մարդը մտնում է կայք կամ mini app telegram-ով, telegram-ը բոտին ուղարկում է ծառայողական նշան (`write_access_allowed`). բոտը այն գրում է «գրանցվածներ» բաժին («🆕 գրանցվեց (կայք) · անուն · #u…»), մարդուն ոչինչ չի պատասխանում։ այդ տողին պատասխանելը, ինչպես մյուսներում, գնում է մարդուն։ եթե բաժնի id-ն դեռ չկա, գրում է general։">
+<section id="12-բոտը" class="part" data-text="12. բոտը  թիմի փակ խմբի բաժինները (`wrangler.jsonc` vars). `support_topic_support`՝ տեխնիկական, `support_topic_contact`՝ հարցեր և առաջարկներ, `support_topic_places`՝ սրբավայրեր, `support_topic_registered`՝ գրանցվածներ։ երբ մարդը մտնում է կայք կամ mini app telegram-ով, telegram-ը բոտին ուղարկում է ծառայողական նշան (`write_access_allowed`). բոտը այն գրում է «գրանցվածներ» բաժին («🆕 գրանցվեց (կայք) · անուն · #u…»), մարդուն ոչինչ չի պատասխանում։ այդ տողին պատասխանելը, ինչպես մյուսներում, գնում է մարդուն։ եթե բաժնի id-ն դեռ չկա, գրում է general։ ծառայողական նշանները (առանց տեքստի և մեդիայի, `hasreadercontent`) «հարցեր և առաջարկներ» չեն ուղարկվում։">
   <header><span class="n">12</span><h2>Բոտը</h2></header>
   <figure class="diagram" data-diagram="13">
   <div class="tools">
@@ -601,11 +601,11 @@ dialog.big::backdrop { background: rgb(0 0 0 / 55%); }
   WH --&gt; G1[&quot;Խմբի նոր/փոփոխված գրառում → sync (բաժին 4)&quot;]
   WH --&gt; G2[&quot;/place → սրբավայր ավելացնել&quot;]
   WH --&gt; G3[&quot;Ընթերցողի հարց/հաղորդագրություն → թիմի փակ խումբ&lt;br/&gt;(support-relay), պատասխանը՝ ետ&quot;]
-  WH --&gt; G4[&quot;Մուտք Telegram-ով (write_access_allowed) → «Գրանցվածներ» բաժին&quot;]
+  WH --&gt; G4[&quot;Մուտք Telegram-ով (Mini App՝ write_access_allowed,&lt;br/&gt;կայք՝ connected_website) → «Գրանցվածներ» բաժին&quot;]
   WH --&gt; G5[&quot;Հարցումներ (poll)&quot;]
   BOTOUT[&quot;Բոտը գրում է&quot;] --&gt; H[&quot;Հիշեցումներ, կիրակնօրյա հարց&quot;]</pre></div>
 </figure>
-  <p>Թիմի փակ խմբի բաժինները (<code>wrangler.jsonc</code> vars). <code>SUPPORT_TOPIC_SUPPORT</code>՝ Տեխնիկական, <code>SUPPORT_TOPIC_CONTACT</code>՝ Հարցեր և առաջարկներ, <code>SUPPORT_TOPIC_PLACES</code>՝ Սրբավայրեր, <code>SUPPORT_TOPIC_REGISTERED</code>՝ Գրանցվածներ։ Երբ մարդը մտնում է կայք կամ Mini App Telegram-ով, Telegram-ը բոտին ուղարկում է ծառայողական նշան (<code>write_access_allowed</code>). բոտը այն գրում է «Գրանցվածներ» բաժին («🆕 Գրանցվեց (կայք) · Անուն · #u…»), մարդուն ոչինչ չի պատասխանում։ Այդ տողին պատասխանելը, ինչպես մյուսներում, գնում է մարդուն։ Եթե բաժնի id-ն դեռ չկա, գրում է General։</p>
+  <p>Թիմի փակ խմբի բաժինները (<code>wrangler.jsonc</code> vars). <code>SUPPORT_TOPIC_SUPPORT</code>՝ Տեխնիկական, <code>SUPPORT_TOPIC_CONTACT</code>՝ Հարցեր և առաջարկներ, <code>SUPPORT_TOPIC_PLACES</code>՝ Սրբավայրեր, <code>SUPPORT_TOPIC_REGISTERED</code>՝ Գրանցվածներ։ Երբ մարդը մտնում է կայք կամ Mini App Telegram-ով, Telegram-ը բոտին ուղարկում է ծառայողական նշան (<code>write_access_allowed</code>). բոտը այն գրում է «Գրանցվածներ» բաժին («🆕 Գրանցվեց (կայք) · Անուն · #u…»), մարդուն ոչինչ չի պատասխանում։ Այդ տողին պատասխանելը, ինչպես մյուսներում, գնում է մարդուն։ Եթե բաժնի id-ն դեռ չկա, գրում է General։ Ծառայողական նշանները (առանց տեքստի և մեդիայի, <code>hasReaderContent</code>) «Հարցեր և առաջարկներ» չեն ուղարկվում։</p>
 </section>
 <section id="13-բառարան" class="part" data-text="13. բառարան ">
   <header><span class="n">13</span><h2>Բառարան</h2></header>
