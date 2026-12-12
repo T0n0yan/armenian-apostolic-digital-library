@@ -11,6 +11,7 @@ import {
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import ASSETS from "./assets.json";
+import { createFluidSmoke, fluidSupported } from "./smoke-fluid";
 import type { VesselId } from "./items";
 import { buildReliquary } from "./masnatup";
 
@@ -282,7 +283,7 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
     const maxR = Math.max(...allRows.map((row) => row[1])) * scale;
     root.add(contactShadow(maxR * 1.5));
     void tone;
-    return { scale, bottom, top, meshes, flats, maxR };
+    return { scale, bottom, top, meshes, flats, maxR, inner };
   }
 
   /** Ճոճանակ (երկու առանցքով). վերադարձնում է անկյուններն ու հարվածի ֆունկցիան։ */
@@ -595,7 +596,7 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
     ashG.setAttribute("position", new BufferAttribute(new Float32Array(pos), 3));
     ashG.setAttribute("uv", new BufferAttribute(new Float32Array(uv), 2));
     ashG.setIndex(index); ashG.computeVertexNormals();
-    const ashM = new MeshStandardMaterial({ map: speckTexture("#4d4945", "#77726b", "#2a2826"), roughness: 1, metalness: 0, side: DoubleSide });
+    const ashM = new MeshStandardMaterial({ map: speckTexture("#45413d", "#6e6a64", "#262422"), roughness: 1, metalness: 0, side: DoubleSide });
     disposables.push(ashG, ashM);
     cup.add(new Mesh(ashG, ashM));
     // Մոխրի փշրված կտորներ։
@@ -611,52 +612,106 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
       m.rotation.set(Math.random() * 0.5, Math.random() * 6, Math.random() * 0.5);
       cup.add(m);
     }
-    // Կլոր ածուխ՝ վերևում փոսիկով (պրոֆիլ՝ պտտման մարմին), ծածկված մոխրով։
-    const rT = R * 0.42, hT = R * 0.24;
-    const profile = [[0.001, hT * 0.62], [rT * 0.35, hT * 0.66], [rT * 0.7, hT * 0.86], [rT * 0.9, hT], [rT, hT * 0.92], [rT * 1.01, hT * 0.5], [rT, 0], [0.001, 0]].map(([x, y]) => new Vector2(x, y));
-    const tabletG = new LatheGeometry(profile, 56);
-    const tabletM = new MeshStandardMaterial({ map: speckTexture("#141312", "#3a3735", "#050505", 1800), roughness: 1, metalness: 0 });
+    // Կլոր սև ածուխ (անթափանց), մի քիչ բարձր՝ մոխրի կույտի վրա, գագաթը եզրից վեր (ինչպես լուսանկարում)։
+    // Վերևում թեթև փոսիկ, եզրերին՝ մոխրի փոշի։
+    const rT = R * 0.44, hT = R * 0.26;
+    // Կետերը՝ ներքևից վերև, որ մակերեսը դուրս նայի (հակառակ դեպքում ածուխը ներսից էր երևում՝ «թափանցիկ»)։
+    const profile = [[0.001, 0], [rT * 0.9, 0], [rT * 1.0, hT * 0.08], [rT * 1.03, hT * 0.5], [rT * 1.0, hT * 0.9], [rT * 0.93, hT], [rT * 0.75, hT * 0.93], [rT * 0.4, hT * 0.82], [0.001, hT * 0.8]].map(([x, y]) => new Vector2(x, y));
+    const tabletG = new LatheGeometry(profile, 72);
+    // Մակերեսի աննշան անհարթություն, որ չնմանվի հարթ գլանի։
+    {
+      const p = tabletG.attributes.position as BufferAttribute;
+      for (let j = 0; j < p.count; j++) {
+        const x = p.getX(j), y = p.getY(j), z = p.getZ(j);
+        const f = 1 + 0.025 * Math.sin(x * 61 + z * 37) * Math.cos(z * 53 - y * 29) + 0.012 * Math.sin(x * 140 + z * 120);
+        p.setXYZ(j, x * f, y * (1 + 0.04 * Math.sin(x * 47 - z * 31)), z * f);
+      }
+      tabletG.computeVertexNormals();
+    }
+    const tabletM = new MeshStandardMaterial({ map: speckTexture("#0b0a09", "#3b3835", "#020202", 900), roughness: 0.96, metalness: 0, transparent: false, opacity: 1 });
     disposables.push(tabletG, tabletM);
     const tablet = new Mesh(tabletG, tabletM);
-    tablet.position.set(-R * 0.12, y0 + R * 0.06, R * 0.05);
-    tablet.rotation.set(0.12, 0.4, -0.1);
+    tablet.position.set(-R * 0.06, y0 + R * 0.15, R * 0.03);
+    tablet.rotation.set(0.06, 0.4, -0.05);
     cup.add(tablet);
-    // Փոսիկում՝ սև հալված խեժ և սաթագույն հատիկներ։
+    // Մոխրի կույտ ածուխի տակ։
+    const moundG = new SphereGeometry(1, 40, 14, 0, Math.PI * 2, 0, Math.PI / 2);
+    const mound = new Mesh(moundG, ashM);
+    disposables.push(moundG);
+    mound.scale.set(rT * 1.25, R * 0.13, rT * 1.25);
+    mound.position.set(tablet.position.x, y0, tablet.position.z);
+    cup.add(mound);
+    // Խունկ ածուխի վրա՝ սև հալված խեժ և սաթագույն հատիկներ. ամեն հատիկից իր ծուխն է բարձրանում։
     const dish = new Group();
-    dish.position.set(0, hT * 0.66, 0);
+    dish.position.set(0, hT * 0.8, 0);
     tablet.add(dish);
-    const tarM = new MeshPhysicalMaterial({ color: 0x1b120c, roughness: 0.25, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.15 });
-    const amberM = new MeshPhysicalMaterial({ color: 0xd9a83a, roughness: 0.3, metalness: 0, clearcoat: 0.8, emissive: 0x3a2405, emissiveIntensity: 0.6 });
-    const grain = new IcosahedronGeometry(1, 2);
-    disposables.push(tarM, amberM, grain);
-    for (let i = 0; i < 6; i++) {
-      const m = new Mesh(grain, tarM);
-      const a = Math.random() * Math.PI * 2, d = rT * Math.random() * 0.45;
-      m.scale.set(rT * (0.2 + Math.random() * 0.12), rT * 0.16, rT * (0.18 + Math.random() * 0.12));
-      m.position.set(Math.cos(a) * d, rT * 0.04, Math.sin(a) * d);
+    // Հալված խեժ՝ սև, թեթև փայլով. կնդրուկի (ладан) հատիկներ՝ բաց դեղնավուն, անկանոն ձևի, կիսաթափանցիկ տեսքով։
+    const tarM = new MeshPhysicalMaterial({ color: 0x1e140c, roughness: 0.3, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.15 });
+    const amberM = new MeshPhysicalMaterial({ color: 0xe2bb62, roughness: 0.55, metalness: 0, sheen: 0.4, sheenColor: 0xfff0c0, emissive: 0x4a3008, emissiveIntensity: 0.35 });
+    disposables.push(tarM, amberM);
+    /** Անկանոն կտոր (քար/խեժ)՝ գունդ, որի մակերեսը ձևափոխված է ալիքներով։ */
+    const chunk = (k: number, rough: number) => {
+      const g = new IcosahedronGeometry(1, 3);
+      const p = g.attributes.position as BufferAttribute;
+      const a = k * 1.7, b = k * 2.9, c = k * 0.7;
+      for (let j = 0; j < p.count; j++) {
+        const x = p.getX(j), y = p.getY(j), z = p.getZ(j);
+        const f = 1 + rough * (0.5 * Math.sin(x * 2.1 + a) * Math.cos(y * 1.7 + b) + 0.3 * Math.sin(z * 3.3 + c + x) + 0.2 * Math.sin((x + y + z) * 5 + a));
+        p.setXYZ(j, x * f, y * f, z * f);
+      }
+      g.computeVertexNormals();
+      disposables.push(g);
+      return g;
+    };
+    // [անկյուն, հեռավորություն (rT-ի մասով), չափ, կնդրուկ է?]. կույտ՝ ածուխի մեջտեղում։
+    const pieces: [number, number, number, boolean][] = [
+      [0.2, 0.05, 0.27, false], [2.3, 0.3, 0.22, false], [4.2, 0.28, 0.2, false],
+      [1.2, 0.42, 0.13, true], [3.3, 0.45, 0.12, true], [5.4, 0.4, 0.11, true], [0.6, 0.22, 0.1, true],
+    ];
+    const vents: { obj: Object3D; strength: number }[] = [];
+    pieces.forEach(([a, d, s, amber], k) => {
+      const m = new Mesh(chunk(k + 1, amber ? 0.35 : 0.22), amber ? amberM : tarM);
+      m.rotation.set(k * 1.7, k * 2.3, k * 0.9);
+      // Հալված խեժը տափակ է (ածուխի վրա հալվել է), կնդրուկը՝ կլորավուն։
+      m.scale.set(rT * s * 1.9, rT * s * (amber ? 1.3 : 0.8), rT * s * 1.7);
+      m.position.set(Math.cos(a) * d * rT, rT * s * (amber ? 0.75 : 0.35), Math.sin(a) * d * rT);
       dish.add(m);
-    }
-    for (let i = 0; i < 4; i++) {
-      const m = new Mesh(grain, amberM);
-      const a = Math.random() * Math.PI * 2, d = rT * (0.2 + Math.random() * 0.4);
-      m.scale.set(rT * (0.11 + Math.random() * 0.05), rT * 0.09, rT * (0.1 + Math.random() * 0.05));
-      m.position.set(Math.cos(a) * d, rT * 0.1, Math.sin(a) * d);
-      m.rotation.set(Math.random(), Math.random() * 3, 0);
-      dish.add(m);
-    }
-    // Աղոտ կարմիր կայծ ածուխի կողքին և թույլ շիկացում։
-    const ember = new Mesh(new SphereGeometry(rT * 0.05, 12, 8), new MeshStandardMaterial({ color: 0x330800, emissive: 0xff3a10, emissiveIntensity: 1.2 }));
-    disposables.push(ember.geometry, ember.material as Material);
-    ember.position.set(rT * 0.95, hT * 0.55, rT * 0.2);
-    tablet.add(ember);
-    const glow = new PointLight(0xff7a3a, 0.12, R * 3, 2);
-    glow.position.set(0, hT, 0);
+      // Ծխի կետը՝ հատիկի գագաթին։ Մեծ հատիկը՝ ավելի շատ ծուխ։
+      const vent = new Object3D();
+      vent.position.set(m.position.x, m.position.y + rT * s * 0.7, m.position.z);
+      dish.add(vent);
+      vents.push({ obj: vent, strength: (amber ? 0.4 : 0.55) + s * 1.6 });
+    });
+    // Աղոտ շիկացում ածուխի տակից (կարմիր լույս մոխրի վրա)։
+    const glow = new PointLight(0xff6a2a, 0.1, R * 2.5, 2);
+    glow.position.set(0, -hT * 0.2, 0);
     tablet.add(glow);
-    tick.push((t) => { (ember.material as MeshStandardMaterial).emissiveIntensity = 0.9 + 0.5 * Math.sin(t * 2.3) * Math.sin(t * 3.7 + 1); });
+    tick.push((t) => { glow.intensity = 0.08 + 0.04 * Math.sin(t * 2.3) * Math.sin(t * 3.7 + 1); });
     root.add(cup);
-    // Մեկ բարակ ծխի սյուն խնկից (տեսանյութի պես՝ սկզբում ուղիղ, հետո մեղմ ալիքվում է)։
-    const src = new Vector3();
-    smoke(() => { dish.getWorldPosition(src); return { at: src.clone().add(new Vector3(0, rT * 0.08, 0)), strength: 1 }; });
+    // Ծուխը՝ հեղուկի սիմուլյացիա (եթե սարքը թույլ չի տալիս՝ հին ժապավենային ծուխը)։
+    const wpos = vents.map(() => new Vector3());
+    const cupWidth = 2 * Math.max(...rows.map((r) => r[1])) * scale;
+    // Սյան հաստությունը ներքևում՝ բաժակի լայնության ~6%-ը (ինչպես տեսանյութում)։
+    const list = () => vents.map((v, i) => ({ at: v.obj.getWorldPosition(wpos[i]), strength: v.strength, radius: cupWidth * (0.022 + 0.012 * v.strength) }));
+    if (fluidSupported(renderer)) {
+      root.updateMatrixWorld(true);
+      const top = new Vector3(); dish.getWorldPosition(top);
+      const fluid = createFluidSmoke(renderer, camera, new Vector3(top.x, top.y - rT * 0.05, top.z), cupWidth * 3, HEIGHT * 1.5, list);
+      root.add(fluid.group);
+      disposables.push(fluid);
+      const speed = azimuthSpeed();
+      let wind = 0;
+      tick.push((t, dt) => {
+        // Ձեռքով պտտելիս՝ քամի. օդը «մնում է» տեղում, ծուխը թեքվում է պտույտին հակառակ։
+        // Հանգիստ ինքնապտույտը քամի չի տալիս (այլապես ծուխը միշտ մի կողմ կթեքվեր)։
+        const w = speed(dt);
+        const goal = controls.autoRotate ? 0 : Math.max(-0.5, Math.min(0.5, -w * 0.35));
+        wind += (goal - wind) * Math.min(1, dt * 2.5);
+        fluid.update(t, dt, wind);
+      });
+    } else {
+      smoke(() => list()[0]);
+    }
   }
 
   async function buildCenser() {
@@ -731,13 +786,19 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
   }
 
   async function build() {
-    if (id === "ashtanak" || id === "khnkaman" || id === "sapor" || id === "skih") {
+    if (id === "ashtanak" || id === "khnkaman" || id === "sapor" || id === "skih" || id === "skih2") {
       const built = await buildLathe(ASSETS[id] as Lathe, "silver");
       const { maxR } = built;
-      if (id === "khnkaman") fillIncenseCup(ASSETS.khnkaman as Lathe, built.scale, built.bottom);
-      // Խնկաման՝ մի քիչ վերև, որ ծխի սյունը նույնպես երևա։
-      target = new Vector3(0, id === "khnkaman" ? HEIGHT * 0.72 : HEIGHT / 2, 0);
+      if (id === "khnkaman") {
+        // Ներսի պատը՝ մրոտ, մուգ (ոչ թե փայլուն), ինչպես իրական, ծխից սևացած խնկամանում։
+        built.inner.color.set(0x2c2722); built.inner.roughness = 0.8; built.inner.envMapIntensity = 0.25;
+        fillIncenseCup(ASSETS.khnkaman as Lathe, built.scale, built.bottom);
+      }
+      // Խնկաման՝ կադրի ներքևում, վերևը՝ ծխին (ինչպես տեսանյութում)։
+      target = new Vector3(0, id === "khnkaman" ? HEIGHT * 0.95 : HEIGHT / 2, 0);
       distance = id === "sapor" ? fit(HEIGHT * 1.15, maxR * 3.2) : id === "khnkaman" ? fit(HEIGHT * 1.75, maxR * 2.4) : fit(HEIGHT, maxR * 2);
+      // Ծուխը հարթության վրա է. վերևից առավելագույնը ~35°, որ հարթությունը չերևա։
+      if (id === "khnkaman") controls.minPolarAngle = Math.PI / 2 - (35 * Math.PI) / 180;
     } else if (id === "masnatup") {
       const built = await buildReliquary({
         root, height: HEIGHT, loadTexture, photoMaterial, tick,
@@ -759,7 +820,7 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
     }
     // Բուրվառը՝ մի քիչ վերևից, որ ամանի մեջ ածուխն ու խունկը երևան։
     // Սկիհը՝ թեթև վերևից, որ ոսկեզօծ ներսը երևա։
-    const dir = new Vector3(0, id === "burvar" || id === "khnkaman" ? 0.45 : id === "skih" ? 0.3 : 0.12, 1).normalize();
+    const dir = new Vector3(0, id === "burvar" || id === "khnkaman" ? 0.45 : id === "skih" || id === "skih2" ? 0.3 : 0.12, 1).normalize();
     camera.position.copy(target).addScaledVector(dir, distance);
     controls.target.copy(target);
     controls.minDistance = distance * 0.45;

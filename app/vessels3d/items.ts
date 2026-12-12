@@ -2,7 +2,7 @@
 // Անունները և բացատրությունները սևագիր են. քահանան պետք է ստուգի (⚑ Ճշտել)։
 
 export type VesselId =
-  | "burvar" | "skih" | "masnatup" | "kshots" | "chachanch" | "ashtanak" | "khnkaman" | "sapor" | "nshkhar"
+  | "burvar" | "skih" | "skih2" | "masnatup" | "kshots" | "chachanch" | "ashtanak" | "khnkaman" | "sapor" | "nshkhar"
   | "khachvar-khachelutyun" | "khachvar-astvatsatsin" | "khachvar-narekatsi";
 
 export type Vessel = { id: VesselId; title: string; text: string; thumb: string };
@@ -12,8 +12,10 @@ export type SoonVessel = { title: string; thumb?: string };
 export const VESSELS: Vessel[] = [
   { id: "burvar", title: "Բուրվառ", thumb: "/vessels/thumbs/burvar.webp",
     text: "Խունկ ծխելու անոթ՝ շղթաներով և զանգուլակներով։ Ներսում վառվում է ածուխը, վրան դրվում է խունկը։ Պտտեք՝ բուրվառը կճոճվի։" },
-  { id: "skih", title: "Սկիհ", thumb: "/vessels/thumbs/skih.webp",
+  { id: "skih", title: "Սկիհ՝ նռներով", thumb: "/vessels/thumbs/skih.webp",
     text: "Սուրբ Պատարագի բաժակը, որի մեջ գինին Պատարագի ընթացքում դառնում է Քրիստոսի Արյուն։ Ներսը ոսկեզօծ է։ Զարդերում՝ խաչեր և նռներ։" },
+  { id: "skih2", title: "Սկիհ՝ հրեշտակներով", thumb: "/vessels/thumbs/skih2.webp",
+    text: "Սուրբ Պատարագի բաժակը՝ ոսկեզօծ ներսով։ Զարդերում՝ խաչեր, հրեշտակներ, խաղողի որթ և ողկույզներ, ոտքին՝ հյուսածո նախշ և նռներ։" },
   { id: "masnatup", title: "Մասնատուփ", thumb: "/vessels/thumbs/masnatup.webp",
     text: "Սրբերի մասունքները պահելու արծաթյա տուփ՝ գմբեթավոր կափարիչով և խաչով։ Բացեք կափարիչը՝ ներսը ոսկեզօծ է։" },
   { id: "kshots", title: "Քշոց", thumb: "/vessels/thumbs/kshots.webp",
