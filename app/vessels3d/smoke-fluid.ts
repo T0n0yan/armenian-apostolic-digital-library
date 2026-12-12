@@ -287,7 +287,7 @@ export function createFluidSmoke(renderer: WebGLRenderer, camera: Camera, bottom
       if (slowFor > 0.8 && tier > 0) { allocateSafe(tier - 1); slowFor = 0; watch = 0; }
       else if (!raised && watch > 6 && ema < 1 / 57 && tier < TIERS.length - 1) { raised = true; allocateSafe(tier + 1); watch = 0; }
     }
-    info.tier = tier; info.ema = ema;
+    info.tier = tier; info.ema = ema
 
     const list = sources().slice(0, MAX_SOURCES);
     let base = 1;
