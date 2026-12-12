@@ -11,13 +11,15 @@ SRCDIR, OUT, JS = sys.argv[1:4]
 ITEMS = {
     # up՝ փոքր նկարը մեծացնել, որ bump-ը աստիճաններ չտա. front/bottom՝ տեսքերի շրջանակը նկարում
     'skih': dict(src='skih.jpg', up=2, front=(30, 140, 320, 632), bottom=(1066, 259, 1304, 500)),
-    'skih2': dict(src='skih2.jpg', up=1, front=(270, 100, 760, 1000), bottom=None, half=60.0, src_half=68.0),
+    # skih2. src_half՝ ըստ գոտու ([տեքստուրայի տող, լուսանկարի անկյուն]). հայելու գիծը անցնում է զարդի կենտրոնով.
+    # բաժակ՝ սերովբեի դեմքը (54°), գունդ՝ վարդյակը (52.3°), ոտք՝ թևից դուրս (68°, ոտքը տերը հաստատեց որպես իդեալական)
+    'skih2': dict(src='skih2.jpg', up=1, front=(270, 100, 760, 1000), bottom=None, half=60.0,
+                  src_half=[(0, 54.0), (360, 52.3), (525, 68.0)]),
 }
 # Նախշը կրկնվում է հայելային. առջևի 0°…half հատվածը և նրա հայելին (−half…0)։ Միացման տեղերում
 # (0°-ում և ±half-ում) նախշը շարունակվում է իր հայելիով, այնպես որ կար չկա։
 # skih՝ half=45 (խաչ 0°-ում, նուռ 45°-ում, երկուսն էլ համաչափ). 4 խաչ շուրջբոլորը։
-# skih2՝ լուսանկարի 0°…68°-ը (հրեշտակը՝ թևերով ամբողջը) սեղմվում է 0°…60°-ի մեջ (~12%). հայելու գիծը թևից
-# դուրս է, հրեշտակները կանգնում են մեջք մեջքի, ամեն մեկը՝ դեմքով իր խաչին (3 խաչ, 6 հրեշտակ շուրջբոլորը)։
+# skih2՝ 3 խաչ շուրջբոլորը, արանքում՝ մեկ սիմետրիկ սերովբե (հայելին՝ դեմքի կենտրոնով), գնդին՝ մեկ վարդյակ։
 
 
 def mask_of(im):
@@ -94,11 +96,17 @@ def build(name, src, up, front, bottom, half=45.0, src_half=None):
     Ht = srcarr.shape[0]
     Wh = 512 if up == 1 else 256
     R = np.interp(np.arange(Ht), arr[:, 0], arr[:, 1])
-    ang = np.radians((np.arange(Wh) + 0.5) / Wh * (src_half or half))
-    X = ax + 0.96 * R[:, None] * np.sin(ang)[None, :]
+    sh = src_half or half
+    if isinstance(sh, list):  # ամեն գոտու համար իր անկյունը
+        deg = np.zeros(Ht)
+        for y0, d0 in sh: deg[y0:] = d0
+    else:
+        deg = np.full(Ht, float(sh))
+    ang = np.radians((np.arange(Wh)[None, :] + 0.5) / Wh * deg[:, None])
+    X = ax + 0.96 * R[:, None] * np.sin(ang)
     # գոտին՝ իր էլիպսի երկայնքով (առջևում՝ k·R ցածր), որ գոտիները կողքերում չսահեն
     yy0 = np.arange(Ht)[:, None]
-    Y = (yy0 + kof(yy0 + box[1]) * R[:, None] * np.cos(ang)[None, :]).astype(np.float32)
+    Y = (yy0 + kof(yy0 + box[1]) * R[:, None] * np.cos(ang)).astype(np.float32)
     right = np.stack([ndi.map_coordinates(srcarr[..., c], [Y, X], order=3, mode='nearest') for c in range(3)], -1)
     tile = np.concatenate([right[:, ::-1], right], 1)
     low = ndi.gaussian_filter(tile, (8, Wh * 0.4, 0), mode='wrap')
