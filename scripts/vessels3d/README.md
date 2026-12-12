@@ -28,3 +28,5 @@ cd .. && .venv/bin/python -I scripts/vessels3d/build_assets.py work design/vesse
 Բուրվառը՝ առանձին, `build_assets.py`-ից հետո (վերագրում է `burvar`-ը). `python3 -I scripts/vessels3d/burvar2.py design/vessels/sources public/vessels app/vessels3d/assets.json` (numpy, scipy, pillow)։
 Օրհնության խաչը՝ առանձին, `work/`-ից (դիմակներ՝ `rm.py ... khach-front`, ապա `rm.py ... khach-close` (առանձին, հիշողության համար), խորություն՝ `depth.py khach-close 840`).
 `../.venv/bin/python -I ../scripts/vessels3d/khach.py ../design/vessels/sources ../public/vessels ../app/vessels3d/assets.json` (numpy, scipy, pillow, opencv)։
+Մասնատուփի գագաթի հայկական խաչը՝ `masnatup-cross.jpg`-ից. `work/`-ից՝ rm.py և depth.py (`mcross`), հետո
+`python3 -I ../scripts/vessels3d/masnatup_cross.py ../design/vessels/sources ../public/vessels ../app/vessels3d/masnatup.json`։
