@@ -22,8 +22,10 @@ def relief(k, m, box):
     hp = d - ndi.gaussian_filter(d, 30)
     L = np.asarray(photo(k).convert('L')).astype(np.float32) / 255
     fine = L - ndi.gaussian_filter(L, 5)
-    r = hp / (np.percentile(np.abs(hp[m]), 99) + 1e-6) * 0.35 + fine * 1.6 + 0.5
-    r = np.clip(ndi.gaussian_filter(r, 0.7), 0, 1)
+    r = hp / (np.percentile(np.abs(hp[m]), 99) + 1e-6) * 0.35 + ndi.gaussian_filter(fine, 1.2) * 0.6
+    r = ndi.gaussian_filter(r, 1.4)
+    feather = np.clip(ndi.distance_transform_edt(m) / 18.0, 0, 1)  # եզրին՝ առանց տեղաշարժի (չքրքրվի)
+    r = np.clip(0.5 + r * feather, 0, 1)
     return Image.fromarray((r * 255).astype(np.uint8)).crop(box)
 data = {}
 # --- վերև և ներքև (կափարիչի դեմքը և տակը) ---
@@ -62,6 +64,23 @@ flap.putalpha(fm.crop((580, 262, 720, 378)))
 flap.save(f'{OUT}/masnatup2-flap.webp', quality=90)
 data['front'] = {'tex': '/vessels/masnatup2-front.webp', 'w': FB[2] - FB[0], 'h': FB[3] - FB[1], 'split': (FSPLIT - FB[1]) / (FB[3] - FB[1]),
   'flap': {'tex': '/vessels/masnatup2-flap.webp', 'box': [580, 262, 720, 378], 'poly': flap_poly}, 'origin': [FB[0], FB[1]]}
+# --- կողքեր. առջևի եզրագոտիները (կափարիչի գոտիներ, կետազարդ շարքեր)՝ իրական պիքսելներով, հայելային կրկնությամբ (առանց կարի),
+# զարդանախշի տեղերում՝ հարթ մուրճահարված արծաթ (ինչպես առջևի ֆոնը)։ Տողերը՝ առջևի տեքստուրայի (FB) կոորդինատներով։
+fc = np.asarray(clean.crop(FB)).astype(np.float32)
+TW = 128
+tile = fc[:, 100:100 + TW].copy()
+rng = np.random.default_rng(7)
+def hammered(h, base, amp):
+    n = ndi.gaussian_filter(rng.normal(0, 1, (h, TW)), 0.9, mode='wrap')
+    n2 = ndi.gaussian_filter(rng.normal(0, 1, (h, TW)), 3, mode='wrap')
+    return base[None, None, :] + ((n / n.std()) * amp + (n2 / n2.std()) * amp * 0.5)[..., None]
+panel = fc[150:425, 60:-60].reshape(-1, 3); dark = panel[(panel.mean(1) > np.percentile(panel.mean(1), 35)) & (panel.mean(1) < np.percentile(panel.mean(1), 70))]
+frieze = fc[40:80, 60:-60].reshape(-1, 3); fdark = frieze[(frieze.mean(1) > np.percentile(frieze.mean(1), 35)) & (frieze.mean(1) < np.percentile(frieze.mean(1), 70))]
+for (y0, y1), px in (((40, 80), fdark), ((152, 424), dark)):
+    tile[y0:y1] = hammered(y1 - y0, np.median(px, 0), 9)
+side = np.concatenate([tile, tile[:, ::-1]], axis=1)
+Image.fromarray(np.clip(side, 0, 255).astype(np.uint8)).save(f'{OUT}/masnatup2-side.webp', quality=88)
+data['sideTex'] = '/vessels/masnatup2-side.webp'
 # --- հետև. կափարիչ 252–332, մարմին 332–620 ---
 BB = (55, 252, 1191, 620); BSPLIT = 332
 save(photo('back').crop(BB), 'masnatup2-back')

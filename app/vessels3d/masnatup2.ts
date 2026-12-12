@@ -4,7 +4,7 @@
 // Բացելիս՝ նախ առջևի փականքն է բարձրանում, հետո կափարիչը (հետևի երկար ծխնու շուրջը)։ Տվյալները՝ scripts/vessels3d/masnatup2.py։
 import {
   BufferAttribute, BufferGeometry, CylinderGeometry, DoubleSide, FrontSide, Group, Mesh, MeshStandardMaterial,
-  PlaneGeometry, Shape, ShapeGeometry, SphereGeometry, Vector2, type Material, type MeshStandardMaterialParameters, type Texture,
+  PlaneGeometry, RepeatWrapping, Shape, ShapeGeometry, SphereGeometry, Vector2, type Material, type MeshStandardMaterialParameters, type Texture,
 } from "three";
 import DATA from "./masnatup2.json";
 
@@ -44,6 +44,24 @@ function geometry(pos: number[], uv: number[], index: number[]) {
  * առջևը՝ առջևի նկարից (u = x), հետևը՝ հետևի նկարից (հայելային), կողքերը՝ առջևի նկարի զարդագոտուց (u = z)։
  * v(t)՝ նկարի տողը ըստ բարձրության (t = 0 ներքև, 1 վերև)։
  */
+/** Առջևի/հետևի ուղիղ եզրի կես երկարությունը (որտեղից սկսվում են անկյունների կլոր ելուստները)։ */
+function flatHalf(sign: 1 | -1) {
+  const pts = OUTLINE.filter((p) => Math.sign(p.y) === sign);
+  const c = pts.reduce((b, p) => (Math.abs(p.x) < Math.abs(b.x) ? p : b), pts[0]);
+  return Math.max(...pts.filter((p) => Math.abs(p.y - c.y) < W * 0.012).map((p) => Math.abs(p.x)));
+}
+const FRONT_X = flatHalf(1), BACK_X = flatHalf(-1);
+/** Եզրագծի կուտակային երկարությունը (կողքերի շերտը առանց կարի կրկնելու համար)։ */
+const ARC: number[] = [0];
+for (let i = 1; i <= OUTLINE.length; i++) ARC.push(ARC[i - 1] + OUTLINE[i - 1].distanceTo(OUTLINE[i % OUTLINE.length]));
+/** Կողքի շերտի մեկ կրկնության երկարությունը (միավոր)։ */
+const SIDE_REPEAT = 22;
+
+/**
+ * Պատեր եզրագծի երկայնքով y0…y1 բարձրության միջև։ Առջևի և հետևի ուղիղ մասը՝ իրենց նկարներով (u = x),
+ * մնացածը (կլոր անկյուններ, նեղ կողմեր)՝ կողքի շերտով (նույն հորիզոնական գոտիները, u = եզրագծի երկարություն)։
+ * v(t)՝ նկարի տողը ըստ բարձրության (t = 0 ներքև, 1 վերև)։
+ */
 function walls(y0: number, y1: number, v: Record<Kind, (t: number) => number>, scale = 1) {
   const parts: Record<Kind, { pos: number[]; uv: number[]; index: number[] }> = {
     front: { pos: [], uv: [], index: [] }, back: { pos: [], uv: [], index: [] }, side: { pos: [], uv: [], index: [] },
@@ -51,19 +69,19 @@ function walls(y0: number, y1: number, v: Record<Kind, (t: number) => number>, s
   const n = OUTLINE.length;
   for (let i = 0; i < n; i++) {
     const a = OUTLINE[i].clone().multiplyScalar(scale), b = OUTLINE[(i + 1) % n].clone().multiplyScalar(scale);
-    const mid = a.clone().add(b).multiplyScalar(0.5);
+    const mid = OUTLINE[i].clone().add(OUTLINE[(i + 1) % n]).multiplyScalar(0.5);
     let nx = b.y - a.y, nz = -(b.x - a.x);
     const len = Math.hypot(nx, nz) || 1; nx /= len; nz /= len;
     if (nx * mid.x + nz * mid.y < 0) { nx = -nx; nz = -nz; }
-    const kind: Kind = nz > 0.45 ? "front" : nz < -0.45 ? "back" : "side";
+    const kind: Kind = nz > 0.7 && Math.abs(mid.x) <= FRONT_X ? "front" : nz < -0.7 && Math.abs(mid.x) <= BACK_X ? "back" : "side";
     const P = parts[kind], base = P.pos.length / 3;
-    const u = (p: Vector2) => kind === "front" ? p.x / W + 0.5 : kind === "back" ? 0.5 - p.x / W : 0.3 + (p.y / D + 0.5) * 0.4 * Math.sign(nx || 1);
-    for (const [p, t] of [[a, 0], [b, 0], [b, 1], [a, 1]] as [Vector2, number][]) {
+    const ua = kind === "front" ? a.x / scale / W + 0.5 : kind === "back" ? 0.5 - a.x / scale / W : ARC[i] / SIDE_REPEAT;
+    const ub = kind === "front" ? b.x / scale / W + 0.5 : kind === "back" ? 0.5 - b.x / scale / W : ARC[i + 1] / SIDE_REPEAT;
+    for (const [p, u, t] of [[a, ua, 0], [b, ub, 0], [b, ub, 1], [a, ua, 1]] as [Vector2, number, number][]) {
       P.pos.push(p.x, t ? y1 : y0, p.y);
-      P.uv.push(u(p), v[kind](t));
+      P.uv.push(u, v[kind](t));
     }
-    // դեպի դուրս նայող եռանկյուններ
-    const outward = (b.x - a.x) * nz - (b.y - a.y) * nx > 0; // (a, b, b↑)-ի նորմալը՝ (-e.z, e.x)
+    const outward = (b.x - a.x) * nz - (b.y - a.y) * nx > 0;
     if (outward) P.index.push(base, base + 1, base + 2, base, base + 2, base + 3);
     else P.index.push(base, base + 2, base + 1, base, base + 3, base + 2);
   }
@@ -84,15 +102,16 @@ function flat(y: number, scale: number, up: boolean, uvOf: (x: number, z: number
 }
 
 export async function buildReliquary2(ctx: Ctx) {
-  const T = await Promise.all([DATA.top.tex, DATA.top.relief, DATA.bottom.tex, DATA.bottom.relief, DATA.front.tex, DATA.back.tex, DATA.front.flap.tex].map((u) => ctx.loadTexture(u)));
-  const [topTex, topRelief, bottomTex, bottomRelief, frontTex, backTex, flapTex] = T;
+  const T = await Promise.all([DATA.top.tex, DATA.top.relief, DATA.bottom.tex, DATA.bottom.relief, DATA.front.tex, DATA.back.tex, DATA.front.flap.tex, DATA.sideTex].map((u) => ctx.loadTexture(u)));
+  const [topTex, topRelief, bottomTex, bottomRelief, frontTex, backTex, flapTex, sideTex] = T;
+  sideTex.wrapS = RepeatWrapping;
   topRelief.colorSpace = ""; bottomRelief.colorSpace = "";
   const own = <M extends { dispose: () => void }>(m: M) => { ctx.track(m); return m; };
   const add = (g: BufferGeometry, m: Material | Material[], parent: Group) => { ctx.track(g); const mesh = new Mesh(g, m); parent.add(mesh); return mesh; };
 
   const look = { metalness: 0.55, roughness: 0.42, envMapIntensity: 0.6, bumpScale: 1.2 };
   const mats: Record<Kind, MeshStandardMaterial> = {
-    front: ctx.photoMaterial(frontTex, look), back: ctx.photoMaterial(backTex, look), side: ctx.photoMaterial(frontTex, look),
+    front: ctx.photoMaterial(frontTex, look), back: ctx.photoMaterial(backTex, look), side: ctx.photoMaterial(sideTex, look),
   };
   const silver = own(new MeshStandardMaterial({ color: 0xa9a49a, metalness: 0.9, roughness: 0.36, envMapIntensity: 0.85 }));
   const inside = own(new MeshStandardMaterial({ color: 0x8d6a35, metalness: 0.85, roughness: 0.45, envMapIntensity: 0.7, side: DoubleSide }));
@@ -142,7 +161,7 @@ export async function buildReliquary2(ctx: Ctx) {
   const faceGeo = own(new PlaneGeometry(W, D, 260, Math.round(260 * D / W)));
   faceGeo.rotateX(-Math.PI / 2);
   const face = new Mesh(faceGeo, own(new MeshStandardMaterial({
-    map: topTex, alphaTest: 0.5, displacementMap: topRelief, displacementScale: 2.2, displacementBias: -0.6, bumpMap: topRelief, bumpScale: 2.4,
+    map: topTex, alphaTest: 0.5, displacementMap: topRelief, displacementScale: 1.4, displacementBias: -0.7, bumpMap: topRelief, bumpScale: 1.2,
     metalness: 0.6, roughness: 0.4, envMapIntensity: 0.65, side: FrontSide,
   })));
   face.position.y = top + LID;
