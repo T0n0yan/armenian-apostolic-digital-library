@@ -353,6 +353,7 @@
 - `app/utils/place-schedule.ts` — Սրբավայրի ժամերի պատրաստի տարբերակներ։
 - `app/utils/place-visits.ts` — «Եղել եմ» նշումները։
 - `app/utils/place-web-form.ts` — «Ավելացնել սրբավայր» ձևի ստուգումը։
+- `app/utils/place-regions.ts` — Սրբավայրերի 11 մարզերի փակ ցուցակը և մարզի տեքստի ուղղումը («Գ. Առինջ» → «Կոտայքի մարզ, Առինջ»)։
 - `app/utils/places.ts` — Սրբավայրերի տեսակները և հասցեները։
 - `app/utils/prayer-groups.ts` — Աղոթքների խմբերը (առավոտյան, երեկոյան…)։
 - `app/utils/prayer-layout.ts` — Աղոթքի ձևավորման տվյալների կառուցվածքը։

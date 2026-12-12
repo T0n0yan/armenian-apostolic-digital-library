@@ -20,6 +20,7 @@ import { AccessField, ScheduleField } from "../components/place-schedule";
 import { addServant } from "../utils/place-answers";
 import { CLERGY_RANKS, clergyName, formatClergy } from "../utils/clergy-titles";
 import { ACTIVE_LABELS, isPlaceKind, parseCoordinates, PLACE_KINDS, placeMediaUrl } from "../utils/places";
+import { composeRegion, PLACE_REGIONS, splitRegion } from "../utils/place-regions";
 
 type Bindings = { DB: D1Database; MEDIA: R2Bucket };
 
@@ -56,7 +57,7 @@ async function performAction({ request, params }: Route.ActionArgs) {
     const kind = text("kind");
     if (!text("name") || !point || !isPlaceKind(kind)) return data({ error: "Ստուգեք անունը, տեսակը և կոորդինատները։" }, { status: 400 });
     await updatePlace(DB, place.id, {
-      name: text("name"), kind, ...point, region: text("region"), description: text("description"), clergy: formatClergy(text("clergy")),
+      name: text("name"), kind, ...point, region: composeRegion(text("regionCode"), text("settlement")) || text("settlement"), description: text("description"), clergy: formatClergy(text("clergy")),
       services: text("services"), accessibility: text("accessibility"),
       active: ["yes", "no", "renovation"].includes(text("active")) ? text("active") : "", liturgy: text("liturgy"), openHours: text("openHours"), videoUrl: text("videoUrl"), creditName: text("creditName"),
       verified: form.get("verified") === "on", published: form.get("published") === "on",
@@ -346,7 +347,13 @@ export default function AdminPlace({ loaderData, actionData }: Route.ComponentPr
                 {Object.entries(PLACE_KINDS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
               </select>
             </label>
-            <label className={fieldLabel}>Մարզ / բնակավայր<input className={fieldControl} name="region" defaultValue={place.region} placeholder="Արմավիրի մարզ, Վաղարշապատ" /></label>
+            <label className={fieldLabel}>Մարզ
+              <select className={fieldControl} name="regionCode" defaultValue={splitRegion(place.region).code ?? ""}>
+                <option value="">Ըստ կոորդինատների</option>
+                {PLACE_REGIONS.map((region) => <option key={region.code} value={region.code}>{region.name}</option>)}
+              </select>
+            </label>
+            <label className={fieldLabel}>Բնակավայր<input className={fieldControl} name="settlement" defaultValue={splitRegion(place.region).settlement} placeholder="Վաղարշապատ" /></label>
           </div>
           <label className={fieldLabel}>Կոորդինատներ
             <input className={fieldControl} name="coordinates" defaultValue={`${place.latitude}, ${place.longitude}`} required />
