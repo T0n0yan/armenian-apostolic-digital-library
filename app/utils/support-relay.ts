@@ -39,6 +39,13 @@ export function supportHeader(kind: SupportKind, user: Reader) {
 /** Telegram-ի ծառայողական նշանը, երբ մարդը թույլ է տալիս բոտին գրել իրեն (մուտք կայք, Mini App)։ */
 export type WriteAccess = { from_request?: boolean; web_app_name?: string; from_attachment_menu?: boolean };
 
+/** Ինչ կարող է ուղարկել մարդը. մնացածը Telegram-ի ծառայողական նշաններ են (մուտք, թույլտվություն), ոչ թե հարց։ */
+const READER_CONTENT = ["text", "caption", "photo", "video", "document", "audio", "voice", "animation", "sticker", "video_note", "location", "venue", "contact", "poll", "dice", "story"];
+export function hasReaderContent(message: object) {
+  const fields = message as Record<string, unknown>;
+  return READER_CONTENT.some((key) => fields[key] !== undefined && fields[key] !== "");
+}
+
 /** Նոր գրանցվածի տողը «Գրանցվածներ» բաժնի համար. որտեղից է եկել, ով է և նրա id-ն։ */
 export function registeredHeader(access: WriteAccess, user: Reader) {
   const where = access.from_request || access.web_app_name ? "Mini App" : access.from_attachment_menu ? "կցման մենյու" : "կայք";

@@ -3,7 +3,7 @@ import { CONTACT_EMAIL, SUPPORT_EMAIL } from "../utils/contact";
 
 import { answerPlaceCallback, continuePlace, startPlace } from "./place-intake.server";
 import { isLibraryPath } from "../utils/material-path";
-import { readerIdFrom, registeredHeader, relayedText, SUPPORT_PROMPTS, supportHeader, supportKindFor, type SupportKind, type WriteAccess } from "../utils/support-relay";
+import { hasReaderContent, readerIdFrom, registeredHeader, relayedText, SUPPORT_PROMPTS, supportHeader, supportKindFor, type SupportKind, type WriteAccess } from "../utils/support-relay";
 
 type BotEnv = {
   TELEGRAM_BOT_TOKEN?: string; PUBLIC_URL?: string; SUPPORT_URL?: string;
@@ -24,6 +24,8 @@ type Message = {
   location?: { latitude: number; longitude: number };
   reply_to_message?: Message;
   write_access_allowed?: WriteAccess;
+  /** Կայքում Telegram-ով մուտք (oauth.telegram.org, request_access=write)՝ դոմենը։ */
+  connected_website?: string;
 };
 type CallbackQuery = { id: string; data?: string; from: User; message?: { chat: { id: number }; message_id: number } };
 type Update = { message?: Message; callback_query?: CallbackQuery };
@@ -123,16 +125,18 @@ export async function answerUpdate(update: Update) {
     return;
   }
   // Մարդը մուտք է գործել կայք կամ Mini App Telegram-ով. Telegram-ը բոտին ուղարկում է ծառայողական
-  // նշան։ Դա հարց չէ. գնում է «Գրանցվածներ» բաժին (եթե id-ն դեռ չկա՝ General), մարդուն ոչինչ չենք գրում։
-  if (message.write_access_allowed) {
+  // նշան՝ Mini App-ից write_access_allowed, կայքից (oauth)՝ connected_website։ Դա հարց չէ. գնում է
+  // «Գրանցվածներ» բաժին (եթե id-ն դեռ չկա՝ General), մարդուն ոչինչ չենք գրում։
+  if (message.write_access_allowed || message.connected_website) {
     if (!relay || !message.from) return;
-    const text = registeredHeader(message.write_access_allowed, message.from);
+    const text = registeredHeader(message.write_access_allowed ?? {}, message.from);
     const posted = await callTelegram(token, "sendMessage", { chat_id: relay.chat, message_thread_id: relay.registered, text });
     if (!posted.ok && relay.registered) await callTelegram(token, "sendMessage", { chat_id: relay.chat, text });
     return;
   }
-  // Anything that isn't a command is a message for the team.
-  if (relay && message.from && !text.startsWith("/")) {
+  // Anything that isn't a command is a message for the team. Ծառայողական նշանները (առանց տեքստի և
+  // մեդիայի) չեն ուղարկվում. դրանք դատարկ «Հարց կամ առաջարկ» էին դառնում։
+  if (relay && message.from && !text.startsWith("/") && hasReaderContent(message)) {
     const kind = supportKindFor(message.reply_to_message?.text);
     const header = supportHeader(kind, message.from);
     const target = { chat_id: relay.chat, message_thread_id: relay.topics[kind] };
