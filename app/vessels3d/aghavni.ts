@@ -578,8 +578,11 @@ export async function buildChrismDove(ctx: Ctx) {
   };
   const wingPoint = (X: number, Y: number, layer: number, side: number) => {
     const u = (Y - 72.5) / 12.5;
-    const z = Math.max(bodyZ(X, Y) + 0.3, girthAt(X) * (1 - 0.28 * u * u) + 0.3) + 0.26 * layer;
-    const alpha = 1.2 * smooth(11, -15, X); // բացվածքը՝ ուսից 0, ծայրերում ~70°
+    // առջևում (կրծքի ու վզի մոտ) թևը սահուն մտնում է մարմնի մեջ, որ առջևից ու ներքևից բաց տեղ չերևա
+    const zb = bodyZ(X, Y), front = smooth(-1, 9, X);
+    const shell = girthAt(X) * (1 - 0.28 * u * u);
+    const z = Math.max(zb + 0.3, shell + (zb - shell) * front + 0.3) + 0.26 * layer;
+    const alpha = 1.4 * smooth(11, -15, X); // բացվածքը՝ ուսից 0, ծայրերում ~80°
     const py = 82, pz = girthAt(X) * 0.75;
     const dy = Y - py, dz = z - pz;
     return new Vector3(X, py + dy * Math.cos(alpha) + 0.2 * dz * Math.sin(alpha), side * (pz + dz * Math.cos(alpha) - dy * Math.sin(alpha)));
