@@ -6,7 +6,7 @@ import {
   ExtrudeGeometry, IcosahedronGeometry, LatheGeometry, PointLight, RepeatWrapping, ShaderMaterial, Shape, Vector2, NormalBlending, DynamicDrawUsage,
   DirectionalLight, DoubleSide, FrontSide, Group, InstancedMesh, LinearFilter, Matrix4, Mesh, MeshPhysicalMaterial, MeshStandardMaterial,
   Object3D, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Quaternion, Scene, SphereGeometry, SRGBColorSpace, TextureLoader,
-  TorusGeometry, Vector3, WebGLRenderer, type Material, type Texture,
+  TorusGeometry, Vector3, AdditiveBlending, MeshBasicMaterial, Sprite, SpriteMaterial, WebGLRenderer, type Material, type Texture,
 } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
@@ -16,7 +16,7 @@ import type { VesselId } from "./items";
 import { buildReliquary } from "./masnatup";
 
 type Rows = number[][];
-type Lathe = { tile?: string; tex: string; w: number; h: number; axis: number; parts: Rows[]; flats: number[][]; handle?: number[][]; handleThick?: number; wrap?: Wrap; open?: boolean; openParts?: number[]; hollowParts?: number[]; cutout?: boolean; mirror?: number[][]; bell?: number[]; inside?: "gold"; bottom?: string };
+type Lathe = { tile?: string; tex: string; w: number; h: number; axis: number; parts: Rows[]; flats: number[][]; handle?: number[][]; handleThick?: number; wrap?: Wrap; open?: boolean; openParts?: number[]; hollowParts?: number[]; cutout?: boolean; mirror?: number[][]; bell?: number[]; inside?: "gold"; bottom?: string; facets?: number[]; candle?: Rows; flame?: number[]; wick?: number[] };
 type Disk = { tex: string; relief: string; standTex?: string; bellTex?: string; bells?: number[][]; w: number; h: number; axis: number; diskBottom: number; parts: Rows[] };
 type Banner = { tex: string; w: number; h: number; rod: number; pole: number };
 /** Մաղզմա. պրոֆիլը՝ [r, y] (r-ը և y-ը՝ շառավղի մասերով), վերևը՝ կենտրոնից դուրս, տակը՝ եզրից կենտրոն։ */
@@ -51,7 +51,14 @@ export function webglAvailable() {
 type Wrap = { mirror?: number[][]; front?: [number, number]; strip?: number; reps?: number; period?: number; center?: number; tile?: boolean };
 const tri = (x: number) => 1 - Math.abs(1 - 2 * (x - Math.floor(x)));
 
-function latheGeometry(rows: Rows, axis: number, w: number, h: number, scale: number, base: number, segments = 120, wrap?: Wrap, openTop = false, openBottom = false) {
+function latheGeometry(rows: Rows, axis: number, w: number, h: number, scale: number, base: number, segments = 120, wrap?: Wrap, openTop = false, openBottom = false, facets?: number[]) {
+  // facets [y0, n]՝ y0-ից ներքև կտրվածքը n-անկյուն է (աշտանակի հիմքը). շառավիղը՝ կողի հեռավորությունը (apothem), առջևում՝ կողը։
+  const facet = (y: number, ang: number) => {
+    if (!facets || y < facets[0]) return 1;
+    const k = (Math.PI * 2) / facets[1];
+    const d = ((((ang + k / 2) % k) + k) % k) - k / 2;
+    return 1 / Math.cos(d);
+  };
   // Կափարիչներ՝ վերևում և ներքևում (շառավիղ 0)։
   // Բաց անոթի վերևի տողերը նկարի բերանի էլիպսից են (փակում են բերանը որպես հարթ տանիք). կտրել։
   if (openTop) { let k = 0; while (k < rows.length - 4 && rows[k][1] < rows[k + 3][1] * 0.95) k++; rows = rows.slice(k); }
@@ -125,8 +132,13 @@ function latheGeometry(rows: Rows, axis: number, w: number, h: number, scale: nu
         } else if (deg < f0) d = f0 + strip * tri(((f0 - deg) / (f0 + 90)) * 0.5);
         phi = Math.abs((d * Math.PI) / 180); sgn = Math.sign(d) || 1;
       }
-      const r = (rl + rr) / 2 + ((rr - rl) / 2) * s;
-      const ruv = (rl + rr) / 2 + ((rr - rl) / 2) * Math.sin(phi) * sgn;
+      if (facets && y >= facets[0]) {
+        // Ութանկյուն հիմք. ամեն կողին՝ նկարի առջևի կողը (առանց ձգման և հայելու կարերի)։
+        const P = 360 / facets[1], deg = (a * sign * 180) / Math.PI, d = ((((deg + P / 2) % P) + P) % P) - P / 2;
+        phi = Math.abs((d * Math.PI) / 180); sgn = Math.sign(d) || 1;
+      }
+      const r = ((rl + rr) / 2 + ((rr - rl) / 2) * s) * facet(y, a * sign);
+      const ruv = ((rl + rr) / 2 + ((rr - rl) / 2) * Math.sin(phi) * sgn) * facet(y, phi * sgn);
       const k = (i * ring + j) * 3;
       pos[k] = r * s * scale;
       pos[k + 1] = (base - y) * scale;
@@ -290,7 +302,7 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
     // openParts՝ միայն այդ մասերի վերևն է բաց (բուրվառի ամանը, որ կափարիչը բացելիս ածուխը երևա)։
     const meshes = data.parts.map((rows, i) => {
       const wrap = data.tile ? { ...data.wrap, tile: true } : data.mirror ? { ...data.wrap, mirror: data.mirror } : data.wrap;
-      const geometry = latheGeometry(rows, data.axis, data.w, data.h, scale, bottom, 160, wrap, data.open || data.openParts?.includes(i), data.hollowParts?.includes(i));
+      const geometry = latheGeometry(rows, data.axis, data.w, data.h, scale, bottom, 160, wrap, data.open || data.openParts?.includes(i), data.hollowParts?.includes(i), data.facets);
       const mesh = new Mesh(geometry, material);
       mesh.add(new Mesh(geometry, inner));
       disposables.push(geometry);
@@ -328,7 +340,113 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
     const maxR = Math.max(...allRows.map((row) => row[1])) * scale;
     root.add(contactShadow(maxR * 1.5));
     void tone;
-    return { scale, bottom, top, meshes, flats, maxR, inner };
+    return { scale, bottom, top, meshes, flats, maxR, inner, texture };
+  }
+
+  /**
+   * Աշտանակի մոմը (նույն լուսանկարից, պտտման մարմին) և վառվող բոցը. բոցը՝ նկարված տեքստուրա (միշտ դեմքով դեպի տեսախցիկ,
+   * միայն ուղղահայաց առանցքով), թրթռում է, շուրջը՝ փափուկ լուսապսակ, տաք լույսը (PointLight) արտացոլվում է արույրի վրա։
+   */
+  function addCandle(data: Lathe, texture: Texture, scale: number, bottom: number, maxR: number) {
+    if (!data.candle || !data.flame || !data.wick) return;
+    const waxMaterial = photoMaterial(texture, { metalness: 0, roughness: 0.55, envMapIntensity: 0.35, bumpScale: 0.6, emissive: 0xffffff, emissiveMap: texture, emissiveIntensity: 0.05, color: 0xe8d2a8 });
+    const wax = new Mesh(latheGeometry(data.candle, data.axis, data.w, data.h, scale, bottom, 96), waxMaterial);
+    disposables.push(wax.geometry);
+    root.add(wax);
+    const yOf = (y: number) => (bottom - y) * scale;
+    const waxTop = yOf(data.candle[0][0]);
+    // Պատրույգ՝ բարակ, մուգ, ծայրը՝ շիկացած
+    const wickLen = (data.wick[1] - data.wick[0]) * scale * 1.6;
+    const wickGeometry = new CylinderGeometry(wickLen * 0.09, wickLen * 0.12, wickLen, 8);
+    const wickMaterial = new MeshStandardMaterial({ color: 0x1b130d, roughness: 0.9, emissive: 0xff5a14, emissiveIntensity: 0.0 });
+    const wick = new Mesh(wickGeometry, wickMaterial);
+    wick.position.y = waxTop + wickLen / 2 - wickLen * 0.15;
+    wick.rotation.z = 0.08;
+    const ember = new Mesh(new SphereGeometry(wickLen * 0.13, 10, 8), new MeshBasicMaterial({ color: 0xff7a2a, toneMapped: false }));
+    ember.position.y = waxTop + wickLen * 0.82;
+    ember.position.x = -wickLen * 0.05;
+    disposables.push(wickGeometry, wickMaterial, ember.geometry, ember.material as Material);
+    root.add(wick, ember);
+    // Բոց՝ ձևը նկարում (կաթիլ. լայն, կլոր հիմք, սուր ծայր), միջուկը՝ գրեթե սպիտակ, եզրը՝ նարնջագույն, հիմքում՝ թույլ կապույտ
+    const fh = (data.flame[1] - data.flame[0]) * scale * 1.4, fw = fh * 0.42;
+    const flameTexture = flameCanvas();
+    const flameMaterial = new MeshBasicMaterial({ map: flameTexture, transparent: true, blending: AdditiveBlending, depthWrite: false, toneMapped: false, side: DoubleSide });
+    const flameGeometry = new PlaneGeometry(fw, fh);
+    flameGeometry.translate(0, fh / 2, 0); // պտույտը և ձգումը՝ հիմքից
+    const flame = new Mesh(flameGeometry, flameMaterial);
+    const flameBase = waxTop + wickLen * 0.25;
+    flame.position.y = flameBase;
+    flame.renderOrder = 2;
+    // Լուսապսակ
+    const halo = new Sprite(new SpriteMaterial({ map: haloCanvas(), blending: AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.55, toneMapped: false }));
+    halo.scale.setScalar(fh * 3.2);
+    halo.position.y = flameBase + fh * 0.42;
+    halo.renderOrder = 3;
+    disposables.push(flameTexture, flameMaterial, flameGeometry, halo.material.map!, halo.material);
+    root.add(flame, halo);
+    const light = new PointLight(0xffa04a, 0.9, 0, 2);
+    light.position.set(0, flameBase + fh * 0.4, 0);
+    root.add(light);
+    // Թրթռոց՝ մի քանի անկանոն սինուսների գումար (կրկնվող ռիթմ չի զգացվում)
+    const noise = (t: number, k: number) => Math.sin(t * 7.3 + k) * 0.5 + Math.sin(t * 13.1 + k * 2.1) * 0.3 + Math.sin(t * 23.7 + k * 0.7) * 0.2;
+    const world = new Vector3();
+    tick.push((t) => {
+      const n1 = noise(t, 0), n2 = noise(t * 0.8, 3), gust = Math.max(0, Math.sin(t * 0.9) * Math.sin(t * 2.3 + 1)) ** 3;
+      flame.scale.set(1 - 0.05 * n1, 1 + 0.08 * n1 + 0.1 * gust, 1);
+      flame.rotation.z = 0.05 * n2 + 0.08 * gust * Math.sin(t * 17);
+      // միայն ուղղահայաց առանցքով դեպի տեսախցիկ
+      flame.getWorldPosition(world);
+      flame.rotation.y = Math.atan2(camera.position.x - world.x, camera.position.z - world.z);
+      halo.material.opacity = 0.5 + 0.08 * n1;
+      light.intensity = 0.9 * (1 + 0.12 * n1 + 0.08 * n2);
+    });
+    // Կադր՝ ամբողջը, բոցի ծայրը նույնպես
+    const topY = flameBase + fh;
+    target = new Vector3(0, topY / 2, 0);
+    distance = fit(topY, maxR * 2);
+  }
+
+  /** Բոցի նկարը (կաթիլաձև). ալֆան և գույնը՝ ամեն պիքսելի համար։ */
+  function flameCanvas() {
+    const W = 64, H = 160;
+    const c = document.createElement("canvas");
+    c.width = W; c.height = H;
+    const ctx = c.getContext("2d")!;
+    const img = ctx.createImageData(W, H);
+    for (let py = 0; py < H; py++) {
+      const v = 1 - py / (H - 1); // 0՝ հիմք, 1՝ ծայր
+      // կես լայնքը. կլոր հիմք, ամենալայնը ~25%-ում, սուր ծայր
+      const hw = 0.92 * Math.sqrt(Math.max(0, Math.min(1, v / 0.25))) * Math.pow(Math.max(0, 1 - v), 1.15) / Math.pow(0.75, 1.15) * 0.62;
+      for (let px = 0; px < W; px++) {
+        const u = (px / (W - 1)) * 2 - 1;
+        const d = hw > 0 ? Math.abs(u) / hw : 2;
+        const edge = Math.max(0, Math.min(1, (1.08 - d) / 0.35));
+        const core = Math.max(0, 1 - d * 1.3) * Math.max(0, 1 - Math.abs(v - 0.3) / 0.45);
+        const blue = Math.max(0, 1 - v / 0.14) * edge * 0.55;
+        const k = (py * W + px) * 4;
+        img.data[k] = Math.min(255, 255 * (0.95 * edge + 0.05) - blue * 120);
+        img.data[k + 1] = Math.min(255, 255 * (0.48 * edge + 0.5 * core) - blue * 40);
+        img.data[k + 2] = Math.min(255, 255 * (0.12 * edge + 0.75 * core) + blue * 200);
+        img.data[k + 3] = Math.min(255, 255 * edge * (0.75 + 0.25 * core) * Math.min(1, (1 - v) * 4));
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    const texture = new CanvasTexture(c);
+    texture.colorSpace = SRGBColorSpace;
+    return texture;
+  }
+
+  /** Լուսապսակ՝ կլոր, տաք, խիստ մեղմ։ */
+  function haloCanvas() {
+    const c = document.createElement("canvas");
+    c.width = c.height = 128;
+    const ctx = c.getContext("2d")!;
+    const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+    g.addColorStop(0, "rgba(255,200,120,0.55)"); g.addColorStop(0.25, "rgba(255,160,70,0.2)"); g.addColorStop(1, "rgba(255,140,50,0)");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 128);
+    const texture = new CanvasTexture(c);
+    texture.colorSpace = SRGBColorSpace;
+    return texture;
   }
 
   /** Ճոճանակ (երկու առանցքով). վերադարձնում է անկյուններն ու հարվածի ֆունկցիան։ */
@@ -847,6 +965,7 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
       // Խնկաման՝ կադրի ներքևում, վերևը՝ ծխին (ինչպես տեսանյութում)։
       target = new Vector3(0, id === "khnkaman" ? HEIGHT * 0.95 : HEIGHT / 2, 0);
       distance = id === "sapor" ? fit(HEIGHT * 1.15, maxR * 3.2) : id === "khnkaman" ? fit(HEIGHT * 1.75, maxR * 2.4) : fit(HEIGHT, maxR * 2);
+      if (id === "ashtanak") addCandle(ASSETS.ashtanak as Lathe, built.texture, built.scale, built.bottom, maxR);
     } else if (id === "masnatup") {
       const built = await buildReliquary({
         root, height: HEIGHT, loadTexture, photoMaterial, tick,

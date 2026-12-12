@@ -30,3 +30,5 @@ cd .. && .venv/bin/python -I scripts/vessels3d/build_assets.py work design/vesse
 `../.venv/bin/python -I ../scripts/vessels3d/khach.py ../design/vessels/sources ../public/vessels ../app/vessels3d/assets.json` (numpy, scipy, pillow, opencv)։
 Մասնատուփի գագաթի հայկական խաչը՝ `masnatup-cross.jpg`-ից. `work/`-ից՝ rm.py և depth.py (`mcross`), հետո
 `python3 -I ../scripts/vessels3d/masnatup_cross.py ../design/vessels/sources ../public/vessels ../app/vessels3d/masnatup.json`։
+Աշտանակը (նոր)՝ առանձին, `work/`-ից, `build_assets.py`-ից հետո (վերագրում է `ashtanak`-ը). դիմակ՝ `rm.py ... ashtanak2-front`, ապա
+`../.venv/bin/python -I ../scripts/vessels3d/ashtanak2.py ../design/vessels/sources ../public/vessels ../app/vessels3d/assets.json`։
