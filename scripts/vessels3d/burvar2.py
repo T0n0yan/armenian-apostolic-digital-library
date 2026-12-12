@@ -112,20 +112,33 @@ def r_at(y): return float(np.interp(y, rows_all[:, 0], rows_all[:, 1]))
 
 
 mirror = []
-for y0, y1, P, cal in BANDS:
+for b0, b1, P, cal in BANDS:
     c, kl, kr = ax, 0.96, 0.96
     if cal:
         cy0, cy1 = cal; r = r_at((cy0 + cy1) / 2)
         c = axis_near(cy0, cy1, ax, 5)
         if P is None:  # ոտքի տերևներ. մոտակա սիմետրիայի առանցքը
-            x1 = axis_near(cy0, cy1, c + 14, 7)
-            n = round(360 / (2 * np.degrees(np.arcsin(min(0.99, (x1 - c) / r)))))
+            xa = axis_near(cy0, cy1, c + 14, 7)
+            n = round(360 / (2 * np.degrees(np.arcsin(min(0.99, (xa - c) / r)))))
             P = 360 / n
         h = np.sin(np.radians(P / 2)) * r
         xr = axis_near(cy0, cy1, c + h, 10); xl = axis_near(cy0, cy1, c - h, 10)
         kr, kl = (xr - c) / h, (c - xl) / h
-    print(f'գոտի {y0}-{y1}: P={P:.2f} c={c:.1f} kL={kl:.3f} kR={kr:.3f}')
-    mirror.append([round((y0 - Y0) * s, 1), round((y1 - Y0) * s, 1), round(P, 4), round((c - X0) * s, 2), round(kl, 4), round(kr, 4)])
+    print(f'գոտի {b0}-{b1}: P={P:.2f} c={c:.1f} kL={kl:.3f} kR={kr:.3f}')
+    band = [round((b0 - Y0) * s, 1), round((b1 - Y0) * s, 1), round(P, 4), round((c - X0) * s, 2), round(kl, 4), round(kr, 4)]
+    if P == 90:
+        # Գմբեթի հրեշտակը կողքից է նկարված (ասիմետրիկ). հայելին երկու գլուխ էր տալիս։ Այստեղ՝ ուղիղ կրկնություն
+        # [-22.5°, 67.5°] պատուհանով (խաղողի շերտ + աջ հրեշտակի շերտը ամբողջությամբ), կարերը՝ հարթ կողերի վրա։
+        # Հանգույցներ՝ [անկյուն, x] (կողերի կենտրոնները չափված են նկարում)։
+        cy0, cy1 = cal; r = r_at((cy0 + cy1) / 2)
+        knots = [(-22.5, axis_near(cy0, cy1, c - np.sin(np.radians(22.5)) * r * 1.08, 10)), (0, c),
+                 (22.5, axis_near(cy0, cy1, c + np.sin(np.radians(22.5)) * r * 1.08, 10)),
+                 # եզրի կողը սիմետրիայով չի չափվում (հեռանկար, շղթա). նկարում՝ x≈638 (r-ի 0.95-ը)
+                 (67.5, c + 0.95 * r)]
+        print('  կողեր', [(d, round(x - c, 1)) for d, x in knots], 'r', round(r, 1))
+        # հանգույցները՝ տողի շառավղի մասով (x = cx + մաս·r), որ ամեն տողում ճիշտ լինեն
+        band += [-22.5] + [v for d, x in knots for v in (d, round((x - c) / r, 4))]
+    mirror.append(band)
 data = {
     'tex': '/vessels/burvar.webp', 'w': rgb.width, 'h': rgb.height, 'axis': round((ax - X0) * s, 2),
     'parts': [[[round((y - Y0) * s, 1), round(r * s, 1), round((ax - X0) * s, 1)] for y, r in p] for p in profs],
