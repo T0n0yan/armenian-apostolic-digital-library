@@ -6,7 +6,8 @@
  * elsewhere from the browser.
  */
 type MyPosition = { latitude: number; longitude: number };
-export type LocationFailure = "denied" | "unavailable" | "unsupported";
+/** denied՝ code 1 (մերժված), unavailable՝ code 2 (GPS-ն անջատված), timeout՝ code 3 (ժամանակը սպառվեց)։ */
+export type LocationFailure = "denied" | "unavailable" | "timeout" | "unsupported";
 
 /** Ինչ սարքում/բրաուզերում ենք. տեղորոշումը միացնելու քայլերը տարբեր են։ */
 export type DeviceKind = "telegram" | "ios" | "android" | "desktop";
@@ -25,6 +26,22 @@ export async function locationPermission(): Promise<"granted" | "denied" | "prom
     const status = await navigator.permissions?.query({ name: "geolocation" as PermissionName });
     return status?.state ?? "unknown";
   } catch { return "unknown"; }
+}
+
+/**
+ * Կանչում է onAllowed-ը, երբ բրաուզերի թույլտվությունը «արգելված»-ից դառնում է «թույլատրված» կամ
+ * «հարցնել» (մարդը փոխեց կարգավորումը)։ Վերադարձնում է անջատելու ֆունկցիան։ Ոչինչ չի հարցնում։
+ */
+export function onLocationAllowed(onAllowed: () => void): () => void {
+  let status: PermissionStatus | null = null;
+  let stopped = false;
+  const changed = () => { if (status && status.state !== "denied") onAllowed(); };
+  navigator.permissions?.query({ name: "geolocation" as PermissionName }).then((found) => {
+    if (stopped) return;
+    status = found;
+    status.addEventListener("change", changed);
+  }).catch(() => null);
+  return () => { stopped = true; status?.removeEventListener("change", changed); };
 }
 
 type TelegramLocationManager = {
@@ -66,7 +83,7 @@ function fromBrowser(precise: boolean) {
     if (!("geolocation" in navigator)) { reject("unsupported" satisfies LocationFailure); return; }
     navigator.geolocation.getCurrentPosition(
       (position) => resolve({ latitude: position.coords.latitude, longitude: position.coords.longitude }),
-      (error) => reject((error.code === error.PERMISSION_DENIED ? "denied" : "unavailable") satisfies LocationFailure),
+      (error) => reject((error.code === error.PERMISSION_DENIED ? "denied" : error.code === error.TIMEOUT ? "timeout" : "unavailable") satisfies LocationFailure),
       // Ճշգրիտ՝ GPS և թարմ դիրք (եկեղեցու 200 մ շառավղի համար), սովորական՝ արագ և խնայող։
       precise ? { enableHighAccuracy: true, timeout: 20_000, maximumAge: 30_000 } : { enableHighAccuracy: false, timeout: 15_000, maximumAge: 5 * 60_000 },
     );

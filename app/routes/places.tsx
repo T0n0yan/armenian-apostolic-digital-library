@@ -12,7 +12,7 @@ import { SiteNav } from "../components/site-nav";
 import { listPublicPlaceSummaries } from "../data/places.server";
 import { formatDistance, NEARBY_RADII, nearbyPlaces, PLACE_KINDS, placeMatches, placeThumbUrl } from "../utils/places";
 import { useSignInGuard } from "../components/sign-in-sheet";
-import { findMyPosition, type LocationFailure } from "../utils/my-location";
+import { findMyPosition, locationPermission, type LocationFailure } from "../utils/my-location";
 import { LocationHelp } from "../components/location-help";
 import { usePlaceVisits } from "../utils/place-visits";
 import { breadcrumbJsonLd, seoMeta } from "../utils/seo";
@@ -111,7 +111,10 @@ function NearbyRow({ place, km }: { place: MapPlace; km: number }) {
 /** «Իմ մոտակայքում» survives a visit to a place's page and back, for half an hour. */
 const NEAR_KEY = "library-places-near";
 const NEAR_FOR_MS = 30 * 60_000;
-type NearState = { status: "off" } | { status: "locating" } | { status: "failed"; failure: LocationFailure } | { status: "on"; view: NearView };
+// locating.retry՝ նախորդ սխալը (օգնության տուփը մնում է տեսանելի, կոճակը պտտվում է)։
+type NearState = { status: "off" } | { status: "locating"; retry?: LocationFailure } | { status: "failed"; failure: LocationFailure; repeated: boolean } | { status: "on"; view: NearView };
+/** Կրկնակի փորձի նվազագույն տևողությունը. առանց դրա մերժումը գալիս է միլիվայրկյաններում, ու թվում է՝ կոճակը չաշխատեց։ */
+const RETRY_MIN_MS = 700;
 
 function savedNear(): NearView | null {
   try {
@@ -153,21 +156,31 @@ export default function Places({ loaderData }: Route.ComponentProps) {
   const [near, setNear] = useState<NearState>({ status: "off" });
   useEffect(() => { const view = savedNear(); if (view) setNear({ status: "on", view }); }, []);
   const nearView = near.status === "on" ? near.view : null;
+  const lastFailure = useRef<LocationFailure | null>(null);
   const locate = async (radiusKm = 30) => {
-    setNear({ status: "locating" });
-    // Միշտ փորձում ենք. եթե բրաուզերը կարող է հարցնել, հենց հիմա կհարցնի (iPhone-ում նախնական
-    // ստուգումը երբեմն «արգելված» էր ասում, ու հարցումը ընդհանրապես չէր բացվում)։
+    const previous = lastFailure.current;
+    lastFailure.current = null; // նախորդ սխալը մաքրվում է ամեն փորձից առաջ
+    setNear({ status: "locating", retry: previous ?? undefined });
+    const started = Date.now();
+    // Թույլտվության վիճակը՝ կանչից առաջ։ «denied»-ի դեպքում էլ ենք կանչում (iPhone-ում այս ստուգումը
+    // երբեմն սխալ «արգելված» է ասում, ու հարցումն ընդհանրապես չէր բացվի). մերժումը ոչ մի տեղ չի պահվում։
+    const permission = await locationPermission();
     try {
       const position = await findMyPosition();
       const view = { ...position, radiusKm };
       saveNear(view);
       setNear({ status: "on", view });
-    } catch (failure) {
-      setNear({ status: "failed", failure: (typeof failure === "string" ? failure : "unavailable") as LocationFailure });
+    } catch (reason) {
+      let failure = (typeof reason === "string" ? reason : "unavailable") as LocationFailure;
+      // Բրաուզերը կայքին թույլ է տվել, բայց դիրքը մերժվեց՝ արգելված է հեռախոսի մակարդակում (GPS/համակարգ)։
+      if (failure === "denied" && permission === "granted") failure = "unavailable";
+      if (previous) await new Promise((done) => window.setTimeout(done, Math.max(0, RETRY_MIN_MS - (Date.now() - started))));
+      lastFailure.current = failure;
+      setNear({ status: "failed", failure, repeated: previous === failure });
     }
   };
   const setRadius = (radiusKm: number) => { if (!nearView) return; const view = { ...nearView, radiusKm }; saveNear(view); setNear({ status: "on", view }); };
-  const stopNear = () => { saveNear(null); setNear({ status: "off" }); };
+  const stopNear = () => { saveNear(null); lastFailure.current = null; setNear({ status: "off" }); };
   // The header's search filters the map and the list right here, in Armenian or Latin letters.
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -298,8 +311,14 @@ export default function Places({ loaderData }: Route.ComponentProps) {
               {near.status === "locating" ? "Որոշում եմ ձեր տեղը…" : "Իմ մոտակայքում"}
             </button>
           )}
-          {near.status === "failed" ? (
-            <LocationHelp failure={near.failure} lead={near.failure === "denied" ? "Դրա համար «Իմ մոտակայքում»-ը չի աշխատում։" : undefined} onRetry={() => void locate()} />
+          {near.status === "failed" || (near.status === "locating" && near.retry) ? (
+            <LocationHelp
+              failure={near.status === "failed" ? near.failure : near.retry!}
+              lead={(near.status === "failed" ? near.failure : near.retry) === "denied" ? "Դրա համար «Իմ մոտակայքում»-ը չի աշխատում։" : undefined}
+              retrying={near.status === "locating"}
+              repeated={near.status === "failed" && near.repeated}
+              onRetry={() => void locate()}
+            />
           ) : near.status === "on" ? (
             <p className="m-0 text-center text-[12px] text-faint">Ձեր տեղը մնում է միայն ձեր սարքում։</p>
           ) : null}

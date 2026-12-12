@@ -60,7 +60,8 @@ const SERVING_KINDS = new Set<PlaceKind>(["church", "monastery", "complex"]);
 
 const LOCATION_FAILURES: Record<LocationFailure, string> = {
   denied: "Տեղորոշման թույլտվություն չկա։ Տեղադրեք Google Maps-ի հղումը ներքևում։",
-  unavailable: "Չհաջողվեց որոշել տեղը։ Տեղադրեք Google Maps-ի հղումը ներքևում։",
+  unavailable: "Միացրեք հեռախոսի տեղորոշումը (GPS) և փորձեք կրկին, կամ տեղադրեք Google Maps-ի հղումը ներքևում։",
+  timeout: "Տեղը ժամանակին չորոշվեց։ Փորձեք կրկին կամ տեղադրեք Google Maps-ի հղումը ներքևում։",
   unsupported: "Այս բրաուզերը չի որոշում տեղը։ Տեղադրեք Google Maps-ի հղումը ներքևում։",
 };
 
