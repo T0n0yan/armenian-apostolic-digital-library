@@ -12,8 +12,14 @@ UP = 2               # տեքստուրան՝ 2x (նախշի ռելիեֆը աս
 AX = 431.5           # առանցքը (չափված ոտքից և ձողից)
 FLAME = (68, 124)    # նկարի բոցը (վերև, ներքև)՝ բոցի չափի համար
 WICK = (124, 136)    # պատրույգ
-CANDLE = (137, 334)  # մոմ՝ գագաթից մինչև բաժակի մեջ
-HOLDER = (316, 1088) # մարմին՝ բաժակի եզրից մինչև հիմքի տակ
+CANDLE = (137, 300)  # մոմ՝ գագաթից մինչև բաժակի եզրը (ներքևը՝ բնի մեջ, կոդում)
+HOLDER = (318, 1088) # մարմին՝ բաժակի եզրից մինչև հիմքի տակ
+# Ափսե (կաթիլների համար)՝ գոգավոր. նկարում վերևի էլիպսը եզրագիծը «հովանոցի» պես էր դարձնում։ Ուղին՝ ձողից ներքև մինչև հատակ,
+# հատակով դուրս (եզրին մոտ՝ թեթև բարձրանում է), ներսի պատով վեր, եզրի վրայով, հետո՝ դրսի կողմը (նկարից)։
+DISH_CUT = (462, 482)
+DISH = [(464, 27), (472, 28), (476, 31), (477, 45), (476.5, 70), (475, 86), (472, 94), (469, 98), (468, 102), (470, 105), (474, 106.5), (480, 106.5)]
+DISH_IN = (1, 8)     # DISH-ի ներսի մասը (հատակ + պատ + եզրի վերև)՝ հարթ արույր, ոչ թե լուսանկար
+SOCKET = 352         # բաժակի ներսի հատակը (մոմը նստում է այստեղ)
 FACETS = 916         # այստեղից ներքև՝ ութանկյուն հիմք
 BASE_FLAT = 1066     # հիմքի ներքևի եզրը հեռանկարում նեղանում է. այստեղից շառավիղը հաստատուն
 
@@ -39,7 +45,10 @@ def profile(y0, y1, step=2, clamp=None):
 ys, rs = profile(*HOLDER)
 flat_r = radius(BASE_FLAT)
 rs = np.array([flat_r if y >= BASE_FLAT else r for y, r in zip(ys, rs)])
-holder = [[y * UP, round(float(r) * UP, 1)] for y, r in zip(ys, rs)]
+rows = [(y, float(r)) for y, r in zip(ys, rs) if not DISH_CUT[0] <= y <= DISH_CUT[1]]
+k = next(i for i, (y, _) in enumerate(rows) if y > DISH_CUT[1])
+rows = rows[:k] + DISH + rows[k:]
+holder = [[y * UP, round(float(r) * UP, 1)] for y, r in rows]
 cr = float(np.median([radius(y) for y in range(180, 300)]))
 cys, crs = profile(*CANDLE, clamp=cr)
 candle = [[y * UP, round(float(r) * UP, 1)] for y, r in zip(cys, crs)]
@@ -61,7 +70,8 @@ assets = json.load(open(JS))
 assets['ashtanak'] = {
     'tex': '/vessels/ashtanak.webp', 'w': W, 'h': H, 'axis': (AX - x0) * UP, 'parts': [sh(holder)], 'flats': [], 'open': True,
     'facets': [(FACETS - top) * UP, 8],
-    'candle': sh(candle),
+    'candle': sh(candle), 'socket': [(SOCKET - top) * UP, round((radius(SOCKET) - 3) * UP, 1)],
+    'dish': sh([[y * UP, r * UP] for y, r in DISH[DISH_IN[0]:DISH_IN[1] + 1]]),
     'flame': [(FLAME[0] - top) * UP, (FLAME[1] - top) * UP], 'wick': [(WICK[0] - top) * UP, (WICK[1] - top) * UP],
 }
 json.dump(assets, open(JS, 'w'), ensure_ascii=False, separators=(',', ':'))

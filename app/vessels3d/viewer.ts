@@ -15,7 +15,7 @@ import { createFluidSmoke, fluidSupported, type SmokeSource } from "./smoke-flui
 import type { VesselId } from "./items";
 
 type Rows = number[][];
-type Lathe = { tile?: string; tex: string; w: number; h: number; axis: number; parts: Rows[]; flats: number[][]; handle?: number[][]; handleThick?: number; wrap?: Wrap; open?: boolean; openParts?: number[]; hollowParts?: number[]; cutout?: boolean; mirror?: number[][]; bell?: number[]; inside?: "gold"; bottom?: string; facets?: number[]; candle?: Rows; flame?: number[]; wick?: number[] };
+type Lathe = { tile?: string; tex: string; w: number; h: number; axis: number; parts: Rows[]; flats: number[][]; handle?: number[][]; handleThick?: number; wrap?: Wrap; open?: boolean; openParts?: number[]; hollowParts?: number[]; cutout?: boolean; mirror?: number[][]; bell?: number[]; inside?: "gold"; bottom?: string; facets?: number[]; candle?: Rows; flame?: number[]; wick?: number[]; socket?: number[]; dish?: Rows };
 type Disk = { tex: string; relief: string; standTex?: string; bellTex?: string; bells?: number[][]; w: number; h: number; axis: number; diskBottom: number; parts: Rows[] };
 type Banner = { tex: string; w: number; h: number; rod: number; pole: number };
 /** Մաղզմա. պրոֆիլը՝ [r, y] (r-ը և y-ը՝ շառավղի մասերով), վերևը՝ կենտրոնից դուրս, տակը՝ եզրից կենտրոն։ */
@@ -132,9 +132,10 @@ function latheGeometry(rows: Rows, axis: number, w: number, h: number, scale: nu
         phi = Math.abs((d * Math.PI) / 180); sgn = Math.sign(d) || 1;
       }
       if (facets && y >= facets[0]) {
-        // Ութանկյուն հիմք. ամեն կողին՝ նկարի առջևի կողը (առանց ձգման և հայելու կարերի)։
+        // Ութանկյուն հիմք. ամեն կող՝ սիմետրիկ (նկարի առջևի կողի աջ կեսը և նրա հայելին), ուստի նախշը կենտրոնում է,
+        // իսկ անկյուններում երկու հարևան կողերը նույն սյունակն են վերցնում՝ առանց կարի։
         const P = 360 / facets[1], deg = (a * sign * 180) / Math.PI, d = ((((deg + P / 2) % P) + P) % P) - P / 2;
-        phi = Math.abs((d * Math.PI) / 180); sgn = Math.sign(d) || 1;
+        phi = Math.abs((d * Math.PI) / 180); sgn = 1;
       }
       const r = ((rl + rr) / 2 + ((rr - rl) / 2) * s) * facet(y, a * sign);
       const ruv = ((rl + rr) / 2 + ((rr - rl) / 2) * Math.sin(phi) * sgn) * facet(y, phi * sgn);
@@ -349,11 +350,48 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
   function addCandle(data: Lathe, texture: Texture, scale: number, bottom: number, maxR: number) {
     if (!data.candle || !data.flame || !data.wick) return;
     const waxMaterial = photoMaterial(texture, { metalness: 0, roughness: 0.55, envMapIntensity: 0.35, bumpScale: 0.6, emissive: 0xffffff, emissiveMap: texture, emissiveIntensity: 0.05, color: 0xe8d2a8 });
-    const wax = new Mesh(latheGeometry(data.candle, data.axis, data.w, data.h, scale, bottom, 96), waxMaterial);
+    const wax = new Mesh(latheGeometry(data.candle, data.axis, data.w, data.h, scale, bottom, 96, undefined, false, true), waxMaterial);
     disposables.push(wax.geometry);
     root.add(wax);
     const yOf = (y: number) => (bottom - y) * scale;
     const waxTop = yOf(data.candle[0][0]);
+    const brass = (extra: Partial<ConstructorParameters<typeof MeshStandardMaterial>[0]> = {}) => {
+      const m = new MeshStandardMaterial({ color: 0x9c7a44, metalness: 1, roughness: 0.38, envMapIntensity: 0.8, ...extra });
+      disposables.push(m);
+      return m;
+    };
+    // Բնի հատակը (բաժակի ներսում)՝ մոմը նստում է դրա վրա, ներսը դատարկ չի երևում
+    if (data.socket) {
+      const floor = new Mesh(new CircleGeometry(data.socket[1] * scale, 64), brass({ color: 0x6b4f26, roughness: 0.55, envMapIntensity: 0.5 }));
+      floor.rotation.x = -Math.PI / 2;
+      floor.position.y = yOf(data.socket[0]);
+      disposables.push(floor.geometry);
+      root.add(floor);
+      // Մոմի ներքևի մասը՝ եզրից մինչև հատակ (նույն մոմի գույնը, առանց բաժակի ուլունքների)
+      const last = data.candle[data.candle.length - 1];
+      const lower = latheGeometry([[last[0] - 2, last[1]], [last[0] - 1.9, last[1]], [data.socket[0] - 0.1, last[1]], [data.socket[0], last[1]]], data.axis, data.w, data.h, scale, bottom, 96);
+      const luv = lower.attributes.uv as BufferAttribute;
+      const vRow = last[0] - 4; // մոմի ամենաներքևի (ուլունքներից վեր) տողի գույնը
+      for (let i = 0; i < luv.count; i++) luv.setY(i, 1 - vRow / data.h);
+      const stub = new Mesh(lower, waxMaterial);
+      disposables.push(lower);
+      root.add(stub);
+    }
+    // Ափսեի ներսը՝ գոգավոր, հարթ արույր՝ շրջանաձև «խոզանակված» նախշով (լուսանկարի ձգված էլիպսի փոխարեն)
+    if (data.dish) {
+      const lift = 2.5; // մի քիչ վեր/ներս, որ լուսանկարի մակերեսի հետ չխառնվի
+      const pts = data.dish.map(([y, r]) => new Vector2(Math.max(0.0001, (r - lift)) * scale, yOf(y - lift)));
+      const geometry = new LatheGeometry(pts, 160);
+      // վերևից հարթ uv (շրջանաձև նախշը՝ կենտրոնի շուրջ)
+      const p = geometry.attributes.position as BufferAttribute, uv = geometry.attributes.uv as BufferAttribute;
+      const R = Math.max(...data.dish.map((d) => d[1])) * scale;
+      for (let i = 0; i < p.count; i++) uv.setXY(i, 0.5 + p.getX(i) / (2 * R), 0.5 + p.getZ(i) / (2 * R));
+      geometry.computeVertexNormals();
+      const brush = brushedTexture();
+      const dish = new Mesh(geometry, brass({ roughnessMap: brush, bumpMap: brush, bumpScale: 0.35, side: DoubleSide }));
+      disposables.push(geometry, brush);
+      root.add(dish);
+    }
     // Պատրույգ՝ բարակ, մուգ, ծայրը՝ շիկացած
     const wickLen = (data.wick[1] - data.wick[0]) * scale * 1.6;
     const wickGeometry = new CylinderGeometry(wickLen * 0.09, wickLen * 0.12, wickLen, 8);
@@ -433,6 +471,27 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
     const texture = new CanvasTexture(c);
     texture.colorSpace = SRGBColorSpace;
     return texture;
+  }
+
+  /** Խոզանակված արույր՝ բարակ համակենտրոն շրջաններ (կոպտությունը և ռելիեֆը)։ */
+  function brushedTexture() {
+    const N = 512, c = document.createElement("canvas");
+    c.width = c.height = N;
+    const ctx = c.getContext("2d")!;
+    const img = ctx.createImageData(N, N);
+    const rings = new Float32Array(N);
+    for (let i = 0; i < N; i++) rings[i] = Math.random();
+    for (let y = 0; y < N; y++) {
+      for (let x = 0; x < N; x++) {
+        const r = Math.hypot(x - N / 2, y - N / 2);
+        const i0 = Math.min(N - 1, Math.floor(r)), f = r - Math.floor(r);
+        const v = 150 + 50 * (rings[i0] * (1 - f) + rings[Math.min(N - 1, i0 + 1)] * f) + (Math.random() - 0.5) * 12;
+        const k = (y * N + x) * 4;
+        img.data[k] = img.data[k + 1] = img.data[k + 2] = v; img.data[k + 3] = 255;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    return new CanvasTexture(c);
   }
 
   /** Լուսապսակ՝ կլոր, տաք, խիստ մեղմ։ */
@@ -964,7 +1023,11 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
       // Խնկաման՝ կադրի ներքևում, վերևը՝ ծխին (ինչպես տեսանյութում)։
       target = new Vector3(0, id === "khnkaman" ? HEIGHT * 0.95 : HEIGHT / 2, 0);
       distance = id === "sapor" ? fit(HEIGHT * 1.15, maxR * 3.2) : id === "khnkaman" ? fit(HEIGHT * 1.75, maxR * 2.4) : fit(HEIGHT, maxR * 2);
-      if (id === "ashtanak") addCandle(ASSETS.ashtanak as Lathe, built.texture, built.scale, built.bottom, maxR);
+      if (id === "ashtanak") {
+        // Բաժակի ներսը՝ նույն տաք արույրը (ոչ թե մոխրագույն)
+        built.inner.color.set(0x8f6d36); built.inner.metalness = 1; built.inner.roughness = 0.4; built.inner.envMapIntensity = 0.9;
+        addCandle(ASSETS.ashtanak as Lathe, built.texture, built.scale, built.bottom, maxR);
+      }
     } else if (id === "burvar") {
       await buildCenser();
     } else if (id === "kshots" || id === "chachanch") {
