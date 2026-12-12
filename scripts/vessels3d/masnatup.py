@@ -1,6 +1,6 @@
-# Մասնատուփ. մեկ նկարից (5 տեսք՝ առջև, կողք, 3/4, բաց, վերևից) պատրաստում է
-# public/vessels/masnatup.webp (կողքի և առջևի տեսքերը), masnatup-dome.webp (գմբեթի նիստերը՝
-# կողքի և վերևի տեսքերի խառնուրդ), thumbs/masnatup.webp և app/vessels3d/masnatup.json։
+# Մասնատուփ. առաջին նկարից (5 տեսք) պատրաստում է public/vessels/masnatup.webp (ոտքերի տեքստուրան)
+# և app/vessels3d/masnatup.json (ոտքի, փականքի, խաչի եզրագծեր, գմբեթի պրոֆիլ)։
+# Նիստերի նկարները՝ design/vessels/sources/masnatup-wide.webp և masnatup-narrow.png (կտրված՝ public/vessels-ում)։
 # Աշխատեցնել. python3 scripts/vessels3d/masnatup.py design/vessels/sources/masnatup.jpg
 # Բոլոր չափերը՝ բնօրինակ նկարի պիքսելներով (1344×756)։
 import json
@@ -79,10 +79,7 @@ def dome_texture(kind, W, H):
     return out
 
 
-panel = dome_texture("panel", 512, 512)
-strip = dome_texture("strip", 128, 512)
-dome = np.concatenate([panel, strip], 1)
-Image.fromarray(np.clip(dome, 0, 255).astype(np.uint8)).save("public/vessels/masnatup-dome.webp", quality=90, method=6)
+# Գմբեթի առանձին նկարն այլևս պետք չէ (2026-12-12). նիստերը՝ masnatup-wide/narrow.webp (տիրոջ նկարները)։
 
 # Հիմնական տեքստուրա՝ առջևի և կողքի տեսքերը (2× մեծացված)։
 CROP = [50, 236, 520, 545]
@@ -165,7 +162,7 @@ hasp = outline((131, 381, 178, 440), "gold", keep=lambda y, x: (y < 400) | (y > 
 cross = outline((128, 240, 182, 297), "bg")
 
 data = {
-    "tex": "/vessels/masnatup.webp", "dome": "/vessels/masnatup-dome.webp",
+    "tex": "/vessels/masnatup.webp",
     "crop": CROP, "ground": GROUND, "half": HALF, "chamfer": CHAMFER,
     "v1": V1, "v2": V2,
     # Մակարդակներ (y նկարում, վերևից ներքև)՝ [վերև, ներքև, դուրս ցցվածություն]
@@ -177,12 +174,5 @@ data = {
 with open("app/vessels3d/masnatup.json", "w") as f:
     json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
 
-# Փոքր նկար ցանկի համար՝ 3/4 տեսքը, ֆոնը թափանցիկ։
-th = np.asarray(img.crop((545, 236, 800, 556))).astype(np.float32)
-alpha = np.clip((np.abs(th - BG).sum(2) - 25) * 6, 0, 255)
-rgba = np.dstack([th, alpha]).astype(np.uint8)
-t_img = Image.fromarray(rgba, "RGBA")
-t_img.thumbnail((134 * 2, 180 * 2))
-bbox = t_img.getbbox(); t_img = t_img.crop(bbox); t_img.thumbnail((134, 180), Image.LANCZOS)
-t_img.save("public/vessels/thumbs/masnatup.webp", quality=88, method=6)
+# Փոքր նկարը (thumbs/masnatup.webp) վերցված է 3D մոդելից, ոչ թե այստեղից։
 print("ok", len(foot), len(hasp), len(cross))
