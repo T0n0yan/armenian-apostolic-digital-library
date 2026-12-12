@@ -11,6 +11,7 @@ import type { loader as rootLoader } from "../root";
 import { RouteErrorPage } from "../components/error-page";
 import { PageHeader, PageShell } from "../components/page-layout";
 import { PhotoGallery } from "../components/photo-gallery";
+import { PlaceEmptyNote } from "../components/place-empty-note";
 import { FillPlaceButton, PlacesMap, VisitButton } from "../components/places-map";
 import { usePlaceVisits } from "../utils/place-visits";
 import { ShareButton } from "../components/share-button";
@@ -159,7 +160,7 @@ export default function PlacePage({ loaderData }: Route.ComponentProps) {
         {!place.verified ? (
           <p className="m-0 rounded-button border border-[rgb(217_181_111/35%)] bg-[rgb(217_181_111/10%)] px-4 py-2.5 text-[13px] text-muted">⚑ Ճշտել. տեղեկությունը ուղարկել են մեր ընթերցողները, և այն դեռ ստուգվում է հոգևորականների կողմից։</p>
         ) : null}
-        {place.description ? <section className={panel}><h2 className={heading}>Պատմություն</h2><RichText text={place.description} /></section> : null}
+        {place.description ? <section className={panel}><h2 className={heading}>Պատմություն</h2><RichText text={place.description} /></section> : !placeHasContent(place) ? <PlaceEmptyNote panel={panel} heading={heading} /> : null}
         {place.liturgy || place.services ? (
           <section className={panel}>
             <h2 className={heading}>Արարողություններ</h2>
