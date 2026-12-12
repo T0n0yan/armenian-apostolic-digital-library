@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Թողարկումից հետո կայքի արագ ստուգում (deploy.yml)։ Աշխատեցնել՝
 //   node scripts/smoke.mjs https://apostolic.am
-// Ստուգում է գլխավոր էջերը, մեկ սաղմոս, sitemap-ը և էջի JS/CSS ֆայլերը։ Ձախողվելիս ելքը 1 է,
+// Ստուգում է գլխավոր էջերը, մեկ սաղմոս և նրա համարը, հղման քարտը, որոնումը, սրբավայրերը, օգնությունը,
+// վերնագրերի ինդեքսը, sitemap-ը և էջի JS/CSS ֆայլերը։ Ձախողվելիս ելքը 1 է,
 // և deploy.yml-ը Worker-ը վերադարձնում է նախորդ տարբերակին։ Նոր տարբերակը տարածվում է մի քանի
 // վայրկյանում, ուստի ամեն հասցե փորձվում է մինչև 4 անգամ։
 
@@ -15,21 +16,22 @@ const ATTEMPTS = 4;
 const TIMEOUT_MS = 20_000;
 
 /** Մեկ հասցե. պատասխանը 200 է և պարունակում է սպասված տեքստը։ */
-async function check(path, expect, { accept = "text/html", fresh = true } = {}) {
+async function check(path, expect, { accept = "text/html", fresh = true, follow = false, type = null } = {}) {
   let last = "";
   for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
     const started = Date.now();
     try {
       // ?smoke=… — cache-ից դուրս, որ ստուգվի հենց նոր տարբերակը (fresh: false՝ ինչպես ընթերցողը կստանա)։
       const url = fresh ? `${base}${path}${path.includes("?") ? "&" : "?"}smoke=${Date.now()}` : `${base}${path}`;
-      const response = await fetch(url, { headers: { accept, "user-agent": "apostolic-smoke-check" }, redirect: "manual", signal: AbortSignal.timeout(TIMEOUT_MS) });
+      const response = await fetch(url, { headers: { accept, "user-agent": "apostolic-smoke-check" }, redirect: follow ? "follow" : "manual", signal: AbortSignal.timeout(TIMEOUT_MS) });
       const body = await response.text();
       const ms = Date.now() - started;
-      if (response.status === 200 && (!expect || expect.test(body))) {
+      const typeOk = !type || type.test(response.headers.get("content-type") ?? "");
+      if (response.status === 200 && (!expect || expect.test(body)) && typeOk) {
         console.log(`✓ ${path} ${response.status} ${ms}ms ${response.headers.get("server-timing") ?? ""}`);
         return body;
       }
-      last = `${response.status}, ${expect && !expect.test(body) ? `չկա ${expect}` : ""}`;
+      last = `${response.status}, ${expect && !expect.test(body) ? `չկա ${expect}` : ""}${typeOk ? "" : ` տեսակը՝ ${response.headers.get("content-type")}`}`;
     } catch (error) {
       last = error instanceof Error ? error.message : String(error);
     }
@@ -54,12 +56,26 @@ const psalms = await step("/psalms", /Սաղմոս/u);
 await step("/pray", /Աղոթք/u);
 await step("/sitemap.xml", /<urlset/u, { accept: "application/xml" });
 await step("/robots.txt", /Sitemap:/iu, { accept: "text/plain" });
-await step("/api/content-version", /"version"/u, { accept: "application/json" });
+const versionBody = await step("/api/content-version", /"version"/u, { accept: "application/json" });
 
 // Մեկ իրական նյութ՝ առաջին սաղմոսի հղումը ցանկից (բազան և SSR-ը միասին)։
+// Հասցեները վերցվում են էջերից. staging-ում նյութերը տարբեր են (օր.՝ /psalms/1 չկա)։
 const psalm = psalms.match(/href="(\/psalms\/\d+)"/u)?.[1];
-if (psalm) await step(psalm, /<article/u);
-else if (psalms) failures.push("/psalms: սաղմոսի հղում չգտնվեց");
+const psalmPage = psalm ? await step(psalm, /<article/u) : "";
+if (!psalm && psalms) failures.push("/psalms: սաղմոսի հղում չգտնվեց");
+if (psalm) await step(`${psalm}/1`, /<blockquote/u);
+
+// Հղման քարտի նկարը (og:image). դեռ չնկարվածը տանում է բաժնի ընդհանուր նկարին։
+const card = psalmPage.match(/og:image" content="https?:\/\/[^/"]+(\/og\/card\/[^"]+)"/u)?.[1];
+if (card) await step(card.replaceAll("&amp;", "&"), null, { accept: "image/*", follow: true, type: /^image\//u });
+else if (psalmPage) failures.push(`${psalm}: og:image քարտ չգտնվեց`);
+
+// Որոնում, սրբավայրեր (իրական վայրի հղում՝ բազայից), օգնություն, վերնագրերի ինդեքսը։
+await step(`/search?q=${encodeURIComponent("սաղմոս")}`, /href="\/psalms\/\d+/u);
+await step("/places", /href="\/places\/(?!new")[a-z0-9-]+"/u);
+await step("/ognutyun", /<title>Օգնություն/u);
+const version = versionBody.match(/"version":"([^"]+)"/u)?.[1];
+if (version) await step(`/api/search-index?v=${encodeURIComponent(version)}`, /^[[{]/u, { accept: "application/json" });
 
 // Էջի JS և CSS ֆայլերը. սխալ build-ի դեպքում էջը բացվում է, բայց չի աշխատում։ Ստուգվում է նաև
 // այն էջը, որը ընթերցողը կստանա cache-ից (նախորդ build-ի ֆայլերի հղումներով էջը կոտրված կլիներ)։
