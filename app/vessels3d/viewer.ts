@@ -805,7 +805,7 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
   }
 
   async function build() {
-    if (id === "ashtanak" || id === "khnkaman" || id === "sapor" || id === "skih" || id === "skih2") {
+    if (id === "ashtanak" || id === "khnkaman" || id === "sapor" || id === "skih2") {
       const built = await buildLathe(ASSETS[id] as Lathe, "silver");
       const { maxR } = built;
       if (id === "khnkaman") {
@@ -840,7 +840,7 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
     // Բուրվառը՝ մի քիչ վերևից, որ ամանի մեջ ածուխն ու խունկը երևան։
     // Սկիհը՝ թեթև վերևից, որ ոսկեզօծ ներսը երևա։
     // Մաղզման՝ վերևից, որ ոսկեզօծ ներսը երևա։
-    const dir = new Vector3(0, id === "maghzma" ? 0.95 : id === "burvar" || id === "khnkaman" ? 0.45 : id === "skih" || id === "skih2" ? 0.3 : 0.12, 1).normalize();
+    const dir = new Vector3(0, id === "maghzma" ? 0.95 : id === "burvar" || id === "khnkaman" ? 0.45 : id === "skih2" ? 0.3 : 0.12, 1).normalize();
     camera.position.copy(target).addScaledVector(dir, distance);
     controls.target.copy(target);
     controls.minDistance = distance * 0.45;

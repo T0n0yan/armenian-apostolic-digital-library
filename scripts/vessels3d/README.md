@@ -4,7 +4,7 @@
 
 - Բնօրինակ նկարները՝ `design/vessels/sources/` (համարները՝ ինչպես տերը ուղարկել է). 1՝ սափոր, 3՝ ոսկեգույն բուրվառ (հանված),
   5/7/10՝ խաչվառներ, 11՝ քշոց, 12՝ խնկաման, 13՝ բուրվառ, 14՝ աշտանակ (AI-ով մաքրված ֆոն), ch2՝ ճաճանչ,
-  nf/nb՝ հաղորդության հացի առջև/հետև (`nf-original.png`՝ տիրոջ կլոր PNG-ն), skih՝ սկիհ (5 տեսք մեկ նկարում)։
+  nf/nb՝ հաղորդության հացի առջև/հետև (`nf-original.png`՝ տիրոջ կլոր PNG-ն), skih2՝ սկիհ։
 - Օրինակներ (ծուխ, ածուխ)՝ `design/vessels/reference/`։ `khnkaman-smoke-frame.jpg`՝ ինչպիսին պետք է լինի ծուխը։
 
 ## Կարգ
@@ -23,5 +23,5 @@ cd .. && .venv/bin/python -I scripts/vessels3d/build_assets.py work design/vesse
 Ուշադրություն. `rm.py`-ն և `depth.py`-ն գրված են `work/` թղթապանակից աշխատելու համար (`masks/`, `depth*.png`)։
 Մեկ նկարից 3D-ի սահմանափակումները և մոտեցումները՝ `docs/ARCHITECTURE.md`, «Եկեղեցական սպասք՝ 3D»։
 
-Սկիհը՝ առանձին, առանց դիմակների. `python3 -I scripts/vessels3d/skih.py design/vessels/sources/skih.jpg public/vessels app/vessels3d/assets.json`
+Սկիհը՝ առանձին, առանց դիմակների. `python3 -I scripts/vessels3d/skih.py design/vessels/sources public/vessels app/vessels3d/assets.json`
 Մաղզման՝ առանձին. `python3 -I scripts/vessels3d/maghzma.py design/vessels/sources public/vessels app/vessels3d/assets.json` (պետք է numpy, scipy, pillow)։
