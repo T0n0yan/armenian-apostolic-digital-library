@@ -13,6 +13,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import ASSETS from "./assets.json";
 import type { VesselId } from "./items";
 import { buildReliquary } from "./masnatup";
+import { buildReliquary2 } from "./masnatup2";
 
 type Rows = number[][];
 type Lathe = { tile?: string; tex: string; w: number; h: number; axis: number; parts: Rows[]; flats: number[][]; handle?: number[][]; handleThick?: number; wrap?: Wrap; open?: boolean };
@@ -726,14 +727,16 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
       // Խնկաման՝ մի քիչ վերև, որ ծխի սյունը նույնպես երևա։
       target = new Vector3(0, id === "khnkaman" ? HEIGHT * 0.72 : HEIGHT / 2, 0);
       distance = id === "sapor" ? fit(HEIGHT * 1.15, maxR * 3.2) : id === "khnkaman" ? fit(HEIGHT * 1.75, maxR * 2.4) : fit(HEIGHT, maxR * 2);
-    } else if (id === "masnatup") {
-      const built = await buildReliquary({
+    } else if (id === "masnatup" || id === "masnatup2") {
+      const built = await (id === "masnatup" ? buildReliquary : buildReliquary2)({
         root, height: HEIGHT, loadTexture, photoMaterial, tick,
         track: (item) => disposables.push(item),
         goldMetal: () => { const m = metal("gold"); disposables.push(m); return m; },
         shadow: contactShadow,
       });
       lidToggle = built.toggle;
+      // Նոր մասնատուփի տակն էլ զարդարված է (խաչ). թույլ տալ նայել ներքևից։
+      if (id === "masnatup2") controls.maxPolarAngle = Math.PI - 0.35;
       target = new Vector3(0, built.topY * 0.42, 0);
       distance = fit(built.topY * 1.3, built.maxR * 2.4);
     } else if (id === "burvar") {
@@ -746,7 +749,8 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
       await buildBanner(ASSETS[id] as Banner);
     }
     // Բուրվառը՝ մի քիչ վերևից, որ ամանի մեջ ածուխն ու խունկը երևան։
-    const dir = new Vector3(0, id === "burvar" || id === "khnkaman" ? 0.45 : 0.12, 1).normalize();
+    // Տափակ մասնատուփը՝ վերևից, որ կափարիչի Գառը երևա։
+    const dir = new Vector3(0, id === "masnatup2" ? 0.85 : id === "burvar" || id === "khnkaman" ? 0.45 : 0.12, 1).normalize();
     camera.position.copy(target).addScaledVector(dir, distance);
     controls.target.copy(target);
     controls.minDistance = distance * 0.45;

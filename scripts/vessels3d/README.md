@@ -25,3 +25,7 @@ cd .. && .venv/bin/python -I scripts/vessels3d/build_assets.py work design/vesse
 
 Մասնատուփի գագաթի հայկական խաչը՝ `masnatup-cross.jpg`-ից. `work/`-ից՝ rm.py և depth.py (`mcross`), հետո
 `python3 -I ../scripts/vessels3d/masnatup_cross.py ../design/vessels/sources ../public/vessels ../app/vessels3d/masnatup.json`։
+
+Մասնատուփ «Սուրբ Էջմիածին»՝ `work/`-ից. rm.py (19 20 21 22), depth.py (21, 22), հետո
+`python3 -I ../scripts/vessels3d/masnatup2.py ../design/vessels/sources ../public/vessels ../app/vessels3d/masnatup2.json`
+(նկարները՝ masnatup2-front/back/bottom/top.jpg = 19/20/21/22)։

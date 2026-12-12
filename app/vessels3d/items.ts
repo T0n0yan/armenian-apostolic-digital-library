@@ -2,7 +2,7 @@
 // Անունները և բացատրությունները սևագիր են. քահանան պետք է ստուգի (⚑ Ճշտել)։
 
 export type VesselId =
-  | "burvar" | "masnatup" | "kshots" | "chachanch" | "ashtanak" | "khnkaman" | "sapor" | "nshkhar"
+  | "burvar" | "masnatup" | "masnatup2" | "kshots" | "chachanch" | "ashtanak" | "khnkaman" | "sapor" | "nshkhar"
   | "khachvar-khachelutyun" | "khachvar-astvatsatsin" | "khachvar-narekatsi";
 
 export type Vessel = { id: VesselId; title: string; text: string; thumb: string };
@@ -12,6 +12,8 @@ export type SoonVessel = { title: string; thumb?: string };
 export const VESSELS: Vessel[] = [
   { id: "burvar", title: "Բուրվառ", thumb: "/vessels/thumbs/burvar.webp",
     text: "Խունկ ծխելու անոթ՝ շղթաներով և զանգուլակներով։ Ներսում վառվում է ածուխը, վրան դրվում է խունկը։ Պտտեք՝ բուրվառը կճոճվի։" },
+  { id: "masnatup2", title: "Մասնատուփ «Սուրբ Էջմիածին»", thumb: "/vessels/thumbs/masnatup2.webp",
+    text: "Արծաթյա մասնատուփ. կափարիչին՝ Աստծո Գառը խաչով և «ՍՈՒՐԲ ԷՋՄԻԱԾԻՆ» գրությունը, տակին՝ հայկական խաչ։ Բացելիս նախ փականքն է բարձրանում, հետո կափարիչը։" },
   { id: "masnatup", title: "Մասնատուփ", thumb: "/vessels/thumbs/masnatup.webp",
     text: "Սրբերի մասունքները պահելու արծաթյա տուփ՝ գմբեթավոր կափարիչով և խաչով։ Բացեք կափարիչը՝ ներսը ոսկեզօծ է։" },
   { id: "kshots", title: "Քշոց", thumb: "/vessels/thumbs/kshots.webp",
