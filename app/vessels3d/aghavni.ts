@@ -680,8 +680,8 @@ export async function buildChrismDove(ctx: Ctx) {
     const ankle = S0.clone().addScaledVector(nF, R + 1.25);
     const scutes = (r0: number, r1: number, n: number) => (s: number) => (r0 + (r1 - r0) * s) * (1 + 0.06 * Math.sin(s * n * TAU));
     const leg = [new Vector3(3.6, 58, 3.5 * side), new Vector3(2.6, 56.2, 3.4 * side), new Vector3(2.4, 54.4, 3.2 * side), ankle];
-    add(tube(leg, scutes(2.0, 1.45, 9), 20), satin, model);
-    const knob = add(new SphereGeometry(1.55, 18, 12), satin, model);
+    add(tube(leg, scutes(1.5, 1.05, 9), 20), satin, model);
+    const knob = add(new SphereGeometry(1.15, 18, 12), satin, model);
     knob.position.copy(ankle);
     const fwd = new Vector3(1, 0, 0).addScaledVector(nF, -nF.x).normalize();
     const toe = (angle: number, len: number, r0: number) => {
@@ -694,7 +694,7 @@ export async function buildChrismDove(ctx: Ctx) {
       for (let i = 0; i <= 8; i++) { const k = i / 8; claw.push(onSphere(nF, t, 0.05 + span + k * 0.16, 0.5 - 0.55 * k * k)); }
       add(tube(claw, (s) => r0 * 0.62 * Math.pow(1 - s, 0.8) + 0.02, 12), polished, model);
     };
-    toe(-0.62, 5.4, 1.0); toe(0, 6.4, 1.05); toe(0.62, 5.4, 1.0); toe(Math.PI, 3.6, 0.92);
+    toe(-0.62, 5.4, 0.78); toe(0, 6.4, 0.82); toe(0.62, 5.4, 0.78); toe(Math.PI, 3.6, 0.72);
   }
 
   // ---------- Կափարիչ մեջքին ----------
