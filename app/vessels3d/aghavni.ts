@@ -567,9 +567,10 @@ export async function buildChrismDove(ctx: Ctx) {
   // հետևում թևերը թեթև բացվում են և ծայրերը իջնում են
   const wingPoint = (X: number, Y: number, layer: number, side: number) => {
     // թևի հետևի մասը պտտվում է դուրս (առանցքը՝ թևի վերին եզրով), հետևից թևերը բացված են կողքերի վրա
-    const z = wingZ(X, Y, layer), alpha = 0.62 * smooth(2, -16, X);
-    const dy = Y - 81, dz = z - 7;
-    const ny = 81 + dy * Math.cos(alpha) - dz * Math.sin(alpha) * 0.3, nz = 7 + dz * Math.cos(alpha) - dy * Math.sin(alpha);
+    // ամբողջ թևը պտտվում է դուրս ուսի գծի շուրջը (մարմնից կտրված, ինչպես նկարում), հետևում՝ ավելի շատ
+    const z = wingZ(X, Y, layer) + 0.9, alpha = 0.32 + 0.4 * smooth(8, -16, X);
+    const dy = Y - 82, dz = z - 6.5;
+    const ny = 82 + dy * Math.cos(alpha) + 0.15 * dz * Math.sin(alpha), nz = 6.5 + dz * Math.cos(alpha) - dy * Math.sin(alpha);
     return new Vector3(X, ny, side * nz);
   };
   type Row = { from: number[]; to: number[]; n: number; root: number[]; w: number };
