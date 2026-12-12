@@ -3,7 +3,7 @@
 // Գմբեթի նիստերը նույնպես. նեղերը՝ խաչ, լայները՝ զարդանախշերով։ Գագաթի խաչը լայն կողմին զուգահեռ է։
 // Փականքի և խաչի եզրագծերը՝ առաջին նկարից (ոտքերը հանված են) (masnatup.json, scripts/vessels3d/masnatup.py)։
 import {
-  BackSide, BufferAttribute, BufferGeometry, CylinderGeometry, DoubleSide, ExtrudeGeometry, Group, Mesh, MeshStandardMaterial,
+  BackSide, BoxGeometry, BufferAttribute, BufferGeometry, CylinderGeometry, DoubleSide, ExtrudeGeometry, Group, Mesh, MeshStandardMaterial,
   Shape, SphereGeometry, TorusGeometry, Vector2, type Material, type MeshStandardMaterialParameters, type Texture,
 } from "three";
 import DATA from "./masnatup.json";
@@ -93,9 +93,49 @@ function extruded(outline: number[][], cx: number, depth: number, mirrorAt?: num
   return g;
 }
 
+/**
+ * Հայկական խաչի եզրագիծ (կենտրոնը՝ 0,0)։ Ամեն թև դեպի ծայրը լայնանում է և ավարտվում երկու կլոր ճյուղով
+ * (մեջտեղում՝ կտրվածք), ներքևի թևը ավելի երկար է։ inset՝ ներքին (բարձրացված) եզրագծի համար։
+ * Վերադարձնում է նաև ճյուղերի գագաթները (գնդիկների համար)։
+ */
+function armenianCross(inset = 0) {
+  const w = 0.17 - inset * 0.9, fw = 0.64 - inset * 2.2, lobes: [number, number][] = [];
+  const arms: [number, number][] = [[0, 0.8], [0.8, 0], [0, -1.25], [-0.8, 0]];
+  const pts: Vector2[] = [];
+  for (const [ax, ay] of arms) {
+    const L = Math.hypot(ax, ay) - inset * 1.4, ux = ax / Math.hypot(ax, ay), uy = ay / Math.hypot(ax, ay);
+    const px = uy, py = -ux; // թևին ուղղահայաց (աջ)
+    const at = (along: number, across: number) => new Vector2(ux * along + px * across, uy * along + py * across);
+    const r = fw / 4, endY = L - r;
+    const local: [number, number][] = [];
+    local.push([w / 2, -w / 2]); // ձախ անկյուն կենտրոնի մոտ (-across)
+    for (let i = 0; i <= 8; i++) { // ձախ կողը՝ թեթև կոր լայնացում
+      const t = i / 8, a = w / 2 + 0 * t, along = w / 2 + (endY - w / 2) * t;
+      local.push([along, -(a + (fw / 2 - w / 2) * Math.pow(t, 2.2))]);
+    }
+    for (const side of [-1, 1]) { // երկու ճյուղ (կիսաշրջան), մեջտեղում՝ կտրվածք
+      const cx = side * fw / 4;
+      const a0 = side < 0 ? Math.PI : Math.PI, steps = 10;
+      for (let i = 0; i <= steps; i++) {
+        const th = a0 - (i / steps) * Math.PI;
+        local.push([endY + Math.sin(th) * r, cx + Math.cos(th) * r]);
+      }
+      if (side < 0) { local.push([endY - r * 0.1, -r * 0.42]); local.push([endY + r * 0.7, -r * 0.2]); local.push([endY + r * 1.25, 0]); local.push([endY + r * 0.7, r * 0.2]); local.push([endY - r * 0.1, r * 0.42]); } // մեջտեղում՝ սրածայր թերթիկ
+      const eye = at(endY, cx); // ճյուղի «աչք» (ոլորքի կենտրոն)
+      lobes.push([eye.x, eye.y]);
+    }
+    for (let i = 8; i >= 0; i--) {
+      const t = i / 8, along = w / 2 + (endY - w / 2) * t;
+      local.push([along, w / 2 + (fw / 2 - w / 2) * Math.pow(t, 2.2)]);
+    }
+    for (const [along, across] of local) pts.push(at(along, across));
+  }
+  return { shape: new Shape(pts), lobes };
+}
+
 export async function buildReliquary(ctx: Ctx) {
-  const [wideTex, narrowTex, oldTex] = await Promise.all([
-    ctx.loadTexture("/vessels/masnatup-wide.webp"), ctx.loadTexture("/vessels/masnatup-narrow.webp"), ctx.loadTexture(DATA.tex),
+  const [wideTex, narrowTex] = await Promise.all([
+    ctx.loadTexture("/vessels/masnatup-wide.webp"), ctx.loadTexture("/vessels/masnatup-narrow.webp"),
   ]);
   const add = (geometry: BufferGeometry, material: Material | Material[], parent: Group) => {
     ctx.track(geometry);
@@ -133,6 +173,7 @@ export async function buildReliquary(ctx: Ctx) {
   const narrowDome = ctx.photoMaterial(narrowTex, domeLook);
   const plain = own(new MeshStandardMaterial({ color: 0x8f8a80, metalness: 0.75, roughness: 0.42, envMapIntensity: 0.6, side: DoubleSide }));
   const silver = own(new MeshStandardMaterial({ color: 0xbdb8ae, metalness: 0.9, roughness: 0.34, envMapIntensity: 0.9 }));
+  const bright = own(new MeshStandardMaterial({ color: 0xe3ded3, metalness: 0.95, roughness: 0.22, envMapIntensity: 1.1 }));
   // Փականքը՝ ավելի մուգ, որ ծավալը երևա (նկարում հարթ է)։
   const dull = own(new MeshStandardMaterial({ color: 0x8e887d, metalness: 0.85, roughness: 0.45, envMapIntensity: 0.7 }));
   const gold = ctx.goldMetal();
@@ -190,26 +231,54 @@ export async function buildReliquary(ctx: Ctx) {
   const haspBottom = Math.max(...DATA.hasp.map((p) => p[1]));
   const hs = F * 0.6, haspH = (haspBottom - haspTop) * hs;
   // դիմացը՝ նույն արծաթը, ինչ տուփը, իսկ նկարի փորագրությունը՝ միայն ռելիեֆ (bump), որ նկարի դեղնավուն գույնը չերևա
-  const haspFace = own(new MeshStandardMaterial({ color: 0xb9b4aa, metalness: 0.88, roughness: 0.36, envMapIntensity: 0.85, bumpMap: oldTex, bumpScale: 2.4 }));
+  const haspFace = own(new MeshStandardMaterial({ color: 0xc9c4b9, metalness: 0.92, roughness: 0.28, envMapIntensity: 1 }));
+  const haspBase = own(new MeshStandardMaterial({ color: 0x6e695f, metalness: 0.85, roughness: 0.45, envMapIntensity: 0.7 }));
   const haspPivot = new Group();
   haspPivot.position.set(0, Y.frieze - 1.5, B + 4.6);
   lid.add(haspPivot);
-  const hasp = add(extruded(DATA.hasp, V1.cx, 3.2), [haspFace, dull], haspPivot);
-  hasp.scale.set(hs, hs, 1);
-  hasp.position.set(0, -(GROUND - haspTop) * hs + 1.5, 0.6);
-  const pinGeo = own(new CylinderGeometry(1.5, 1.5, 15, 20));
+  // Փականքը՝ երկու շերտ. մուգ հիմք և բարձրացված արծաթե վահանակ, վրան՝ փոքր հայկական խաչ, անկյուններում գամեր, ներքևում՝ անցք կեռի համար։
+  const haspW = 26, haspTopY = 1.5, haspMidY = haspTopY - haspH * 0.45;
+  // Համաչափ ձև. վերևը՝ ուղիղ (ծխնի), կողքերին՝ զարդային ներս ծռվածք, ներքևը՝ կլորացված։
+  const haspShape = (k: number) => {
+    const W = haspW * k, H = haspH * k, pts: Vector2[] = [];
+    const right: [number, number][] = [[W / 2, 0], [W / 2, -0.3 * H], [W * 0.36, -0.4 * H], [W * 0.36, -0.48 * H], [W / 2, -0.58 * H], [W / 2, -0.78 * H]];
+    for (const [x, y] of right) pts.push(new Vector2(x, y));
+    for (let i = 1; i < 16; i++) { const t = (i / 16) * Math.PI; pts.push(new Vector2((W / 2) * Math.cos(t), -0.78 * H - 0.22 * H * Math.sin(t))); }
+    for (const [x, y] of [...right].reverse()) pts.push(new Vector2(-x, y));
+    return new Shape(pts);
+  };
+  const plateGeo = (k: number, depth: number) => {
+    const g = new ExtrudeGeometry(haspShape(k), { depth, bevelEnabled: true, bevelThickness: depth * 0.3, bevelSize: 0.5, bevelSegments: 3, curveSegments: 4 });
+    g.translate(0, 0, -depth / 2);
+    return g;
+  };
+  const hasp = add(plateGeo(1, 2.6), haspBase, haspPivot);
+  hasp.position.set(0, haspTopY, 0.6);
+  const plate = add(plateGeo(0.8, 1.6), haspFace, haspPivot);
+  plate.position.set(0, haspTopY - haspH * 0.08, 2.4);
+  const mini = armenianCross();
+  const miniGeo = new ExtrudeGeometry(mini.shape, { depth: 0.12, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.02, bevelSegments: 2, curveSegments: 6 });
+  const miniCross = add(miniGeo, bright, haspPivot);
+  const ms = haspW * 0.22;
+  miniCross.scale.set(ms, ms, ms * 4);
+  miniCross.position.set(0, haspMidY + ms * 0.25, 3.7);
+  const slot = add(new BoxGeometry(haspW * 0.16, haspH * 0.12, 1), own(new MeshStandardMaterial({ color: 0x141210, roughness: 0.9 })), haspPivot);
+  slot.position.set(0, haspTopY - haspH * 0.84, 3.6);
+  const pinGeo = own(new CylinderGeometry(1.5, 1.5, 18, 20));
   const pin = add(pinGeo, silver, haspPivot);
   pin.rotation.z = Math.PI / 2;
+  const mid = add(new CylinderGeometry(2.1, 2.1, 7, 20), dull, haspPivot); // փականքի օղակը ծխնու վրա
+  mid.rotation.z = Math.PI / 2;
   for (const x of [-9, 9]) { // ծխնու օղակները՝ կափարիչին ամրացված
-    const knuckle = add(new CylinderGeometry(1.9, 1.9, 3.2, 20), dull, lid);
+    const knuckle = add(new CylinderGeometry(1.9, 1.9, 4.6, 20), dull, lid);
     knuckle.rotation.z = Math.PI / 2;
-    knuckle.position.set(x, Y.frieze - 1.5, B + 4.6);
+    knuckle.position.set(x * 0.85, Y.frieze - 1.5, B + 4.6);
   }
-  const rivet = own(new SphereGeometry(1.1, 12, 8));
-  for (const [x, y] of [[-6, -4], [6, -4]]) {
-    const r = new Mesh(rivet, silver);
-    r.position.set(x, y, 2.4);
-    r.scale.z = 0.5;
+  const rivet = own(new SphereGeometry(1.15, 14, 10));
+  for (const [x, y] of [[-0.3, 0.14], [0.3, 0.14], [-0.3, 0.68], [0.3, 0.68]]) {
+    const r = new Mesh(rivet, bright);
+    r.position.set(x * haspW, haspTopY - haspH * y, 3.6);
+    r.scale.z = 0.55;
     haspPivot.add(r);
   }
   // Կեռ՝ մարմնի վրա, փականքի ստորին մասի տակ։
@@ -220,9 +289,33 @@ export async function buildReliquary(ctx: Ctx) {
   // Գագաթ. գունդ և խաչ (լայն կողմից՝ դեմքով, նեղից՝ կողքից)։
   const ball = add(new SphereGeometry(ballR, 32, 20), silver, lid);
   ball.position.y = domeTop + ballR * 0.6;
-  const cross = add(extruded(DATA.cross, V1.cx, 4.5), silver, lid);
-  cross.scale.set(CF / V1.k, CF, 1);
-  cross.position.y = crossBase - crossLow * CF;
+  // Հայկական խաչ՝ ճյուղավոր ծայրերով, բարձրացված ներքին եզրագծով, ճյուղերի ծայրին՝ գնդիկներ, կենտրոնում՝ գնդաձև զարդ։
+  const u = ((crossHigh - crossLow) * CF) / 2.05;
+  const crossGroup = new Group();
+  crossGroup.scale.setScalar(u);
+  crossGroup.position.y = crossBase + 1.25 * u;
+  lid.add(crossGroup);
+  const extrude = (shape: Shape, depth: number) => {
+    const g = new ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelThickness: depth * 0.3, bevelSize: 0.022, bevelSegments: 3, curveSegments: 6 });
+    g.translate(0, 0, -depth / 2);
+    return g;
+  };
+  add(extrude(armenianCross().shape, 0.16), silver, crossGroup);
+  add(extrude(armenianCross(0.045).shape, 0.24), bright, crossGroup);
+  const bead = own(new SphereGeometry(0.075, 16, 10));
+  for (const [x, y] of armenianCross().lobes) for (const z of [-0.17, 0.17]) {
+    const m = new Mesh(bead, bright); m.position.set(x, y, z); crossGroup.add(m);
+  }
+  for (const z of [-0.15, 0.15]) {
+    const boss = add(new SphereGeometry(0.1, 24, 16), bright, crossGroup);
+    boss.position.z = z; boss.scale.z = 0.55;
+    for (const [x, y] of [[0.17, 0.17], [-0.17, 0.17], [0.17, -0.17], [-0.17, -0.17]]) { // թևերի միջև՝ փոքր գնդիկներ
+      const m = new Mesh(bead, bright); m.position.set(x * 0.75, y * 0.75, z * 0.6); m.scale.setScalar(0.8); crossGroup.add(m);
+    }
+  }
+  // կարճ ոտիկ՝ խաչը գնդին միացնելու համար
+  const neck = add(new CylinderGeometry(0.07, 0.11, 0.22, 16), silver, crossGroup);
+  neck.position.y = -1.3;
 
   const shadow = ctx.shadow(A + 25);
   shadow.position.y = lift + 0.05;
