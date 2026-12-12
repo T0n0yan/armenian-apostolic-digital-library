@@ -45,13 +45,13 @@
 		"maplibre-gl": "6.16.0",
 		"react": "^19.2.8",
 		"react-dom": "^19.2.8",
-		"react-router": "^8.4.0",
+		"react-router": "^8.5.4",
 		"teleproto": "1.230.1",
 		"three": "0.181.2"
 	},
 	"devDependencies": {
 		"@cloudflare/vite-plugin": "^1.63.1",
-		"@react-router/dev": "^8.4.0",
+		"@react-router/dev": "^8.5.4",
 		"@resvg/resvg-wasm": "2.6.2",
 		"@tailwindcss/vite": "^4.2.2",
 		"@types/node": "^22",
