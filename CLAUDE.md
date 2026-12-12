@@ -93,6 +93,8 @@ The owner writes no code; every line here is written by AI chats, so they must k
   limit, split it by responsibility: a route keeps `loader`/`action`/`meta` and the page shell;
   server logic goes to `app/data/<name>.server.ts`, pure helpers to `app/utils/`, UI pieces to
   `app/components/<area>/`. Never add lines to a file already over 200: split first, in its own step.
+- **File footer (owner's decision, 2026-12-12):** every file you touch ends with a short Armenian comment
+  «Ինչ է անում այս ֆայլը» — what the file does and who calls it, so a new teammate is not lost. Keep it true when the file changes.
 - One helper, one place: before writing a small function (date, cookie, format, theme), `grep` for an
   existing one and import it. Don't copy it into a second file.
 - No dead code: no unused files, exports, flags or commented-out code. A flag that is off for good is
