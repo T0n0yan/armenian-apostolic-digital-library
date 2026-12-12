@@ -11,7 +11,7 @@ import {
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import ASSETS from "./assets.json";
-import { createFluidSmoke, fluidSupported } from "./smoke-fluid";
+import { createFluidSmoke, fluidSupported, type SmokeSource } from "./smoke-fluid";
 import type { VesselId } from "./items";
 
 type Rows = number[][];
@@ -477,6 +477,28 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
     });
   }
 
+  /**
+   * Խնկի ծուխ՝ հեղուկի սիմուլյացիա (`smoke-fluid.ts`), եթե սարքը թույլ է տալիս, այլապես՝ հին ժապավենային ծուխը։
+   * Ձեռքով պտտելիս՝ քամի. օդը «մնում է» տեղում, ծուխը թեքվում է պտույտին հակառակ։
+   * Հանգիստ ինքնապտույտը քամի չի տալիս (այլապես ծուխը միշտ մի կողմ կթեքվեր)։
+   */
+  function incenseSmoke(bottom: Vector3, width: number, height: number, list: () => SmokeSource[]) {
+    if (!fluidSupported(renderer)) { smoke(() => list()[0]); return; }
+    const fluid = createFluidSmoke(renderer, camera, bottom, width, height, list);
+    root.add(fluid.group);
+    disposables.push(fluid);
+    const speed = azimuthSpeed();
+    let wind = 0;
+    tick.push((t, dt) => {
+      const w = speed(dt);
+      const goal = controls.autoRotate ? 0 : Math.max(-0.5, Math.min(0.5, -w * 0.35));
+      wind += (goal - wind) * Math.min(1, dt * 2.5);
+      fluid.update(t, dt, wind);
+    });
+    // Ծուխը հարթության վրա է. վերևից առավելագույնը ~35°, որ հարթությունը չերևա։
+    controls.minPolarAngle = Math.PI / 2 - (35 * Math.PI) / 180;
+  }
+
   /** Ածուխի ճեղքերի շիկացում (canvas). սև՝ նարնջագույն բարակ երակներով։ */
   function emberTexture() {
     const c = document.createElement("canvas");
@@ -694,25 +716,9 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
     const cupWidth = 2 * Math.max(...rows.map((r) => r[1])) * scale;
     // Սյան հաստությունը ներքևում՝ բաժակի լայնության ~6%-ը (ինչպես տեսանյութում)։
     const list = () => vents.map((v, i) => ({ at: v.obj.getWorldPosition(wpos[i]), strength: v.strength, radius: cupWidth * (0.022 + 0.012 * v.strength) }));
-    if (fluidSupported(renderer)) {
-      root.updateMatrixWorld(true);
-      const top = new Vector3(); dish.getWorldPosition(top);
-      const fluid = createFluidSmoke(renderer, camera, new Vector3(top.x, top.y - rT * 0.05, top.z), cupWidth * 3, HEIGHT * 1.5, list);
-      root.add(fluid.group);
-      disposables.push(fluid);
-      const speed = azimuthSpeed();
-      let wind = 0;
-      tick.push((t, dt) => {
-        // Ձեռքով պտտելիս՝ քամի. օդը «մնում է» տեղում, ծուխը թեքվում է պտույտին հակառակ։
-        // Հանգիստ ինքնապտույտը քամի չի տալիս (այլապես ծուխը միշտ մի կողմ կթեքվեր)։
-        const w = speed(dt);
-        const goal = controls.autoRotate ? 0 : Math.max(-0.5, Math.min(0.5, -w * 0.35));
-        wind += (goal - wind) * Math.min(1, dt * 2.5);
-        fluid.update(t, dt, wind);
-      });
-    } else {
-      smoke(() => list()[0]);
-    }
+    root.updateMatrixWorld(true);
+    const top = new Vector3(); dish.getWorldPosition(top);
+    incenseSmoke(new Vector3(top.x, top.y - rT * 0.05, top.z), cupWidth * 3, HEIGHT * 1.5, list);
   }
 
   async function buildCenser() {
@@ -781,7 +787,18 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
     const coalTop = new Vector3(0, (bottom - coalY) * scale + coalR * 0.3, 0);
     // Մեկ աղբյուր՝ ածուխը. ծուխը բարձրանում է ամանից, անցնում կափարիչի ներսով և դուրս գալիս գագաթից, ինչպես իրականում։
     // Փակ կափարիչով՝ շատ կամաց. քիչ ծուխ, դանդաղ բարձրանում է։
-    smoke(() => ({ at: body.localToWorld(coalTop.clone()), strength: 0.45 + 0.55 * progress }));
+    // Խնկամանի նույն ծուխը (հեղուկի սիմուլյացիա)՝ մի քանի խնկահատիկից։ Աղբյուրները շարժվում են բուրվառի հետ (ճոճվելիս
+    // ծուխը հետ է մնում, ինչպես իրականում)։ Փակ կափարիչով ծուխը խիստ թուլանում է (դուրս է գալիս միայն անցքերից)։
+    const vents = [[0, 0], [0.32, 0.18], [-0.26, -0.2]].map(([x, z]) => coalTop.clone().add(new Vector3(x * coalR, 0, z * coalR)));
+    const wv = vents.map(() => new Vector3());
+    const ventR = rimR * scale * 2 * 0.06;
+    root.updateMatrixWorld(true);
+    const coalW = body.localToWorld(coalTop.clone());
+    incenseSmoke(new Vector3(0, coalW.y - coalR * 0.15, 0), rimR * scale * 2 * 3, HEIGHT * 1.5,
+      () => vents.map((v, i) => {
+        const k = progress * progress; // 1՝ բաց, 0՝ փակ
+        return { at: body.localToWorld(wv[i].copy(v)), strength: (i === 0 ? 1 : 0.7) * (0.06 + 0.94 * k), radius: ventR * (0.6 + 0.4 * k) };
+      }));
     target = new Vector3(0, HEIGHT * 0.82, 0);
     distance = fit(HEIGHT * 1.75, 1.3);
   }
@@ -798,8 +815,6 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
       // Խնկաման՝ կադրի ներքևում, վերևը՝ ծխին (ինչպես տեսանյութում)։
       target = new Vector3(0, id === "khnkaman" ? HEIGHT * 0.95 : HEIGHT / 2, 0);
       distance = id === "sapor" ? fit(HEIGHT * 1.15, maxR * 3.2) : id === "khnkaman" ? fit(HEIGHT * 1.75, maxR * 2.4) : fit(HEIGHT, maxR * 2);
-      // Ծուխը հարթության վրա է. վերևից առավելագույնը ~35°, որ հարթությունը չերևա։
-      if (id === "khnkaman") controls.minPolarAngle = Math.PI / 2 - (35 * Math.PI) / 180;
     } else if (id === "burvar") {
       await buildCenser();
     } else if (id === "kshots" || id === "chachanch") {
