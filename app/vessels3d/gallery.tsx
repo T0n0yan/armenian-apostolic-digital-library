@@ -22,7 +22,7 @@ export function VesselsGallery() {
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true); setSpin(true); setLidOpen(id !== "masnatup" && id !== "aghavni");
+    setLoading(true); setSpin(true); setLidOpen(id !== "masnatup" && id !== "aghavni" && id !== "masnatup2");
     import("./viewer").then(({ createVesselViewer, webglAvailable }) => {
       if (cancelled || !hostRef.current) return;
       if (!webglAvailable()) { setFailed(true); setLoading(false); return; }
@@ -49,7 +49,7 @@ export function VesselsGallery() {
         </Corner>
         {!failed ? (
           <Corner at="bottom-right">
-            {id === "burvar" || id === "masnatup" || id === "aghavni" ? (
+            {id === "burvar" || id === "masnatup" || id === "aghavni" || id === "masnatup2" ? (
               <button type="button" className={canvasButton} aria-label={lidOpen ? "Փակել կափարիչը" : "Բացել կափարիչը"} title={lidOpen ? "Փակել կափարիչը" : "Բացել կափարիչը"} onClick={toggleLid}>
                 <DoorOpen aria-hidden="true" size={16} />
               </button>
