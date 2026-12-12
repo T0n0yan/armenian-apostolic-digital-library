@@ -12,7 +12,7 @@ import {
 export type SmokeSource = { at: Vector3; strength: number; radius: number };
 export type FluidSmoke = { group: Group; update: (t: number, dt: number, wind: number) => void; dispose: () => void };
 
-const MAX_SOURCES = 8;
+const MAX_SOURCES = 12;
 /** Մեկ կադրի առավելագույն քայլը (վրկ). փորձարկման դանդաղ բրաուզերում՝ ավելի մեծ։ */
 const MAX_DT = (globalThis as { __smokeMaxDt?: number }).__smokeMaxDt ?? 1 / 30;
 /** Սկզբում այսքան վայրկյան ծուխը նախապես հաշվվում է։ */

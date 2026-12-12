@@ -810,12 +810,27 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
     const cupW = rimR * scale * 2;
     root.updateMatrixWorld(true);
     const coalW = body.localToWorld(coalTop.clone());
+    // Կափարիչը ծակոտկեն է. ծուխը (թույլ) դուրս է գալիս բացվածքներից։ Ծխի հարթությունը միշտ դեմքով է դեպի
+    // դիտողը, ուստի աղբյուրները դրվում են կափարիչի եզրերին՝ դիտողի տեսանկյունից աջ ու ձախ (գմբեթ և գմբեթիկ)։
+    const rowR = (y: number) => lidRows.reduce((b, r) => (Math.abs(r[0] - y) < Math.abs(b[0] - y) ? r : b), lidRows[0])[1] * scale;
+    const domeY = lidTop + (lidBottom - lidTop) * 0.7, cupY = lidTop + (lidBottom - lidTop) * 0.4;
+    const holes = [[domeY, rowR(domeY) * 0.95, 1], [cupY, rowR(cupY) * 0.95, 0.7]];
+    const lidAt = new Vector3(), side = new Vector3();
     incenseSmoke(new Vector3(0, coalW.y - coalR * 0.15, 0), cupW * 3, HEIGHT * 1.5,
-      () => coalVents.map((v, i) => {
+      () => {
         // ածուխից մինչև կափարիչ սյունը երկար է. ավելի մեղմ ու լայն աղբյուր, որ «ապակե ձող» չթվա
         const k = progress * progress; // 1՝ բաց, 0՝ փակ
-        return { at: v.obj.getWorldPosition(wv[i]), strength: v.strength * 0.55 * (0.06 + 0.94 * k), radius: cupW * (0.03 + 0.016 * v.strength) * (0.6 + 0.4 * k) };
-      }), 0.35);
+        const list: SmokeSource[] = coalVents.map((v, i) => ({ at: v.obj.getWorldPosition(wv[i]), strength: v.strength * 0.55 * (0.2 + 0.8 * k), radius: cupW * (0.03 + 0.016 * v.strength) * (0.6 + 0.4 * k) }));
+        // աջ ուղղությունը դիտողի համար (հորիզոնական)
+        side.set(camera.position.z, 0, -camera.position.x).normalize();
+        const lift = meshes[0].position.y - meshes[0].userData.baseY;
+        for (const [y, r, w] of holes) for (const dir of [-1, 1]) {
+          lidAt.set(0, (bottom - y) * scale + lift, 0);
+          body.localToWorld(lidAt).addScaledVector(side, dir * r);
+          list.push({ at: lidAt.clone(), strength: 0.65 * w * (1 - 0.4 * k), radius: cupW * 0.035 });
+        }
+        return list;
+      }, 0.35);
     target = new Vector3(0, HEIGHT * 0.82, 0);
     distance = fit(HEIGHT * 1.75, 1.3);
   }
