@@ -25,3 +25,4 @@ cd .. && .venv/bin/python -I scripts/vessels3d/build_assets.py work design/vesse
 
 Սկիհը՝ առանձին, առանց դիմակների. `python3 -I scripts/vessels3d/skih.py design/vessels/sources public/vessels app/vessels3d/assets.json`
 Մաղզման՝ առանձին. `python3 -I scripts/vessels3d/maghzma.py design/vessels/sources public/vessels app/vessels3d/assets.json` (պետք է numpy, scipy, pillow)։
+Բուրվառը՝ առանձին, `build_assets.py`-ից հետո (վերագրում է `burvar`-ը). `python3 -I scripts/vessels3d/burvar2.py design/vessels/sources public/vessels app/vessels3d/assets.json` (numpy, scipy, pillow)։

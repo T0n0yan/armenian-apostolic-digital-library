@@ -1,8 +1,8 @@
 ## Ֆայլերի ցուցակ
 
-Կայքի բոլոր 659 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
+Կայքի բոլոր 660 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
 
-> Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 25։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
+> Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 26։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
 
 ### Արմատ. կարգավորումներ · 15
 
@@ -482,7 +482,7 @@
 - **`services/telegram-bridge/src/wrangler-cloud-target.ts`** — Sync-ը գրում է Cloudflare-ի բազա և պահեստ wrangler-ով։ Օգտագործում են (2)՝ `bridge/cloud-import.ts`, `bridge/diagnose-topic.ts`. Աղյուսակներ՝ `library_album_members`, `library_material_blocks`, `library_materials`, `library_media`, `library_post_authors`, `library_publishers`, `library_search_documents`, `library_search_fts`, `library_sources`, `library_sync_cursors`, `library_sync_failures`, `library_sync_runs`, `library_topics`, `video_optimizations`. Թեստ՝ `tests/qa-regressions.test.ts`, `tests/telegram-bridge.test.ts`։
 - **`services/telegram-bridge/tsconfig.json`** — Կամրջի TypeScript կարգավորումը։
 
-### Սկրիպտներ (scripts) · 52
+### Սկրիպտներ (scripts) · 53
 
 - **`scripts/architecture-page.template.html`** — Քարտեզի էջի ձևանմուշը (ոճեր, որոնում, սխեմաների անիմացիա)։
 - **`scripts/browser-media-smoke.mjs`** — Բրաուզերում մեդիայի նվագարկման ստուգում։
@@ -527,6 +527,7 @@
 - **`scripts/vessels3d/__pycache__/depth.cpython-313.pyc`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/vessels3d/banner2.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/vessels3d/build_assets.py`** — ⚠ Բացատրություն դեռ չկա։
+- **`scripts/vessels3d/burvar2.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/vessels3d/depth.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/vessels3d/maghzma.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/vessels3d/masnatup.py`** — ⚠ Բացատրություն դեռ չկա։
