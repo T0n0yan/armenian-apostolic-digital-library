@@ -98,7 +98,7 @@ function extruded(outline: number[][], cx: number, depth: number, mirrorAt?: num
  * (մեջտեղում՝ կտրվածք), ներքևի թևը ավելի երկար է։ inset՝ ներքին (բարձրացված) եզրագծի համար։
  * Վերադարձնում է նաև ճյուղերի գագաթները (գնդիկների համար)։
  */
-function armenianCross(inset = 0) {
+export function armenianCross(inset = 0) {
   const w = 0.17 - inset * 0.9, fw = 0.64 - inset * 2.2, lobes: [number, number][] = [];
   const arms: [number, number][] = [[0, 0.8], [0.8, 0], [0, -1.25], [-0.8, 0]];
   const pts: Vector2[] = [];
