@@ -2,7 +2,7 @@
 // Անունները և բացատրությունները սևագիր են. քահանան պետք է ստուգի (⚑ Ճշտել)։
 
 export type VesselId =
-  | "burvar" | "skih2" | "maghzma" | "kshots" | "chachanch" | "ashtanak" | "khnkaman" | "sapor" | "nshkhar"
+  | "burvar" | "khach" | "skih2" | "maghzma" | "kshots" | "chachanch" | "ashtanak" | "khnkaman" | "sapor" | "nshkhar"
   | "khachvar-khachelutyun" | "khachvar-astvatsatsin" | "khachvar-narekatsi";
 
 export type Vessel = { id: VesselId; title: string; text: string; thumb: string };
@@ -12,6 +12,8 @@ export type SoonVessel = { title: string; thumb?: string };
 export const VESSELS: Vessel[] = [
   { id: "burvar", title: "Բուրվառ", thumb: "/vessels/thumbs/burvar.webp",
     text: "Խունկ ծխելու անոթ՝ շղթաներով և զանգուլակներով։ Ներսում վառվում է ածուխը, վրան դրվում է խունկը։ Պտտեք՝ բուրվառը կճոճվի։" },
+  { id: "khach", title: "Օրհնության խաչ", thumb: "/vessels/thumbs/khach.webp",
+    text: "Ձեռքի խաչ, որով քահանան օրհնում է ժողովրդին։ Կենտրոնում՝ ոսկեզօծ վարդյակ, թևերին՝ խաղողի որթ, ողկույզներ և նռներ, ներքևում՝ երկու ծաղկազարդ թևիկ։ Բռնակը՝ ակոսավոր, ոսկեզօծ գնդով։" },
   { id: "skih2", title: "Սկիհ", thumb: "/vessels/thumbs/skih2.webp",
     text: "Սուրբ Պատարագի բաժակը՝ ոսկեզօծ ներսով։ Զարդերում՝ խաչեր, հրեշտակներ, խաղողի որթ և ողկույզներ, ոտքին՝ հյուսածո նախշ և նռներ։" },
   { id: "maghzma", title: "Մաղզմա", thumb: "/vessels/thumbs/maghzma.webp",
@@ -37,6 +39,5 @@ export const VESSELS: Vessel[] = [
 ];
 
 export const SOON: SoonVessel[] = [
-  { title: "Օրհնության խաչ" },
   { title: "Ավետարան" },
 ];
