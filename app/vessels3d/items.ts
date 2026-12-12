@@ -23,7 +23,7 @@ export const VESSELS: Vessel[] = [
   { id: "chachanch", title: "Ճաճանչ", thumb: "/vessels/thumbs/chachanch.webp",
     text: "Ճառագայթավոր սկավառակ՝ ֆիլիգրանով և գունավոր քարերով, կենտրոնում՝ Խաչելության պատկերը։" },
   { id: "ashtanak", title: "Աշտանակ", thumb: "/vessels/thumbs/ashtanak.webp",
-    text: "Բարձր մոմակալ, որ դրվում է Սուրբ Սեղանի վրա կամ մոտ։ Մոմի լույսը խորհրդանշում է Քրիստոսի լույսը։" },
+    text: "Բարձր մոմակալ, որ դրվում է Սուրբ Սեղանի վրա կամ մոտ։ Մոմի լույսը խորհրդանշում է Քրիստոսի լույսը։ Հիմքը՝ ութանկյուն, զարդանախշերով, մոմը՝ վառվող։" },
   { id: "khnkaman", title: "Խնկաման", thumb: "/vessels/thumbs/khnkaman.webp",
     text: "Փոքր անոթ՝ ծակոտկեն պատերով, որտեղ խունկ է ծխվում։" },
   { id: "sapor", title: "Սափոր", thumb: "/vessels/thumbs/sapor.webp",
