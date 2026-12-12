@@ -1,6 +1,6 @@
 ## Ֆայլերի ցուցակ
 
-Կայքի բոլոր 663 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
+Կայքի բոլոր 661 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
 
 > Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 27։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
 
@@ -406,7 +406,7 @@
 - **`app/hooks/use-saved-materials.ts`** — Պահված նյութերի վիճակը էջում։ Օգտագործում են (4)՝ `routes/category.tsx`, `routes/material.tsx`, `routes/saved.tsx`, `routes/search.tsx`։
 - **`app/hooks/use-search-submit.ts`** — Որոնումը սկսվում է միայն սեղմելիս։ Օգտագործում են (2)՝ `components/section-header.tsx`, `routes/search.tsx`։
 
-### 3D (app/church3d, app/vessels3d) · 21
+### 3D (app/church3d, app/vessels3d) · 19
 
 - **`app/church3d/blocks.ts`** — 3D եկեղեցու կառուցման բլոկները (դահլիճ, գմբեթ, զանգակատուն…)։ Օգտագործում են (4)՝ `church3d/editor.tsx`, `church3d/prompt.ts`, `church3d/templates.ts`, `data/church-models.server.ts`. Թեստ՝ `tests/church-model.test.ts`։
 - **`app/church3d/build.ts`** — Եկեղեցու նկարագրությունից (JSON) կառուցում է 3D մոդելը։ Օգտագործում են (2)՝ `church3d/scene.ts`, `church3d/viewer.ts`։
@@ -422,8 +422,6 @@
 - **`app/church3d/viewer.ts`** — Պարագայի մանրամասն 3D դիտում (սկիհ, բուրվառ…)։ Օգտագործում են (1)՝ `routes/church-3d.tsx`։
 - **`app/vessels3d/assets.json`** — Սպասքի 3D մոդելների ֆայլերի ցանկը։ Օգտագործում են (1)՝ `vessels3d/viewer.ts`։
 - **`app/vessels3d/gallery.tsx`** — «Եկեղեցական սպասք՝ 3D» ցուցափեղկը։ Օգտագործում են (1)՝ `routes/church-guide.tsx`։
-- **`app/vessels3d/items.ts`** — Սպասքի ցանկը և բացատրությունները։ Օգտագործում են (2)՝ `vessels3d/gallery.tsx`, `vessels3d/viewer.ts`։
-- **`app/vessels3d/items.ts`** — Սպասքի ցանկը և բացատրությունները։ Օգտագործում են (2)՝ `vessels3d/gallery.tsx`, `vessels3d/viewer.ts`։
 - **`app/vessels3d/items.ts`** — Սպասքի ցանկը և բացատրությունները։ Օգտագործում են (2)՝ `vessels3d/gallery.tsx`, `vessels3d/viewer.ts`։
 - **`app/vessels3d/masnatup.json`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `vessels3d/masnatup.ts`։
 - **`app/vessels3d/masnatup.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `vessels3d/viewer.ts`։
