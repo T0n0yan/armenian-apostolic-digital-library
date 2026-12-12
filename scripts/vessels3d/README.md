@@ -24,3 +24,4 @@ cd .. && .venv/bin/python -I scripts/vessels3d/build_assets.py work design/vesse
 Մեկ նկարից 3D-ի սահմանափակումները և մոտեցումները՝ `docs/ARCHITECTURE.md`, «Եկեղեցական սպասք՝ 3D»։
 
 Սկիհը՝ առանձին, առանց դիմակների. `python3 -I scripts/vessels3d/skih.py design/vessels/sources/skih.jpg public/vessels app/vessels3d/assets.json`
+Մաղզման՝ առանձին. `python3 -I scripts/vessels3d/maghzma.py design/vessels/sources public/vessels app/vessels3d/assets.json` (պետք է numpy, scipy, pillow)։
