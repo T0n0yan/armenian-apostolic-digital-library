@@ -1,8 +1,8 @@
 ## Ֆայլերի ցուցակ
 
-Կայքի բոլոր 660 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
+Կայքի բոլոր 659 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
 
-> Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 26։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
+> Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 25։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
 
 ### Արմատ. կարգավորումներ · 15
 
@@ -22,7 +22,7 @@
 - **`vite.config.ts`** — Կայքը հավաքելու (build) կարգավորումը. React Router, Tailwind, Cloudflare։
 - **`wrangler.jsonc`** — Cloudflare-ի կարգավորումը. Worker-ի անունը, բազաները (D1), պահեստները (R2), cron-ները, Durable Object-ները, staging և production միջավայրերը։
 
-### Էջեր և API-ներ (app/routes) · 108
+### Էջեր և API-ներ (app/routes) · 106
 
 - **`app/routes.ts`** — Հասցեների ցուցակը. որ հասցեն որ ֆայլն է բացում։ Նոր էջը նախ գրվում է այստեղ։
 - **`app/routes/about.tsx`** — «Մեր մասին» էջը։ Հասցե՝ `/mer-masin`։
@@ -102,8 +102,6 @@
 - **`app/routes/place-media.ts`** — Սրբավայրերի նկարներն ու տեսանյութերը R2-ից։ Հասցե՝ `/place-media/:placeId/:file`. Աղյուսակներ՝ `places`։
 - **`app/routes/place-new-photo.ts`** — Նոր սրբավայրի ձևի նկարների վերբեռնում։ Հասցե՝ `/places/new/photo`։
 - **`app/routes/place-new.tsx`** — «Ավելացնել սրբավայր» ձևը (ցանկացած մարդ)։ Հասցե՝ `/places/new`։
-- **`app/routes/place-new.tsx`** — «Ավելացնել սրբավայր» ձևը (ցանկացած մարդ)։ Հասցե՝ `/places/new`։
-- **`app/routes/place-new.tsx`** — «Ավելացնել սրբավայր» ձևը (ցանկացած մարդ)։ Հասցե՝ `/places/new`։
 - **`app/routes/place-visits.ts`** — API. «Եղել եմ» նշված սրբավայրերը։ Հասցե՝ `/api/place-visits`. Աղյուսակներ՝ `place_visits`, `places`։
 - **`app/routes/place.tsx`** — Մեկ սրբավայրի էջը (պատմություն, ժամեր, նկարներ, «Եղել եմ», 3D)։ Հասցե՝ `/places/:id`։
 - **`app/routes/places-search.ts`** — API. սրբավայրերի որոնում։ Հասցե՝ `/api/places-search`։
@@ -178,7 +176,7 @@
 - **`app/data/people.server.ts`** — Մուտք գործած մարդկանց և սարքերի ցանկը ադմինի համար։ Օգտագործում են (2)՝ `routes/admin-people-export.ts`, `routes/admin-people.tsx`. Աղյուսակներ՝ `app_users`, `site_presence`։
 - **`app/data/people.ts`** — Մարդկանց ցանկի էջի չափը։ Օգտագործում են (2)՝ `routes/admin-people-export.ts`, `routes/admin-people.tsx`։
 - **`app/data/photo-normalize.server.ts`** — Վերբեռնված նկարը պահելու տեսքի է բերում (HEIC → JPEG և այլն)։ Օգտագործում են (2)՝ `routes/admin-place-photo.ts`, `routes/place-new-photo.ts`։
-- **`app/data/place-intake.server.ts`** — Բոտի /place զրույցով եկած սրբավայրի առաջարկը։ Օգտագործում են (2)՝ `data/place-web.server.ts`, `data/telegram-bot-replies.server.ts`. Աղյուսակներ՝ `bot_place_drafts`, `place_submissions`. Թեստ՝ `tests/place-intake.test.ts`, `tests/place-regions.test.ts`։
+- **`app/data/place-intake.server.ts`** — Բոտի /place զրույցով եկած սրբավայրի առաջարկը։ Օգտագործում են (2)՝ `data/place-web.server.ts`, `data/telegram-bot-replies.server.ts`. Աղյուսակներ՝ `bot_place_drafts`, `place_submissions`, `places`. Թեստ՝ `tests/place-intake.test.ts`, `tests/place-regions.test.ts`։
 - **`app/data/place-web.server.ts`** — Կայքի «Ավելացնել սրբավայր» ձևով եկած առաջարկը։ Օգտագործում են (2)՝ `routes/place-new.tsx`, `workers/app.ts`. Աղյուսակներ՝ `place_submissions`։
 - **`app/data/places.server.ts`** — Սրբավայրերը բազայից. ցանկ, մեկը, պահել, առաջարկներ։ Օգտագործում են (13)՝ `routes/admin-church-model.tsx`, `routes/admin-place-photo.ts`, `routes/admin-place-video.ts`, `routes/admin-place.tsx` և ևս 9. Աղյուսակներ՝ `place_blocklist`, `place_photo_sizes`, `place_rejected`, `place_submissions`, `place_visits`, `places`։
 - **`app/data/poll-votes.server.ts`** — Հարցումների քվեները։ Օգտագործում են (4)՝ `data/category-personal.server.ts`, `data/material-page.server.ts`, `routes/category.tsx`, `routes/poll-vote.ts`. Աղյուսակներ՝ `library_materials`, `poll_votes`։
@@ -347,7 +345,7 @@
 - **`app/utils/personal-storage.ts`** — Սարքում պահված անձնական տվյալների մաքրում ելքի ժամանակ։ Օգտագործում են (2)՝ `components/site-nav.tsx`, `root.tsx`։
 - **`app/utils/photo-upload.ts`** — Նկարի պատրաստում և վերբեռնում։ Օգտագործում են (3)՝ `components/photo-upload-tiles.tsx`, `routes/admin-place-photo.ts`, `routes/admin-place.tsx`։
 - **`app/utils/place-answers.ts`** — Սրբավայրի հարցերի պատասխանները (բոտի և կայքի ձևի համար ընդհանուր)։ Օգտագործում են (7)՝ `components/place-schedule.tsx`, `data/place-intake.server.ts`, `routes/admin-place.tsx`, `routes/admin-places.tsx` և ևս 3. Թեստ՝ `tests/place-intake.test.ts`։
-- **`app/utils/place-regions.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (6)՝ `data/place-intake.server.ts`, `data/place-web.server.ts`, `data/places.server.ts`, `routes/admin-place.tsx` և ևս 2. Թեստ՝ `tests/place-regions.test.ts`։
+- **`app/utils/place-regions.ts`** — Սրբավայրերի 11 մարզերի փակ ցուցակը և մարզի տեքստի ուղղումը («Գ. Առինջ» → «Կոտայքի մարզ, Առինջ»)։ Օգտագործում են (5)՝ `data/place-intake.server.ts`, `data/places.server.ts`, `routes/admin-place.tsx`, `routes/place-new.tsx` և ևս 1. Թեստ՝ `tests/place-regions.test.ts`։
 - **`app/utils/place-schedule.ts`** — Սրբավայրի ժամերի պատրաստի տարբերակներ։ Օգտագործում են (1)՝ `components/place-schedule.tsx`. Թեստ՝ `tests/place-schedule.test.ts`։
 - **`app/utils/place-visits.ts`** — «Եղել եմ» նշումները։ Օգտագործում են (3)՝ `components/places-map.tsx`, `routes/place.tsx`, `routes/places.tsx`։
 - **`app/utils/place-web-form.ts`** — «Ավելացնել սրբավայր» ձևի ստուգումը։ Օգտագործում են (3)՝ `data/place-web.server.ts`, `routes/place-new-photo.ts`, `routes/place-new.tsx`. Թեստ՝ `tests/place-web.test.ts`։
@@ -551,7 +549,7 @@
 - **`.github/workflows/staging-reset.yml`** — Staging-ը դարձնում է փոքր և մաքուր կայք։ Երբ՝ push-ից հետո։
 - **`.github/workflows/storage-report.yml`** — Պահեստի և բազայի ծավալի հաշվետվություն։ Երբ՝ ձեռքով կամ Worker-ի կանչով (workflow_dispatch)։
 
-### Բազայի migration-ներ (migrations) · 80
+### Բազայի migration-ներ (migrations) · 81
 
 - **`migrations/0001_initial_library.sql`** — Բազայի փոփոխություն («initial library»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Ստեղծում է՝ `categories`, `materials`։
 - **`migrations/0002_telegram_json_imports.sql`** — Բազայի փոփոխություն («telegram json imports»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Ստեղծում է՝ `telegram_sources`, `telegram_topics`, `telegram_imports`. Փոխում է՝ `materials`։
@@ -633,6 +631,7 @@
 - **`migrations/0078_presence_precise_region.sql`** — Բազայի փոփոխություն («presence precise region»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Փոխում է՝ `site_presence`։
 - **`migrations/0079_visitor_days_bot_hits.sql`** — Բազայի փոփոխություն («visitor days bot hits»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Ստեղծում է՝ `visitor_days`, `bot_hits`։
 - **`migrations/0080_place_regions.sql`** — Բազայի փոփոխություն («place regions»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Ստեղծում է՝ `regions`. Լցնում/ուղղում է՝ `places`, `place_submissions`։
+- **`migrations/0081_place_region_fixes.sql`** — Բազայի փոփոխություն («place region fixes»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Լցնում/ուղղում է՝ `places`, `place_submissions`։
 
 ### Թեստեր (tests) · 69
 
