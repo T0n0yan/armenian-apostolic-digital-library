@@ -85,6 +85,33 @@ data['sideTex'] = '/vessels/masnatup2-side.webp'
 BB = (55, 252, 1191, 620); BSPLIT = 332
 save(photo('back').crop(BB), 'masnatup2-back')
 data['back'] = {'tex': '/vessels/masnatup2-back.webp', 'w': BB[2] - BB[0], 'h': BB[3] - BB[1], 'split': (BSPLIT - BB[1]) / (BB[3] - BB[1])}
+# --- պատ՝ ՄԵԿ անընդհատ գոտի ամբողջ տուփի շուրջը (առջև, կողքեր, հետև). տիրոջ որոշում, 2026-12-13։
+# Զարդանախշը՝ հետևի նկարից. կենտրոնի շուշանից (x≈568) մինչև ծայրի շուշանը (x≈1085)՝ երկու ծայրն էլ սիմետրիայի առանցք են,
+# ուստի հայելային կրկնելիս ամեն միացում ընկնում է շուշանի մեջտեղին (առանց կարի)։ Կլոր անկյան մասը (905–1085)՝ ձգված
+# (նկարում կարճացած էր), լույսը՝ ըստ սյուների հավասարեցված։ Գոտիները (եզրեր, կետազարդ շարքեր)՝ նույն նկարից, առանց ծխնու։
+bk = np.asarray(photo('back').crop(BB)).astype(np.float32)
+def flatten_cols(a):
+    lum = a.mean(2); col = ndi.gaussian_filter1d(lum.mean(0), 6)
+    return np.clip(a * (lum.mean() / np.maximum(col, 1))[None, :, None], 0, 255)
+orn = np.concatenate([bk[:, 568:905], np.asarray(Image.fromarray(bk[:, 905:1085].astype(np.uint8)).resize((240, bk.shape[0]), Image.LANCZOS)).astype(np.float32)], 1)
+orn = flatten_cols(orn)
+TWp = orn.shape[1]
+def band(x0, rows):
+    chunk = flatten_cols(bk[:, x0:x0 + 128])[rows]
+    reps = int(np.ceil(TWp / 256)) + 1
+    tile = np.concatenate([chunk, chunk[:, ::-1]] * reps, 1)[:, :TWp]
+    return tile
+wall = orn.copy()
+for (r0, r1), x0 in (((0, 70), 700), ((70, 110), 960), ((110, 140), 700), ((322, bk.shape[0]), 700)):
+    wall[r0:r1] = band(x0, slice(r0, r1))
+# միացումները (ornament ↔ գոտի)՝ սահուն 4 տողով
+for r in (140, 322):
+    for k in range(-3, 4):
+        w_ = (k + 4) / 8
+        if r == 140: wall[r + k] = wall[r + k] * w_ + band(700, slice(r + k, r + k + 1))[0] * (1 - w_)
+        else: wall[r + k] = wall[r + k] * (1 - w_) + band(700, slice(r + k, r + k + 1))[0] * w_
+Image.fromarray(np.clip(wall, 0, 255).astype(np.uint8)).save(f'{OUT}/masnatup2-wall.webp', quality=90)
+data['wall'] = {'tex': '/vessels/masnatup2-wall.webp', 'split': 95 / bk.shape[0], 'tileUnits': TWp / (bk.shape[1] / 100)}
 # համամասնություններ՝ առջևի նկարից (լայնությունը = 1)
 W = FB[2] - FB[0]
 data['dims'] = {'lid': (FSPLIT - FB[1]) / W, 'body': (FB[3] - FSPLIT) / W, 'feet': 46 / W, 'depth': data['top']['h'] / data['top']['w']}

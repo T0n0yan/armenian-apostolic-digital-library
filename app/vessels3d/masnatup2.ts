@@ -49,38 +49,30 @@ const FRONT_X = flatHalf(1), BACK_X = flatHalf(-1);
 /** Եզրագծի կուտակային երկարությունը (կողքերի շերտը առանց կարի կրկնելու համար)։ */
 const ARC: number[] = [0];
 for (let i = 1; i <= OUTLINE.length; i++) ARC.push(ARC[i - 1] + OUTLINE[i - 1].distanceTo(OUTLINE[i % OUTLINE.length]));
-/** Եզրագծի հատվածի տեսակը (առջև/հետև՝ ուղիղ մասը, մնացածը՝ կողք)։ */
+/** Եզրագծի հատվածի տեսակը (այժմ միայն ներքին բաժանման համար. բոլորը նույն գոտին են)։ */
 function segKind(i: number): Kind {
   const n = OUTLINE.length, a = OUTLINE[i], b = OUTLINE[(i + 1) % n];
   const mid = a.clone().add(b).multiplyScalar(0.5);
-  let nx = b.y - a.y, nz = -(b.x - a.x);
-  const len = Math.hypot(nx, nz) || 1; nx /= len; nz /= len;
-  if (nx * mid.x + nz * mid.y < 0) { nx = -nx; nz = -nz; }
+  let nz = -(b.x - a.x);
+  const nx = b.y - a.y, len = Math.hypot(nx, nz) || 1; nz /= len;
+  if ((nx / len) * mid.x + nz * mid.y < 0) nz = -nz;
   return nz > 0.7 && Math.abs(mid.x) <= FRONT_X ? "front" : nz < -0.7 && Math.abs(mid.x) <= BACK_X ? "back" : "side";
 }
 const KINDS = OUTLINE.map((_, i) => segKind(i));
-/** Առջևի նկարի ուղիղ մասի եզրը (u), ներսում՝ առանց դրսի շրջանակի և գամերի։ */
-const U_EDGE = Math.min(0.5 + FRONT_X / W, 0.88);
 /**
- * Կողքի կետերի u. առջևի նկարը հայելային «շարունակվում է» առջևի եզրից (ինչպես արտացոլանք),
- * հասնում է մեջտեղին և նորից հետ (ping-pong). ամբողջ կողքը սիմետրիկ է իր մեջտեղի նկատմամբ,
- * այնպես որ զարդանախշը և գոտիները երկու ծայրում էլ կոկիկ միանում են։
+ * Պատի u՝ ՄԵԿ անընդհատ գոտի ամբողջ տուփի շուրջը։ Սկիզբը՝ առջևի մեջտեղը (կենտրոնական շուշան), այնտեղից
+ * եզրագծի երկարությամբ հայելային կրկնություն (ping-pong). կես պարագիծը՝ ամբողջ թվով կես-կրկնություններ,
+ * ուստի հետևի մեջտեղն էլ է շուշան, իսկ ձախն ու աջը իրար հայելի են։
  */
-const SIDE_U: number[] = (() => {
-  const n = OUTLINE.length, u = new Array<number>(n + 1).fill(0.5);
-  const P = U_EDGE - 0.5;
-  const pp = (s: number) => { const m = s % (2 * P); return m <= P ? m : 2 * P - m; };
-  for (let i = 0; i < n; i++) {
-    if (KINDS[i] !== "side" || KINDS[(i - 1 + n) % n] === "side") continue; // կողքի շարքի սկիզբ
-    let j = i, L = 0;
-    const lens: number[] = [];
-    while (KINDS[j % n] === "side" && lens.length < n) { const d = OUTLINE[j % n].distanceTo(OUTLINE[(j + 1) % n]) / W; lens.push(d); L += d; j++; }
-    let d = 0;
-    for (let k = 0; k <= lens.length; k++) {
-      const dd = Math.min(d, L - d);
-      u[(i + k) % n] = U_EDGE - pp(dd);
-      if (k < lens.length) d += lens[k];
-    }
+const WALL_U: number[] = (() => {
+  const n = OUTLINE.length;
+  let i0 = 0;
+  OUTLINE.forEach((p, i) => { const q = OUTLINE[i0]; if (p.y > 0 && Math.abs(p.x) < Math.abs(q.x) + (q.y > 0 ? 0 : 1e9)) i0 = i; });
+  const per = ARC[n], ph = per / 2 / Math.max(1, Math.round(per / 2 / DATA.wall.tileUnits));
+  const u = new Array<number>(n);
+  for (let k = 0; k < n; k++) {
+    const i = (i0 + k) % n, sArc = ((ARC[i] - ARC[i0]) + per) % per, x = (sArc / ph) % 2;
+    u[i] = x <= 1 ? x : 2 - x;
   }
   return u;
 })();
@@ -103,8 +95,10 @@ function walls(y0: number, y1: number, v: Record<Kind, (t: number) => number>, s
     if (nx * mid.x + nz * mid.y < 0) { nx = -nx; nz = -nz; }
     const kind = KINDS[i];
     const P = parts[kind], base = P.pos.length / 3;
-    const ua = kind === "front" ? a.x / scale / W + 0.5 : kind === "back" ? 0.5 - a.x / scale / W : SIDE_U[i];
-    const ub = kind === "front" ? b.x / scale / W + 0.5 : kind === "back" ? 0.5 - b.x / scale / W : SIDE_U[(i + 1) % n];
+    const ua = WALL_U[i];
+    let ub = WALL_U[(i + 1) % n];
+    // հայելու գագաթը հատվածի ներսում՝ չշրջել ամբողջ նկարը (մոտավոր, հատվածները կարճ են)
+    if (Math.abs(ub - ua) > 0.5) ub = ua;
     for (const [p, u, t] of [[a, ua, 0], [b, ub, 0], [b, ub, 1], [a, ua, 1]] as [Vector2, number, number][]) {
       P.pos.push(p.x, t ? y1 : y0, p.y);
       P.uv.push(u, v[kind](t));
@@ -130,15 +124,17 @@ function flat(y: number, scale: number, up: boolean, uvOf: (x: number, z: number
 }
 
 export async function buildReliquary2(ctx: Ctx) {
-  const T = await Promise.all([DATA.top.tex, DATA.top.relief, DATA.bottom.tex, DATA.bottom.relief, DATA.front.tex, DATA.back.tex, DATA.front.flap.tex].map((u) => ctx.loadTexture(u)));
-  const [topTex, topRelief, bottomTex, bottomRelief, frontTex, backTex, flapTex] = T;
+  const T = await Promise.all([DATA.top.tex, DATA.top.relief, DATA.bottom.tex, DATA.bottom.relief, DATA.front.tex, DATA.back.tex, DATA.front.flap.tex, DATA.wall.tex].map((u) => ctx.loadTexture(u)));
+  const [topTex, topRelief, bottomTex, bottomRelief, , , flapTex, wallTex] = T;
   topRelief.colorSpace = ""; bottomRelief.colorSpace = "";
   const own = <M extends { dispose: () => void }>(m: M) => { ctx.track(m); return m; };
   const add = (g: BufferGeometry, m: Material | Material[], parent: Group) => { ctx.track(g); const mesh = new Mesh(g, m); parent.add(mesh); return mesh; };
 
   const look = { metalness: 0.55, roughness: 0.42, envMapIntensity: 0.6, bumpScale: 1.2 };
+  // Բոլոր պատերը՝ մեկ նյութ, մեկ գոտի։
+  const wallMat = ctx.photoMaterial(wallTex, look);
   const mats: Record<Kind, MeshStandardMaterial> = {
-    front: ctx.photoMaterial(frontTex, look), back: ctx.photoMaterial(backTex, look), side: ctx.photoMaterial(frontTex, look),
+    front: wallMat, back: wallMat, side: wallMat,
   };
   const silver = own(new MeshStandardMaterial({ color: 0xa9a49a, metalness: 0.9, roughness: 0.36, envMapIntensity: 0.85 }));
   const inside = own(new MeshStandardMaterial({ color: 0x8d6a35, metalness: 0.85, roughness: 0.45, envMapIntensity: 0.7, side: DoubleSide }));
@@ -152,8 +148,8 @@ export async function buildReliquary2(ctx: Ctx) {
   const top = FEET + BODY;
 
   // Մարմին։
-  const fs = DATA.front.split, bs = DATA.back.split;
-  for (const { kind, geo } of walls(FEET, top, { front: (t) => t * (1 - fs), back: (t) => t * (1 - bs), side: (t) => t * (1 - fs) })) add(geo, mats[kind], base);
+  const fs = DATA.front.split, ws = DATA.wall.split;
+  for (const { kind, geo } of walls(FEET, top, { front: (t) => t * (1 - ws), back: (t) => t * (1 - ws), side: (t) => t * (1 - ws) })) add(geo, mats[kind], base);
   // ներսը՝ ոսկեզօծ, հատակ
   for (const { geo } of walls(FEET + 1.5, top, { front: () => 0, back: () => 0, side: () => 0 }, 0.95)) add(geo, inside, base);
   add(flat(FEET + 1.5, 0.95, true, () => [0, 0]), inside, base);
@@ -182,7 +178,7 @@ export async function buildReliquary2(ctx: Ctx) {
   const lid = new Group();
   lid.position.set(0, -top, -backZ);
   hinge.add(lid);
-  for (const { kind, geo } of walls(top, top + LID, { front: (t) => 1 - fs * (1 - t), back: (t) => 1 - bs * (1 - t), side: (t) => 1 - fs * (1 - t) })) add(geo, mats[kind], lid);
+  for (const { kind, geo } of walls(top, top + LID, { front: (t) => 1 - ws * (1 - t), back: (t) => 1 - ws * (1 - t), side: (t) => 1 - ws * (1 - t) })) add(geo, mats[kind], lid);
   add(flat(top + 0.4, 0.97, false, () => [0, 0]), inside, lid);
   // դեմքը՝ Գառը, գրությունը, պսակը՝ ռելիեֆով (եզրագծից դուրսը՝ թափանցիկ)
   const faceGeo = own(new PlaneGeometry(W, D, 260, Math.round(260 * D / W)));
