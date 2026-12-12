@@ -68,6 +68,7 @@ Worker → Settings → Variables and Secrets) or with `wrangler secret put NAME
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | needed | set | Google sign-in |
 | `VAPID_PRIVATE_JWK` | set | set | Browser notifications |
 | `GITHUB_SYNC_TOKEN` | optional | set | Starting the sync every 30 minutes |
+| `SEARCH_ANALYTICS_SECRET` | to set | to set | Key for the anonymous search statistics (HMAC of the query). Until it is set, the old `TELEGRAM_BRIDGE_SHARED_SECRET` is used; with neither, nothing is counted |
 
 The Google client must list each site's `/auth/google/callback` address as an authorized
 redirect URI.
