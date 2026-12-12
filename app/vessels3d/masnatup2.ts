@@ -4,7 +4,7 @@
 // Բացելիս՝ նախ առջևի փականքն է բարձրանում, հետո կափարիչը (հետևի երկար ծխնու շուրջը)։ Տվյալները՝ scripts/vessels3d/masnatup2.py։
 import {
   BufferAttribute, BufferGeometry, CylinderGeometry, DoubleSide, FrontSide, Group, Mesh, MeshStandardMaterial,
-  PlaneGeometry, RepeatWrapping, Shape, ShapeGeometry, SphereGeometry, Vector2, type Material, type MeshStandardMaterialParameters, type Texture,
+  PlaneGeometry, Shape, ShapeGeometry, SphereGeometry, Vector2, type Material, type MeshStandardMaterialParameters, type Texture,
 } from "three";
 import DATA from "./masnatup2.json";
 
@@ -39,11 +39,6 @@ function geometry(pos: number[], uv: number[], index: number[]) {
   return g;
 }
 
-/**
- * Պատեր եզրագծի երկայնքով y0…y1 բարձրության միջև։ Ամեն հատված ըստ ուղղության գնում է «առջև», «հետև» կամ «կողք» խմբին.
- * առջևը՝ առջևի նկարից (u = x), հետևը՝ հետևի նկարից (հայելային), կողքերը՝ առջևի նկարի զարդագոտուց (u = z)։
- * v(t)՝ նկարի տողը ըստ բարձրության (t = 0 ներքև, 1 վերև)։
- */
 /** Առջևի/հետևի ուղիղ եզրի կես երկարությունը (որտեղից սկսվում են անկյունների կլոր ելուստները)։ */
 function flatHalf(sign: 1 | -1) {
   const pts = OUTLINE.filter((p) => Math.sign(p.y) === sign);
@@ -54,8 +49,41 @@ const FRONT_X = flatHalf(1), BACK_X = flatHalf(-1);
 /** Եզրագծի կուտակային երկարությունը (կողքերի շերտը առանց կարի կրկնելու համար)։ */
 const ARC: number[] = [0];
 for (let i = 1; i <= OUTLINE.length; i++) ARC.push(ARC[i - 1] + OUTLINE[i - 1].distanceTo(OUTLINE[i % OUTLINE.length]));
-/** Կողքի շերտի մեկ կրկնության երկարությունը (միավոր)։ */
-const SIDE_REPEAT = 22;
+/** Եզրագծի հատվածի տեսակը (առջև/հետև՝ ուղիղ մասը, մնացածը՝ կողք)։ */
+function segKind(i: number): Kind {
+  const n = OUTLINE.length, a = OUTLINE[i], b = OUTLINE[(i + 1) % n];
+  const mid = a.clone().add(b).multiplyScalar(0.5);
+  let nx = b.y - a.y, nz = -(b.x - a.x);
+  const len = Math.hypot(nx, nz) || 1; nx /= len; nz /= len;
+  if (nx * mid.x + nz * mid.y < 0) { nx = -nx; nz = -nz; }
+  return nz > 0.7 && Math.abs(mid.x) <= FRONT_X ? "front" : nz < -0.7 && Math.abs(mid.x) <= BACK_X ? "back" : "side";
+}
+const KINDS = OUTLINE.map((_, i) => segKind(i));
+/** Առջևի նկարի ուղիղ մասի եզրը (u), ներսում՝ առանց դրսի շրջանակի և գամերի։ */
+const U_EDGE = Math.min(0.5 + FRONT_X / W, 0.88);
+/**
+ * Կողքի կետերի u. առջևի նկարը հայելային «շարունակվում է» առջևի եզրից (ինչպես արտացոլանք),
+ * հասնում է մեջտեղին և նորից հետ (ping-pong). ամբողջ կողքը սիմետրիկ է իր մեջտեղի նկատմամբ,
+ * այնպես որ զարդանախշը և գոտիները երկու ծայրում էլ կոկիկ միանում են։
+ */
+const SIDE_U: number[] = (() => {
+  const n = OUTLINE.length, u = new Array<number>(n + 1).fill(0.5);
+  const P = U_EDGE - 0.5;
+  const pp = (s: number) => { const m = s % (2 * P); return m <= P ? m : 2 * P - m; };
+  for (let i = 0; i < n; i++) {
+    if (KINDS[i] !== "side" || KINDS[(i - 1 + n) % n] === "side") continue; // կողքի շարքի սկիզբ
+    let j = i, L = 0;
+    const lens: number[] = [];
+    while (KINDS[j % n] === "side" && lens.length < n) { const d = OUTLINE[j % n].distanceTo(OUTLINE[(j + 1) % n]) / W; lens.push(d); L += d; j++; }
+    let d = 0;
+    for (let k = 0; k <= lens.length; k++) {
+      const dd = Math.min(d, L - d);
+      u[(i + k) % n] = U_EDGE - pp(dd);
+      if (k < lens.length) d += lens[k];
+    }
+  }
+  return u;
+})();
 
 /**
  * Պատեր եզրագծի երկայնքով y0…y1 բարձրության միջև։ Առջևի և հետևի ուղիղ մասը՝ իրենց նկարներով (u = x),
@@ -73,10 +101,10 @@ function walls(y0: number, y1: number, v: Record<Kind, (t: number) => number>, s
     let nx = b.y - a.y, nz = -(b.x - a.x);
     const len = Math.hypot(nx, nz) || 1; nx /= len; nz /= len;
     if (nx * mid.x + nz * mid.y < 0) { nx = -nx; nz = -nz; }
-    const kind: Kind = nz > 0.7 && Math.abs(mid.x) <= FRONT_X ? "front" : nz < -0.7 && Math.abs(mid.x) <= BACK_X ? "back" : "side";
+    const kind = KINDS[i];
     const P = parts[kind], base = P.pos.length / 3;
-    const ua = kind === "front" ? a.x / scale / W + 0.5 : kind === "back" ? 0.5 - a.x / scale / W : ARC[i] / SIDE_REPEAT;
-    const ub = kind === "front" ? b.x / scale / W + 0.5 : kind === "back" ? 0.5 - b.x / scale / W : ARC[i + 1] / SIDE_REPEAT;
+    const ua = kind === "front" ? a.x / scale / W + 0.5 : kind === "back" ? 0.5 - a.x / scale / W : SIDE_U[i];
+    const ub = kind === "front" ? b.x / scale / W + 0.5 : kind === "back" ? 0.5 - b.x / scale / W : SIDE_U[(i + 1) % n];
     for (const [p, u, t] of [[a, ua, 0], [b, ub, 0], [b, ub, 1], [a, ua, 1]] as [Vector2, number, number][]) {
       P.pos.push(p.x, t ? y1 : y0, p.y);
       P.uv.push(u, v[kind](t));
@@ -102,16 +130,15 @@ function flat(y: number, scale: number, up: boolean, uvOf: (x: number, z: number
 }
 
 export async function buildReliquary2(ctx: Ctx) {
-  const T = await Promise.all([DATA.top.tex, DATA.top.relief, DATA.bottom.tex, DATA.bottom.relief, DATA.front.tex, DATA.back.tex, DATA.front.flap.tex, DATA.sideTex].map((u) => ctx.loadTexture(u)));
-  const [topTex, topRelief, bottomTex, bottomRelief, frontTex, backTex, flapTex, sideTex] = T;
-  sideTex.wrapS = RepeatWrapping;
+  const T = await Promise.all([DATA.top.tex, DATA.top.relief, DATA.bottom.tex, DATA.bottom.relief, DATA.front.tex, DATA.back.tex, DATA.front.flap.tex].map((u) => ctx.loadTexture(u)));
+  const [topTex, topRelief, bottomTex, bottomRelief, frontTex, backTex, flapTex] = T;
   topRelief.colorSpace = ""; bottomRelief.colorSpace = "";
   const own = <M extends { dispose: () => void }>(m: M) => { ctx.track(m); return m; };
   const add = (g: BufferGeometry, m: Material | Material[], parent: Group) => { ctx.track(g); const mesh = new Mesh(g, m); parent.add(mesh); return mesh; };
 
   const look = { metalness: 0.55, roughness: 0.42, envMapIntensity: 0.6, bumpScale: 1.2 };
   const mats: Record<Kind, MeshStandardMaterial> = {
-    front: ctx.photoMaterial(frontTex, look), back: ctx.photoMaterial(backTex, look), side: ctx.photoMaterial(sideTex, look),
+    front: ctx.photoMaterial(frontTex, look), back: ctx.photoMaterial(backTex, look), side: ctx.photoMaterial(frontTex, look),
   };
   const silver = own(new MeshStandardMaterial({ color: 0xa9a49a, metalness: 0.9, roughness: 0.36, envMapIntensity: 0.85 }));
   const inside = own(new MeshStandardMaterial({ color: 0x8d6a35, metalness: 0.85, roughness: 0.45, envMapIntensity: 0.7, side: DoubleSide }));
