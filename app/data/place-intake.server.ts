@@ -4,6 +4,8 @@ import { ACCESS_BUTTONS, ACCESS_HINT, ACCESS_PARTS, accessButton, accessText, ac
 
 export { addServant, setAccessPart };
 import { PLACE_CHOICES, PLACE_TEXT, readerName, relayHeader } from "../utils/support-relay";
+import { normalizeRegion, PLACE_REGIONS } from "../utils/place-regions";
+import { regionAt } from "../utils/region-report";
 
 /**
  * /place: a reader sends a church or shrine for the map, one question at a time — name, kind,
@@ -156,9 +158,12 @@ export async function regionFor(point: Point, fetcher: typeof fetch = fetch) {
   const address = answer?.address ?? {};
   const province = address.state ?? address.province ?? "";
   const settlement = address.city ?? address.town ?? address.village ?? address.hamlet ?? address.suburb ?? "";
-  // Yerevan is both: «Երևան», not «Երևան, Երևան».
-  return [...new Set([province, settlement].filter(Boolean))].join(", ").slice(0, 120);
+  // Nominatim-ի մարզի անունը փակ ցուցակից մեկին. չճանաչվեց՝ կոորդինատից (մարզերի սահմաններով)։
+  return normalizeRegion([province, settlement].filter(Boolean).join(", "), regionAt(point.latitude, point.longitude));
 }
+
+/** Մարզերի կոճակները՝ երկուական տողով։ */
+const REGION_ROWS = Array.from({ length: Math.ceil(PLACE_REGIONS.length / 2) }, (_, index) => PLACE_REGIONS.slice(index * 2, index * 2 + 2).map((region) => region.name));
 
 function clergyKeyboard(any: boolean, editing: boolean) {
   const roles: string[] = [...PLACE_CHOICES.clergy];
@@ -189,7 +194,7 @@ async function ask(call: Call, db: D1Database, chat: number, reader: Reader, dra
       keyboard: [[{ text: PLACE_TEXT.shareLocation, request_location: true }], ...back.map((line) => line.map((text) => ({ text }))), cancelRow],
       resize_keyboard: true, is_persistent: true,
     });
-    case "region": return say(PLACE_TEXT.askRegion, replyKeyboard(editing ? back : [[PLACE_TEXT.unknown]], "Մարզը, բնակավայրը…"));
+    case "region": return say(PLACE_TEXT.askRegion, replyKeyboard([...REGION_ROWS, ...(editing ? back : [[PLACE_TEXT.unknown]])], "Մարզը, բնակավայրը…"));
     case "photos": return editing
       ? say(PLACE_TEXT.editPhotos, replyKeyboard([[PLACE_TEXT.ready], [PLACE_TEXT.clearPhotos]]))
       : say(PLACE_TEXT.askPhotos, replyKeyboard([[PLACE_TEXT.next], [PLACE_TEXT.noPhotos]]));
@@ -359,7 +364,10 @@ export async function continuePlace(call: Call, db: D1Database, _target: Target,
       if (isUnknown(text)) return next();
       const words = text.slice(0, 120);
       if (!words || BUTTONS.has(words)) return again(PLACE_TEXT.textHelp);
-      await update("region = ?", words);
+      // Միայն 11 մարզերից մեկը (կոճակով կամ գրելով)։ «Գ. Առինջ»-ի պես տեքստն առանց մարզի չի պահվում։
+      const region = normalizeRegion(words);
+      if (!region) return again(PLACE_TEXT.regionHelp);
+      await update("region = ?", region);
       return next();
     }
     case "photos": {

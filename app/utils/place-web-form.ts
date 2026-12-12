@@ -1,6 +1,7 @@
 import { ACCESS_PARTS, addServant, setAccessPart } from "./place-answers";
 import { insideArmenia, isPlaceKind, parseCoordinates } from "./places";
 import { PLACE_CHOICES } from "./support-relay";
+import { cleanSettlement, isPlaceRegionCode, splitRegion } from "./place-regions";
 
 /** The site's «Ավելացնել սրբավայր» form: reading and checking what was sent (data/place-web.server.ts saves it). */
 export const WEB_PHOTO_LIMIT = 8;
@@ -45,11 +46,15 @@ export function readWebPlace(form: FormData) {
   if (photos.length + photoKeys.length > WEB_PHOTO_LIMIT) errors.photos = `Առավելագույնը ${WEB_PHOTO_LIMIT} նկար։`;
   else if (photos.some((file) => !PHOTO_TYPES[file.type] || file.size > PHOTO_BYTES)) errors.photos = "Նկարները պետք է լինեն JPG, PNG կամ WebP, յուրաքանչյուրը մինչև 8 ՄԲ։";
   const credit = form.get("credit") === "name";
+  // Մարզը՝ միայն ցուցակից (dropdown)։ Հին բաց էջերը դեռ կարող են ուղարկել ազատ «region» տեքստ։
+  const legacy = splitRegion(clean(form.get("region"), 120));
+  const picked = String(form.get("regionCode") ?? "");
   return {
     errors,
     fields: {
       name, point, kind, active,
-      region: clean(form.get("region"), 120),
+      regionCode: isPlaceRegionCode(picked) ? picked : legacy.code ?? "",
+      settlement: cleanSettlement(clean(form.get("settlement"), 80)) || legacy.settlement.slice(0, 80),
       liturgy: active === "yes" ? clean(form.get("liturgy"), 300) : "",
       services: active === "yes" ? clean(form.get("services"), 500) : "",
       clergy: active === "yes" ? clergy.slice(0, MAX_TEXT) : "",
