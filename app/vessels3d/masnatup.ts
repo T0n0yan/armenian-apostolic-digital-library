@@ -1,10 +1,10 @@
 // Մասնատուփ՝ ուղղանկյուն տուփ գմբեթավոր կափարիչով (տիրոջ որոշում, 2026-12-12)։
 // Նեղ կողմերը՝ միայն խաչ (masnatup-narrow.webp), լայն կողմերը՝ խաչ և վազեր (masnatup-wide.webp)։
 // Գմբեթի նիստերը նույնպես. նեղերը՝ խաչ, լայները՝ զարդանախշերով։ Գագաթի խաչը լայն կողմին զուգահեռ է։
-// Ոտքերի, փականքի և խաչի եզրագծերը՝ առաջին նկարից (masnatup.json, scripts/vessels3d/masnatup.py)։
+// Փականքի և խաչի եզրագծերը՝ առաջին նկարից (ոտքերը հանված են) (masnatup.json, scripts/vessels3d/masnatup.py)։
 import {
-  BackSide, BufferAttribute, BufferGeometry, DoubleSide, ExtrudeGeometry, Group, Mesh, MeshStandardMaterial,
-  Shape, SphereGeometry, Vector2, type Material, type MeshStandardMaterialParameters, type Texture,
+  BackSide, BufferAttribute, BufferGeometry, CylinderGeometry, DoubleSide, ExtrudeGeometry, Group, Mesh, MeshStandardMaterial,
+  Shape, SphereGeometry, TorusGeometry, Vector2, type Material, type MeshStandardMaterialParameters, type Texture,
 } from "three";
 import DATA from "./masnatup.json";
 
@@ -116,10 +116,13 @@ export async function buildReliquary(ctx: Ctx) {
   const crossBase = domeTop + ballR * 1.6;
   const CF = F * 0.8; // գագաթի խաչը՝ մի քիչ փոքր, ինչպես նոր նկարներում
   const top = crossBase + (crossHigh - crossLow) * CF;
-  const k = ctx.height / top;
+  // Ոտքեր չկան (տիրոջ որոշում, 2026-12-12). պատվանդանի տակը գետնին է։
+  const lift = Y.foot;
+  const k = ctx.height / (top - lift);
 
   const model = new Group();
   model.scale.setScalar(k);
+  model.position.y = -lift * k;
   ctx.root.add(model);
 
   const look = { metalness: 0.35, roughness: 0.5, envMapIntensity: 0.55, bumpScale: 1.6 };
@@ -163,17 +166,6 @@ export async function buildReliquary(ctx: Ctx) {
   add(ring(A + 1.5, B + 1.5, A - 3, B - 3, Y.band, true), goldFlat, base);
   add(ring(A - 0.5, B - 0.5, 0, 0, Y.strip + 3, true), goldFlat, base); // ներքին հատակ
 
-  // Ոտքեր՝ անկյուններում, անկյունագծով դեպի դուրս։
-  const footGeo = own(extruded(DATA.foot, 78.2, 9, 78.2));
-  const footMat = [ctx.photoMaterial(oldTex, { metalness: 0.3, roughness: 0.6, envMapIntensity: 0.35, bumpScale: 1.2, color: 0x8c8c8c }), plain];
-  for (const [sx, sz] of [[-1, 1], [1, 1], [1, -1], [-1, -1]]) {
-    const foot = new Mesh(footGeo, footMat);
-    foot.scale.setScalar(F);
-    foot.position.set(sx * (A - 4), 0, sz * (B - 4));
-    foot.rotation.y = Math.atan2(sx, sz);
-    base.add(foot);
-  }
-
   // Կափարիչ՝ ծխնին հետևի լայն կողմում։
   const hinge = new Group();
   hinge.position.set(0, Y.band, -(B + 3));
@@ -192,12 +184,38 @@ export async function buildReliquary(ctx: Ctx) {
   const last = domeRows[domeRows.length - 1][1];
   add(ring((A + 2) * last, (B + 2) * last, 0, 0, domeTop, true), plain, lid);
 
-  // Փականք՝ առջևի լայն կողմի մեջտեղում, զարդագոտուց կախված։
+  // Փականք՝ ծխնիով կախված կափարիչի զարդագոտուց. դիմացը՝ նկարի փորագրությունը, կողքերը՝ մետաղ,
+  // վերևում՝ ծխնու գլան և օղակներ, անկյուններում՝ գամեր, տակը՝ մարմնի վրա ամրացված օղակ (կեռ), որին հագնվում է։
   const haspTop = Math.min(...DATA.hasp.map((p) => p[1]));
-  const hasp = add(extruded(DATA.hasp, V1.cx, 2.5), dull, lid);
-  const hs = F * 0.6;
+  const haspBottom = Math.max(...DATA.hasp.map((p) => p[1]));
+  const hs = F * 0.6, haspH = (haspBottom - haspTop) * hs;
+  // դիմացը՝ նույն արծաթը, ինչ տուփը, իսկ նկարի փորագրությունը՝ միայն ռելիեֆ (bump), որ նկարի դեղնավուն գույնը չերևա
+  const haspFace = own(new MeshStandardMaterial({ color: 0xb9b4aa, metalness: 0.88, roughness: 0.36, envMapIntensity: 0.85, bumpMap: oldTex, bumpScale: 2.4 }));
+  const haspPivot = new Group();
+  haspPivot.position.set(0, Y.frieze - 1.5, B + 4.6);
+  lid.add(haspPivot);
+  const hasp = add(extruded(DATA.hasp, V1.cx, 3.2), [haspFace, dull], haspPivot);
   hasp.scale.set(hs, hs, 1);
-  hasp.position.set(0, Y.frieze - (GROUND - haspTop) * hs, B + 4.5);
+  hasp.position.set(0, -(GROUND - haspTop) * hs + 1.5, 0.6);
+  const pinGeo = own(new CylinderGeometry(1.5, 1.5, 15, 20));
+  const pin = add(pinGeo, silver, haspPivot);
+  pin.rotation.z = Math.PI / 2;
+  for (const x of [-9, 9]) { // ծխնու օղակները՝ կափարիչին ամրացված
+    const knuckle = add(new CylinderGeometry(1.9, 1.9, 3.2, 20), dull, lid);
+    knuckle.rotation.z = Math.PI / 2;
+    knuckle.position.set(x, Y.frieze - 1.5, B + 4.6);
+  }
+  const rivet = own(new SphereGeometry(1.1, 12, 8));
+  for (const [x, y] of [[-6, -4], [6, -4]]) {
+    const r = new Mesh(rivet, silver);
+    r.position.set(x, y, 2.4);
+    r.scale.z = 0.5;
+    haspPivot.add(r);
+  }
+  // Կեռ՝ մարմնի վրա, փականքի ստորին մասի տակ։
+  const staple = add(new TorusGeometry(3.4, 1.05, 12, 24, Math.PI), silver, base);
+  staple.position.set(0, Y.frieze - 1.5 - haspH * 0.78, B);
+  staple.rotation.set(0, -Math.PI / 2, -Math.PI / 2); // կիսաօղակ՝ պատից դեպի դուրս
 
   // Գագաթ. գունդ և խաչ (լայն կողմից՝ դեմքով, նեղից՝ կողքից)։
   const ball = add(new SphereGeometry(ballR, 32, 20), silver, lid);
@@ -206,15 +224,20 @@ export async function buildReliquary(ctx: Ctx) {
   cross.scale.set(CF / V1.k, CF, 1);
   cross.position.y = crossBase - crossLow * CF;
 
-  model.add(ctx.shadow(A + 25));
+  const shadow = ctx.shadow(A + 25);
+  shadow.position.y = lift + 0.05;
+  model.add(shadow);
 
-  // Բացել/փակել. սահուն, սկզբում փակ։
+  // Բացել/փակել. progress 0…1՝ փականքը բարձրանում է դեպի դուրս, 1…2՝ կափարիչը բացվում է։
+  // Փակելիս՝ հակառակ. նախ կափարիչը, հետո փականքը իջնում է կեռի վրա։
+  const HASP_OPEN = 2.2;
   let open = false, progress = 0;
+  const ease = (x: number) => { const c = Math.min(1, Math.max(0, x)); return c * c * (3 - 2 * c); };
   ctx.tick.push((_t, dt) => {
-    const goal = open ? 1 : 0;
-    progress += Math.sign(goal - progress) * Math.min(Math.abs(goal - progress), dt * 0.9);
-    const ease = progress * progress * (3 - 2 * progress);
-    hinge.rotation.x = -OPEN_ANGLE * ease;
+    const goal = open ? 2 : 0;
+    progress += Math.sign(goal - progress) * Math.min(Math.abs(goal - progress), dt * (progress < 1 && goal > progress || progress <= 1 && goal < progress ? 1.6 : 1.1));
+    haspPivot.rotation.x = -HASP_OPEN * ease(progress);
+    hinge.rotation.x = -OPEN_ANGLE * ease(progress - 1);
   });
-  return { toggle: () => { open = !open; return open; }, maxR: (A + 20) * k, topY: top * k };
+  return { toggle: () => { open = !open; return open; }, maxR: (A + 20) * k, topY: (top - lift) * k };
 }
