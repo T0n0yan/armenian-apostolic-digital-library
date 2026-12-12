@@ -13,6 +13,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import ASSETS from "./assets.json";
 import { createFluidSmoke, fluidSupported, type SmokeSource } from "./smoke-fluid";
 import type { VesselId } from "./items";
+import { buildReliquary } from "./masnatup";
 
 type Rows = number[][];
 type Lathe = { tile?: string; tex: string; w: number; h: number; axis: number; parts: Rows[]; flats: number[][]; handle?: number[][]; handleThick?: number; wrap?: Wrap; open?: boolean; openParts?: number[]; hollowParts?: number[]; cutout?: boolean; mirror?: number[][]; bell?: number[]; inside?: "gold"; bottom?: string; facets?: number[]; candle?: Rows; flame?: number[]; wick?: number[]; socket?: number[]; dish?: Rows };
@@ -1028,6 +1029,16 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
         built.inner.color.set(0x8f6d36); built.inner.metalness = 1; built.inner.roughness = 0.4; built.inner.envMapIntensity = 0.9;
         addCandle(ASSETS.ashtanak as Lathe, built.texture, built.scale, built.bottom, maxR);
       }
+    } else if (id === "masnatup") {
+      const built = await buildReliquary({
+        root, height: HEIGHT, loadTexture, photoMaterial, tick,
+        track: (item) => disposables.push(item),
+        goldMetal: () => { const m = metal("gold"); disposables.push(m); return m; },
+        shadow: contactShadow,
+      });
+      lidToggle = built.toggle;
+      target = new Vector3(0, built.topY * 0.42, 0);
+      distance = fit(built.topY * 1.3, built.maxR * 2.4);
     } else if (id === "burvar") {
       await buildCenser();
     } else if (id === "kshots" || id === "chachanch") {
