@@ -14,6 +14,17 @@ BOWL = (708, 985)            # աման՝ կարից մինչև ոտքի տակ
 CROSS = (468, 308, 556, 446) # խաչ + գնդիկ (հարթ կտոր)
 RIM = (684, 730, 158)        # կարի գոտին՝ օղակները (շղթաների ականջները) չհաշվել, շառավիղը՝ ձեռքով
 FOOT = (930, 108)            # ոտքի տակի ստվերը չհաշվել
+OPEN = (445, 690)            # կափարիչի ծակոտկեն մասը (գմբեթիկ + գմբեթ)
+WIN = (505, 580)             # գմբեթիկի կամարները (բացվածքներ)
+BELL = (505, 538, 11)         # գմբեթիկի զանգուլակ՝ կեռիկ (y0, y1) և շառավիղ
+ARCH = 21                    # կենտրոնական կամարի կես լայնքը (սյուների ներսը)
+DARK = 60                    # այսքանից մուգը՝ անցք (ոչ թե ստվեր)
+# Նախշի գոտիներ՝ [y0, y1, պարբերություն°]. վերևի նկարից՝ կափարիչը 8 շերտ է (խաղող/հրեշտակ հերթով՝ 90°),
+# գմբեթիկը՝ 8 կողմ, ամանը՝ 8 հրեշտակ (45°)։ None՝ ոտքի տերևների քանակը չափվում է։
+# Վերջինը՝ որ տողերում չափել սիմետրիայի առանցքները (None՝ հարթ գոտի). տանիքը՝ կամարների չափով,
+# ամանը՝ հրեշտակների դեմքերով (ներքևի նախշը խաբում է)։
+BANDS = [(430, 503, 45, (503, 581)), (503, 581, 45, (503, 581)), (581, 684, 90, (581, 684)), (684, 708, 45, None),
+         (708, 730, 45, None), (730, 862, 45, (733, 775)), (862, 912, 45, None), (912, 952, None, (912, 952)), (952, 990, 45, None)]
 
 im = Image.open(f'{SRC}/burvar2-front.jpg').convert('RGB')
 a = np.asarray(im).astype(np.float32)
@@ -52,11 +63,26 @@ alpha = ndi.binary_erosion(alpha, iterations=1)
 R = max(p[:, 1].max() for p in profs)
 pad = 8
 box = (int(ax - R - pad), CROSS[1] - pad, int(ax + R + pad), BOWL[1] + pad)
-# գմբեթիկի կամարների բացվածքները (ֆոնը մարմնի ներսում)՝ մուգ, ինչպես ստվերոտ ներսը
+# Կափարիչը ծակոտկեն է. անցքերը (մուգ բացվածքներ և ֆոնը գմբեթիկի կամարներում)՝ թափանցիկ (alpha 0),
+# որ ներսը, ածուխը և ծուխը երևան։ Կենտրոնական կամարի զանգուլակը նկարից հանվում է (3D զանգուլակ է կոդում)։
+L = a.mean(2)
+lidrows = np.zeros_like(body); lidrows[OPEN[0]:OPEN[1]] = True
+dark = ndi.binary_opening((L < DARK) & body & lidrows, iterations=1)
+see = body & ~fg & lidrows
+win = np.zeros_like(body); win[WIN[0]:WIN[1]] = True
+w = ndi.binary_fill_holes(ndi.binary_closing((see | dark) & win, iterations=3)) & body & win
+holes = dark | see | w
+# կենտրոնական կամար (սյուների միջև)՝ ամբողջ տողը ծայրից ծայր, որ զանգուլակն ու շղթան չմնան
+for y in range(WIN[0], WIN[1]):
+    xs = np.nonzero(holes[y, int(ax) - ARCH:int(ax) + ARCH + 1])[0]
+    if len(xs) > 1: holes[y, int(ax) - ARCH + xs[0]:int(ax) - ARCH + xs[-1] + 1] = True
+lab, n = ndi.label(holes)
+sizes = ndi.sum(holes, lab, range(1, n + 1))
+holes = np.isin(lab, np.nonzero(sizes >= 6)[0] + 1)
+alpha &= ~holes
 im = im.copy(); px = np.asarray(im).copy()
-holes = body & ~fg
-holes = ndi.binary_dilation(holes, iterations=1) & body
-px[holes] = (34, 31, 28)
+# անցքերի եզրերի գույնը՝ մուգ (alphaTest-ի եզրին լուսավոր ֆոն չերևա)
+px[ndi.binary_dilation(holes, iterations=2) & body & ~alpha] = (34, 31, 28)
 im = Image.fromarray(px)
 rgba = im.copy(); rgba.putalpha(Image.fromarray((alpha * 255).astype(np.uint8)))
 rgba = rgba.crop(box)
@@ -67,12 +93,50 @@ t = rgb.copy(); t.thumbnail((180, 180), Image.LANCZOS); t.save(f'{OUT}/thumbs/bu
 
 X0, Y0 = box[0], box[1]
 s = UP
+
+
+# Հայելային կրկնություն. ամեն գոտում նկարի առջևի [-P/2, P/2]-ը, հայելի գծերը՝ նախշի սիմետրիայի առանցքներում
+# (կենտրոն և P/2). դրանք չափվում են նկարում (տեղային սիմետրիա), որ միացումները ճիշտ կպնեն։
+def sym(y0, y1, x, w=10):
+    x = int(round(x)); p = L[y0:y1, x - w:x]; q = L[y0:y1, x:x + w][:, ::-1]
+    return np.abs(p - q).mean() / (p.std() + q.std() + 1)
+
+
+def axis_near(y0, y1, x, span):
+    xs = np.arange(int(x - span), int(x + span) + 1)
+    return float(xs[int(np.argmin([sym(y0, y1, v) for v in xs]))])
+
+
+rows_all = np.concatenate(profs)
+def r_at(y): return float(np.interp(y, rows_all[:, 0], rows_all[:, 1]))
+
+
+mirror = []
+for y0, y1, P, cal in BANDS:
+    c, kl, kr = ax, 0.96, 0.96
+    if cal:
+        cy0, cy1 = cal; r = r_at((cy0 + cy1) / 2)
+        c = axis_near(cy0, cy1, ax, 5)
+        if P is None:  # ոտքի տերևներ. մոտակա սիմետրիայի առանցքը
+            x1 = axis_near(cy0, cy1, c + 14, 7)
+            n = round(360 / (2 * np.degrees(np.arcsin(min(0.99, (x1 - c) / r)))))
+            P = 360 / n
+        h = np.sin(np.radians(P / 2)) * r
+        xr = axis_near(cy0, cy1, c + h, 10); xl = axis_near(cy0, cy1, c - h, 10)
+        kr, kl = (xr - c) / h, (c - xl) / h
+    print(f'գոտի {y0}-{y1}: P={P:.2f} c={c:.1f} kL={kl:.3f} kR={kr:.3f}')
+    mirror.append([round((y0 - Y0) * s, 1), round((y1 - Y0) * s, 1), round(P, 4), round((c - X0) * s, 2), round(kl, 4), round(kr, 4)])
 data = {
     'tex': '/vessels/burvar.webp', 'w': rgb.width, 'h': rgb.height, 'axis': round((ax - X0) * s, 2),
     'parts': [[[round((y - Y0) * s, 1), round(r * s, 1), round((ax - X0) * s, 1)] for y, r in p] for p in profs],
     'flats': [[(x0 - X0) * s, (y0 - Y0) * s, (x1 - X0) * s, (y1 - Y0) * s]],
     # ամանի վերևը բաց է (կափարիչը բացելիս ածուխը երևա)
     'openParts': [1],
+    # կափարիչը՝ դատարկ (ներքևը բաց), պատերը՝ անցքերով
+    'hollowParts': [0], 'cutout': True,
+    'mirror': mirror,
+    # գմբեթիկի ներսի զանգուլակ՝ [կեռիկի վերև, կեռիկի ծայր, շառավիղ] (նկարից)
+    'bell': [round((BELL[0] - Y0) * s), round((BELL[1] - Y0) * s), round(BELL[2] * s)],
 }
 assets = json.load(open(JS))
 assets['burvar'] = data

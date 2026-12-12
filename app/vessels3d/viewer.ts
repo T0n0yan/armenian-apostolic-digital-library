@@ -15,7 +15,7 @@ import { createFluidSmoke, fluidSupported, type SmokeSource } from "./smoke-flui
 import type { VesselId } from "./items";
 
 type Rows = number[][];
-type Lathe = { tile?: string; tex: string; w: number; h: number; axis: number; parts: Rows[]; flats: number[][]; handle?: number[][]; handleThick?: number; wrap?: Wrap; open?: boolean; openParts?: number[]; inside?: "gold"; bottom?: string };
+type Lathe = { tile?: string; tex: string; w: number; h: number; axis: number; parts: Rows[]; flats: number[][]; handle?: number[][]; handleThick?: number; wrap?: Wrap; open?: boolean; openParts?: number[]; hollowParts?: number[]; cutout?: boolean; mirror?: number[][]; bell?: number[]; inside?: "gold"; bottom?: string };
 type Disk = { tex: string; relief: string; standTex?: string; bellTex?: string; bells?: number[][]; w: number; h: number; axis: number; diskBottom: number; parts: Rows[] };
 type Banner = { tex: string; w: number; h: number; rod: number; pole: number };
 /** Մաղզմա. պրոֆիլը՝ [r, y] (r-ը և y-ը՝ շառավղի մասերով), վերևը՝ կենտրոնից դուրս, տակը՝ եզրից կենտրոն։ */
@@ -45,16 +45,17 @@ export function webglAvailable() {
 }
 
 /** Պտտման մարմին նկարի պրոֆիլից։ Ամեն կետի գույնը վերցվում է լուսանկարի համապատասխան տեղից, հետևը՝ առջևի հայելին։ */
-type Wrap = { front?: [number, number]; strip?: number; reps?: number; period?: number; center?: number; tile?: boolean };
+type Wrap = { mirror?: number[][]; front?: [number, number]; strip?: number; reps?: number; period?: number; center?: number; tile?: boolean };
 const tri = (x: number) => 1 - Math.abs(1 - 2 * (x - Math.floor(x)));
 
-function latheGeometry(rows: Rows, axis: number, w: number, h: number, scale: number, base: number, segments = 120, wrap?: Wrap, openTop = false) {
+function latheGeometry(rows: Rows, axis: number, w: number, h: number, scale: number, base: number, segments = 120, wrap?: Wrap, openTop = false, openBottom = false) {
   // Կափարիչներ՝ վերևում և ներքևում (շառավիղ 0)։
   // Բաց անոթի վերևի տողերը նկարի բերանի էլիպսից են (փակում են բերանը որպես հարթ տանիք). կտրել։
   if (openTop) { let k = 0; while (k < rows.length - 4 && rows[k][1] < rows[k + 3][1] * 0.95) k++; rows = rows.slice(k); }
   const first = rows[0], last = rows[rows.length - 1];
   // openTop՝ բաց անոթ (խնկաման). վերևի «կափարիչ» չկա, որ ներսը երևա։
-  const pts = openTop ? [...rows, [last[0], 0, last[2], 0]] : [[first[0], 0, first[2], 0], ...rows, [last[0], 0, last[2], 0]];
+  // openBottom՝ դատարկ կափարիչ (ներքևից բաց)։
+  const pts = [...(openTop ? [] : [[first[0], 0, first[2], 0]]), ...rows, ...(openBottom ? [] : [[last[0], 0, last[2], 0]])];
   const ring = segments + 1;
   const pos = new Float32Array(pts.length * ring * 3);
   const uv = new Float32Array(pts.length * ring * 2);
@@ -69,6 +70,22 @@ function latheGeometry(rows: Rows, axis: number, w: number, h: number, scale: nu
       const sign = Math.sign(a) || 1; a = Math.abs(a);
       let phi = a <= FRONT ? a : FRONT * (Math.PI - a) / (Math.PI - FRONT);
       let sgn = sign;
+      // Հայելային գոտիներ [y0, y1, P°, cx, kձախ, kաջ]. ամեն գոտում նկարի առջևի [-P/2, P/2]-ը հերթով ուղիղ և հայելային,
+      // հայելու գծերը՝ նախշի սիմետրիայի առանցքներում (չափված նկարում), ուստի նախշը շուրջբոլորը առանց կարի է կպնում։
+      const band = wrap?.mirror?.find((b) => y >= b[0] && y < b[1]) ?? (wrap?.mirror && (y < wrap.mirror[0][0] ? wrap.mirror[0] : wrap.mirror[wrap.mirror.length - 1]));
+      if (band) {
+        const P = band[2], x = (a * sign * 180) / Math.PI;
+        const m = (((x + P / 2) % (2 * P)) + 2 * P) % (2 * P);
+        const d = P / 2 - Math.abs(m - P);
+        const rr0 = (rl + rr) / 2 * (d < 0 ? band[4] : band[5]);
+        const q = (i * ring + j) * 2, k = (i * ring + j) * 3;
+        pos[k] = ((rl + rr) / 2 + ((rr - rl) / 2) * s) * s * scale;
+        pos[k + 1] = (base - y) * scale;
+        pos[k + 2] = ((rl + rr) / 2 + ((rr - rl) / 2) * s) * Math.cos(t) * scale;
+        uv[q] = (band[3] + rr0 * Math.sin((Math.abs(d) * Math.PI) / 180) * Math.sign(d)) / w;
+        uv[q + 1] = 1 - y / h;
+        continue;
+      }
       if (wrap?.period) {
         // Կրկնվող նախշ (խնկամանի անցքեր). նկարի առջևի մեկ պարբերությունը հավասարաչափ կրկնվում է ամբողջ շրջանով։
         const deg = (a * sign * 180) / Math.PI, P = wrap.period;
@@ -238,16 +255,19 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
     const top = Math.min(...allRows.map((row) => row[0]), ...data.flats.map((f) => f[1]));
     const scale = HEIGHT / (bottom - top);
     // Սափորը շատ փայլուն էր (սպիտակ). ավելի զուսպ արտացոլում։
-    const material = photoMaterial(texture, data.handle ? { side: FrontSide, envMapIntensity: 0.45, metalness: 0.3, roughness: 0.5, bumpScale: 2 } : { side: FrontSide });
+    // cutout՝ ծակոտկեն պատեր (նկարի alpha-ի անցքերը իսկապես բաց են)։
+    const cut = data.cutout ? { alphaTest: 0.5 } : {};
+    const material = photoMaterial(texture, data.handle ? { side: FrontSide, envMapIntensity: 0.45, metalness: 0.3, roughness: 0.5, bumpScale: 2 } : { side: FrontSide, ...cut });
     // Ներսը (բաց ամանի, խնկամանի ներսը)՝ մաքուր մուգ մետաղ, ոչ թե լուսանկարի ձգված հայելին։
     // Սկիհի ներսը ոսկեզօծ է (ինչպես վերևի տեսքի լուսանկարում)։
     const inner = data.inside === "gold"
       ? new MeshStandardMaterial({ color: 0xd9b45c, metalness: 1, roughness: 0.3, envMapIntensity: 1.15, side: BackSide })
-      : new MeshStandardMaterial({ color: tone === "gold" ? 0x6e5a36 : 0x77736d, metalness: 0.85, roughness: 0.5, envMapIntensity: 0.6, side: BackSide });
+      : new MeshStandardMaterial({ color: tone === "gold" ? 0x6e5a36 : 0x77736d, metalness: 0.85, roughness: 0.5, envMapIntensity: 0.6, side: BackSide, ...(data.cutout ? { map: texture, ...cut } : {}) });
     disposables.push(inner);
     // openParts՝ միայն այդ մասերի վերևն է բաց (բուրվառի ամանը, որ կափարիչը բացելիս ածուխը երևա)։
     const meshes = data.parts.map((rows, i) => {
-      const geometry = latheGeometry(rows, data.axis, data.w, data.h, scale, bottom, 160, data.tile ? { ...data.wrap, tile: true } : data.wrap, data.open || data.openParts?.includes(i));
+      const wrap = data.tile ? { ...data.wrap, tile: true } : data.mirror ? { ...data.wrap, mirror: data.mirror } : data.wrap;
+      const geometry = latheGeometry(rows, data.axis, data.w, data.h, scale, bottom, 160, wrap, data.open || data.openParts?.includes(i), data.hollowParts?.includes(i));
       const mesh = new Mesh(geometry, material);
       mesh.add(new Mesh(geometry, inner));
       disposables.push(geometry);
@@ -368,8 +388,9 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
     // Զանգուլակներ՝ շղթաներից կախված փոքր կեռիկներով։
     const sphere = new SphereGeometry(1, 28, 18);
     disposables.push(sphere);
-    const bells = [0.58, 0.66, 0.62, 0.72].map((t, i) => {
-      const a = angles[i % 3] + (i === 3 ? 0.4 : 0);
+    // 6 զանգուլակ՝ ամեն շղթայի վրա երկուսը (7-րդը՝ գմբեթիկի ներսում, buildCenser)։
+    const bells = [0.44, 0.5, 0.47, 0.58, 0.64, 0.61].map((t, i) => {
+      const a = angles[i % 3];
       const from = new Vector3(Math.sin(a) * (lidR + 0.02), (bottom - lidY) * scale, Math.cos(a) * (lidR + 0.02));
       const bell = hangingBell(0.062, 0.05, bellMaterial, sphere);
       bell.position.copy(from.lerp(top, t)).add(new Vector3(Math.sin(a) * 0.03, 0, Math.cos(a) * 0.03));
@@ -484,9 +505,9 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
    * Ձեռքով պտտելիս՝ քամի. օդը «մնում է» տեղում, ծուխը թեքվում է պտույտին հակառակ։
    * Հանգիստ ինքնապտույտը քամի չի տալիս (այլապես ծուխը միշտ մի կողմ կթեքվեր)։
    */
-  function incenseSmoke(bottom: Vector3, width: number, height: number, list: () => SmokeSource[]) {
+  function incenseSmoke(bottom: Vector3, width: number, height: number, list: () => SmokeSource[], calm = 1) {
     if (!fluidSupported(renderer)) { smoke(() => list()[0]); return; }
-    const fluid = createFluidSmoke(renderer, camera, bottom, width, height, list);
+    const fluid = createFluidSmoke(renderer, camera, bottom, width, height, list, calm);
     root.add(fluid.group);
     disposables.push(fluid);
     const speed = azimuthSpeed();
@@ -691,7 +712,8 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
     const floor = bowlRows.find((r) => r[0] > bowlTop + 20 && r[1] < rimR * 0.62)?.[0] ?? bowlTop + 200;
     const coalY = bowlTop + (floor - bowlTop) * 0.12;
     const coalR = (bowlRows.reduce((best, r) => (Math.abs(r[0] - coalY) < Math.abs(best[0] - coalY) ? r : best), bowlRows[0])[1]) * scale * 0.94;
-    const topY = HEIGHT * 1.55;
+    // Շղթաները՝ ավելի երկար (տիրոջ խնդրանքով)։
+    const topY = HEIGHT * 1.85;
 
     // Ամբողջ բուրվառը՝ ճոճանակ վերևի օղակից։
     const swing = new Group();
@@ -706,7 +728,16 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
     const coalVents = censerCoal(body, (bottom - coalY) * scale, coalR);
 
     // Կափարիչ՝ բարձրանում/իջնում է կենտրոնական շղթայով։
-    const lid = [meshes[0], ...flats];
+    // 7-րդ զանգուլակը՝ գմբեթիկի ներսում, կամարների տակ կախված (երևում է բացվածքներից), շարժվում է կափարիչի հետ։
+    const [hookTop, hookEnd, bellR] = data.bell ?? [0, 0, 0];
+    const bellGeometry = new SphereGeometry(1, 24, 16), bellMaterial = metal("gold");
+    disposables.push(bellGeometry, bellMaterial);
+    const cupBell = hangingBell(bellR * scale, (hookEnd - hookTop) * scale, bellMaterial, bellGeometry);
+    cupBell.position.y = (bottom - hookTop) * scale;
+    cupBell.visible = !!data.bell;
+    body.add(cupBell);
+    bells.push(cupBell);
+    const lid = [meshes[0], ...flats, cupBell];
     for (const mesh of lid) mesh.userData.baseY = mesh.position.y;
     const closedDrop = (bowlTop - lidBottom + 6) * scale;
     // Նկարում կափարիչը նստած է ամանին (փակ). բացելիս բարձրանում է շղթայով։
@@ -755,9 +786,10 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
     const coalW = body.localToWorld(coalTop.clone());
     incenseSmoke(new Vector3(0, coalW.y - coalR * 0.15, 0), cupW * 3, HEIGHT * 1.5,
       () => coalVents.map((v, i) => {
+        // ածուխից մինչև կափարիչ սյունը երկար է. ավելի մեղմ ու լայն աղբյուր, որ «ապակե ձող» չթվա
         const k = progress * progress; // 1՝ բաց, 0՝ փակ
-        return { at: v.obj.getWorldPosition(wv[i]), strength: v.strength * (0.06 + 0.94 * k), radius: cupW * (0.022 + 0.012 * v.strength) * (0.6 + 0.4 * k) };
-      }));
+        return { at: v.obj.getWorldPosition(wv[i]), strength: v.strength * 0.55 * (0.06 + 0.94 * k), radius: cupW * (0.03 + 0.016 * v.strength) * (0.6 + 0.4 * k) };
+      }), 0.35);
     target = new Vector3(0, HEIGHT * 0.82, 0);
     distance = fit(HEIGHT * 1.75, 1.3);
   }

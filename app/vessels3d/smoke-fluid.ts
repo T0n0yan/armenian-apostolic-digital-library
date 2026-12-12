@@ -47,7 +47,7 @@ const FRAG = {
     }`,
   // Ուժեր. լողունակություն (տաքություն), աղբյուրներ, փոքր անկանոն հրումներ։
   forces: `varying vec2 vUv; uniform sampler2D vel; uniform sampler2D dye; uniform float dt; uniform float aspect; uniform float time;
-    uniform vec4 src[${MAX_SOURCES}]; uniform int count; uniform float buoy; uniform float rise; uniform float base;
+    uniform vec4 src[${MAX_SOURCES}]; uniform int count; uniform float buoy; uniform float rise; uniform float base; uniform float calm;
     float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
     float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
       return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y) * 2.0 - 1.0; }
@@ -62,7 +62,7 @@ const FRAG = {
       vec2 q = vec2(vUv.x * aspect, vUv.y);
       // Տաք օդը բարձրանում է, ծխի ծանրությունը՝ մի փոքր իջեցնում։
       v.y += dt * (buoy * d.g - 0.06 * d.r);
-      float up = smoothstep(base + 0.05, base + 0.42, vUv.y);
+      float up = smoothstep(base + 0.05 * calm, base + 0.42 * calm, vUv.y);
       for (int i = 0; i < ${MAX_SOURCES}; i++) {
         if (i >= count) break;
         vec2 c = vec2(src[i].x * aspect, src[i].y);
@@ -103,12 +103,12 @@ const FRAG = {
     void main() { float c = texture2D(vel, R()).y - texture2D(vel, L()).y - texture2D(vel, T()).x + texture2D(vel, B()).x;
       gl_FragColor = vec4(0.5 * c / texel.y, 0.0, 0.0, 1.0); }`,
   // Պտտահողմերի պահպանում (vorticity confinement)՝ ոլորքներ. ներքևում թույլ, որ սյունը սկզբում հանգիստ լինի։
-  vort: `varying vec2 vUv; uniform sampler2D vel; uniform sampler2D curl; uniform float dt; uniform float eps; uniform float base; ${nb}
+  vort: `varying vec2 vUv; uniform sampler2D vel; uniform sampler2D curl; uniform float dt; uniform float eps; uniform float base; uniform float calm; ${nb}
     void main() {
       float cl = texture2D(curl, L()).x, cr = texture2D(curl, R()).x, cb = texture2D(curl, B()).x, ct = texture2D(curl, T()).x, c = texture2D(curl, vUv).x;
       vec2 f = 0.5 * vec2(abs(ct) - abs(cb), abs(cr) - abs(cl));
       f /= length(f) + 1e-5;
-      f *= eps * c * vec2(1.0, -1.0) * texel.y * smoothstep(base + 0.06, base + 0.36, vUv.y);
+      f *= eps * c * vec2(1.0, -1.0) * texel.y * smoothstep(base + 0.06 * calm, base + 0.36 * calm, vUv.y);
       vec2 v = texture2D(vel, vUv).xy + dt * f;
       gl_FragColor = vec4(v, 0.0, 1.0);
     }`,
@@ -139,14 +139,14 @@ const FRAG = {
 
 // Ցուցադրում. թանձր տեղերը՝ կիսաթափանցիկ, եզրերը (ծալքերը)՝ ավելի պայծառ, ինչպես մետաքս լույսի դեմ։
 const displayVert = `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
-const displayFrag = `varying vec2 vUv; uniform sampler2D dye; uniform vec2 texel; uniform float opacity; uniform float base;
+const displayFrag = `varying vec2 vUv; uniform sampler2D dye; uniform vec2 texel; uniform float opacity; uniform float base; uniform float calm;
   void main() {
     float d = texture2D(dye, vUv).r;
     float l = texture2D(dye, vUv - vec2(texel.x, 0.0)).r, r = texture2D(dye, vUv + vec2(texel.x, 0.0)).r;
     float b = texture2D(dye, vUv - vec2(0.0, texel.y)).r, t = texture2D(dye, vUv + vec2(0.0, texel.y)).r;
     vec2 g = vec2(r - l, t - b);
     // Ներքևի ուղիղ սյունը՝ փափուկ, առանց եզրի ընդգծման (այլապես խողովակի պես է), ծալքերում՝ ընդգծված։
-    float edge = length(g) * 6.0 * smoothstep(base + 0.04, base + 0.3, vUv.y);
+    float edge = length(g) * 6.0 * smoothstep(base + 0.04 * calm, base + 0.3 * calm, vUv.y);
     // Մշուշոտ «վարագույր»՝ մոտակա ծխի միջինը (ծալքի ներսը թափանցիկ է, բայց ոչ դատարկ)։
     vec2 o = texel * 5.0;
     float veil = 0.25 * (texture2D(dye, vUv + vec2(o.x, o.y)).r + texture2D(dye, vUv + vec2(-o.x, o.y)).r
@@ -174,8 +174,9 @@ export function fluidSupported(renderer: WebGLRenderer) {
  * @param bottom ծխի հարթության ներքևի կենտրոնը (աշխարհում)
  * @param width, height հարթության չափերը
  * @param sources ամեն կադրում՝ խնկահատիկների դիրքերը և ուժը
+ * @param calm ներքևի հանգիստ (ուղիղ) սյան երկարությունը. 1՝ խնկաման, փոքրը՝ ավելի շուտ է ոլորվում (բուրվառ)
  */
-export function createFluidSmoke(renderer: WebGLRenderer, camera: Camera, bottom: Vector3, width: number, height: number, sources: () => SmokeSource[]): FluidSmoke {
+export function createFluidSmoke(renderer: WebGLRenderer, camera: Camera, bottom: Vector3, width: number, height: number, sources: () => SmokeSource[], calm = 1): FluidSmoke {
   const aspect = width / height;
   // Ամեն բացման ժամանակ՝ այլ ձև (ծուխը երբեք չի կրկնվում)։
   const seed = Math.random() * 1000;
@@ -198,10 +199,10 @@ export function createFluidSmoke(renderer: WebGLRenderer, camera: Camera, bottom
   const srcU = u(Array.from({ length: MAX_SOURCES }, () => new Vector4()));
   const sim = {
     advect: pass(FRAG.advect, { vel: u(null), src: u(null), dt: u(0), aspect: u(aspect), decay: u(new Vector4(1, 1, 1, 1)), amb: u(0), base: u(0) }),
-    forces: pass(FRAG.forces, { vel: u(null), dye: u(null), dt: u(0), aspect: u(aspect), time: u(0), src: srcU, count: u(0), buoy: u(1.1), rise: u(0.5), base: u(0), texel: u(new Vector2()), visc: u(0.2) }),
+    forces: pass(FRAG.forces, { vel: u(null), dye: u(null), dt: u(0), aspect: u(aspect), time: u(0), src: srcU, count: u(0), buoy: u(1.1), rise: u(0.5), base: u(0), calm: u(1), texel: u(new Vector2()), visc: u(0.2) }),
     emit: pass(FRAG.emit, { dye: u(null), dt: u(0), aspect: u(aspect), src: srcU, count: u(0) }),
     curl: pass(FRAG.curl, { vel: u(null), texel: u(new Vector2()) }),
-    vort: pass(FRAG.vort, { vel: u(null), curl: u(null), dt: u(0), eps: u(EPS), base: u(0), texel: u(new Vector2()) }),
+    vort: pass(FRAG.vort, { vel: u(null), curl: u(null), dt: u(0), eps: u(EPS), base: u(0), calm: u(1), texel: u(new Vector2()) }),
     div: pass(FRAG.div, { vel: u(null), texel: u(new Vector2()) }),
     pressure: pass(FRAG.pressure, { p: u(null), dv: u(null), texel: u(new Vector2()) }),
     grad: pass(FRAG.grad, { p: u(null), vel: u(null), texel: u(new Vector2()) }),
@@ -258,7 +259,7 @@ export function createFluidSmoke(renderer: WebGLRenderer, camera: Camera, bottom
   group.position.copy(bottom);
   const display = new ShaderMaterial({
     vertexShader: displayVert, fragmentShader: displayFrag, transparent: true, depthWrite: false, side: DoubleSide, blending: NormalBlending,
-    uniforms: { dye: u(null as Texture | null), texel: u(dyeTexel), opacity: u(1), base: u(0) },
+    uniforms: { dye: u(null as Texture | null), texel: u(dyeTexel), opacity: u(1), base: u(0), calm: u(1) },
   });
   const planeGeo = new PlaneGeometry(width, height);
   planeGeo.translate(0, height / 2, 0);
@@ -316,6 +317,7 @@ export function createFluidSmoke(renderer: WebGLRenderer, camera: Camera, bottom
     renderer.setClearAlpha(prevAlpha);
     display.uniforms.dye.value = dye.read.texture;
     display.uniforms.base.value = Math.max(0, base);
+    display.uniforms.calm.value = calm;
   }
 
   function allocateSafe(next: number) {
@@ -331,14 +333,14 @@ export function createFluidSmoke(renderer: WebGLRenderer, camera: Camera, bottom
     // 1) ուժեր
     sim.forces.uniforms.vel.value = vel.read.texture; sim.forces.uniforms.dye.value = dye.read.texture;
     sim.forces.uniforms.dt.value = dt; sim.forces.uniforms.time.value = t + seed; sim.forces.uniforms.count.value = count;
-    sim.forces.uniforms.base.value = base; sim.forces.uniforms.texel.value = simTexel;
+    sim.forces.uniforms.base.value = base; sim.forces.uniforms.calm.value = calm; sim.forces.uniforms.texel.value = simTexel;
     // մածուցիկությունը՝ ըստ ցանցի (մանր ցանցում՝ ավելի շատ քայլ, նույն արդյունքը)
     sim.forces.uniforms.visc.value = Math.min(0.45, VISC * TIERS[tier].sim / 80);
     run(sim.forces, vel.write); vel.swap();
     // 2) ոլորքներ
     sim.curl.uniforms.vel.value = vel.read.texture; sim.curl.uniforms.texel.value = simTexel; run(sim.curl, curlT);
     sim.vort.uniforms.vel.value = vel.read.texture; sim.vort.uniforms.curl.value = curlT.texture; sim.vort.uniforms.dt.value = dt;
-    sim.vort.uniforms.texel.value = simTexel; sim.vort.uniforms.base.value = base;
+    sim.vort.uniforms.texel.value = simTexel; sim.vort.uniforms.base.value = base; sim.vort.uniforms.calm.value = calm;
     run(sim.vort, vel.write); vel.swap();
     // 3) անսեղմելիություն (ճնշում)
     sim.div.uniforms.vel.value = vel.read.texture; sim.div.uniforms.texel.value = simTexel; run(sim.div, dvT);
