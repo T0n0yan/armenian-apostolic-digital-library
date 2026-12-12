@@ -1,5 +1,6 @@
 /** Sacred places on the map: kinds, addresses and the small parsing the admin form needs. */
 import { ARMENIA_BORDER } from "./armenia-border";
+export { normalizePlaceName } from "./place-names";
 
 export const PLACE_KINDS = {
   monastery: "Վանք",
