@@ -425,7 +425,7 @@
 - **`app/vessels3d/gallery.tsx`** — «Եկեղեցական սպասք՝ 3D» ցուցափեղկը։ Օգտագործում են (1)՝ `routes/church-guide.tsx`։
 - **`app/vessels3d/items.ts`** — Սպասքի ցանկը և բացատրությունները։ Օգտագործում են (2)՝ `vessels3d/gallery.tsx`, `vessels3d/viewer.ts`։
 - **`app/vessels3d/masnatup.json`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `vessels3d/masnatup.ts`։
-- **`app/vessels3d/masnatup.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `vessels3d/aghavni.ts`, `vessels3d/viewer.ts`։
+- **`app/vessels3d/masnatup.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `vessels3d/viewer.ts`։
 - **`app/vessels3d/smoke-fluid.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `vessels3d/viewer.ts`։
 - **`app/vessels3d/viewer.ts`** — Սպասքի 3D դիտիչը։ Օգտագործում են (1)՝ `vessels3d/gallery.tsx`։
 

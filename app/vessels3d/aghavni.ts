@@ -4,11 +4,10 @@
 // Թևերն ու պոչը՝ առանձին փետուրներից։ Մեջքին՝ ծխնիով կափարիչ, ներսում՝ մյուռոն. բացվում/փակվում է։
 // Չափերը՝ միավորներով. տակդիրի տակը՝ 0, գլխի գագաթը՝ ≈98։
 import {
-  BufferAttribute, BufferGeometry, CanvasTexture, CircleGeometry, ConeGeometry, CylinderGeometry, DoubleSide, ExtrudeGeometry,
-  Group, InstancedMesh, LinearSRGBColorSpace, Matrix4, Mesh, MeshStandardMaterial, RepeatWrapping, SRGBColorSpace,
-  SphereGeometry, TorusGeometry, Vector3, type Material,
+  BufferAttribute, BufferGeometry, CanvasTexture, CircleGeometry, CylinderGeometry, DoubleSide, ExtrudeGeometry,
+  Group, InstancedMesh, LinearSRGBColorSpace, Matrix4, Mesh, MeshStandardMaterial, Quaternion, RepeatWrapping, SRGBColorSpace,
+  Shape, SphereGeometry, TorusGeometry, Vector2, Vector3, type Material,
 } from "three";
-import { armenianCross } from "./masnatup";
 
 type Ctx = {
   root: Group;
@@ -26,11 +25,13 @@ const frac = (x: number) => x - Math.floor(x);
 // ---------- Մարմնի ձևը (SDF) ----------
 type Ell = { c: [number, number, number]; r: [number, number, number]; tilt: number };
 const BODY: Ell[] = [
-  { c: [3, 68.5, 0], r: [16.5, 12, 10.5], tilt: 0.2 }, // իրանը
-  { c: [12.5, 71.5, 0], r: [9, 10.5, 8.8], tilt: 0 }, // կուրծքը
-  { c: [15.5, 81.5, 0], r: [5.8, 8, 5.6], tilt: -0.15 }, // պարանոցը
-  { c: [15.5, 91, 0], r: [6.6, 6.8, 6], tilt: 0.1 }, // գլուխը
-  { c: [-10.5, 73, 0], r: [10, 5.2, 6.2], tilt: 0.42 }, // հետույքը (նեղանում է դեպի պոչը)
+  { c: [3, 68.5, 0], r: [16.5, 11.5, 9.4], tilt: 0.2 }, // իրանը
+  { c: [12.5, 72, 0], r: [9, 10.2, 8], tilt: 0 }, // կուրծքը
+  { c: [15.5, 81.5, 0], r: [5.2, 8, 5] , tilt: -0.15 }, // պարանոցը
+  { c: [15.5, 91, 0], r: [6.3, 6.5, 5.5], tilt: 0.1 }, // գլուխը
+  { c: [-10.5, 73, 0], r: [10, 5.2, 5.8], tilt: 0.42 }, // հետույքը (նեղանում է դեպի պոչը)
+  { c: [3.5, 58.5, 3.6], r: [3.4, 3.6, 2.6], tilt: -0.3 }, // ազդրեր (փետրավոր)
+  { c: [3.5, 58.5, -3.6], r: [3.4, 3.6, 2.6], tilt: -0.3 },
 ];
 const SPHERE = { y: 41.5, r: 9.5 };
 
@@ -80,13 +81,14 @@ function scaleAt(x: number, y: number): [number, number] {
     const base = Math.round(x - off);
     for (let i = base - 1; i <= base + 1; i++) {
       const dx = x - (i + off);
-      const w = 0.63 * Math.pow(Math.sin((Math.PI / 2) * Math.min(1, s / 0.62)), 0.7);
+      const w = 0.64 * Math.pow(Math.sin((Math.PI / 2) * Math.min(1, s / 0.72)), 1.05); // սրածայր (տերևաձև)
       if (Math.abs(dx) >= w) continue;
       const e = 1 - Math.abs(dx) / w;
-      const edge = smooth(0, 0.28, e);
-      let h = (0.22 + 0.5 * smooth(0, 0.75, s)) * (0.25 + 0.75 * edge);
-      h += 0.13 * Math.exp(-((dx / 0.045) ** 2)) * smooth(0.06, 0.3, s); // առանցքը
-      h += 0.06 * edge * Math.sin(TAU * 6.5 * (s * 1.6 + Math.abs(dx) * 1.15)); // փետրաթելեր
+      const edge = smooth(0, 0.3, e);
+      let h = (0.2 + 0.55 * smooth(0, 0.75, s)) * (0.15 + 0.85 * edge);
+      h += 0.16 * Math.exp(-((dx / 0.04) ** 2)) * smooth(0.04, 0.3, s); // առանցքը
+      h -= 0.07 * Math.exp(-(((Math.abs(dx) - 0.07) / 0.025) ** 2)) * smooth(0.04, 0.3, s); // ակոս առանցքի կողքին
+      h += 0.08 * edge * Math.sin(TAU * 7 * (s * 1.6 + Math.abs(dx) * 1.3)); // փետրաթելեր
       return [h, edge];
     }
   }
@@ -105,12 +107,23 @@ function quillAt(u: number, v: number): [number, number] {
   if (a > 0.45 && cut < 0.06 && Math.sin(v * 53.1 + (u > 0 ? 1 : 4)) > 0.55) h -= 0.2;
   return [h, edge * (0.75 + 0.25 * (1 - a))];
 }
+/** Ականթի տերև. u՝ լայնքով -1…1, v՝ հիմքից (0) ծայր (1)։ Կենտրոնական ջիղ, թեք ջղեր, բլթակների միջև խորը ակոսներ։ */
+function leafAt(u: number, v: number): [number, number] {
+  const a = Math.abs(u);
+  const lobe = frac(v * 5 + a * 0.9); // բլթակներ եզրի երկայնքով
+  const groove = a > 0.35 ? smooth(0.12, 0, Math.min(lobe, 1 - lobe)) * smooth(0.35, 0.7, a) : 0;
+  let h = 0.55 + 0.25 * (1 - a) - 0.45 * groove;
+  h += 0.3 * Math.exp(-((u / 0.07) ** 2)) * (1 - 0.5 * v);
+  h += 0.08 * Math.sin(TAU * (v * 14 + a * 3.2)) * smooth(0.1, 0.25, a);
+  const edge = smooth(1, 0.85, a);
+  return [h * (0.4 + 0.6 * edge), (1 - groove * 0.9) * (0.5 + 0.5 * edge)];
+}
 /** Գնդի գոտին. նշաձև և կլոր զարդեր, մեջտեղում՝ մուգ քարեր, կետազարդ ֆոն։ */
 function bandAt(x: number, y: number): [number, number] {
   const n = 10, lx = frac(x * n), W = 6.35, H = 5.6; // մեկ զարդի չափերը (միավոր)
   const px = (lx - 0.5) * W, py = (y - 0.5) * H;
   const noise = frac(Math.sin(x * 9123.1 + y * 311.7) * 43758.5);
-  let h = 0.18 + 0.06 * noise, keep = 0.35;
+  let h = 0.18 + 0.08 * noise, keep = 0.62 + 0.2 * noise; // կետազարդ արծաթե ֆոն
   const ridge = (d: number, w: number) => Math.exp(-((d / w) ** 2));
   // եզրերի գծերը
   const rim = Math.max(ridge(y - 0.13, 0.03), ridge(y - 0.87, 0.03));
@@ -134,31 +147,36 @@ function bandAt(x: number, y: number): [number, number] {
 }
 /** Ֆիլիգրան. վերևում՝ իրար անցնող օվալներ, ներքևում՝ կամարներ, եզրերին՝ ամբողջական շերտ։ [բարձրություն, ալֆա] */
 function filigreeAt(x: number, y: number): [number, number] {
-  const n = 16, W = 4.9, H = 6.6;
+  const n = 22, W = 3.6, H = 6.6;
   const lx = frac(x * n), px = (lx - 0.5) * W, py = y * H;
   const ridge = (d: number, w: number) => Math.exp(-((d / w) ** 2));
   let a = 0;
   if (py < 0.55 || py > H - 0.55) a = 1;
   // օվալներ (իրար անցնում են)
   for (const sx of [-W, 0, W]) {
-    const dx = (px - sx) / 1.55, dy = (py - 4.2) / 1.35;
-    a = Math.max(a, ridge(Math.hypot(dx, dy) - 1, 0.11));
+    const dx = (px - sx) / 1.3, dy = (py - 4.3) / 1.45;
+    a = Math.max(a, ridge(Math.hypot(dx, dy) - 1, 0.17));
   }
   // կամարներ և կետեր
   const qx = (frac(x * n + 0.5) - 0.5) * W;
-  a = Math.max(a, ridge(Math.hypot(qx / 1.2, (py - 1.05) / 1.25) - 1, 0.12) * (py > 1.05 ? 1 : 0));
+  a = Math.max(a, ridge(Math.hypot(qx / 1.0, (py - 1.05) / 1.2) - 1, 0.18) * (py > 1.05 ? 1 : 0));
   a = Math.max(a, smooth(0.38, 0.22, Math.hypot(qx, py - 1.6)));
   a = Math.max(a, smooth(0.3, 0.16, Math.hypot(px, py - 4.2)));
   a = Math.max(a, ridge(py - 2.75, 0.09));
   return [a, a];
 }
 
-/** Ֆունկցիայից՝ երկու տեքստուրա (գույն և ռելիեֆ)։ fn-ը վերադարձնում է [բարձրություն, լուսավորություն]։ */
+/**
+ * Ֆունկցիայից՝ երեք տեքստուրա. գույն (հնեցված արծաթ՝ փորվածքներում մուգ պատինա), ռելիեֆ (bump),
+ * և «խոռոչ» (R՝ ambient occlusion, G՝ կոպտություն. փորվածքները կոպիտ ու մուգ, ուռուցիկը՝ փայլուն)։
+ * fn-ը վերադարձնում է [բարձրություն, լուսավորություն 0…1]։
+ */
 function paint(w: number, h: number, fn: (u: number, v: number) => [number, number], alpha = false) {
-  const color = document.createElement("canvas"), bump = document.createElement("canvas");
-  color.width = bump.width = w; color.height = bump.height = h;
-  const cc = color.getContext("2d")!, bc = bump.getContext("2d")!;
-  const ci = cc.createImageData(w, h), bi = bc.createImageData(w, h);
+  const canvases = [0, 1, 2].map(() => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; });
+  const ctxs = canvases.map((c) => c.getContext("2d")!);
+  const imgs = ctxs.map((c) => c.createImageData(w, h));
+  const [ci, bi, ri] = imgs;
+  const DARK = [50, 50, 52], LIGHT = [218, 218, 220]; // պատինա → հնեցված արծաթ (#e6e6e8-ից մի քիչ մուգ)
   for (let py = 0; py < h; py++) {
     const v = 1 - (py + 0.5) / h;
     for (let px = 0; px < w; px++) {
@@ -166,17 +184,38 @@ function paint(w: number, h: number, fn: (u: number, v: number) => [number, numb
       const o = (py * w + px) * 4;
       const g = Math.round(clamp01(ht) * 255);
       bi.data[o] = bi.data[o + 1] = bi.data[o + 2] = g; bi.data[o + 3] = 255;
-      // օքսիդացած արծաթ. փորվածքները մուգ են, ուռուցիկը՝ պայծառ
-      const l = alpha ? 0.5 + 0.5 * clamp01(ht) : 0.13 + 0.87 * Math.pow(clamp01(lit), 1.1) * (0.55 + 0.45 * clamp01(ht));
-      ci.data[o] = Math.round(226 * l); ci.data[o + 1] = Math.round(220 * l); ci.data[o + 2] = Math.round(208 * l);
+      const l = alpha ? 0.45 + 0.55 * clamp01(ht) : Math.pow(clamp01(lit), 1.3) * (0.45 + 0.55 * clamp01(ht));
+      for (let k = 0; k < 3; k++) ci.data[o + k] = Math.round(DARK[k] + (LIGHT[k] - DARK[k]) * l);
       ci.data[o + 3] = alpha ? (lit > 0.45 ? 255 : 0) : 255;
+      ri.data[o] = Math.round(255 * (0.3 + 0.7 * l)); ri.data[o + 1] = Math.round(255 * (0.2 + 0.42 * (1 - l))); ri.data[o + 2] = 0; ri.data[o + 3] = 255;
     }
   }
-  cc.putImageData(ci, 0, 0); bc.putImageData(bi, 0, 0);
-  const map = new CanvasTexture(color), bumpMap = new CanvasTexture(bump);
-  map.colorSpace = SRGBColorSpace; bumpMap.colorSpace = LinearSRGBColorSpace;
-  for (const t of [map, bumpMap]) { t.wrapS = t.wrapT = RepeatWrapping; t.anisotropy = 8; }
-  return { map, bumpMap };
+  ctxs.forEach((c, i) => c.putImageData(imgs[i], 0, 0));
+  const [map, bumpMap, aoRough] = canvases.map((c) => new CanvasTexture(c));
+  map.colorSpace = SRGBColorSpace; bumpMap.colorSpace = LinearSRGBColorSpace; aoRough.colorSpace = LinearSRGBColorSpace;
+  for (const t of [map, bumpMap, aoRough]) { t.wrapS = t.wrapT = RepeatWrapping; t.anisotropy = 8; }
+  return { map, bumpMap, aoRough };
+}
+/** Նյութ՝ նախշից (հնեցված արծաթ)։ */
+function patinated(t: ReturnType<typeof paint>, bumpScale: number, extra: ConstructorParameters<typeof MeshStandardMaterial>[0] = {}) {
+  return new MeshStandardMaterial({
+    map: t.map, bumpMap: t.bumpMap, bumpScale, aoMap: t.aoRough, aoMapIntensity: 1, roughnessMap: t.aoRough, roughness: 1,
+    metalness: 0.97, envMapIntensity: 0.8, ...extra,
+  });
+}
+/** Մանր անհարթություն (մուրճի հետքեր, մաշվածություն)՝ հարթ մասերի համար։ */
+function hammered(size = 256) {
+  let seed = 7;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const dots: number[][] = Array.from({ length: 140 }, () => [rnd(), rnd(), 0.02 + rnd() * 0.05, rnd()]);
+  return paint(size, size, (u, v) => {
+    let h = 0.5;
+    for (const [x, y, r, k] of dots) {
+      const dx = Math.abs(u - x), dy = Math.abs(v - y), d = Math.hypot(Math.min(dx, 1 - dx), Math.min(dy, 1 - dy));
+      if (d < r) h -= 0.05 * (1 - d / r) * (0.4 + k);
+    }
+    return [h, 0.86 + 0.14 * h];
+  });
 }
 
 // ---------- Երկրաչափություն ----------
@@ -256,9 +295,11 @@ function tube(path: Vector3[], radius: (s: number) => number, radial = 14) {
   return g;
 }
 /** Փետուր. at(s, a)՝ կետը երկայնքով s և լայնքով a (-1…1), normal(s)՝ փետրի «վերևը»։ */
-function feather(at: (s: number, a: number) => Vector3, normal: (s: number) => Vector3, thick: number, NS = 22, NR = 14) {
+function feather(at: (s: number, a: number) => Vector3, normal: (s: number) => Vector3, thick: number, NS = 22, NR = 14, point = 0.5) {
   const pos: number[] = [], uv: number[] = [], index: number[] = [];
-  const width = (s: number) => Math.pow(Math.sin((Math.PI / 2) * Math.min(1, s / 0.28)), 0.6) * (s > 0.68 ? Math.pow(1 - ((s - 0.68) / 0.32) ** 2, 0.55) : 1);
+  // point՝ 0 կլոր ծայր … 1 սուր ծայր
+  const width = (s: number) => Math.pow(Math.sin((Math.PI / 2) * Math.min(1, s / 0.28)), 0.6) *
+    (s > 0.6 ? Math.pow(Math.max(0, 1 - Math.pow((s - 0.6) / 0.4, 2 - point)), 0.4 + 0.5 * point) : 1);
   for (let i = 0; i <= NS; i++) {
     const s = i / NS, w = Math.max(0, width(s) || 0), n = normal(s);
     for (let k = 0; k <= NR; k++) {
@@ -296,6 +337,30 @@ function rope(R: number, r: number, y: number, twists: number, segs = 360, radia
   return orient(g, Math.floor(radial / 4), new Vector3(0, 1, 0));
 }
 
+/**
+ * Հայկական ծաղկյա խաչ. թևերը դեպի ծայր լայնանում են և ավարտվում երեք բլթակով (եռաթերթ), ներքևի թևը երկար է։
+ * Կենտրոնը՝ (0, 0), չափերը՝ թևի երկարությամբ 1։
+ */
+function floralCross() {
+  const arms: [number, number, number][] = [[0, 1, 1], [1, 0, 0.95], [0, -1, 1.45], [-1, 0, 0.95]];
+  const pts: Vector2[] = [];
+  const h0 = 0.13, h1 = 0.17;
+  for (const [ux, uy, L] of arms) {
+    const px = uy, py = -ux;
+    const at = (along: number, across: number) => new Vector2(ux * along + px * across, uy * along + py * across);
+    const local: [number, number][] = [[h0, -h0], [L - 0.62, -h1 * 0.85], [L - 0.5, -h1]];
+    const arc = (ca: number, cb: number, r: number, t0: number, t1: number) => {
+      for (let i = 0; i <= 9; i++) { const t = t0 + ((t1 - t0) * i) / 9; local.push([ca + r * Math.cos(t), cb + r * Math.sin(t)]); }
+    };
+    arc(L - 0.3, -0.24, 0.15, Math.PI - 0.25, 2 * Math.PI + 0.5);
+    arc(L - 0.08, 0, 0.17, -2.1, 2.1);
+    arc(L - 0.3, 0.24, 0.15, -0.5, Math.PI + 0.25);
+    local.push([L - 0.5, h1], [L - 0.62, h1 * 0.85], [h0, h0]);
+    for (const [a, b] of local) pts.push(at(a, b));
+  }
+  return new Shape(pts);
+}
+
 export async function buildChrismDove(ctx: Ctx) {
   const own = <T extends { dispose: () => void }>(m: T) => { ctx.track(m); return m; };
   const add = (geometry: BufferGeometry, material: Material | Material[], parent: Group) => {
@@ -321,19 +386,23 @@ export async function buildChrismDove(ctx: Ctx) {
   ctx.root.add(model);
 
   // Նյութեր
-  const polished = own(new MeshStandardMaterial({ color: 0xdcd8d0, metalness: 1, roughness: 0.16, envMapIntensity: 1.15 }));
-  const satin = own(new MeshStandardMaterial({ color: 0xcfcac0, metalness: 1, roughness: 0.3, envMapIntensity: 1 }));
-  const dark = own(new MeshStandardMaterial({ color: 0x3b3833, metalness: 0.9, roughness: 0.55, envMapIntensity: 0.5, side: DoubleSide }));
+  const ham = hammered();
+  for (const t of [ham.map, ham.bumpMap, ham.aoRough]) { own(t); t.repeat.set(6, 2); }
+  const polished = own(patinated(ham, 0.4, { roughness: 0.6, envMapIntensity: 1.05 }));
+  const satin = own(patinated(ham, 0.8, { roughness: 1, envMapIntensity: 0.9 }));
+  const dark = own(new MeshStandardMaterial({ color: 0x2e2d2c, metalness: 0.9, roughness: 0.6, envMapIntensity: 0.35, side: DoubleSide }));
   const scales = paint(512, 512, (u, v) => scaleAt(u * 4, v * 4));
   const quill = paint(256, 1024, (u, v) => quillAt(u * 2 - 1, v));
   const band = paint(2048, 192, bandAt);
   const fili = paint(2048, 288, filigreeAt, true);
-  for (const t of [scales, quill, band, fili]) { own(t.map); own(t.bumpMap); }
-    const plumage = own(new MeshStandardMaterial({ map: scales.map, bumpMap: scales.bumpMap, bumpScale: 3, metalness: 1, roughness: 0.34, envMapIntensity: 1.05 }));
-  const quillMat = own(new MeshStandardMaterial({ map: quill.map, bumpMap: quill.bumpMap, bumpScale: 3, metalness: 1, roughness: 0.32, envMapIntensity: 1.05, side: DoubleSide }));
-  const bandMat = own(new MeshStandardMaterial({ map: band.map, bumpMap: band.bumpMap, bumpScale: 4, metalness: 1, roughness: 0.3, envMapIntensity: 1 }));
-  const filiMat = own(new MeshStandardMaterial({ map: fili.map, bumpMap: fili.bumpMap, bumpScale: 4, alphaTest: 0.5, metalness: 1, roughness: 0.28, envMapIntensity: 1.05, side: DoubleSide }));
-  const octagon = own(new MeshStandardMaterial({ color: 0xd3cec4, metalness: 1, roughness: 0.24, envMapIntensity: 1.1, flatShading: true }));
+  const leafTex = paint(256, 512, (u, v) => leafAt(u * 2 - 1, v));
+  for (const t of [scales, quill, band, fili, leafTex]) { own(t.map); own(t.bumpMap); own(t.aoRough); }
+  const plumage = own(patinated(scales, 3.2));
+  const quillMat = own(patinated(quill, 3, { side: DoubleSide }));
+  const leafMat = own(patinated(leafTex, 3, { side: DoubleSide }));
+  const bandMat = own(patinated(band, 4));
+  const filiMat = own(patinated(fili, 4, { alphaTest: 0.5, side: DoubleSide }));
+  const octagon = own(patinated(ham, 0.5, { roughness: 0.75, flatShading: true }));
   const garnet = own(new MeshStandardMaterial({ color: 0x6e0f12, metalness: 0.2, roughness: 0.12, envMapIntensity: 1.4 }));
   const oil = own(new MeshStandardMaterial({ color: 0x7a4a0c, metalness: 0.2, roughness: 0.04, envMapIntensity: 1.6 }));
   const eyeMat = own(new MeshStandardMaterial({ color: 0x2c2925, metalness: 0.8, roughness: 0.15, envMapIntensity: 1.3 }));
@@ -362,7 +431,19 @@ export async function buildChrismDove(ctx: Ctx) {
     const t = clamp01((y - 19.3) / 8.6), lobe = Math.max(0, Math.cos(a * 4)); // 8 տերև
     return 1 + 0.3 * Math.pow(lobe, 1.2 + 6 * t * t) * (1 - t * 0.5) * Math.sin(Math.PI * Math.min(1, t * 1.15 + 0.05));
   };
-  add(lathe([[3.4, 16.8], [2.5, 17.6], [2.3, 18.6], [2.7, 19.4], [3.7, 20.8], [4.25, 22.6], [4.3, 24.2], [3.9, 25.9], [3.1, 27.3], [2.5, 28.4], [2.35, 29.2]], 192, leaf), satin, base);
+  add(lathe([[3.4, 16.8], [2.5, 17.6], [2.2, 18.6], [2.5, 19.4], [3.2, 20.8], [3.6, 22.6], [3.6, 24.2], [3.2, 25.9], [2.6, 27.3], [2.25, 28.4], [2.2, 29.2]], 192, leaf), satin, base);
+  // ականթի տերևներ՝ ոտքի շուրջը (4 մեծ, 4 փոքր՝ արանքներում), ծայրերը դուրս են ծռվում
+  for (let i = 0; i < 8; i++) {
+    const big = i % 2 === 0, phi = (i / 8) * TAU + Math.PI / 8;
+    const H = big ? 9.2 : 6.4, bulge = big ? 1.7 : 1.1, half = big ? 0.48 : 0.36;
+    const at = (s: number, a: number) => {
+      const ang = phi + a * half;
+      const r = 2.3 + bulge * Math.sin(Math.PI * Math.min(1, s * 1.05)) + 1.1 * s ** 4 - 0.35 * a * a;
+      const y = 19.2 + H * s - 0.9 * s ** 4;
+      return new Vector3(r * Math.cos(ang), y, -r * Math.sin(ang));
+    };
+    add(feather(at, () => new Vector3(Math.cos(phi), 0, -Math.sin(phi)), 0.22, 22, 14, 0.75), leafMat, base);
+  }
   add(lathe([[2.3, 29.1], [3.3, 29.5], [4.5, 30.2], [4.85, 30.9], [4.6, 31.5], [3.9, 32], [3.4, 32.6]], 160, (a) => 1 + 0.04 * Math.pow(Math.abs(Math.cos(a * 8)), 3)), polished, base);
   beads(base, polished, 0.26, ring(26, 4.9, 30.9));
   for (const a of [0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2]) { // փոքր նռնաքարեր ոտքի տերևների մեջ
@@ -441,43 +522,55 @@ export async function buildChrismDove(ctx: Ctx) {
   const beakDir = new Vector3(1, 0.12, 0).normalize();
   const beakBase = surfAt(head, beakDir);
   const up = new Vector3(0, 1, 0);
-  const beakPart = (len: number, r: number, tilt: number, drop: number) => {
-    const g = new ConeGeometry(r, len, 24, 4);
-    g.translate(0, len / 2, 0);
-    // թեթև կեռ՝ ծայրը ներքև
+  // Կտուց՝ ամուր, հիմքում հաստ, վերինը թեթև կեռ, ներքևինը՝ կարճ, մեջտեղում բաց (ծորակ)։ Կտրվածքը՝ կողքերից սեղմված։
+  const beak = (lift: number, angle: number, L: number, r0: number, hook: number) => {
+    const dir = beakDir.clone().applyAxisAngle(new Vector3(0, 0, 1), angle);
+    const pts: Vector3[] = [];
+    for (let i = 0; i <= 16; i++) {
+      const k = i / 16;
+      pts.push(beakBase.clone().addScaledVector(beakDir, -1.7).addScaledVector(up, lift).addScaledVector(dir, (L + 1.7) * k).addScaledVector(up, -hook * k * k * k));
+    }
+    const g = tube(pts, (k) => r0 * Math.pow(1 - k, 0.7) + 0.07, 20);
+    const c = beakBase.z;
     const pp = g.attributes.position as BufferAttribute;
-    for (let i = 0; i < pp.count; i++) { const t = pp.getY(i) / len; pp.setX(i, pp.getX(i) * (1 - 0.1 * t)); pp.setZ(i, pp.getZ(i) * 0.78); }
+    for (let i = 0; i < pp.count; i++) pp.setZ(i, c + (pp.getZ(i) - c) * 0.78);
     g.computeVertexNormals();
-    const m = add(g, polished, model);
-    const dir = beakDir.clone().applyAxisAngle(new Vector3(0, 0, 1), tilt);
-    m.quaternion.setFromUnitVectors(up, dir);
-    m.position.copy(beakBase).addScaledVector(beakDir, -1.4).add(new Vector3(0, drop, 0));
-    return m;
+    return add(g, polished, model);
   };
-  beakPart(5.2, 1.35, 0.1, 0.35);
-  beakPart(4.1, 0.95, -0.22, -0.55);
+  beak(0.42, 0.04, 4.6, 1.55, 0.75);
+  beak(-0.7, -0.3, 3.4, 1.05, -0.2);
+  const cere = add(new SphereGeometry(1, 20, 14), polished, model); // կտուցի հիմքի ուռուցիկ մասը
+  cere.position.copy(beakBase).addScaledVector(up, 0.95).addScaledVector(beakDir, -0.3);
+  cere.scale.set(1.5, 0.55, 0.85);
   const mouth = add(new SphereGeometry(0.75, 16, 12), eyeMat, model);
-  mouth.position.copy(beakBase).addScaledVector(beakDir, 0.9).add(new Vector3(0, -0.15, 0));
-  mouth.scale.set(1.4, 0.55, 0.6);
-  // աչքեր
+  mouth.position.copy(beakBase).addScaledVector(beakDir, 1.1).add(new Vector3(0, -0.2, 0));
+  mouth.scale.set(2, 0.7, 0.75);
+  // աչքեր՝ նշաձև, շուրջը՝ ռելիեֆ կոպ
   for (const side of [1, -1]) {
-    const dir = new Vector3(0.42, 0.28, 0.86 * side).normalize();
+    const dir = new Vector3(0.4, 0.26, 0.88 * side).normalize();
     const at = surfAt(head, dir);
-    const ball = add(new SphereGeometry(0.95, 24, 16), eyeMat, model);
-    ball.position.copy(at).addScaledVector(dir, -0.35);
-    const lid = add(new TorusGeometry(1.05, 0.3, 10, 28), polished, model);
-    lid.position.copy(at).addScaledVector(dir, -0.15);
-    lid.quaternion.setFromUnitVectors(new Vector3(0, 0, 1), dir);
+    const xAxis = beakDir.clone().addScaledVector(dir, -beakDir.dot(dir)).normalize();
+    const yAxis = new Vector3().crossVectors(dir, xAxis);
+    const q = new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(xAxis, yAxis, dir));
+    const ball = add(new SphereGeometry(1, 28, 18), eyeMat, model);
+    ball.position.copy(at).addScaledVector(dir, -0.3);
+    ball.quaternion.copy(q); ball.scale.set(1.3, 0.92, 0.75);
+    const lid = add(new TorusGeometry(1.08, 0.3, 12, 36), polished, model);
+    lid.position.copy(at).addScaledVector(dir, -0.12);
+    lid.quaternion.copy(q); lid.scale.set(1.3, 0.92, 1);
   }
 
   // ---------- Թևեր ----------
   // Թևը կողքից (x, y) դասավորություն է, որը «հագցվում» է մարմնի վրա. z = մարմնի կողը + շերտ + հետևում բացվածք։
   const wingZ = (X: number, Y: number, layer: number) =>
-    Math.max(bodyZ(X, Y), 9.5 * smooth(2, -10, X)) + 0.55 + 0.42 * layer + 0.26 * Math.max(0, 2 - X);
+    Math.max(bodyZ(X, Y), 9.5 * smooth(2, -10, X)) + 0.35 + 0.3 * layer + 0.2 * Math.max(0, 2 - X);
   // հետևում թևերը թեթև բացվում են և ծայրերը իջնում են
   const wingPoint = (X: number, Y: number, layer: number, side: number) => {
-    const spread = Math.max(0, 2 - X);
-    return new Vector3(X, Y - 0.012 * spread * spread, side * wingZ(X, Y, layer));
+    // թևի հետևի մասը պտտվում է դուրս (առանցքը՝ թևի վերին եզրով), հետևից թևերը բացված են կողքերի վրա
+    const z = wingZ(X, Y, layer), alpha = 0.62 * smooth(2, -16, X);
+    const dy = Y - 81, dz = z - 7;
+    const ny = 81 + dy * Math.cos(alpha) - dz * Math.sin(alpha) * 0.3, nz = 7 + dz * Math.cos(alpha) - dy * Math.sin(alpha);
+    return new Vector3(X, ny, side * nz);
   };
   type Row = { from: number[]; to: number[]; n: number; root: number[]; w: number };
   const ROWS: Row[] = [
@@ -498,7 +591,7 @@ export async function buildChrismDove(ctx: Ctx) {
         const root = [tip[0] + row.root[0], tip[1] + row.root[1]];
         const L = Math.hypot(tip[0] - root[0], tip[1] - root[1]);
         const ax = (tip[0] - root[0]) / L, ay = (tip[1] - root[1]) / L;
-        const W = row.w * (layer === 0 ? 1 - 0.15 * t : 1);
+        const W = row.w * 1.5 * (layer === 0 ? 1 - 0.15 * t : 1); // լայն, իրար վրա ընկած
         const lay = layer + (layer === 0 ? (1 - t) * 0.4 : t * 0.3);
         const center = (s: number): [number, number] => [root[0] + ax * L * s, root[1] + ay * L * s];
         const at = (s: number, a: number) => {
@@ -511,7 +604,7 @@ export async function buildChrismDove(ctx: Ctx) {
           const n = px.sub(p0).cross(py.sub(p0)).normalize();
           return n.z * side < 0 ? n.negate() : n;
         };
-        add(feather(at, normal, 0.3, 20, 12), quillMat, wings);
+        add(feather(at, normal, 0.17, 20, 12, layer >= 2 ? 0.9 : 0.45), quillMat, wings);
       }
     });
   }
@@ -519,24 +612,24 @@ export async function buildChrismDove(ctx: Ctx) {
   // ---------- Պոչ ----------
   const tail = new Group();
   model.add(tail);
-  const tailRoot = new Vector3(-14, 73.5, 0);
-  const tdir = new Vector3(-1, 0.24, 0).normalize(), tnorm = new Vector3(0.24, 1, 0).normalize();
+  const tailRoot = new Vector3(-14, 72.8, 0);
+  const tdir = new Vector3(-1, 0.36, 0).normalize(), tnorm = new Vector3(0.36, 1, 0).normalize(); // ~20° դեպի վեր
   const TN = 11;
   for (let q = 0; q < TN; q++) {
     const t = q / (TN - 1) - 0.5; // -0.5…0.5
-    const ang = t * 0.95, L = 24 - Math.abs(t) * 4, W = 5.2;
+    const ang = t * 0.8, L = 23 - Math.abs(t) * 3, W = 5;
     const dir = tdir.clone().multiplyScalar(Math.cos(ang)).addScaledVector(E2, Math.sin(ang));
     // եզրայինները թեքված են (կղմինդրի պես), մեջտեղինը՝ վերևում
-    const n0 = tnorm.clone().applyAxisAngle(dir, -t * 1.5);
+    const n0 = tnorm.clone().applyAxisAngle(dir, -t * 2.3);
     const side = new Vector3().crossVectors(dir, n0).normalize();
-    const lift = (0.5 - Math.abs(t)) * 2.4;
-    const at = (s: number, a: number) => tailRoot.clone().addScaledVector(dir, L * s).addScaledVector(tnorm, lift + 3.4 * s * s).addScaledVector(side, a * W * 0.5);
-    add(feather(at, () => n0, 0.6), quillMat, tail);
+    const lift = (0.5 - Math.abs(t)) * 1.2;
+    const at = (s: number, a: number) => tailRoot.clone().addScaledVector(dir, L * s).addScaledVector(tnorm, lift + 1.2 * s * s).addScaledVector(side, a * W * 0.5);
+    add(feather(at, () => n0, 0.3, 22, 14, 0.4), quillMat, tail);
   }
 
   // Գոտկատեղի փետուրներ՝ կափարիչի և պոչի միջև (շարքերով, առջևինները՝ վերևում)
   const rumpY = (X: number, Z: number, layer: number) => {
-    const tailY = X < -13 ? tailRoot.y + 1.6 + (-13 - X) * 0.26 : -Infinity;
+    const tailY = X < -13 ? tailRoot.y + 1.6 + (-13 - X) * 0.36 : -Infinity;
     let y = surfaceY(X, Z);
     if (y < 64) y = surfaceY(X, 0) - 0.12 * Z * Z; // եզրից դուրս՝ կողքով իջնող կոր
     return Math.max(y, tailY) + 0.45 + 0.34 * layer;
@@ -557,36 +650,36 @@ export async function buildChrismDove(ctx: Ctx) {
         const nn = pz.cross(px).normalize();
         return nn.y < 0 ? nn.negate() : nn;
       };
-      add(feather(at, normal, 0.32, 16, 12), quillMat, tail);
+      add(feather(at, normal, 0.2, 16, 12, 0.9), quillMat, tail);
     }
   }
 
   // ---------- Ոտքեր ----------
+  // Հաստ, թեթև ծալված, թեփուկավոր ոտքեր (ազդրերը՝ փետրավոր, մարմնի մեջ), մատները հանգույցներով փաթաթում են գնդի կորը,
+  // ճանկերը կեռ են և մտնում են գնդի մեջ։
+  const S0 = new Vector3(0, SPHERE.y, 0), R = SPHERE.r;
+  const onSphere = (n: Vector3, t: Vector3, u: number, lift: number) =>
+    S0.clone().addScaledVector(n.clone().multiplyScalar(Math.cos(u)).addScaledVector(t, Math.sin(u)), R + lift);
   for (const side of [1, -1]) {
-    const nF = new Vector3(1.6, 9.2, 3.1 * side).normalize();
-    const S0 = new Vector3(0, SPHERE.y, 0);
-    const F = S0.clone().addScaledVector(nF, SPHERE.r + 0.45);
-    const ankle = F.clone().addScaledVector(nF, 1.1);
-    const ridged = (r0: number, r1: number, n: number) => (s: number) => (r0 + (r1 - r0) * s) * (1 + 0.07 * Math.sin(s * n * TAU));
-    const legPath = [new Vector3(3.6, 60, 3.6 * side), new Vector3(3.2, 57, 3.5 * side), ankle.clone().lerp(new Vector3(3.2, 57, 3.5 * side), 0.45), ankle];
-    add(tube(legPath, ridged(1.05, 0.8, 7)), satin, model);
+    const nF = new Vector3(1.3, 9.3, 2.7 * side).normalize();
+    const ankle = S0.clone().addScaledVector(nF, R + 1.25);
+    const scutes = (r0: number, r1: number, n: number) => (s: number) => (r0 + (r1 - r0) * s) * (1 + 0.06 * Math.sin(s * n * TAU));
+    const leg = [new Vector3(3.6, 58, 3.5 * side), new Vector3(2.6, 56.2, 3.4 * side), new Vector3(2.4, 54.4, 3.2 * side), ankle];
+    add(tube(leg, scutes(2.0, 1.45, 9), 20), satin, model);
+    const knob = add(new SphereGeometry(1.55, 18, 12), satin, model);
+    knob.position.copy(ankle);
     const fwd = new Vector3(1, 0, 0).addScaledVector(nF, -nF.x).normalize();
-    const toe = (angle: number, len: number) => {
-      const tdirToe = fwd.clone().applyAxisAngle(nF, angle);
-      const pts = [ankle];
-      const steps = 10, span = len / (SPHERE.r + 0.45);
-      for (let i = 1; i <= steps; i++) {
-        const u = (i / steps) * span;
-        pts.push(S0.clone().addScaledVector(nF.clone().multiplyScalar(Math.cos(u)).addScaledVector(tdirToe, Math.sin(u)), SPHERE.r + 0.42));
-      }
-      add(tube(pts, ridged(0.55, 0.33, 5)), satin, model);
-      const end = pts[pts.length - 1], before = pts[pts.length - 2];
-      const cdir = end.clone().sub(before).normalize();
-      const claw = add(new ConeGeometry(0.3, 1.2, 12), polished, model);
-      claw.quaternion.setFromUnitVectors(up, cdir.clone().addScaledVector(end.clone().sub(S0).normalize(), -0.6).normalize());
-      claw.position.copy(end).addScaledVector(cdir, 0.45);
+    const toe = (angle: number, len: number, r0: number) => {
+      const t = fwd.clone().applyAxisAngle(nF, angle);
+      const span = len / R, pts = [ankle.clone()];
+      for (let i = 1; i <= 14; i++) { const k = i / 14; pts.push(onSphere(nF, t, 0.05 + k * span, 0.75 - 0.25 * k + 0.4 * (1 - k) ** 4)); }
+      add(tube(pts, (s) => (r0 - 0.3 * r0 * s) * (1 + 0.13 * Math.max(0, Math.cos(s * 3 * TAU))), 14), satin, model);
+      // ճանկ՝ կեռ, դեպի գնդի մակերես
+      const claw: Vector3[] = [];
+      for (let i = 0; i <= 8; i++) { const k = i / 8; claw.push(onSphere(nF, t, 0.05 + span + k * 0.16, 0.5 - 0.55 * k * k)); }
+      add(tube(claw, (s) => r0 * 0.62 * Math.pow(1 - s, 0.8) + 0.02, 12), polished, model);
     };
-    toe(-0.45, 4.6); toe(0, 5.3); toe(0.45, 4.6); toe(Math.PI, 3.1);
+    toe(-0.62, 5.4, 1.0); toe(0, 6.4, 1.05); toe(0.62, 5.4, 1.0); toe(Math.PI, 3.6, 0.92);
   }
 
   // ---------- Կափարիչ մեջքին ----------
@@ -661,16 +754,19 @@ export async function buildChrismDove(ctx: Ctx) {
   // գագաթին՝ գնդիկ և հայկական խաչ
   const knob = add(new SphereGeometry(0.75, 24, 16), polished, lid);
   knob.position.y = 3.75;
-  const cross = armenianCross();
-  const crossGeo = new ExtrudeGeometry(cross.shape, { depth: 0.16, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.05, bevelSegments: 2, curveSegments: 8 });
-  crossGeo.translate(0, 0, -0.08);
-  const cs = 3.7;
+  // ծաղկյա խաչ՝ կենտրոնում շրջանաձև մեդալիոն (երկու կողմից)
+  const crossGeo = new ExtrudeGeometry(floralCross(), { depth: 0.14, bevelEnabled: true, bevelThickness: 0.07, bevelSize: 0.05, bevelSegments: 3, curveSegments: 10 });
+  crossGeo.translate(0, 0, -0.07);
+  const cs = 3.2;
   const crossMesh = add(crossGeo, polished, lid);
   crossMesh.scale.set(cs, cs, cs);
-  crossMesh.position.y = 4.9 + 1.25 * cs;
-  for (const [lx, ly] of cross.lobes) { // ճյուղերի ծայրերին՝ գնդիկներ
-    const b = add(new SphereGeometry(0.12 * cs, 12, 8), polished, lid);
-    b.position.set(lx * cs, crossMesh.position.y + ly * cs, 0);
+  crossMesh.position.y = 4.9 + 1.45 * cs;
+  for (const zz of [1, -1]) {
+    const medal = add(new TorusGeometry(0.3 * cs, 0.055 * cs, 10, 32), polished, lid);
+    medal.position.set(0, crossMesh.position.y, zz * 0.2 * cs);
+    const boss = add(new SphereGeometry(0.17 * cs, 16, 10), polished, lid);
+    boss.position.copy(medal.position);
+    boss.scale.z = 0.5;
   }
   const stemC = add(new CylinderGeometry(0.26, 0.4, 1.2, 16), polished, lid);
   stemC.position.y = 4.6;
