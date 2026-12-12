@@ -1,9 +1,8 @@
 import type { TelegramUserIdentity } from "../auth/telegram-user.server";
-import { readSubmission, regionFor, teamSummary } from "./place-intake.server";
+import { readSubmission, resolvePlaceRegion, teamSummary } from "./place-intake.server";
 import { notifyPlacesTeam } from "./telegram-bot-replies.server";
 import { OPEN_LIMIT, PENDING_PHOTOS, pendingFolder, PHOTO_TYPES, WEB_PHOTO_LIMIT, type WebPlace } from "../utils/place-web-form";
 import { sniffImageType } from "../utils/image-magic";
-import { composeRegion, splitRegion } from "../utils/place-regions";
 
 /**
  * /places/new: a place sent from the site by a signed-in reader (Google or Telegram), with the
@@ -20,12 +19,7 @@ export async function openWebPlaces(db: D1Database, userId: string) {
 export async function createWebPlace(db: D1Database, bucket: R2Bucket, user: TelegramUserIdentity, { fields, photos, photoKeys }: WebPlace, fetcher: typeof fetch = fetch, placeId: string | null = null) {
   if (await openWebPlaces(db, user.id) >= OPEN_LIMIT) return { error: "Դուք արդեն ուղարկել եք մի քանի տեղ, որոնք դեռ դիտվում են։ Փորձեք մի փոքր ուշ։" };
   const point = fields.point!;
-  // Ընտրված մարզ + բնակավայր. ինչը բաց է թողնված՝ geocoding-ից (այն արդեն 11 մարզերից մեկին է բերված)։
-  let region = composeRegion(fields.regionCode, fields.settlement);
-  if (!region || !fields.settlement) {
-    const found = splitRegion(await regionFor(point, fetcher));
-    region = composeRegion(fields.regionCode || found.code, fields.settlement || found.settlement);
-  }
+  const region = await resolvePlaceRegion(db, fields, point, placeId, fetcher);
   const telegramId = /^\d{1,20}$/u.test(user.telegramId) ? Number(user.telegramId) : 0;
   const inserted = await db.prepare(
     `INSERT INTO place_submissions (telegram_id, user_id, source, sender_name, place_name, kind, region, latitude, longitude, active, liturgy, services, clergy,
