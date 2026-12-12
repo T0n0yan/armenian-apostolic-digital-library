@@ -2,7 +2,7 @@
 // Անունները և բացատրությունները սևագիր են. քահանան պետք է ստուգի (⚑ Ճշտել)։
 
 export type VesselId =
-  | "burvar" | "skih" | "skih2" | "kshots" | "chachanch" | "ashtanak" | "khnkaman" | "sapor" | "nshkhar"
+  | "burvar" | "skih" | "skih2" | "maghzma" | "kshots" | "chachanch" | "ashtanak" | "khnkaman" | "sapor" | "nshkhar"
   | "khachvar-khachelutyun" | "khachvar-astvatsatsin" | "khachvar-narekatsi";
 
 export type Vessel = { id: VesselId; title: string; text: string; thumb: string };
@@ -16,6 +16,8 @@ export const VESSELS: Vessel[] = [
     text: "Սուրբ Պատարագի բաժակը, որի մեջ գինին Պատարագի ընթացքում դառնում է Քրիստոսի Արյուն։ Ներսը ոսկեզօծ է։ Զարդերում՝ խաչեր և նռներ։" },
   { id: "skih2", title: "Սկիհ՝ հրեշտակներով", thumb: "/vessels/thumbs/skih2.webp",
     text: "Սուրբ Պատարագի բաժակը՝ ոսկեզօծ ներսով։ Զարդերում՝ խաչեր, հրեշտակներ, խաղողի որթ և ողկույզներ, ոտքին՝ հյուսածո նախշ և նռներ։" },
+  { id: "maghzma", title: "Մաղզմա", thumb: "/vessels/thumbs/maghzma.webp",
+    text: "Փոքր սկուտեղ, որի վրա Սուրբ Պատարագի ժամանակ դրվում է նշխարը (հաղորդության հացը)։ Ներսը ոսկեզօծ է՝ խաչով և նռներով։ Պտտեք՝ տակի կողմը նույնպես իրական լուսանկարից է։" },
   { id: "kshots", title: "Քշոց", thumb: "/vessels/thumbs/kshots.webp",
     text: "Կլոր սկավառակ՝ սերովբեի պատկերով և զանգուլակներով, ձողի վրա։ Սարկավագները շարժում են այն Պատարագի կարևոր պահերին։ Պտտեք՝ զանգուլակները կշարժվեն։" },
   { id: "chachanch", title: "Ճաճանչ", thumb: "/vessels/thumbs/chachanch.webp",
@@ -37,7 +39,6 @@ export const VESSELS: Vessel[] = [
 ];
 
 export const SOON: SoonVessel[] = [
-  { title: "Մաղզմա" },
   { title: "Օրհնության խաչ" },
   { title: "Ավետարան" },
 ];
