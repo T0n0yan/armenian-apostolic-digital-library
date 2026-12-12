@@ -73,6 +73,26 @@ function latheGeometry(rows: Rows, axis: number, w: number, h: number, scale: nu
       // Հայելային գոտիներ [y0, y1, P°, cx, kձախ, kաջ]. ամեն գոտում նկարի առջևի [-P/2, P/2]-ը հերթով ուղիղ և հայելային,
       // հայելու գծերը՝ նախշի սիմետրիայի առանցքներում (չափված նկարում), ուստի նախշը շուրջբոլորը առանց կարի է կպնում։
       const band = wrap?.mirror?.find((b) => y >= b[0] && y < b[1]) ?? (wrap?.mirror && (y < wrap.mirror[0][0] ? wrap.mirror[0] : wrap.mirror[wrap.mirror.length - 1]));
+      if (band && band.length > 6) {
+        // Ուղիղ կրկնություն [start, start+P] պատուհանով (ասիմետրիկ նախշ՝ կողքից նկարված հրեշտակ). նկարի x-ը՝
+        // հանգույցներից [անկյուն, մաս·r] (sin-ով միջարկում), կարերը՝ հարթ կողերի վրա։
+        const P = band[2], start = band[6], x = (a * sign * 180) / Math.PI;
+        const dd = start + ((((x - start) % P) + P) % P);
+        const kn = band.slice(7);
+        let n = 0;
+        while (n < kn.length - 4 && dd > kn[n + 2]) n += 2;
+        const s0 = Math.sin((kn[n] * Math.PI) / 180), s1 = Math.sin((kn[n + 2] * Math.PI) / 180);
+        const f = (Math.sin((dd * Math.PI) / 180) - s0) / (s1 - s0);
+        const ratio = kn[n + 1] + f * (kn[n + 3] - kn[n + 1]);
+        const rm = (rl + rr) / 2 + ((rr - rl) / 2) * s;
+        const q = (i * ring + j) * 2, k = (i * ring + j) * 3;
+        pos[k] = rm * s * scale;
+        pos[k + 1] = (base - y) * scale;
+        pos[k + 2] = rm * Math.cos(t) * scale;
+        uv[q] = (band[3] + ratio * (rl + rr) / 2) / w;
+        uv[q + 1] = 1 - y / h;
+        continue;
+      }
       if (band) {
         const P = band[2], x = (a * sign * 180) / Math.PI;
         const m = (((x + P / 2) % (2 * P)) + 2 * P) % (2 * P);
@@ -364,7 +384,7 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
   }
 
   /** Բուրվառի շղթաներ, վերևի օղակ և կախված զանգուլակներ (բոլորը՝ ճոճվող խմբի ներսում)։ */
-  function censerChains(group: Group, scale: number, bottom: number, attachY: number, attachR: number, lidY: number, lidR: number, topY: number) {
+  function censerChains(group: Group, scale: number, bottom: number, attachY: number, attachR: number, lidY: number, lidR: number, topY: number, centerY = lidY) {
     // Շղթաները՝ հնացած արծաթ, զանգուլակները՝ արույր (ինչպես նոր բուրվառի նկարում)։
     const chainMaterial = metal("dark");
     const bellMaterial = metal("gold");
@@ -381,7 +401,8 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
       disposables.push(lower.geometry, upper.geometry);
     }
     // Կենտրոնական շղթա՝ կափարիչը բարձրացնելու համար։
-    const center = chain(new Vector3(0, (bottom - lidY) * scale + 0.05, 0), top, link, chainMaterial);
+    // Սկսվում է խաչի գագաթից (ոչ թե կափարիչի ներսից, որ դատարկ կափարիչի բացվածքներից չերևա)։
+    const center = chain(new Vector3(0, (bottom - centerY) * scale, 0), top, link, chainMaterial);
     center.userData.lid = true;
     group.add(center);
     disposables.push(center.geometry);
@@ -724,7 +745,7 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
     // Կախված է. գետնի ստվերը պետք չէ։
     for (const child of [...root.children]) { root.remove(child); if (!child.userData.shadow) body.add(child); }
     root.add(swing);
-    const bells = censerChains(body, scale, bottom, bowlTop + 20, rimR * scale * 0.98, lidBottom - 30, lidR * 0.92, topY);
+    const bells = censerChains(body, scale, bottom, bowlTop + 20, rimR * scale * 0.98, lidBottom - 30, lidR * 0.92, topY, Math.min(...data.flats.map((f) => f[1])));
     const coalVents = censerCoal(body, (bottom - coalY) * scale, coalR);
 
     // Կափարիչ՝ բարձրանում/իջնում է կենտրոնական շղթայով։
@@ -755,6 +776,8 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
       progress += Math.sign(goal - progress) * Math.min(Math.abs(goal - progress), dt * 1.2);
       const ease = progress * progress * (3 - 2 * progress);
       for (const mesh of lid) mesh.position.y = mesh.userData.baseY - (1 - ease) * closedDrop + ease * openLift;
+      // Խաչը հարթ է (մեկ լուսանկարից). կողքից նայելիս կանհետանար, ուստի միշտ դեմքով դեպի դիտողն է։
+      for (const f of flats) f.rotation.y = Math.atan2(camera.position.x, camera.position.z);
       // Պտտելիս՝ թեթև ճոճում, հանգստի ժամանակ՝ հազիվ նկատելի։
       // Պտտելիս բուրվառը ճոճվում է միայն պտույտի արագության փոփոխությունից (սկսելիս/կանգնելիս),
       // ոչ թե ամեն կադրում, այլապես հարվածները կուտակվում են։
