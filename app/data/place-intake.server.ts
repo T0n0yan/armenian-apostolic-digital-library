@@ -4,7 +4,7 @@ import { ACCESS_BUTTONS, ACCESS_HINT, ACCESS_PARTS, accessButton, accessText, ac
 
 export { addServant, setAccessPart };
 import { PLACE_CHOICES, PLACE_TEXT, readerName, relayHeader } from "../utils/support-relay";
-import { normalizeRegion, PLACE_REGIONS } from "../utils/place-regions";
+import { composeRegion, normalizeRegion, PLACE_REGIONS, splitRegion } from "../utils/place-regions";
 import { regionAt } from "../utils/region-report";
 
 /**
@@ -164,6 +164,32 @@ export async function regionFor(point: Point, fetcher: typeof fetch = fetch) {
 
 /** Մարզերի կոճակները՝ երկուական տողով։ */
 const REGION_ROWS = Array.from({ length: Math.ceil(PLACE_REGIONS.length / 2) }, (_, index) => PLACE_REGIONS.slice(index * 2, index * 2 + 2).map((region) => region.name));
+
+/**
+ * Բնակավայրը արդեն կա քարտեզում, և բոլոր գրառումները նույն մարզում են՝ այդ մարզը։ Geocoding-ից առաջ,
+ * որովհետև սահմանի մոտ այն սխալվում է (Առինջի Ս. Հովհաննեսի կետը Nominatim-ը «Երևան, Ավան» է տալիս)։
+ */
+export async function knownSettlementRegion(db: D1Database, settlement: string) {
+  if (!settlement) return null;
+  const { results } = await db.prepare("SELECT region FROM places WHERE instr(region, ?) > 0 LIMIT 50").bind(settlement).all<{ region: string }>();
+  const codes = new Set(results.map((row) => splitRegion(row.region)).filter((row) => row.settlement === settlement).map((row) => row.code));
+  const [code] = codes;
+  return codes.size === 1 && code ? code : null;
+}
+
+/**
+ * Կայքի ձևի մարզը. 1) ընտրվածը, 2) լրացման դեպքում՝ տեղի արդեն եղած մարզը (որ հաստատելիս geocoding-ը
+ * չվերագրի), 3) քարտեզում արդեն եղած նույն բնակավայրի մարզը, 4) geocoding, 5) մարզերի սահմանները։
+ */
+export async function resolvePlaceRegion(db: D1Database, choice: { regionCode: string; settlement: string }, point: Point, placeId: string | null, fetcher: typeof fetch = fetch) {
+  const existing = splitRegion(placeId ? (await db.prepare("SELECT region FROM places WHERE id = ?").bind(placeId).first<{ region: string }>())?.region ?? "" : "");
+  const settlement = choice.settlement || existing.settlement;
+  const code = choice.regionCode || existing.code || await knownSettlementRegion(db, settlement);
+  const region = composeRegion(code, settlement);
+  if (region && settlement) return region;
+  const found = splitRegion(await regionFor(point, fetcher));
+  return composeRegion(code || found.code, settlement || found.settlement);
+}
 
 function clergyKeyboard(any: boolean, editing: boolean) {
   const roles: string[] = [...PLACE_CHOICES.clergy];
