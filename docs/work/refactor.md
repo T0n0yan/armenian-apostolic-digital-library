@@ -10,7 +10,10 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 ուստի սպասում է, մինչև «Կարգեր և վարքեր»-ը պռոդ գնա։
 
 ## Հիմա
-- Բ5. մուտքի օգնականները մեկ տեղում — `chore/auth-helpers`, staging
+- Staging-ում են (պռոդ՝ տիրոջ խոսքով). `chore/namak-tidy` (Դ2), `chore/chat-room-test` (Ա8), `chore/chat-room-split`,
+  `chore/auth-helpers` (Բ5), `chore/media-direct-from` (Բ8), `chore/use-signed-in` (Բ4),
+  `chore/webhook-test` → `chore/permission-test` → `chore/auth-test` → `chore/api-test` (Ա4, Ա6, Ա3, Ա5՝ իրար շարունակություն),
+  `chore/search-split`
 
 ## Հերթ
 
@@ -28,7 +31,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 - [ ] Բ2. `formatWhen` (`reminder-button.tsx`, `reminder-indicator.tsx`) ⏸
 - [ ] Բ3. Քարտեզի `currentTheme` (`visitor-map.tsx`, `places-map.tsx`) ⏸
 - [ ] Բ4. `useSignedIn` (`continue-reading.tsx`, `utils/place-visits.ts`)
-- [x] Բ5. `constantTimeEqual`, `toHex`, `readCookie` → `app/auth/auth-helpers.ts` (+ թեստ `tests/auth-helpers.test.ts`)
+- [ ] Բ5. `constantTimeEqual`, `toHex`, `readCookie` → մեկ ֆայլ `app/auth/`-ում
 - [ ] Բ6. `isLocalDevelopmentRequest` (երկու տարբերակ, նախ համեմատել տող առ տող, պահել ավելի խիստը)
 - [ ] Բ7. `yerevanDay` (4 տարբերակ) ⏸
 - [ ] Բ8. `MEDIA_DIRECT_FROM` var-ը (ամսաթիվը անցել է)
@@ -66,7 +69,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 - [ ] `app/routes/admin-place.tsx` — 446 ⏸
 - [ ] `app/routes/admin.tsx` — 438 ⏸
 - [ ] `app/routes/admin-places.tsx` — 430 ⏸
-- [x] `services/telegram-bridge/src/app.ts` — ջնջված (Դ1)
+- [ ] `services/telegram-bridge/src/app.ts` — 416
 - [ ] `app/utils/video-dock.ts` — 400
 - [ ] `app/routes/places.tsx` — 389 ⏸
 - [ ] `workers/app.ts` — 387 ⏸
@@ -92,7 +95,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 - [ ] `app/auth/admin.server.ts` — 243
 - [ ] `app/components/reminder-alarm.tsx` — 232 ⏸
 - [ ] `app/data/saved-materials.server.ts` — 228
-- [x] `services/telegram-bridge/src/server.ts` — ջնջված (Դ1)
+- [ ] `services/telegram-bridge/src/server.ts` — 223
 - [ ] `app/components/reading-calendar.tsx` — 218
 - [ ] `app/components/visitor-map.tsx` — 212 ⏸
 - [ ] `app/components/settings-panel.tsx` — 212 ⏸
@@ -115,6 +118,9 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 6. Staging-ը և պռոդը նույն `VAPID_PUBLIC_KEY`-ն ունեն։ Առաջարկ. staging-ին առանձին բանալի (տերը է դնում Cloudflare-ում), ցածր առաջնահերթություն։
 
 ## Կարևոր մյուսների համար
+- 2026-12-13. `workers/chat-room.ts`-ը և `shared/telegram-search.ts`-ը բաժանված են staging-ում (`workers/chat-room/`,
+  `shared/telegram-search/`). մինչև պռոդ այդ ֆայլերը մի փոխեք, թե չէ conflict կլինի։ Որոնման ներմուծումները մնում են
+  `shared/telegram-search`-ից։ Worker-ի ինտեգրացիոն թեստերի ընդհանուր մասը՝ `tests/worker-setup.ts` (staging)։
 - 2026-12-12. ամեն ֆայլի վերջում, որին դիպչում ենք, մեկնաբանություն «Ինչ է անում այս ֆայլը» (`CLAUDE.md` «Clean code»)։
 - 2026-12-12. նոր կոդում ֆայլը՝ առավելագույնը 200 տող։ 200-ից մեծ ֆայլին տող մի ավելացրեք, նախ այն բաժանեք (`CLAUDE.md` «Clean code»)։
 
