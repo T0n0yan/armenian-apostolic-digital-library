@@ -52,6 +52,8 @@ const SESSION_SECONDS = 60 * 60 * 24 * 30;
 const INIT_DATA_MAX_AGE_SECONDS = 60 * 60 * 24;
 const encoder = new TextEncoder();
 
+// Միայն ծրագրավորողի համակարգչում (`pnpm dev`)՝ localhost կամ տան Wi-Fi-ի հասցե (հեռախոսից փորձելու համար)։
+// Պռոդի build-ում DEV=false է, ֆունկցիան միշտ false է վերադարձնում։
 function isLocalDevelopmentRequest(request: Request) {
   if (!import.meta.env.DEV) return false;
   const hostname = new URL(request.url).hostname.replace(/^\[|\]$/g, "");

@@ -10,6 +10,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 ուստի սպասում է, մինչև «Կարգեր և վարքեր»-ը պռոդ գնա։
 
 ## Հիմա
+- Բ6. `isLocalDevelopmentRequest`-ի մեռած կրկնօրինակը — `chore/local-dev-check`, staging
 
 ## Հերթ
 
@@ -28,7 +29,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 - [ ] Բ3. Քարտեզի `currentTheme` (`visitor-map.tsx`, `places-map.tsx`) ⏸
 - [x] Բ4. `useSignedIn` (`continue-reading.tsx`, `utils/place-visits.ts`)
 - [x] Բ5. `constantTimeEqual`, `toHex`, `readCookie` → մեկ ֆայլ `app/auth/`-ում
-- [ ] Բ6. `isLocalDevelopmentRequest` (երկու տարբերակ, նախ համեմատել տող առ տող, պահել ավելի խիստը)
+- [x] Բ6. `isLocalDevelopmentRequest`. `admin.server.ts`-ինը ոչ մի տեղից չէր կանչվում (մեռած կոդ)՝ ջնջված։ Մնում է `telegram-user.server.ts`-ինը (տան Wi-Fi-ից հեռախոսով փորձելու համար). պռոդի build-ում այն միշտ `false` է
 - [ ] Բ7. `yerevanDay` (4 տարբերակ) ⏸
 - [x] Բ8. `MEDIA_DIRECT_FROM` var-ը (ամսաթիվը անցել է)
 
