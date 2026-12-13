@@ -10,7 +10,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 ուստի սպասում է, մինչև «Կարգեր և վարքեր»-ը պռոդ գնա։
 
 ## Հիմա
-- Գ1. որոնման վիճակագրության առանձին բանալի (`SEARCH_ANALYTICS_SECRET`, հինը՝ պահուստ) — `claude/inspiring-tesla-elneg2`, staging։ Մնում է. տերը secret-ը դնում է Cloudflare-ում (staging և պռոդ)
+- Դ4. հին լոգոների ջնջում — `chore/remove-old-logos`, staging
 
 ## Հերթ
 
@@ -41,7 +41,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 - [ ] Դ1. Հին HTTP Bridge (`services/telegram-bridge/src/server.ts`, `app.ts`, `media-scheduler.ts`, `range.ts`, `search-index.ts`, `mock-adapter.ts`, `category-mapping.ts`, `app/data/telegram-bridge-config.server.ts`, `scripts/staging-preview.mjs`, `bridge:*` script-եր, Dockerfile-ի CMD)
 - [ ] Դ2. Անձնական չատ (`PRIVATE_CHAT_OPEN = false`)
 - [ ] Դ3. Հին D1 աղյուսակներ (`categories`, `telegram_*`, `sacred_*`)
-- [ ] Դ4. Չօգտագործվող script-եր և `design/logo/concept-*`
+- [x] Դ4. Հին լոգոների էսքիզներ (`design/logo/concept-*`, `emblem*`, `tree-of-life*`) և դրանց գեներատորները ջնջված են։ 5 ձեռքով script-երը մնում են (տե՛ս հարց 5)
 
 ### Ե. 200 տողից մեծ ֆայլերի բաժանում (55 ֆայլ)
 Ամեն ֆայլը՝ առանձին քայլ։ Bridge-ի և չատի ֆայլերը չբաժանել, մինչև Դ1/Դ2-ի որոշումը (գուցե ջնջվեն)։
@@ -111,7 +111,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 2. Անձնական չատը ընդմիշտ փակվա՞ծ է։
 3. Հին աղյուսակների `DROP`-ը (բացառություն «միայն ավելացնող» կանոնից)՝ export-ից հետո։
 4. `design/logo/concept-*`-ը և լոգոյի/emblem-ի գեներատորները պե՞տք են։
-5. `set-bot-token.sh`, `set-cloudflare-token.sh`, `reindex-search.ts`, `prepare-speech.mjs`, `make-og-images.py`-ը ձեռքով օգտագործո՞ւմ ես։
+5. ✅ Որոշում (2026-12-13). `set-bot-token.sh`, `set-cloudflare-token.sh`, `reindex-search.ts`, `prepare-speech.mjs`, `make-og-images.py`-ը մնում են. ոչ մի բան չեն խանգարում, պետք են հազվադեպ (token փոխելիս, որոնման կանոնը փոխելիս, նոր բաժնի նկար)։
 6. Staging-ը և պռոդը նույն `VAPID_PUBLIC_KEY`-ն ունեն։ Դիտավորյա՞լ է։
 
 ## Կարևոր մյուսների համար
