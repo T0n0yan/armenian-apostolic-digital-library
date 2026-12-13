@@ -65,4 +65,4 @@ export function delayedValue<T>(value: T, signal: AbortSignal, delayMs = 20) {
 }
 
 // Ինչ է անում այս ֆայլը. կայքի Worker-ի ինտեգրացիոն թեստերի ընդհանուր մասը՝ Miniflare-ի գործարկում, migration-ներ, Telegram-ի initData, մուտք և `delayedValue`։
-// Կանչում են tests/worker-*.test.ts և tests/async-lifecycle.test.ts ֆայլերը։
+// Կանչում են tests/worker-*.test.ts, tests/library-*.ts և tests/async-lifecycle.test.ts ֆայլերը։
