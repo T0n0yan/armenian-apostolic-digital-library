@@ -54,5 +54,15 @@ export async function signIn(mf: Miniflare, site: string, botToken: string, id: 
   return (session.headers.get("set-cookie") ?? "").split(";", 1)[0]!;
 }
 
-// Ինչ է անում այս ֆայլը. կայքի Worker-ի ինտեգրացիոն թեստերի ընդհանուր մասը՝ Miniflare-ի գործարկում, migration-ներ, Telegram-ի initData և մուտք։
-// Կանչում են tests/telegram-bridge.test.ts և tests/worker-*.test.ts ֆայլերը։
+/** Արժեքը՝ փոքր ուշացումով. չեղարկվում է `signal`-ով (թեստերում «դանդաղ» հարցում)։ */
+export function delayedValue<T>(value: T, signal: AbortSignal, delayMs = 20) {
+  return new Promise<T>((resolvePromise, reject) => {
+    const timer = setTimeout(() => { cleanup(); resolvePromise(value); }, delayMs);
+    const aborted = () => { clearTimeout(timer); cleanup(); reject(signal.reason); };
+    const cleanup = () => signal.removeEventListener("abort", aborted);
+    signal.addEventListener("abort", aborted, { once: true });
+  });
+}
+
+// Ինչ է անում այս ֆայլը. կայքի Worker-ի ինտեգրացիոն թեստերի ընդհանուր մասը՝ Miniflare-ի գործարկում, migration-ներ, Telegram-ի initData, մուտք և `delayedValue`։
+// Կանչում են tests/worker-*.test.ts և tests/async-lifecycle.test.ts ֆայլերը։
