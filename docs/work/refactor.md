@@ -18,13 +18,14 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 - Բ4. `useSignedIn` մեկ տեղում — `chore/use-signed-in`, staging
 - Ա4. webhook-ի թեստ — `chore/webhook-test`, staging
 - Ա6. իրավունքների թեստ — `chore/permission-test` (Ա4-ի շարունակությունը), staging
+- Ա3. մուտքի/ելքի թեստ — `chore/auth-test` (Ա6-ի շարունակությունը), staging
 
 ## Հերթ
 
 ### Ա. Անվտանգության ցանց (միայն թեստեր, կայքը չի փոխվում)
 - [x] Ա1. `scripts/smoke.mjs`. սաղմոսի համարը, հղման քարտը (og:image), որոնումը, `/places`, `/ognutyun`, `/api/search-index` (հասցեները՝ էջերից, staging-ում `/psalms/1` չկա). մեդիան չի ստուգվում՝ այն գալիս է CDN-ից, ոչ թե Worker-ից, և նրա ձախողումը սխալ rollback կաներ
 - [ ] Ա2. `tests/telegram-bridge.test.ts`-ը բաժանել `worker-integration.test.ts`-ի (կայքը) և `bridge-http.test.ts`-ի (հին Bridge-ը)՝ առանց թեստերը փոխելու (236 թեստ մնում է)
-- [ ] Ա3. Ինտեգրացիոն թեստ. մուտք (`/auth/telegram`, `/telegram/session`, `/auth/logout`)
+- [x] Ա3. Ինտեգրացիոն թեստ. մուտք (`/auth/telegram`, `/telegram/session`, `/auth/logout`)՝ `tests/worker-auth.test.ts`
 - [x] Ա4. Ինտեգրացիոն թեստ. `/telegram/webhook` (սխալ secret → մերժում)՝ `tests/worker-webhook.test.ts`. ընդհանուր մասը՝ `tests/worker-setup.ts` (Ա3, Ա5, Ա6-ի համար էլ)
 - [ ] Ա5. Ինտեգրացիոն թեստ. `/api/reminders`, `/api/push`, `/api/highlights`, `/api/saved-verses`
 - [x] Ա6. Ինտեգրացիոն թեստ. `/places/new` և ադմինի action առանց իրավունքի → 403՝ `tests/worker-permissions.test.ts` (հյուր, ընթերցող, ադմին առանց «places-delete»-ի, ուրիշ կայքից)
