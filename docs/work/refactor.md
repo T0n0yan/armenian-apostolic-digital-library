@@ -31,12 +31,13 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
    փոխարինվում է shim-ով, `teleproto`-ն՝ external), seeded RNG, ամեն կանչի և արդյունքի գրանցում։
 6. Սրբավայրեր. `app/data/places.server.ts`, `app/data/place-intake.server.ts`, `app/data/telegram-bot-replies.server.ts`,
    `workers/app.ts` (Worker-ի մուտքը. Miniflare թեստերը պարտադիր)։
-7. UI (վերջում). Բ3 `currentTheme`, `highlight-layer.tsx`, `places-map.tsx`, `visitor-map.tsx`, `app/routes/places.tsx`,
+7. Զ3 ESLint (տերը համաձայն է, 2026-12-13). տես «Զ. CSS» բաժինը։
+8. UI (վերջում). Բ3 `currentTheme`, `highlight-layer.tsx`, `places-map.tsx`, `visitor-map.tsx`, `app/routes/places.tsx`,
    `psalm-read-along.tsx`, `reading-calendar.tsx`, `install-prompt.tsx`։
-8. Ա1 (smoke-ին նոր էջեր). ուշադիր. smoke-ի ձախողումը Worker-ը rollback է անում. նախ ամեն հասցե ձեռքով ստուգել
+9. Ա1 (smoke-ին նոր էջեր). ուշադիր. smoke-ի ձախողումը Worker-ը rollback է անում. նախ ամեն հասցե ձեռքով ստուգել
    staging-ում և պռոդում։ Ա7՝ նույն ձևով։
-9. Սպասում են (մի՛ սկսեք). ⏸ նշվածները, Զ1 և Զ2 (`app/app.css`-ը փոխված է բոլոր 3 անավարտ բաժիններում),
-   Զ3 (ESLint)՝ տիրոջ որոշմամբ, Հարց 6 (VAPID)՝ «Կարգեր և վարքեր»-ի հետ։
+10. Սպասում են (մի՛ սկսեք). ⏸ նշվածները, Զ1 և Զ2 (`app/app.css`-ը փոխված է բոլոր 3 անավարտ բաժիններում),
+   Հարց 6 (VAPID)՝ «Կարգեր և վարքեր»-ի հետ։
 
 **Ինչպես բաժանել մեկ ֆայլը** (այսպես են արվել chat-room, telegram-search, prayer-layout).
 - Ճյուղ `chore/<անուն>-split` `origin/main`-ից։ Տողերը տեղափոխել **բառացի** `<անուն>/` պանակի մասերի մեջ, իսկ հին
@@ -156,7 +157,8 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 ### Զ. CSS
 - [ ] Զ1. `app/app.css`-ը (1193 տող) բաժանել ֆայլերի ըստ թեմայի (`app/styles/…`), դասերը և հերթականությունը նույնը ⏸
 - [ ] Զ2. Չօգտագործվող CSS դասերը գտնել և հանել (ստուգել նաև դինամիկ դասերը)
-- [ ] Զ3. ESLint `react-hooks` կանոնով (միայն զգուշացում). տիրոջ որոշմամբ
+- [ ] Զ3. ESLint `react-hooks` կանոնով (միայն զգուշացում). ✅ տերը համաձայն է (2026-12-13). կարելի է սկսել։
+  Առանձին ճյուղ `chore/eslint-react-hooks`, կանոնները՝ միայն `warn` (check.sh-ը չպետք է կարմրի), կոդը չփոխել։
 
 ## Հարցեր տիրոջը
 1. ✅ Պատասխան (2026-12-13). ոչ մի տեղ չի աշխատում → Դ1։ `mock-adapter.ts`-ը մնում է (թեստերի համար), `config.ts`-ը մնում է (cloud-sync-ը կարդում է, Գ2-ից հետո՝ միայն պետք եղածը), VPS-ի `docker-compose`-ը՝ պահուստ։
