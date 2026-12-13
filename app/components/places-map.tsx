@@ -6,7 +6,7 @@ import { ARMENIA_BORDER, ARMENIA_BOUNDS } from "../utils/armenia-border";
 import { ArmeniaOutline } from "./armenia-outline";
 import { MAP_PALETTES, mapStyle, type MapTheme } from "../utils/map-style";
 import { circleRing, directionLinks, PLACE_KINDS, placeThumbUrl, type PlaceKind } from "../utils/places";
-import { useSignedIn } from "../utils/place-visits";
+import { useSignedIn } from "../utils/use-signed-in";
 import { SignInSheet } from "./sign-in-sheet";
 import { ShareButton } from "./share-button";
 // maplibre-gl 6-ի worker-ը առանձին ֆայլ է. Vite-ը այն պատճենում է assets-ում, և քարտեզին ասում ենք հասցեն։
@@ -503,3 +503,6 @@ export function PlacesMap({ places, focus, visited = new Set<string>(), onToggle
     </div>
   );
 }
+
+// Ինչ է անում այս ֆայլը. սրբավայրերի քարտեզը, «Եղել եմ» և «Լրացնել» կոճակները, ֆիլտրերը։
+// Կանչում են app/routes/places.tsx և place.tsx էջերը։

@@ -1,17 +1,13 @@
 import { BookOpen, ChevronRight, Headphones, PlayCircle, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useLocation, useNavigate, useRouteLoaderData } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 
 import { forgetPlace, formatMediaTime, lastPlace, rememberPlace, sectionOfPath, timeAgo, type LastPlace } from "../utils/last-place";
+import { useSignedIn } from "../utils/use-signed-in";
 
 /** Կարդալը հաշվում ենք, եթե մարդը էջում մնացել է առնվազն այսքան (կամ միացրել է ձայնը/տեսանյութը)։ */
 const READ_AFTER_MS = 8000;
 type Resume = { resume?: number; mediaTime?: number; play?: boolean };
-
-function useSignedIn() {
-  const rootData = useRouteLoaderData("root") as { signedIn?: boolean } | undefined;
-  return Boolean(rootData?.signedIn);
-}
 
 /**
  * Հիշում է (միայն մուտք գործածների համար), թե ինչ է մարդը կարդացել, լսել կամ դիտել (նյութի
@@ -153,3 +149,6 @@ export function ContinueCard({ section, className = "" }: { section: string; cla
     </div>
   );
 }
+
+// Ինչ է անում այս ֆայլը. «Շարունակել»՝ հիշում է, թե մուտք գործածը ինչ էր կարդում, լսում կամ դիտում (PlaceTracker),
+// և ցույց է տալիս վերադառնալու քարտը (ContinueCard)։ Կանչում են root.tsx-ը և բաժինների էջերը։
