@@ -210,6 +210,8 @@ flowchart TD
   VID --> R2W
 ```
 
+Կոդը՝ `services/telegram-bridge/src/cloud-sync.ts` (մուտք). մասերը՝ `cloud-sync/`. `run` թեմաներով և էջերով անցնելը, checkpoint, ջնջվածներ, `post` մեկ գրառում և հեղինակի թույլտվություն, `hash` բովանդակության hash և R2-ի բանալի, `types` պահեստի սահմանը։
+
 **Telegram-ի «սպասիր» (FLOOD_WAIT)**. մեծ ֆայլ ներբեռնելիս Telegram-ը կարող է ասել «սպասիր N վրկ»։ `streamMedia`-ն
 (`gramjs-adapter.ts`, `floodWaitSeconds`) սպասում է և շարունակում նույն բայթից (մինչև 20 անգամ, ≤120 վրկ)։ Եթե մեկ ֆայլ
 այնուամենայնիվ չհաջողվի, գրանցվում է `library_sync_failures`-ում, իսկ sync-ը շարունակում է մյուս գրառումները
