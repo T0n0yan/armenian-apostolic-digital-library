@@ -386,6 +386,11 @@
 - `app/utils/upload-file.ts` — Ֆայլի վերբեռնում տոկոսով։
 - `app/utils/verse-reference.ts` — Տարբերում է Աստվածաշնչի հղումը («Մատթ. 7:13») ժամից («01:09»)։
 - `app/utils/video-dock.ts` — Տեսանյութը փոքր պատուհանում և այլ էջ անցնելիս։
+- `app/utils/video-dock/auto-pip.ts` — Chrome-ին թույլ է տալիս ինքը բացել փոքր պատուհանը ներդիրը փոխելիս։
+- `app/utils/video-dock/controls.ts` — Անկյան նվագարկիչի կոճակները (10 վրկ հետ/առաջ, նվագել/կանգնեցնել)։
+- `app/utils/video-dock/dock.ts` — Նվագող տեսանյութը տեղափոխում է անկյան փոքր նվագարկիչ և հետ։
+- `app/utils/video-dock/gestures.ts` — Անկյան պատուհանը քաշել, չափը փոխել, սեղմել։
+- `app/utils/video-dock/layout.ts` — Անկյան պատուհանի տեղը և չափը (հիշվում է բրաուզերում)։
 - `app/utils/video-frame.ts` — Տեսանյութի շապիկը (առաջին կադրից)։
 - `app/utils/video-position.ts` — Տեսանյութի վերջին դիրքը հիշելը։
 - `app/utils/web-push.ts` — Բրաուզերի ծանուցումները միացնելը։
@@ -432,6 +437,11 @@
 - `shared/search-correction.ts` — «Գուցե նկատի ունեիք…». սխալ գրված բառի ուղղում։
 - `shared/search-foreign.ts` — Այլ լեզուներով (անգլերեն, ռուսերեն…) որոնում։
 - `shared/telegram-bridge-contract.ts` — Կայքի և Telegram կամրջի ընդհանուր տիպերը (բաժիններ, գրառումներ)։
+- `shared/telegram-bridge-contract/categories.ts` — Կայքի 6 բաժինը և Telegram-ի թեմայից բաժին գտնելը։
+- `shared/telegram-bridge-contract/content.ts` — Գրառման մասերի տիպերը (ֆայլ, տեքստ, հարցում, վայր)։
+- `shared/telegram-bridge-contract/ids.ts` — Նյութի և թեմայի id-ներ և slug-եր ստեղծելը և կարդալը։
+- `shared/telegram-bridge-contract/post.ts` — Մեկ Telegram գրառման (նյութի) տիպը։
+- `shared/telegram-bridge-contract/search.ts` — Որոնման արդյունքի տիպերը և ստուգումը։
 - `shared/telegram-search.ts` — Telegram-ի տեքստի որոնման վերլուծություն և դասավորում։
 - `shared/theme.ts` — Թեմայի և տառաչափի տիպերը և սահմանները։
 - `shared/video-optimize.ts` — Տեսանյութերի սեղմման կանոնները։
