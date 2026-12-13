@@ -185,6 +185,11 @@
 - `app/data/people.ts` — Մարդկանց ցանկի էջի չափը։
 - `app/data/photo-normalize.server.ts` — Վերբեռնված նկարը պահելու տեսքի է բերում (HEIC → JPEG և այլն)։
 - `app/data/place-intake.server.ts` — Բոտի /place զրույցով եկած սրբավայրի առաջարկը։
+- `app/data/place-intake/model.server.ts` — /place հարցաշարի տիպերը, հարցերի հերթականությունը, կիսատ լրացման պահելը։
+- `app/data/place-intake/location.server.ts` — Տեղի կոորդինատները հղումից կամ թվերից և մարզի որոշումը։
+- `app/data/place-intake/questions.server.ts` — /place-ի ամեն հարցը իր կոճակներով և ամբողջ լրացման տեքստը։
+- `app/data/place-intake/continue.server.ts` — Ընթերցողի պատասխանը /place-ի ընթացիկ հարցին։
+- `app/data/place-intake/review.server.ts` — Ամփոփման կոճակները (ուղարկել, փոխել, չեղարկել) և թիմին ուղարկելը։
 - `app/data/place-web.server.ts` — Կայքի «Ավելացնել սրբավայր» ձևով եկած առաջարկը։
 - `app/data/places.server.ts` — Սրբավայրերը բազայից. ցանկ, մեկը, պահել, առաջարկներ։
 - `app/data/places/rows.server.ts` — Սրբավայրի տիպերը, բազայի տողը՝ սրբավայրի տեսքով, մարզի որոշումը։
