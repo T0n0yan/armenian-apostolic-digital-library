@@ -758,7 +758,7 @@ flowchart LR
   PRE -->|Ձևավորել| ED["3 բաժին՝ Ֆոն / Վերնագիր / Տեքստ<br/>չափը px-ով, էֆեկտ (Ստվեր/Լույս/Ոսկեզօծ) և ուժգնություն, գույն (Ավտո/պատրաստի/սեփական),<br/>տառատեսակ, շերտի ուժ, թռչնատառ, շրջանակը քաշել և լայնացնել (կպչում է մեջտեղին)"]
   ED --> PLAN["story-layout.ts. տողեր և էջեր<br/>(շատ ընտրվածը՝ մի քանի հավասար նկար)"]
   PRE --> PLAN
-  PLAN --> CV["story-render.ts. canvas → JPEG"]
+  PLAN --> CV["story-render.ts (մասերը՝ story-render/). canvas → JPEG"]
   CV -->|Հեռախոս| OS["Համակարգի «Կիսվել» ֆայլերով →<br/>Instagram / Facebook / Telegram story"]
   CV -->|Mini App| UP["/api/story-image → R2 stories/ →<br/>WebApp.shareToStory / downloadFile"]
   CV -->|Համակարգիչ| DL["Ներբեռնում"]
