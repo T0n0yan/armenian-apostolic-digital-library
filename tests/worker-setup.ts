@@ -43,5 +43,16 @@ export function telegramInitData(botToken: string, user: object, authDate = Math
   return values.toString();
 }
 
-// Ինչ է անում այս ֆայլը. կայքի Worker-ի ինտեգրացիոն թեստերի ընդհանուր մասը՝ Miniflare-ի գործարկում, migration-ներ և Telegram-ի initData։
+/** Մուտք Mini App-ով (/telegram/session). վերադարձնում է cookie-ն («անուն=արժեք»)՝ հաջորդ կանչերի համար։ */
+export async function signIn(mf: Miniflare, site: string, botToken: string, id: number) {
+  const session = await mf.dispatchFetch(`${site}/telegram/session`, {
+    method: "POST", headers: { "content-type": "application/json", origin: site },
+    body: JSON.stringify({ initData: telegramInitData(botToken, { id, first_name: "Fixture" }) }),
+  });
+  await session.arrayBuffer();
+  if (session.status !== 200) throw new Error(`մուտքը չստացվեց՝ ${session.status}`);
+  return (session.headers.get("set-cookie") ?? "").split(";", 1)[0]!;
+}
+
+// Ինչ է անում այս ֆայլը. կայքի Worker-ի ինտեգրացիոն թեստերի ընդհանուր մասը՝ Miniflare-ի գործարկում, migration-ներ, Telegram-ի initData և մուտք։
 // Կանչում են tests/telegram-bridge.test.ts և tests/worker-*.test.ts ֆայլերը։

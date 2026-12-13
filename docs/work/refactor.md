@@ -19,6 +19,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 - Ա4. webhook-ի թեստ — `chore/webhook-test`, staging
 - Ա6. իրավունքների թեստ — `chore/permission-test` (Ա4-ի շարունակությունը), staging
 - Ա3. մուտքի/ելքի թեստ — `chore/auth-test` (Ա6-ի շարունակությունը), staging
+- Ա5. անձնական API-ների թեստ — `chore/api-test` (Ա3-ի շարունակությունը), staging
 
 ## Հերթ
 
@@ -27,7 +28,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 - [ ] Ա2. `tests/telegram-bridge.test.ts`-ը բաժանել `worker-integration.test.ts`-ի (կայքը) և `bridge-http.test.ts`-ի (հին Bridge-ը)՝ առանց թեստերը փոխելու (236 թեստ մնում է)
 - [x] Ա3. Ինտեգրացիոն թեստ. մուտք (`/auth/telegram`, `/telegram/session`, `/auth/logout`)՝ `tests/worker-auth.test.ts`
 - [x] Ա4. Ինտեգրացիոն թեստ. `/telegram/webhook` (սխալ secret → մերժում)՝ `tests/worker-webhook.test.ts`. ընդհանուր մասը՝ `tests/worker-setup.ts` (Ա3, Ա5, Ա6-ի համար էլ)
-- [ ] Ա5. Ինտեգրացիոն թեստ. `/api/reminders`, `/api/push`, `/api/highlights`, `/api/saved-verses`
+- [x] Ա5. Ինտեգրացիոն թեստ. `/api/reminders`, `/api/push`, `/api/highlights`, `/api/saved-verses`՝ `tests/worker-personal-api.test.ts` (հյուր, ուրիշ կայք, մեկը չի տեսնում/ջնջում մյուսի տվյալները)
 - [x] Ա6. Ինտեգրացիոն թեստ. `/places/new` և ադմինի action առանց իրավունքի → 403՝ `tests/worker-permissions.test.ts` (հյուր, ընթերցող, ադմին առանց «places-delete»-ի, ուրիշ կայքից)
 - [ ] Ա7. `qa-ui-smoke.mjs`. որոնում և պահել/հանել
 - [x] Ա8. `ChatRoom` Durable Object-ի Miniflare թեստ (`tests/chat-room.test.ts`, 7 թեստ)՝ `workers/chat-room.ts`-ը բաժանելուց առաջ
