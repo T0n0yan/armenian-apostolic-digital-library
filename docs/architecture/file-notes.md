@@ -412,6 +412,11 @@
 - `app/auth/guides-admin.server.ts` — Ուղեցույցների խմբագրման իրավունքի ստուգում։
 - `app/auth/telegram-login.ts` — Telegram-ով մուտքի տվյալների ստուգումը (ստորագրությունը, ժամկետը)։
 - `app/auth/telegram-user.server.ts` — Մուտք գործած մարդը (Telegram կամ Google) և նրա նստաշրջանը։
+- `app/auth/telegram-user/crypto.server.ts` — Բոտի token, HMAC ստորագրություն, base64url։
+- `app/auth/telegram-user/init-data.server.ts` — Mini App-ի initData-ի ստուգումը։
+- `app/auth/telegram-user/login.server.ts` — Մուտքի ստեղծում (Mini App, Telegram Login) և `app_users`։
+- `app/auth/telegram-user/session.server.ts` — Ստորագրված session cookie-ն, ելք բոլոր սարքերից։
+- `app/auth/telegram-user/state.server.ts` — Ով է մուտք գործած, պարտադիր մուտք, նույն կայքից կանչ։
 - `app/hooks/use-back-to-close.ts` — «Հետ» կոճակը նախ փակում է բաց պատուհանը։
 - `app/hooks/use-dialog-focus.ts` — Պատուհանի ստեղնաշարի և screen reader-ի աջակցություն։
 - `app/hooks/use-long-press.ts` — Երկար սեղմում։

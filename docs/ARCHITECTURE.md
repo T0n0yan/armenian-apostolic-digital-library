@@ -430,7 +430,7 @@ flowchart TD
 ```
 
 - Մուտք չգործած ընթերցողը կարդում է ամեն ինչ. մուտքը պետք է միայն անձնական բաների համար։
-- Կոդը՝ `app/auth/telegram-user.server.ts` (session cookie, ստուգում, `app_users`), `telegram-login.ts` (Telegram Login-ի ստորագրություն), `google.server.ts` (Google), `admin.server.ts` (ադմին. մասերը՝ `admin/`. `require` ադմինի և իրավունքների ստուգում, `owner` տիրոջ հաշիվները, `access` Cloudflare Access, `cookie` ադմինի մենյուի cookie) և `auth-helpers.ts` (ընդհանուր՝ `toHex`, `constantTimeEqual`, `readCookie`)։
+- Կոդը՝ `app/auth/telegram-user.server.ts` (session cookie, ստուգում, `app_users`. մասերը՝ `telegram-user/`. `state` ով է մուտք գործած, `session` cookie, `login` մուտքի ստեղծում և `app_users`, `init-data` Mini App-ի ստորագրություն, `crypto` HMAC և base64url), `telegram-login.ts` (Telegram Login-ի ստորագրություն), `google.server.ts` (Google), `admin.server.ts` (ադմին. մասերը՝ `admin/`. `require` ադմինի և իրավունքների ստուգում, `owner` տիրոջ հաշիվները, `access` Cloudflare Access, `cookie` ադմինի մենյուի cookie) և `auth-helpers.ts` (ընդհանուր՝ `toHex`, `constantTimeEqual`, `readCookie`)։
 - **Այցերի վիճակագրությունը անանուն է** (`site_presence`). հաշվի հետ չի կապվում։ Migration 0077-ից պահվում է նաև
   մոտավոր տեղը՝ երկիր, մարզ, քաղաք և քաղաքի կետը (Cloudflare-ի `request.cf`, IP-ն չի պահվում)։
 
