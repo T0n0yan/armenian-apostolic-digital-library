@@ -580,6 +580,8 @@ flowchart LR
 Թիմի փակ խմբի բաժինները (`wrangler.jsonc` vars). `SUPPORT_TOPIC_SUPPORT`՝ Տեխնիկական, `SUPPORT_TOPIC_CONTACT`՝ Հարցեր և առաջարկներ, `SUPPORT_TOPIC_PLACES`՝ Սրբավայրեր, `SUPPORT_TOPIC_REGISTERED`՝ Գրանցվածներ։ Երբ մարդը մտնում է կայք կամ Mini App Telegram-ով, Telegram-ը բոտին ուղարկում է ծառայողական նշան (`write_access_allowed`). բոտը այն գրում է «Գրանցվածներ» բաժին («🆕 Գրանցվեց (կայք) · Անուն · #u…»), մարդուն ոչինչ չի պատասխանում։ Այդ տողին պատասխանելը, ինչպես մյուսներում, գնում է մարդուն։ Եթե բաժնի id-ն դեռ չկա, գրում է General։
 Ծառայողական նշանները (առանց տեքստի և մեդիայի, `hasReaderContent`) «Հարցեր և առաջարկներ» չեն ուղարկվում։
 
+Կոդը՝ `app/data/telegram-bot-replies.server.ts` (մուտք). մասերը՝ `app/data/telegram-bot-replies/`. `telegram` կարգավորումներ և API-ի կանչ, `answer` պատասխանները չատում և խմբերում, `group-welcome` խմբի ողջույնը, `webhook` webhook-ի միացում և վիճակ։
+
 ## 13. Բառարան
 
 ```mermaid
