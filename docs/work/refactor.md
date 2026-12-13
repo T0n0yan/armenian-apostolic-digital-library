@@ -122,7 +122,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 - [x] `services/telegram-bridge/src/app.ts` — 416 (ջնջված, Դ1)
 - [x] `app/utils/video-dock.ts` — 400 → 7 + `app/utils/video-dock/` (4000 փորձ jsdom-ում, 0 տարբերություն)
 - [ ] `app/routes/places.tsx` — 389
-- [ ] `workers/app.ts` — 387
+- [x] `workers/app.ts` — 387 → 91 + `workers/app/` 6 մաս (կեղծ cache/React Router, 30000 հարցում, 0 տարբերություն, Miniflare թեստերը կանաչ) staging
 - [x] `app/utils/prayer-layout.ts` — 372 → 8 + `app/utils/prayer-layout/`
 - [ ] `app/components/reminder-button.tsx` — 359 ⏸
 - [x] `app/auth/telegram-user.server.ts` — 340 → 5 մաս (իրական HMAC, 3000 փորձ, 0 տարբերություն) [#301](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/301)
