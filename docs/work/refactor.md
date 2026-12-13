@@ -10,12 +10,17 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 ուստի սպասում է, մինչև «Կարգեր և վարքեր»-ը պռոդ գնա։ Ստուգված 2026-12-13. ⏸-ը հանվել է այն ֆայլերից, որոնք ոչ անավարտ ճյուղերում, ոչ `staging`-ում փոխված չեն։ Սկսելուց առաջ նորից ստուգել. `git diff --quiet origin/main...origin/staging -- <ֆայլ>` (և նույնը `feat/spiritual-guide`-ի համար)։
 
 ## Հիմա
-- `app/auth/telegram-user.server.ts` բաժանում, ճյուղ `chore/telegram-user-split`
+- (ոչինչ. հաջորդ չատը սկսում է 6-րդ կետից)
 
 ## Հաջորդ չատի համար (հանձնում, 2026-12-13)
-Վիճակը. բոլոր ավարտված քայլերը պռոդում են (#278–#294), staging-ում մաքրման անավարտ ճյուղ **չկա**։
-Ստորև նշված ֆայլերը (առանց ⏸) փոխված չեն ոչ անավարտ բաժիններում (`feat/spiritual-guide`, `feat/church-vessels-3d`,
-3D եկեղեցիներ), ոչ `staging`-ում. դրանք կարելի է բաժանել հիմա՝ առանց conflict-ի։
+Վիճակը (2026-12-13, երեկո). պռոդում են #278–#297 (վերջինները՝ video-dock, telegram-bridge-contract, reminders)։
+**Staging-ում են, սպասում են տիրոջ «հանիր պռոդ»-ին** (ամեն մեկը իր ճյուղով, ապացույցը՝ commit-ում և ստորև).
+`chore/saved-materials-split`, `chore/admin-auth-split`, `chore/telegram-user-split`, `chore/mock-adapter-split`,
+`chore/cloud-sync-split`, `chore/cloud-target-split`, `chore/gramjs-adapter-split`։ Պռոդ հանելիս՝ մեկ առ մեկ.
+`docs/ARCHITECTURE.md`-ի և այս ֆայլի conflict-ներում պահել երկու կողմը (պարբերությունների միջև դատարկ տող)։
+`chore/saved-materials-split`-ի այս ֆայլում արդեն նշված են reminders/saved-materials-ի `[x]`-երը։
+Ստորև նշված ֆայլերը (առանց ⏸) փոխված չեն ոչ անավարտ բաժիններում (`feat/spiritual-guide`, `feat/church-vessels-3d`),
+ոչ `staging`-ում. սկսելուց առաջ նորից ստուգել `git diff --quiet origin/main...origin/<ճյուղ> -- <ֆայլ>`-ով։
 
 **Ինչ անել, այս հերթով** (ամենաանվտանգից դեպի ամենազգայունը).
 1. ✅ Ա2 (պռոդում, [#291](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/291)), Ա2բ՝ մեծ թեստի վերագրում (պռոդում, [#292](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/292))։
@@ -23,9 +28,10 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 3. Մաքուր ֆունկցիաներով ֆայլեր. ✅ `story-render.ts` ([#294](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/294)), ✅ `video-dock.ts` ([#295](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/295)), ✅ `telegram-bridge-contract.ts` ([#296](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/296))։
    Նմուշ. story-render-ի համեմատությունը արվել է canvas-ի կանչերը գրանցող Proxy-ով (հին ֆայլի պատճենը՝ ժամանակավոր `app/utils/zz-*.ts`)։
    Համեմատության script-ը պահել scratchpad-ում և ջնջելուց առաջ մեկ «մուտացիայով» ստուգել, որ այն տարբերություն նկատում է։
-4. Սերվերային. `app/data/reminders.server.ts`, `app/data/saved-materials.server.ts`, `app/auth/admin.server.ts`,
-   `app/auth/telegram-user.server.ts` (մուտք. ամենազգույշը, թեստերը՝ `tests/worker-auth.test.ts`)։
-5. Համաժամեցում. `wrangler-cloud-target.ts`, `cloud-sync.ts`, `gramjs-adapter.ts`, `mock-adapter.ts`։
+4. ✅ Սերվերային (reminders՝ պռոդում #297, մյուս երեքը՝ staging-ում)։
+5. ✅ Համաժամեցում (4-ն էլ staging-ում, dry-run-ները՝ `"failed":false`, 287 նյութ)։
+   Նմուշ համեմատության համար. esbuild-ով հին և նոր տարբերակը, կեղծ wrangler/Telegram (`telegram-client`-ը
+   փոխարինվում է shim-ով, `teleproto`-ն՝ external), seeded RNG, ամեն կանչի և արդյունքի գրանցում։
 6. Սրբավայրեր. `app/data/places.server.ts`, `app/data/place-intake.server.ts`, `app/data/telegram-bot-replies.server.ts`,
    `workers/app.ts` (Worker-ի մուտքը. Miniflare թեստերը պարտադիր)։
 7. UI (վերջում). Բ3 `currentTheme`, `highlight-layer.tsx`, `places-map.tsx`, `visitor-map.tsx`, `app/routes/places.tsx`,
