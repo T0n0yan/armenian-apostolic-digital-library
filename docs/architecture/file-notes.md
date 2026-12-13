@@ -473,6 +473,10 @@
 - `services/telegram-bridge/src/chat-discovery.ts` — Գտնում է հասանելի Telegram խմբերը։
 - `services/telegram-bridge/src/cloud-import.ts` — Ամբողջական ներմուծում ամպ (մեկնարկային)։
 - `services/telegram-bridge/src/cloud-sync.ts` — Sync-ի սիրտը. կարդում է գրառումները, մշակում, գրում D1 և R2։
+- `services/telegram-bridge/src/cloud-sync/hash.ts` — Գրառման hash-ը, R2-ի ֆայլի բանալին, սխալի կոդը։
+- `services/telegram-bridge/src/cloud-sync/post.ts` — Մեկ գրառման համաժամեցումը և հեղինակի թույլտվությունը։
+- `services/telegram-bridge/src/cloud-sync/run.ts` — Ամբողջ համաժամեցումը և կենդանի փոփոխությունները։
+- `services/telegram-bridge/src/cloud-sync/types.ts` — Համաժամեցման տիպերը և պահեստի սահմանը։
 - `services/telegram-bridge/src/config.ts` — Կամրջի կարգավորումները և սահմանները։
 - `services/telegram-bridge/src/diagnose-topic.ts` — Ստուգում է, թե թեմայի որ գրառումն ինչու չկա կայքում։
 - `services/telegram-bridge/src/discover-chats.ts` — Տպում է հասանելի խմբերի ցանկը։
