@@ -1,17 +1,8 @@
+import { constantTimeEqual, toHex } from "./auth-helpers";
+
 const encoder = new TextEncoder();
 // Browser login-ը (oauth.telegram.org) հետ է գալիս անմիջապես. 15 րոպեից ավելի հին proof չենք ընդունում (A-09)։
 const MAX_AGE_SECONDS = 60 * 15;
-
-function toHex(bytes: Uint8Array) {
-  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
-}
-
-function constantTimeEqual(left: string, right: string) {
-  if (left.length !== right.length) return false;
-  let difference = 0;
-  for (let index = 0; index < left.length; index += 1) difference |= left.charCodeAt(index) ^ right.charCodeAt(index);
-  return difference === 0;
-}
 
 /**
  * The Telegram Login (oauth.telegram.org) result, checked with the bot token as Telegram describes:
@@ -38,3 +29,6 @@ export async function validateTelegramLoginData(data: Record<string, unknown>, b
   if (!displayName) return null;
   return { id: `telegram:${fields.id}`, telegramId: fields.id, displayName, username: fields.username?.trim().slice(0, 64) || null };
 }
+
+// Ինչ է անում այս ֆայլը. ստուգում է Telegram Login-ի (oauth.telegram.org) պատասխանի ստորագրությունը և թարմությունը։
+// Կանչում է app/auth/telegram-user.server.ts-ը (և tests/telegram-login.test.ts-ը)։

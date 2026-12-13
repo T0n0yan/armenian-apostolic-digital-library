@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
-import { createHmac } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import test from "node:test";
 
 import { Miniflare, convertV4MiniflareOptions } from "miniflare";
+
+import { applyMigrations, telegramInitData as initDataFor } from "./worker-setup";
 import { mediaInventoryPage } from "../app/data/media-inventory.server";
 
 import { isRetryableMediaError, mediaPlaybackStateForEvent, mediaSources } from "../app/utils/media-playback";
@@ -26,14 +27,6 @@ import {
   setNavigationCacheScope,
   writeNavigationCache,
 } from "../app/utils/navigation-cache";
-
-/** «;»-ով բաժանված մասերը՝ trigger-ի BEGIN…END մարմինը մեկ statement (wrangler-ը նույնն է անում)։ */
-function joinTriggerBodies(statements: string[], part: string) {
-  const last = statements.at(-1);
-  if (last !== undefined && /\bCREATE\s+TRIGGER\b/iu.test(last) && !/\bEND\s*$/iu.test(last)) statements[statements.length - 1] = `${last};${part}`;
-  else statements.push(part);
-  return statements;
-}
 
 const ROOT = resolve(import.meta.dirname, "..");
 const BRIDGE_SECRET = "fixture_bridge_secret_000000000000000000";
@@ -243,13 +236,7 @@ test("cloud library migration is additive and keeps public/private data separate
   assert.doesNotMatch(sql, /\b(?:app_users|saved_materials|personal_note|init_data)\b/iu);
 });
 
-function telegramInitData(user: object, authDate = Math.floor(Date.now() / 1_000)) {
-  const values = new URLSearchParams({ auth_date: String(authDate), query_id: "fixture-query", user: JSON.stringify(user) });
-  const check = [...values.entries()].sort(([left], [right]) => left.localeCompare(right)).map(([key, value]) => `${key}=${value}`).join("\n");
-  const secret = createHmac("sha256", "WebAppData").update(BOT_TOKEN).digest();
-  values.set("hash", createHmac("sha256", secret).update(check).digest("hex"));
-  return values.toString();
-}
+const telegramInitData = (user: object, authDate?: number) => initDataFor(BOT_TOKEN, user, authDate);
 
 test("resolved-only Worker caches never share pending request operations", async () => {
   const cache = new ResolvedTtlCache<string, ReadonlyArray<string>>(4);
@@ -621,11 +608,7 @@ test("cloud library flows through Worker loaders, SSR, bookmark references and p
 
   const database = await mf.getD1Database("DB");
   const mediaBucket = await mf.getR2Bucket("MEDIA");
-  for (const migration of readdirSync(resolve(ROOT, "migrations")).filter((name) => name.endsWith(".sql")).sort()) {
-    const statements = readFileSync(resolve(ROOT, "migrations", migration), "utf8")
-      .replace(/^\s*--.*$/gmu, "").split(";").reduce(joinTriggerBodies, [] as string[]).map((statement) => statement.trim()).filter(Boolean);
-    for (const statement of statements) await database.prepare(statement).run();
-  }
+  await applyMigrations(database);
   await seedCloudLibrary(database, mediaBucket as unknown as TestR2Bucket);
 
   const referenced = await database.prepare("SELECT r2_key AS key FROM library_media WHERE r2_key IS NOT NULL LIMIT 1").first<{ key: string }>();
@@ -1059,11 +1042,7 @@ test("production-like SSR bursts isolate client aborts without hanging healthy r
   context.after(() => mf.dispose());
   const database = await mf.getD1Database("DB");
   const mediaBucket = await mf.getR2Bucket("MEDIA");
-  for (const migration of readdirSync(resolve(ROOT, "migrations")).filter((name) => name.endsWith(".sql")).sort()) {
-    const statements = readFileSync(resolve(ROOT, "migrations", migration), "utf8")
-      .replace(/^\s*--.*$/gmu, "").split(";").reduce(joinTriggerBodies, [] as string[]).map((statement) => statement.trim()).filter(Boolean);
-    for (const statement of statements) await database.prepare(statement).run();
-  }
+  await applyMigrations(database);
   await seedCloudLibrary(database, mediaBucket as unknown as TestR2Bucket);
 
   const routes = [

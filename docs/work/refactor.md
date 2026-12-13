@@ -10,7 +10,10 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 ուստի սպասում է, մինչև «Կարգեր և վարքեր»-ը պռոդ գնա։
 
 ## Հիմա
-- Բ8. `MEDIA_DIRECT_FROM`-ի հեռացում — `chore/media-direct-from`, staging
+- Staging-ում են (պռոդ՝ տիրոջ խոսքով). `chore/namak-tidy` (Դ2), `chore/chat-room-test` (Ա8), `chore/chat-room-split`,
+  `chore/auth-helpers` (Բ5), `chore/media-direct-from` (Բ8), `chore/use-signed-in` (Բ4),
+  `chore/webhook-test` → `chore/permission-test` → `chore/auth-test` → `chore/api-test` (Ա4, Ա6, Ա3, Ա5՝ իրար շարունակություն),
+  `chore/search-split`
 
 ## Հերթ
 
@@ -31,7 +34,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 - [ ] Բ5. `constantTimeEqual`, `toHex`, `readCookie` → մեկ ֆայլ `app/auth/`-ում
 - [ ] Բ6. `isLocalDevelopmentRequest` (երկու տարբերակ, նախ համեմատել տող առ տող, պահել ավելի խիստը)
 - [ ] Բ7. `yerevanDay` (4 տարբերակ) ⏸
-- [x] Բ8. `MEDIA_DIRECT_FROM` var-ը (ամսաթիվը անցել է) հանված է `wrangler.jsonc`-ից և `media-url.server.ts`-ից. նկարները առաջվա պես media.apostolic.am-ից
+- [ ] Բ8. `MEDIA_DIRECT_FROM` var-ը (ամսաթիվը անցել է)
 
 ### Գ. Կապերի քանդում
 - [~] Գ1. Որոնման վիճակագրության բանալին՝ առանձին `SEARCH_ANALYTICS_SECRET` (հինը fallback). secret-ը դնում է տերը
@@ -115,6 +118,9 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 6. Staging-ը և պռոդը նույն `VAPID_PUBLIC_KEY`-ն ունեն։ Առաջարկ. staging-ին առանձին բանալի (տերը է դնում Cloudflare-ում), ցածր առաջնահերթություն։
 
 ## Կարևոր մյուսների համար
+- 2026-12-13. `workers/chat-room.ts`-ը և `shared/telegram-search.ts`-ը բաժանված են staging-ում (`workers/chat-room/`,
+  `shared/telegram-search/`). մինչև պռոդ այդ ֆայլերը մի փոխեք, թե չէ conflict կլինի։ Որոնման ներմուծումները մնում են
+  `shared/telegram-search`-ից։ Worker-ի ինտեգրացիոն թեստերի ընդհանուր մասը՝ `tests/worker-setup.ts` (staging)։
 - 2026-12-12. ամեն ֆայլի վերջում, որին դիպչում ենք, մեկնաբանություն «Ինչ է անում այս ֆայլը» (`CLAUDE.md` «Clean code»)։
 - 2026-12-12. նոր կոդում ֆայլը՝ առավելագույնը 200 տող։ 200-ից մեծ ֆայլին տող մի ավելացրեք, նախ այն բաժանեք (`CLAUDE.md` «Clean code»)։
 

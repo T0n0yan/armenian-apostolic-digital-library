@@ -1,6 +1,7 @@
 import { env } from "cloudflare:workers";
 
 import { cacheEpoch } from "../data/site-refresh.server";
+import { constantTimeEqual, readCookie, toHex } from "./auth-helpers";
 import { validateTelegramLoginData } from "./telegram-login";
 
 type TelegramEnvironment = Env & {
@@ -89,19 +90,6 @@ async function signHmac(key: Uint8Array, value: Uint8Array) {
     ["sign"],
   );
   return new Uint8Array(await crypto.subtle.sign("HMAC", cryptoKey, valueBuffer));
-}
-
-function toHex(bytes: Uint8Array) {
-  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
-}
-
-function constantTimeEqual(left: string, right: string) {
-  if (left.length !== right.length) return false;
-  let difference = 0;
-  for (let index = 0; index < left.length; index += 1) {
-    difference |= left.charCodeAt(index) ^ right.charCodeAt(index);
-  }
-  return difference === 0;
 }
 
 function encodeBase64Url(value: string) {
@@ -195,15 +183,6 @@ export async function createTelegramLoginSession(request: Request, data: Record<
   const cookie = await createSessionCookie(request, { ...user, provider: "telegram" });
   if (!cookie) return null;
   return { user: { ...user, source: "telegram" as const }, cookie };
-}
-
-function readCookie(request: Request, name: string) {
-  const cookies = request.headers.get("cookie") ?? "";
-  for (const cookie of cookies.split(";")) {
-    const [cookieName, ...valueParts] = cookie.trim().split("=");
-    if (cookieName === name) return valueParts.join("=");
-  }
-  return null;
 }
 
 async function readSignedSession(request: Request, botToken: string) {
@@ -354,3 +333,6 @@ export async function upsertAppUser(
     .bind(user.id, user.telegramId, user.displayName, user.username)
     .run();
 }
+
+// Ինչ է անում այս ֆայլը. ընթերցողի մուտքը (Telegram Mini App, Telegram Login, Google)՝ ստորագրված session cookie,
+// ստուգում, ելք և app_users աղյուսակը։ Կանչում են root.tsx-ը, մուտքի route-երը և բոլոր այն էջերը, որ ճանաչում են ընթերցողին։
