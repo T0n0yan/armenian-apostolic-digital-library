@@ -10,8 +10,6 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 ուստի սպասում է, մինչև «Կարգեր և վարքեր»-ը պռոդ գնա։
 
 ## Հիմա
-- Դ1. հին HTTP Bridge սերվերի ջնջում — `chore/remove-bridge-server`, staging
-- Դ4. հին լոգոների ջնջում — `chore/remove-old-logos`, staging
 
 ## Հերթ
 
@@ -123,3 +121,5 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 - 2026-12-12 — Ա1. smoke-ի ընդլայնում (`chore/refactor-smoke`)
 - 2026-12-12 — Քայլ 0. «Clean code» կանոն և այս ցանկը (#269)
 - 2026-12-13 — Գ1. որոնման վիճակագրության առանձին բանալի `SEARCH_ANALYTICS_SECRET` — [#270](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/270)
+- 2026-12-13 — Դ1. հին HTTP Bridge սերվերը ջնջված է — [#273](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/273)
+- 2026-12-13 — Դ4. հին լոգոները ջնջված են — [#274](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/274)

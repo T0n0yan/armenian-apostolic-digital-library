@@ -1,7 +1,6 @@
 # Ինտեգրացիաներ
 
 ## Հիմա
-- IndexNow. նոր էջերը ավտոմատ Bing/Yandex-ին (`scripts/indexnow.ts`, `indexnow.yml`) — `feat/indexnow`, staging։ Աշխատում է միայն պռոդից հետո (workflow_run-ը կարդում է main-ը)
 Մաքրված է 2026-11-28/29-ին. WebStorm/macOS տեղական գործարկումը պետք չէ (տիրոջ որոշում, 11-29, `docs/qa/WEBSTORM-LOCAL.md`-ը հնացած է). անվճար պլանի վահանակը (`/admin/usage`) և սրբավայրերի քարտեզը արդեն production-ում են։
 
 ## Հերթ
@@ -15,6 +14,7 @@
 9. **AI ռոբոտներ, տիրոջ որոշում (2026-11-29). թույլ տալ ընտրովի, Gemini-ին՝ նույնպես։** Cloudflare-ի «Block AI bots»-ը հիմա robots.txt-ում արգելում է բոլորին։ Թույլ տալ (պատասխանում և հղում են տալիս)՝ `Google-Extended` (Gemini), `OAI-SearchBot`, `ChatGPT-User`, `PerplexityBot`, `Claude-SearchBot`, `Claude-User`։ Արգելված թողնել (միայն ուսուցման համար են հավաքում)՝ `GPTBot`, `ClaudeBot`, `CCBot`, `Bytespider`, `meta-externalagent`, `Applebot-Extended`, `Amazonbot`, `cohere-ai` և այլն։ Տերը փոխում է ինքը Cloudflare dashboard-ում (apostolic.am → AI Crawl Control → Crawlers, ամեն մեկի համար Allow/Block)։ Հետո ստուգել `https://apostolic.am/robots.txt`-ը։ Կոդ չի պահանջվում։
 
 ## Արված
+- 2026-12-13 — IndexNow. նոր էջերը ավտոմատ Bing/Yandex-ին (`scripts/indexnow.ts`, `indexnow.yml`, պռոդի Deploy-ից և Cloud sync-ից հետո) — [#275](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/275)
 - 2026-12-13 — Google Search Console. apostolic.am-ը և sitemap-ը ավելացված են (տերը)։
 - 2026-10-23 — Բոտը գլխավոր խմբում ադմին է (Pin messages, Allow Groups-ը հետո անջատված)։ Ողջույնը նկարով և կոճակներով («Բացել Telegram-ում», «Բացել բրաուզերում», «Կապ մեզ հետ») հրապարակվեց և ամրացվեց առանց ծանուցման. տեքստը խմբագրվում է /admin → «Ողջույն խմբում» (`site_settings.group_welcome`) ([#36](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/36), [#39](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/39))։ Խմբի նկարագրությունը թարմացված է։
 - 2026-10-23 — Տիրոջ ցուցակը՝ օրվա ընթերցման նկարում միայն ենթավերնագիրը (չկա՝ ընթերցումները), «Լսել», հավելվածի լրիվ անունը, թռչնագրի նախաբեռնում, կարգավորումները մեկ տողով, footer-ի տարածություն, Կապ էջի հասցեի պատճենում, նոր աղավնի ամենուր (`scripts/build-brand-assets.py`) ([#28](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/28))։ «Բագեր» և «Նոր հնարավորություններ» չաթերը փակված էին, արվեց այստեղ։
@@ -22,9 +22,9 @@
 - 2026-10-23 — BotFather՝ «Գրադարան» menu button և Main Mini App → https://apostolic.am։
 - 2026-10-23 — Support խումբը ստեղծված է (տերը)՝ Topics միացված, երկու բոտն էլ ադմին են (Delete messages, Manage topics)։
 - 2026-10-23 — BotFather `/setdomain`՝ staging բոտ → staging.apostolic.am, @armenian_apostolic_church_bot → apostolic.am. Telegram-ով մուտքը աշխատում է երկու կայքում էլ։
-- 2026-10-23 — Երեք էլ. հասցե կայքում՝ contact@ (հարցեր), support@ (տեխնիկական), info@ (պաշտոնական, գաղտնիություն). թողարկվեց #24-ով։
 
 ## Կարևոր մյուսների համար
+- 2026-12-13 — IndexNow-ի բանալին՝ `public/b2abc6515003d829feade99dabf0c584.txt` (գաղտնի չէ)։ Այն մի ջնջեք և մի վերանվանեք, այլապես Bing/Yandex-ը կմերժեն։
 - 2026-10-28 — Տիրոջ նոր պահանջը՝ հաշվիչների ակտիվացումը հետաձգել։ Ենթակառուցվածքային/production յուրաքանչյուր քայլից առաջ ներկայացնել կոնկրետ առաջարկը և սպասել տիրոջ ընտրությանը։ WebStorm local ուղեցույց՝ [WEBSTORM-LOCAL.md](../qa/WEBSTORM-LOCAL.md)։ Cloud-ում development սերվերը ստուգված է՝ գլխավոր/բաժին/նյութ HTTP 200, սակայն օգտագործողի համակարգչի գործարկումը դեռ չի ստուգվել։
 - 2026-10-28 — Անվճար պլանի աշխատանքի ամբողջ հանձնման փաստաթուղթը՝ [FREE-TIER-REVIEW.md](../qa/FREE-TIER-REVIEW.md)։ Նոր `/admin/usage` և `/admin/media-inventory` էջերը միայն owner-ին են։ Analytics-ի համար առանձին Worker secret է պետք. թվերը դեռ live չեն ստուգվել։ Backup workflow-ը առանց կարգավորման բաց է թողնվում։
 - Խմբի բոլոր թեմաները փակ են. «փակ» նշանակում է միայն «գրում են ադմինները», կայքում այն ցույց տալ պետք չէ։

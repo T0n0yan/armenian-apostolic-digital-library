@@ -1,10 +1,10 @@
 ## Ֆայլերի ցուցակ
 
-Կայքի բոլոր 677 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
+Կայքի բոլոր 663 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
 
-> Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 35։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
+> Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 37։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
 
-### Արմատ. կարգավորումներ · 17
+### Արմատ. կարգավորումներ · 15
 
 - **`.dev.vars.example`** — Համակարգչում կայքը աշխատեցնելու գաղտնի փոփոխականների օրինակ (իսկական արժեքներ չկան)։
 - **`.dockerignore`** — Ինչ ֆայլեր չպետք է ընկնեն Docker-ի նկարի մեջ (կամրջի համար)։
@@ -14,8 +14,6 @@
 - **`CLAUDE.md`** — Claude-ի աշխատանքի կանոնները այս նախագծում (լեզու, staging/production, ստուգումներ)։
 - **`README.md`** — Նախագծի ընդհանուր նկարագրությունը GitHub-ում։
 - **`package.json`** — Նախագծի անձնագիրը. ինչ գրադարաններ են պետք և հրամանները (`pnpm dev`, `pnpm build`, `pnpm test`)։
-- **`package.json`** — Նախագծի անձնագիրը. ինչ գրադարաններ են պետք և հրամանները (`pnpm dev`, `pnpm build`, `pnpm test`)։
-- **`package.json`** — Նախագծի անձնագիրը. ինչ գրադարաններ են պետք և հրամանները (`pnpm dev`, `pnpm build`, `pnpm test`)։
 - **`pnpm-workspace.yaml`** — Ասում է pnpm-ին, որ Telegram-ի կամուրջը (`services/telegram-bridge`) առանձին փաթեթ է նույն նախագծում։
 - **`react-router.config.ts`** — React Router-ի կարգավորումը (էջերը սերվերում են նկարվում՝ SSR)։
 - **`tsconfig.cloudflare.json`** — TypeScript-ը կայքի և Worker-ի կոդի համար։
@@ -24,7 +22,7 @@
 - **`vite.config.ts`** — Կայքը հավաքելու (build) կարգավորումը. React Router, Tailwind, Cloudflare։
 - **`wrangler.jsonc`** — Cloudflare-ի կարգավորումը. Worker-ի անունը, բազաները (D1), պահեստները (R2), cron-ները, Durable Object-ները, staging և production միջավայրերը։
 
-### Էջեր և API-ներ (app/routes) · 108
+### Էջեր և API-ներ (app/routes) · 106
 
 - **`app/routes.ts`** — Հասցեների ցուցակը. որ հասցեն որ ֆայլն է բացում։ Նոր էջը նախ գրվում է այստեղ։
 - **`app/routes/about.tsx`** — «Մեր մասին» էջը։ Հասցե՝ `/mer-masin`։
@@ -123,8 +121,6 @@
 - **`app/routes/search-page.ts`** — API. որոնման արդյունքների հաջորդ էջը (երբ ոլորում եք ներքև)։ Հասցե՝ `/api/search-page`։
 - **`app/routes/search-suggestions.ts`** — API. գրելիս առաջարկվող բառերը։ Հասցե՝ `/api/search-suggestions`. Աղյուսակներ՝ `library_materials`, `library_topics`։
 - **`app/routes/search.tsx`** — Որոնման էջը (գրադարան + «Կարգեր և վարքեր»)։ Հասցե՝ `/search`։
-- **`app/routes/search.tsx`** — Որոնման էջը (գրադարան + «Կարգեր և վարքեր»)։ Հասցե՝ `/search`։
-- **`app/routes/search.tsx`** — Որոնման էջը (գրադարան + «Կարգեր և վարքեր»)։ Հասցե՝ `/search`։
 - **`app/routes/settings.tsx`** — Կարգավորումներ. թեմա, տառաչափ, տառատեսակ, անիմացիաներ։ Հասցե՝ `/settings`։
 - **`app/routes/sitemap.ts`** — sitemap.xml. Google-ի համար կայքի բոլոր հանրային էջերի ցանկը։ Հասցե՝ `/sitemap.xml`. Աղյուսակներ՝ `library_materials`, `library_media`, `library_topics`։
 - **`app/routes/story-image.ts`** — Story-ի ժամանակավոր նկարը տալիս է Telegram-ին։ Հասցե՝ `/story/:file`։
@@ -135,7 +131,7 @@
 - **`app/routes/telegram-webhook.ts`** — Բոտի «դուռը». Telegram-ը այստեղ է ուղարկում խմբի նոր գրառումները և բոտին գրած հաղորդագրությունները։ Հասցե՝ `/telegram/webhook`։
 - **`app/routes/verse.tsx`** — Սաղմոսի մեկ համարի էջը (կիսվելու և հղման նախադիտման համար)։ Հասցե՝ `/:section/:item/:verse`։
 
-### Տվյալներ և սերվերի տրամաբանություն (app/data) · 74
+### Տվյալներ և սերվերի տրամաբանություն (app/data) · 73
 
 - **`app/data/account-links.server.ts`** — Google և Telegram հաշիվները միացնելը մեկ մարդու տակ (տեղափոխում է պահածներ, նշումներ…)։ Օգտագործում են (2)՝ `routes/auth-google-callback.ts`, `routes/auth-telegram.tsx`. Աղյուսակներ՝ `account_links`, `app_users`, `reading_reminders`. Թեստ՝ `tests/account-links.test.ts`։
 - **`app/data/calendar.server.ts`** — Տոնացույցի ձեռքով ուղղումները բազայում։ Օգտագործում են (5)՝ `data/church-index.server.ts`, `routes/admin-calendar.tsx`, `routes/church-calendar.tsx`, `routes/church.tsx` և ևս 1. Աղյուսակներ՝ `calendar_days`։
@@ -208,7 +204,6 @@
 - **`app/data/sunday-notify.server.ts`** — Կիրակնօրյա ծանուցումը (կիրակի ~13:00) խմբերով ուղարկելը։ Օգտագործում են (1)՝ `workers/clock.ts`. Աղյուսակներ՝ `push_subscriptions`։
 - **`app/data/telegram-bot-replies.server.ts`** — Բոտի պատասխանները (/start, /place, աջակցություն, խմբի նոր գրառում)։ Օգտագործում են (4)՝ `data/place-web.server.ts`, `routes/admin.tsx`, `routes/telegram-webhook.ts`, `workers/app.ts`. Աղյուսակներ՝ `site_settings`։
 - **`app/data/telegram-bot.server.ts`** — Բոտի անունը և Mini App-ի հղումը։ Օգտագործում են (1)՝ `routes/telegram-link.ts`։
-- **`app/data/telegram-bridge-config.server.ts`** — Telegram կամրջի կարգավորումները կարդում է։ Թեստ՝ `tests/telegram-bridge.test.ts`։
 - **`app/data/visitors.server.ts`** — Իրական այցելուների (օրերով) և ռոբոտների էջերի գրառումն ու թվերը։ Օգտագործում են (3)՝ `data/presence.server.ts`, `routes/presence.ts`, `workers/app.ts`. Աղյուսակներ՝ `bot_hits`, `visitor_days`։
 - **`app/data/web-push.server.ts`** — Բրաուզերի ծանուցումներ ուղարկելը (Web Push, գաղտնագրումով)։ Օգտագործում են (4)՝ `data/reminders.server.ts`, `data/sunday-notify.server.ts`, `workers/chat-room.ts`, `workers/clock.ts`. Թեստ՝ `tests/web-push.test.ts`։
 
@@ -454,44 +449,38 @@
 
 ### Ընդհանուր կոդ (shared) · 9
 
-- **`shared/async-lifecycle.ts`** — Միաժամանակյա հարցումների միավորում և ժամանակավոր քեշ։ Օգտագործում են (2)՝ `bridge/app.ts`, `bridge/gramjs-adapter.ts`. Թեստ՝ `tests/telegram-bridge.test.ts`։
+- **`shared/async-lifecycle.ts`** — Միաժամանակյա հարցումների միավորում և ժամանակավոր քեշ։ Օգտագործում են (1)՝ `bridge/gramjs-adapter.ts`. Թեստ՝ `tests/telegram-bridge.test.ts`։
 - **`shared/audio-optimize.ts`** — Ձայնագրությունների սեղմման կանոնները։ Օգտագործում են (1)՝ `scripts/optimize-videos.ts`. Թեստ՝ `tests/audio-optimize.test.ts`։
 - **`shared/navigation-state.ts`** — Արդյոք էջի անցում է ընթանում։ Օգտագործում են (3)՝ `components/category-cards.tsx`, `components/material-result-card.tsx`, `routes/home.tsx`. Թեստ՝ `tests/telegram-bridge.test.ts`։
 - **`shared/search-correction.ts`** — «Գուցե նկատի ունեիք…». սխալ գրված բառի ուղղում։ Օգտագործում են (2)՝ `data/search-correction.server.ts`, `routes/search.tsx`. Թեստ՝ `tests/search-correction.test.ts`։
 - **`shared/search-foreign.ts`** — Այլ լեզուներով (անգլերեն, ռուսերեն…) որոնում։ Օգտագործում են (1)՝ `utils/local-search.ts`։
-- **`shared/telegram-bridge-contract.ts`** — Կայքի և Telegram կամրջի ընդհանուր տիպերը (բաժիններ, գրառումներ)։ Օգտագործում են (57)՝ `components/category-icon.tsx`, `components/material-result-card.tsx`, `components/page-skeleton.tsx`, `components/section-header.tsx` և ևս 53. Թեստ՝ `tests/cloud-sync-policy.test.ts`, `tests/content-category.test.ts`, `tests/telegram-bridge-live.test.ts` և ևս 1։
-- **`shared/telegram-search.ts`** — Telegram-ի տեքստի որոնման վերլուծություն և դասավորում։ Օգտագործում են (14)՝ `components/search-suggestions.tsx`, `data/cloud-library.server.ts`, `data/material-content.server.ts`, `data/saved-materials.server.ts` և ևս 10. Թեստ՝ `tests/folded-matches.test.ts`, `tests/search-quality.test.ts`, `tests/telegram-bridge.test.ts`։
+- **`shared/telegram-bridge-contract.ts`** — Կայքի և Telegram կամրջի ընդհանուր տիպերը (բաժիններ, գրառումներ)։ Օգտագործում են (54)՝ `components/category-icon.tsx`, `components/material-result-card.tsx`, `components/page-skeleton.tsx`, `components/section-header.tsx` և ևս 50. Թեստ՝ `tests/cloud-sync-policy.test.ts`, `tests/content-category.test.ts`, `tests/telegram-bridge.test.ts`։
+- **`shared/telegram-search.ts`** — Telegram-ի տեքստի որոնման վերլուծություն և դասավորում։ Օգտագործում են (12)՝ `components/search-suggestions.tsx`, `data/cloud-library.server.ts`, `data/material-content.server.ts`, `data/saved-materials.server.ts` և ևս 8. Թեստ՝ `tests/folded-matches.test.ts`, `tests/search-quality.test.ts`, `tests/telegram-bridge.test.ts`։
 - **`shared/theme.ts`** — Թեմայի և տառաչափի տիպերը և սահմանները։ Օգտագործում են (2)՝ `components/settings-panel.tsx`, `utils/theme.ts`. Թեստ՝ `tests/search-quality.test.ts`, `tests/telegram-bridge.test.ts`։
 - **`shared/video-optimize.ts`** — Տեսանյութերի սեղմման կանոնները։ Օգտագործում են (2)՝ `scripts/optimize-videos.ts`, `shared/audio-optimize.ts`. Թեստ՝ `tests/video-optimize.test.ts`։
 
-### Telegram-ի կամուրջ (services/telegram-bridge) · 24
+### Telegram-ի կամուրջ (services/telegram-bridge) · 18
 
 - **`services/telegram-bridge/.env.example`** — Կամրջի փոփոխականների օրինակ։
 - **`services/telegram-bridge/Dockerfile`** — Կամրջի Docker նկարը (VPS-ի համար, հիմա չի օգտագործվում)։
-- **`services/telegram-bridge/src/adapter.ts`** — Telegram-ից կարդալու ընդհանուր ձևը (գրառում, էջ)։ Օգտագործում են (8)՝ `bridge/app.ts`, `bridge/category-mapping.ts`, `bridge/cloud-import.ts`, `bridge/cloud-sync.ts` և ևս 4. Թեստ՝ `tests/cloud-sync-policy.test.ts`, `tests/qa-regressions.test.ts`, `tests/telegram-bridge.test.ts`։
-- **`services/telegram-bridge/src/app.ts`** — Կամրջի հավելվածը (տեղական սերվերի ռեժիմ)։ Օգտագործում են (1)՝ `bridge/server.ts`. Թեստ՝ `tests/telegram-bridge-live.test.ts`, `tests/telegram-bridge.test.ts`։
+- **`services/telegram-bridge/src/adapter.ts`** — Telegram-ից կարդալու ընդհանուր ձևը (գրառում, էջ)։ Օգտագործում են (5)՝ `bridge/cloud-import.ts`, `bridge/cloud-sync.ts`, `bridge/gramjs-adapter.ts`, `bridge/mock-adapter.ts` և ևս 1. Թեստ՝ `tests/cloud-sync-policy.test.ts`, `tests/qa-regressions.test.ts`։
 - **`services/telegram-bridge/src/authorization-env.ts`** — Telegram-ի մուտքի տվյալները միջավայրից։ Օգտագործում են (3)՝ `bridge/authorize.ts`, `bridge/discover-chats.ts`, `bridge/local-shared-secret.ts`. Թեստ՝ `tests/telegram-authorization.test.ts`։
 - **`services/telegram-bridge/src/authorize.ts`** — Մեկ անգամ Telegram-ի հաշվով մուտք գործելու սկրիպտ (session ստանալու համար)։
-- **`services/telegram-bridge/src/category-mapping.ts`** — Telegram-ի թեման → կայքի բաժինը։ Թեստ՝ `tests/telegram-bridge.test.ts`։
 - **`services/telegram-bridge/src/chat-discovery.ts`** — Գտնում է հասանելի Telegram խմբերը։ Օգտագործում են (1)՝ `bridge/discover-chats.ts`. Թեստ՝ `tests/telegram-chat-discovery.test.ts`։
 - **`services/telegram-bridge/src/cloud-import.ts`** — Ամբողջական ներմուծում ամպ (մեկնարկային)։
 - **`services/telegram-bridge/src/cloud-sync.ts`** — Sync-ի սիրտը. կարդում է գրառումները, մշակում, գրում D1 և R2։ Օգտագործում են (2)՝ `bridge/cloud-import.ts`, `bridge/wrangler-cloud-target.ts`. Թեստ՝ `tests/cloud-sync-policy.test.ts`, `tests/qa-regressions.test.ts`, `tests/telegram-bridge.test.ts`։
-- **`services/telegram-bridge/src/config.ts`** — Կամրջի կարգավորումները և սահմանները։ Օգտագործում են (5)՝ `bridge/app.ts`, `bridge/cloud-import.ts`, `bridge/diagnose-topic.ts`, `bridge/search-index.ts` և ևս 1. Թեստ՝ `tests/telegram-bridge-live.test.ts`, `tests/telegram-bridge.test.ts`։
+- **`services/telegram-bridge/src/config.ts`** — Կամրջի կարգավորումները և սահմանները։ Օգտագործում են (2)՝ `bridge/cloud-import.ts`, `bridge/diagnose-topic.ts`. Թեստ՝ `tests/telegram-bridge.test.ts`։
 - **`services/telegram-bridge/src/diagnose-topic.ts`** — Ստուգում է, թե թեմայի որ գրառումն ինչու չկա կայքում։ Աղյուսակներ՝ `library_materials`, `library_publishers`, `library_sync_failures`։
 - **`services/telegram-bridge/src/discover-chats.ts`** — Տպում է հասանելի խմբերի ցանկը։
-- **`services/telegram-bridge/src/gramjs-adapter.ts`** — Telegram-ի հետ իսկական կապը (MTProto, GramJS). գրառումներ, ֆայլեր, FLOOD_WAIT։ Օգտագործում են (3)՝ `bridge/cloud-import.ts`, `bridge/diagnose-topic.ts`, `bridge/server.ts`. Թեստ՝ `tests/telegram-bridge-live.test.ts`, `tests/telegram-bridge.test.ts`, `tests/telegram-rich-message.test.ts`։
+- **`services/telegram-bridge/src/gramjs-adapter.ts`** — Telegram-ի հետ իսկական կապը (MTProto, GramJS). գրառումներ, ֆայլեր, FLOOD_WAIT։ Օգտագործում են (2)՝ `bridge/cloud-import.ts`, `bridge/diagnose-topic.ts`. Թեստ՝ `tests/telegram-bridge.test.ts`, `tests/telegram-rich-message.test.ts`։
 - **`services/telegram-bridge/src/local-shared-secret.ts`** — Տեղական գաղտնի բանալի կամրջի և կայքի միջև։ Օգտագործում են (1)՝ `bridge/discover-chats.ts`. Թեստ՝ `tests/telegram-authorization.test.ts`։
-- **`services/telegram-bridge/src/media-scheduler.ts`** — Մեդիայի ներբեռնման հերթը։ Օգտագործում են (1)՝ `bridge/app.ts`. Թեստ՝ `tests/telegram-bridge.test.ts`։
-- **`services/telegram-bridge/src/mock-adapter.ts`** — Կեղծ Telegram թեստերի համար։ Օգտագործում են (1)՝ `bridge/server.ts`. Թեստ՝ `tests/cloud-sync-policy.test.ts`, `tests/telegram-bridge.test.ts`։
-- **`services/telegram-bridge/src/range.ts`** — Ֆայլի մասի (range) վերլուծություն։ Օգտագործում են (1)՝ `bridge/app.ts`։
+- **`services/telegram-bridge/src/mock-adapter.ts`** — Կեղծ Telegram թեստերի համար։ Թեստ՝ `tests/cloud-sync-policy.test.ts`, `tests/telegram-bridge.test.ts`։
 - **`services/telegram-bridge/src/rich-message.ts`** — Telegram-ի ձևավորված հաղորդագրությունը կայքի բլոկների։ Օգտագործում են (1)՝ `bridge/gramjs-adapter.ts`. Թեստ՝ `tests/telegram-rich-message.test.ts`։
-- **`services/telegram-bridge/src/search-index.ts`** — Կամրջի որոնման ինդեքսը։ Օգտագործում են (1)՝ `bridge/app.ts`. Թեստ՝ `tests/telegram-bridge.test.ts`։
-- **`services/telegram-bridge/src/server.ts`** — Կամրջի HTTP սերվերը (տեղական ռեժիմ)։
 - **`services/telegram-bridge/src/telegram-client.ts`** — Telegram-ի կլիենտը մեկ տեղում։ Օգտագործում են (5)՝ `bridge/authorize.ts`, `bridge/chat-discovery.ts`, `bridge/discover-chats.ts`, `bridge/gramjs-adapter.ts` և ևս 1. Թեստ՝ `tests/telegram-chat-discovery.test.ts`, `tests/telegram-rich-message.test.ts`։
 - **`services/telegram-bridge/src/wrangler-cloud-target.ts`** — Sync-ը գրում է Cloudflare-ի բազա և պահեստ wrangler-ով։ Օգտագործում են (2)՝ `bridge/cloud-import.ts`, `bridge/diagnose-topic.ts`. Աղյուսակներ՝ `library_album_members`, `library_material_blocks`, `library_materials`, `library_media`, `library_post_authors`, `library_publishers`, `library_search_documents`, `library_search_fts`, `library_sources`, `library_sync_cursors`, `library_sync_failures`, `library_sync_runs`, `library_topics`, `video_optimizations`. Թեստ՝ `tests/qa-regressions.test.ts`, `tests/telegram-bridge.test.ts`։
 - **`services/telegram-bridge/tsconfig.json`** — Կամրջի TypeScript կարգավորումը։
 
-### Սկրիպտներ (scripts) · 57
+### Սկրիպտներ (scripts) · 55
 
 - **`scripts/architecture-page.template.html`** — Քարտեզի էջի ձևանմուշը (ոճեր, որոնում, սխեմաների անիմացիա)։
 - **`scripts/browser-media-smoke.mjs`** — Բրաուզերում մեդիայի նվագարկման ստուգում։
@@ -503,8 +492,6 @@
 - **`scripts/build-pataragamatuyc-images.mjs`** — Պատարագամատույցի սկաները → թեթև WebP։
 - **`scripts/build-pataragamatuyc.mjs`** — Պատարագամատույցի տեքստը md ֆայլերից → JSON։
 - **`scripts/check.sh`** — Ամբողջ ստուգումը մեկ հրամանով (build, թեստեր, տիպեր) կարճ ելքով։
-- **`scripts/generate-emblem.py`** — Զինանշանի (փշե պսակ) նկարը։
-- **`scripts/generate-logo.py`** — «Կենաց ծառ» լոգոն։
 - **`scripts/generate-parchment-texture.py`** — Մագաղաթի (ճմրթված թղթի) ֆոնը։
 - **`scripts/guides-seed/existing.json`** — Ուղեցույցների այն ժամանակվա տեքստը (սկրիպտների համար)։
 - **`scripts/guides-seed/make-seed.ts`** — Ուղեցույցների սկզբնական migration-ները ստեղծող սկրիպտ (մեկ անգամ)։ Աղյուսակներ՝ `guides`։
@@ -512,6 +499,7 @@
 - **`scripts/guides-seed/update-2.ts`** — Ուղեցույցների երկրորդ տարբերակի migration-ը։ Աղյուսակներ՝ `guides`։
 - **`scripts/guides-seed/update-3.ts`** — Ուղեցույցների երրորդ տարբերակի migration-ը։ Աղյուսակներ՝ `guides`։
 - **`scripts/import-osm-places.py`** — Հայաստանի եկեղեցիները OpenStreetMap-ից (staging-ի քարտեզի համար)։
+- **`scripts/indexnow.ts`** — ⚠ Բացատրություն դեռ չկա։ Թեստ՝ `tests/indexnow.test.ts`։
 - **`scripts/make-og-images.py`** — Բաժինների նախադիտման նկարները (1200×630)։
 - **`scripts/make-story-backgrounds.py`** — «Նկարով կիսվել»-ի ֆոները։
 - **`scripts/og-cards.ts`** — Նկարում է հղման նախադիտման քարտերը և դնում R2 (og-cards աշխատանք)։
@@ -527,7 +515,6 @@
 - **`scripts/setup-github-sync.sh`** — GitHub-ի sync-ի մեկանգամյա կարգավորում։
 - **`scripts/smoke.mjs`** — Թողարկումից հետո կայքի արագ ստուգում։
 - **`scripts/split-trchnatar.py`** — Թռչնատառ տառատեսակը բաժանում է ըստ տառի (արագ բեռնման համար)։
-- **`scripts/staging-preview.mjs`** — Staging-ի տեղական նախադիտման վիճակը։
 - **`scripts/staging-prune-media.mjs`** — Staging-ի պահեստից ավելորդ ֆայլերի ջնջում։ Աղյուսակներ՝ `library_materials`, `library_media`, `material_attachments`։
 - **`scripts/staging-reset.sql`** — Staging-ը փոքր և մաքուր դարձնելու SQL-ը։
 - **`scripts/storage-report.mjs`** — Ինչով է լցված պահեստը և բազաները (միայն կարդում է)։ Աղյուսակներ՝ `library_media`, `material_attachments`, `place_submissions`, `places`, `site_settings`։
@@ -551,11 +538,12 @@
 - **`scripts/vessels3d/tile.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/work-brief.mjs`** — Չաթերի աշխատանքային ֆայլերի կարճ ամփոփումը։
 
-### GitHub Actions (.github) · 9
+### GitHub Actions (.github) · 10
 
 - **`.github/workflows/cloud-sync.yml`** — Telegram → կայք sync, հետո տեսանյութերի և ձայնի սեղմում։ Երբ՝ ժամանակացույցով `47 1 * * 0` (UTC), ձեռքով կամ Worker-ի կանչով (workflow_dispatch)։
 - **`.github/workflows/deploy.yml`** — Թողարկում. staging ճյուղը՝ staging.apostolic.am, main-ը՝ apostolic.am։ Migration-ները, ստուգում։ Երբ՝ push-ից հետո, ձեռքով կամ Worker-ի կանչով (workflow_dispatch)։
 - **`.github/workflows/diagnose-topic.yml`** — Ձեռքով. ինչու Telegram-ի թեմայի գրառումը չկա կայքում։ Երբ՝ ձեռքով կամ Worker-ի կանչով (workflow_dispatch)։
+- **`.github/workflows/indexnow.yml`** — ⚠ Բացատրություն դեռ չկա։ Երբ՝ ձեռքով կամ Worker-ի կանչով (workflow_dispatch)։
 - **`.github/workflows/og-cards.yml`** — Նկարում է հղման նախադիտման քարտերը։ Երբ՝ ձեռքով կամ Worker-ի կանչով (workflow_dispatch)։
 - **`.github/workflows/private-backup.yml`** — Բազայի գաղտնագրված պահուստային պատճեն առանձին պահեստում։ Երբ՝ ժամանակացույցով `23 2 * * 0` (UTC), ձեռքով կամ Worker-ի կանչով (workflow_dispatch)։
 - **`.github/workflows/qa.yml`** — Ստուգումներ (թեստեր, build) PR-ների համար։ Երբ՝ PR-ի ժամանակ։
@@ -663,7 +651,7 @@
 - **`tests/cloud-bindings.d.ts`** — Ավտոմատ ստուգում։
 - **`tests/cloud-media.test.ts`** — Ստուգում է `data/cloud-media.server.ts`-ը։
 - **`tests/cloud-runtime.d.ts`** — Ավտոմատ ստուգում։
-- **`tests/cloud-sync-policy.test.ts`** — Ստուգում է `bridge/adapter.ts`, `bridge/cloud-sync.ts`, `bridge/mock-adapter.ts` և ևս 1-ը։
+- **`tests/cloud-sync-policy.test.ts`** — Ստուգում է `bridge/adapter.ts`, `bridge/cloud-sync.ts`, `shared/telegram-bridge-contract.ts`-ը։
 - **`tests/cloudflare-usage.test.ts`** — Ստուգում է `data/cloudflare-usage.server.ts`-ը։
 - **`tests/content-category.test.ts`** — Ստուգում է `utils/material-title.ts`, `shared/telegram-bridge-contract.ts`-ը։
 - **`tests/etiquette.test.ts`** — Ստուգում է `data/etiquette-links.server.ts`, `data/etiquette.ts`-ը։
@@ -676,6 +664,7 @@
 - **`tests/highlights.test.ts`** — Ստուգում է `data/highlights.server.ts`, `utils/highlights.ts`, `utils/last-place.ts`-ը։
 - **`tests/image-magic.test.ts`** — Ստուգում է `utils/image-magic.ts`-ը։
 - **`tests/image-thumbnails.test.ts`** — Ստուգում է `data/cloud-media.server.ts`, `data/image-thumb.server.ts`-ը։
+- **`tests/indexnow.test.ts`** — Ավտոմատ ստուգում։
 - **`tests/liturgy-db.test.ts`** — Ստուգում է `data/liturgy.server.ts`-ը։
 - **`tests/liturgy-text.test.ts`** — Ստուգում է `utils/hymns.ts`, `utils/liturgy-text.ts`-ը։
 - **`tests/liturgy.test.ts`** — Ստուգում է `utils/liturgy.ts`-ը։
@@ -711,8 +700,7 @@
 - **`tests/story-layout.test.ts`** — Ստուգում է `utils/story-layout.ts`-ը։
 - **`tests/support-relay.test.ts`** — Ստուգում է `utils/support-relay.ts`-ը։
 - **`tests/telegram-authorization.test.ts`** — Ստուգում է `bridge/authorization-env.ts`, `bridge/local-shared-secret.ts`-ը։
-- **`tests/telegram-bridge-live.test.ts`** — Ստուգում է `bridge/app.ts`, `bridge/config.ts`, `bridge/gramjs-adapter.ts` և ևս 1-ը։
-- **`tests/telegram-bridge.test.ts`** — Ստուգում է `data/media-inventory.server.ts`, `utils/media-playback.ts`, `utils/navigation-cache.ts` և ևս 14-ը։
+- **`tests/telegram-bridge.test.ts`** — Ստուգում է `data/media-inventory.server.ts`, `utils/media-playback.ts`, `utils/navigation-cache.ts` և ևս 9-ը։
 - **`tests/telegram-chat-discovery.test.ts`** — Ստուգում է `bridge/chat-discovery.ts`, `bridge/telegram-client.ts`-ը։
 - **`tests/telegram-login.test.ts`** — Ստուգում է `auth/telegram-login.ts`-ը։
 - **`tests/telegram-rich-message.test.ts`** — Ստուգում է `bridge/gramjs-adapter.ts`, `bridge/rich-message.ts`, `bridge/telegram-client.ts`-ը։
@@ -723,11 +711,9 @@
 - **`tests/visitor-geo.test.ts`** — Ստուգում է `data/presence.server.ts`, `utils/armenia-regions.ts`, `utils/region-report.ts` և ևս 1-ը։
 - **`tests/web-push.test.ts`** — Ստուգում է `data/web-push.server.ts`-ը։
 
-### Այլ · 6
+### Այլ · 4
 
 - **`deployment/cloud-sync.env.example`** — Sync-ի փոփոխականների օրինակ։
 - **`deployment/docker-compose.yml`** — Կամուրջը VPS-ում աշխատեցնելու կարգավորում (հիմա GitHub Actions-ն է անում)։
-- **`deployment/production.bridge.env.example`** — Production-ի կամրջի փոփոխականների օրինակ։
 - **`deployment/production.worker.env.example`** — Production-ի Worker-ի փոփոխականների օրինակ։
-- **`deployment/staging.bridge.env.example`** — Staging-ի կամրջի փոփոխականների օրինակ։
 - **`deployment/staging.worker.env.example`** — Staging-ի Worker-ի փոփոխականների օրինակ։
