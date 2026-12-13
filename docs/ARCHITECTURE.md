@@ -368,6 +368,8 @@ flowchart LR
 
 Sitemap-ը բաց է թողնում բաժնի ներածական գրառումները՝ նույն կանոնով, ինչ որոնման ինդեքսը (`INTRO_TOPICS`, առաջին տեքստային նյութ՝ առանց պատրաստ մեդիայի)։ Դրանց հին էջերը պահպանվում են։ Սաղմոսի համարի էջը (`/psalms/47/3`) պահպանում է իր UI-ը, կիսվելու `og:url`-ն ու նկարը, իսկ `canonicalPath`-ը ցույց է տալիս ամբողջ սաղմոսը (`/psalms/47`)։ Canonical հասցեները production դոմենով են, staging-ը շարունակում է ունենալ `X-Robots-Tag: noindex`։ Սաղմոսի որոնման վերնագրում միշտ նշվում է համարը (`materialSeoTitle`)։ Հանրային sitemap-ի ամբողջական ստուգում՝ `node scripts/seo-audit.mjs https://apostolic.am`․ երկու զուգահեռ հարցում, HTTP/canonical/noindex/title/description/H1 ստուգումներ։ Սա Google-ի ինդեքսավորման երաշխիք կամ Search Console-ի տվյալների փոխարինում չէ։
 
+**IndexNow**. նոր էջերը Bing-ին, Yandex-ին և մյուսներին հայտնվում են ավտոմատ (`indexnow.yml`)։ Google-ը IndexNow չի ընդունում, նա կարդում է Search Console-ում ավելացված sitemap-ը։ Staging-ը չի ինդեքսավորվում (`X-Robots-Tag: noindex`, `workers/app.ts`)։
+
 ## 6. Մուտք և հաշիվներ
 
 ```mermaid
@@ -879,6 +881,7 @@ Smoke ստուգումը՝ `scripts/smoke.mjs <հասցե>`. գլխավոր, `/p
 | --- | --- | --- |
 | `deploy.yml` | push `main`/`staging` (ոչ `.md`, ոչ `docs/`) | build, թեստեր, tsc/lint (պռոդ), D1 bookmark, migrations, deploy, smoke, ձախողվելիս՝ rollback |
 | `og-cards.yml` | պռոդի deploy-ից հետո, ձեռքով | հղումների քարտեր |
+| `indexnow.yml` | պռոդի Deploy-ից և Cloud sync-ից հետո, ձեռքով | IndexNow. Bing/Yandex-ին ուղարկում է sitemap-ի վերջին 2 օրվա էջերը (`scripts/indexnow.ts`, բանալին՝ `public/<բանալի>.txt`) |
 | `cloud-sync.yml` | Clock-ից, շաբաթական, ձեռքով | Telegram → D1/R2, հետո տեսանյութերի սեղմում |
 | `qa.yml` | PR | lint, typecheck, թեստեր (`bash scripts/check.sh`-ը նույնն է անում տեղում) |
 | `private-backup.yml` | շաբաթական | D1-ի գաղտնագրված պատճեն |
