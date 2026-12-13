@@ -12,6 +12,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 ## Հիմա
 - Դ2. նամակի կոդի մաքրում — `chore/namak-tidy`, staging
 - Ա8. չատի սերվերի թեստ — `chore/chat-room-test`, staging
+- `workers/chat-room.ts`-ի բաժանում — `chore/chat-room-split`, staging
 
 ## Հերթ
 
@@ -58,7 +59,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 - [ ] `shared/telegram-search.ts` — 590
 - [ ] `app/data/cloud-library.server.ts` — 577 ⏸
 - [ ] `app/components/material-media.tsx` — 577 ⏸
-- [ ] `workers/chat-room.ts` — 574 (նախ Ա8. այստեղ են տիրոջ նամակները)
+- [x] `workers/chat-room.ts` — 574 → 194 + `workers/chat-room/` 7 ֆայլ (SQL-ը նույնն է). նոր թեստ՝ Telegram ծանուցումներ (`tests/chat-room-notify.test.ts`), որ անցնում է և՛ հին, և՛ նոր կոդով
 - [ ] `app/components/highlight-layer.tsx` — 543
 - [ ] `app/root.tsx` — 522 ⏸
 - [ ] `app/components/material-result-card.tsx` — 507 ⏸
