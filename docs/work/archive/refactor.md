@@ -1,5 +1,6 @@
 # Մաքրում. արխիվ (հին «Արված» տողեր, նորերը վերևում)
 
+- 2026-12-13 — Դ1. հին HTTP Bridge սերվերը ջնջված է — [#273](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/273)
 - 2026-12-13 — Դ4. հին լոգոները ջնջված են — [#274](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/274)
 - 2026-12-13 — Դ3. 9 հին D1 աղյուսակ ջնջված է (migration 0084) — [#276](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/276)
 
