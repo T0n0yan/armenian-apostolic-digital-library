@@ -10,6 +10,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 ուստի սպասում է, մինչև «Կարգեր և վարքեր»-ը պռոդ գնա։
 
 ## Հիմա
+- Ա4. webhook-ի թեստ — `chore/webhook-test`, staging
 
 ## Հերթ
 
@@ -17,7 +18,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 - [ ] Ա1. `scripts/smoke.mjs`-ին ավելացնել `/psalms/1`, `/psalms/1/1`, `/search?q=…`, `/places`, `/ognutyun`, `/og/card/psalms/1`, մեդիայի `HEAD`, `/api/search-index`։ Նախ ձեռքով ստուգել staging-ի և պռոդի վրա (ձախողումը rollback է անում)
 - [ ] Ա2. `tests/telegram-bridge.test.ts`-ը բաժանել `worker-integration.test.ts`-ի (կայքը) և `bridge-http.test.ts`-ի (հին Bridge-ը)՝ առանց թեստերը փոխելու (236 թեստ մնում է)
 - [ ] Ա3. Ինտեգրացիոն թեստ. մուտք (`/auth/telegram`, `/telegram/session`, `/auth/logout`)
-- [ ] Ա4. Ինտեգրացիոն թեստ. `/telegram/webhook` (սխալ secret → մերժում)
+- [x] Ա4. Ինտեգրացիոն թեստ. `/telegram/webhook` (սխալ secret → մերժում)՝ `tests/worker-webhook.test.ts`. ընդհանուր մասը՝ `tests/worker-setup.ts` (Ա3, Ա5, Ա6-ի համար էլ)
 - [ ] Ա5. Ինտեգրացիոն թեստ. `/api/reminders`, `/api/push`, `/api/highlights`, `/api/saved-verses`
 - [ ] Ա6. Ինտեգրացիոն թեստ. `/places/new` և ադմինի action առանց իրավունքի → 403
 - [ ] Ա7. `qa-ui-smoke.mjs`. որոնում և պահել/հանել

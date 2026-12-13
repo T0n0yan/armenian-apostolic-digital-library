@@ -5,6 +5,8 @@ import { resolve } from "node:path";
 import test from "node:test";
 
 import { Miniflare, convertV4MiniflareOptions } from "miniflare";
+
+import { applyMigrations } from "./worker-setup";
 import { mediaInventoryPage } from "../app/data/media-inventory.server";
 
 import { isRetryableMediaError, mediaPlaybackStateForEvent, mediaSources } from "../app/utils/media-playback";
@@ -26,14 +28,6 @@ import {
   setNavigationCacheScope,
   writeNavigationCache,
 } from "../app/utils/navigation-cache";
-
-/** «;»-ով բաժանված մասերը՝ trigger-ի BEGIN…END մարմինը մեկ statement (wrangler-ը նույնն է անում)։ */
-function joinTriggerBodies(statements: string[], part: string) {
-  const last = statements.at(-1);
-  if (last !== undefined && /\bCREATE\s+TRIGGER\b/iu.test(last) && !/\bEND\s*$/iu.test(last)) statements[statements.length - 1] = `${last};${part}`;
-  else statements.push(part);
-  return statements;
-}
 
 const ROOT = resolve(import.meta.dirname, "..");
 const BRIDGE_SECRET = "fixture_bridge_secret_000000000000000000";
@@ -621,11 +615,7 @@ test("cloud library flows through Worker loaders, SSR, bookmark references and p
 
   const database = await mf.getD1Database("DB");
   const mediaBucket = await mf.getR2Bucket("MEDIA");
-  for (const migration of readdirSync(resolve(ROOT, "migrations")).filter((name) => name.endsWith(".sql")).sort()) {
-    const statements = readFileSync(resolve(ROOT, "migrations", migration), "utf8")
-      .replace(/^\s*--.*$/gmu, "").split(";").reduce(joinTriggerBodies, [] as string[]).map((statement) => statement.trim()).filter(Boolean);
-    for (const statement of statements) await database.prepare(statement).run();
-  }
+  await applyMigrations(database);
   await seedCloudLibrary(database, mediaBucket as unknown as TestR2Bucket);
 
   const referenced = await database.prepare("SELECT r2_key AS key FROM library_media WHERE r2_key IS NOT NULL LIMIT 1").first<{ key: string }>();
@@ -1059,11 +1049,7 @@ test("production-like SSR bursts isolate client aborts without hanging healthy r
   context.after(() => mf.dispose());
   const database = await mf.getD1Database("DB");
   const mediaBucket = await mf.getR2Bucket("MEDIA");
-  for (const migration of readdirSync(resolve(ROOT, "migrations")).filter((name) => name.endsWith(".sql")).sort()) {
-    const statements = readFileSync(resolve(ROOT, "migrations", migration), "utf8")
-      .replace(/^\s*--.*$/gmu, "").split(";").reduce(joinTriggerBodies, [] as string[]).map((statement) => statement.trim()).filter(Boolean);
-    for (const statement of statements) await database.prepare(statement).run();
-  }
+  await applyMigrations(database);
   await seedCloudLibrary(database, mediaBucket as unknown as TestR2Bucket);
 
   const routes = [
