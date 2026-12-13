@@ -243,7 +243,7 @@ flowchart TD
   Տեսակը (`mime_type`) չի փոխվում (sync-ը ձայնագրության համար `video/mp4` չի գրում)։ Ձայնային հաղորդագրությունները
   (Opus) և արդեն փոքր ֆայլերը (≤136 kbps ստերեո) չեն սեղմվում։ Սաղմոս 22. 2.5 ՄԲ → 0.8 ՄԲ։
 
-**Տեսանյութը փոքր պատուհանում (PiP) և էջից դուրս գալիս** (`app/utils/video-dock.ts`, `material-media.tsx`)։
+**Տեսանյութը փոքր պատուհանում (PiP) և էջից դուրս գալիս** (`app/utils/video-dock.ts`. մասերը՝ `app/utils/video-dock/`. `dock`, `layout`, `gestures`, `controls`, `auto-pip`, `material-media.tsx`)։
 - Առանձին PiP կոճակ չկա. PiP-ը նվագարկիչի ներսում է (բրաուզերի կոճակները՝ Chrome-ում ⋮ մենյուում,
   Safari-ում՝ պատկերակով)։ Chrome-ը ինքն էլ է բացում PiP-ը ներդիրը/ծրագիրը
   փոխելիս (`mediaSession` → `enterpictureinpicture`, `autopictureinpicture`)։
