@@ -493,6 +493,10 @@
 - `services/telegram-bridge/src/server.ts` — Կամրջի HTTP սերվերը (տեղական ռեժիմ)։
 - `services/telegram-bridge/src/telegram-client.ts` — Telegram-ի կլիենտը մեկ տեղում։
 - `services/telegram-bridge/src/wrangler-cloud-target.ts` — Sync-ը գրում է Cloudflare-ի բազա և պահեստ wrangler-ով։
+- `services/telegram-bridge/src/wrangler-cloud-target/material-sql.ts` — Մեկ նյութի D1 գրառման SQL-ը և նյութի վիճակը։
+- `services/telegram-bridge/src/wrangler-cloud-target/records.ts` — Սխալներ, հրապարակողներ, հեղինակներ, վիճակագրություն (D1)։
+- `services/telegram-bridge/src/wrangler-cloud-target/target.ts` — Համաժամեցման պահեստի class-ը (D1 + R2)։
+- `services/telegram-bridge/src/wrangler-cloud-target/wrangler.ts` — Wrangler-ի կանչը կրկնությամբ, SQL արժեքներ։
 - `deployment/docker-compose.yml` — Կամուրջը VPS-ում աշխատեցնելու կարգավորում (հիմա GitHub Actions-ն է անում)։
 - `deployment/cloud-sync.env.example` — Sync-ի փոփոխականների օրինակ։
 - `deployment/production.bridge.env.example` — Production-ի կամրջի փոփոխականների օրինակ։
