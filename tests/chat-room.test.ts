@@ -1,74 +1,17 @@
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
-import { resolve } from "node:path";
 import test, { after, before } from "node:test";
 
-import { Miniflare, convertV4MiniflareOptions } from "miniflare";
+import type { Miniflare } from "miniflare";
+
+import { connect, newRoom as roomOf, startMiniflare, waitFor } from "./chat-room-setup";
 
 // Անձնական չատի (ChatRoom Durable Object) վարքը՝ socket-ով և RPC-ով, իրական build-ով (build/server)։
 // Նպատակը. workers/chat-room.ts-ը բաժանելիս ապացուցել, որ նամակները, ֆայլերը և կարգավորումները չեն փոխվում։
 
-type ChatEvent = { type: string; [key: string]: unknown };
-type Chat = {
-  unread(side: "a" | "b"): Promise<number>;
-  messageCount(): Promise<number>;
-  diagnostics(): Promise<{ members: { userId: string; side: string }[]; statusB: string; seenB: number | null; presenceNotify: boolean }>;
-  addFile(side: "a" | "b", kind: "image" | "audio", mime: string, data: ArrayBuffer, meta: object, clientId: string, replyTo?: number | null): Promise<{ message?: { id: number; kind: string; fileId: number }; error?: string }>;
-  getFile(id: number): Promise<{ mime: string; data: ArrayBuffer } | null>;
-  setBackground(side: "a" | "b", mime: string, data: ArrayBuffer): Promise<{ background: number }>;
-  getBackground(side: "a" | "b"): Promise<{ mime: string; data: ArrayBuffer } | null>;
-  resetRecipient(keepIds: string[]): Promise<void>;
-  fetch(url: string, init: RequestInit): Promise<Response & { webSocket: WebSocket | null }>;
-};
-
 let mf: Miniflare;
-let room = 0;
-
-before(() => {
-  const root = resolve("build/server");
-  const modules = readdirSync(root, { recursive: true })
-    .filter((path): path is string => typeof path === "string" && path.endsWith(".js"))
-    .map((path) => ({ type: "ESModule" as const, path, contents: readFileSync(resolve(root, path), "utf8") }));
-  mf = new Miniflare(convertV4MiniflareOptions({
-    workers: [{ name: "chat-room", compatibilityDate: "2026-10-06", modules, d1Databases: { DB: "chat-db" }, durableObjects: { CHAT: { className: "ChatRoom", useSQLite: true } } }],
-  } as unknown as Parameters<typeof convertV4MiniflareOptions>[0]));
-});
+before(() => { mf = startMiniflare(); });
 after(() => mf.dispose());
-
-/** Ամեն թեստին՝ իր առանձին սենյակը։ */
-async function newRoom() {
-  const namespace = await mf.getDurableObjectNamespace("CHAT") as unknown as { get(id: unknown): Chat; idFromName(name: string): unknown };
-  room += 1;
-  return namespace.get(namespace.idFromName(`test-${room}`));
-}
-
-async function waitFor<T>(check: () => T | undefined | false, label: string): Promise<T> {
-  // Մինչև 10 վայրկյան. բոլոր թեստերը միասին աշխատելիս համակարգիչը ծանրաբեռնված է։
-  for (let attempt = 0; attempt < 1000; attempt += 1) {
-    const value = check();
-    if (value) return value;
-    await new Promise((done) => setTimeout(done, 10));
-  }
-  throw new Error(`չսպասվեց՝ ${label}`);
-}
-
-async function connect(chat: Chat, side: "a" | "b", userId: string, where: "chat" | "app" = "chat") {
-  const response = await chat.fetch("http://chat/", {
-    headers: { Upgrade: "websocket", "X-Chat-Side": side, "X-Chat-User": userId, "X-Chat-Where": where, "X-Chat-Name": encodeURIComponent(side === "a" ? "Տեր" : "Նա") },
-  });
-  assert.equal(response.status, 101);
-  const socket = response.webSocket! as WebSocket & { accept(): void };
-  socket.accept();
-  const events: ChatEvent[] = [];
-  socket.addEventListener("message", (event) => events.push(JSON.parse(String(event.data)) as ChatEvent));
-  await waitFor(() => events.length > 0, "առաջին իրադարձություն");
-  return {
-    events,
-    send: (event: object) => socket.send(JSON.stringify(event)),
-    next: (type: string, from = 0) => waitFor(() => events.slice(from).find((event) => event.type === type), type),
-    count: (type: string) => events.filter((event) => event.type === type).length,
-  };
-}
+const newRoom = () => roomOf(mf);
 
 test("չատ. socket-ը բացվում է init-ով, մենյուի համար՝ lite", async () => {
   const chat = await newRoom();
