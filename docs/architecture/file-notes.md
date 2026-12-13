@@ -197,6 +197,9 @@
 - `app/data/questions.server.ts` — «Հարց ու պատասխան»-ը բազայից և չգտնված որոնումները։
 - `app/data/reading-log.server.ts` — «Կարդացել եմ / Լսել եմ» նշումները բազայում։
 - `app/data/reminders.server.ts` — Հիշեցումները բազայում և ուղարկելու ժամերը։
+- `app/data/reminders/rules.server.ts` — Հիշեցման տիպերը, ժամի ստուգումը, կրկնության հաջորդ ժամը։
+- `app/data/reminders/send.server.ts` — Ժամը եկած հիշեցումները ուղարկում է բոտով և ծանուցումներով։
+- `app/data/reminders/store.server.ts` — Հիշեցումները բազայում. պահել, կարդալ, ջնջել, հետաձգել։
 - `app/data/retention.server.ts` — Գիշերային մաքրում. հին ժամանակավոր տվյալները ջնջվում են։
 - `app/data/saved-materials.server.ts` — Պահված նյութերը («Իմ անկյունը»)։
 - `app/data/search-analytics.server.ts` — Որոնումների անանուն ամփոփ վիճակագրություն։
