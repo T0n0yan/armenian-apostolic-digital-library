@@ -20,6 +20,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 - Ա6. իրավունքների թեստ — `chore/permission-test` (Ա4-ի շարունակությունը), staging
 - Ա3. մուտքի/ելքի թեստ — `chore/auth-test` (Ա6-ի շարունակությունը), staging
 - Ա5. անձնական API-ների թեստ — `chore/api-test` (Ա3-ի շարունակությունը), staging
+- `shared/telegram-search.ts`-ի բաժանում — `chore/search-split`, staging
 
 ## Հերթ
 
@@ -65,7 +66,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 - [ ] `app/data/place-intake.server.ts` — 639 ⏸
 - [ ] `app/components/page-skeleton.tsx` — 636 ⏸
 - [ ] `app/components/story-editor.tsx` — 612 ⏸
-- [ ] `shared/telegram-search.ts` — 590
+- [x] `shared/telegram-search.ts` — 590 → 16 (մուտքի կետ) + `shared/telegram-search/` 5 ֆայլ. հին և նոր կոդը համեմատված է 174 567 որոնումով, 0 տարբերություն
 - [ ] `app/data/cloud-library.server.ts` — 577 ⏸
 - [ ] `app/components/material-media.tsx` — 577 ⏸
 - [x] `workers/chat-room.ts` — 574 → 194 + `workers/chat-room/` 7 ֆայլ (SQL-ը նույնն է). նոր թեստ՝ Telegram ծանուցումներ (`tests/chat-room-notify.test.ts`), որ անցնում է և՛ հին, և՛ նոր կոդով
