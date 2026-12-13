@@ -10,7 +10,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 ուստի սպասում է, մինչև «Կարգեր և վարքեր»-ը պռոդ գնա։ Ստուգված 2026-12-13. ⏸-ը հանվել է այն ֆայլերից, որոնք ոչ անավարտ ճյուղերում, ոչ `staging`-ում փոխված չեն։ Սկսելուց առաջ նորից ստուգել. `git diff --quiet origin/main...origin/staging -- <ֆայլ>` (և նույնը `feat/spiritual-guide`-ի համար)։
 
 ## Հիմա
-- Գ3. `setup-github-sync.sh`-ից հին գաղտնաբառի տողը, ճյուղ `chore/setup-sync-secret-cleanup`
+- Ե. `app/utils/story-render.ts`-ի բաժանում, ճյուղ `chore/story-render-split`
 
 ## Հաջորդ չատի համար (հանձնում, 2026-12-13)
 Վիճակը. բոլոր ավարտված քայլերը պռոդում են (#278–#289), staging-ում մաքրման անավարտ ճյուղ **չկա**։
@@ -19,7 +19,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 
 **Ինչ անել, այս հերթով** (ամենաանվտանգից դեպի ամենազգայունը).
 1. ✅ Ա2 (պռոդում, [#291](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/291)), Ա2բ՝ մեծ թեստի վերագրում (պռոդում, [#292](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/292))։
-2. ✅ Գ3 (staging)։
+2. ✅ Գ3 (պռոդում, [#293](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/293))։
 3. Մաքուր ֆունկցիաներով ֆայլեր. `app/utils/story-render.ts`, `app/utils/video-dock.ts`, `shared/telegram-bridge-contract.ts`։
 4. Սերվերային. `app/data/reminders.server.ts`, `app/data/saved-materials.server.ts`, `app/auth/admin.server.ts`,
    `app/auth/telegram-user.server.ts` (մուտք. ամենազգույշը, թեստերը՝ `tests/worker-auth.test.ts`)։
@@ -108,7 +108,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 - [ ] `app/root.tsx` — 522 ⏸
 - [ ] `app/components/material-result-card.tsx` — 507 ⏸
 - [ ] `app/components/places-map.tsx` — 508
-- [ ] `app/utils/story-render.ts` — 471
+- [x] `app/utils/story-render.ts` — 471 → 17 + `app/utils/story-render/` (4000 պատահական համեմատություն, 0 տարբերություն)
 - [ ] `services/telegram-bridge/src/wrangler-cloud-target.ts` — 463
 - [ ] `app/routes/admin-place.tsx` — 446 ⏸
 - [ ] `app/routes/admin.tsx` — 438 ⏸
@@ -171,6 +171,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 - 2026-12-12. նոր կոդում ֆայլը՝ առավելագույնը 200 տող։ 200-ից մեծ ֆայլին տող մի ավելացրեք, նախ այն բաժանեք (`CLAUDE.md` «Clean code»)։
 
 ## Արված
+- 2026-12-13 — Գ3 setup-github-sync.sh-ից հին գաղտնաբառը — [#293](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/293)
 - 2026-12-13 — Ա2բ մեծ ինտեգրացիոն թեստը՝ 5 կարճ ֆայլով — [#292](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/292)
 - 2026-12-13 — Ա2 `telegram-bridge.test.ts`-ի բաժանում — [#291](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/291)
 - 2026-12-13 — Բ6 մեռած `isLocalDevelopmentRequest` — [#287](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/287), Գ2 համաժամեցումն առանց գաղտնաբառի (պռոդի dry-run՝ 286 նյութ, սխալ չկա) — [#288](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/288), `prayer-layout.ts` բաժանում (48 072 դեպք, 0 տարբերություն, պռոդի 9 աղոթքի էջ՝ բայթ առ բայթ նույնը) — [#289](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/289)
@@ -178,4 +179,3 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 - 2026-12-13 — Բ5 մուտքի օգնականներ — [#280](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/280), Բ4 `useSignedIn` — [#281](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/281), Բ8 `MEDIA_DIRECT_FROM` — [#282](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/282)
 - 2026-12-13 — Դ2 նամակի էջի մաքրում — [#283](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/283), `workers/chat-room.ts` բաժանում — [#284](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/284)
 - 2026-12-13 — `shared/telegram-search.ts` բաժանում (174 567 որոնում, 0 տարբերություն) — [#285](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/285)
-- 2026-12-13 — Գ1. որոնման վիճակագրության առանձին բանալի `SEARCH_ANALYTICS_SECRET` — [#270](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/270)
