@@ -10,34 +10,32 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 ուստի սպասում է, մինչև «Կարգեր և վարքեր»-ը պռոդ գնա։ Ստուգված 2026-12-13. ⏸-ը հանվել է այն ֆայլերից, որոնք ոչ անավարտ ճյուղերում, ոչ `staging`-ում փոխված չեն։ Սկսելուց առաջ նորից ստուգել. `git diff --quiet origin/main...origin/staging -- <ֆայլ>` (և նույնը `feat/spiritual-guide`-ի համար)։
 
 ## Հիմա
-- (ոչինչ. հաջորդ չատը սկսում է 6-րդ կետից)
+- (ոչինչ. սպասում է տիրոջ պատասխանին UI-ի մասին, տես «Հաջորդ չատի համար»)
 
-## Հաջորդ չատի համար (հանձնում, 2026-12-13)
-Վիճակը (2026-12-13, երեկո). պռոդում են #278–#305 (վերջինները՝ video-dock, telegram-bridge-contract, reminders)։
-Նույն օրը պռոդ են գնացել նաև #299–#305 (սերվերային 3 և համաժամեցման 4 ֆայլերը)։ Staging-ում մաքրման
-անավարտ ճյուղ **չկա**։
-Ստորև նշված ֆայլերը (առանց ⏸) փոխված չեն ոչ անավարտ բաժիններում (`feat/spiritual-guide`, `feat/church-vessels-3d`),
-ոչ `staging`-ում. սկսելուց առաջ նորից ստուգել `git diff --quiet origin/main...origin/<ճյուղ> -- <ֆայլ>`-ով։
+## Հաջորդ չատի համար (հանձնում, 2026-12-13, երկրորդ)
+Վիճակը. պռոդում են #278–#307։ **Staging-ում են, պռոդ չեն գնացել** (ամեն մեկը՝ իր ճյուղով `origin/main`-ից, պռոդ՝ մեկ առ մեկ
+տիրոջ «հանիր պռոդ»-ից հետո). `chore/places-server-split`, `chore/place-intake-split`, `chore/bot-replies-split`,
+`chore/worker-app-split`, `chore/eslint-react-hooks`, `chore/refactor-smoke` (Ա1)։ Staging-ի deploy-ները կանաչ են,
+staging-ը և պռոդը նույն կերպ են պատասխանում (/, /places, որոնում, /namak/x → 404, գլխագրեր)։
+Պռոդ տանելիս. `docs/ARCHITECTURE.md`-ում և `docs/work/refactor.md`-ում conflict կլինի (ամեն ճյուղ իր տողն է ավելացնում
+նույն տեղում). պահել երկու կողմը, կրկնվող տողեր չթողնել։ `chore/eslint-react-hooks`-ը փոխում է `package.json`, `pnpm-lock.yaml`,
+`scripts/check.sh` (staging-ում lockfile-ը նորից գեներացվել է `pnpm install --lockfile-only`-ով)։
 
-**Ինչ անել, այս հերթով** (ամենաանվտանգից դեպի ամենազգայունը).
-1. ✅ Ա2 (պռոդում, [#291](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/291)), Ա2բ՝ մեծ թեստի վերագրում (պռոդում, [#292](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/292))։
-2. ✅ Գ3 (պռոդում, [#293](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/293))։
-3. Մաքուր ֆունկցիաներով ֆայլեր. ✅ `story-render.ts` ([#294](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/294)), ✅ `video-dock.ts` ([#295](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/295)), ✅ `telegram-bridge-contract.ts` ([#296](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/296))։
-   Նմուշ. story-render-ի համեմատությունը արվել է canvas-ի կանչերը գրանցող Proxy-ով (հին ֆայլի պատճենը՝ ժամանակավոր `app/utils/zz-*.ts`)։
-   Համեմատության script-ը պահել scratchpad-ում և ջնջելուց առաջ մեկ «մուտացիայով» ստուգել, որ այն տարբերություն նկատում է։
-4. ✅ Սերվերային (պռոդում. #297, #299–#301)։
-5. ✅ Համաժամեցում (պռոդում. #302–#305, dry-run-ները՝ `"failed":false`, 287 նյութ)։
-   Նմուշ համեմատության համար. esbuild-ով հին և նոր տարբերակը, կեղծ wrangler/Telegram (`telegram-client`-ը
-   փոխարինվում է shim-ով, `teleproto`-ն՝ external), seeded RNG, ամեն կանչի և արդյունքի գրանցում։
-6. Սրբավայրեր. `app/data/places.server.ts`, `app/data/place-intake.server.ts`, `app/data/telegram-bot-replies.server.ts`,
-   `workers/app.ts` (Worker-ի մուտքը. Miniflare թեստերը պարտադիր)։
-7. Զ3 ESLint (տերը համաձայն է, 2026-12-13). տես «Զ. CSS» բաժինը։
-8. UI (վերջում). Բ3 `currentTheme`, `highlight-layer.tsx`, `places-map.tsx`, `visitor-map.tsx`, `app/routes/places.tsx`,
-   `psalm-read-along.tsx`, `reading-calendar.tsx`, `install-prompt.tsx`։
-9. Ա1 (smoke-ին նոր էջեր). ուշադիր. smoke-ի ձախողումը Worker-ը rollback է անում. նախ ամեն հասցե ձեռքով ստուգել
-   staging-ում և պռոդում։ Ա7՝ նույն ձևով։
-10. Սպասում են (մի՛ սկսեք). ⏸ նշվածները, Զ1 և Զ2 (`app/app.css`-ը փոխված է բոլոր 3 անավարտ բաժիններում),
-   Հարց 6 (VAPID)՝ «Կարգեր և վարքեր»-ի հետ։
+**Ինչ մնաց, այս հերթով**.
+1. UI (սպասում է տիրոջ պատասխանին). `HighlightLayer` (440 տող), `PlacesMap` (276), `PsalmReadAlong` (276), `Places` (257)
+   կոմպոնենտներն **ինքնին** 200-ից մեծ են. բաժանելու համար պետք է մեծ `useEffect`-ների մարմինը տեղափոխել առանձին ֆունկցիա
+   կամ hook (տողերը բառացի, բայց նոր փաթաթանով)։ Բ3 `currentTheme`-ը և `places-map.tsx`/`visitor-map.tsx`-ը փոխում են նույն տողը.
+   առաջարկ՝ մեկ ճյուղ `chore/map-split`։ `reading-calendar.tsx`, `install-prompt.tsx`, `visitor-map.tsx`-ը բաժանվում են
+   սովորական տեղափոխությամբ։
+   Playwright-ի համեմատության սկիզբը. staging-ի 6 էջ (/, /places, /places/karmir-avetaran, /psalms/47, /saved, /daily),
+   390 և 1280 լայնություն, լուսավոր և մութ, canvas-ը թաքցված. երկու անընդմեջ նկարահանում տալիս են 0 տարբերություն (DOM և PNG)։
+2. Ա7. `qa-ui-smoke.mjs`-ը աշխատում է միայն PR-ի QA-ում տեղական բազայով (`qa.yml`), նրա ձախողումը rollback չի անում։
+3. Սպասում են (մի՛ սկսեք). ⏸ նշվածները, Զ1 և Զ2 (`app/app.css`-ը փոխված է 3 անավարտ բաժիններում), Հարց 6 (VAPID)։
+
+**Համեմատության նմուշ (այս չատի)**. հին ֆայլը `git show origin/main:<ֆայլ>`-ով պատճեն `zz-*`, esbuild-ով երկու bundle,
+կեղծ D1 (`prepare/bind/first/all/run/batch`), R2, `fetch`, `Date.now`, `crypto.randomUUID`, seeded xorshift RNG, ամեն կանչի գրանցում։
+Worker-ի համար esbuild plugin-ը `../app/data/*`, `react-router`, `virtual:*` ներմուծումները փոխարինում է կեղծերով, `caches.default`-ը՝ կեղծ cache։
+Ամեն ֆայլի համար 3–7 մուտացիա, բոլորը նկատվեցին։
 
 **Ինչպես բաժանել մեկ ֆայլը** (այսպես են արվել chat-room, telegram-search, prayer-layout).
 - Ճյուղ `chore/<անուն>-split` `origin/main`-ից։ Տողերը տեղափոխել **բառացի** `<անուն>/` պանակի մասերի մեջ, իսկ հին
@@ -66,7 +64,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 ## Հերթ
 
 ### Ա. Անվտանգության ցանց (միայն թեստեր, կայքը չի փոխվում)
-- [ ] Ա1. `scripts/smoke.mjs`-ին ավելացնել `/psalms/1`, `/psalms/1/1`, `/search?q=…`, `/places`, `/ognutyun`, `/og/card/psalms/1`, մեդիայի `HEAD`, `/api/search-index`։ Նախ ձեռքով ստուգել staging-ի և պռոդի վրա (ձախողումը rollback է անում)
+- [~] Ա1. Արված է `chore/refactor-smoke` ճյուղում (staging-ում 2026-12-12-ից, պռոդ չի գնացել). 2026-12-13 ստուգված է staging-ում և պռոդում՝ բոլորը ✓, exit 0, պատրաստ է պռոդի։ Հին նկարագրությունը՝ `scripts/smoke.mjs`-ին ավելացնել `/psalms/1`, `/psalms/1/1`, `/search?q=…`, `/places`, `/ognutyun`, `/og/card/psalms/1`, մեդիայի `HEAD`, `/api/search-index`։ Նախ ձեռքով ստուգել staging-ի և պռոդի վրա (ձախողումը rollback է անում)
 - [x] Ա2. `tests/telegram-bridge.test.ts`-ը (1054 տող) բաժանված է 6 ֆայլի. `worker-integration.test.ts` (Miniflare, կայքը), `cloud-sync-import.test.ts`, `navigation-client.test.ts`, `async-lifecycle.test.ts`, `search-hits.test.ts`, օգնական `cloud-library-seed.ts`. `delayedValue`-ն՝ `worker-setup.ts`-ում։ Թեստերը բառացի են, 255 → 255։ `worker-integration.test.ts`-ը 542 տող է. մեկ թեստը միայնակ 438 տող է, առանց թեստը փոխելու չի կրճատվում
 - [x] Ա2բ (տիրոջ խնդրանքով). 438 տողանոց մեծ թեստը և SSR-ի ծանրաբեռնվածության թեստը նորից գրված են ավելի կարճ, նույն ստուգումներով. `library-pages`, `library-media`, `library-search`, `library-personal`, `library-load` (`*.test.ts`) և օգնական `library-worker.ts`. ամեն ֆայլ ≤131 տող։ Ամեն ֆայլի վերջում ստուգվում է, որ կայքը դրսից ոչինչ չի կանչել։ `worker-integration.test.ts`-ը չկա
 - [x] Ա3. Ինտեգրացիոն թեստ. մուտք (`/auth/telegram`, `/telegram/session`, `/auth/logout`)
@@ -103,7 +101,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 - [ ] `app/routes/search.tsx` — 920 ⏸
 - [ ] `app/routes/category.tsx` — 720 ⏸
 - [x] `app/components/private-chat.tsx` — 696 → 190 + `app/components/private-chat/`
-- [ ] `app/data/place-intake.server.ts` — 639
+- [x] `app/data/place-intake.server.ts` — 639 → 10 + `app/data/place-intake/` 5 մաս (կեղծ բոտ/D1/Nominatim, 50000 փորձ, 0 տարբերություն) staging
 - [ ] `app/components/page-skeleton.tsx` — 636 ⏸
 - [ ] `app/components/story-editor.tsx` — 612 ⏸
 - [x] `shared/telegram-search.ts` — 590 → 16 + `shared/telegram-search/`
@@ -122,17 +120,17 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 - [x] `services/telegram-bridge/src/app.ts` — 416 (ջնջված, Դ1)
 - [x] `app/utils/video-dock.ts` — 400 → 7 + `app/utils/video-dock/` (4000 փորձ jsdom-ում, 0 տարբերություն)
 - [ ] `app/routes/places.tsx` — 389
-- [ ] `workers/app.ts` — 387
+- [x] `workers/app.ts` — 387 → 91 + `workers/app/` 6 մաս (կեղծ cache/React Router, 30000 հարցում, 0 տարբերություն, Miniflare թեստերը կանաչ) staging
 - [x] `app/utils/prayer-layout.ts` — 372 → 8 + `app/utils/prayer-layout/`
 - [ ] `app/components/reminder-button.tsx` — 359 ⏸
 - [x] `app/auth/telegram-user.server.ts` — 340 → 5 մաս (իրական HMAC, 3000 փորձ, 0 տարբերություն) [#301](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/301)
 - [ ] `app/routes/saved.tsx` — 353 ⏸
 - [ ] `app/components/telegram-content.tsx` — 352 ⏸
-- [ ] `app/data/telegram-bot-replies.server.ts` — 346
+- [x] `app/data/telegram-bot-replies.server.ts` — 346 → 9 + `app/data/telegram-bot-replies/` 4 մաս (կեղծ Telegram/env, 30000 փորձ, 0 տարբերություն) staging
 - [ ] `app/components/site-nav.tsx` — 343 ⏸
 - [x] `services/telegram-bridge/src/cloud-sync.ts` — 342 → 4 մաս (4000 փորձ, 0 տարբերություն) [#303](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/303)
 - [ ] `app/components/prayer-layout-editor.tsx` — 337 ⏸
-- [ ] `app/data/places.server.ts` — 323
+- [x] `app/data/places.server.ts` — 323 → 9 + `app/data/places/` 5 մաս (կեղծ D1/R2/Telegram, 4000 փորձ, 0 տարբերություն) staging
 - [ ] `app/routes/material.tsx` — 314 ⏸
 - [x] `shared/telegram-bridge-contract.ts` — 313 → 9 + `shared/telegram-bridge-contract/` (200000 կանչ, 0 տարբերություն)
 - [ ] `app/components/psalm-read-along.tsx` — 306
@@ -157,8 +155,8 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 ### Զ. CSS
 - [ ] Զ1. `app/app.css`-ը (1193 տող) բաժանել ֆայլերի ըստ թեմայի (`app/styles/…`), դասերը և հերթականությունը նույնը ⏸
 - [ ] Զ2. Չօգտագործվող CSS դասերը գտնել և հանել (ստուգել նաև դինամիկ դասերը)
-- [ ] Զ3. ESLint `react-hooks` կանոնով (միայն զգուշացում). ✅ տերը համաձայն է (2026-12-13). կարելի է սկսել։
-  Առանձին ճյուղ `chore/eslint-react-hooks`, կանոնները՝ միայն `warn` (check.sh-ը չպետք է կարմրի), կոդը չփոխել։
+- [x] Զ3. ESLint `react-hooks` կանոնով (միայն `warn`), ճյուղ `chore/eslint-react-hooks`, staging։ `eslint.config.js`, `pnpm lint:hooks`,
+  check.sh-ը տպում է զգուշացումների թիվը (հիմա 4՝ `exhaustive-deps`) և կարմրում է միայն, եթե ESLint-ը չաշխատի։ Կոդը չի փոխվել։
 
 ## Հարցեր տիրոջը
 1. ✅ Պատասխան (2026-12-13). ոչ մի տեղ չի աշխատում → Դ1։ `mock-adapter.ts`-ը մնում է (թեստերի համար), `config.ts`-ը մնում է (cloud-sync-ը կարդում է, Գ2-ից հետո՝ միայն պետք եղածը), VPS-ի `docker-compose`-ը՝ պահուստ։
@@ -167,6 +165,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 4. ✅ Պատասխան. հին լոգոները ջնջել, մեր լոգոն աղավնին է։
 5. ✅ Որոշում (2026-12-13). `set-bot-token.sh`, `set-cloudflare-token.sh`, `reindex-search.ts`, `prepare-speech.mjs`, `make-og-images.py`-ը մնում են. ոչ մի բան չեն խանգարում, պետք են հազվադեպ (token փոխելիս, որոնման կանոնը փոխելիս, նոր բաժնի նկար)։
 6. Staging-ը և պռոդը նույն `VAPID_PUBLIC_KEY`-ն ունեն։ Առաջարկ. staging-ին առանձին բանալի (տերը է դնում Cloudflare-ում), ցածր առաջնահերթություն։
+7. UI-ի 4 մեծ կոմպոնենտի (`HighlightLayer`, `PlacesMap`, `PsalmReadAlong`, `Places`) բաժանումը պահանջում է `useEffect`-ների մարմինը տեղափոխել առանձին ֆունկցիա (տեսքը և վարքը չեն փոխվում). թույլատրե՞լ։ Բ3-ը քարտեզների հետ մեկ ճյուղո՞վ (`chore/map-split`)։
 
 ## Կարևոր մյուսների համար
 - 2026-12-13. Գ2-ից հետո GitHub Actions-ի `TELEGRAM_BRIDGE_SHARED_SECRET`-ը ոչ մեկը չի կարդում (տերը կարող է ջնջել GitHub Secrets-ից)։
