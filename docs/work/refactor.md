@@ -11,6 +11,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 
 ## Հիմա
 - Դ2. նամակի կոդի մաքրում — `chore/namak-tidy`, staging
+- Ա8. չատի սերվերի թեստ — `chore/chat-room-test`, staging
 
 ## Հերթ
 
@@ -22,7 +23,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 - [ ] Ա5. Ինտեգրացիոն թեստ. `/api/reminders`, `/api/push`, `/api/highlights`, `/api/saved-verses`
 - [ ] Ա6. Ինտեգրացիոն թեստ. `/places/new` և ադմինի action առանց իրավունքի → 403
 - [ ] Ա7. `qa-ui-smoke.mjs`. որոնում և պահել/հանել
-- [ ] Ա8. `ChatRoom` Durable Object-ի Miniflare թեստ (ուղարկել, փոխել, ջնջել, կարդալ, ֆայլ, ֆոն, ստացողի փոփոխություն)՝ `workers/chat-room.ts`-ը բաժանելուց առաջ
+- [x] Ա8. `ChatRoom` Durable Object-ի Miniflare թեստ (`tests/chat-room.test.ts`, 7 թեստ)՝ `workers/chat-room.ts`-ը բաժանելուց առաջ
 
 ### Բ. Կրկնությունների միավորում (վարքագիծը նույնն է)
 - [ ] Բ1. `durationLabel` (`material-media.tsx`, `material-result-card.tsx`) ⏸
