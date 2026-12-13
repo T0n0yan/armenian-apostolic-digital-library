@@ -1,0 +1,47 @@
+# IndexNow. պռոդի թարմացումից (Deploy, main) և Telegram-ից համաժամեցումից (Cloud sync) հետո
+# Bing-ին, Yandex-ին և մյուս որոնողներին հայտնում է վերջին 2 օրվա նոր էջերը (scripts/indexnow.ts)։
+# Google-ը IndexNow չի ընդունում. նրա համար Search Console-ի sitemap-ն է։
+# Ոչինչ չի տեղադրում (միայն Node), ուստի GitHub-ի րոպեներից ~10 վայրկյան է ծախսում։
+name: IndexNow
+
+on:
+  workflow_run:
+    workflows: ["Deploy", "Cloud sync"]
+    branches: [main]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "Քանի օրվա նոր էջերը ուղարկել"
+        type: string
+        default: "2"
+      all:
+        description: "Ուղարկել sitemap-ի բոլոր էջերը"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: indexnow
+  cancel-in-progress: false
+
+jobs:
+  submit:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: scripts/indexnow.ts
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Ուղարկել նոր էջերը
+        env:
+          DAYS: ${{ inputs.days || '2' }}
+          ALL: ${{ inputs.all && '--all' || '' }}
+        run: node scripts/indexnow.ts --days "$DAYS" $ALL
