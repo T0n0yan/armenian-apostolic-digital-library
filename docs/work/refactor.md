@@ -10,7 +10,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 ուստի սպասում է, մինչև «Կարգեր և վարքեր»-ը պռոդ գնա։
 
 ## Հիմա
-- Գ2. համաժամեցման կարգավորումներից գաղտնաբառը և Bridge սերվերի մնացորդները — `chore/cloud-import-secret`, staging
+- Բ6. `isLocalDevelopmentRequest`-ի մեռած կրկնօրինակը — `chore/local-dev-check`, staging
 
 ## Հերթ
 
@@ -29,13 +29,13 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 - [ ] Բ3. Քարտեզի `currentTheme` (`visitor-map.tsx`, `places-map.tsx`) ⏸
 - [x] Բ4. `useSignedIn` (`continue-reading.tsx`, `utils/place-visits.ts`)
 - [x] Բ5. `constantTimeEqual`, `toHex`, `readCookie` → մեկ ֆայլ `app/auth/`-ում
-- [ ] Բ6. `isLocalDevelopmentRequest` (երկու տարբերակ, նախ համեմատել տող առ տող, պահել ավելի խիստը)
+- [x] Բ6. `isLocalDevelopmentRequest`. `admin.server.ts`-ինը ոչ մի տեղից չէր կանչվում (մեռած կոդ)՝ ջնջված։ Մնում է `telegram-user.server.ts`-ինը (տան Wi-Fi-ից հեռախոսով փորձելու համար). պռոդի build-ում այն միշտ `false` է
 - [ ] Բ7. `yerevanDay` (4 տարբերակ) ⏸
 - [x] Բ8. `MEDIA_DIRECT_FROM` var-ը (ամսաթիվը անցել է)
 
 ### Գ. Կապերի քանդում
 - [~] Գ1. Որոնման վիճակագրության բանալին՝ առանձին `SEARCH_ANALYTICS_SECRET` (հինը fallback). secret-ը դնում է տերը
-- [x] Գ2. `cloud-import`-ի համար `TELEGRAM_BRIDGE_SHARED_SECRET`-ը այլևս պետք չէ. `services/telegram-bridge/src/config.ts`-ից հանված են գաղտնաբառը և Bridge սերվերի 16 չօգտագործվող կարգավորումը, workflow-ներից՝ secret-ի տողը։ GitHub-ի `TELEGRAM_BRIDGE_SHARED_SECRET` secret-ը պռոդից հետո տերը կարող է ջնջել (Worker-ի համանուն secret-ը մնում է՝ որոնման վիճակագրության պահուստ)
+- [ ] Գ2. `cloud-import`-ի համար `TELEGRAM_BRIDGE_SHARED_SECRET`-ը ոչ պարտադիր
 
 ### Դ. Ջնջումներ (միայն տիրոջ պատասխանից հետո, տես «Հարցեր»)
 - [x] Դ1. Հին HTTP Bridge (`services/telegram-bridge/src/server.ts`, `app.ts`, `media-scheduler.ts`, `range.ts`, `search-index.ts`, `mock-adapter.ts`, `category-mapping.ts`, `app/data/telegram-bridge-config.server.ts`, `scripts/staging-preview.mjs`, `bridge:*` script-եր, Dockerfile-ի CMD)
