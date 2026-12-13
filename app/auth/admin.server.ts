@@ -21,15 +21,6 @@ const jwksByIssuer = new Map<
   ReturnType<typeof createRemoteJWKSet>
 >();
 
-function isLocalDevelopmentRequest(request: Request) {
-  if (!import.meta.env.DEV) {
-    return false;
-  }
-
-  const { hostname } = new URL(request.url);
-  return hostname === "localhost" || hostname === "127.0.0.1" || hostname === "::1";
-}
-
 function getAccessConfiguration() {
   const { CF_ACCESS_AUD, CF_ACCESS_TEAM_DOMAIN } = env as AdminEnvironment;
 
@@ -241,3 +232,6 @@ export function hasAdminNavigationCookie(request: Request) {
     .map((cookie) => cookie.trim())
     .some((cookie) => cookie === `${ADMIN_NAVIGATION_COOKIE}=1`);
 }
+
+// Ինչ է անում այս ֆայլը. ադմինի ստուգումը՝ ով է ադմին (Cloudflare Access, OWNER_ACCOUNTS, admin_access աղյուսակ),
+// ինչ իրավունքներ ունի, նույն կայքից է՞ կանչը, և ադմինի մենյուի cookie-ն։ Կանչում են ադմինի բոլոր էջերը։
