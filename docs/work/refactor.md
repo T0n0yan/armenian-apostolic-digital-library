@@ -14,6 +14,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 - Ա8. չատի սերվերի թեստ — `chore/chat-room-test`, staging
 - `workers/chat-room.ts`-ի բաժանում — `chore/chat-room-split`, staging
 - Բ5. մուտքի օգնականները մեկ տեղում — `chore/auth-helpers`, staging
+- Բ8. `MEDIA_DIRECT_FROM`-ի հեռացում — `chore/media-direct-from`, staging
 
 ## Հերթ
 
@@ -35,7 +36,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 - [x] Բ5. `constantTimeEqual`, `toHex`, `readCookie` → `app/auth/auth-helpers.ts` (+ թեստ `tests/auth-helpers.test.ts`)
 - [ ] Բ6. `isLocalDevelopmentRequest` (երկու տարբերակ, նախ համեմատել տող առ տող, պահել ավելի խիստը)
 - [ ] Բ7. `yerevanDay` (4 տարբերակ) ⏸
-- [ ] Բ8. `MEDIA_DIRECT_FROM` var-ը (ամսաթիվը անցել է)
+- [x] Բ8. `MEDIA_DIRECT_FROM` var-ը (ամսաթիվը անցել է) հանված է `wrangler.jsonc`-ից և `media-url.server.ts`-ից. նկարները առաջվա պես media.apostolic.am-ից
 
 ### Գ. Կապերի քանդում
 - [~] Գ1. Որոնման վիճակագրության բանալին՝ առանձին `SEARCH_ANALYTICS_SECRET` (հինը fallback). secret-ը դնում է տերը

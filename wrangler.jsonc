@@ -112,10 +112,8 @@
 				"CHAT_OWNER_ACCOUNTS": "t0n0yan.contact@gmail.com,google:105697341528136664011,dav.tonoyan.90@gmail.com,telegram:570038355",
 				// This site's bot is in the library group: its posts start the sync (for both sites).
 				"SYNC_ON_POSTS": "1",
-				// Pictures and recordings straight from R2 behind the CDN, once new DNS has reached Armenian
-				// resolvers (app/data/media-url.server.ts).
+				// Pictures and recordings straight from R2 behind the CDN (app/data/media-url.server.ts).
 				"MEDIA_BASE_URL": "https://media.apostolic.am",
-				"MEDIA_DIRECT_FROM": "2026-10-22T04:00:00Z",
 				// Web Push public key; the private half is the VAPID_PRIVATE_JWK secret.
 				"VAPID_PUBLIC_KEY": "BLjRkHQtrhXZusTlLWoBA_aTzoMe8Ed03SwoSG98FRMBzXmTPWc3giv2aE5fcymivjRaOwKmCgQZ30UmGMCGABo",
 				"VAPID_SUBJECT": "mailto:info@apostolic.am",
@@ -161,3 +159,6 @@
 	 */
 	// "services": [  {   "binding": "MY_SERVICE",   "service": "my-service"  } ]
 }
+
+// Ինչ է անում այս ֆայլը. Cloudflare Worker-ի կարգավորումը՝ D1, R2, Durable Object-ներ, ժամանակացույց, փոփոխականներ
+// պռոդի և staging-ի համար։ Կարդում են wrangler-ը (deploy) և `pnpm typegen`-ը (worker-configuration.d.ts)։
