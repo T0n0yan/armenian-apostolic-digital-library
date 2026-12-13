@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { applyMigrations, startWorker, telegramInitData } from "./worker-setup";
+import { applyMigrations, signIn as signInAs, startWorker } from "./worker-setup";
 
 // Ա6. Սրբավայր ավելացնելը և ադմինի գործողությունները՝ միայն ով իրավունք ունի։ Հյուրը, սովորական ընթերցողը
 // կամ ուրիշ կայքից եկած կանչը մերժվում է, և D1-ում ոչինչ չի փոխվում։
@@ -22,14 +22,7 @@ test("իրավունքներ. /places/new, /admin/places, /admin/places/:id", as
     await response.arrayBuffer();
     return response.status;
   };
-  const signIn = async (id: number) => {
-    const session = await mf.dispatchFetch(`${SITE}/telegram/session`, {
-      method: "POST", headers: { "content-type": "application/json", origin: SITE },
-      body: JSON.stringify({ initData: telegramInitData(BOT_TOKEN, { id, first_name: "Fixture" }) }),
-    });
-    assert.equal(session.status, 200);
-    return (session.headers.get("set-cookie") ?? "").split(";", 1)[0]!;
-  };
+  const signIn = (id: number) => signInAs(mf, SITE, BOT_TOKEN, id);
   const newPlace = { name: "Կեղծ սրբավայր", kind: "church", coordinates: "40.1, 44.5" };
 
   // Հյուր։
