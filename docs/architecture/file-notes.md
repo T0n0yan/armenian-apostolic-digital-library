@@ -226,6 +226,10 @@
 - `app/data/stories.server.ts` — Story-ի ժամանակավոր նկարների մաքրում։
 - `app/data/sunday-notify.server.ts` — Կիրակնօրյա ծանուցումը (կիրակի ~13:00) խմբերով ուղարկելը։
 - `app/data/telegram-bot-replies.server.ts` — Բոտի պատասխանները (/start, /place, աջակցություն, խմբի նոր գրառում)։
+- `app/data/telegram-bot-replies/telegram.server.ts` — Բոտի կարգավորումները, Telegram-ին դիմելը, webhook-ի գաղտնի բանալին։
+- `app/data/telegram-bot-replies/answer.server.ts` — Բոտի պատասխանները անձնական չատում և խմբերում։
+- `app/data/telegram-bot-replies/group-welcome.server.ts` — Գլխավոր խմբի ողջույնի տեքստը և հրապարակումը։
+- `app/data/telegram-bot-replies/webhook.server.ts` — Բոտը կայքին միացնելը (webhook, հրամաններ) և բոտի վիճակը։
 - `app/data/telegram-bot.server.ts` — Բոտի անունը և Mini App-ի հղումը։
 - `app/data/telegram-bridge-config.server.ts` — Telegram կամրջի կարգավորումները կարդում է։
 - `app/data/web-push.server.ts` — Բրաուզերի ծանուցումներ ուղարկելը (Web Push, գաղտնագրումով)։
