@@ -11,6 +11,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 
 ## Հիմա
 - Ա4. webhook-ի թեստ — `chore/webhook-test`, staging
+- Ա6. իրավունքների թեստ — `chore/permission-test` (Ա4-ի շարունակությունը), staging
 
 ## Հերթ
 
@@ -20,7 +21,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 - [ ] Ա3. Ինտեգրացիոն թեստ. մուտք (`/auth/telegram`, `/telegram/session`, `/auth/logout`)
 - [x] Ա4. Ինտեգրացիոն թեստ. `/telegram/webhook` (սխալ secret → մերժում)՝ `tests/worker-webhook.test.ts`. ընդհանուր մասը՝ `tests/worker-setup.ts` (Ա3, Ա5, Ա6-ի համար էլ)
 - [ ] Ա5. Ինտեգրացիոն թեստ. `/api/reminders`, `/api/push`, `/api/highlights`, `/api/saved-verses`
-- [ ] Ա6. Ինտեգրացիոն թեստ. `/places/new` և ադմինի action առանց իրավունքի → 403
+- [x] Ա6. Ինտեգրացիոն թեստ. `/places/new` և ադմինի action առանց իրավունքի → 403՝ `tests/worker-permissions.test.ts` (հյուր, ընթերցող, ադմին առանց «places-delete»-ի, ուրիշ կայքից)
 - [ ] Ա7. `qa-ui-smoke.mjs`. որոնում և պահել/հանել
 
 ### Բ. Կրկնությունների միավորում (վարքագիծը նույնն է)

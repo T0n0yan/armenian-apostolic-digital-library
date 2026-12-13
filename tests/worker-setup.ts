@@ -1,3 +1,4 @@
+import { createHmac } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 
@@ -33,5 +34,14 @@ export function startWorker(extra: Record<string, unknown> = {}) {
   } as unknown as Parameters<typeof convertV4MiniflareOptions>[0]));
 }
 
-// Ինչ է անում այս ֆայլը. կայքի Worker-ի ինտեգրացիոն թեստերի ընդհանուր մասը՝ Miniflare-ի գործարկում և migration-ներ։
+/** Mini App-ի initData՝ ստորագրված բոտի token-ով, ինչպես Telegram-ն է անում (մուտքի թեստերի համար)։ */
+export function telegramInitData(botToken: string, user: object, authDate = Math.floor(Date.now() / 1_000)) {
+  const values = new URLSearchParams({ auth_date: String(authDate), query_id: "fixture-query", user: JSON.stringify(user) });
+  const check = [...values.entries()].sort(([left], [right]) => left.localeCompare(right)).map(([key, value]) => `${key}=${value}`).join("\n");
+  const secret = createHmac("sha256", "WebAppData").update(botToken).digest();
+  values.set("hash", createHmac("sha256", secret).update(check).digest("hex"));
+  return values.toString();
+}
+
+// Ինչ է անում այս ֆայլը. կայքի Worker-ի ինտեգրացիոն թեստերի ընդհանուր մասը՝ Miniflare-ի գործարկում, migration-ներ և Telegram-ի initData։
 // Կանչում են tests/telegram-bridge.test.ts և tests/worker-*.test.ts ֆայլերը։

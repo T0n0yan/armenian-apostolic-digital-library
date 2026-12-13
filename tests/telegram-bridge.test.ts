@@ -1,12 +1,11 @@
 import assert from "node:assert/strict";
-import { createHmac } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import test from "node:test";
 
 import { Miniflare, convertV4MiniflareOptions } from "miniflare";
 
-import { applyMigrations } from "./worker-setup";
+import { applyMigrations, telegramInitData as initDataFor } from "./worker-setup";
 import { mediaInventoryPage } from "../app/data/media-inventory.server";
 
 import { isRetryableMediaError, mediaPlaybackStateForEvent, mediaSources } from "../app/utils/media-playback";
@@ -237,13 +236,7 @@ test("cloud library migration is additive and keeps public/private data separate
   assert.doesNotMatch(sql, /\b(?:app_users|saved_materials|personal_note|init_data)\b/iu);
 });
 
-function telegramInitData(user: object, authDate = Math.floor(Date.now() / 1_000)) {
-  const values = new URLSearchParams({ auth_date: String(authDate), query_id: "fixture-query", user: JSON.stringify(user) });
-  const check = [...values.entries()].sort(([left], [right]) => left.localeCompare(right)).map(([key, value]) => `${key}=${value}`).join("\n");
-  const secret = createHmac("sha256", "WebAppData").update(BOT_TOKEN).digest();
-  values.set("hash", createHmac("sha256", secret).update(check).digest("hex"));
-  return values.toString();
-}
+const telegramInitData = (user: object, authDate?: number) => initDataFor(BOT_TOKEN, user, authDate);
 
 test("resolved-only Worker caches never share pending request operations", async () => {
   const cache = new ResolvedTtlCache<string, ReadonlyArray<string>>(4);
