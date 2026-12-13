@@ -11,6 +11,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 
 ## Հիմա
 - `app/utils/video-dock.ts` բաժանում, ճյուղ `chore/video-dock-split`
+- `shared/telegram-bridge-contract.ts` բաժանում, ճյուղ `chore/bridge-contract-split`
 
 ## Հաջորդ չատի համար (հանձնում, 2026-12-13)
 Վիճակը. բոլոր ավարտված քայլերը պռոդում են (#278–#294), staging-ում մաքրման անավարտ ճյուղ **չկա**։
