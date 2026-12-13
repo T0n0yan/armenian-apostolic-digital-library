@@ -103,7 +103,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 - [ ] `app/routes/search.tsx` — 920 ⏸
 - [ ] `app/routes/category.tsx` — 720 ⏸
 - [x] `app/components/private-chat.tsx` — 696 → 190 + `app/components/private-chat/`
-- [ ] `app/data/place-intake.server.ts` — 639
+- [x] `app/data/place-intake.server.ts` — 639 → 10 + `app/data/place-intake/` 5 մաս (կեղծ բոտ/D1/Nominatim, 50000 փորձ, 0 տարբերություն) staging
 - [ ] `app/components/page-skeleton.tsx` — 636 ⏸
 - [ ] `app/components/story-editor.tsx` — 612 ⏸
 - [x] `shared/telegram-search.ts` — 590 → 16 + `shared/telegram-search/`
