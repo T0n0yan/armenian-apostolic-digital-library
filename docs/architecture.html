@@ -913,7 +913,7 @@ dialog.big::backdrop { background: rgb(0 0 0 / 55%); }
   <ul><li><b>Թեմայի փոխումը</b> (<code>theme.ts</code>, <code>applyThemePreference</code>) միանգամից է. View Transition-ը և ամբողջ էջի կրկնակի ոճերի</li></ul>
   <p>  հաշվարկը (<code>data-theme-switching</code>) հանված են, կոճակների գույնի անցումները ավարտվում են անմիջապես   (<code>finishColorTransitions</code>)։ Ոճերի հաշվարկը թեման փոխելիս 120–195 → 31–57 մվ (CPU ×4)։</p>
 </section>
-<section id="23-թղթապանակների-քարտեզը" class="part" data-text="23. թղթապանակների քարտեզը  `shared/telegram-bridge-contract.ts`՝ telegram-ի և կայքի ընդհանուր տիպերը և id-ները (կայքը, համաժամեցումը և թեստերը ներմուծում են այստեղից). մասերը՝ `shared/telegram-bridge-contract/`. `categories` 6 բաժինը և թեմայից բաժին գտնելը, `content` գրառման մասերի տիպերը, `search` որոնման արդյունքի տիպերը և ստուգումը, `post` գրառման տիպը, `ids` նյութի/թեմայի id-ներ և slug-եր։">
+<section id="23-թղթապանակների-քարտեզը" class="part" data-text="23. թղթապանակների քարտեզը  `shared/telegram-bridge-contract.ts`՝ telegram-ի և կայքի ընդհանուր տիպերը և id-ները (կայքը, համաժամեցումը և թեստերը ներմուծում են այստեղից). մասերը՝ `shared/telegram-bridge-contract/`. `categories` 6 բաժինը և թեմայից բաժին գտնելը, `content` գրառման մասերի տիպերը, `search` որոնման արդյունքի տիպերը և ստուգումը, `post` գրառման տիպը, `ids` նյութի/թեմայի id-ներ և slug-եր։ `services/telegram-bridge/src/mock-adapter.ts`՝ կեղծ telegram միայն թեստերի համար. մասերը՝ `mock-adapter/`. `fixtures` փորձնական գրառումները, `cursor` էջավորում, `adapter` կեղծ adapter-ի class-ը։">
   <header><span class="n">23</span><h2>Թղթապանակների քարտեզը</h2></header>
   <figure class="diagram" data-diagram="25">
   <div class="tools">
@@ -943,6 +943,7 @@ dialog.big::backdrop { background: rgb(0 0 0 / 55%); }
   ROOT --&gt; WR[&quot;wrangler.jsonc — Cloudflare-ի կարգավորումներ (D1, R2, cron)&quot;]</pre></div>
 </figure>
   <p><code>shared/telegram-bridge-contract.ts</code>՝ Telegram-ի և կայքի ընդհանուր տիպերը և id-ները (կայքը, համաժամեցումը և թեստերը ներմուծում են այստեղից). մասերը՝ <code>shared/telegram-bridge-contract/</code>. <code>categories</code> 6 բաժինը և թեմայից բաժին գտնելը, <code>content</code> գրառման մասերի տիպերը, <code>search</code> որոնման արդյունքի տիպերը և ստուգումը, <code>post</code> գրառման տիպը, <code>ids</code> նյութի/թեմայի id-ներ և slug-եր։</p>
+  <p><code>services/telegram-bridge/src/mock-adapter.ts</code>՝ կեղծ Telegram միայն թեստերի համար. մասերը՝ <code>mock-adapter/</code>. <code>fixtures</code> փորձնական գրառումները, <code>cursor</code> էջավորում, <code>adapter</code> կեղծ adapter-ի class-ը։</p>
 </section>
 <section id="24-կարևոր-բանաձևեր-և-ֆունկցիաներ" class="part" data-text="24. կարևոր բանաձևեր և ֆունկցիաներ այստեղ կայքի «ուղեղի» փոքր, բայց կարևոր մասերն են. փոխելիս սկսեք այս ֆունկցիաներից և դրանց թեստերից (`tests/`)։ երևանի օրը ամբողջ կայքը օրերը հաշվում է երևանի ժամով (utc+4, առանց ամառային ժամի)։ `app/utils/liturgy.ts` const yerevan_ms = 4 * 3_600_000;
 export function yerevanday(now = date.now()) {
