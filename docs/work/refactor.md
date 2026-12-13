@@ -10,7 +10,6 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 ուստի սպասում է, մինչև «Կարգեր և վարքեր»-ը պռոդ գնա։
 
 ## Հիմա
-- Դ4. հին լոգոների ջնջում — `chore/remove-old-logos`, staging
 
 ## Հերթ
 
@@ -38,7 +37,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 - [ ] Գ2. `cloud-import`-ի համար `TELEGRAM_BRIDGE_SHARED_SECRET`-ը ոչ պարտադիր
 
 ### Դ. Ջնջումներ (միայն տիրոջ պատասխանից հետո, տես «Հարցեր»)
-- [ ] Դ1. Հին HTTP Bridge (`services/telegram-bridge/src/server.ts`, `app.ts`, `media-scheduler.ts`, `range.ts`, `search-index.ts`, `mock-adapter.ts`, `category-mapping.ts`, `app/data/telegram-bridge-config.server.ts`, `scripts/staging-preview.mjs`, `bridge:*` script-եր, Dockerfile-ի CMD)
+- [x] Դ1. Հին HTTP Bridge (`services/telegram-bridge/src/server.ts`, `app.ts`, `media-scheduler.ts`, `range.ts`, `search-index.ts`, `mock-adapter.ts`, `category-mapping.ts`, `app/data/telegram-bridge-config.server.ts`, `scripts/staging-preview.mjs`, `bridge:*` script-եր, Dockerfile-ի CMD)
 - [ ] Դ2. Անձնական չատ (`PRIVATE_CHAT_OPEN = false`)
 - [ ] Դ3. Հին D1 աղյուսակներ (`categories`, `telegram_*`, `sacred_*`)
 - [x] Դ4. Հին լոգոների էսքիզներ (`design/logo/concept-*`, `emblem*`, `tree-of-life*`) և դրանց գեներատորները ջնջված են։ 5 ձեռքով script-երը մնում են (տե՛ս հարց 5)
@@ -107,15 +106,18 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 - [ ] Զ3. ESLint `react-hooks` կանոնով (միայն զգուշացում). տիրոջ որոշմամբ
 
 ## Հարցեր տիրոջը
-1. Հին Bridge HTTP server-ը որևէ տեղ դեռ աշխատո՞ւմ է (VPS-ում աշխատում է միայն `cloud-sync`-ը)։ `staging:preview`-ն օգտագործո՞ւմ ես։
-2. Անձնական չատը ընդմիշտ փակվա՞ծ է։
+1. ✅ Պատասխան (2026-12-13). ոչ մի տեղ չի աշխատում → Դ1։ `mock-adapter.ts`-ը մնում է (թեստերի համար), `config.ts`-ը՝ անփոփոխ (cloud-import-ը կարդում է), VPS-ի `docker-compose`-ը՝ պահուստ։
+2. ✅ Պատասխան. անձնական չատը (`/namak`) **մնում է**, տրամաբանությունը չփոխել, միայն մաքրել։
 3. Հին աղյուսակների `DROP`-ը (բացառություն «միայն ավելացնող» կանոնից)՝ export-ից հետո։
-4. `design/logo/concept-*`-ը և լոգոյի/emblem-ի գեներատորները պե՞տք են։
+4. ✅ Պատասխան. հին լոգոները ջնջել, մեր լոգոն աղավնին է։
 5. ✅ Որոշում (2026-12-13). `set-bot-token.sh`, `set-cloudflare-token.sh`, `reindex-search.ts`, `prepare-speech.mjs`, `make-og-images.py`-ը մնում են. ոչ մի բան չեն խանգարում, պետք են հազվադեպ (token փոխելիս, որոնման կանոնը փոխելիս, նոր բաժնի նկար)։
-6. Staging-ը և պռոդը նույն `VAPID_PUBLIC_KEY`-ն ունեն։ Դիտավորյա՞լ է։
+6. Staging-ը և պռոդը նույն `VAPID_PUBLIC_KEY`-ն ունեն։ Առաջարկ. staging-ին առանձին բանալի (տերը է դնում Cloudflare-ում), ցածր առաջնահերթություն։
 
 ## Կարևոր մյուսների համար
 - 2026-12-12. ամեն ֆայլի վերջում, որին դիպչում ենք, մեկնաբանություն «Ինչ է անում այս ֆայլը» (`CLAUDE.md` «Clean code»)։
 - 2026-12-12. նոր կոդում ֆայլը՝ առավելագույնը 200 տող։ 200-ից մեծ ֆայլին տող մի ավելացրեք, նախ այն բաժանեք (`CLAUDE.md` «Clean code»)։
 
 ## Արված
+- 2026-12-13 — Գ1. որոնման վիճակագրության առանձին բանալի `SEARCH_ANALYTICS_SECRET` — [#270](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/270)
+- 2026-12-13 — Դ1. հին HTTP Bridge սերվերը ջնջված է — [#273](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/273)
+- 2026-12-13 — Դ4. հին լոգոները ջնջված են — [#274](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/274)

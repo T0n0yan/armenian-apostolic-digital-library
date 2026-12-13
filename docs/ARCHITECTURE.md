@@ -871,7 +871,7 @@ flowchart LR
 
 Smoke ստուգումը՝ `scripts/smoke.mjs <հասցե>`. գլխավոր, `/psalms`, `/pray`, մեկ սաղմոս, sitemap, robots, `/api/content-version` և էջի JS/CSS ֆայլերը, ամեն մեկը մինչև 4 փորձ։ Կարելի է աշխատեցնել նաև ձեռքով։
 
-Տիրոջ որոշում (2026-11-28). ամեն ինչ նախ միայն staging, production՝ միայն տիրոջ խոսքով, այդ բաժնի ճյուղից (ոչ երբեք `staging`-ից)։ Որ բաժինը որտեղ է՝ `docs/work/README.md` «Կայքի բաժինները»։ Մանրամասն՝ `docs/ENVIRONMENTS.md`, `docs/deployment-runbook.md`։ Աշխատանքը բաժանված է 3 չատի միջև՝ `docs/work/`։
+Տիրոջ որոշում (2026-11-28). ամեն ինչ նախ միայն staging, production՝ միայն տիրոջ խոսքով, այդ բաժնի ճյուղից (ոչ երբեք `staging`-ից)։ Որ բաժինը որտեղ է՝ `docs/work/README.md` «Կայքի բաժինները»։ Մանրամասն՝ `docs/ENVIRONMENTS.md`։ Աշխատանքը բաժանված է 3 չատի միջև՝ `docs/work/`։
 
 ## 21. GitHub Actions
 
@@ -937,7 +937,7 @@ flowchart TD
   ROOT --> MG["migrations/ — բազայի փոփոխություններ"]
   ROOT --> TS["tests/ — թեստեր"]
   ROOT --> SC["scripts/ — sync, քարտեր, OSM, լոգո…"]
-  ROOT --> SV["services/ — Telegram Bridge (տեղական/MTProto)"]
+  ROOT --> SV["services/ — Telegram-ից համաժամեցում (MTProto)"]
   ROOT --> GHW[".github/workflows/ — Actions"]
   ROOT --> DOC["docs/ — փաստաթղթեր, docs/work/ — չատերի աշխատանքը"]
   ROOT --> WR["wrangler.jsonc — Cloudflare-ի կարգավորումներ (D1, R2, cron)"]

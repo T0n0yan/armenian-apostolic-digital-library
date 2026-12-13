@@ -2,28 +2,21 @@ import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
-import { spawnSync } from "node:child_process";
 import test from "node:test";
 
 import { Miniflare, convertV4MiniflareOptions } from "miniflare";
 import { mediaInventoryPage } from "../app/data/media-inventory.server";
 
-import { readTelegramBridgeConfiguration } from "../app/data/telegram-bridge-config.server";
 import { isRetryableMediaError, mediaPlaybackStateForEvent, mediaSources } from "../app/utils/media-playback";
 import { normalizeThemePreference, resolveTheme } from "../shared/theme";
 import { isPendingNavigation } from "../shared/navigation-state";
 import { loadResolvedValue, ResolvedTtlCache, SharedOperationRegistry } from "../shared/async-lifecycle";
-import { createBridgeApplication, readBridgeApplicationState } from "../services/telegram-bridge/src/app";
-import { MediaQueueOverloadedError, MediaScheduler } from "../services/telegram-bridge/src/media-scheduler";
-import type { TelegramAdapter } from "../services/telegram-bridge/src/adapter";
 import { floodWaitSeconds, probeUnknownMediaSize, teleprotoDownloadParameters } from "../services/telegram-bridge/src/gramjs-adapter";
-import { TelegramSearchIndex } from "../services/telegram-bridge/src/search-index";
-import { classifyPost } from "../services/telegram-bridge/src/category-mapping";
 import { activeContentChatIds, readBridgeConfig } from "../services/telegram-bridge/src/config";
-import { MockTelegramAdapter, MOCK_CHAT_ID, MOCK_TELEGRAM_POSTS, MOCK_VIDEO_SIZE } from "../services/telegram-bridge/src/mock-adapter";
+import { MockTelegramAdapter, MOCK_CHAT_ID, MOCK_TELEGRAM_POSTS } from "../services/telegram-bridge/src/mock-adapter";
 import { cloudMediaObjectKey, syncTelegramLibrary, telegramMaterialContentHash, type CloudLibrarySyncTarget, type SyncMaterial, type SyncMediaUpload } from "../services/telegram-bridge/src/cloud-sync";
 import { cloudMaterialSyncState } from "../services/telegram-bridge/src/wrangler-cloud-target";
-import { createTopicCategoryId, createTopicSlug, isBridgeSearchHit, type BridgeCategory, type BridgeCategoryMappings, type BridgePostPage } from "../shared/telegram-bridge-contract";
+import { createTopicCategoryId, createTopicSlug, isBridgeSearchHit, type BridgeCategory } from "../shared/telegram-bridge-contract";
 import { createSearchableTelegramDocument, matchSearchableTelegramDocument, matchSearchableText, normalizeTelegramSearchText, parseTelegramSearchQuery, searchAliases } from "../shared/telegram-search";
 import {
   clearNavigationCache,
@@ -45,16 +38,8 @@ function joinTriggerBodies(statements: string[], part: string) {
 const ROOT = resolve(import.meta.dirname, "..");
 const BRIDGE_SECRET = "fixture_bridge_secret_000000000000000000";
 const BOT_TOKEN = "000000000:fixture-token-not-a-secret";
-const ACCESS_CLIENT_ID = "fixture-access-client-id";
-const ACCESS_CLIENT_SECRET = "fixture-access-client-secret";
 const MOCK_TOPIC_SLUG = createTopicSlug(MOCK_CHAT_ID, 700);
 const MOCK_TOPIC_ID = createTopicCategoryId(MOCK_CHAT_ID, 700);
-const mappings: BridgeCategoryMappings = {
-  topics: { [`${MOCK_CHAT_ID}:700`]: "category_prayers" },
-  hashtags: {},
-  posts: {},
-};
-const mappingHeader = Buffer.from(JSON.stringify(mappings)).toString("base64url");
 type TestR2Bucket = { put(key: string, value: Uint8Array, options?: unknown): Promise<unknown> };
 
 async function seedCloudLibrary(
@@ -258,13 +243,6 @@ test("cloud library migration is additive and keeps public/private data separate
   assert.doesNotMatch(sql, /\b(?:app_users|saved_materials|personal_note|init_data)\b/iu);
 });
 
-function bridgeRequest(path: string, init: RequestInit = {}) {
-  const headers = new Headers(init.headers);
-  headers.set("authorization", `Bearer ${BRIDGE_SECRET}`);
-  headers.set("x-telegram-category-mappings", mappingHeader);
-  return new Request(`https://bridge.fixture${path}`, { ...init, headers });
-}
-
 function telegramInitData(user: object, authDate = Math.floor(Date.now() / 1_000)) {
   const values = new URLSearchParams({ auth_date: String(authDate), query_id: "fixture-query", user: JSON.stringify(user) });
   const check = [...values.entries()].sort(([left], [right]) => left.localeCompare(right)).map(([key, value]) => `${key}=${value}`).join("\n");
@@ -272,41 +250,6 @@ function telegramInitData(user: object, authDate = Math.floor(Date.now() / 1_000
   values.set("hash", createHmac("sha256", secret).update(check).digest("hex"));
   return values.toString();
 }
-
-test("deterministic query normalization and bounded memory index stay explainable", async () => {
-  // Classical and reformed spellings fold together: եւ/և → եվ, օ → ո.
-  assert.equal(normalizeTelegramSearchText("  ԵՒ\u0301  աղօթք—TEST  "), "եվ աղոթք test");
-  assert.ok(searchAliases("Սաղմոս").includes("saxmos"));
-  assert.ok(searchAliases("Bacat").includes("բացատ"));
-  for (const value of ["#67", "67", "id:67", "tg:67"]) {
-    assert.equal(parseTelegramSearchQuery(value).messageIdIntent?.messageId, 67);
-  }
-  assert.equal(parseTelegramSearchQuery("67-րդ").messageIdIntent, null);
-
-  let loads = 0;
-  const indexedPost = {
-    ...MOCK_TELEGRAM_POSTS.find((post) => post.messageId === 108)!,
-    categoryId: MOCK_TOPIC_ID,
-    categoryName: "Աղոթքներ",
-    categorySlug: MOCK_TOPIC_SLUG,
-  };
-  const index = new TelegramSearchIndex({
-    ttlMs: 60_000,
-    maximumDocuments: 10,
-    maximumTextCharacters: 10_000,
-    load: async () => { loads += 1; await new Promise((resolvePromise) => setTimeout(resolvePromise, 5)); return [indexedPost]; },
-  });
-  const signal = new AbortController().signal;
-  const [first, second] = await Promise.all([
-    index.search("Bacat", null, null, 30, signal),
-    index.search("Bacar", null, null, 30, signal),
-  ]);
-  assert.equal(loads, 1, "concurrent cold searches must share one index build");
-  assert.equal(first.posts[0]?.searchMatch?.scoreCategory, "exact-token");
-  assert.equal(second.posts[0]?.searchMatch?.scoreCategory, "fuzzy");
-  assert.equal(index.metrics().documents, 1);
-  assert.ok(index.metrics().approximateBytes > 0);
-});
 
 test("resolved-only Worker caches never share pending request operations", async () => {
   const cache = new ResolvedTtlCache<string, ReadonlyArray<string>>(4);
@@ -382,82 +325,6 @@ test("shared operations isolate caller aborts, clean failures, and retry safely"
   assert.equal(timed.size, 0);
 });
 
-test("Bridge topics and posts keep concurrent waiters alive when one caller aborts", async () => {
-  const adapter = new MockTelegramAdapter();
-  let topicCalls = 0;
-  const originalTopics = adapter.listTopics.bind(adapter);
-  (adapter as TelegramAdapter).listTopics = async ({ signal }) => {
-    topicCalls += 1;
-    await delayedValue(undefined, signal, 30);
-    return originalTopics();
-  };
-  const app = createBridgeApplication({
-    adapter,
-    allowedChatIds: new Set([MOCK_CHAT_ID]),
-    sharedSecret: BRIDGE_SECRET,
-    operationTimeoutMs: 1_000,
-  });
-  const topicControllers = Array.from({ length: 10 }, () => new AbortController());
-  const topics = topicControllers.map((controller) => app(bridgeRequest("/categories", { signal: controller.signal })));
-  topicControllers[0].abort(new Error("topic caller aborted"));
-  await assert.rejects(topics[0], /topic caller aborted/u);
-  assert.deepEqual((await Promise.all(topics.slice(1))).map((response) => response.status), Array(9).fill(200));
-  assert.equal(topicCalls, 1);
-
-  let postCalls = 0;
-  const originalPost = adapter.getPost.bind(adapter);
-  adapter.getPost = async (chatId, messageId, signal) => {
-    postCalls += 1;
-    await delayedValue(undefined, signal, 30);
-    return originalPost(chatId, messageId, signal);
-  };
-  const postControllers = Array.from({ length: 10 }, () => new AbortController());
-  const posts = postControllers.map((controller) => app(bridgeRequest(`/posts/${MOCK_CHAT_ID}/101`, { signal: controller.signal })));
-  postControllers[0].abort(new Error("post caller aborted"));
-  await assert.rejects(posts[0], /post caller aborted/u);
-  assert.deepEqual((await Promise.all(posts.slice(1))).map((response) => response.status), Array(9).fill(200));
-  assert.equal(postCalls, 1);
-
-  const slowAdapter = new MockTelegramAdapter();
-  (slowAdapter as TelegramAdapter).listTopics = async ({ signal }) => delayedValue([], signal, 5_000);
-  const slowApp = createBridgeApplication({
-    adapter: slowAdapter,
-    allowedChatIds: new Set([MOCK_CHAT_ID]),
-    sharedSecret: BRIDGE_SECRET,
-    operationTimeoutMs: 100,
-  });
-  const startedAt = performance.now();
-  const unavailable = await slowApp(bridgeRequest("/categories"));
-  assert.equal(unavailable.status, 503);
-  assert.ok(performance.now() - startedAt < 1_000, "slow Bridge metadata must fail within a bounded interval");
-});
-
-test("search-index build keeps its own lifecycle when one waiter aborts", async () => {
-  let builds = 0;
-  const post = {
-    ...MOCK_TELEGRAM_POSTS[0],
-    categoryId: MOCK_TOPIC_ID,
-    categoryName: "Աղոթքներ",
-    categorySlug: MOCK_TOPIC_SLUG,
-  };
-  const index = new TelegramSearchIndex({
-    ttlMs: 10_000,
-    buildTimeoutMs: 1_000,
-    load: async (signal) => {
-      builds += 1;
-      return delayedValue([post], signal, 30);
-    },
-  });
-  const first = new AbortController();
-  const second = new AbortController();
-  const aborted = index.search("Փորձնական", null, null, 20, first.signal);
-  const successful = index.search("Փորձնական", null, null, 20, second.signal);
-  first.abort(new Error("search waiter left"));
-  await assert.rejects(aborted, /waiter left/u);
-  assert.equal((await successful).posts.length, 1);
-  assert.equal(builds, 1);
-});
-
 test("search hits preserve bounded original UTF-16 spans for exact, transliterated, fuzzy, and emoji text", () => {
   const richPost = { ...MOCK_TELEGRAM_POSTS.find((post) => post.messageId === 112)!, categoryId: MOCK_TOPIC_ID, categoryName: "Աղոթքներ", categorySlug: MOCK_TOPIC_SLUG };
   const richMatch = matchSearchableTelegramDocument(createSearchableTelegramDocument(richPost), parseTelegramSearchQuery("Թավ"));
@@ -518,419 +385,6 @@ test("unknown Telegram media size probing is bounded and does not buffer the who
   assert.ok(offsets.every((offset) => offset % chunkSize === 0));
 });
 
-test("memory search index enforces configurable document and character ceilings", async () => {
-  const template = {
-    ...MOCK_TELEGRAM_POSTS.find((post) => post.messageId === 101)!,
-    categoryId: MOCK_TOPIC_ID,
-    categoryName: "Աղոթքներ",
-    categorySlug: MOCK_TOPIC_SLUG,
-  };
-  const posts = Array.from({ length: 12 }, (_, index) => ({
-    ...template,
-    id: `${template.id}-${index}`,
-    messageId: 1_000 + index,
-    constituentMessageIds: [1_000 + index],
-    title: `Փնտրելի նյութ ${index}`,
-    contentText: `Փնտրելի բովանդակություն ${index}`,
-  }));
-  const signal = new AbortController().signal;
-  const documentBounded = new TelegramSearchIndex({
-    maximumDocuments: 10,
-    maximumTextCharacters: 1_000_000,
-    load: async () => posts,
-  });
-  await documentBounded.search("փնտրելի", null, null, 30, signal);
-  assert.equal(documentBounded.metrics().documents, 10);
-
-  const singleDocumentCharacters = 10_000;
-  const characterBounded = new TelegramSearchIndex({
-    maximumDocuments: 10,
-    maximumTextCharacters: singleDocumentCharacters,
-    load: async () => posts.map((post) => ({ ...post, contentText: "ա".repeat(6_000) })),
-  });
-  await characterBounded.search("փնտրելի", null, null, 30, signal);
-  assert.equal(characterBounded.metrics().documents, 1);
-  assert.ok(characterBounded.metrics().approximateBytes <= singleDocumentCharacters * 2);
-});
-
-test("search pagination uses a stable identity cursor and rejects stale cursors", async () => {
-  const template = {
-    ...MOCK_TELEGRAM_POSTS.find((post) => post.messageId === 101)!,
-    categoryId: MOCK_TOPIC_ID,
-    categoryName: "Աղոթքներ",
-    categorySlug: MOCK_TOPIC_SLUG,
-  };
-  const posts = Array.from({ length: 45 }, (_, index) => ({
-    ...template,
-    id: `${template.id}-page-${index}`,
-    messageId: 2_000 - index,
-    constituentMessageIds: [2_000 - index],
-    title: `Էջավորվող որոնում ${index}`,
-    contentText: `Էջավորվող որոնում ${index}`,
-    publishedAt: new Date(Date.UTC(2026, 9, 15, 8, 0, 45 - index)).toISOString(),
-  }));
-  const index = new TelegramSearchIndex({ load: async () => posts });
-  const signal = new AbortController().signal;
-  const first = await index.search("Էջավորվող", null, null, 20, signal);
-  const second = await index.search("Էջավորվող", null, first.nextCursor, 20, signal);
-  const third = await index.search("Էջավորվող", null, second.nextCursor, 20, signal);
-  assert.deepEqual([first.posts.length, second.posts.length, third.posts.length], [20, 20, 5]);
-  assert.equal(new Set([...first.posts, ...second.posts, ...third.posts].map((post) => post.id)).size, 45);
-  assert.equal(third.nextCursor, null);
-  const withoutAnchor = new TelegramSearchIndex({ load: async () => posts.filter((post) => post.id !== first.posts.at(-1)?.id) });
-  const continuedAfterDeletion = await withoutAnchor.search("Էջավորվող", null, first.nextCursor, 20, signal);
-  assert.ok(continuedAfterDeletion.posts.length > 0, "a deleted page anchor must not make the next page unavailable");
-  assert.ok(continuedAfterDeletion.posts.every((post) => !first.posts.some((firstPost) => firstPost.id === post.id)));
-  await assert.rejects(() => index.search("այլ հարցում", null, first.nextCursor, 20, signal), /Invalid pagination cursor/u);
-  await assert.rejects(() => index.search("Էջավորվող", null, "not-a-cursor", 20, signal), /Invalid pagination cursor/u);
-});
-
-test("Bridge search index paginates beyond two thousand canonical materials", async () => {
-  const adapter = new MockTelegramAdapter();
-  const template = MOCK_TELEGRAM_POSTS.find((post) => post.messageId === 101)!;
-  const history = Array.from({ length: 2_105 }, (_, index) => ({
-    ...template,
-    id: `${template.id}-history-${index}`,
-    messageId: 10_000 + index,
-    constituentMessageIds: [10_000 + index],
-    title: `Երկար պատմության փնտրելի նյութ ${index}`,
-    contentText: `Երկար պատմության փնտրելի բովանդակություն ${index}`,
-  }));
-  let historyCalls = 0;
-  adapter.listTopics = async () => [{
-    id: MOCK_TOPIC_ID,
-    slug: MOCK_TOPIC_SLUG,
-    name: "Աղոթքներ",
-    defaultSort: "title-asc",
-    materialCount: history.length,
-    messageCount: history.length,
-    chatId: MOCK_CHAT_ID,
-    topicId: 700,
-    status: "open",
-    iconColor: null,
-    iconEmojiId: null,
-    isGeneral: false,
-  }];
-  adapter.listHistory = async ({ cursor, limit }) => {
-    historyCalls += 1;
-    const offset = cursor ? Number(cursor) : 0;
-    const posts = history.slice(offset, offset + limit);
-    const nextOffset = offset + posts.length;
-    return { posts, nextCursor: nextOffset < history.length ? String(nextOffset) : null };
-  };
-  const app = createBridgeApplication({
-    adapter,
-    allowedChatIds: new Set([MOCK_CHAT_ID]),
-    sharedSecret: BRIDGE_SECRET,
-    searchIndexMaximumDocuments: 2_105,
-    searchIndexMaximumTextCharacters: 5_000_000,
-  });
-  const response = await app(bridgeRequest(`/search?q=${encodeURIComponent("փնտրելի")}`));
-  const page = await response.json() as BridgePostPage;
-  assert.equal(response.status, 200);
-  assert.equal(page.total, history.length);
-  assert.ok(historyCalls > 20, "history loader must continue past the former 2,000-document boundary");
-});
-
-test("mock adapter and authenticated Bridge API cover pagination, search, posts and streaming", async () => {
-  const adapter = new MockTelegramAdapter();
-  const metrics: string[] = [];
-  const app = createBridgeApplication({
-    adapter,
-    allowedChatIds: new Set([MOCK_CHAT_ID]),
-    sharedSecret: BRIDGE_SECRET,
-    mediaConcurrency: 1,
-    onMetric: (metric) => metrics.push(`${metric.operation}:${metric.outcome}`),
-  });
-
-  const conflictingMappings: BridgeCategoryMappings = {
-    topics: { [`${MOCK_CHAT_ID}:700`]: "category_prayers" },
-    hashtags: { "աղոթք": "category_saints_lives" },
-    posts: { [`${MOCK_CHAT_ID}:101`]: "category_gospel_teachings" },
-  };
-  const mappedFixture = MOCK_TELEGRAM_POSTS.find((post) => post.messageId === 101)!;
-  assert.equal(classifyPost(mappedFixture, conflictingMappings).categoryId, "category_prayers");
-  assert.equal(classifyPost({ ...mappedFixture, forumTopicId: null }, conflictingMappings).categoryId, "category_saints_lives");
-  assert.equal(classifyPost({ ...mappedFixture, forumTopicId: null, tags: [] }, conflictingMappings).categoryId, "category_gospel_teachings");
-
-  const first = await adapter.listHistory({ cursor: null, limit: 2, signal: new AbortController().signal });
-  assert.equal(first.posts.length, 2);
-  assert.ok(first.nextCursor);
-  const second = await adapter.listHistory({ cursor: first.nextCursor, limit: 2, signal: new AbortController().signal });
-  assert.equal(second.posts.length, 2);
-  assert.notEqual(second.posts[0].messageId, first.posts[0].messageId);
-
-  const categories = await (await app(bridgeRequest("/categories"))).json() as Array<{ id: string; materialCount: number }>;
-  assert.equal(categories.find((item) => item.id === MOCK_TOPIC_ID)?.materialCount, MOCK_TELEGRAM_POSTS.filter((post) => !post.deleted).length);
-  assert.equal(categories.length, 7);
-  const page = await (await app(bridgeRequest(`/categories/${MOCK_TOPIC_SLUG}/posts`))).json() as BridgePostPage;
-  assert.ok(page.posts.length <= 12, "topic API must use the 12-material initial batch");
-  assert.ok(page.posts.some((post) => post.messageId === 101 && post.contentText.includes("խաղաղություն")));
-  assert.equal(page.posts.find((post) => post.messageId === 102)?.media[0].kind, "photo");
-  assert.deepEqual(page.posts.find((post) => post.messageId === 103)?.media.map((asset) => asset.index), [0, 1]);
-  assert.ok(page.posts.find((post) => post.messageId === 104)?.editedAt);
-  assert.equal(page.posts.find((post) => post.messageId === 109)?.poll?.totalVoters, 8);
-  const serializedPoll = JSON.stringify(page.posts.find((post) => post.messageId === 109)?.poll);
-  assert.doesNotMatch(serializedPoll, /chosen|correct|explanation/u);
-  assert.equal(page.posts.find((post) => post.messageId === 108)?.location?.venueType, "church");
-  assert.equal(page.posts.find((post) => post.messageId === 110)?.contentType, "unsupported");
-  assert.equal((await app(bridgeRequest(`/categories/${MOCK_TOPIC_SLUG}/posts?cursor=invalid`))).status, 400);
-
-  const deleted = await app(bridgeRequest(`/posts/${MOCK_CHAT_ID}/105`));
-  assert.equal(deleted.status, 410);
-  const search = await (await app(bridgeRequest("/search?q=%D5%AD%D5%A1%D5%B2%D5%A1%D5%B2%D5%B8%D6%82%D5%A9%D5%B5%D5%B8%D6%82%D5%B6"))).json() as BridgePostPage;
-  assert.ok(search.posts.length >= 1);
-  assert.equal((await app(bridgeRequest(`/search?q=${encodeURIComponent("խաղաղություն")}&cursor=invalid`))).status, 400);
-  for (const query of ["Սաղմ", "Սաղմոս", "սաղմ", "  Սաղմ  ", "Սաղմ,"]) {
-    const response = await app(bridgeRequest(`/search?q=${encodeURIComponent(query)}`));
-    assert.equal(response.status, 200);
-    assert.ok((await response.json() as BridgePostPage).posts.some((post) => /սաղմ/iu.test(post.title)));
-  }
-  const expectedSearches = [
-    ["Նկարագրություն", 102, "caption"],
-    ["կլոր", 109, "poll-question"],
-    ["Սաղմոս 50", 109, "poll-option"],
-    ["Bacat", 108, "location"],
-    ["Bacar", 108, "fuzzy"],
-    ["saxmos", 107, "transliteration"],
-    ["Խմբագրված", 104, "title"],
-  ] as const;
-  for (const [query, messageId, reason] of expectedSearches) {
-    const response = await app(bridgeRequest(`/search?q=${encodeURIComponent(query)}`));
-    assert.equal(response.status, 200);
-    const result = (await response.json() as BridgePostPage).posts.find((post) => post.messageId === messageId);
-    assert.ok(result, `${query} should find Telegram message ${messageId}`);
-    assert.ok(result.searchMatch?.reasons.includes(reason));
-  }
-  for (const query of ["#67", "67", "id:67", "tg:67"]) {
-    const response = await app(bridgeRequest(`/search?q=${encodeURIComponent(query)}`));
-    assert.deepEqual((await response.json() as BridgePostPage).posts.map((post) => post.messageId), [67]);
-  }
-  const wrongTopicId = await app(bridgeRequest(
-    `/search?q=${encodeURIComponent("#67")}&category=${encodeURIComponent(createTopicCategoryId(MOCK_CHAT_ID, 701))}`,
-  ));
-  assert.equal((await wrongTopicId.json() as BridgePostPage).posts.length, 0);
-  const albumChild = await app(bridgeRequest(`/search?q=${encodeURIComponent("#111")}`));
-  assert.deepEqual((await albumChild.json() as BridgePostPage).posts.map((post) => post.messageId), [103]);
-  const unrelated = await app(bridgeRequest(`/search?q=${encodeURIComponent("բոլորովին անհամապատասխան")}`));
-  assert.equal((await unrelated.json() as BridgePostPage).posts.length, 0);
-  const topicNoMatch = await app(bridgeRequest(
-    `/search?q=${encodeURIComponent("օրինակ")}&category=${encodeURIComponent(MOCK_TOPIC_ID)}`,
-  ));
-  assert.equal(topicNoMatch.status, 200);
-  assert.equal((await topicNoMatch.json() as BridgePostPage).posts.length, 0);
-  const emptyQueryTopicFeed = await app(bridgeRequest(
-    `/search?category=${encodeURIComponent(MOCK_TOPIC_ID)}`,
-  ));
-  const emptyQueryTopicPage = await emptyQueryTopicFeed.json() as BridgePostPage;
-  assert.equal(emptyQueryTopicFeed.status, 200);
-  assert.equal(emptyQueryTopicPage.posts.length, 12);
-  assert.ok(emptyQueryTopicPage.nextCursor);
-  assert.ok(emptyQueryTopicPage.posts.every((post) => post.topicId === 700));
-  const beyondFeedSearch = await app(bridgeRequest(
-    `/search?q=${encodeURIComponent("Cursor pagination fixture 5")}&category=${encodeURIComponent(MOCK_TOPIC_ID)}`,
-  ));
-  const beyondFeedPage = await beyondFeedSearch.json() as BridgePostPage;
-  assert.equal(beyondFeedSearch.status, 200);
-  assert.equal(beyondFeedPage.posts.length, 1, "topic search must cover indexed history beyond the first 12 feed items");
-  assert.equal(beyondFeedPage.posts[0].messageId, 96);
-  const topicMatch = await app(bridgeRequest(
-    `/search?q=${encodeURIComponent("խաղաղություն")}&category=${encodeURIComponent(MOCK_TOPIC_ID)}`,
-  ));
-  const topicMatchPosts = (await topicMatch.json() as BridgePostPage).posts;
-  assert.deepEqual(topicMatchPosts.map((post) => post.messageId), [101, 104]);
-
-  const broadAdapter = new MockTelegramAdapter();
-  broadAdapter.search = (options) => broadAdapter.listHistory(options);
-  const defensiveSearchApp = createBridgeApplication({
-    adapter: broadAdapter,
-    allowedChatIds: new Set([MOCK_CHAT_ID]),
-    sharedSecret: BRIDGE_SECRET,
-  });
-  const defensiveNoMatch = await defensiveSearchApp(bridgeRequest(
-    `/search?q=${encodeURIComponent("չգտնվող")}&category=${encodeURIComponent(MOCK_TOPIC_ID)}`,
-  ));
-  assert.equal((await defensiveNoMatch.json() as BridgePostPage).posts.length, 0);
-
-  const generalPostAdapter = new MockTelegramAdapter();
-  generalPostAdapter.listHistory = async ({ signal }) => {
-    signal.throwIfAborted();
-    return { posts: [{ ...MOCK_TELEGRAM_POSTS[0], topicId: 1, forumTopicId: 1 }], nextCursor: null };
-  };
-  const noGeneralSearchApp = createBridgeApplication({
-    adapter: generalPostAdapter,
-    allowedChatIds: new Set([MOCK_CHAT_ID]),
-    sharedSecret: BRIDGE_SECRET,
-  });
-  const generalSearch = await noGeneralSearchApp(bridgeRequest(
-    `/search?q=${encodeURIComponent("խաղաղություն")}`,
-  ));
-  assert.equal((await generalSearch.json() as BridgePostPage).posts.length, 0);
-
-  const unauthorized = await app(new Request("https://bridge.fixture/categories"));
-  assert.equal(unauthorized.status, 401);
-  assert.doesNotMatch(await unauthorized.text(), /fixture_bridge_secret/u);
-  assert.equal((await app(bridgeRequest("/posts/-100999/101"))).status, 404);
-  let deniedAdapterCalls = 0;
-  const deniedAdapter = new MockTelegramAdapter();
-  deniedAdapter.getPost = async (...arguments_) => { deniedAdapterCalls += 1; return adapter.getPost(...arguments_); };
-  const denialApp = createBridgeApplication({ adapter: deniedAdapter, allowedChatIds: new Set([MOCK_CHAT_ID]), sharedSecret: BRIDGE_SECRET });
-  assert.equal((await denialApp(bridgeRequest("/posts/-100999/101"))).status, 404);
-  assert.equal(deniedAdapterCalls, 0, "non-allowlisted chat IDs must be rejected before adapter access");
-  assert.deepEqual(await (await app(bridgeRequest("/health"))).json(), { ok: true });
-  assert.deepEqual(await (await app(bridgeRequest("/ready"))).json(), { ready: true });
-
-  const unavailable = createBridgeApplication({
-    adapter,
-    allowedChatIds: new Set([MOCK_CHAT_ID]),
-    sharedSecret: BRIDGE_SECRET,
-    isReady: () => false,
-  });
-  assert.equal((await unavailable(bridgeRequest("/ready"))).status, 503);
-
-  const head = await app(bridgeRequest(`/media/${MOCK_CHAT_ID}/106/0`, { method: "HEAD" }));
-  assert.equal(head.status, 200);
-  assert.equal(head.headers.get("content-length"), String(MOCK_VIDEO_SIZE));
-  assert.equal(head.headers.get("accept-ranges"), "bytes");
-
-  const range = await app(bridgeRequest(`/media/${MOCK_CHAT_ID}/106/0`, { headers: { range: "bytes=100-199" } }));
-  assert.equal(range.status, 206);
-  assert.equal(range.headers.get("content-range"), `bytes 100-199/${MOCK_VIDEO_SIZE}`);
-  const bytes = new Uint8Array(await range.arrayBuffer());
-  assert.equal(bytes.length, 100);
-  assert.equal(bytes[0], 100 % 251);
-  const browserInitial = await app(bridgeRequest(`/media/${MOCK_CHAT_ID}/106/0`, { headers: { range: "bytes=0-" } }));
-  assert.equal(browserInitial.status, 206);
-  assert.equal(browserInitial.headers.get("content-range"), `bytes 0-2097151/${MOCK_VIDEO_SIZE}`);
-  assert.equal(browserInitial.headers.get("content-length"), String(2 * 1024 * 1024));
-  assert.equal((await browserInitial.arrayBuffer()).byteLength, 2 * 1024 * 1024);
-  const browserFollowup = await app(bridgeRequest(`/media/${MOCK_CHAT_ID}/106/0`, { headers: { range: "bytes=2097152-" } }));
-  assert.equal(browserFollowup.status, 206);
-  assert.equal(browserFollowup.headers.get("content-range"), `bytes 2097152-4194303/${MOCK_VIDEO_SIZE}`);
-  assert.equal((await browserFollowup.arrayBuffer()).byteLength, 2 * 1024 * 1024);
-  const multiChunk = await app(bridgeRequest(`/media/${MOCK_CHAT_ID}/106/0`, { headers: { range: "bytes=0-614399" } }));
-  assert.equal(multiChunk.status, 206);
-  assert.equal(multiChunk.headers.get("content-length"), "614400");
-  assert.equal(multiChunk.headers.get("content-range"), `bytes 0-614399/${MOCK_VIDEO_SIZE}`);
-  assert.equal((await multiChunk.arrayBuffer()).byteLength, 614_400);
-  const sequential = await app(bridgeRequest(`/media/${MOCK_CHAT_ID}/106/0`, { headers: { range: "bytes=614400-679935" } }));
-  assert.equal(sequential.status, 206);
-  assert.equal(sequential.headers.get("content-length"), "65536");
-  assert.equal(sequential.headers.get("content-range"), `bytes 614400-679935/${MOCK_VIDEO_SIZE}`);
-  assert.equal((await sequential.arrayBuffer()).byteLength, 65_536);
-  for (const [messageId, mediaIndex] of [[112, 0], [102, 0], [103, 1], [113, 0]] as const) {
-    const mediaHead = await app(bridgeRequest(`/media/${MOCK_CHAT_ID}/${messageId}/${mediaIndex}`, { method: "HEAD" }));
-    assert.equal(mediaHead.status, 200);
-    const mediaRange = await app(bridgeRequest(`/media/${MOCK_CHAT_ID}/${messageId}/${mediaIndex}`, { headers: { range: "bytes=0-63" } }));
-    assert.equal(mediaRange.status, 206);
-    assert.equal((await mediaRange.arrayBuffer()).byteLength, 64);
-  }
-  const audioHead = await app(bridgeRequest(`/media/${MOCK_CHAT_ID}/107/0`, { method: "HEAD" }));
-  assert.equal(audioHead.status, 200);
-  const audioFirst = await app(bridgeRequest(`/media/${MOCK_CHAT_ID}/107/0`, { headers: { range: "bytes=0-127" } }));
-  assert.equal(audioFirst.status, 206);
-  assert.equal((await audioFirst.arrayBuffer()).byteLength, 128);
-  const audioSeek = await app(bridgeRequest(`/media/${MOCK_CHAT_ID}/107/0`, { headers: { range: "bytes=4096-4223" } }));
-  assert.equal(audioSeek.status, 206);
-  assert.equal((await audioSeek.arrayBuffer()).byteLength, 128);
-  assert.equal((await app(bridgeRequest(`/media/${MOCK_CHAT_ID}/107/0`, { headers: { range: "bytes=8192-" } }))).status, 416);
-
-  const seek = await app(bridgeRequest(`/media/${MOCK_CHAT_ID}/106/0`, { headers: { range: "bytes=104857600-104857663" } }));
-  assert.equal(seek.status, 206);
-  assert.equal(seek.headers.get("content-length"), "64");
-  assert.equal(seek.headers.get("content-range"), `bytes 104857600-104857663/${MOCK_VIDEO_SIZE}`);
-  assert.equal((await seek.arrayBuffer()).byteLength, 64);
-  const invalid = await app(bridgeRequest(`/media/${MOCK_CHAT_ID}/106/0`, { headers: { range: `bytes=${MOCK_VIDEO_SIZE}-` } }));
-  assert.equal(invalid.status, 416);
-  assert.equal(invalid.headers.get("content-range"), `bytes */${MOCK_VIDEO_SIZE}`);
-  const thumbnail = await app(bridgeRequest(`/media/${MOCK_CHAT_ID}/106/0?thumbnail=1`, { headers: { range: "bytes=0-63" } }));
-  assert.equal(thumbnail.status, 206);
-  assert.equal(thumbnail.headers.get("content-type"), "image/jpeg");
-  assert.equal((await thumbnail.arrayBuffer()).byteLength, 64);
-
-  const aborted = await app(bridgeRequest(`/media/${MOCK_CHAT_ID}/106/0`));
-  const reader = aborted.body!.getReader();
-  await reader.read();
-  await reader.cancel();
-  await new Promise((resolvePromise) => setTimeout(resolvePromise, 0));
-  assert.equal(adapter.stats.abortedStreams, 1);
-  const completedBeforeRetry = adapter.stats.completedStreams;
-  const retry = await app(bridgeRequest(`/media/${MOCK_CHAT_ID}/106/0`, { headers: { range: "bytes=0-63" } }));
-  assert.equal((await retry.arrayBuffer()).byteLength, 64);
-  assert.equal(adapter.stats.completedStreams, completedBeforeRetry + 1, "a retry must open and complete exactly one stream");
-  assert.deepEqual(await (await app(bridgeRequest("/ready"))).json(), { ready: true });
-  assert.ok(metrics.includes("topics:ok"));
-  assert.ok(metrics.includes("search-index-history:ok"));
-  assert.ok(metrics.includes("media-descriptor:ok"));
-  assert.ok(metrics.includes("media-first-byte:ok"));
-});
-
-test("fair bounded media scheduling keeps metadata responsive and releases aborted slots", async () => {
-  const scheduler = new MediaScheduler(1, 2, 1, 1);
-  const firstRelease = await scheduler.acquire("video", "client-a", new AbortController().signal);
-  const secondVideo = scheduler.acquire("video", "client-a", new AbortController().signal);
-  const audio = scheduler.acquire("audio", "client-b", new AbortController().signal);
-  firstRelease();
-  const audioRelease = await audio;
-  assert.equal(scheduler.activeCount, 1, "a different media key must get the next fair slot");
-  audioRelease();
-  const secondRelease = await secondVideo;
-  secondRelease();
-  assert.equal(scheduler.activeCount, 0);
-  assert.equal(scheduler.queuedCount, 0);
-
-  const full = new MediaScheduler(1, 1, 1, 1);
-  const held = await full.acquire("held", "client-a", new AbortController().signal);
-  const queuedController = new AbortController();
-  const queued = full.acquire("queued", "client-a", queuedController.signal);
-  await assert.rejects(full.acquire("overflow", "client-b", new AbortController().signal), MediaQueueOverloadedError);
-  queuedController.abort(new Error("fixture disconnect"));
-  await assert.rejects(queued, /fixture disconnect/u);
-  held();
-  assert.equal(full.activeCount, 0);
-  assert.equal(full.queuedCount, 0);
-
-  const perClient = new MediaScheduler(3, 3, 2, 1);
-  const clientAFirst = await perClient.acquire("video", "client-a", new AbortController().signal);
-  const clientASecond = perClient.acquire("audio", "client-a", new AbortController().signal);
-  const clientB = await perClient.acquire("audio", "client-b", new AbortController().signal);
-  assert.equal(perClient.activeCount, 2, "one client must not consume another client's available slot");
-  clientB();
-  clientAFirst();
-  const clientASecondRelease = await clientASecond;
-  clientASecondRelease();
-
-  const adapter = new MockTelegramAdapter();
-  const originalStream = adapter.streamMedia.bind(adapter);
-  adapter.streamMedia = async function* (options) {
-    for await (const chunk of originalStream(options)) {
-      await delayedValue(undefined, options.signal, 5);
-      yield chunk;
-    }
-  };
-  const app = createBridgeApplication({
-    adapter,
-    allowedChatIds: new Set([MOCK_CHAT_ID]),
-    sharedSecret: BRIDGE_SECRET,
-    mediaConcurrency: 2,
-    mediaQueueLimit: 4,
-    mediaPerAssetConcurrency: 1,
-    mediaPerClientConcurrency: 2,
-    mediaRangeWindowBytes: 64 * 1024,
-  });
-  const video = await app(bridgeRequest(`/media/${MOCK_CHAT_ID}/106/0`, { headers: { range: "bytes=0-" } }));
-  const audioResponse = await app(bridgeRequest(`/media/${MOCK_CHAT_ID}/107/0`, { headers: { range: "bytes=0-" } }));
-  const videoReader = video.body!.getReader();
-  const audioReader = audioResponse.body!.getReader();
-  await Promise.all([videoReader.read(), audioReader.read()]);
-  assert.equal((await app(bridgeRequest(`/posts/${MOCK_CHAT_ID}/101`))).status, 200, "metadata must not wait for media slots");
-  assert.equal((await app(bridgeRequest(`/categories/${MOCK_TOPIC_SLUG}/posts`))).status, 200);
-  await Promise.all([videoReader.cancel(), audioReader.cancel()]);
-  await new Promise((resolvePromise) => setTimeout(resolvePromise, 10));
-  assert.deepEqual(readBridgeApplicationState(app), { activeMediaSlots: 0, queuedMediaRequests: 0, inflightOperations: 0 });
-  assert.equal((await app(bridgeRequest("/ready"))).status, 200);
-});
-
 test("pending navigation, media failure isolation, and metadata abort remain safe", async () => {
   assert.equal(isPendingNavigation("loading", "/materials/example", "/materials/example"), true);
   assert.equal(isPendingNavigation("idle", undefined, "/materials/example"), false);
@@ -965,8 +419,6 @@ test("pending navigation, media failure isolation, and metadata abort remain saf
   const resultCardSource = readFileSync(resolve(ROOT, "app/components/material-result-card.tsx"), "utf8");
   const materialRouteSource = readFileSync(resolve(ROOT, "app/routes/material.tsx"), "utf8");
   const richRendererSource = readFileSync(resolve(ROOT, "app/components/telegram-content.tsx"), "utf8");
-  const bridgeAppSource = readFileSync(resolve(ROOT, "services/telegram-bridge/src/app.ts"), "utf8");
-  const bridgeServerSource = readFileSync(resolve(ROOT, "services/telegram-bridge/src/server.ts"), "utf8");
   assert.match(mediaSource, /onError=\{\(\) => \(sourceIndex < sources.length - 1 \? setSourceIndex\(sourceIndex \+ 1\) : setFailed\(true\)\)\}/u);
   assert.match(mediaSource, /data-media-state=\{state\}/u);
   assert.match(mediaSource, /onWaiting/u);
@@ -990,9 +442,6 @@ test("pending navigation, media failure isolation, and metadata abort remain saf
   assert.match(materialRouteSource, /scrollIntoView/u);
   assert.match(materialRouteSource, /isBridgeSearchHit/u);
   assert.match(richRendererSource, /data-search-hit/u);
-  assert.match(bridgeAppSource, /finishPromise \?\?=/u);
-  assert.match(bridgeServerSource, /reader\.cancel\(error\)/u);
-  assert.match(bridgeServerSource, /outgoing\.off\("drain"/u);
   assert.match(mediaSource, /media\.map\(\(asset, index\)/u);
   assert.match(mediaSource, /մյուս մեդիան շարունակում է աշխատել/u);
   const categorySource = readFileSync(resolve(ROOT, "app/routes/category.tsx"), "utf8");
@@ -1021,64 +470,6 @@ test("pending navigation, media failure isolation, and metadata abort remain saf
   assert.match(rootSource, /onEvent\?\.\("viewportChanged", handleSafeArea\)/u);
   assert.match(rootSource, /onEvent\?\.\("themeChanged", handleTheme\)/u);
   assert.doesNotMatch(rootSource, /onEvent\?\.\("viewportChanged", handleTheme\)/u);
-
-  const adapter = new MockTelegramAdapter();
-  adapter.search = async ({ signal }) => await new Promise((_, reject) => {
-    try { signal.throwIfAborted(); } catch (error) { reject(error); return; }
-    signal.addEventListener("abort", () => reject(signal.reason), { once: true });
-  });
-  const app = createBridgeApplication({ adapter, allowedChatIds: new Set([MOCK_CHAT_ID]), sharedSecret: BRIDGE_SECRET });
-  const controller = new AbortController();
-  const pending = app(bridgeRequest("/search?q=slow-query", { signal: controller.signal }));
-  controller.abort(new Error("test abort"));
-  await assert.rejects(pending, /test abort/u);
-
-  const timeoutAdapter = new MockTelegramAdapter();
-  timeoutAdapter.streamMedia = async function* ({ signal }) {
-    await new Promise<void>((resolvePromise, reject) => {
-      const timer = setTimeout(resolvePromise, 5_000);
-      signal.addEventListener("abort", () => {
-        clearTimeout(timer);
-        reject(signal.reason);
-      }, { once: true });
-    });
-    yield new Uint8Array([1]);
-  };
-  const timeoutApp = createBridgeApplication({
-    adapter: timeoutAdapter,
-    allowedChatIds: new Set([MOCK_CHAT_ID]),
-    sharedSecret: BRIDGE_SECRET,
-    mediaTimeoutMs: 1_000,
-  });
-  const timedOutMedia = await timeoutApp(bridgeRequest(`/media/${MOCK_CHAT_ID}/106/0`, {
-    headers: { range: "bytes=0-63" },
-  }));
-  await assert.rejects(timedOutMedia.arrayBuffer(), /timeout|aborted/iu);
-
-  const truncatedAdapter = new MockTelegramAdapter();
-  truncatedAdapter.streamMedia = async function* () {
-    yield new Uint8Array(16);
-    throw new Error("Telegram media stream ended before the requested range was complete.");
-  };
-  const truncatedApp = createBridgeApplication({
-    adapter: truncatedAdapter,
-    allowedChatIds: new Set([MOCK_CHAT_ID]),
-    sharedSecret: BRIDGE_SECRET,
-  });
-  const truncatedMedia = await truncatedApp(bridgeRequest(`/media/${MOCK_CHAT_ID}/106/0`, {
-    headers: { range: "bytes=0-63" },
-  }));
-  await assert.rejects(truncatedMedia.arrayBuffer(), /ended before|stream/iu);
-  assert.deepEqual(await (await truncatedApp(bridgeRequest("/ready"))).json(), { ready: true });
-
-  const previewStatus = spawnSync(process.execPath, ["scripts/staging-preview.mjs", "status"], {
-    cwd: ROOT,
-    encoding: "utf8",
-  });
-  assert.equal(previewStatus.status, 0);
-  assert.match(previewStatus.stdout, /Supervisor: (?:running|stopped)/u);
-  assert.match(previewStatus.stdout, /Bridge: (?:running|stopped)/u);
-  assert.match(previewStatus.stdout, /Tunnel: (?:running|stopped)/u);
 });
 
 test("bounded navigation cache preserves loaded pages and isolates topic, query, and viewer scope", async () => {
@@ -1201,34 +592,7 @@ test("Bridge environment validation rejects unsafe deployment settings", () => {
   );
 });
 
-test("Worker Bridge configuration requires paired Cloudflare Access service-token credentials", () => {
-  const base = {
-    TELEGRAM_BRIDGE_URL: "https://bridge.fixture",
-    TELEGRAM_BRIDGE_SHARED_SECRET: BRIDGE_SECRET,
-  };
-  assert.equal(readTelegramBridgeConfiguration(base).access, null);
-  assert.deepEqual(readTelegramBridgeConfiguration({
-    ...base,
-    CF_ACCESS_CLIENT_ID: ACCESS_CLIENT_ID,
-    CF_ACCESS_CLIENT_SECRET: ACCESS_CLIENT_SECRET,
-  }).access, { clientId: ACCESS_CLIENT_ID, clientSecret: ACCESS_CLIENT_SECRET });
-  assert.throws(
-    () => readTelegramBridgeConfiguration({ ...base, CF_ACCESS_CLIENT_ID: ACCESS_CLIENT_ID }),
-    /configuration is incomplete/u,
-  );
-  assert.throws(
-    () => readTelegramBridgeConfiguration({
-      TELEGRAM_BRIDGE_URL: base.TELEGRAM_BRIDGE_URL,
-      CF_ACCESS_CLIENT_ID: ACCESS_CLIENT_ID,
-      CF_ACCESS_CLIENT_SECRET: ACCESS_CLIENT_SECRET,
-    }),
-    /Telegram Bridge is not configured/u,
-  );
-});
-
 test("cloud library flows through Worker loaders, SSR, bookmark references and private R2 media", async (context) => {
-  const adapter = new MockTelegramAdapter();
-  const bridge = createBridgeApplication({ adapter, allowedChatIds: new Set([MOCK_CHAT_ID]), sharedSecret: BRIDGE_SECRET });
   const bridgeRequestPaths: string[] = [];
   const serverRoot = resolve(ROOT, "build/server");
   const serverModules = readdirSync(serverRoot, { recursive: true })
@@ -1243,17 +607,12 @@ test("cloud library flows through Worker loaders, SSR, bookmark references and p
       r2Buckets: { MEDIA: "fixture-media" },
       bindings: {
         TELEGRAM_BOT_TOKEN: BOT_TOKEN,
-        TELEGRAM_BRIDGE_URL: "https://bridge.fixture",
         TELEGRAM_BRIDGE_SHARED_SECRET: BRIDGE_SECRET,
-        CF_ACCESS_CLIENT_ID: ACCESS_CLIENT_ID,
-        CF_ACCESS_CLIENT_SECRET: ACCESS_CLIENT_SECRET,
       },
       outboundService: (request: Request) => {
         bridgeRequestPaths.push(new URL(request.url).pathname + new URL(request.url).search);
-        assert.equal(request.headers.get("CF-Access-Client-Id"), ACCESS_CLIENT_ID);
-        assert.equal(request.headers.get("CF-Access-Client-Secret"), ACCESS_CLIENT_SECRET);
-        assert.equal(request.headers.get("authorization"), `Bearer ${BRIDGE_SECRET}`);
-        return bridge(request);
+        // Bridge սերվեր այլևս չկա. կայքը դրսից ոչինչ չպետք է կանչի։
+        return new Response("no bridge", { status: 503 });
       },
     }],
   } as unknown as Parameters<typeof convertV4MiniflareOptions>[0];
@@ -1682,13 +1041,6 @@ test("cloud library flows through Worker loaders, SSR, bookmark references and p
 });
 
 test("production-like SSR bursts isolate client aborts without hanging healthy requests", async (context) => {
-  const adapter = new MockTelegramAdapter();
-  const bridge = createBridgeApplication({
-    adapter,
-    allowedChatIds: new Set([MOCK_CHAT_ID]),
-    sharedSecret: BRIDGE_SECRET,
-    operationTimeoutMs: 2_000,
-  });
   const serverRoot = resolve(ROOT, "build/server");
   const serverModules = readdirSync(serverRoot, { recursive: true })
     .filter((path): path is string => typeof path === "string" && path.endsWith(".js"))
@@ -1703,13 +1055,11 @@ test("production-like SSR bursts isolate client aborts without hanging healthy r
       r2Buckets: { MEDIA: "stress-media" },
       bindings: {
         TELEGRAM_BOT_TOKEN: BOT_TOKEN,
-        TELEGRAM_BRIDGE_URL: "https://bridge.fixture",
         TELEGRAM_BRIDGE_SHARED_SECRET: BRIDGE_SECRET,
-        TELEGRAM_BRIDGE_REQUEST_TIMEOUT_MS: "2000",
       },
       outboundService: (request: Request) => bridgeUnavailable
         ? delayedValue(new Response("late"), request.signal, 5_000)
-        : bridge(request),
+        : new Response("no bridge", { status: 503 }),
     }],
   } as unknown as Parameters<typeof convertV4MiniflareOptions>[0]));
   context.after(() => mf.dispose());
@@ -1758,12 +1108,12 @@ test("production-like SSR bursts isolate client aborts without hanging healthy r
   }
   assert.equal(completed, 210);
   assert.equal(intentionalAborts, 30);
-  assert.equal((await bridge(bridgeRequest("/health"))).status, 200);
-  assert.equal((await bridge(bridgeRequest("/ready"))).status, 200);
-  assert.deepEqual(readBridgeApplicationState(bridge), { activeMediaSlots: 0, queuedMediaRequests: 0, inflightOperations: 0 });
   bridgeUnavailable = true;
   const unavailableStartedAt = performance.now();
   const unavailable = await mf.dispatchFetch("https://app.fixture/?refresh=1");
   assert.equal(unavailable.status, 200, "public SSR must remain available when the sync Bridge is down");
   assert.ok(performance.now() - unavailableStartedAt < 3_000, "cloud-only SSR must not wait for the Bridge");
 });
+
+// Ինչ է անում այս ֆայլը. ստուգում է Telegram-ից համաժամեցումը (cloud-sync), կայքի էջերը D1/R2-ից,
+// մեդիան, որոնումը և Mini App-ի մուտքը։ Աշխատում է `pnpm test`-ով (scripts/check.sh)։
