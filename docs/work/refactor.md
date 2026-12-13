@@ -10,6 +10,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 ուստի սպասում է, մինչև «Կարգեր և վարքեր»-ը պռոդ գնա։
 
 ## Հիմա
+- Գ2. համաժամեցման կարգավորումներից գաղտնաբառը և Bridge սերվերի մնացորդները — `chore/cloud-import-secret`, staging
 
 ## Հերթ
 
@@ -34,7 +35,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 
 ### Գ. Կապերի քանդում
 - [~] Գ1. Որոնման վիճակագրության բանալին՝ առանձին `SEARCH_ANALYTICS_SECRET` (հինը fallback). secret-ը դնում է տերը
-- [ ] Գ2. `cloud-import`-ի համար `TELEGRAM_BRIDGE_SHARED_SECRET`-ը ոչ պարտադիր
+- [x] Գ2. `cloud-import`-ի համար `TELEGRAM_BRIDGE_SHARED_SECRET`-ը այլևս պետք չէ. `services/telegram-bridge/src/config.ts`-ից հանված են գաղտնաբառը և Bridge սերվերի 16 չօգտագործվող կարգավորումը, workflow-ներից՝ secret-ի տողը։ GitHub-ի `TELEGRAM_BRIDGE_SHARED_SECRET` secret-ը պռոդից հետո տերը կարող է ջնջել (Worker-ի համանուն secret-ը մնում է՝ որոնման վիճակագրության պահուստ)
 
 ### Դ. Ջնջումներ (միայն տիրոջ պատասխանից հետո, տես «Հարցեր»)
 - [x] Դ1. Հին HTTP Bridge (`services/telegram-bridge/src/server.ts`, `app.ts`, `media-scheduler.ts`, `range.ts`, `search-index.ts`, `mock-adapter.ts`, `category-mapping.ts`, `app/data/telegram-bridge-config.server.ts`, `scripts/staging-preview.mjs`, `bridge:*` script-եր, Dockerfile-ի CMD)
