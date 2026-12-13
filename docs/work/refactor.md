@@ -13,12 +13,9 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 - (ոչինչ. հաջորդ չատը սկսում է 6-րդ կետից)
 
 ## Հաջորդ չատի համար (հանձնում, 2026-12-13)
-Վիճակը (2026-12-13, երեկո). պռոդում են #278–#297 (վերջինները՝ video-dock, telegram-bridge-contract, reminders)։
-**Staging-ում են, սպասում են տիրոջ «հանիր պռոդ»-ին** (ամեն մեկը իր ճյուղով, ապացույցը՝ commit-ում և ստորև).
-`chore/saved-materials-split`, `chore/admin-auth-split`, `chore/telegram-user-split`, `chore/mock-adapter-split`,
-`chore/cloud-sync-split`, `chore/cloud-target-split`, `chore/gramjs-adapter-split`։ Պռոդ հանելիս՝ մեկ առ մեկ.
-`docs/ARCHITECTURE.md`-ի և այս ֆայլի conflict-ներում պահել երկու կողմը (պարբերությունների միջև դատարկ տող)։
-`chore/saved-materials-split`-ի այս ֆայլում արդեն նշված են reminders/saved-materials-ի `[x]`-երը։
+Վիճակը (2026-12-13, երեկո). պռոդում են #278–#305 (վերջինները՝ video-dock, telegram-bridge-contract, reminders)։
+Նույն օրը պռոդ են գնացել նաև #299–#305 (սերվերային 3 և համաժամեցման 4 ֆայլերը)։ Staging-ում մաքրման
+անավարտ ճյուղ **չկա**։
 Ստորև նշված ֆայլերը (առանց ⏸) փոխված չեն ոչ անավարտ բաժիններում (`feat/spiritual-guide`, `feat/church-vessels-3d`),
 ոչ `staging`-ում. սկսելուց առաջ նորից ստուգել `git diff --quiet origin/main...origin/<ճյուղ> -- <ֆայլ>`-ով։
 
@@ -28,8 +25,8 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 3. Մաքուր ֆունկցիաներով ֆայլեր. ✅ `story-render.ts` ([#294](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/294)), ✅ `video-dock.ts` ([#295](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/295)), ✅ `telegram-bridge-contract.ts` ([#296](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/296))։
    Նմուշ. story-render-ի համեմատությունը արվել է canvas-ի կանչերը գրանցող Proxy-ով (հին ֆայլի պատճենը՝ ժամանակավոր `app/utils/zz-*.ts`)։
    Համեմատության script-ը պահել scratchpad-ում և ջնջելուց առաջ մեկ «մուտացիայով» ստուգել, որ այն տարբերություն նկատում է։
-4. ✅ Սերվերային (reminders՝ պռոդում #297, մյուս երեքը՝ staging-ում)։
-5. ✅ Համաժամեցում (4-ն էլ staging-ում, dry-run-ները՝ `"failed":false`, 287 նյութ)։
+4. ✅ Սերվերային (պռոդում. #297, #299–#301)։
+5. ✅ Համաժամեցում (պռոդում. #302–#305, dry-run-ները՝ `"failed":false`, 287 նյութ)։
    Նմուշ համեմատության համար. esbuild-ով հին և նոր տարբերակը, կեղծ wrangler/Telegram (`telegram-client`-ը
    փոխարինվում է shim-ով, `teleproto`-ն՝ external), seeded RNG, ամեն կանչի և արդյունքի գրանցում։
 6. Սրբավայրեր. `app/data/places.server.ts`, `app/data/place-intake.server.ts`, `app/data/telegram-bot-replies.server.ts`,
@@ -101,7 +98,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 ### Ե. 200 տողից մեծ ֆայլերի բաժանում (55 ֆայլ)
 Ամեն ֆայլը՝ առանձին քայլ։ Bridge-ի և չատի ֆայլերը չբաժանել, մինչև Դ1/Դ2-ի որոշումը (գուցե ջնջվեն)։
 - [ ] `app/app.css` — 1193 ⏸
-- [ ] `services/telegram-bridge/src/gramjs-adapter.ts` — 953
+- [x] `services/telegram-bridge/src/gramjs-adapter.ts` — 953 → 6 + `gramjs-adapter/` 9 մաս (կեղծ Telegram, 2000 փորձ, 0 տարբերություն) [#305](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/305)
 - [ ] `app/routes/search.tsx` — 920 ⏸
 - [ ] `app/routes/category.tsx` — 720 ⏸
 - [x] `app/components/private-chat.tsx` — 696 → 190 + `app/components/private-chat/`
@@ -117,7 +114,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 - [ ] `app/components/material-result-card.tsx` — 507 ⏸
 - [ ] `app/components/places-map.tsx` — 508
 - [x] `app/utils/story-render.ts` — 471 → 17 + `app/utils/story-render/` (4000 պատահական համեմատություն, 0 տարբերություն)
-- [ ] `services/telegram-bridge/src/wrangler-cloud-target.ts` — 463
+- [x] `services/telegram-bridge/src/wrangler-cloud-target.ts` — 463 → 4 մաս (կեղծ wrangler, 1500 փորձ, 0 տարբերություն) [#304](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/304)
 - [ ] `app/routes/admin-place.tsx` — 446 ⏸
 - [ ] `app/routes/admin.tsx` — 438 ⏸
 - [ ] `app/routes/admin-places.tsx` — 430 ⏸
@@ -127,26 +124,26 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 - [ ] `workers/app.ts` — 387
 - [x] `app/utils/prayer-layout.ts` — 372 → 8 + `app/utils/prayer-layout/`
 - [ ] `app/components/reminder-button.tsx` — 359 ⏸
-- [ ] `app/auth/telegram-user.server.ts` — 340
+- [x] `app/auth/telegram-user.server.ts` — 340 → 5 մաս (իրական HMAC, 3000 փորձ, 0 տարբերություն) [#301](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/301)
 - [ ] `app/routes/saved.tsx` — 353 ⏸
 - [ ] `app/components/telegram-content.tsx` — 352 ⏸
 - [ ] `app/data/telegram-bot-replies.server.ts` — 346
 - [ ] `app/components/site-nav.tsx` — 343 ⏸
-- [ ] `services/telegram-bridge/src/cloud-sync.ts` — 342
+- [x] `services/telegram-bridge/src/cloud-sync.ts` — 342 → 4 մաս (4000 փորձ, 0 տարբերություն) [#303](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/303)
 - [ ] `app/components/prayer-layout-editor.tsx` — 337 ⏸
 - [ ] `app/data/places.server.ts` — 323
 - [ ] `app/routes/material.tsx` — 314 ⏸
 - [x] `shared/telegram-bridge-contract.ts` — 313 → 9 + `shared/telegram-bridge-contract/` (200000 կանչ, 0 տարբերություն)
 - [ ] `app/components/psalm-read-along.tsx` — 306
 - [ ] `app/routes/place-new.tsx` — 304 ⏸
-- [ ] `app/data/reminders.server.ts` — 291
-- [ ] `services/telegram-bridge/src/mock-adapter.ts` — 284
+- [x] `app/data/reminders.server.ts` — 291 → 3 մաս (կեղծ D1, 3000 փորձ, 0 տարբերություն) [#297](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/297)
+- [x] `services/telegram-bridge/src/mock-adapter.ts` — 284 → 3 մաս (3000 փորձ, 0 տարբերություն) [#302](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/302)
 - [ ] `app/components/glossary-layer.tsx` — 276 ⏸
 - [ ] `app/routes/admin-usage.tsx` — 271 ⏸
 - [ ] `app/components/category-cards.tsx` — 251 ⏸
-- [ ] `app/auth/admin.server.ts` — 237
+- [x] `app/auth/admin.server.ts` — 237 → 4 մաս (4000 փորձ, 0 տարբերություն) [#300](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/300)
 - [ ] `app/components/reminder-alarm.tsx` — 232 ⏸
-- [ ] `app/data/saved-materials.server.ts` — 228
+- [x] `app/data/saved-materials.server.ts` — 228 → 2 մաս (2000 փորձ, 0 տարբերություն) [#299](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/299)
 - [x] `services/telegram-bridge/src/server.ts` — 223 (ջնջված, Դ1)
 - [ ] `app/components/reading-calendar.tsx` — 218
 - [ ] `app/components/visitor-map.tsx` — 212
@@ -179,11 +176,11 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 - 2026-12-12. նոր կոդում ֆայլը՝ առավելագույնը 200 տող։ 200-ից մեծ ֆայլին տող մի ավելացրեք, նախ այն բաժանեք (`CLAUDE.md` «Clean code»)։
 
 ## Արված
+- 2026-12-13 — Ե համաժամեցում. mock-adapter, cloud-sync, wrangler-cloud-target, gramjs-adapter — [#302](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/302), [#303](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/303), [#304](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/304), [#305](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/305)
+- 2026-12-13 — Ե սերվեր. reminders, saved-materials, admin, telegram-user — [#297](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/297), [#299](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/299), [#300](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/300), [#301](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/301)
 - 2026-12-13 — Ե video-dock.ts → 5 մաս — [#295](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/295), telegram-bridge-contract.ts → 5 մաս (sync dry-run կարգին, պռոդի 10 էջ՝ նույնը) — [#296](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/296)
 - 2026-12-13 — Ե story-render.ts → 5 մաս — [#294](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/294)
 - 2026-12-13 — Գ3 setup-github-sync.sh-ից հին գաղտնաբառը — [#293](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/293)
 - 2026-12-13 — Ա2բ մեծ ինտեգրացիոն թեստը՝ 5 կարճ ֆայլով — [#292](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/292)
 - 2026-12-13 — Ա2 `telegram-bridge.test.ts`-ի բաժանում — [#291](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/291)
 - 2026-12-13 — Բ6 մեռած `isLocalDevelopmentRequest` — [#287](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/287), Գ2 համաժամեցումն առանց գաղտնաբառի (պռոդի dry-run՝ 286 նյութ, սխալ չկա) — [#288](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/288), `prayer-layout.ts` բաժանում (48 072 դեպք, 0 տարբերություն, պռոդի 9 աղոթքի էջ՝ բայթ առ բայթ նույնը) — [#289](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/289)
-- 2026-12-13 — Թեստեր. Ա4, Ա6, Ա3, Ա5 — [#278](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/278), Ա8 նամակի սերվեր — [#279](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/279)
-- 2026-12-13 — Բ5 մուտքի օգնականներ — [#280](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/280), Բ4 `useSignedIn` — [#281](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/281), Բ8 `MEDIA_DIRECT_FROM` — [#282](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/282)
