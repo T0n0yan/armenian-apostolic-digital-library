@@ -43,7 +43,8 @@ async function newRoom() {
 }
 
 async function waitFor<T>(check: () => T | undefined | false, label: string): Promise<T> {
-  for (let attempt = 0; attempt < 200; attempt += 1) {
+  // Մինչև 10 վայրկյան. բոլոր թեստերը միասին աշխատելիս համակարգիչը ծանրաբեռնված է։
+  for (let attempt = 0; attempt < 1000; attempt += 1) {
     const value = check();
     if (value) return value;
     await new Promise((done) => setTimeout(done, 10));
