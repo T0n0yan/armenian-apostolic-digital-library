@@ -10,7 +10,10 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 ուստի սպասում է, մինչև «Կարգեր և վարքեր»-ը պռոդ գնա։
 
 ## Հիմա
-- Դ2. նամակի կոդի մաքրում — `chore/namak-tidy`, staging
+- Staging-ում են (պռոդ՝ տիրոջ խոսքով). `chore/namak-tidy` (Դ2), `chore/chat-room-test` (Ա8), `chore/chat-room-split`,
+  `chore/auth-helpers` (Բ5), `chore/media-direct-from` (Բ8), `chore/use-signed-in` (Բ4),
+  `chore/webhook-test` → `chore/permission-test` → `chore/auth-test` → `chore/api-test` (Ա4, Ա6, Ա3, Ա5՝ իրար շարունակություն),
+  `chore/search-split`
 
 ## Հերթ
 
@@ -22,7 +25,6 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 - [ ] Ա5. Ինտեգրացիոն թեստ. `/api/reminders`, `/api/push`, `/api/highlights`, `/api/saved-verses`
 - [ ] Ա6. Ինտեգրացիոն թեստ. `/places/new` և ադմինի action առանց իրավունքի → 403
 - [ ] Ա7. `qa-ui-smoke.mjs`. որոնում և պահել/հանել
-- [ ] Ա8. `ChatRoom` Durable Object-ի Miniflare թեստ (ուղարկել, փոխել, ջնջել, կարդալ, ֆայլ, ֆոն, ստացողի փոփոխություն)՝ `workers/chat-room.ts`-ը բաժանելուց առաջ
 
 ### Բ. Կրկնությունների միավորում (վարքագիծը նույնն է)
 - [ ] Բ1. `durationLabel` (`material-media.tsx`, `material-result-card.tsx`) ⏸
@@ -40,7 +42,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 
 ### Դ. Ջնջումներ (միայն տիրոջ պատասխանից հետո, տես «Հարցեր»)
 - [x] Դ1. Հին HTTP Bridge (`services/telegram-bridge/src/server.ts`, `app.ts`, `media-scheduler.ts`, `range.ts`, `search-index.ts`, `mock-adapter.ts`, `category-mapping.ts`, `app/data/telegram-bridge-config.server.ts`, `scripts/staging-preview.mjs`, `bridge:*` script-եր, Dockerfile-ի CMD)
-- [~] Դ2. Անձնական չատը **մնում է** (տիրոջ որոշում). միայն մաքրում, տրամաբանությունը նույնը։ `private-chat.tsx`-ը բաժանված է։ Մնում է `workers/chat-room.ts`-ը՝ նախ Miniflare թեստ (Ա8), հետո բաժանում
+- [ ] Դ2. Անձնական չատ (`PRIVATE_CHAT_OPEN = false`)
 - [x] Դ3. Հին D1 աղյուսակներ (`categories`, `telegram_*`, `sacred_*`)
 - [x] Դ4. Հին լոգոների էսքիզներ (`design/logo/concept-*`, `emblem*`, `tree-of-life*`) և դրանց գեներատորները ջնջված են։ 5 ձեռքով script-երը մնում են (տե՛ս հարց 5)
 
@@ -50,14 +52,14 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 - [ ] `services/telegram-bridge/src/gramjs-adapter.ts` — 953
 - [ ] `app/routes/search.tsx` — 920 ⏸
 - [ ] `app/routes/category.tsx` — 720 ⏸
-- [x] `app/components/private-chat.tsx` — 696 → 190 (+13 ֆայլ `app/components/private-chat/`-ում)
+- [ ] `app/components/private-chat.tsx` — 696
 - [ ] `app/data/place-intake.server.ts` — 639 ⏸
 - [ ] `app/components/page-skeleton.tsx` — 636 ⏸
 - [ ] `app/components/story-editor.tsx` — 612 ⏸
 - [ ] `shared/telegram-search.ts` — 590
 - [ ] `app/data/cloud-library.server.ts` — 577 ⏸
 - [ ] `app/components/material-media.tsx` — 577 ⏸
-- [ ] `workers/chat-room.ts` — 574 (նախ Ա8. այստեղ են տիրոջ նամակները)
+- [ ] `workers/chat-room.ts` — 574
 - [ ] `app/components/highlight-layer.tsx` — 543
 - [ ] `app/root.tsx` — 522 ⏸
 - [ ] `app/components/material-result-card.tsx` — 507 ⏸
@@ -116,6 +118,9 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 6. Staging-ը և պռոդը նույն `VAPID_PUBLIC_KEY`-ն ունեն։ Առաջարկ. staging-ին առանձին բանալի (տերը է դնում Cloudflare-ում), ցածր առաջնահերթություն։
 
 ## Կարևոր մյուսների համար
+- 2026-12-13. `workers/chat-room.ts`-ը և `shared/telegram-search.ts`-ը բաժանված են staging-ում (`workers/chat-room/`,
+  `shared/telegram-search/`). մինչև պռոդ այդ ֆայլերը մի փոխեք, թե չէ conflict կլինի։ Որոնման ներմուծումները մնում են
+  `shared/telegram-search`-ից։ Worker-ի ինտեգրացիոն թեստերի ընդհանուր մասը՝ `tests/worker-setup.ts` (staging)։
 - 2026-12-12. ամեն ֆայլի վերջում, որին դիպչում ենք, մեկնաբանություն «Ինչ է անում այս ֆայլը» (`CLAUDE.md` «Clean code»)։
 - 2026-12-12. նոր կոդում ֆայլը՝ առավելագույնը 200 տող։ 200-ից մեծ ֆայլին տող մի ավելացրեք, նախ այն բաժանեք (`CLAUDE.md` «Clean code»)։
 
