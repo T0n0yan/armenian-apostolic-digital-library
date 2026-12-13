@@ -481,6 +481,15 @@
 - `services/telegram-bridge/src/diagnose-topic.ts` — Ստուգում է, թե թեմայի որ գրառումն ինչու չկա կայքում։
 - `services/telegram-bridge/src/discover-chats.ts` — Տպում է հասանելի խմբերի ցանկը։
 - `services/telegram-bridge/src/gramjs-adapter.ts` — Telegram-ի հետ իսկական կապը (MTProto, GramJS). գրառումներ, ֆայլեր, FLOOD_WAIT։
+- `services/telegram-bridge/src/gramjs-adapter/adapter.ts` — Telegram ադապտերի class-ը, իրադարձություններ (նոր, խմբագրված, ջնջված)։
+- `services/telegram-bridge/src/gramjs-adapter/chat.ts` — Ադապտերի ընդհանուր վիճակը, քեշեր, ալբոմի հաղորդագրություններ։
+- `services/telegram-bridge/src/gramjs-adapter/download.ts` — Ներբեռնման կանոններ, FLOOD_WAIT, անհայտ չափի որոշում։
+- `services/telegram-bridge/src/gramjs-adapter/media-stream.ts` — Մեդիայի նկարագիր և ֆայլի հոսք Telegram-ից։
+- `services/telegram-bridge/src/gramjs-adapter/media.ts` — Մեդիայի տեսակ, չափեր, մանրապատկեր, ներբեռնման տեղ։
+- `services/telegram-bridge/src/gramjs-adapter/message.ts` — Հաղորդագրության թեմա, խումբ, հեղինակ, հարցում, տեղանք։
+- `services/telegram-bridge/src/gramjs-adapter/posts.ts` — Հաղորդագրությունից նյութ, պատմության և որոնման էջեր։
+- `services/telegram-bridge/src/gramjs-adapter/text.ts` — Կուրսոր, տեքստի մաքրում, որոնման նորմալացում, ֆորմատավորում։
+- `services/telegram-bridge/src/gramjs-adapter/topics.ts` — Ֆորումի թեմաների ցուցակը։
 - `services/telegram-bridge/src/local-shared-secret.ts` — Տեղական գաղտնի բանալի կամրջի և կայքի միջև։
 - `services/telegram-bridge/src/media-scheduler.ts` — Մեդիայի ներբեռնման հերթը։
 - `services/telegram-bridge/src/mock-adapter.ts` — Կեղծ Telegram թեստերի համար։
