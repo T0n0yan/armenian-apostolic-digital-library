@@ -211,9 +211,11 @@ flowchart TD
 ```
 
 **Telegram-ի «սպասիր» (FLOOD_WAIT)**. մեծ ֆայլ ներբեռնելիս Telegram-ը կարող է ասել «սպասիր N վրկ»։ `streamMedia`-ն
-(`gramjs-adapter.ts`, `floodWaitSeconds`) սպասում է և շարունակում նույն բայթից (մինչև 20 անգամ, ≤120 վրկ)։ Եթե մեկ ֆայլ
+(`gramjs-adapter/media-stream.ts`, `floodWaitSeconds`՝ `download.ts`) սպասում է և շարունակում նույն բայթից (մինչև 20 անգամ, ≤120 վրկ)։ Եթե մեկ ֆայլ
 այնուամենայնիվ չհաջողվի, գրանցվում է `library_sync_failures`-ում, իսկ sync-ը շարունակում է մյուս գրառումները
 (wrangler-ի stdin-ի սխալը այլևս պրոցեսը չի գցում)։
+
+Telegram ադապտերը՝ `services/telegram-bridge/src/gramjs-adapter.ts` (մուտք). մասերը՝ `gramjs-adapter/`. `adapter` class-ը և Telegram-ի իրադարձությունները, `chat` ընդհանուր վիճակ և քեշեր, `posts` նյութեր, էջեր և որոնում, `topics` թեմաներ, `media` և `media-stream` մեդիայի նկարագիր և հոսք, `download` ներբեռնման կանոններ, `message` և `text` հաղորդագրության դաշտեր և տեքստ։
 
 **Տեսանյութերի ավտոմատ սեղմում** (`scripts/optimize-videos.ts`, կանոնները՝ `shared/video-optimize.ts`, աղյուսակ՝
 `video_optimizations`)։ `cloud-sync.yml`-ի վերջին քայլն է, ուստի աշխատում է ամեն sync-ից հետո (նոր գրառումից 15 րոպե հետո
