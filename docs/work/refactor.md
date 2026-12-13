@@ -10,7 +10,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 ուստի սպասում է, մինչև «Կարգեր և վարքեր»-ը պռոդ գնա։
 
 ## Հիմա
-- Գ1. որոնման վիճակագրության առանձին բանալի (`SEARCH_ANALYTICS_SECRET`, հինը՝ պահուստ) — `claude/inspiring-tesla-elneg2`, staging։ Մնում է. տերը secret-ը դնում է Cloudflare-ում (staging և պռոդ)
+- Դ1. հին HTTP Bridge սերվերի ջնջում — `chore/remove-bridge-server`, staging
 
 ## Հերթ
 
@@ -38,7 +38,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 - [ ] Գ2. `cloud-import`-ի համար `TELEGRAM_BRIDGE_SHARED_SECRET`-ը ոչ պարտադիր
 
 ### Դ. Ջնջումներ (միայն տիրոջ պատասխանից հետո, տես «Հարցեր»)
-- [ ] Դ1. Հին HTTP Bridge (`services/telegram-bridge/src/server.ts`, `app.ts`, `media-scheduler.ts`, `range.ts`, `search-index.ts`, `mock-adapter.ts`, `category-mapping.ts`, `app/data/telegram-bridge-config.server.ts`, `scripts/staging-preview.mjs`, `bridge:*` script-եր, Dockerfile-ի CMD)
+- [x] Դ1. Հին HTTP Bridge (`services/telegram-bridge/src/server.ts`, `app.ts`, `media-scheduler.ts`, `range.ts`, `search-index.ts`, `mock-adapter.ts`, `category-mapping.ts`, `app/data/telegram-bridge-config.server.ts`, `scripts/staging-preview.mjs`, `bridge:*` script-եր, Dockerfile-ի CMD)
 - [ ] Դ2. Անձնական չատ (`PRIVATE_CHAT_OPEN = false`)
 - [ ] Դ3. Հին D1 աղյուսակներ (`categories`, `telegram_*`, `sacred_*`)
 - [ ] Դ4. Չօգտագործվող script-եր և `design/logo/concept-*`
@@ -107,15 +107,16 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 - [ ] Զ3. ESLint `react-hooks` կանոնով (միայն զգուշացում). տիրոջ որոշմամբ
 
 ## Հարցեր տիրոջը
-1. Հին Bridge HTTP server-ը որևէ տեղ դեռ աշխատո՞ւմ է (VPS-ում աշխատում է միայն `cloud-sync`-ը)։ `staging:preview`-ն օգտագործո՞ւմ ես։
-2. Անձնական չատը ընդմիշտ փակվա՞ծ է։
+1. ✅ Պատասխան (2026-12-13). ոչ մի տեղ չի աշխատում → Դ1։ `mock-adapter.ts`-ը մնում է (թեստերի համար), `config.ts`-ը՝ անփոփոխ (cloud-import-ը կարդում է), VPS-ի `docker-compose`-ը՝ պահուստ։
+2. ✅ Պատասխան. անձնական չատը (`/namak`) **մնում է**, տրամաբանությունը չփոխել, միայն մաքրել։
 3. Հին աղյուսակների `DROP`-ը (բացառություն «միայն ավելացնող» կանոնից)՝ export-ից հետո։
-4. `design/logo/concept-*`-ը և լոգոյի/emblem-ի գեներատորները պե՞տք են։
+4. ✅ Պատասխան. հին լոգոները ջնջել, մեր լոգոն աղավնին է։
 5. `set-bot-token.sh`, `set-cloudflare-token.sh`, `reindex-search.ts`, `prepare-speech.mjs`, `make-og-images.py`-ը ձեռքով օգտագործո՞ւմ ես։
-6. Staging-ը և պռոդը նույն `VAPID_PUBLIC_KEY`-ն ունեն։ Դիտավորյա՞լ է։
+6. Staging-ը և պռոդը նույն `VAPID_PUBLIC_KEY`-ն ունեն։ Առաջարկ. staging-ին առանձին բանալի (տերը է դնում Cloudflare-ում), ցածր առաջնահերթություն։
 
 ## Կարևոր մյուսների համար
 - 2026-12-12. ամեն ֆայլի վերջում, որին դիպչում ենք, մեկնաբանություն «Ինչ է անում այս ֆայլը» (`CLAUDE.md` «Clean code»)։
 - 2026-12-12. նոր կոդում ֆայլը՝ առավելագույնը 200 տող։ 200-ից մեծ ֆայլին տող մի ավելացրեք, նախ այն բաժանեք (`CLAUDE.md` «Clean code»)։
 
 ## Արված
+- 2026-12-13 — Գ1. որոնման վիճակագրության առանձին բանալի `SEARCH_ANALYTICS_SECRET` — [#270](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/270)
