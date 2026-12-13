@@ -10,20 +10,20 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 ուստի սպասում է, մինչև «Կարգեր և վարքեր»-ը պռոդ գնա։
 
 ## Հիմա
-- Ա4. webhook-ի թեստ — `chore/webhook-test`, staging
-- Ա6. իրավունքների թեստ — `chore/permission-test` (Ա4-ի շարունակությունը), staging
-- Ա3. մուտքի/ելքի թեստ — `chore/auth-test` (Ա6-ի շարունակությունը), staging
-- Ա5. անձնական API-ների թեստ — `chore/api-test` (Ա3-ի շարունակությունը), staging
+- Staging-ում են (պռոդ՝ տիրոջ խոսքով). `chore/namak-tidy` (Դ2), `chore/chat-room-test` (Ա8), `chore/chat-room-split`,
+  `chore/auth-helpers` (Բ5), `chore/media-direct-from` (Բ8), `chore/use-signed-in` (Բ4),
+  `chore/webhook-test` → `chore/permission-test` → `chore/auth-test` → `chore/api-test` (Ա4, Ա6, Ա3, Ա5՝ իրար շարունակություն),
+  `chore/search-split`
 
 ## Հերթ
 
 ### Ա. Անվտանգության ցանց (միայն թեստեր, կայքը չի փոխվում)
 - [ ] Ա1. `scripts/smoke.mjs`-ին ավելացնել `/psalms/1`, `/psalms/1/1`, `/search?q=…`, `/places`, `/ognutyun`, `/og/card/psalms/1`, մեդիայի `HEAD`, `/api/search-index`։ Նախ ձեռքով ստուգել staging-ի և պռոդի վրա (ձախողումը rollback է անում)
 - [ ] Ա2. `tests/telegram-bridge.test.ts`-ը բաժանել `worker-integration.test.ts`-ի (կայքը) և `bridge-http.test.ts`-ի (հին Bridge-ը)՝ առանց թեստերը փոխելու (236 թեստ մնում է)
-- [x] Ա3. Ինտեգրացիոն թեստ. մուտք (`/auth/telegram`, `/telegram/session`, `/auth/logout`)՝ `tests/worker-auth.test.ts`
-- [x] Ա4. Ինտեգրացիոն թեստ. `/telegram/webhook` (սխալ secret → մերժում)՝ `tests/worker-webhook.test.ts`. ընդհանուր մասը՝ `tests/worker-setup.ts` (Ա3, Ա5, Ա6-ի համար էլ)
-- [x] Ա5. Ինտեգրացիոն թեստ. `/api/reminders`, `/api/push`, `/api/highlights`, `/api/saved-verses`՝ `tests/worker-personal-api.test.ts` (հյուր, ուրիշ կայք, մեկը չի տեսնում/ջնջում մյուսի տվյալները)
-- [x] Ա6. Ինտեգրացիոն թեստ. `/places/new` և ադմինի action առանց իրավունքի → 403՝ `tests/worker-permissions.test.ts` (հյուր, ընթերցող, ադմին առանց «places-delete»-ի, ուրիշ կայքից)
+- [ ] Ա3. Ինտեգրացիոն թեստ. մուտք (`/auth/telegram`, `/telegram/session`, `/auth/logout`)
+- [ ] Ա4. Ինտեգրացիոն թեստ. `/telegram/webhook` (սխալ secret → մերժում)
+- [ ] Ա5. Ինտեգրացիոն թեստ. `/api/reminders`, `/api/push`, `/api/highlights`, `/api/saved-verses`
+- [ ] Ա6. Ինտեգրացիոն թեստ. `/places/new` և ադմինի action առանց իրավունքի → 403
 - [ ] Ա7. `qa-ui-smoke.mjs`. որոնում և պահել/հանել
 
 ### Բ. Կրկնությունների միավորում (վարքագիծը նույնն է)
@@ -118,6 +118,9 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 6. Staging-ը և պռոդը նույն `VAPID_PUBLIC_KEY`-ն ունեն։ Առաջարկ. staging-ին առանձին բանալի (տերը է դնում Cloudflare-ում), ցածր առաջնահերթություն։
 
 ## Կարևոր մյուսների համար
+- 2026-12-13. `workers/chat-room.ts`-ը և `shared/telegram-search.ts`-ը բաժանված են staging-ում (`workers/chat-room/`,
+  `shared/telegram-search/`). մինչև պռոդ այդ ֆայլերը մի փոխեք, թե չէ conflict կլինի։ Որոնման ներմուծումները մնում են
+  `shared/telegram-search`-ից։ Worker-ի ինտեգրացիոն թեստերի ընդհանուր մասը՝ `tests/worker-setup.ts` (staging)։
 - 2026-12-12. ամեն ֆայլի վերջում, որին դիպչում ենք, մեկնաբանություն «Ինչ է անում այս ֆայլը» (`CLAUDE.md` «Clean code»)։
 - 2026-12-12. նոր կոդում ֆայլը՝ առավելագույնը 200 տող։ 200-ից մեծ ֆայլին տող մի ավելացրեք, նախ այն բաժանեք (`CLAUDE.md` «Clean code»)։
 
