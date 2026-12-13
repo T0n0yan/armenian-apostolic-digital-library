@@ -202,6 +202,8 @@
 - `app/data/reminders/store.server.ts` — Հիշեցումները բազայում. պահել, կարդալ, ջնջել, հետաձգել։
 - `app/data/retention.server.ts` — Գիշերային մաքրում. հին ժամանակավոր տվյալները ջնջվում են։
 - `app/data/saved-materials.server.ts` — Պահված նյութերը («Իմ անկյունը»)։
+- `app/data/saved-materials/hydrate.server.ts` — Պահված նյութերի տողերից քարտեր (նաև ջնջված նյութի «անհասանելի» քարտը)։
+- `app/data/saved-materials/store.server.ts` — Պահված նյութերի ցանկը, նշումներով որոնումը, պահել/հանել։
 - `app/data/search-analytics.server.ts` — Որոնումների անանուն ամփոփ վիճակագրություն։
 - `app/data/search-correction.server.ts` — «Գուցե նկատի ունեիք…»-ի բառապաշարը բազայից։
 - `app/data/search-index.server.ts` — Վերնագրերի ինդեքսը հեռախոսի որոնման համար։
