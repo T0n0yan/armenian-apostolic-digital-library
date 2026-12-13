@@ -10,7 +10,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 ուստի սպասում է, մինչև «Կարգեր և վարքեր»-ը պռոդ գնա։ Ստուգված 2026-12-13. ⏸-ը հանվել է այն ֆայլերից, որոնք ոչ անավարտ ճյուղերում, ոչ `staging`-ում փոխված չեն։ Սկսելուց առաջ նորից ստուգել. `git diff --quiet origin/main...origin/staging -- <ֆայլ>` (և նույնը `feat/spiritual-guide`-ի համար)։
 
 ## Հիմա
-- `app/data/reminders.server.ts` բաժանում, ճյուղ `chore/reminders-split`
+- `services/telegram-bridge/src/wrangler-cloud-target.ts` բաժանում, ճյուղ `chore/cloud-target-split`
 
 ## Հաջորդ չատի համար (հանձնում, 2026-12-13)
 Վիճակը. բոլոր ավարտված քայլերը պռոդում են (#278–#294), staging-ում մաքրման անավարտ ճյուղ **չկա**։

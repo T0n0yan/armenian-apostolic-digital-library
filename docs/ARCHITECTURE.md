@@ -210,6 +210,8 @@ flowchart TD
   VID --> R2W
 ```
 
+Պահեստը՝ `services/telegram-bridge/src/wrangler-cloud-target.ts` (մուտք). մասերը՝ `wrangler-cloud-target/`. `target` պահեստի class-ը (ինչ կա, ինչ վերբեռնել, checkpoint), `material-sql` նյութի SQL գրառումը և վիճակը, `records` սխալներ, հրապարակողներ, հեղինակներ, վիճակագրություն, `wrangler` wrangler-ի կանչը կրկնությամբ։
+
 **Telegram-ի «սպասիր» (FLOOD_WAIT)**. մեծ ֆայլ ներբեռնելիս Telegram-ը կարող է ասել «սպասիր N վրկ»։ `streamMedia`-ն
 (`gramjs-adapter.ts`, `floodWaitSeconds`) սպասում է և շարունակում նույն բայթից (մինչև 20 անգամ, ≤120 վրկ)։ Եթե մեկ ֆայլ
 այնուամենայնիվ չհաջողվի, գրանցվում է `library_sync_failures`-ում, իսկ sync-ը շարունակում է մյուս գրառումները
