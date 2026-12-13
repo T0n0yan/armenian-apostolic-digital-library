@@ -211,6 +211,7 @@ flowchart TD
 ```
 
 Պահեստը՝ `services/telegram-bridge/src/wrangler-cloud-target.ts` (մուտք). մասերը՝ `wrangler-cloud-target/`. `target` պահեստի class-ը (ինչ կա, ինչ վերբեռնել, checkpoint), `material-sql` նյութի SQL գրառումը և վիճակը, `records` սխալներ, հրապարակողներ, հեղինակներ, վիճակագրություն, `wrangler` wrangler-ի կանչը կրկնությամբ։
+Կոդը՝ `services/telegram-bridge/src/cloud-sync.ts` (մուտք). մասերը՝ `cloud-sync/`. `run` թեմաներով և էջերով անցնելը, checkpoint, ջնջվածներ, `post` մեկ գրառում և հեղինակի թույլտվություն, `hash` բովանդակության hash և R2-ի բանալի, `types` պահեստի սահմանը։
 
 **Telegram-ի «սպասիր» (FLOOD_WAIT)**. մեծ ֆայլ ներբեռնելիս Telegram-ը կարող է ասել «սպասիր N վրկ»։ `streamMedia`-ն
 (`gramjs-adapter.ts`, `floodWaitSeconds`) սպասում է և շարունակում նույն բայթից (մինչև 20 անգամ, ≤120 վրկ)։ Եթե մեկ ֆայլ
@@ -392,7 +393,7 @@ flowchart TD
 ```
 
 - Մուտք չգործած ընթերցողը կարդում է ամեն ինչ. մուտքը պետք է միայն անձնական բաների համար։
-- Կոդը՝ `app/auth/telegram-user.server.ts` (session cookie, ստուգում, `app_users`), `telegram-login.ts` (Telegram Login-ի ստորագրություն), `google.server.ts` (Google), `admin.server.ts` (ադմին) և `auth-helpers.ts` (ընդհանուր՝ `toHex`, `constantTimeEqual`, `readCookie`)։
+- Կոդը՝ `app/auth/telegram-user.server.ts` (session cookie, ստուգում, `app_users`. մասերը՝ `telegram-user/`. `state` ով է մուտք գործած, `session` cookie, `login` մուտքի ստեղծում և `app_users`, `init-data` Mini App-ի ստորագրություն, `crypto` HMAC և base64url), `telegram-login.ts` (Telegram Login-ի ստորագրություն), `google.server.ts` (Google), `admin.server.ts` (ադմին. մասերը՝ `admin/`. `require` ադմինի և իրավունքների ստուգում, `owner` տիրոջ հաշիվները, `access` Cloudflare Access, `cookie` ադմինի մենյուի cookie) և `auth-helpers.ts` (ընդհանուր՝ `toHex`, `constantTimeEqual`, `readCookie`)։
 - **Այցերի վիճակագրությունը անանուն է** (`site_presence`). հաշվի հետ չի կապվում։ Migration 0077-ից պահվում է նաև
   մոտավոր տեղը՝ երկիր, մարզ, քաղաք և քաղաքի կետը (Cloudflare-ի `request.cf`, IP-ն չի պահվում)։
 
@@ -591,7 +592,7 @@ flowchart LR
 
 | Ինչ | Աղյուսակ | Որտեղ է երևում |
 | --- | --- | --- |
-| Պահված նյութեր և նշումներ | `saved_materials` | `/saved` |
+| Պահված նյութեր և նշումներ (`app/data/saved-materials.server.ts`. մասերը՝ `saved-materials/`. `store` բազա, `hydrate` քարտեր) | `saved_materials` | `/saved` |
 | Սաղմոսի համարի «Նշել» | `highlights` (`verse` սյունակ). հին `saved_verses`-ը տեղափոխվեց (migration 0048) և այլևս չի գրվում | համարի պատուհան, «Իմ նշումները» |
 | Նշումներ տեքստում (պահված խոսք, ❓ հարց, սմայլիկ, նոթ, պատասխան) | `highlights` | ամեն նյութի տեքստում, «Իմ անկյունը» → «Իմ նշումները» |
 | Հարցման ձայներ | `poll_votes` | Telegram-ի հարցումները կայքում |
@@ -952,6 +953,8 @@ flowchart TD
 ```
 
 `shared/telegram-bridge-contract.ts`՝ Telegram-ի և կայքի ընդհանուր տիպերը և id-ները (կայքը, համաժամեցումը և թեստերը ներմուծում են այստեղից). մասերը՝ `shared/telegram-bridge-contract/`. `categories` 6 բաժինը և թեմայից բաժին գտնելը, `content` գրառման մասերի տիպերը, `search` որոնման արդյունքի տիպերը և ստուգումը, `post` գրառման տիպը, `ids` նյութի/թեմայի id-ներ և slug-եր։
+
+`services/telegram-bridge/src/mock-adapter.ts`՝ կեղծ Telegram միայն թեստերի համար. մասերը՝ `mock-adapter/`. `fixtures` փորձնական գրառումները, `cursor` էջավորում, `adapter` կեղծ adapter-ի class-ը։
 
 ## 24. Կարևոր բանաձևեր և ֆունկցիաներ
 
