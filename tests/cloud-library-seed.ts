@@ -82,4 +82,4 @@ export async function seedCloudLibrary(
 }
 
 // Ինչ է անում այս ֆայլը. թեստային D1/R2-ը լցնում է mock Telegram նյութերով (`seedCloudLibrary`)։
-// Կանչում է `tests/worker-integration.test.ts`-ը։
+// Կանչում են `tests/library-worker.ts`-ը և գրադարանի թեստերը։

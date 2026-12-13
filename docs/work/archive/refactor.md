@@ -1,5 +1,6 @@
 # Մաքրում. արխիվ (հին «Արված» տողեր, նորերը վերևում)
 
+- 2026-12-13 — Դ4. հին լոգոները ջնջված են — [#274](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/274)
 - 2026-12-13 — Դ3. 9 հին D1 աղյուսակ ջնջված է (migration 0084) — [#276](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/276)
 
 <!-- Ինչ է անում այս ֆայլը. refactor.md-ի «Արված»-ից դուրս եկած հին տողերը (8-ից ավելին)։ -->
