@@ -404,6 +404,10 @@
 ## Մուտք, hook-եր, 3D
 
 - `app/auth/admin.server.ts` — Ով է ադմին և ինչ իրավունքներ ունի (տերը՝ ամեն ինչ)։
+- `app/auth/admin/access.server.ts` — Cloudflare Access-ի կարգավորումը և բանալիները։
+- `app/auth/admin/cookie.server.ts` — Ադմինի մենյուի cookie-ն։
+- `app/auth/admin/owner.server.ts` — Տիրոջ հաշիվները (OWNER_ACCOUNTS) և կապված հաշիվները։
+- `app/auth/admin/require.server.ts` — Ով է ադմին, ինչ իրավունքներ ունի, նույն կայքից է՞ կանչը։
 - `app/auth/google.server.ts` — Google-ով մուտքը և պատասխանի ստուգումը։
 - `app/auth/guides-admin.server.ts` — Ուղեցույցների խմբագրման իրավունքի ստուգում։
 - `app/auth/telegram-login.ts` — Telegram-ով մուտքի տվյալների ստուգումը (ստորագրությունը, ժամկետը)։
