@@ -507,31 +507,15 @@ test("bounded navigation cache preserves loaded pages and isolates topic, query,
   clearNavigationCache();
 });
 
-test("Bridge environment validation rejects unsafe deployment settings", () => {
+test("Համաժամեցման կարգավորումները. գաղտնաբառ պետք չէ, խմբի id-ները ստուգվում են", () => {
   const base = {
     TELEGRAM_BRIDGE_ADAPTER: "mock",
-    TELEGRAM_BRIDGE_SHARED_SECRET: BRIDGE_SECRET,
     TELEGRAM_ALLOWED_CHAT_IDS: MOCK_CHAT_ID,
   } satisfies NodeJS.ProcessEnv;
+  // Առանց TELEGRAM_BRIDGE_SHARED_SECRET-ի (Bridge սերվերը ջնջված է)։
   const config = readBridgeConfig(base);
-  assert.equal(config.requestConcurrency, 32);
-  assert.equal(config.requestTimeoutMs, 30_000);
-  assert.equal(config.mediaConcurrency, 3);
-  assert.equal(config.mediaQueueLimit, 12);
-  assert.equal(config.mediaPerAssetConcurrency, 2);
-  assert.equal(config.mediaPerClientConcurrency, 2);
-  assert.equal(config.mediaRangeWindowBytes, 2 * 1024 * 1024);
-  assert.equal(config.shutdownGraceMs, 30_000);
   assert.equal(config.contentChatId, MOCK_CHAT_ID);
-  assert.equal(config.searchIndexMaximumDocuments, 10_000);
-  assert.equal(config.searchIndexMaximumTextCharacters, 20_000_000);
-  const expandedIndex = readBridgeConfig({
-    ...base,
-    TELEGRAM_SEARCH_INDEX_MAX_DOCUMENTS: "25000",
-    TELEGRAM_SEARCH_INDEX_MAX_CHARACTERS: "50000000",
-  });
-  assert.equal(expandedIndex.searchIndexMaximumDocuments, 25_000);
-  assert.equal(expandedIndex.searchIndexMaximumTextCharacters, 50_000_000);
+  assert.deepEqual(Object.keys(config).sort(), ["adapter", "allowedChatIds", "apiHash", "apiId", "contentChatId", "session"]);
   assert.throws(
     () => readBridgeConfig({ ...base, TELEGRAM_ALLOWED_CHAT_IDS: `${MOCK_CHAT_ID},not-a-chat` }),
     /invalid Telegram chat ID/u,
@@ -553,30 +537,8 @@ test("Bridge environment validation rejects unsafe deployment settings", () => {
     () => readBridgeConfig({ ...base, TELEGRAM_CONTENT_CHAT_ID: secondaryChatId }),
     /must be included/u,
   );
-  assert.throws(
-    () => readBridgeConfig({ ...base, TELEGRAM_REQUEST_CONCURRENCY: "0" }),
-    /TELEGRAM_REQUEST_CONCURRENCY/u,
-  );
-  assert.throws(
-    () => readBridgeConfig({ ...base, TELEGRAM_MEDIA_QUEUE_LIMIT: "101" }),
-    /TELEGRAM_MEDIA_QUEUE_LIMIT/u,
-  );
-  assert.throws(
-    () => readBridgeConfig({ ...base, TELEGRAM_MEDIA_RANGE_WINDOW_BYTES: "65535" }),
-    /TELEGRAM_MEDIA_RANGE_WINDOW_BYTES/u,
-  );
-  assert.throws(
-    () => readBridgeConfig({ ...base, TELEGRAM_SEARCH_INDEX_MAX_DOCUMENTS: "50001" }),
-    /TELEGRAM_SEARCH_INDEX_MAX_DOCUMENTS/u,
-  );
-  assert.throws(
-    () => readBridgeConfig({ ...base, TELEGRAM_SEARCH_INDEX_MAX_CHARACTERS: "100000001" }),
-    /TELEGRAM_SEARCH_INDEX_MAX_CHARACTERS/u,
-  );
-  assert.throws(
-    () => readBridgeConfig({ ...base, TELEGRAM_SEARCH_INDEX_MAX_CHARACTERS: "9999" }),
-    /TELEGRAM_SEARCH_INDEX_MAX_CHARACTERS/u,
-  );
+  assert.throws(() => readBridgeConfig({ ...base, TELEGRAM_ALLOWED_CHAT_IDS: "" }), /TELEGRAM_ALLOWED_CHAT_IDS is required/u);
+  assert.throws(() => readBridgeConfig({ ...base, TELEGRAM_BRIDGE_ADAPTER: "gramjs" }), /Teleproto requires/u);
 });
 
 test("cloud library flows through Worker loaders, SSR, bookmark references and private R2 media", async (context) => {
