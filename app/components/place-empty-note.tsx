@@ -6,7 +6,7 @@ export function PlaceEmptyNote({ panel, heading }: { panel: string; heading: str
       <p className="m-0">
         Օգնեք մեզ պահպանել ու փոխանցել մեր ժառանգությունը։ Կիսվեք մեզ հետ «Գիտե՞ք այս վայրը» կոճակով, եթե ունեք որևէ տեղեկություն՝
       </p>
-      <ul className="m-0 grid gap-1 pl-5">
+      <ul className="m-0 grid list-disc gap-1 pl-5">
         <li>Լուսանկարներ կամ պատմական փաստեր</li>
         <li>Արդյոք սրբավայրը գործող է, թե ոչ</li>
         <li>Արարողությունների օրերն ու ժամերը</li>
