@@ -829,14 +829,14 @@ erDiagram
 | **Մարդիկ** | `app_users`, `account_links`, `admin_access`, `user_settings` |
 | **Անձնական** | `saved_materials`, `saved_verses`, `highlights`, `reading_log`, `poll_votes`, `place_visits`, `liturgy_marks`, `yearly_summaries` |
 | **Հիշեցումներ** | `reading_reminders`, `reminder_inbox`, `reminder_sound_sent`, `push_subscriptions` |
-| **Սրբավայրեր** | `places`, `place_submissions`, `bot_place_drafts`, `place_blocklist`, `place_rejected` (հին՝ `sacred_places`, `sacred_place_submissions`, `sacred_place_photos`) |
+| **Սրբավայրեր** | `places`, `place_submissions`, `bot_place_drafts`, `place_blocklist`, `place_rejected` |
 | **Բառարան** | `glossary_terms` |
 | **Կայք** | `site_settings` (քեշի epoch…), `site_presence` (անանուն այցեր), `search_query_aggregates`, `video_optimizations` (սեղմված տեսանյութեր), `client_errors` (բրաուզերի սխալներ, անանուն, 30 օր) |
-| **Telegram** | `telegram_bot_updates`, `telegram_group_integrations`, `telegram_review_items`, `telegram_hashtag_mappings`, `telegram_post_category_mappings` |
-| **Հին (առաջին տարբերակից)** | `categories`, `materials`, `telegram_sources`, `telegram_topics`, `telegram_imports` |
 
 Բազայի ամեն փոփոխություն՝ `migrations/00NN_*.sql` ֆայլ (այժմ 51 հատ), կիրառվում է deploy-ի ժամանակ։
 **Միայն ավելացնող migrations**. migration-ը կիրառվում է նոր կոդից առաջ, և smoke-ի ձախողման դեպքում Worker-ը վերադառնում է հին կոդին, ուստի հին կոդը պետք է աշխատի նոր բազայով։ Սյուն ջնջել/վերանվանել՝ երկու թողարկումով (նախ կոդը դադարում է օգտագործել, հետո migration)։ Migration-ից առաջ deploy-ը գրում է D1 Time Travel-ի bookmark-ը (job-ի Summary)՝ `wrangler d1 time-travel restore <db> --env <միջավայր> --bookmark <…>`։
+
+Միակ բացառությունը՝ `0084_drop_legacy_tables.sql` (2026-12-13, տիրոջ որոշում). ջնջվեցին առաջին տարբերակի 9 չօգտագործվող աղյուսակ (`categories`, `telegram_*`, `sacred_*`)՝ պռոդի տվյալները ստուգելուց հետո։
 **Ինչպես նայել՝ ինչքան է լցված**. Կառավարում → Կայքի վիճակը → «D1 ընդհանուր պահեստ» (պետք է token-ին D1 Read իրավունք),
 կամ Cloudflare → Storage & Databases → D1 → բազան → **Metrics** (չափը) և **Console** (աղյուսակներ)։
 

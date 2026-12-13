@@ -626,12 +626,6 @@ test("cloud library flows through Worker loaders, SSR, bookmark references and p
       .replace(/^\s*--.*$/gmu, "").split(";").reduce(joinTriggerBodies, [] as string[]).map((statement) => statement.trim()).filter(Boolean);
     for (const statement of statements) await database.prepare(statement).run();
   }
-  await database.prepare(
-    "INSERT INTO telegram_sources (id,chat_id,title,chat_type) VALUES ('fixture-source',?,'Fixture','channel')",
-  ).bind(MOCK_CHAT_ID).run();
-  await database.prepare(
-    "INSERT INTO telegram_topics (source_id,topic_id,title,category_id) VALUES ('fixture-source',700,'Prayer','category_prayers')",
-  ).run();
   await seedCloudLibrary(database, mediaBucket as unknown as TestR2Bucket);
 
   const referenced = await database.prepare("SELECT r2_key AS key FROM library_media WHERE r2_key IS NOT NULL LIMIT 1").first<{ key: string }>();
