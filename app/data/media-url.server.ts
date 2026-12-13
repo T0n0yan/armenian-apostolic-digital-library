@@ -5,18 +5,16 @@ import { materialPath } from "../utils/material-path";
 import { cardImage } from "../utils/seo";
 import { CARD_IMAGE_WIDTH } from "./image-thumb.server";
 
-type MediaEnv = { MEDIA_BASE_URL?: string; MEDIA_DIRECT_FROM?: string };
+type MediaEnv = { MEDIA_BASE_URL?: string };
 
 /**
  * Where pictures and recordings are fetched from. With MEDIA_BASE_URL (media.apostolic.am, the
  * R2 bucket's own address behind Cloudflare's CDN) files go straight from R2 without the Worker
- * or D1; otherwise through the Worker's /media route. MEDIA_DIRECT_FROM delays the switch (an ISO
- * time), e.g. until new DNS has reached every resolver.
+ * or D1; otherwise through the Worker's /media route.
  */
 function directBase() {
-  const { MEDIA_BASE_URL: base, MEDIA_DIRECT_FROM: from } = env as MediaEnv;
+  const { MEDIA_BASE_URL: base } = env as MediaEnv;
   if (!base?.trim()) return null;
-  if (from && Date.now() < Date.parse(from)) return null;
   return base.trim().replace(/\/+$/u, "");
 }
 
@@ -68,3 +66,6 @@ export function gospelVideoCover(post: { id: string; categoryId?: string | null;
   // small՝ ցանկի քարտի համար (800 px WebP), ոչ թե 1200 px JPEG-ը։
   return card && small ? `${card}?w=${CARD_IMAGE_WIDTH}` : card;
 }
+
+// Ինչ է անում այս ֆայլը. նկարների և ձայնագրությունների հասցեները՝ media.apostolic.am (R2 + CDN) կամ կայքի /media,
+// պահեստային հասցեն և քարտի փոքր նկարը։ Կանչում են նյութերի, ցանկերի և որոնման server ֆայլերը։

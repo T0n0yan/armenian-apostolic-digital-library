@@ -10,8 +10,10 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 ուստի սպասում է, մինչև «Կարգեր և վարքեր»-ը պռոդ գնա։
 
 ## Հիմա
-- Ա8. չատի սերվերի թեստ — `chore/chat-room-test`, staging
-- `workers/chat-room.ts`-ի բաժանում — `chore/chat-room-split`, staging
+- Staging-ում են (պռոդ՝ տիրոջ խոսքով). `chore/namak-tidy` (Դ2), `chore/chat-room-test` (Ա8), `chore/chat-room-split`,
+  `chore/auth-helpers` (Բ5), `chore/media-direct-from` (Բ8), `chore/use-signed-in` (Բ4),
+  `chore/webhook-test` → `chore/permission-test` → `chore/auth-test` → `chore/api-test` (Ա4, Ա6, Ա3, Ա5՝ իրար շարունակություն),
+  `chore/search-split`
 
 ## Հերթ
 
@@ -23,7 +25,6 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 - [ ] Ա5. Ինտեգրացիոն թեստ. `/api/reminders`, `/api/push`, `/api/highlights`, `/api/saved-verses`
 - [ ] Ա6. Ինտեգրացիոն թեստ. `/places/new` և ադմինի action առանց իրավունքի → 403
 - [ ] Ա7. `qa-ui-smoke.mjs`. որոնում և պահել/հանել
-- [x] Ա8. `ChatRoom` Durable Object-ի Miniflare թեստ (`tests/chat-room.test.ts`, 7 թեստ)՝ `workers/chat-room.ts`-ը բաժանելուց առաջ
 
 ### Բ. Կրկնությունների միավորում (վարքագիծը նույնն է)
 - [ ] Բ1. `durationLabel` (`material-media.tsx`, `material-result-card.tsx`) ⏸
@@ -58,7 +59,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 - [ ] `shared/telegram-search.ts` — 590
 - [ ] `app/data/cloud-library.server.ts` — 577 ⏸
 - [ ] `app/components/material-media.tsx` — 577 ⏸
-- [x] `workers/chat-room.ts` — 574 → 194 + `workers/chat-room/` 7 ֆայլ (SQL-ը նույնն է). նոր թեստ՝ Telegram ծանուցումներ (`tests/chat-room-notify.test.ts`), որ անցնում է և՛ հին, և՛ նոր կոդով
+- [ ] `workers/chat-room.ts` — 574
 - [ ] `app/components/highlight-layer.tsx` — 543
 - [ ] `app/root.tsx` — 522 ⏸
 - [ ] `app/components/material-result-card.tsx` — 507 ⏸
@@ -117,6 +118,9 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 6. Staging-ը և պռոդը նույն `VAPID_PUBLIC_KEY`-ն ունեն։ Առաջարկ. staging-ին առանձին բանալի (տերը է դնում Cloudflare-ում), ցածր առաջնահերթություն։
 
 ## Կարևոր մյուսների համար
+- 2026-12-13. `workers/chat-room.ts`-ը և `shared/telegram-search.ts`-ը բաժանված են staging-ում (`workers/chat-room/`,
+  `shared/telegram-search/`). մինչև պռոդ այդ ֆայլերը մի փոխեք, թե չէ conflict կլինի։ Որոնման ներմուծումները մնում են
+  `shared/telegram-search`-ից։ Worker-ի ինտեգրացիոն թեստերի ընդհանուր մասը՝ `tests/worker-setup.ts` (staging)։
 - 2026-12-12. ամեն ֆայլի վերջում, որին դիպչում ենք, մեկնաբանություն «Ինչ է անում այս ֆայլը» (`CLAUDE.md` «Clean code»)։
 - 2026-12-12. նոր կոդում ֆայլը՝ առավելագույնը 200 տող։ 200-ից մեծ ֆայլին տող մի ավելացրեք, նախ այն բաժանեք (`CLAUDE.md` «Clean code»)։
 

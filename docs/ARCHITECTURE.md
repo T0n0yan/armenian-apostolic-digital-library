@@ -390,6 +390,7 @@ flowchart TD
 ```
 
 - Մուտք չգործած ընթերցողը կարդում է ամեն ինչ. մուտքը պետք է միայն անձնական բաների համար։
+- Կոդը՝ `app/auth/telegram-user.server.ts` (session cookie, ստուգում, `app_users`), `telegram-login.ts` (Telegram Login-ի ստորագրություն), `google.server.ts` (Google), `admin.server.ts` (ադմին) և `auth-helpers.ts` (ընդհանուր՝ `toHex`, `constantTimeEqual`, `readCookie`)։
 - **Այցերի վիճակագրությունը անանուն է** (`site_presence`). հաշվի հետ չի կապվում։ Migration 0077-ից պահվում է նաև
   մոտավոր տեղը՝ երկիր, մարզ, քաղաք և քաղաքի կետը (Cloudflare-ի `request.cf`, IP-ն չի պահվում)։
 
@@ -416,7 +417,7 @@ flowchart TD
 - Ստացողը նշվում է տիրոջ «Կարգավորում»-ում (Gmail կամ @username → անփոփոխ id-ներ)։ Չջնջված նամակներ ունենալուց հետո ստացողին փոխել չի կարելի։ Ամեն պահելիս `resetRecipient`-ը փակում է նախկին ստացողի բաց socket-ները և ջնջում նրա `members`-ը, «վերջին անգամ»-ը և կարգավորումները (նույն ստացողինը՝ ոչ), որ նրան ոչ նամակ, ոչ ծանուցում չհասնի։
 - Hibernation. socket-ները բաց են, օբյեկտը քնում է. «ping»-ին պատասխանում է առանց արթնանալու։ Կենդանի է այն socket-ը, որի վերջին «ping»-ը (`getWebSocketAutoResponseTimestamp`) կամ իրադարձությունը 90 վայրկյանից նոր է (`isAlive`)։ Մնացածը (հեռախոսը փակել է էջը առանց կապը փակելու) լույսի մեջ չեն հաշվվում, և `alarm()`-ը (րոպեն մեկ, միայն երբ կապեր կան) փակում է դրանք ու թարմացնում լույսը։ Նախկին ստացողի փակվող socket-ները (`revoked`) «վերջին անգամ» չեն գրանցում։ Չհաստատված տեքստերը նորից են ուղարկվում (`client_id`՝ կրկնություն չկա)։ Ձայնի համար `Permissions-Policy: microphone=(self)`։
 - Չատի էջում root-ի պատուհանները (կիրակնօրյա հարց, ուղեցույց, «Ավելացնել էկրանին», եկեղեցու հուշում) չեն բացվում։
-- Կոդը՝ `app/routes/private-chat.tsx`, `app/components/private-chat.tsx`, `app/components/chat-socket.ts`, `app/components/private-chat-presence.tsx`, `app/data/private-chat.server.ts`, `app/utils/private-chat.ts`, `workers/chat-room.ts` (դասը, կապերը) և `workers/chat-room/` (`state` աղյուսակներ և կարգավորումներ, `messages` նամակների SQL, `files` ֆայլեր կտորներով, `sockets`, `presence` «կայքում է», `notify` Telegram/Push ծանուցումներ, `client-events` էջից եկած իրադարձություններ), `wrangler.jsonc` (`CHAT`, migration `v2`)։ Թեստերը՝ `tests/chat-room.test.ts` և `tests/chat-room-notify.test.ts` (Miniflare, իրական build)։
+- Կոդը՝ `app/routes/private-chat.tsx`, `app/components/private-chat.tsx` (մասերը՝ `app/components/private-chat/`. վերնագիր, նամակ, ներքևի դաշտ, կարգավորումներ, socket, ոլորում, վերբեռնում, ձայնագրում), `app/components/chat-socket.ts`, `app/components/private-chat-presence.tsx`, `app/data/private-chat.server.ts`, `app/utils/private-chat.ts`, `workers/chat-room.ts` (դասը, կապերը) և `workers/chat-room/` (`state` աղյուսակներ և կարգավորումներ, `messages` նամակների SQL, `files` ֆայլեր կտորներով, `sockets`, `presence` «կայքում է», `notify` Telegram/Push ծանուցումներ, `client-events` էջից եկած իրադարձություններ), `wrangler.jsonc` (`CHAT`, migration `v2`)։ Թեստերը՝ `tests/chat-room.test.ts` և `tests/chat-room-notify.test.ts` (Miniflare, իրական build)։
 
 ## 7. Որոնում
 
