@@ -10,7 +10,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 ուստի սպասում է, մինչև «Կարգեր և վարքեր»-ը պռոդ գնա։ Ստուգված 2026-12-13. ⏸-ը հանվել է այն ֆայլերից, որոնք ոչ անավարտ ճյուղերում, ոչ `staging`-ում փոխված չեն։ Սկսելուց առաջ նորից ստուգել. `git diff --quiet origin/main...origin/staging -- <ֆայլ>` (և նույնը `feat/spiritual-guide`-ի համար)։
 
 ## Հիմա
-- (ոչինչ. հաջորդ չատը սկսում է 6-րդ կետից)
+- Սրբավայրերի 4 ֆայլը (6-րդ կետ), ճյուղեր `chore/places-server-split`, `chore/place-intake-split`, `chore/bot-replies-split`, `chore/worker-app-split`
 
 ## Հաջորդ չատի համար (հանձնում, 2026-12-13)
 Վիճակը (2026-12-13, երեկո). պռոդում են #278–#305 (վերջինները՝ video-dock, telegram-bridge-contract, reminders)։
@@ -132,7 +132,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 - [ ] `app/components/site-nav.tsx` — 343 ⏸
 - [x] `services/telegram-bridge/src/cloud-sync.ts` — 342 → 4 մաս (4000 փորձ, 0 տարբերություն) [#303](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/303)
 - [ ] `app/components/prayer-layout-editor.tsx` — 337 ⏸
-- [ ] `app/data/places.server.ts` — 323
+- [x] `app/data/places.server.ts` — 323 → 9 + `app/data/places/` 5 մաս (կեղծ D1/R2/Telegram, 4000 փորձ, 0 տարբերություն) staging
 - [ ] `app/routes/material.tsx` — 314 ⏸
 - [x] `shared/telegram-bridge-contract.ts` — 313 → 9 + `shared/telegram-bridge-contract/` (200000 կանչ, 0 տարբերություն)
 - [ ] `app/components/psalm-read-along.tsx` — 306

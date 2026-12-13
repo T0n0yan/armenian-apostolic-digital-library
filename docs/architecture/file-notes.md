@@ -187,6 +187,11 @@
 - `app/data/place-intake.server.ts` — Բոտի /place զրույցով եկած սրբավայրի առաջարկը։
 - `app/data/place-web.server.ts` — Կայքի «Ավելացնել սրբավայր» ձևով եկած առաջարկը։
 - `app/data/places.server.ts` — Սրբավայրերը բազայից. ցանկ, մեկը, պահել, առաջարկներ։
+- `app/data/places/rows.server.ts` — Սրբավայրի տիպերը, բազայի տողը՝ սրբավայրի տեսքով, մարզի որոշումը։
+- `app/data/places/store.server.ts` — Սրբավայրերի կարդալը, արգելված բառերը, «Եղել եմ» նշումները, լրացումների ցանկը։
+- `app/data/places/edit.server.ts` — Սրբավայրի ստեղծում, փոփոխում, ցույց տալ/թաքցնել, ջնջում։
+- `app/data/places/submissions.server.ts` — Նկարները պահեստում, Telegram-ից ֆայլ, ընթերցողի լրացումից տեղ։
+- `app/data/places/photo-sizes.server.ts` — Սրբավայրի նկարների չափերը։
 - `app/data/poll-votes.server.ts` — Հարցումների քվեները։
 - `app/data/presence.server.ts` — Անանուն այցելությունների վիճակագրությունը։
 - `app/data/private-chat-background.server.ts` — Անձնական չատի ֆոնի նկարը (կոդի մեջ, որ հանրային չլինի)։
