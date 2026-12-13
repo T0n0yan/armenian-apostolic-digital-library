@@ -1,7 +1,6 @@
 # Բագեր
 
 ## Հիմա
-- React Router 8.4 → 8.5.4 (2 բարձր վտանգի խոցելիություն. DoS առանց մուտքի, prototype pollution) — `fix/react-router-8.5`, staging։ Պռոդ՝ տիրոջ խոսքով
 
 ## Հերթ
 - QA-ի `qa-ui-smoke.mjs` օգնության պատուհանի թեստը CI-ում երբեմն ձախողվում է (2026-11-21, 3 անգամից 2-ը). Tab-ով focus-ը դուրս է գալիս տեսանյութի ներկառուցված կոճակների վրա կամ Escape-ով չի փակվում։ Տեղում միշտ անցնում է. նույն օրը CI-ում թարմացվել էր mesa-ն։ Ավելացրեց «Նոր հնարավորություններ» չաթը։
@@ -10,14 +9,14 @@
 - `fix/media-reuse-guard` (2026-11-12) main-ում չկա. «Փակել հանրային մեդիայի արտաքին ներդրումը» (`workers/app.ts`, թեստ, միայն կարդացող հաշվետվություն `scripts/media-reuse-report.mjs`)։ Ստուգել՝ դեռ պե՞տք է, թե արդեն այլ կերպ է լուծված. ճյուղը պահված է։
 
 ## Արված
+- 2026-12-13 — Սրբավայրեր. 12 տառասխալ (0082), անունների միասնական կանոն `normalizePlaceName` (0083, 116 անուն, ճշտված աղբյուրներով), դատարկ էջի հրավեր — `fix/place-names`
+- 2026-12-13 — React Router 8.4 → 8.5.4 (2 բարձր վտանգ) — [#271](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/271)
+- 2026-12-13 — Որոնման վիճակագրության առանձին բանալի `SEARCH_ANALYTICS_SECRET` (հինը՝ պահուստ) — [#270](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/270)
 - 2026-12-12 — Բոտ. կայքում Telegram-ով մուտքը (`connected_website`) դատարկ «Հարց կամ առաջարկ» էր դառնում. հիմա՝ «Գրանցվածներ», ծառայողական նշանները թիմին չեն գնում ([PR #267](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/267))
 - 2026-12-12 — Սրբավայրեր. «Փորձել կրկին»-ը արձագանքում է մերժված տեղորոշմանը (կոդեր 1/2/3, onchange, հրահանգներ ըստ սարքի). մարզերը՝ փակ ցուցակ (`regions` + trigger-ներ, dropdown), «Գ. Առինջ» → Կոտայք, Մելիքգյուղ → Արագածոտն։ Migrations 0080–0081, [PR #265](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/265)
 - 2026-12-11 — Բոտ. նոր գրանցվածները (Telegram-ով մուտք, `write_access_allowed`) գնում են թիմի խմբի «Գրանցվածներ» բաժին (156), ոչ թե «Հարցեր և առաջարկներ», մարդը «Ստացանք ✅» չի ստանում։ `fix/registered-topic` → staging և production ([#264](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/264))
 - 2026-12-03 — Պռոդի սխալների ցանկ. ադմինի նկարների դաշտի `null.value` սխալը, հաշվիչը չի գրանցում թարմացումից հետո հին ֆայլի և օտար script-ների սխալները ([#250](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/250))
 - 2026-11-29 — GPT QA-ի (`docs/qa/GPT-REVIEW.md`, 2026-10-25) բոլոր 9 կետերը և «Մյուս ուղղումները» ստուգված են. արդեն main-ում են (`useSearchSubmit`, SW `v6` + `X-Offline-Public`, `sourceFileId`, retry 1/2/4/8/16, presence rate-limit, QA workflow)։ `fix/gpt-qa-review` ճյուղը պետք չէ։ Մնացած փոքր ռիսկեր՝ սառը որոնման ինդեքսը D1-ից, sync token-ի 401/403-ը առանձին չի դասակարգվում։
-- 2026-11-25 — Մենյուի սալիկների կլորացումը 16 → 12px (տիրոջ խնդրանք, `fix/menu-tile-radius`)
-- 2026-11-26 — Թռչնատառը այլևս չի երևում սովորական տառով, հետո փոխվում. զարդատառը բեռնվում է էջի հետ, բոլոր տառերը՝ ազատ պահին ([#239](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/239))
-- 2026-11-25 — Որոնման մեջ սաղմոսները համարով են նաև հեռախոսում (համարը՝ ձայնագրության անունից), լատինատառ/այլ լեզվով որոնելիս ուղղված բառը գրվում է հենց դաշտում՝ «Ցույց ենք տալիս… Փնտրել հենց…» հուշման փոխարեն, ոչինչ չգտած որոնումը («saxmhu») բացվում է ամենամոտ բառով ([#238](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/238), `fix/search-best-guess`)
 
 ## Կարևոր մյուսների համար
 - 2026-12-12 — `places.region` և `place_submissions.region`-ի առաջին մասը DB-ն ընդունում է միայն `regions.name`-ից (trigger-ներ, migration 0080)։ Գրելիս օգտագործեք `normalizeRegion`/`placeRegion` (`app/utils/place-regions.ts`), այլապես INSERT/UPDATE-ը կմերժվի։
