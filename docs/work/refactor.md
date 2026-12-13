@@ -10,6 +10,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 ուստի սպասում է, մինչև «Կարգեր և վարքեր»-ը պռոդ գնա։
 
 ## Հիմա
+- Բ4. `useSignedIn` մեկ տեղում — `chore/use-signed-in`, staging
 
 ## Հերթ
 
@@ -26,7 +27,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 - [ ] Բ1. `durationLabel` (`material-media.tsx`, `material-result-card.tsx`) ⏸
 - [ ] Բ2. `formatWhen` (`reminder-button.tsx`, `reminder-indicator.tsx`) ⏸
 - [ ] Բ3. Քարտեզի `currentTheme` (`visitor-map.tsx`, `places-map.tsx`) ⏸
-- [ ] Բ4. `useSignedIn` (`continue-reading.tsx`, `utils/place-visits.ts`)
+- [x] Բ4. `useSignedIn` (`continue-reading.tsx`, `utils/place-visits.ts`) → `app/utils/use-signed-in.ts`
 - [ ] Բ5. `constantTimeEqual`, `toHex`, `readCookie` → մեկ ֆայլ `app/auth/`-ում
 - [ ] Բ6. `isLocalDevelopmentRequest` (երկու տարբերակ, նախ համեմատել տող առ տող, պահել ավելի խիստը)
 - [ ] Բ7. `yerevanDay` (4 տարբերակ) ⏸
