@@ -12,6 +12,7 @@
 - `pnpm-workspace.yaml` — Ասում է pnpm-ին, որ Telegram-ի կամուրջը (`services/telegram-bridge`) առանձին փաթեթ է նույն նախագծում։
 - `wrangler.jsonc` — Cloudflare-ի կարգավորումը. Worker-ի անունը, բազաները (D1), պահեստները (R2), cron-ները, Durable Object-ները, staging և production միջավայրերը։
 - `vite.config.ts` — Կայքը հավաքելու (build) կարգավորումը. React Router, Tailwind, Cloudflare։
+- `eslint.config.js` — ESLint-ի կարգավորումը. React hooks-ի կանոնները (միայն զգուշացում, `pnpm lint:hooks`)։
 - `react-router.config.ts` — React Router-ի կարգավորումը (էջերը սերվերում են նկարվում՝ SSR)։
 - `tsconfig.json` — TypeScript-ի ընդհանուր կարգավորումը (ստուգում է, որ կոդում տիպերի սխալ չլինի)։
 - `tsconfig.cloudflare.json` — TypeScript-ը կայքի և Worker-ի կոդի համար։

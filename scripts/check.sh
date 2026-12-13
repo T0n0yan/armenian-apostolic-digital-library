@@ -6,7 +6,7 @@
 set -u
 cd "$(dirname "$0")/.."
 log="$(mktemp)"
-trap 'rm -f "$log"' EXIT
+trap 'rm -f "$log" "$log.eslint"' EXIT
 
 step() {
   local name="$1"; shift
@@ -46,4 +46,16 @@ fi
 # Քարտեզ. նոր ֆայլերը, որոնք դեռ բացատրություն չունեն docs/architecture/file-notes.md-ում (չի ձախողում)։
 node scripts/build-file-map.mjs --check || true
 
+# React hooks-ի կանոնները (ESLint, eslint.config.js)՝ միայն զգուշացում. կարմրում է միայն, եթե ESLint-ը ինքը չաշխատեց։
+if ! npx eslint app -f json -o "$log.eslint" >/dev/null 2>"$log"; then
+  echo "✗ eslint — սխալ:"
+  npx eslint app 2>&1 | tail -n 40
+  exit 1
+fi
+hooks="$(node -e 'let n=0;for(const f of JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")))n+=f.warningCount;console.log(n)' "$log.eslint")"
+[ "$hooks" != "0" ] && echo "⚠ react-hooks. $hooks զգուշացում (մանրամասն՝ pnpm lint:hooks)"
+
 echo "✓ build, թեստեր, tsc, lint — ամեն ինչ կարգին է"
+
+# Ինչ է անում այս ֆայլը. ամբողջ ստուգումը մեկ հրամանով (կախվածություններ, build, թեստեր, tsc, lint, ESLint-ի զգուշացումներ)։
+# Աշխատեցնում են AI չատերը ամեն փոփոխությունից հետո (CLAUDE.md «How changes travel»)։
