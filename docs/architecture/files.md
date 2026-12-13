@@ -1,8 +1,8 @@
 ## Ֆայլերի ցուցակ
 
-Կայքի բոլոր 700 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
+Կայքի բոլոր 704 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
 
-> Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 64։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
+> Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 68։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
 
 ### Արմատ. կարգավորումներ · 15
 
@@ -302,7 +302,7 @@
 - **`app/components/visitor-map.tsx`** — Ադմինի «Որտեղից են մտնում» քարտեզը. Հայաստան (մարզեր, քաղաքներ) և Աշխարհ, տակը՝ ցանկեր։ Օգտագործում են (1)՝ `routes/admin.tsx`։
 - **`app/components/visitor-stats.tsx`** — Ադմինի «Իրական այցելուներ» և «Ռոբոտներ» բլոկները։ Օգտագործում են (1)՝ `routes/admin.tsx`։
 
-### Օգնական ֆունկցիաներ (app/utils) · 99
+### Օգնական ֆունկցիաներ (app/utils) · 103
 
 - **`app/utils/admin-permissions.ts`** — Ադմինի իրավունքների ցանկը (ինչ կարող է անել տիրոջից բացի մյուս ադմինը)։ Օգտագործում են (3)՝ `auth/admin.server.ts`, `root.tsx`, `routes/admin.tsx`։
 - **`app/utils/armenia-border.ts`** — Հայաստանի սահմանի կոորդինատները։ Օգտագործում են (4)՝ `components/armenia-outline.tsx`, `components/places-map.tsx`, `components/visitor-map.tsx`, `utils/places.ts`։
@@ -366,6 +366,10 @@
 - **`app/utils/places.ts`** — Սրբավայրերի տեսակները և հասցեները։ Օգտագործում են (15)՝ `components/church-nudge.tsx`, `components/page-find.tsx`, `components/places-map.tsx`, `data/place-intake.server.ts` և ևս 11. Թեստ՝ `tests/place-intake.test.ts`, `tests/places-nearby.test.ts`, `tests/places-search.test.ts` և ևս 1։
 - **`app/utils/prayer-groups.ts`** — Աղոթքների խմբերը (առավոտյան, երեկոյան…)։ Օգտագործում են (1)՝ `routes/category.tsx`. Թեստ՝ `tests/prayer-groups.test.ts`։
 - **`app/utils/prayer-layout.ts`** — Աղոթքի ձևավորման տվյալների կառուցվածքը։ Օգտագործում են (6)՝ `components/prayer-layout-editor.tsx`, `components/prayer-layout-view.tsx`, `data/material-layouts.server.ts`, `data/material-page.server.ts` և ևս 2. Թեստ՝ `tests/prayer-layout.test.ts`։
+- **`app/utils/prayer-layout/model.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (4)՝ `utils/prayer-layout.ts`, `utils/prayer-layout/sanitize.ts`, `utils/prayer-layout/source.ts`, `utils/prayer-layout/styles.ts`։
+- **`app/utils/prayer-layout/sanitize.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `utils/prayer-layout.ts`։
+- **`app/utils/prayer-layout/source.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `utils/prayer-layout.ts`։
+- **`app/utils/prayer-layout/styles.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (3)՝ `utils/prayer-layout.ts`, `utils/prayer-layout/sanitize.ts`, `utils/prayer-layout/source.ts`։
 - **`app/utils/preferences.ts`** — Ընթերցողի կարգավորումները սարքում (տառատեսակ, տող, անիմացիա)։ Օգտագործում են (1)՝ `components/settings-panel.tsx`։
 - **`app/utils/private-chat.ts`** — Անձնական չատի կանոնները։ Օգտագործում են (25)՝ `components/chat-socket.ts`, `components/private-chat-presence.tsx`, `components/private-chat.tsx`, `components/private-chat/chat-bubble.tsx` և ևս 21. Թեստ՝ `tests/private-chat.test.ts`։
 - **`app/utils/private-letter.ts`** — Անձնական չատի երկրորդ կողմի տվյալները։ Օգտագործում են (2)՝ `data/private-letter.server.ts`, `workers/chat-room/notify.ts`. Թեստ՝ `tests/private-letter.test.ts`։

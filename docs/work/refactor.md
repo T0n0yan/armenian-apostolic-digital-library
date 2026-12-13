@@ -12,6 +12,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 ## Հիմա
 - Բ6. `isLocalDevelopmentRequest`-ի մեռած կրկնօրինակը — `chore/local-dev-check`, staging
 - Գ2. համաժամեցման կարգավորումներից գաղտնաբառը և Bridge սերվերի մնացորդները — `chore/cloud-import-secret`, staging
+- `app/utils/prayer-layout.ts`-ի բաժանում — `chore/prayer-layout-split`, staging
 
 ## Հերթ
 
@@ -71,7 +72,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 - [ ] `app/utils/video-dock.ts` — 400
 - [ ] `app/routes/places.tsx` — 389 ⏸
 - [ ] `workers/app.ts` — 387 ⏸
-- [ ] `app/utils/prayer-layout.ts` — 372
+- [x] `app/utils/prayer-layout.ts` — 372 → 8 (մուտքի կետ) + `app/utils/prayer-layout/` 4 ֆայլ. հին/նոր կոդը համեմատված է 48 072 դեպքով, 0 տարբերություն
 - [ ] `app/components/reminder-button.tsx` — 359 ⏸
 - [ ] `app/auth/telegram-user.server.ts` — 356
 - [ ] `app/routes/saved.tsx` — 353 ⏸
