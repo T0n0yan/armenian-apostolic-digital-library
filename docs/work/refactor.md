@@ -10,7 +10,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 ուստի սպասում է, մինչև «Կարգեր և վարքեր»-ը պռոդ գնա։ Ստուգված 2026-12-13. ⏸-ը հանվել է այն ֆայլերից, որոնք ոչ անավարտ ճյուղերում, ոչ `staging`-ում փոխված չեն։ Սկսելուց առաջ նորից ստուգել. `git diff --quiet origin/main...origin/staging -- <ֆայլ>` (և նույնը `feat/spiritual-guide`-ի համար)։
 
 ## Հիմա
-- Ա2բ. մեծ ինտեգրացիոն թեստի վերագրում, ճյուղ `chore/worker-integration-test-tidy`
+- Գ3. `setup-github-sync.sh`-ից հին գաղտնաբառի տողը, ճյուղ `chore/setup-sync-secret-cleanup`
 
 ## Հաջորդ չատի համար (հանձնում, 2026-12-13)
 Վիճակը. բոլոր ավարտված քայլերը պռոդում են (#278–#289), staging-ում մաքրման անավարտ ճյուղ **չկա**։
@@ -18,8 +18,8 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 3D եկեղեցիներ), ոչ `staging`-ում. դրանք կարելի է բաժանել հիմա՝ առանց conflict-ի։
 
 **Ինչ անել, այս հերթով** (ամենաանվտանգից դեպի ամենազգայունը).
-1. ✅ Ա2 (պռոդում, [#291](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/291)), Ա2բ՝ մեծ թեստի վերագրում (staging)։
-2. Գ3 (փոքր). `scripts/setup-github-sync.sh`-ից հանել `TELEGRAM_BRIDGE_SHARED_SECRET` տողը (Գ2-ից հետո պետք չէ)։
+1. ✅ Ա2 (պռոդում, [#291](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/291)), Ա2բ՝ մեծ թեստի վերագրում (պռոդում, [#292](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/292))։
+2. ✅ Գ3 (staging)։
 3. Մաքուր ֆունկցիաներով ֆայլեր. `app/utils/story-render.ts`, `app/utils/video-dock.ts`, `shared/telegram-bridge-contract.ts`։
 4. Սերվերային. `app/data/reminders.server.ts`, `app/data/saved-materials.server.ts`, `app/auth/admin.server.ts`,
    `app/auth/telegram-user.server.ts` (մուտք. ամենազգույշը, թեստերը՝ `tests/worker-auth.test.ts`)։
@@ -82,7 +82,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 ### Գ. Կապերի քանդում
 - [~] Գ1. Որոնման վիճակագրության բանալին՝ առանձին `SEARCH_ANALYTICS_SECRET` (հինը fallback). secret-ը դնում է տերը
 - [x] Գ2. Համաժամեցումը (cloud-sync) այլևս գաղտնաբառ չի պահանջում. Bridge սերվերի 17 չգործող կարգավորումը հանված են `config.ts`-ից, workflow-ներից, օրինակ ֆայլերից։ Worker-ի համանուն secret-ը **մնում է** (որոնման վիճակագրության fallback)
-- [ ] Գ3. `scripts/setup-github-sync.sh`-ից հանել `TELEGRAM_BRIDGE_SHARED_SECRET`-ի տողը (Գ2-ից հետո պետք չէ)
+- [x] Գ3. `scripts/setup-github-sync.sh`-ն այլևս չի ստեղծում GitHub-ի `TELEGRAM_BRIDGE_SHARED_SECRET`-ը (Գ2-ից հետո ոչ մեկը չի կարդում)
 
 ### Դ. Ջնջումներ (միայն տիրոջ պատասխանից հետո, տես «Հարցեր»)
 - [x] Դ1. Հին HTTP Bridge (`services/telegram-bridge/src/server.ts`, `app.ts`, `media-scheduler.ts`, `range.ts`, `search-index.ts`, `mock-adapter.ts`, `category-mapping.ts`, `app/data/telegram-bridge-config.server.ts`, `scripts/staging-preview.mjs`, `bridge:*` script-եր, Dockerfile-ի CMD)
@@ -171,6 +171,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 - 2026-12-12. նոր կոդում ֆայլը՝ առավելագույնը 200 տող։ 200-ից մեծ ֆայլին տող մի ավելացրեք, նախ այն բաժանեք (`CLAUDE.md` «Clean code»)։
 
 ## Արված
+- 2026-12-13 — Ա2բ մեծ ինտեգրացիոն թեստը՝ 5 կարճ ֆայլով — [#292](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/292)
 - 2026-12-13 — Ա2 `telegram-bridge.test.ts`-ի բաժանում — [#291](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/291)
 - 2026-12-13 — Բ6 մեռած `isLocalDevelopmentRequest` — [#287](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/287), Գ2 համաժամեցումն առանց գաղտնաբառի (պռոդի dry-run՝ 286 նյութ, սխալ չկա) — [#288](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/288), `prayer-layout.ts` բաժանում (48 072 դեպք, 0 տարբերություն, պռոդի 9 աղոթքի էջ՝ բայթ առ բայթ նույնը) — [#289](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/289)
 - 2026-12-13 — Թեստեր. Ա4, Ա6, Ա3, Ա5 — [#278](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/278), Ա8 նամակի սերվեր — [#279](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/279)
@@ -178,4 +179,3 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 - 2026-12-13 — Դ2 նամակի էջի մաքրում — [#283](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/283), `workers/chat-room.ts` բաժանում — [#284](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/284)
 - 2026-12-13 — `shared/telegram-search.ts` բաժանում (174 567 որոնում, 0 տարբերություն) — [#285](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/285)
 - 2026-12-13 — Գ1. որոնման վիճակագրության առանձին բանալի `SEARCH_ANALYTICS_SECRET` — [#270](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/270)
-- 2026-12-13 — Դ1. հին HTTP Bridge սերվերը ջնջված է — [#273](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/273)
