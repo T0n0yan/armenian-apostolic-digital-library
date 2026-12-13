@@ -128,7 +128,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 - [x] `app/auth/telegram-user.server.ts` — 340 → 5 մաս (իրական HMAC, 3000 փորձ, 0 տարբերություն) [#301](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/301)
 - [ ] `app/routes/saved.tsx` — 353 ⏸
 - [ ] `app/components/telegram-content.tsx` — 352 ⏸
-- [ ] `app/data/telegram-bot-replies.server.ts` — 346
+- [x] `app/data/telegram-bot-replies.server.ts` — 346 → 9 + `app/data/telegram-bot-replies/` 4 մաս (կեղծ Telegram/env, 30000 փորձ, 0 տարբերություն) staging
 - [ ] `app/components/site-nav.tsx` — 343 ⏸
 - [x] `services/telegram-bridge/src/cloud-sync.ts` — 342 → 4 մաս (4000 փորձ, 0 տարբերություն) [#303](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/303)
 - [ ] `app/components/prayer-layout-editor.tsx` — 337 ⏸
