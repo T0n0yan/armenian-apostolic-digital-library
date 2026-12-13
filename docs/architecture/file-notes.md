@@ -480,6 +480,9 @@
 - `services/telegram-bridge/src/local-shared-secret.ts` — Տեղական գաղտնի բանալի կամրջի և կայքի միջև։
 - `services/telegram-bridge/src/media-scheduler.ts` — Մեդիայի ներբեռնման հերթը։
 - `services/telegram-bridge/src/mock-adapter.ts` — Կեղծ Telegram թեստերի համար։
+- `services/telegram-bridge/src/mock-adapter/adapter.ts` — Կեղծ Telegram adapter-ի class-ը (թեստերի համար)։
+- `services/telegram-bridge/src/mock-adapter/cursor.ts` — Կեղծ Telegram-ի էջավորման cursor-ը։
+- `services/telegram-bridge/src/mock-adapter/fixtures.ts` — Կեղծ Telegram-ի փորձնական գրառումները։
 - `services/telegram-bridge/src/range.ts` — Ֆայլի մասի (range) վերլուծություն։
 - `services/telegram-bridge/src/rich-message.ts` — Telegram-ի ձևավորված հաղորդագրությունը կայքի բլոկների։
 - `services/telegram-bridge/src/search-index.ts` — Կամրջի որոնման ինդեքսը։

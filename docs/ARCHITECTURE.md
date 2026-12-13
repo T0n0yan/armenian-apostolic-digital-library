@@ -1340,6 +1340,8 @@ flowchart TD
 
 `shared/telegram-bridge-contract.ts`՝ Telegram-ի և կայքի ընդհանուր տիպերը և id-ները (կայքը, համաժամեցումը և թեստերը ներմուծում են այստեղից). մասերը՝ `shared/telegram-bridge-contract/`. `categories` 6 բաժինը և թեմայից բաժին գտնելը, `content` գրառման մասերի տիպերը, `search` որոնման արդյունքի տիպերը և ստուգումը, `post` գրառման տիպը, `ids` նյութի/թեմայի id-ներ և slug-եր։
 
+`services/telegram-bridge/src/mock-adapter.ts`՝ կեղծ Telegram միայն թեստերի համար. մասերը՝ `mock-adapter/`. `fixtures` փորձնական գրառումները, `cursor` էջավորում, `adapter` կեղծ adapter-ի class-ը։
+
 ## 24. Կարևոր բանաձևեր և ֆունկցիաներ
 
 Այստեղ կայքի «ուղեղի» փոքր, բայց կարևոր մասերն են. փոխելիս սկսեք այս ֆունկցիաներից և դրանց թեստերից (`tests/`)։
