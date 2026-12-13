@@ -10,6 +10,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 ուստի սպասում է, մինչև «Կարգեր և վարքեր»-ը պռոդ գնա։
 
 ## Հիմա
+- `shared/telegram-search.ts`-ի բաժանում — `chore/search-split`, staging
 
 ## Հերթ
 
@@ -52,7 +53,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 - [ ] `app/data/place-intake.server.ts` — 639 ⏸
 - [ ] `app/components/page-skeleton.tsx` — 636 ⏸
 - [ ] `app/components/story-editor.tsx` — 612 ⏸
-- [ ] `shared/telegram-search.ts` — 590
+- [x] `shared/telegram-search.ts` — 590 → 16 (մուտքի կետ) + `shared/telegram-search/` 5 ֆայլ. հին և նոր կոդը համեմատված է 174 567 որոնումով, 0 տարբերություն
 - [ ] `app/data/cloud-library.server.ts` — 577 ⏸
 - [ ] `app/components/material-media.tsx` — 577 ⏸
 - [ ] `workers/chat-room.ts` — 574
