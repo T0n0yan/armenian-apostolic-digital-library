@@ -13,6 +13,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 - Դ2. նամակի կոդի մաքրում — `chore/namak-tidy`, staging
 - Ա8. չատի սերվերի թեստ — `chore/chat-room-test`, staging
 - `workers/chat-room.ts`-ի բաժանում — `chore/chat-room-split`, staging
+- Բ5. մուտքի օգնականները մեկ տեղում — `chore/auth-helpers`, staging
 
 ## Հերթ
 
@@ -31,7 +32,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 - [ ] Բ2. `formatWhen` (`reminder-button.tsx`, `reminder-indicator.tsx`) ⏸
 - [ ] Բ3. Քարտեզի `currentTheme` (`visitor-map.tsx`, `places-map.tsx`) ⏸
 - [ ] Բ4. `useSignedIn` (`continue-reading.tsx`, `utils/place-visits.ts`)
-- [ ] Բ5. `constantTimeEqual`, `toHex`, `readCookie` → մեկ ֆայլ `app/auth/`-ում
+- [x] Բ5. `constantTimeEqual`, `toHex`, `readCookie` → `app/auth/auth-helpers.ts` (+ թեստ `tests/auth-helpers.test.ts`)
 - [ ] Բ6. `isLocalDevelopmentRequest` (երկու տարբերակ, նախ համեմատել տող առ տող, պահել ավելի խիստը)
 - [ ] Բ7. `yerevanDay` (4 տարբերակ) ⏸
 - [ ] Բ8. `MEDIA_DIRECT_FROM` var-ը (ամսաթիվը անցել է)
@@ -69,7 +70,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 - [ ] `app/routes/admin-place.tsx` — 446 ⏸
 - [ ] `app/routes/admin.tsx` — 438 ⏸
 - [ ] `app/routes/admin-places.tsx` — 430 ⏸
-- [ ] `services/telegram-bridge/src/app.ts` — 416
+- [x] `services/telegram-bridge/src/app.ts` — ջնջված (Դ1)
 - [ ] `app/utils/video-dock.ts` — 400
 - [ ] `app/routes/places.tsx` — 389 ⏸
 - [ ] `workers/app.ts` — 387 ⏸
@@ -95,7 +96,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 - [ ] `app/auth/admin.server.ts` — 243
 - [ ] `app/components/reminder-alarm.tsx` — 232 ⏸
 - [ ] `app/data/saved-materials.server.ts` — 228
-- [ ] `services/telegram-bridge/src/server.ts` — 223
+- [x] `services/telegram-bridge/src/server.ts` — ջնջված (Դ1)
 - [ ] `app/components/reading-calendar.tsx` — 218
 - [ ] `app/components/visitor-map.tsx` — 212 ⏸
 - [ ] `app/components/settings-panel.tsx` — 212 ⏸
