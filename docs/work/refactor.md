@@ -10,6 +10,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 ուստի սպասում է, մինչև «Կարգեր և վարքեր»-ը պռոդ գնա։
 
 ## Հիմա
+- Բ8. `MEDIA_DIRECT_FROM`-ի հեռացում — `chore/media-direct-from`, staging
 
 ## Հերթ
 
@@ -30,7 +31,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 - [ ] Բ5. `constantTimeEqual`, `toHex`, `readCookie` → մեկ ֆայլ `app/auth/`-ում
 - [ ] Բ6. `isLocalDevelopmentRequest` (երկու տարբերակ, նախ համեմատել տող առ տող, պահել ավելի խիստը)
 - [ ] Բ7. `yerevanDay` (4 տարբերակ) ⏸
-- [ ] Բ8. `MEDIA_DIRECT_FROM` var-ը (ամսաթիվը անցել է)
+- [x] Բ8. `MEDIA_DIRECT_FROM` var-ը (ամսաթիվը անցել է) հանված է `wrangler.jsonc`-ից և `media-url.server.ts`-ից. նկարները առաջվա պես media.apostolic.am-ից
 
 ### Գ. Կապերի քանդում
 - [~] Գ1. Որոնման վիճակագրության բանալին՝ առանձին `SEARCH_ANALYTICS_SECRET` (հինը fallback). secret-ը դնում է տերը
