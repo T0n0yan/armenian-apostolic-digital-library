@@ -1,9 +1,8 @@
 import { ArrowLeft, ArrowRight, ChevronDown } from "lucide-react";
-import { Link } from "react-router";
+import { Link, redirect } from "react-router";
 import type { Route } from "./+types/church-when-item";
-import { SITUATION_ICONS } from "../components/church-hub";
+import { SituationSteps } from "../components/church/situation-steps";
 import { useChurchSearchSheet } from "../components/church-search";
-import { ringIcon } from "../components/guide-parts";
 import { PageHeader, PageShell } from "../components/page-layout";
 import { SiteNav } from "../components/site-nav";
 import { TextWithLists } from "../components/text-with-lists";
@@ -14,14 +13,19 @@ import { onSummaryClick } from "../utils/smooth-details";
 
 const LIST_TITLE = "Ի՞նչ անել, երբ…";
 
+/** Առանձին էջ ունեցող իրավիճակները. մյուսները (`home`) ցույց են տրվում իրենց թեմայի էջում։ */
+const OWN_PAGE = SITUATIONS.filter((item) => !item.home);
+
 export function loader({ params }: Route.LoaderArgs) {
-  const index = SITUATIONS.findIndex((item) => item.id === params.id);
+  const moved = SITUATIONS.find((item) => item.id === params.id)?.home;
+  if (moved) throw redirect(moved, 301);
+  const index = OWN_PAGE.findIndex((item) => item.id === params.id);
   if (index < 0) throw new Response("Not Found", { status: 404 });
   return { index };
 }
 
 export function meta({ loaderData }: Route.MetaArgs) {
-  const item = loaderData ? SITUATIONS[loaderData.index] : null;
+  const item = loaderData ? OWN_PAGE[loaderData.index] : null;
   if (!item) return [{ title: `${LIST_TITLE} — Apostolic.am` }];
   return seoMeta({
     title: `${item.title} — ${LIST_TITLE} — Apostolic.am`,
@@ -33,70 +37,46 @@ export function meta({ loaderData }: Route.MetaArgs) {
 
 const h2 = "m-0 text-sm font-semibold text-muted";
 
-/** Մեկ իրավիճակ՝ միասնական ձևանմուշով։ */
+/** Մեկ իրավիճակ՝ քայլերը (SituationSteps), հետո իր հարցերը և կապված էջերը։ */
 function SituationBlock({ item }: { item: Situation }) {
-  const Icon = SITUATION_ICONS[item.icon];
   return (
-    <article className="paper-card grid gap-4 rounded-card px-4 py-4 min-[560px]:px-5" aria-labelledby={`${item.id}-title`}>
-      <header className="flex items-center gap-3">
-        <span className={`${ringIcon} size-11`} aria-hidden="true"><Icon size={21} strokeWidth={1.7} /></span>
-        <h1 className="m-0 font-noto text-[1.625rem] leading-tight font-semibold text-ink min-[560px]:text-[1.875rem]" id={`${item.id}-title`}>{item.title}</h1>
-      </header>
-      <p className="reading-body m-0 text-base leading-[1.65] text-ink">{item.short}</p>
-
-      <section className="grid gap-1.5">
-        <h2 className={h2}>Քայլեր</h2>
-        <ol className="reading-body m-0 grid list-decimal gap-1.5 pl-6 text-base leading-[1.6] text-ink marker:font-semibold marker:text-gold">
-          {item.steps.map((step) => <li key={step}>{step}</li>)}
-        </ol>
-      </section>
-
-      <section className="grid gap-1.5">
-        <h2 className={h2}>Ինչ նախապատրաստել</h2>
-        <ul className="reading-body m-0 grid list-disc gap-1 pl-6 text-base leading-[1.6] text-ink marker:text-gold">
-          {item.prepare.map((thing) => <li key={thing}>{thing}</li>)}
-        </ul>
-      </section>
-
-      <section className="grid gap-1.5">
-        <h2 className={h2}>Ում դիմել</h2>
-        <p className="reading-body m-0 text-base leading-[1.6] text-ink">{item.whom}</p>
-      </section>
-
-      {item.faq.length ? (
+    <div className="grid gap-4">
+      <SituationSteps item={item} level={1} />
+      {item.faq?.length ? (
         <section className="grid gap-1.5">
           <h2 className={h2}>Հաճախ տրվող հարցեր</h2>
-          <ul className="m-0 list-none rounded-control border border-edge p-0">
+          <ul className="paper-card m-0 list-none overflow-hidden rounded-card p-0">
             {item.faq.map((faq, index) => (
               <li key={faq.q} className={index ? "border-t border-edge" : ""}>
                 <details className="group">
-                  <summary onClick={onSummaryClick} className="paper-row flex min-h-11 cursor-pointer list-none items-center gap-3 px-3 py-2.5 [&::-webkit-details-marker]:hidden">
+                  <summary onClick={onSummaryClick} className="paper-row flex min-h-12 cursor-pointer list-none items-center gap-3 px-4 py-2.5 [&::-webkit-details-marker]:hidden">
                     <span className="min-w-0 flex-1 text-base leading-snug font-semibold text-ink">{faq.q}</span>
                     <ChevronDown className="disclosure-chevron" aria-hidden="true" size={17} />
                   </summary>
-                  <div className="grid gap-2 px-3 pb-3"><TextWithLists className="reading-body text-base leading-[1.6] text-ink" text={faq.a} /></div>
+                  <div className="grid gap-2 px-4 pb-3"><TextWithLists className="reading-body text-base leading-[1.6] text-ink" text={faq.a} /></div>
                 </details>
               </li>
             ))}
           </ul>
         </section>
       ) : null}
-
-      <section className="grid gap-1">
-        <h2 className={h2}>Կապված էջեր</h2>
-        <ul className="m-0 flex list-none flex-wrap gap-x-4 p-0">
-          {item.related.map((link) => <li key={link.url}><Link className="inline-flex min-h-11 items-center font-semibold text-gold-bright" to={link.url}>{link.title} →</Link></li>)}
-        </ul>
-      </section>
-    </article>
+      {item.related?.length ? (
+        <section className="grid gap-1 px-1">
+          <h2 className={h2}>Կապված էջեր</h2>
+          <ul className="m-0 flex list-none flex-wrap gap-x-4 p-0">
+            {item.related.map((link) => <li key={link.url}><Link className="inline-flex min-h-11 items-center font-semibold text-gold-bright" to={link.url}>{link.title} →</Link></li>)}
+          </ul>
+        </section>
+      ) : null}
+    </div>
   );
 }
 
 /** Մեկ իրավիճակ՝ առանձին էջում (/church/when/<id>), ներքևում՝ նախորդը/հաջորդը և բոլորը։ */
 export default function ChurchWhenItem({ loaderData }: Route.ComponentProps) {
-  const item = SITUATIONS[loaderData.index];
-  const previous = SITUATIONS[loaderData.index - 1];
-  const next = SITUATIONS[loaderData.index + 1];
+  const item = OWN_PAGE[loaderData.index];
+  const previous = OWN_PAGE[loaderData.index - 1];
+  const next = OWN_PAGE[loaderData.index + 1];
   const search = useChurchSearchSheet();
   return (
     <PageShell>
@@ -125,3 +105,6 @@ export default function ChurchWhenItem({ loaderData }: Route.ComponentProps) {
     </PageShell>
   );
 }
+
+// Ինչ է անում այս ֆայլը. /church/when/:id՝ առանձին էջ ունեցող իրավիճակը (Տնօրհնեք, Առաջին անգամ եկեղեցում).
+// մնացածները (`home`) վերահղվում են իրենց թեմայի էջ։

@@ -1,6 +1,6 @@
 import { env } from "cloudflare:workers";
 import { useFindFlash } from "../utils/find-flash";
-import { ArrowDown, ChevronDown, Pencil } from "lucide-react";
+import { ChevronDown, Pencil } from "lucide-react";
 import { useEffect } from "react";
 import { Link, useLocation } from "react-router";
 import type { Route } from "./+types/church-guide";
@@ -9,6 +9,8 @@ import { card, SourceNote } from "../components/etiquette-ui";
 import { PageHeader, PageShell } from "../components/page-layout";
 import { SiteNav } from "../components/site-nav";
 import { CHURCH_TITLE } from "../data/church";
+import { SITUATIONS } from "../data/situations";
+import { SituationSteps } from "../components/church/situation-steps";
 import { getGuide, listGuides } from "../data/guides.server";
 import { BlockChips, BlockParts, GuideNav, Ornament, type GuideNeighbor } from "../components/guide-parts";
 import { countBadge, sectionHeader, sectionTitle } from "../components/ui-styles";
@@ -75,6 +77,7 @@ export default function ChurchGuide({ loaderData }: Route.ComponentProps) {
   const blocks = guide.body.blocks;
   const faq = guide.body.faq;
   const path = `/church/${guide.slug}`;
+  const situations = SITUATIONS.filter((item) => item.home?.startsWith(`${path}#`));
   useEffect(() => { if (hash) jump(hash); }, [hash]);
   return (
     <PageShell>
@@ -87,30 +90,10 @@ export default function ChurchGuide({ loaderData }: Route.ComponentProps) {
       </header>
 
 
-      {blocks.length > 1 ? (
-        <nav className="mt-7 grid gap-[11px]" aria-labelledby="guide-toc">
-          <div className={sectionHeader}>
-            <h2 className={sectionTitle} id="guide-toc">Բովանդակություն</h2>
-            <span className={countBadge}>{blocks.length}</span>
-          </div>
-          <ol className={`${card} m-0 grid list-none p-1.5`}>
-            {blocks.map((block, index) => (
-              <li key={block.id} className={index ? divider : ""}>
-                <a className="flex min-h-[52px] items-center gap-3 rounded-button px-3 py-2.5 text-inherit no-underline hover:bg-[rgb(217_181_111/10%)]" href={`#${block.id}`} onClick={(event) => { event.preventDefault(); jump(block.id); }}>
-                  <span className="grid min-w-0 flex-1 gap-0.5">
-                    <span className="font-noto text-[16px] leading-snug font-semibold text-ink">{block.title}</span>
-                    {block.when ? <span className="text-[12.5px] leading-snug text-muted">{block.when}</span> : null}
-                  </span>
-                  <ArrowDown className="shrink-0 text-gold" aria-hidden="true" size={16} strokeWidth={1.8} />
-                </a>
-              </li>
-            ))}
-          </ol>
-        </nav>
-      ) : null}
+      {/* «Ի՞նչ անել, երբ…»՝ այս էջի իրավիճակները (օր. «Մարդ է մահացել»՝ Թաղման էջում) */}
+      {situations.map((item) => <div key={item.id} className="mt-6"><SituationSteps item={item} /></div>)}
 
-      <Ornament className="mt-8" />
-
+      {/* Մեկ ցուցակ. սեղմելիս բլոկը բացվում է տեղում (առանձին «Բովանդակություն» ցուցակ չկա, տիրոջ որոշում 2026-12-14) */}
       <div className="mt-6 grid gap-3">
         {blocks.map((block) => (
           <details key={block.id} id={block.id} className={`${card} guide-card group scroll-mt-4`}>
@@ -138,7 +121,7 @@ export default function ChurchGuide({ loaderData }: Route.ComponentProps) {
             <h2 className={sectionTitle} id="guide-faq">Հաճախ հարցնում են</h2>
             <span className={countBadge}>{faq.length}</span>
           </div>
-          <div className={`${card} px-1`}>
+          <div className={`${card} overflow-hidden px-1`}>
             {faq.map((item, index) => (
               <details key={item.q} id={`faq-${index}`} className={`guide-card group scroll-mt-24 ${index ? divider : ""}`}>
                 <summary onClick={onSummaryClick} className="paper-row flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-3 py-2 text-[15px] font-medium text-ink [&::-webkit-details-marker]:hidden">
@@ -162,3 +145,5 @@ export default function ChurchGuide({ loaderData }: Route.ComponentProps) {
     </PageShell>
   );
 }
+
+// Ինչ է անում այս ֆայլը. /church/:section՝ մեկ ուղեցույցի էջը (բլոկները բացվում են տեղում, իր իրավիճակները, հարցերը, Նախորդը/Հաջորդը)։

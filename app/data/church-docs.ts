@@ -18,9 +18,9 @@ export function churchDocs(guides: Guide[], questions: Array<{ id: number; quest
 
   for (const item of SITUATIONS) {
     docs.push({
-      href: `/church/when/${item.id}`, section: WHEN_TITLE, title: item.title, kind: "situation",
+      href: item.home ?? `/church/when/${item.id}`, section: WHEN_TITLE, title: item.title, kind: "situation",
       aliases: [...item.aliases, ...item.questions], summary: item.short,
-      body: join(...item.steps, ...item.prepare, ...item.faq.flatMap((faq) => [faq.q, faq.a])),
+      body: join(...item.steps, ...item.prepare, ...(item.faq ?? []).flatMap((faq) => [faq.q, faq.a])),
     });
   }
 
@@ -53,3 +53,5 @@ export function churchDocs(guides: Guide[], questions: Array<{ id: number; quest
 
   return docs;
 }
+
+// Ինչ է անում այս ֆայլը. «Կարգեր և վարքեր»-ի որոնման փաստաթղթերը (իրավիճակներ, վարվելակարգ, ուղեցույցներ, հարցեր). կարդում է church-index-ը։

@@ -12,6 +12,7 @@ import { PageHeader, PageShell } from "../components/page-layout";
 import { SiteNav } from "../components/site-nav";
 import { CHURCH_TITLE } from "../data/church";
 import { addSubmission, listQuestions } from "../data/questions.server";
+import { notifyTeam } from "../data/telegram-bot-replies.server";
 import { listChurchAudio } from "../data/liturgy-text.server";
 import { AnswerExtras } from "../components/answer-extras";
 import { fieldControl, primaryButton } from "../components/ui-styles";
@@ -51,7 +52,10 @@ export async function action({ request }: Route.ActionArgs) {
   // Թակարդ բոտերի համար (մարդը այս դաշտը չի տեսնում)
   if (form.get("website")) return { ok: true };
   if (question.length < 5) return { ok: false, error: "Գրեք հարցը մի քանի բառով։" };
-  await addSubmission(env.DB, question, String(form.get("contact") ?? ""));
+  const contact = String(form.get("contact") ?? "");
+  await addSubmission(env.DB, question, contact);
+  // Ծանուցում թիմին (աջակցության խմբի «Կապ» թեմա), որ հարցը չմնա միայն /admin/questions-ում
+  await notifyTeam(`❓ Նոր հարց կայքից (/church/questions)\n\n${question.slice(0, 1500)}${contact.trim() ? `\n\nԿապ՝ ${contact.trim().slice(0, 120)}` : ""}\n\nՊատասխանել՝ /admin/questions`, "contact").catch(() => false);
   return { ok: true };
 }
 
@@ -133,7 +137,7 @@ export default function ChurchQuestions({ loaderData }: Route.ComponentProps) {
       ) : topics.map(({ key, title, items }) => (
         <section key={key} className="mt-6 grid gap-2" aria-labelledby={`topic-${key}`}>
           <h2 className={groupTitle} id={`topic-${key}`}>{title}</h2>
-          <div className={`${card} px-1`}>
+          <div className={`${card} overflow-hidden px-1`}>
             {items.map((item, index) => (
               <details key={item.id} id={`q-${item.id}`} className={`group scroll-mt-24 ${index ? divider : ""}`}>
                 <summary onClick={onSummaryClick} className="paper-row flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-3 py-2.5 text-[15px] font-medium text-ink [&::-webkit-details-marker]:hidden">

@@ -12,9 +12,9 @@ export const SITUATION_ICONS: Record<Situation["icon"], LucideIcon> = {
  * «Ի՞նչ անել, երբ…»՝ իրավիճակների քարտեր + վերջում «Բոլոր իրավիճակները» (7 + 1 = 8, որ ցանցը միշտ լցված լինի).
  * հեռախոսում 2 սյունակ (մեծ տառաչափով՝ 1), լայն էկրանին՝ 4։ Բոլոր քարտերը նույն բարձրության են։
  */
-export function SituationCards({ items }: { items: Array<Pick<Situation, "id" | "title" | "icon">> }) {
+export function SituationCards({ items }: { items: Array<Pick<Situation, "id" | "title" | "icon" | "home">> }) {
   const tiles = [
-    ...items.map((item) => ({ key: item.id, to: `/church/when/${item.id}`, title: item.title, Icon: SITUATION_ICONS[item.icon], all: false })),
+    ...items.map((item) => ({ key: item.id, to: item.home ?? `/church/when/${item.id}`, title: item.title, Icon: SITUATION_ICONS[item.icon], all: false })),
     { key: "all", to: "/church/when", title: "Բոլոր իրավիճակները", Icon: ArrowRight, all: true },
   ];
   return (
