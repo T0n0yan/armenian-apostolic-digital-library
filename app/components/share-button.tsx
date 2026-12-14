@@ -107,7 +107,7 @@ export function ShareButton({ pageUrl, className, label = false, story = null }:
   return (
     <>
       {/* Տեքստ ունեցող նյութը միանգամից բացում է նկարը. հղումով կիսվելը՝ նրա միջից։ */}
-      <button className={className} type="button" onClick={story ? () => setEditing(true) : share} aria-label={copied ? "Հղումը պատճենված է" : "Կիսվել նյութով"} title={copied ? "Հղումը պատճենվեց" : "Կիսվել"}>
+      <button className={`cursor-pointer ${className}`} type="button" onClick={story ? () => setEditing(true) : share} aria-label={copied ? "Հղումը պատճենված է" : "Կիսվել նյութով"} title={copied ? "Հղումը պատճենվեց" : "Կիսվել"}>
         {copied ? <Check aria-hidden="true" size={label ? 20 : 17} strokeWidth={2} /> : <Share2 aria-hidden="true" size={label ? 20 : 17} strokeWidth={1.9} />}
         {label ? <span>{copied ? "Պատճենվեց" : "Կիսվել"}</span> : null}
       </button>
@@ -119,3 +119,6 @@ export function ShareButton({ pageUrl, className, label = false, story = null }:
     </>
   );
 }
+
+// Ինչ է անում այս ֆայլը. «Կիսվել» կոճակը (հղման պատճենում կամ համակարգի կիսվելու պատուհան, տողի պատկեր)։
+// Կանչում են սրբավայրի քարտը (places-map), place.tsx-ը, verse.tsx-ը և material-action-sheet-ը։
