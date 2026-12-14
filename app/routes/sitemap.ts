@@ -58,7 +58,7 @@ export async function loader() {
       entry("/church", null, "0.7"),
       entry("/church/etiquette", null, "0.6"),
       entry("/church/when", null, "0.6"),
-      ...SITUATIONS.map((item) => entry(`/church/when/${item.id}`, null, "0.6")),
+      ...SITUATIONS.filter((item) => !item.home).map((item) => entry(`/church/when/${item.id}`, null, "0.6")),
       ...readyEtiquetteTopics().map((topic) => entry(`/church/etiquette/${topic.slug}`, null, "0.6")),
       ...(await listGuides(env.DB)).filter((guide) => guide.kind === "guide").flatMap((guide) => [
         entry(`/church/${guide.slug}`, guide.updatedAt, "0.6"),
@@ -73,3 +73,5 @@ export async function loader() {
   });
   return new Response(xml, { headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
 }
+
+// Ինչ է անում այս ֆայլը. /sitemap.xml՝ որոնիչների համար կայքի բոլոր հասցեները։
