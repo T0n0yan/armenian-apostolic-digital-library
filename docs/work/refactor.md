@@ -18,7 +18,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 `git diff --quiet origin/main...origin/<ճյուղ> -- <ֆայլ>` (`staging`, `feat/spiritual-guide`, `feat/church-vessels-3d`)։
 
 **Ինչ մնաց, այս հերթով**.
-1. ✅ `app/routes/places.tsx` — արված, staging-ում (`chore/places-route-split`), սպասում է տիրոջ «պռոդ»-ին։
+1. ✅ `app/routes/places.tsx` — պռոդում, [#323](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/323) (պռոդի 14 էջ և /places-ի 4 նկարը՝ նույնը)։
 2. `app/components/highlight-layer.tsx` (543). ամենազգայունը (ընդգծումներ, նշումներ). նախ jsdom-ով սցենարներ, հետո բաժանել hook-երի։
 3. Ա7 (`qa-ui-smoke.mjs`-ին որոնում և պահել/հանել)՝ Ա1-ի նման, նախ ձեռքով ստուգել staging-ում։
 4. Արագություն (Phase 3, տիրոջ նախկին ցանկությունները, ամեն մեկը՝ նախ նկարագրել տիրոջը).
@@ -109,7 +109,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 - [ ] `app/routes/admin-places.tsx` — 430 ⏸
 - [x] `services/telegram-bridge/src/app.ts` — 416 (ջնջված, Դ1)
 - [x] `app/utils/video-dock.ts` — 400 → 7 + `app/utils/video-dock/` (4000 փորձ jsdom-ում, 0 տարբերություն)
-- [x] `app/routes/places.tsx` — 389 → 140 + `app/components/places/` 4 մաս (`filter-bar`, `use-near`, `nearby`, `province-list`). jsdom-ում 3000 սցենար × 40 քայլ, 123000 վիճակ, 0 տարբերություն, 6 մուտացիան նկատվել է. staging-ի նկարները (լույս/մութ, հեռախոս/համակարգիչ, 5 վիճակ) առաջ/հետո նույնն են — staging, ճյուղ `chore/places-route-split`
+- [x] `app/routes/places.tsx` — 389 → 140 + `app/components/places/` 4 մաս (`filter-bar`, `use-near`, `nearby`, `province-list`). jsdom-ում 3000 սցենար × 40 քայլ, 123000 վիճակ, 0 տարբերություն, 6 մուտացիան նկատվել է. staging-ի նկարները (լույս/մութ, հեռախոս/համակարգիչ, 5 վիճակ) առաջ/հետո նույնն են — պռոդում, [#323](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/323)
 - [x] `workers/app.ts` — 387 → 91 + `workers/app/` 6 մաս (կեղծ cache/React Router, 30000 հարցում, 0 տարբերություն, Miniflare թեստերը կանաչ) staging
 - [x] `app/utils/prayer-layout.ts` — 372 → 8 + `app/utils/prayer-layout/`
 - [ ] `app/components/reminder-button.tsx` — 359 ⏸
@@ -169,7 +169,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 - 2026-12-12. նոր կոդում ֆայլը՝ առավելագույնը 200 տող։ 200-ից մեծ ֆայլին տող մի ավելացրեք, նախ այն բաժանեք (`CLAUDE.md` «Clean code»)։
 
 ## Արված
-- 2026-12-14 — Ե UI. `app/routes/places.tsx` (392 → 140) + `app/components/places/` 4 մաս — staging, ճյուղ `chore/places-route-split` (PR՝ պռոդի ժամանակ)
+- 2026-12-14 — Ե UI. `app/routes/places.tsx` (392 → 140) + `app/components/places/` 4 մաս — [#323](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/323)
 - 2026-12-14 — Տիրոջ խնդրանքով ուղղումներ. սաղմոսի կոճակը չի պտտվում հաջորդին անցնելուց հետո — [#319](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/319), [#320](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/320); /places. տեղորոշման վահանակ ✕ և ըստ սարքի, «Կիսվել»-ի cursor, քարտեզը համակարգչում շրջանակով — [#321](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/321); էջի ոլորումը skeleton-ի ժամանակ — [#314](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/314)
 - 2026-12-14 — Ե UI. places-map.tsx (508 → 187) և visitor-map.tsx — [#317](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/317), psalm-read-along.tsx (306 → 195) — [#318](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/318)
 - 2026-12-14 — Ե UI. reading-calendar.tsx, install-prompt.tsx — [#315](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/315), Բ3 `currentTheme` — [#316](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/316)
