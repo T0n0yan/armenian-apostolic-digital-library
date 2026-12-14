@@ -44,6 +44,26 @@ export function NavigationProgress() {
     return () => window.clearTimeout(timer);
   }, [target]);
 
+  // Կմախքը ծածկում է էկրանը, բայց տակի հին էջը շարունակում էր ոլորվել։ Կմախքի ժամանակ ոլորումն անջատված է.
+  // դիրքը չի փոխվում (նոր էջը ինքն է որոշում իր դիրքը), ոլորման գծի տեղը մնում է, որ էջը կողքի չցատկի։
+  useEffect(() => {
+    if (!skeleton) return;
+    const html = document.documentElement;
+    const before = { overflow: html.style.overflow, gutter: html.style.scrollbarGutter };
+    html.style.overflow = "hidden";
+    html.style.scrollbarGutter = "stable";
+    // iPhone-ի Safari-ն overflow-ը միշտ չի հարգում մատով ոլորելիս, անիվը՝ որոշ բրաուզերներում։
+    const stop = (event: Event) => { if (event.cancelable) event.preventDefault(); };
+    window.addEventListener("touchmove", stop, { passive: false });
+    window.addEventListener("wheel", stop, { passive: false });
+    return () => {
+      html.style.overflow = before.overflow;
+      html.style.scrollbarGutter = before.gutter;
+      window.removeEventListener("touchmove", stop);
+      window.removeEventListener("wheel", stop);
+    };
+  }, [skeleton]);
+
   useEffect(() => {
     if (busy) {
       setVisible(true);
@@ -66,3 +86,6 @@ export function NavigationProgress() {
     </>
   );
 }
+
+// Ինչ է անում այս ֆայլը. էջը բեռնվելիս վերևի ոսկե գիծը և դանդաղ էջի կմախքը (այդ ժամանակ էջը չի ոլորվում)։
+// Կանչում է app/root.tsx-ը (ամեն էջում)։
