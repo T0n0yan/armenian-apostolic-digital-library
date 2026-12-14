@@ -22,3 +22,5 @@ worker-configuration.d.ts
 !.dev.vars.example
 !.env.example
 __pycache__/
+/work/
+/.venv/
