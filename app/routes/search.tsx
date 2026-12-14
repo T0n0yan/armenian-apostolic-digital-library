@@ -61,12 +61,16 @@ import { psalmNumber } from "../utils/psalm-number";
 import { RouteErrorPage } from "../components/error-page";
 import { loadSearchIndex, rootSearchState, searchTitles, translateQuery } from "../utils/local-search";
 import { normalizeTelegramSearchText } from "../../shared/telegram-search";
+import { Marked, rememberHit, useChurchSearch } from "../components/church-search";
+import { recordMiss } from "../data/questions.server";
 import { buildSearchVocabulary, correctSearchQuery, type SearchCorrection, type SearchVocabulary } from "../../shared/search-correction";
 import { searchVocabulary } from "../data/search-correction.server";
 import { PLACE_KINDS, placeThumbUrl, type PlaceKind } from "../utils/places";
 import { useRememberFind } from "../utils/find-flash";
+import { onSummaryClick } from "../utils/smooth-details";
 
 const PLACES_SECTION = "places";
+const CHURCH_SECTION = "church";
 
 function readDate(value: string | null) {
   return value && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : "";
@@ -131,9 +135,12 @@ export function meta({}: Route.MetaArgs) {
 /** «Սրբավայրեր» in the section list: the places page searches its own map. */
 function placesSectionRedirect(href: string) {
   const url = new URL(href);
-  if (url.searchParams.get("category") !== PLACES_SECTION) return;
+  const section = url.searchParams.get("category");
+  if (section !== PLACES_SECTION && section !== CHURCH_SECTION) return;
   const query = (url.searchParams.get("q") ?? "").trim().slice(0, 120);
-  throw redirect(query ? `/places?q=${encodeURIComponent(query)}` : "/places");
+  // «Կարգեր և վարքեր»-ը ունի իր որոնումը (ուղեցույցներ, վարք, ՀՏՀ)
+  const page = section === CHURCH_SECTION ? "/church" : "/places";
+  throw redirect(query ? `${page}?q=${encodeURIComponent(query)}` : page);
 }
 
 const EXACT_MATCHES = new Set(["exact-token", "exact-primary", "message-id"]);
@@ -286,6 +293,8 @@ export async function loader({ request }: Route.LoaderArgs) {
     : telegramMaterials.length + personalMaterials.length;
 
   const analyticsSecret = searchAnalyticsSecret(env);
+  // «Ինչ էին փնտրում ու չգտան» (անանուն, միայն բառը)՝ ադմինում /admin/questions։
+  if (hasSearchQuery && scope === "library" && !categoryId && total === 0) await recordMiss(env.DB, resolvedQuery.normalized, "library").catch(() => null);
   if (hasSearchQuery && scope === "library" && analyticsSecret) {
     await recordSearchAggregate(
       env.DB,
@@ -489,11 +498,11 @@ const SearchForm = memo(function SearchForm({
             filters.dateTo
         )}
       >
-        <summary className="flex min-h-[46px] cursor-pointer list-none items-center gap-2 px-3.5 text-[13px] font-[720] text-muted">
+        <summary onClick={onSummaryClick} className="paper-row flex min-h-[46px] cursor-pointer list-none items-center gap-2 px-3.5 text-[13px] font-[720] text-muted">
           <Filter aria-hidden="true" size={17} strokeWidth={1.9} />
           Զտել արդյունքները
           <ChevronDown
-            className="ml-auto transition-transform duration-[180ms] group-open:rotate-180"
+            className="disclosure-chevron ml-auto"
             aria-hidden="true"
             size={18}
           />
@@ -513,6 +522,7 @@ const SearchForm = memo(function SearchForm({
                   {category.name}
                 </option>
               ))}
+              <option value={CHURCH_SECTION}>Կարգեր և վարքեր</option>
               <option value={PLACES_SECTION}>Սրբավայրեր</option>
             </select>
           </label>
@@ -736,6 +746,7 @@ export default function Search({ loaderData }: Route.ComponentProps) {
       />
 
       {filters.query && !filters.categoryId && filters.scope === "library" && loaderData.canSave ? <NoteMatches query={filters.query} /> : null}
+      {filters.query && !filters.categoryId && filters.scope === "library" ? <EtiquetteMatches query={filters.query} /> : null}
       {filters.query && !filters.categoryId && filters.scope === "library" ? <PlaceMatches query={filters.query} /> : null}
 
       <section className="mt-4 grid gap-3" aria-live="polite" aria-busy={isRefreshing || undefined}>
@@ -875,6 +886,32 @@ function NoteMatches({ query }: { query: string }) {
 type FoundPlace = { id: string; name: string; kind: PlaceKind; region: string; icon: string | null; cover: string | null };
 
 /** Sacred places whose name matches the search, above the library's results (nothing when none). */
+/** «Վարք եկեղեցում»-ի կանոններ (կայքի սեփական տվյալներ, առանց հարցման)։ */
+function EtiquetteMatches({ query }: { query: string }) {
+  const hits = useChurchSearch(query, 6);
+  if (!hits?.length) return null;
+  return (
+    <section className="mt-4 grid gap-2" aria-labelledby="etiquette-search-results">
+      <div className={sectionHeader}>
+        <h2 className={sectionTitle} id="etiquette-search-results">Կարգեր և վարքեր</h2>
+        <span className={countBadge}>{hits.length}</span>
+      </div>
+      <ul className="m-0 grid list-none gap-2 p-0 min-[560px]:grid-cols-2">
+        {hits.map((hit) => (
+          <li key={hit.href}>
+            <Link className="paper-card grid gap-0.5 px-3.5 py-2.5 text-inherit no-underline" to={hit.href} onClick={() => rememberHit(hit)}>
+              <span className="text-[11.5px] font-semibold text-gold-bright">{hit.topic}</span>
+              <strong className="font-noto text-[14px] leading-snug text-ink"><Marked text={hit.title} mark={hit.titleMark} /></strong>
+              <span className="line-clamp-2 text-[12.5px] text-muted"><Marked text={hit.text} mark={hit.textMark} /></span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <Link className="w-fit text-[13px] font-semibold text-gold-bright" to={`/church?q=${encodeURIComponent(query)}`}>Բոլորը «Կարգեր և վարքեր» բաժնում →</Link>
+    </section>
+  );
+}
+
 function PlaceMatches({ query }: { query: string }) {
   const [found, setFound] = useState<{ query: string; total: number; places: FoundPlace[] } | null>(null);
   useEffect(() => {

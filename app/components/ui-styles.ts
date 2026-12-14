@@ -20,6 +20,6 @@ export const primaryButton =
   `inline-flex min-h-[46px] cursor-pointer items-center justify-center gap-[8px] rounded-button border border-[rgb(217_181_111/24%)] bg-[linear-gradient(135deg,#7b4a8e,#5c326d)] px-[18px] py-[11px] text-[14px] font-[760] text-[#fffaf3] shadow-card transition-[filter,transform,translate,scale] duration-[160ms] hover:-translate-y-px hover:brightness-110 disabled:cursor-wait disabled:opacity-60 ${focusRing}`;
 
 export const sectionHeader = "flex items-center justify-between gap-[12px] px-[4px]";
-export const sectionTitle = "m-0 text-[12px] font-semibold tracking-[1.6px] text-gold uppercase";
+export const sectionTitle = "m-0 text-sm font-semibold tracking-normal text-gold";
 export const countBadge =
   "grid min-h-[26px] min-w-[26px] place-items-center rounded-full border border-[rgb(217_181_111/30%)] px-[8px] text-[12px] text-gold-bright tabular-nums";

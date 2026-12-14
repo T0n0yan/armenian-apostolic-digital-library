@@ -51,7 +51,7 @@ export const BOOT_SCRIPT = `(() => {
       if (!root.dataset.motion) root.dataset.motion = matchMedia("(prefers-reduced-motion: reduce)").matches || (navigator.connection && navigator.connection.saveData) ? "reduced" : "full";
       const size = localStorage.getItem("library-text-size-v1");
       const legacy = size === "large" ? 18 : size === "xlarge" ? 20 : Number(size);
-      if (size && legacy >= 12 && legacy <= 20) textSize = Math.round(legacy);
+      if (size && legacy >= 12 && legacy <= 22) textSize = Math.round(legacy);
     } catch {}
     // "sun" is refined with the real sunrise/sunset after load; until then day is 7:00–19:00.
     const hour = new Date().getHours();
@@ -59,6 +59,7 @@ export const BOOT_SCRIPT = `(() => {
     root.dataset.themePreference = preference;
     root.dataset.theme = theme;
     root.style.setProperty("--reading-size", textSize + "px");
+    root.style.setProperty("--ui-scale", String(Math.max(1, textSize / 16)));
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#100817" : "#f4ead6");
   } catch {}
 })();`;

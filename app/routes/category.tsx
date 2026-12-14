@@ -42,42 +42,21 @@ import { useSavedMaterials } from "../hooks/use-saved-materials";
 import { loadNavigationData, navigationScope, writeNavigationCache } from "../utils/navigation-cache";
 import { fetchPersonal, isAppHydrated } from "../utils/personal-data";
 import type { CategoryPersonal } from "../data/category-personal.server";
+import { SECTION_IDS, SECTIONS, sectionInfo } from "../utils/sections";
 import { NOINDEX, SITE_NAME, breadcrumbJsonLd, sectionImage, seoMeta } from "../utils/seo";
 import { RouteErrorPage } from "../components/error-page";
+import { onSummaryClick } from "../utils/smooth-details";
 
 type CategoryMaterial = PublicMaterial | SearchMaterial;
 type CategoryLayout = "default" | "psalm-grid" | "portrait" | "text" | "video" | "calendar";
 
 /** Each content category browses in its own layout; search results always use the standard cards. */
 function categoryLayout(category: { id: string; name: string }): CategoryLayout {
-  switch (resolveContentCategoryId(category.id, category.name)) {
-    case "category_psalms": return "psalm-grid";
-    case "category_saints_lives": return "portrait";
-    case "category_prayers":
-    case "category_bible_questions": return "text";
-    case "category_gospel_teachings": return "video";
-    case "category_daily_readings": return "calendar";
-    default: return "default";
-  }
+  return sectionInfo(resolveContentCategoryId(category.id, category.name))?.layout ?? "default";
 }
 
-const CATEGORY_SEARCH_PLACEHOLDERS: Record<string, string> = {
-  category_saints_lives: "Փնտրել սրբի անունով…",
-  category_gospel_teachings: "Փնտրել թեմա կամ հատված…",
-  category_psalms: "Փնտրել սաղմոսի համարով կամ բառով…",
-  category_bible_questions: "Փնտրել հարց կամ թեմա…",
-  category_prayers: "Փնտրել աղոթք…",
-  category_daily_readings: "Փնտրել ընթերցանություն…",
-};
-
-const CATEGORY_DESCRIPTIONS: Record<string, string> = {
-  category_saints_lives: "Սրբերի վարքը՝ հավատքի և ծառայության օրինակներ։",
-  category_gospel_teachings: "Ավետարանի բացատրություններ Եկեղեցու հոգևորականներից։",
-  category_psalms: "Սաղմոսները՝ ըստ համարի և բովանդակության։",
-  category_bible_questions: "Հարցեր և բացատրություններ Աստվածաշնչի շուրջ։",
-  category_prayers: "Աղոթքներ՝ առօրյա, տոնական և անձնական ընթերցման համար։",
-  category_daily_readings: "Օրվա ընթերցումները, տոներն ու հիշատակությունները։",
-};
+const CATEGORY_SEARCH_PLACEHOLDERS: Record<string, string> = Object.fromEntries(SECTION_IDS.map((id) => [id, SECTIONS[id].searchPlaceholder]));
+const CATEGORY_DESCRIPTIONS: Record<string, string> = Object.fromEntries(SECTION_IDS.map((id) => [id, SECTIONS[id].description]));
 
 /** Sections whose introduction the site writes itself, in place of the Telegram topic's intro post. */
 
@@ -701,9 +680,9 @@ export default function Category({ loaderData }: Route.ComponentProps) {
         ) : null}
         {loaderData.moreLinks.length ? (
           <details className="group mt-4">
-            <summary className="paper-card flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-[14px] font-semibold text-ink [&::-webkit-details-marker]:hidden">
+            <summary onClick={onSummaryClick} className="paper-card flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-[14px] font-semibold text-ink [&::-webkit-details-marker]:hidden">
               <span>Բաժնի բոլոր նյութերը</span>
-              <span className="shrink-0 text-[12.5px] font-normal text-muted">{loaderData.moreLinks.length} <span className="inline-block transition-transform group-open:rotate-90">›</span></span>
+              <span className="shrink-0 text-[12.5px] font-normal text-muted">{loaderData.moreLinks.length} <ChevronDown className="disclosure-chevron inline" aria-hidden="true" size={15} /></span>
             </summary>
             <ul className="paper-card m-0 mt-2 grid list-none gap-1 p-3 text-[14px] min-[560px]:grid-cols-2">
               {loaderData.moreLinks.map((link) => <li key={link.path}><a className="block rounded-control px-2 py-1.5 text-ink no-underline hover:bg-subtle" href={link.path}>{link.title}</a></li>)}

@@ -13,6 +13,7 @@ import { readStorageBreakdown, type StorageBreakdown } from "../data/storage-bre
 import { readGitHubUsage, type GitHubEnv, type GitHubUsage } from "../data/github-usage.server";
 import { listClientErrors, type ClientErrorRow } from "../data/client-errors.server";
 import { formatYerevanDateTime } from "../utils/armenian-date";
+import { onSummaryClick } from "../utils/smooth-details";
 
 export function meta() { return [{ title: "Կայքի վիճակը — Apostolic.am" }, { name: "robots", content: "noindex, nofollow" }]; }
 export function headers() { return { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow" }; }
@@ -114,7 +115,7 @@ function StorageSection({ storage, videos }: { storage: StorageBreakdown | null;
           </ul>
           {storage.largest.length ? (
             <details className="text-[12.5px]">
-              <summary className="cursor-pointer font-semibold text-ink">Ամենամեծ ֆայլերը</summary>
+              <summary onClick={onSummaryClick} className="cursor-pointer font-semibold text-ink">Ամենամեծ ֆայլերը</summary>
               <ul className="m-0 mt-2 grid list-none gap-1 p-0">
                 {storage.largest.map((item) => (
                   <li key={item.key} className="flex items-baseline justify-between gap-2">
@@ -217,7 +218,7 @@ export default function Usage({ loaderData }: Route.ComponentProps) {
         <GitHubSection github={github} />
         <ClientErrorsSection errors={errors} />
         <details className={`${panelSection} text-[12.5px] leading-relaxed text-muted`}>
-          <summary className="cursor-pointer text-[13px] font-semibold text-ink"><Server aria-hidden="true" size={15} className="mr-1.5 inline text-gold" />Ինչ են նշանակում թվերը</summary>
+          <summary onClick={onSummaryClick} className="cursor-pointer text-[13px] font-semibold text-ink"><Server aria-hidden="true" size={15} className="mr-1.5 inline text-gold" />Ինչ են նշանակում թվերը</summary>
           <div className="mt-2 grid gap-2">
             <p className="m-0">Թվերը ամբողջ Cloudflare հաշվինն են՝ պռոդ, staging և նույն հաշվի այլ նախագծեր միասին։ Կարող են ուշանալ մի քանի րոպե։</p>
             <p className="m-0">Սահմանները անվճար փաթեթինն են (Workers Free, D1, R2 Standard)։ Սա հաշիվ-ապրանքագիր չէ, այլ մոտավոր հսկողություն։</p>
@@ -258,7 +259,7 @@ function ClientErrorsSection({ errors }: { errors: ClientErrorRow[] }) {
               <span className="text-muted">{error.path || "—"} · {PLATFORM_LABELS[error.platform] ?? "անհայտ սարք"} · վերջինը՝ {formatYerevanDateTime(error.lastSeen)}</span>
               {error.stack ? (
                 <details>
-                  <summary className="cursor-pointer text-muted">Մանրամասն (ծրագրավորողի համար)</summary>
+                  <summary onClick={onSummaryClick} className="cursor-pointer text-muted">Մանրամասն (ծրագրավորողի համար)</summary>
                   <pre className="m-0 mt-1 max-h-40 overflow-auto whitespace-pre-wrap break-words text-[11px] text-muted">{error.source ? `${error.source}\n` : ""}{error.stack}</pre>
                 </details>
               ) : null}

@@ -1,4 +1,7 @@
 @import "tailwindcss" source(".");
+/* group-open՝ միայն <details>-ի [open]-ով։ Tailwind-ի սովորականը (:popover-open, :open) Chrome-ում ցանկացած
+   քարտ բացելիս ամբողջ էջի ոճն էր վերահաշվում (1100+ տարր), և բացվելը կտրտվում էր (2026-11-30)։ */
+@custom-variant group-open (&:is(:where(.group)[open] *));
 
 @font-face {
   font-family: "Noto Serif Armenian";
@@ -59,12 +62,30 @@
 
 @theme inline {
   --spacing: 4px;
-  --text-sm: 14px;
-  --text-sm--line-height: 20px;
-  --text-base: 16px;
-  --text-base--line-height: 24px;
-  --text-lg: 18px;
-  --text-lg--line-height: 26px;
+  /*
+   * Տառաչափերի սանդղակը (rem, որ բրաուզերի մեծացումն աշխատի). caption-ը ամենափոքրն է՝ 14px։
+   * text-sm = caption, text-base = body, text-lg = title-sm, text-xl = title, text-2xl = h2, text-3xl = h1։
+   */
+  --text-caption: 0.875rem;
+  --text-caption--line-height: 1.25rem;
+  --text-body-sm: 0.9375rem;
+  --text-body-sm--line-height: 1.4rem;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5rem;
+  --text-title-sm: 1.125rem;
+  --text-title-sm--line-height: 1.625rem;
+  --text-title: 1.25rem;
+  --text-title--line-height: 1.75rem;
+  --text-h2: 1.5rem;
+  --text-h2--line-height: 2rem;
+  --text-h1: 1.875rem;
+  --text-h1--line-height: 2.375rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.625rem;
   --radius-sm: 4px;
   --radius-md: 6px;
   --radius-lg: 8px;
@@ -95,13 +116,25 @@
 }
 
 :root {
+  /* FAB-ի (մենյուի կլոր կոճակ) տեղը էջի ներքևում՝ 62px + 12px հեռավորություն + 16px, որ ոչինչ չծածկի */
+  --fab-space: 90px;
+}
+
+/* Մեկ focus ոճ ամբողջ կայքում (ստեղնաշարով անցնելիս). */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+:root {
   /* Light theme: warm parchment, so the gold ornaments and icons sit naturally on it. */
   color-scheme: light;
   --ink: #2e2116;
-  --muted: #6c5a45;
-  --faint: #8b7860;
-  --gold: #9a6a20;
+  --muted: #6a5844; /* WCAG AA ≥4,5:1 (2026-12) */
+  --faint: #685a48;
+  --gold: #7a5419;
   --gold-bright: #7a5010;
+  --focus-ring: rgb(122 80 16 / 70%);
   --plum: #7d3c56;
   --danger: #b2483f;
   --page-bg: #ecdfc2;
@@ -121,8 +154,8 @@
   --fab-border: rgb(168 120 50 / 38%);
   --fab-shadow: 0 10px 30px rgb(92 64 30 / 22%);
   /* Մակերեսներ (docs/DESIGN.md). քարտ ու վահանակ՝ կիսաթափանց թուղթ, մենյու ու պատուհան՝ անթափանց։ */
-  --card-bg: rgb(255 252 244 / 56%);
-  --card-bg-hover: rgb(255 252 244 / 72%);
+  --card-bg: rgb(255 252 244 / 88%); /* անթափանց, որ ֆոնի տեքստուրան տեքստին չխանգարի */
+  --card-bg-hover: rgb(255 252 244 / 94%);
   --card-edge: rgb(255 255 255 / 62%);
   --soft-shadow: 0 1px 2px rgb(92 64 30 / 8%), 0 8px 22px rgb(92 64 30 / 10%);
   --menu-bg: rgb(242 231 206);
@@ -138,6 +171,7 @@
   --faint: #8e8197;
   --gold: #d9b56f;
   --gold-bright: #f0d397;
+  --focus-ring: rgb(240 211 151 / 70%);
   --plum: #7c4a8f;
   --danger: #ef9188;
   --page-bg: #100817;
@@ -177,6 +211,7 @@
     --faint: #8e8197;
     --gold: #d9b56f;
     --gold-bright: #f0d397;
+    --focus-ring: rgb(240 211 151 / 70%);
     --plum: #7c4a8f;
     --danger: #ef9188;
     --page-bg: #100817;
@@ -208,7 +243,8 @@
 
 @layer base {
   *, *::before, *::after { box-sizing: border-box; }
-  html { min-width: 320px; min-height: 100%; background: var(--page-bg); }
+  /* «Տառաչափ» կարգավորումը մեծացնում է ամբողջ UI-ը (rem-ով գրվածը), 100%-ը՝ բրաուզերի տառաչափից */
+  html { min-width: 320px; min-height: 100%; background: var(--page-bg); font-size: calc(100% * var(--ui-scale, 1)); }
   body { min-width: 320px; min-height: 100%; margin: 0; overflow-x: hidden; background: var(--body-background); color: var(--ink); font-family: var(--font-sans); font-synthesis: none; text-rendering: optimizeLegibility; }
   h1, h2, h3 { font-family: var(--font-noto); }
   a, button, input, select, textarea, summary { -webkit-tap-highlight-color: transparent; }
@@ -328,6 +364,9 @@
   box-shadow: 0 1px 2px rgb(40 20 40 / 6%);
   transition: border-color 160ms ease, box-shadow 160ms ease;
 }
+/* Դաշտի ներսում ուղղանկյուն շրջանակ չկա. focus-ը՝ ամբողջ կլորացված դաշտի վրա, կայքի միասնական ոճով */
+.search-field input:focus-visible { outline: none; }
+.search-field:has(input:focus-visible) { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
 .search-field:focus-within, .search-field.is-open { border-color: rgb(217 181 111 / 55%); box-shadow: 0 0 0 3px rgb(217 181 111 / 14%); }
 .search-go {
   display: grid; place-items: center; flex-shrink: 0; width: 40px; height: 40px; padding: 0;
@@ -439,14 +478,33 @@
   border-radius: var(--radius-card);
   transition: transform 260ms cubic-bezier(.2, .8, .2, 1);
 }
-.paper-card:hover { background: var(--card-bg-hover); transform: translateY(-1px); }
-.paper-card:active { transform: scale(.982); }
-.paper-card:focus-visible { outline: 3px solid rgb(217 181 111 / 45%); outline-offset: 2px; }
+/* Հովեր՝ միայն սեղմվող քարտին (հղում, կոճակ)։ Ցուցակի ընդհանուր բլոկը (ul, section) չի շարժվում.
+   նրա ներսում լուսավորվում է միայն մկնիկի տակի տողը (`paper-row`)։ */
+:is(a, button, label, summary).paper-card:hover { background: var(--card-bg-hover); transform: translateY(-1px); }
+:is(a, button, label, summary).paper-card:active { transform: scale(.982); }
+/* Ցուցակի տող կամ բացվող հարցի վերնագիր. թեթև ոսկեգույն ֆոն, սլաքը (`row-arrow`) սահում է աջ։ */
+.paper-row { transition: background-color 200ms ease; }
+@media (hover: hover) {
+  .paper-row:hover { background-color: rgb(217 181 111 / 10%); }
+  :is(.paper-row, a.paper-card):hover .row-arrow { transform: translateX(2px); }
+}
+.row-arrow { transition: transform 200ms ease; }
+/* Բացվող բլոկի սլաքը՝ ամբողջ կայքում նույնը. պտտվում է նույն 0,34 վրկ-ով, ինչ բացվելը (smooth-details.ts)։ */
+.disclosure-chevron { flex-shrink: 0; color: var(--color-gold); transition: transform 340ms cubic-bezier(.33, 1, .68, 1); }
+details[open]:not([data-closing]) > summary .disclosure-chevron { transform: rotate(180deg); }
+/* Փոքր կլոր կոճակ քարտի ներսում (օր.՝ «Տոնացույց»)։ */
+.pill-link { display: inline-flex; min-height: 2.75rem; align-items: center; gap: .375rem; padding-inline: 1rem; border-radius: 9999px; border: 1px solid rgb(217 181 111 / 38%); color: var(--color-gold-bright); font-size: var(--text-sm); font-weight: 600; text-decoration: none; transition: background-color 200ms ease, border-color 200ms ease; }
+@media (hover: hover) { .pill-link:hover { background-color: rgb(217 181 111 / 12%); border-color: rgb(217 181 111 / 60%); } }
+.paper-card:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
 .paper-card.is-opening { background: var(--card-bg-hover); border-color: rgb(217 181 111 / 45%); }
 /* Սաղմոսի սալիկ. վերևից թեթև ոսկեգույն լույս, ներսում բարակ շրջանակ (ստատիկ, առանց անիմացիայի)։ */
 .psalm-tile { background-image: radial-gradient(120% 80% at 50% 0%, rgb(226 194 126 / 13%), transparent 62%); }
 .psalm-tile::before { content: ""; position: absolute; inset: 4px; z-index: -1; border: 0.5px solid rgb(217 181 111 / 26%); border-radius: calc(var(--radius-control) - 4px); pointer-events: none; }
 .paper-panel { border-radius: var(--radius-panel); }
+/* Ուղեցույցի փակ քարտի տեքստը դասավորվում է էջը բացվելիս (մեկ անգամ), ոչ թե սեղմելու պահին.
+   այդպես բացելը 30 անգամ ավելի թեթև է, և սահելը չի կտրտվում (smooth-details.ts)։ Թաքուն մասը չի կարդացվում և Tab-ով չի ընտրվում։ */
+.guide-card::details-content { display: block; content-visibility: visible; block-size: 0; overflow: clip; visibility: hidden; }
+.guide-card[open]::details-content { block-size: auto; visibility: visible; }
 }
 
 
@@ -1184,6 +1242,26 @@ li[data-audio-playing] > a:not(.aspect-square)::after {
 /* Գլխավոր էջի բաժնի քարտում՝ սլաքից ձախ, մեջտեղում։ */
 li[data-audio-playing] > a.paper-card.flex::after { top: 50%; right: 46px; translate: 0 -50%; }
 
+/* Եկեղեցական սպասք՝ 3D. մութ ցուցափեղկ (թանգարանի պես) երկու թեմայում էլ, ուղղահայաց սահեցնելը՝ էջի ոլորման համար։ */
+.vessel-stage { background: radial-gradient(120% 90% at 50% 38%, #3a2a1d 0%, #1d140d 55%, #0f0a06 100%); }
+.vessel-canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; }
+.church3d-full .vessel-canvas, :fullscreen .vessel-canvas { touch-action: none; }
+.vessel-loading { background: rgb(15 10 6 / 35%); pointer-events: none; }
+/* Ամբողջ էկրան. բնիկ (Fullscreen API) կամ, որտեղ չկա (iPhone Safari), քարտը ծածկում է էջը։ */
+.church3d-full { position: fixed !important; inset: 0 !important; z-index: 80; height: 100dvh !important; min-height: 0 !important; border-radius: 0 !important; margin: 0 !important; }
+.church3d-full, :fullscreen.paper-card { background-color: var(--sheet-bg); border-radius: 0; }
+html.church3d-lock, html.church3d-lock body { overflow: hidden; overscroll-behavior: none; }
+
+/* Տեքստի մեջ փոքր հղման սեղմման տարածքը՝ 44px բարձրություն, առանց տեսքը փոխելու */
+.hit-44 { position: relative; }
+.hit-44::after { content: ""; position: absolute; inset-inline: 0; top: 50%; height: 44px; transform: translateY(-50%); }
+
+/* Օրացույց. հասցեով (#2026-12-06) եկած տողը 2 վրկ նուրբ ընդգծվում է, առանց անիմացիայի՝ պարզապես ֆոնով */
+.calendar-flash { background-color: rgb(217 181 111 / 30%); animation: calendar-flash 2s ease-out; }
+@keyframes calendar-flash { from { background-color: rgb(217 181 111 / 45%); } to { background-color: rgb(217 181 111 / 14%); } }
+@media (prefers-reduced-motion: reduce) { .calendar-flash { animation: none; } }
+html[data-motion="reduced"] .calendar-flash { animation: none; }
+
 /* Հաջորդ սաղմոսի հաշվարկը. օղակը լցվում է կոճակի շուրջը (components/psalm-countdown.tsx)։ */
 .psalm-ring { position: absolute; inset: -6px; width: calc(100% + 12px); height: calc(100% + 12px); rotate: -90deg; pointer-events: none; overflow: visible; }
 .psalm-ring circle { fill: none; stroke-width: 3; vector-effect: non-scaling-stroke; }
@@ -1191,6 +1269,7 @@ li[data-audio-playing] > a.paper-card.flex::after { top: 50%; right: 46px; trans
 .psalm-ring-fill { stroke: var(--gold-bright); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; animation: psalm-ring var(--ring-ms, 3s) linear forwards; }
 @keyframes psalm-ring { to { stroke-dashoffset: 0; } }
 @media (prefers-reduced-motion: reduce) { .psalm-ring { display: none; } }
+html[data-motion="reduced"] .psalm-ring { display: none; }
 
 /* Ինչ է անում այս ֆայլը. կայքի ընդհանուր ոճերը (գույներ, քարտեր, քարտեզ, սաղմոսներ և այլն)։
    Միացնում է app/root.tsx-ը։ Համակարգչում սրբավայրերի քարտեզը ունի բարակ շրջանակ և սահմանափակ բարձրություն։ */

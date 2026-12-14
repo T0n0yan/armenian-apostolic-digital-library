@@ -6,7 +6,7 @@ import {Form, Link, useNavigate, useNavigation} from "react-router";
 
 import type {Route} from "./+types/home";
 import {CategoryIcon} from "../components/category-icon";
-import {PlacesIcon} from "../components/topic-icons";
+import {EtiquetteIcon, PlacesIcon} from "../components/topic-icons";
 import { PageShell } from "../components/page-layout";
 import {SiteNav} from "../components/site-nav";
 import {DailyVerseCard} from "../components/daily-verse";
@@ -27,6 +27,10 @@ import {resolveContentCategoryId} from "../../shared/telegram-bridge-contract";
 import { organizationJsonLd, seoMeta, websiteJsonLd } from "../utils/seo";
 import { sectionPath } from "../utils/material-path";
 import { RouteErrorPage } from "../components/error-page";
+import { remember } from "../data/memory-cache.server";
+import { listOverrides } from "../data/calendar.server";
+import { todayLine } from "../utils/church-calendar";
+import { yerevanDay } from "../utils/liturgy";
 
 export function meta({}: Route.MetaArgs) {
     return seoMeta({
@@ -38,12 +42,24 @@ export function meta({}: Route.MetaArgs) {
 }
 export async function loader({request}: Route.LoaderArgs) {
     const refresh = new URL(request.url).searchParams.get("refresh") === "1";
-    const [categories, places] = await Promise.all([
+    const day = yerevanDay();
+    const [categories, places, overrides] = await Promise.all([
         listActiveCategories(env.DB, refresh, request.signal),
         // The sacred places map is a section of its own, next to prayers and psalms.
         env.DB.prepare("SELECT COUNT(*) AS count FROM places WHERE published = 1").first<{ count: number }>().then((row) => row?.count ?? 0).catch(() => null),
+        // «Այսօր» տողի ձեռքով ուղղումները (տոնացույց)
+        remember(env.DB, `calendar-${day.slice(0, 4)}`, 600_000, () => listOverrides(env.DB, Number(day.slice(0, 4)))).catch(() => []),
     ]);
-    return {categories, places};
+    return {categories, places, today: todayLine(day, overrides)};
+}
+/** «Այսօր»՝ տոնը և պահքը (տոնացույցից), եթե կան։ */
+function TodayLine({today}: { today: ReturnType<typeof todayLine> }) {
+    const parts = [...today.feasts, today.fast ? "Պահք" : ""].filter(Boolean);
+    if (!parts.length) return null;
+    return (<Link className="mx-auto mt-1 flex w-fit max-w-full items-center gap-2 px-3 py-1 text-center text-[13.5px] leading-snug text-ink no-underline" to={`/church/calendar#${today.day}`}>
+        <span className="text-sm font-semibold tracking-normal text-gold">Այսօր</span>
+        <span className="min-w-0">{parts.join(" · ")}</span>
+    </Link>);
 }
 const CategoryCard = memo(function CategoryCard({category, index}: { category: CategorySummary; index: number }) {
     const navigation = useNavigation();
@@ -85,20 +101,20 @@ const CategoryCard = memo(function CategoryCard({category, index}: { category: C
     </li>);
 });
 
-/** «Սրբավայրեր»: the map of churches, shaped like the sections around it. */
-function PlacesCard({count, index}: { count: number | null; index: number }) {
+/** Կայքի սեփական բաժիններ (Սրբավայրեր, Վարք եկեղեցում)՝ նույն ձևով, ինչ Telegram-ից եկածները։ */
+function SiteSectionCard({to, title, note, icon, index}: { to: string; title: string; note: string; icon: React.ReactNode; index: number }) {
     const navigation = useNavigation();
-    const isOpening = isPendingNavigation(navigation.state, navigation.location?.pathname, "/places");
+    const isOpening = isPendingNavigation(navigation.state, navigation.location?.pathname, to);
     return (<li className="hero-rise" style={{animationDelay: `${380 + index * 70}ms`}}>
         <Link className={`paper-card relative flex min-h-[76px] items-center gap-[14px] px-3.5 py-3 text-inherit no-underline min-[560px]:min-h-[88px] min-[560px]:p-[16px] ${isOpening ? "is-opening" : ""}`}
-            to="/places" aria-busy={isOpening || undefined} onClick={(event) => { if (isOpening) event.preventDefault(); }}>
+            to={to} aria-busy={isOpening || undefined} onClick={(event) => { if (isOpening) event.preventDefault(); }}>
             <span className="topic-icon relative z-1 grid size-[42px] shrink-0 place-items-center rounded-full border border-[rgb(217_181_111/38%)] bg-[radial-gradient(circle_at_35%_30%,rgb(255_255_255/18%),transparent_65%)] text-gold-bright shadow-[inset_0_1px_0_rgb(255_255_255/18%)]"
                 style={{"--ti-delay": `${index * 0.45}s`} as React.CSSProperties} aria-hidden="true">
-                <PlacesIcon size={24}/>
+                {icon}
             </span>
             <span className="relative z-1 grid min-w-0 flex-1 gap-0.5">
-                <strong className="font-noto text-[16px] leading-[22px] font-semibold min-[960px]:text-[17px] min-[960px]:leading-[23px]">Սրբավայրեր</strong>
-                <span className="text-[12.5px] text-faint">{count ? `${count} սրբավայր քարտեզում` : "Եկեղեցիներ և վանքեր քարտեզում"}</span>
+                <strong className="font-noto text-[16px] leading-[22px] font-semibold min-[960px]:text-[17px] min-[960px]:leading-[23px]">{title}</strong>
+                <span className="text-[12.5px] text-faint">{note}</span>
             </span>
             <span className="relative z-1 mr-2 text-gold" aria-hidden="true">
                 {isOpening ? <LoaderCircle className="animate-search-spin" size={19} strokeWidth={1.8}/> : <ArrowRight size={18} strokeWidth={1.8}/>}
@@ -114,8 +130,9 @@ const CategoryGrid = memo(function CategoryGrid({categories, places}: { categori
     const at = after < 0 ? categories.length : after + 1;
     return (<ol className="m-0 grid list-none gap-2.5 p-0 min-[560px]:grid-cols-2 min-[960px]:grid-cols-3">
         {categories.slice(0, at).map((category, index) => (<CategoryCard key={category.id} category={category} index={index}/>))}
-        <PlacesCard count={places} index={at}/>
+        <SiteSectionCard to="/places" title="Սրբավայրեր" note={places ? `${places} սրբավայր քարտեզում` : "Եկեղեցիներ և վանքեր քարտեզում"} icon={<PlacesIcon size={24}/>} index={at}/>
         {categories.slice(at).map((category, index) => (<CategoryCard key={category.id} category={category} index={at + 1 + index}/>))}
+        <SiteSectionCard to="/church" title="Կարգեր և վարքեր" note="Արարողություններ, խորհուրդներ, վարվելակարգ" icon={<EtiquetteIcon size={24}/>} index={categories.length + 1}/>
     </ol>);
 });
 
@@ -164,10 +181,11 @@ export default function Home({loaderData}: Route.ComponentProps) {
             </div>
         </div>
         <HomeTitle/>
+        <TodayLine today={loaderData.today}/>
         <div className="hero-rise hero-rise-delay-2 mt-1"><DailyVerseCard/></div>
         <HomeSearch/>
         <section className="mt-4 grid gap-3" aria-labelledby="categories-title">
-            <h2 className="m-0 flex items-center gap-3 px-1 text-[12px] font-semibold tracking-[1.6px] text-gold uppercase" id="categories-title">
+            <h2 className="m-0 flex items-center gap-3 px-1 text-sm font-semibold tracking-normal text-gold" id="categories-title">
                 Բաժիններ
                 <span className="h-px flex-1 bg-[linear-gradient(90deg,rgb(217_181_111/45%),transparent)]" aria-hidden="true"/>
             </h2>

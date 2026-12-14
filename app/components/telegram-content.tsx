@@ -322,7 +322,7 @@ export function TelegramPollCard({ poll, title, materialId, votes, canVote = fal
       {poll.quiz && poll.solution ? (
         <div className={`grid transition-[grid-template-rows,opacity] duration-500 ease-[cubic-bezier(.2,.8,.2,1)] ${answered ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`} aria-hidden={!answered}>
           <div className="overflow-hidden">
-            <p className="m-0 rounded-control border border-[rgb(217_181_111/30%)] bg-[rgb(217_181_111/8%)] px-4 py-3 text-[13.5px] leading-[1.65] text-ink whitespace-pre-line"><strong className="mb-1 block text-[11.5px] tracking-[0.4px] text-gold uppercase">Բացատրություն</strong>{poll.solution}</p>
+            <p className="m-0 rounded-control border border-[rgb(217_181_111/30%)] bg-[rgb(217_181_111/8%)] px-4 py-3 text-[13.5px] leading-[1.65] text-ink whitespace-pre-line"><strong className="mb-1 block text-sm tracking-normal text-gold">Բացատրություն</strong>{poll.solution}</p>
           </div>
         </div>
       ) : null}
