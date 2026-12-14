@@ -1,5 +1,6 @@
 # Մաքրում. արխիվ (հին «Արված» տողեր, նորերը վերևում)
 
+- 2026-12-13 — Ե video-dock.ts → 5 մաս — [#295](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/295), telegram-bridge-contract.ts → 5 մաս (sync dry-run կարգին, պռոդի 10 էջ՝ նույնը) — [#296](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/296)
 - 2026-12-13 — Ե story-render.ts → 5 մաս — [#294](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/294)
 - 2026-12-13 — Գ3 setup-github-sync.sh-ից հին գաղտնաբառը — [#293](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/293)
 - 2026-12-13 — Ա2բ մեծ ինտեգրացիոն թեստը՝ 5 կարճ ֆայլով — [#292](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/292)
