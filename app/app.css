@@ -1259,6 +1259,7 @@ html[data-motion="reduced"] .calendar-flash { animation: none; }
 .psalm-ring-fill { stroke: var(--gold-bright); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; animation: psalm-ring var(--ring-ms, 3s) linear forwards; }
 @keyframes psalm-ring { to { stroke-dashoffset: 0; } }
 @media (prefers-reduced-motion: reduce) { .psalm-ring { display: none; } }
+html[data-motion="reduced"] .psalm-ring { display: none; }
 
 /* Ինչ է անում այս ֆայլը. կայքի ընդհանուր ոճերը (գույներ, քարտեր, քարտեզ, սաղմոսներ և այլն)։
    Միացնում է app/root.tsx-ը։ Համակարգչում սրբավայրերի քարտեզը ունի բարակ շրջանակ և սահմանափակ բարձրություն։ */
