@@ -66,16 +66,16 @@ export function PageShell({children, width = "content"}: PageShellProps) {
     >
         {children}
         {/* A quiet line at the very bottom of the page, however short the content: it should not draw the eye. */}
-        <footer className="mt-auto grid pt-12 justify-items-center gap-1 text-center text-sm leading-relaxed text-muted">
+        <footer className="mt-auto grid pt-12 justify-items-center gap-1 text-center text-[12px] leading-relaxed text-muted">
             <span>© {new Date().getFullYear()} Apostolic.am։ Բոլոր իրավունքները պաշտպանված են։</span>
             <nav className="flex flex-wrap items-center justify-center gap-x-2" aria-label="Կայքի մասին">
-              <Link className="inline-flex min-h-11 items-center px-1 text-muted no-underline hover:underline" to="/mer-masin">Մեր մասին</Link>
+              <Link className="inline-flex min-h-8 items-center text-muted no-underline hover:underline" to="/mer-masin">Մեր մասին</Link>
               <span aria-hidden="true" className="text-faint select-none">·</span>
-              <Link className="inline-flex min-h-11 items-center px-1 text-muted no-underline hover:underline" to="/kap">Կապ</Link>
+              <Link className="inline-flex min-h-8 items-center text-muted no-underline hover:underline" to="/kap">Կապ</Link>
               <span aria-hidden="true" className="text-faint select-none">·</span>
-              <Link className="inline-flex min-h-11 items-center px-1 text-muted no-underline hover:underline" to="/ognutyun">Օգնություն</Link>
+              <Link className="inline-flex min-h-8 items-center text-muted no-underline hover:underline" to="/ognutyun">Օգնություն</Link>
               <span aria-hidden="true" className="text-faint select-none">·</span>
-              <Link className="inline-flex min-h-11 items-center px-1 text-muted no-underline hover:underline" to="/privacy">Գաղտնիություն</Link>
+              <Link className="inline-flex min-h-8 items-center text-muted no-underline hover:underline" to="/privacy">Գաղտնիություն</Link>
             </nav>
         </footer>
     </main>);
@@ -221,3 +221,6 @@ function HeaderBar({action, backLabel, backTo, children, description, eyebrow, h
         {children}
     </header>);
 }
+
+// Ինչ է անում այս ֆայլը. էջի ընդհանուր շրջանակը (PageShell՝ լայնություն, հեռավորություններ, ներքևի ստորագիր), վերնագիրը «← Հետ»-ով
+// և որոնման կոճակը։ Կանչում են գրեթե բոլոր էջերը (app/routes/*)։
