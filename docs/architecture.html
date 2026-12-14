@@ -1083,6 +1083,7 @@ export function isLiturgyDay(day: string) {
 </section>
 <section id="25-ինչպես-փոխել-բաղադրատոմսեր" class="part" data-text="25. ինչպես փոխել. բաղադրատոմսեր նոր էջ ստեղծել `app/routes/my-page.tsx` (`loader` տվյալի համար, `default` կոմպոնենտ էջի համար, `meta` վերնագրի համար)։ գրանցել `app/routes.ts`-ում՝ `route(&quot;my-page&quot;, &quot;routes/my-page.tsx&quot;)` (**կոնկրետ հասցեները՝ `:section`-ից առաջ**)։ եթե պետք է մենյուում՝ `app/components/site-nav.tsx`։ թարմացնել այս ֆայլի «էջերի քարտեզը»։ նոր աղյուսակ կամ սյունակ բազայում նոր ֆայլ `migrations/00nn_name.sql` (հաջորդ համարը), երբեք չփոխել հինը։ լոկալ՝ `npm run db:migrate:local`։ կոդը պետք է աշխատի և՛ հին, և՛ նոր բազայի հետ (deploy-ը նախ migration է անում, հետո նոր կոդ)։ եթե անձնական տվյալ է (`user_id`)՝ ավելացնել `account-links.server.ts`-ի ցուցակում (google↔telegram միացման համար)։ թարմացնել «բազա» բաժինը։ նոր api `app/routes/my-api.ts` (միայն `loader`/`action`, առանց կոմպոնենտի) + `routes.ts`-ում `route(&quot;api/my-api&quot;, …)`։ ձևերի համար՝ `requiresameorigin`, իրավունքների համար՝ `requireowner` / `requirepermission`։ նոր տոն կամ ժամի փոփոխություն `app/utils/liturgy.ts` (`feaston`, `sundaytoask`) + `tests/liturgy.test.ts`։ cron-ը՝ `wrangler.jsonc` (`triggers.crons`, երկու միջավայրում)։ նոր գաղտնի բանալի (secret) կոդում՝ `env.my_secret`. արժեքը դնում է տերը cloudflare-ում (worker → settings → variables and secrets)։ երբեք ռեպոյում։ նշել `docs/environments.md`-ում։ ոճ, գույն, անիմացիա `app/app.css` (թեմաները՝ `:root[data-theme=&quot;light&quot;|&quot;dark&quot;]`), tailwind դասերը՝ անմիջապես կոմպոնենտներում։ կիրակնօրյա պատուհանը՝ `.sunday-*`, սկիհը՝ `chalice-art.tsx`։ ստուգել և թողարկել npm run dev                      # լոկալ, http://localhost:5173
 bash scripts/check.sh            # կախվածություններ, build, թեստեր, tsc, lint՝ կարճ ելքով (նույնը, ինչ qa review-ը)
+pnpm lint:hooks                  # react hooks-ի կանոնները (eslint, eslint.config.js)՝ միայն զգուշացում. check.sh-ը ցույց է տալիս դրանց թիվը
 node scripts/smoke.mjs https://apostolic.am   # կենդանի կայքի արագ ստուգում
 node scripts/work-brief.mjs      # մյուս չաթերի աշխատանքը (docs/work/), առանց «արված»-ի հետո՝ pr → main (qa-ն կանաչ), merge, հետո նույն ճյուղը staging-ում (բաժին 20)։ ">
   <header><span class="n">25</span><h2>Ինչպես փոխել. բաղադրատոմսեր</h2></header>
@@ -1101,6 +1102,7 @@ node scripts/work-brief.mjs      # մյուս չաթերի աշխատանքը (d
   <h3>Ստուգել և թողարկել</h3>
   <pre class="code"><code>npm run dev                      # լոկալ, http://localhost:5173
 bash scripts/check.sh            # կախվածություններ, build, թեստեր, tsc, lint՝ կարճ ելքով (նույնը, ինչ QA review-ը)
+pnpm lint:hooks                  # React hooks-ի կանոնները (ESLint, eslint.config.js)՝ միայն զգուշացում. check.sh-ը ցույց է տալիս դրանց թիվը
 node scripts/smoke.mjs https://apostolic.am   # կենդանի կայքի արագ ստուգում
 node scripts/work-brief.mjs      # մյուս չաթերի աշխատանքը (docs/work/), առանց «Արված»-ի</code></pre>
   <p>Հետո՝ PR → main (QA-ն կանաչ), merge, հետո նույն ճյուղը staging-ում (բաժին 20)։</p>

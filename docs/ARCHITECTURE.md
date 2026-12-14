@@ -1115,6 +1115,7 @@ export function normalizeWord(word: string) {
 ```bash
 npm run dev                      # լոկալ, http://localhost:5173
 bash scripts/check.sh            # կախվածություններ, build, թեստեր, tsc, lint՝ կարճ ելքով (նույնը, ինչ QA review-ը)
+pnpm lint:hooks                  # React hooks-ի կանոնները (ESLint, eslint.config.js)՝ միայն զգուշացում. check.sh-ը ցույց է տալիս դրանց թիվը
 node scripts/smoke.mjs https://apostolic.am   # կենդանի կայքի արագ ստուգում
 node scripts/work-brief.mjs      # մյուս չաթերի աշխատանքը (docs/work/), առանց «Արված»-ի
 ```
