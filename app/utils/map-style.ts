@@ -7,6 +7,9 @@ import type { StyleSpecification } from "maplibre-gl";
  */
 export type MapTheme = "light" | "dark";
 
+/** Կայքի ներկայիս թեման (html-ի data-theme)՝ քարտեզի գույների համար։ */
+export const currentTheme = (): MapTheme => (document.documentElement.dataset.theme === "dark" ? "dark" : "light");
+
 export const MAP_PALETTES = {
   light: {
     land: "#f6eedd", water: "#d7e3e2", waterLine: "#b9cfcf", minor: "#eadcc0", major: "#dcc394", motorway: "#cfa864",
@@ -55,3 +58,6 @@ export function mapStyle(theme: MapTheme): StyleSpecification {
     ],
   };
 }
+
+// Ինչ է անում այս ֆայլը. քարտեզների տեսքը (OpenFreeMap), երկու գունապնակ՝ բաց և մուգ թեմայի համար, և ներկայիս թեման։
+// Կանչում են places-map.tsx-ը և visitor-map.tsx-ը։
