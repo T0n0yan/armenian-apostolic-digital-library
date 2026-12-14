@@ -43,6 +43,9 @@ if ! pnpm -s lint >"$log" 2>&1; then
   exit 1
 fi
 
+# Քարտեզ. նոր ֆայլերը, որոնք դեռ բացատրություն չունեն docs/architecture/file-notes.md-ում (չի ձախողում)։
+node scripts/build-file-map.mjs --check || true
+
 # React hooks-ի կանոնները (ESLint, eslint.config.js)՝ միայն զգուշացում. կարմրում է միայն, եթե ESLint-ը ինքը չաշխատեց։
 if ! npx eslint app -f json -o "$log.eslint" >/dev/null 2>"$log"; then
   echo "✗ eslint — սխալ:"

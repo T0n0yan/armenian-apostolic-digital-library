@@ -1,0 +1,605 @@
+# Ֆայլերի բացատրությունները (քարտեզի համար)
+
+Ամեն ֆայլի համար մեկ տող՝ «- `ճանապարհ` — ինչ է անում»։ Մնացածը (հասցե, ով է օգտագործում, աղյուսակներ, թեստ)
+`scripts/build-file-map.mjs`-ը ինքն է հաշվում և գրում `docs/architecture/files.md`-ում։
+**Նոր ֆայլ ավելացնելիս՝ ավելացրեք նրա տողը այստեղ** (`bash scripts/check.sh`-ը ցույց է տալիս, թե որոնք չունեն)։
+Թեստերի և migration-ների համար տող պետք չէ. նրանց բացատրությունը ինքն է կազմվում։
+Գրեք պարզ, կարճ, այնպես, որ ծրագրավորող չլինող մարդն էլ հասկանա։
+
+## Արմատ
+
+- `package.json` — Նախագծի անձնագիրը. ինչ գրադարաններ են պետք և հրամանները (`pnpm dev`, `pnpm build`, `pnpm test`)։
+- `pnpm-workspace.yaml` — Ասում է pnpm-ին, որ Telegram-ի կամուրջը (`services/telegram-bridge`) առանձին փաթեթ է նույն նախագծում։
+- `wrangler.jsonc` — Cloudflare-ի կարգավորումը. Worker-ի անունը, բազաները (D1), պահեստները (R2), cron-ները, Durable Object-ները, staging և production միջավայրերը։
+- `vite.config.ts` — Կայքը հավաքելու (build) կարգավորումը. React Router, Tailwind, Cloudflare։
+- `eslint.config.js` — ESLint-ի կարգավորումը. React hooks-ի կանոնները (միայն զգուշացում, `pnpm lint:hooks`)։
+- `react-router.config.ts` — React Router-ի կարգավորումը (էջերը սերվերում են նկարվում՝ SSR)։
+- `tsconfig.json` — TypeScript-ի ընդհանուր կարգավորումը (ստուգում է, որ կոդում տիպերի սխալ չլինի)։
+- `tsconfig.cloudflare.json` — TypeScript-ը կայքի և Worker-ի կոդի համար։
+- `tsconfig.node.json` — TypeScript-ը սկրիպտների և կարգավորման ֆայլերի համար։
+- `.gitignore` — Ինչ ֆայլեր չպետք է ընկնեն GitHub (գաղտնիքներ, հավաքված ֆայլեր, node_modules)։
+- `.dockerignore` — Ինչ ֆայլեր չպետք է ընկնեն Docker-ի նկարի մեջ (կամրջի համար)։
+- `.dev.vars.example` — Համակարգչում կայքը աշխատեցնելու գաղտնի փոփոխականների օրինակ (իսկական արժեքներ չկան)։
+- `.env.example` — Միջավայրի փոփոխականների օրինակ (իսկական արժեքներ չկան)։
+- `README.md` — Նախագծի ընդհանուր նկարագրությունը GitHub-ում։
+- `CLAUDE.md` — Claude-ի աշխատանքի կանոնները այս նախագծում (լեզու, staging/production, ստուգումներ)։
+- `AGENTS.md` — Նույն կանոնները այլ AI գործիքների համար։
+
+## Կայքի կմախք
+
+- `app/root.tsx` — Կայքի «շրջանակը». ամեն էջի ընդհանուր մասը (մենյու, թեմա, ձայնի գոտի, ծանուցումներ, սխալների էջ)։ Ամեն էջ սրա ներսում է նկարվում։
+- `app/routes.ts` — Հասցեների ցուցակը. որ հասցեն որ ֆայլն է բացում։ Նոր էջը նախ գրվում է այստեղ։
+- `app/entry.client.tsx` — Բրաուզերում կայքի մեկնարկը (React-ը «կենդանացնում» է սերվերից եկած էջը)։
+- `app/app.css` — Կայքի բոլոր ոճերը (գույներ, տառատեսակներ, քարտեր, անիմացիաներ) Tailwind-ով։
+- `app/trchnatar-faces.css` — Թռչնատառ տառատեսակի ամեն տառը առանձին ֆայլից (ստեղծվում է սկրիպտով, ձեռքով չփոխել)։
+- `app/assets/responsive.ts` — Մեծ նկարները չորս չափով, որ հեռախոսը բեռնի իրեն պետք չափը։
+- `app/assets/fonts/ArianGrqi-License.txt` — Arian Grqi տառատեսակի լիցենզիան (օգտագործելու թույլտվությունը)։
+
+## Էջեր և API-ներ
+
+- `app/routes/home.tsx` — Գլխավոր էջը. օրվա համարը, բաժինները, «Որտեղ էիք կանգնել», կիրակնօրյա հարցը։
+- `app/routes/search.tsx` — Որոնման էջը (գրադարան + «Կարգեր և վարքեր»)։
+- `app/routes/search-page.ts` — API. որոնման արդյունքների հաջորդ էջը (երբ ոլորում եք ներքև)։
+- `app/routes/search-suggestions.ts` — API. գրելիս առաջարկվող բառերը։
+- `app/routes/search-index.ts` — API. վերնագրերի ինդեքսը, որ հեռախոսը ինքն արագ որոնի։
+- `app/routes/content-version.ts` — API. բովանդակության տարբերակը. հեռախոսը սրանով է իմանում, որ նոր նյութ կա։
+- `app/routes/saved.tsx` — «Իմ անկյունը». պահածներ, նշումներ, հարցեր, կարդացածների օրացույց։
+- `app/routes/notes.tsx` — Հին հասցե (/notes). տանում է «Իմ անկյունը»-ի նշումների ներդիր։
+- `app/routes/privacy.tsx` — Գաղտնիության քաղաքականության էջը։
+- `app/routes/about.tsx` — «Մեր մասին» էջը։
+- `app/routes/contact.tsx` — «Կապ» էջը (էլ. հասցեներ, Telegram)։
+- `app/routes/patarag.tsx` — Պատարագամատույցի գիրքը (գրաբար և աշխարհաբար կողք կողքի, սկաներով)։
+- `app/routes/patarag-edit.ts` — Պատարագամատույցի խմբագրիչ (staging). պահպանում, պատմություն, նկարի վերբեռնում։
+- `app/routes/patarag-media.ts` — Խմբագրիչով վերբեռնված Պատարագամատույցի նկարները R2-ից։
+- `app/routes/settings.tsx` — Կարգավորումներ. թեմա, տառաչափ, տառատեսակ, անիմացիաներ։
+- `app/routes/telegram-session.ts` — Mini App-ում մուտք. ստուգում է Telegram-ի տվյալները և բացում նստաշրջան։
+- `app/routes/telegram-webhook.ts` — Բոտի «դուռը». Telegram-ը այստեղ է ուղարկում խմբի նոր գրառումները և բոտին գրած հաղորդագրությունները։
+- `app/routes/auth-google.ts` — Google-ով մուտքի սկիզբը (տանում է Google-ի էջ)։
+- `app/routes/auth-google-callback.ts` — Google-ից վերադարձը. ստուգում է պատասխանը և մուտք է գործում։
+- `app/routes/auth-logout.ts` — Ելք հաշվից։
+- `app/routes/auth-telegram-start.ts` — Telegram-ով մուտքը բրաուզերում (Telegram-ի oauth էջը)։
+- `app/routes/auth-telegram.tsx` — Telegram-ի մուտքից վերադառնալու էջը։
+- `app/routes/reminders.ts` — API. հիշեցումների պահել/ջնջել/ցանկ։
+- `app/routes/calendar.ts` — API. հիշեցումը որպես հեռախոսի օրացույցի իրադարձություն (.ics ֆայլ)։
+- `app/routes/push.ts` — API. բրաուզերի ծանուցումների (Web Push) բանալին և բաժանորդագրությունը։
+- `app/routes/poll-vote.ts` — API. հարցման քվե։
+- `app/routes/psalm-timings.ts` — API. սաղմոսի տողերի ժամերը (տող առ տող ընթերցում ձայնի հետ). ադմինը պահում է։
+- `app/routes/material-layout-api.ts` — API. աղոթքի ձևավորումը պահել/ջնջել (ադմին)։
+- `app/routes/etiquette-links-api.ts` — API. «Վարք եկեղեցում» կանոններին կցված հղումները (ադմին)։
+- `app/routes/church-search-api.ts` — API. «Կարգեր և վարքեր»-ի որոնման արդյունքները ընդհանուր որոնման համար։
+- `app/routes/church-index-api.ts` — API. «Կարգեր և վարքեր»-ի ամբողջ ինդեքսը (JSON), բրաուզերում որոնելու համար։
+- `app/routes/saved-verses.ts` — API. սաղմոսի համարը պահել «Իմ նշումներ»-ում։
+- `app/routes/highlights-api.ts` — API. տեքստում նշումներ (պահված խոսք կամ հարց)։
+- `app/routes/church-points.ts` — API. 3D եկեղեցու կետերի (պարագաների) տվյալները։
+- `app/routes/reading-log.ts` — API. «Կարդացել եմ / Լսել եմ» նշումները և օրվա ցանկը։
+- `app/routes/presence.ts` — API. անանուն «էջը բաց է այս սարքում» նշան (այցելությունների վիճակագրություն)։
+- `app/routes/client-error.ts` — API. բրաուզերում եղած սխալների անանուն հաղորդումը։
+- `app/routes/personal-api.ts` — API. էջի անձնական մասը (պահածներ, նշումներ, ադմինի իրավունքներ)՝ առանձին, որ էջը քեշից արագ գա։
+- `app/routes/telegram-link.ts` — API. «Մուտք Telegram-ով» կոճակի Mini App հղումը։
+- `app/routes/story-upload.ts` — API. «Նկարով կիսվել»-ի նկարի ժամանակավոր վերբեռնում (Telegram story-ի համար)։
+- `app/routes/story-image.ts` — Story-ի ժամանակավոր նկարը տալիս է Telegram-ին։
+- `app/routes/media.ts` — Telegram-ի նյութերի մեդիան (նկար, ձայն, տեսանյութ) R2-ից. հին հասցեների համար։
+- `app/routes/material.tsx` — Նյութի էջը (սաղմոս, աղոթք, վարք…). տեքստ, մեդիա, տող առ տող ընթերցում, պահել, կիսվել։
+- `app/routes/verse.tsx` — Սաղմոսի մեկ համարի էջը (կիսվելու և հղման նախադիտման համար)։
+- `app/routes/category.tsx` — Բաժնի էջը (Սաղմոսներ, Աղոթքներ…). նյութերի ցանկը, թաբեր, որոնում բաժնում։
+- `app/routes/category-page.ts` — API. բաժնի ցանկի հաջորդ էջը։
+- `app/routes/admin.tsx` — Կառավարում (ադմին). sync, կայքի վիճակը, հեղինակներ, ադմիններ, կարգավորումներ։
+- `app/routes/admin-media-inventory.tsx` — Ադմին. պահեստի (R2) ֆայլերի ցանկը (միայն դիտում)։
+- `app/routes/admin-usage.tsx` — Ադմին. Cloudflare-ի և GitHub-ի անվճար սահմանաչափերի օգտագործումը։
+- `app/routes/private-chat.tsx` — Անձնական չատը (/namak). միայն տիրոջ և մեկ մարդու միջև։
+- `app/routes/admin-people.tsx` — Ադմին. մուտք գործած մարդկանց և սարքերի ցանկը։
+- `app/routes/admin-people-export.ts` — Ադմին. մարդկանց ցանկը Excel-ով ներբեռնելու տվյալները։
+- `app/routes/admin-places.tsx` — Ադմին. սրբավայրերի ցանկը և նոր առաջարկները։
+- `app/routes/admin-place.tsx` — Ադմին. մեկ սրբավայրի խմբագրում (տեքստ, ժամեր, նկարներ, տեսանյութ)։
+- `app/routes/admin-place-video.ts` — Ադմին. սրբավայրի տեսանյութի վերբեռնում։
+- `app/routes/admin-church-model.tsx` — Ադմին. սրբավայրի 3D մոդելի խմբագիր։
+- `app/routes/admin-place-photo.ts` — Ադմին. սրբավայրի նկարի վերբեռնում/ջնջում։
+- `app/routes/admin-telegram-file.ts` — Ադմին. Telegram-ով ուղարկված ֆայլը բերում է (օր.՝ /place-ով եկած նկար)։
+- `app/routes/places.tsx` — Սրբավայրերի քարտեզը և ցանկը։
+- `app/routes/place-new.tsx` — «Ավելացնել սրբավայր» ձևը (ցանկացած մարդ)։
+- `app/routes/place-new-photo.ts` — Նոր սրբավայրի ձևի նկարների վերբեռնում։
+- `app/routes/place.tsx` — Մեկ սրբավայրի էջը (պատմություն, ժամեր, նկարներ, «Եղել եմ», 3D)։
+- `app/routes/place-media.ts` — Սրբավայրերի նկարներն ու տեսանյութերը R2-ից։
+- `app/routes/place-visits.ts` — API. «Եղել եմ» նշված սրբավայրերը։
+- `app/routes/places-search.ts` — API. սրբավայրերի որոնում։
+- `app/routes/glossary-api.ts` — API. բառարանը բոլոր էջերի համար։
+- `app/routes/sunday-api.ts` — API. կիրակնօրյա հարցը («Եղա՞ք Պատարագի») և պատասխանը։
+- `app/routes/my-summary-api.ts` — API. «Իմ ամիսը / Իմ տարին» ամփոփման թվերը։
+- `app/routes/my-year.tsx` — «Իմ տարին» էջը։
+- `app/routes/admin-glossary.tsx` — Ադմին. բառարանի բառերի խմբագրում։
+- `app/routes/help.tsx` — «Օգնություն» էջը (ուսուցողական տեսանյութեր)։
+- `app/routes/help-media.ts` — Օգնության տեսանյութերը R2-ից։
+- `app/routes/help-videos-api.ts` — API. օգնության տեսանյութերի ցանկը։
+- `app/routes/admin-help.tsx` — Ադմին. օգնության տեսանյութերի ցանկի խմբագրում։
+- `app/routes/admin-help-video.ts` — Ադմին. օգնության տեսանյութի վերբեռնում։
+- `app/routes/admin-guides.tsx` — Ադմին. «Կարգեր և վարքեր»-ի ուղեցույցների ցանկը։
+- `app/routes/admin-guide.tsx` — Ադմին. մեկ ուղեցույցի խմբագրում։
+- `app/routes/admin-questions.tsx` — Ադմին. «Հարց ու պատասխան»-ի խմբագրում և չգտնված հարցումները։
+- `app/routes/admin-calendar.tsx` — Ադմին. տոնացույցի ձեռքով ուղղումներ։
+- `app/routes/admin-patarag.tsx` — Ադմին. Պատարագի տեքստի տողերը և ձայնի ժամերը։
+- `app/routes/admin-hymns.tsx` — Ադմին. շարականների խմբագրում։
+- `app/routes/admin-church-audio.ts` — Ադմին. Պատարագի, շարականի ձայնագրության կամ պատասխանի տեսանյութի վերբեռնում (մինչև 100 ՄԲ)։
+- `app/routes/church.tsx` — «Կարգեր և վարքեր» բաժնի գլխավոր էջը. «Այսօր», իրավիճակներ, ենթաբաժիններ, որոնում։
+- `app/routes/etiquette.tsx` — «Վարք եկեղեցում». կանոնների թեմաները։
+- `app/routes/etiquette-topic.tsx` — «Վարք եկեղեցում»-ի մեկ թեմայի կանոնները։
+- `app/routes/etiquette-redirect.ts` — Հին հասցեները (/etiquette) տանում է նոր տեղը։
+- `app/routes/church-questions.tsx` — «Հարց ու պատասխան» էջը։
+- `app/routes/church-calendar.tsx` — Տոնացույց և պահքի օրեր։
+- `app/routes/church-patarag.tsx` — Պատարագը տող առ տող՝ ձայնագրության հետ։
+- `app/routes/church-hymns.tsx` — Շարակնոցը. շարականները ըստ ժամերգության։
+- `app/routes/church-hymn.tsx` — Մեկ շարականի էջը։
+- `app/routes/church-hymns-redirect.ts` — Հին հասցեն (/church/sharakanner) տանում է նորին (/church/hymnal)։
+- `app/routes/church-media.ts` — Պատարագի և շարականների ձայնագրությունները R2-ից։
+- `app/routes/church-when.tsx` — «Ի՞նչ անել, երբ…». կյանքի իրավիճակների ցանկը։
+- `app/routes/church-when-item.tsx` — Մեկ իրավիճակի էջը։
+- `app/routes/church-guide.tsx` — Ուղեցույցների ենթաբաժնի էջը (օր.՝ Խորհուրդներ)։
+- `app/routes/church-guide-detail.tsx` — Մեկ ուղեցույցի բլոկի էջը։
+- `app/routes/church-3d.tsx` — 3D եկեղեցին (փորձնական). պտտել, մտնել ներս, պարագաների բացատրություն, մոմ վառել։
+- `app/routes/church-icon-upload.ts` — 3D խմբագրիչ. սրբապատկերի նկարի վերբեռնում։
+- `app/routes/church-candles.ts` — API. 3D եկեղեցում «Վառել մոմ» (անանուն, օրը մեկ անգամ)։
+- `app/routes/sitemap.ts` — sitemap.xml. Google-ի համար կայքի բոլոր հանրային էջերի ցանկը։
+- `app/routes/og-card.ts` — Հղման նախադիտման նկարը (երբ հղումը կիսվում է Telegram-ում կամ այլուր)։
+- `app/routes/og-cards-list.ts` — API. ինչ նախադիտման քարտեր պետք է նկարել (og-cards աշխատանքի համար)։
+
+## Տվյալներ և սերվերի տրամաբանություն
+
+- `app/data/account-links.server.ts` — Google և Telegram հաշիվները միացնելը մեկ մարդու տակ (տեղափոխում է պահածներ, նշումներ…)։
+- `app/data/calendar.server.ts` — Տոնացույցի ձեռքով ուղղումները բազայում։
+- `app/data/categories.server.ts` — Բաժինների ցանկը (Telegram-ի թեմաները) կայքի մենյուի համար։
+- `app/data/category-personal.server.ts` — Բաժնի էջի անձնական մասը (ինչ եք կարդացել, պահել)։
+- `app/data/church-aliases.ts` — «Կարգեր և վարքեր»-ի որոնման հոմանիշները (ինչպես են մարդիկ գրում կյանքից)։
+- `app/data/church-candles.server.ts` — 3D եկեղեցու մոմերը. ով, երբ, քանի հատ։
+- `app/data/church-docs.ts` — «Կարգեր և վարքեր»-ի որոնման քարտերը բոլոր ենթաբաժիններից։
+- `app/data/church-index.server.ts` — «Կարգեր և վարքեր»-ի որոնման ինդեքսը կառուցում է։
+- `app/data/church-models.server.ts` — Սրբավայրերի 3D մոդելները. սևագիր, հրապարակված տարբերակ, պատմություն։
+- `app/data/church.ts` — «Կարգեր և վարքեր»-ի վերնագրերը և ենթաբաժինների ցանկը։
+- `app/data/client-errors.server.ts` — Բրաուզերի սխալների անանուն պահպանում և ամփոփում ադմինի համար։
+- `app/data/clock.server.ts` — «Ժամացույցին» (Clock) ասում է՝ սինք անել 15 րոպե հետո կամ հիշեցում ուղարկել։
+- `app/data/cloud-library.server.ts` — Գրադարանի հիմնական կարդացողը. բաժիններ, նյութերի ցանկեր, էջավորում բազայից։
+- `app/data/cloud-media.server.ts` — Մեդիա ֆայլը R2-ից տալիս է բրաուզերին (մաս-մաս՝ range-ով, որ ձայնը առաջ տալ լինի)։
+- `app/data/cloudflare-usage.server.ts` — Cloudflare-ի օգտագործման թվերը (հարցումներ, բազա, պահեստ) ադմինի էջի համար։
+- `app/data/content-version.server.ts` — Բովանդակության տարբերակը (վերջին փոփոխության ժամը + epoch). քեշի բանալին։
+- `app/data/daily-verses.ts` — Գլխավոր էջի «Աստվածաշունչն ասում է…» համարները՝ օրը մեկը։
+- `app/data/etiquette-links.server.ts` — «Վարք եկեղեցում» կանոնների հղումները բազայում։
+- `app/data/etiquette.ts` — «Վարք եկեղեցում»-ի բոլոր կանոնները (տեքստը կոդի մեջ է, ոչ թե Telegram-ում)։
+- `app/data/github-usage.server.ts` — GitHub Actions-ի րոպեների օգտագործումը և վերջին թողարկումները ադմինի համար։
+- `app/data/glossary.server.ts` — Բառարանի բառերը բազայից. կարդալ, պահել, ջնջել։
+- `app/data/guides.server.ts` — Ուղեցույցները բազայից. կարդալ, պահել, ջնջել։
+- `app/data/help-videos.server.ts` — Օգնության տեսանյութերի ցանկը և ֆայլերը (site_settings-ում)։
+- `app/data/highlights.server.ts` — Տեքստում նշումները (պահված խոսք, հարց) բազայում։
+- `app/data/hymns.server.ts` — Շարականները բազայից։
+- `app/data/image-thumb.server.ts` — Նկարների փոքրացված տարբերակները (քարտերի համար)։
+- `app/data/liturgy-text.server.ts` — Պատարագի տեքստի տողերը և ձայնի ժամերը բազայում։
+- `app/data/liturgy.server.ts` — Կիրակնօրյա հարցը, պատասխանները և «Իմ ամիսը / Իմ տարին» ամփոփումը։
+- `app/data/material-content.server.ts` — Տեքստի մաքրում և որոնման համար նորմալացում։
+- `app/data/material-detail.server.ts` — Մեկ նյութի ամբողջ տվյալները էջի համար (տեքստ, մեդիա, կայքում կցված ձայնագրություններ)։
+- `app/data/material-layouts.server.ts` — Աղոթքի ձևավորումը բազայում։
+- `app/data/material-page.server.ts` — Նյութի էջի բեռնումը. հասցեից գտնում է նյութը, հարևան սաղմոսները, ժամերը։
+- `app/data/materials.server.ts` — Նյութերի ցանկի քարտերը (վերնագիր, նկար, հոգևորական) բաժինների համար։
+- `app/data/media-inventory.server.ts` — Պահեստի ֆայլերի ցանկը ադմինի համար (միայն կարդում է)։
+- `app/data/media-url.server.ts` — Մեդիա ֆայլի հասցեն (media.apostolic.am) տարբերակով (?v=), որ քեշը հինը չտա։
+- `app/data/memory-cache.server.ts` — Worker-ի հիշողության կարճ քեշ (նույն տվյալը շատ անգամ բազայից չկարդալու համար)։
+- `app/data/og-cards.server.ts` — Հղման նախադիտման քարտերի ցանկը և տարբերակները։
+- `app/data/patarag-book.server.ts` — Պատարագամատույցի գրքի տեքստը (միայն սերվերում)։
+- `app/data/patarag-book.json` — Պատարագամատույցի գրքի տեքստը տվյալներով (ստեղծվում է սկրիպտով)։
+- `app/data/people.server.ts` — Մուտք գործած մարդկանց և սարքերի ցանկը ադմինի համար։
+- `app/data/people.ts` — Մարդկանց ցանկի էջի չափը։
+- `app/data/photo-normalize.server.ts` — Վերբեռնված նկարը պահելու տեսքի է բերում (HEIC → JPEG և այլն)։
+- `app/data/place-intake.server.ts` — Բոտի /place զրույցով եկած սրբավայրի առաջարկը։
+- `app/data/place-intake/model.server.ts` — /place հարցաշարի տիպերը, հարցերի հերթականությունը, կիսատ լրացման պահելը։
+- `app/data/place-intake/location.server.ts` — Տեղի կոորդինատները հղումից կամ թվերից և մարզի որոշումը։
+- `app/data/place-intake/questions.server.ts` — /place-ի ամեն հարցը իր կոճակներով և ամբողջ լրացման տեքստը։
+- `app/data/place-intake/continue.server.ts` — Ընթերցողի պատասխանը /place-ի ընթացիկ հարցին։
+- `app/data/place-intake/review.server.ts` — Ամփոփման կոճակները (ուղարկել, փոխել, չեղարկել) և թիմին ուղարկելը։
+- `app/data/place-web.server.ts` — Կայքի «Ավելացնել սրբավայր» ձևով եկած առաջարկը։
+- `app/data/places.server.ts` — Սրբավայրերը բազայից. ցանկ, մեկը, պահել, առաջարկներ։
+- `app/data/places/rows.server.ts` — Սրբավայրի տիպերը, բազայի տողը՝ սրբավայրի տեսքով, մարզի որոշումը։
+- `app/data/places/store.server.ts` — Սրբավայրերի կարդալը, արգելված բառերը, «Եղել եմ» նշումները, լրացումների ցանկը։
+- `app/data/places/edit.server.ts` — Սրբավայրի ստեղծում, փոփոխում, ցույց տալ/թաքցնել, ջնջում։
+- `app/data/places/submissions.server.ts` — Նկարները պահեստում, Telegram-ից ֆայլ, ընթերցողի լրացումից տեղ։
+- `app/data/places/photo-sizes.server.ts` — Սրբավայրի նկարների չափերը։
+- `app/data/poll-votes.server.ts` — Հարցումների քվեները։
+- `app/data/presence.server.ts` — Անանուն այցելությունների վիճակագրությունը։
+- `app/data/private-chat-background.server.ts` — Անձնական չատի ֆոնի նկարը (կոդի մեջ, որ հանրային չլինի)։
+- `app/data/private-chat.server.ts` — Անձնական չատի մասնակիցները և սենյակը։
+- `app/data/private-letter.server.ts` — Անձնական չատի երկրորդ կողմի կարգավորումը։
+- `app/data/psalm-neighbors.server.ts` — Նախորդ և հաջորդ սաղմոսը, սաղմոսը համարով գտնելը։
+- `app/data/publishers.server.ts` — Telegram-ի հեղինակները, ադմինները, sync-ի վիճակը ադմինի էջի համար։
+- `app/data/questions.server.ts` — «Հարց ու պատասխան»-ը բազայից և չգտնված որոնումները։
+- `app/data/reading-log.server.ts` — «Կարդացել եմ / Լսել եմ» նշումները բազայում։
+- `app/data/reminders.server.ts` — Հիշեցումները բազայում և ուղարկելու ժամերը։
+- `app/data/reminders/rules.server.ts` — Հիշեցման տիպերը, ժամի ստուգումը, կրկնության հաջորդ ժամը։
+- `app/data/reminders/send.server.ts` — Ժամը եկած հիշեցումները ուղարկում է բոտով և ծանուցումներով։
+- `app/data/reminders/store.server.ts` — Հիշեցումները բազայում. պահել, կարդալ, ջնջել, հետաձգել։
+- `app/data/retention.server.ts` — Գիշերային մաքրում. հին ժամանակավոր տվյալները ջնջվում են։
+- `app/data/saved-materials.server.ts` — Պահված նյութերը («Իմ անկյունը»)։
+- `app/data/saved-materials/hydrate.server.ts` — Պահված նյութերի տողերից քարտեր (նաև ջնջված նյութի «անհասանելի» քարտը)։
+- `app/data/saved-materials/store.server.ts` — Պահված նյութերի ցանկը, նշումներով որոնումը, պահել/հանել։
+- `app/data/search-analytics.server.ts` — Որոնումների անանուն ամփոփ վիճակագրություն։
+- `app/data/search-correction.server.ts` — «Գուցե նկատի ունեիք…»-ի բառապաշարը բազայից։
+- `app/data/search-index.server.ts` — Վերնագրերի ինդեքսը հեռախոսի որոնման համար։
+- `app/data/search-materials.server.ts` — Գրադարանի որոնումը բազայում և արդյունքի հատվածը։
+- `app/data/search-materials.ts` — Որոնման տիպերը (ֆիլտրեր, արդյունք)։
+- `app/data/search-query.server.ts` — Որոնման բառը մշակում է (ուղղում, այլ լեզու, համար)։
+- `app/data/site-refresh.server.ts` — Սկսում է GitHub-ի sync աշխատանքը և թարմացնում քեշի epoch-ը։
+- `app/data/situations.ts` — «Ի՞նչ անել, երբ…» իրավիճակների տեքստերը։
+- `app/data/storage-breakdown.server.ts` — Պահեստի ծավալը ըստ տեսակի ադմինի համար։
+- `app/data/stories.server.ts` — Story-ի ժամանակավոր նկարների մաքրում։
+- `app/data/sunday-notify.server.ts` — Կիրակնօրյա ծանուցումը (կիրակի ~13:00) խմբերով ուղարկելը։
+- `app/data/telegram-bot-replies.server.ts` — Բոտի պատասխանները (/start, /place, աջակցություն, խմբի նոր գրառում)։
+- `app/data/telegram-bot-replies/telegram.server.ts` — Բոտի կարգավորումները, Telegram-ին դիմելը, webhook-ի գաղտնի բանալին։
+- `app/data/telegram-bot-replies/answer.server.ts` — Բոտի պատասխանները անձնական չատում և խմբերում։
+- `app/data/telegram-bot-replies/group-welcome.server.ts` — Գլխավոր խմբի ողջույնի տեքստը և հրապարակումը։
+- `app/data/telegram-bot-replies/webhook.server.ts` — Բոտը կայքին միացնելը (webhook, հրամաններ) և բոտի վիճակը։
+- `app/data/telegram-bot.server.ts` — Բոտի անունը և Mini App-ի հղումը։
+- `app/data/telegram-bridge-config.server.ts` — Telegram կամրջի կարգավորումները կարդում է։
+- `app/data/web-push.server.ts` — Բրաուզերի ծանուցումներ ուղարկելը (Web Push, գաղտնագրումով)։
+
+## Էկրանի մասեր
+
+- `app/components/admin-rights-dialog.tsx` — Ադմինի իրավունքների ընտրության պատուհանը։
+- `app/components/answer-extras.tsx` — Պատասխանի տակի հղումները և տեսանյութը («Հարց ու պատասխան»)։
+- `app/components/armenia-outline.tsx` — Հայաստանի ուրվագիծը (քարտեզի նկար)։
+- `app/components/art-image.tsx` — Մեծ նկար, որը սահուն է երևում բեռնվելուց հետո։
+- `app/components/audio-dock-bar.tsx` — Ներքևի «Լսում եք» գոտին, երբ ձայնը շարունակվում է այլ էջում։
+- `app/components/bottom-sheet.tsx` — Ներքևից բացվող պատուհանը (շատ տեղերում օգտագործվում է)։
+- `app/components/candle-loader.tsx` — Առաջին բացման մոմի անիմացիան։
+- `app/components/category-cards.tsx` — Բաժինների քարտերը, սաղմոսների ցանցը, բաժնի ներածությունը։
+- `app/components/category-icon.tsx` — Բաժնի պատկերակը։
+- `app/components/chalice-art.tsx` — Ոսկե սկիհի նկարը (կիրակնօրյա պատուհան)։
+- `app/components/chat-socket.ts` — Անձնական չատի կենդանի կապը (WebSocket)։
+- `app/components/church-audio-upload.tsx` — Ադմինի կոճակը՝ Պատարագի/շարականի ձայնագրություն վերբեռնելու։
+- `app/components/church-hub.tsx` — «Կարգեր և վարքեր»-ի «Այսօր» քարտը և իրավիճակների քարտերը։
+- `app/components/church-nudge.tsx` — Փոքր հուշում «Կարգեր և վարքեր» բաժինը բացելու։
+- `app/components/church-search.tsx` — «Կարգեր և վարքեր»-ի որոնման դաշտը և արդյունքները։
+- `app/components/client-error-reporter.tsx` — Բրաուզերի սխալները անանուն ուղարկում է սերվեր։
+- `app/components/continue-reading.tsx` — «Որտեղ էիք կանգնել» քարտը։
+- `app/components/daily-verse.tsx` — Օրվա համարի քարտը գլխավոր էջում։
+- `app/components/error-page.tsx` — Սխալի էջը («Էջը չգտնվեց» և այլն)։
+- `app/components/etiquette-ui.tsx` — «Վարք եկեղեցում»-ի պիտակներ և պատկերակներ։
+- `app/components/glossary-layer.tsx` — Տեքստում բառարանի բառերը ընդգծում է և սեղմելիս բացում բացատրությունը։
+- `app/components/glossary-term-form.tsx` — Բառարանի բառի խմբագրման ձևը (ադմին)։
+- `app/components/glossary-term-sheet.tsx` — Բառարանի բառի բացատրության պատուհանը։
+- `app/components/guide-parts.tsx` — Ուղեցույցի մասերը (բլոկներ, նախորդ/հաջորդ)։
+- `app/components/help-video-sheet.tsx` — Օգնության տեսանյութի պատուհանը։
+- `app/components/highlight-layer.tsx` — Տեքստում նշումները ցույց տալը և նոր նշում անելը։
+- `app/components/highlight-sheet.tsx` — Նշման պատուհանը (պահել խոսքը, հարց տալ)։
+- `app/components/home-title.tsx` — Գլխավոր էջի վերնագիրը և կնիքը։
+- `app/components/infinite-load-controls.tsx` — «Բեռնել ավելին» և ոլորելիս ավտոմատ բեռնում։
+- `app/components/install-prompt.tsx` — «Տեղադրել հավելվածը» առաջարկը։
+- `app/components/install-prompt/detect.ts` — Սարքի և բրաուզերի որոշումը (Telegram, iPhone, տեղադրված հավելված), վերջերս փակե՞լ է։
+- `app/components/links-editor.tsx` — Հղումների խմբագիր (ադմին)։
+- `app/components/location-help.tsx` — Տեղորոշումը միացնելու օգնությունը։
+- `app/components/material-action-sheet.tsx` — Նյութի գործողությունների պատուհանը (պահել, կիսվել, հիշեցում)։
+- `app/components/material-media.tsx` — Նյութի մեդիան. ձայնի և տեսանյութի նվագարկիչ, նկարներ։
+- `app/components/material-result-card.tsx` — Որոնման արդյունքի քարտը։
+- `app/components/material-skeleton.tsx` — Ցանկի կմախքը բեռնվելիս։
+- `app/components/my-year-links.tsx` — «Իմ ամիսը / Իմ տարին» հղումները։
+- `app/components/navigation-progress.tsx` — Էջից էջ անցնելիս վերևի գիծը և կմախքը։
+- `app/components/notes-panel.tsx` — «Իմ նշումները» ներդիրը։
+- `app/components/offline-bar.tsx` — «Համացանց չկա» գոտին։
+- `app/components/page-find.tsx` — Էջի ներսում որոնում (ցանկը նեղացնում է)։
+- `app/components/page-layout.tsx` — Էջի ընդհանուր շրջանակ, վերնագիր, դատարկ վիճակ։
+- `app/components/page-skeleton.tsx` — Ամեն էջի կմախքը, մինչ էջը կբեռնվի։
+- `app/components/patarag-notes.tsx` — Պատարագի նոտաները (ABC նոտագրությունից)։
+- `app/components/patarag-editor.tsx` — Պատարագամատույցի խմբագրման գործիքները (տողի կոճակներ, խմբագրման պատուհան, պատմություն)։
+- `app/components/photo-gallery.tsx` — Նկարների պատկերասրահ (ամբողջ էկրանով դիտում)։
+- `app/components/photo-upload-tiles.tsx` — Նկարների վերբեռնման սալիկներ (տոկոսով)։
+- `app/components/place-schedule.tsx` — Սրբավայրի ժամերի և մուտքի ընտրիչներ։
+- `app/components/places-map.tsx` — Սրբավայրերի քարտեզը (MapLibre)։
+- `app/components/places-map/buttons.tsx` — Քարտեզի վրա բացվող սրբավայրի քարտը, «Եղել եմ» և «Լրացնել» կոճակները։
+- `app/components/places-map/framing.ts` — Մարզի ֆիլտրից և «Իմ մոտակայքում»-ից հետո քարտեզի շրջանակումը։
+- `app/components/places-map/images.ts` — Նշանների նկարները (խաչ, լուսանկար, եկեղեցու նկար) և գույներ ըստ թեմայի։
+- `app/components/places-map/layers.ts` — Քարտեզի շերտերը և սեղմումները (load-ի ժամանակ)։
+- `app/components/places-map/loader.ts` — Բեռնման նկարը և քարտեզի ուշ բեռնումը։
+- `app/components/places-map/view.ts` — Քարտեզի տիպերը, պահված դիրքը և «մոտակայքի» օղակը։
+- `app/components/visitor-map.tsx` — Ադմինի «Որտեղից են մտնում» քարտեզը. Հայաստան (մարզեր, քաղաքներ) և Աշխարհ, տակը՝ ցանկեր։
+- `app/components/visitor-map/bar-list.tsx` — Այցելուների ցանկերը ոսկեգույն գծերով (առաջին 15-ը և «Այլ»)։
+- `app/components/prayer-layout-editor.tsx` — Աղոթքի ձևավորման խմբագիրը (ադմին)։
+- `app/components/prayer-layout-view.tsx` — Ձևավորված աղոթքը ցույց տալը։
+- `app/components/private-chat-presence.tsx` — Անձնական չատի «առցանց է» և չկարդացածների նշանը։
+- `app/components/private-chat.tsx` — Անձնական չատի պատուհանը։
+- `app/components/psalm-read-along.tsx` — Սաղմոսի տող առ տող ընդգծումը ձայնի հետ։
+- `app/components/psalm-read-along/audio.ts` — Սաղմոսի ձայնի օգնականներ (նշումների տիպ, 1:05 տեսք, էջի ձայնագրություն)։
+- `app/components/psalm-read-along/bar.ts` — Ընթացիկ համարի ոսկե գծի դիրքը։
+- `app/components/psalm-read-along/follow.ts` — Ձայնին հետևելը. ո՞ր համարն է կարդացվում։
+- `app/components/psalm-read-along/popup.ts` — Համարի պատուհանը (կիսված «#3», «▶ Լսել», փակվել)։
+- `app/components/psalm-read-along/verses.ts` — Տեքստի տողերն ու համարները։
+- `app/components/read-mark.tsx` — «Կարդացել եմ / Լսել եմ» կոճակը։
+- `app/components/reading-calendar.tsx` — Կարդացածների օրացույցը։
+- `app/components/reading-calendar/day-entries.tsx` — Ընտրված օրվա կարդացած/լսած/դիտածների ցանկը։
+- `app/components/reading-calendar/grid.tsx` — Օրացույցի ցանցերը՝ ամիս և շաբաթներ։
+- `app/components/reminder-alarm.tsx` — Հիշեցման զանգը կայքում։
+- `app/components/reminder-button.tsx` — «Հիշեցնել» կոճակը։
+- `app/components/reminder-error.tsx` — Հիշեցման սխալի հաղորդագրությունը։
+- `app/components/reminder-indicator.tsx` — Հիշեցումների ցանկը և նշանը։
+- `app/components/rich-text.tsx` — Ձևավորված տեքստ (թավ, հղում) և ադմինի խմբագրման դաշտ։
+- `app/components/search-suggestions.tsx` — Որոնման առաջարկների ցանկը։
+- `app/components/section-header.tsx` — Բաժնի գլուխը (նկար, անուն, որոնում)։
+- `app/components/settings-panel.tsx` — Կարգավորումների վահանակը։
+- `app/components/share-button.tsx` — «Կիսվել» կոճակը (հղում, պատճենել, նկարով)։
+- `app/components/sign-in-sheet.tsx` — Մուտքի պատուհանը (Telegram, Google)։
+- `app/components/site-nav.tsx` — Կայքի մենյուն։
+- `app/components/story-color-picker.tsx` — Story-ի գույնի ընտրիչ։
+- `app/components/story-editor.tsx` — «Նկարով կիսվել»-ի խմբագիրը։
+- `app/components/sunday-prompt.tsx` — Կիրակնօրյա հարցի պատուհանը։
+- `app/components/telegram-content.tsx` — Telegram-ի գրառման տեքստը կայքում (ձևավորում, հղումներ, սեղմելի ժամեր)։
+- `app/components/text-with-lists.tsx` — Տեքստ իսկական ցուցակներով։
+- `app/components/topic-icons.tsx` — Բաժինների պատկերակները (մեկ ոճով)։
+- `app/components/ui-styles.ts` — Ընդհանուր ոճեր (կոճակ, քարտ, վահանակ)։
+
+## Օգնական ֆունկցիաներ
+
+- `app/utils/admin-permissions.ts` — Ադմինի իրավունքների ցանկը (ինչ կարող է անել տիրոջից բացի մյուս ադմինը)։
+- `app/utils/adopted-audio.ts` — Հաջորդ սաղմոսին անցնելիս վերցրած ձայնագրիչի վիճակը փոխանցում է նվագարկչի կոճակին և անտեսում էջի անգործ ձայնագրիչը, որ կոճակը անվերջ չպտտվի (կանչում է `material-media.tsx`-ը)։
+- `app/utils/armenia-border.ts` — Հայաստանի սահմանի կոորդինատները։
+- `app/utils/armenia-regions.ts` — Հայաստանի 11 մարզերի սահմանները (OpenStreetMap, պարզեցված, ձեռքով չփոխել)։
+- `app/utils/bots.ts` — Ռոբոտների ցանկը (Google, Bing, GPTBot…) և նրանց ճանաչումը ըստ User-Agent-ի։
+- `app/components/visitor-stats.tsx` — Ադմինի «Իրական այցելուներ» և «Ռոբոտներ» բլոկները։
+- `app/data/visitors.server.ts` — Իրական այցելուների (օրերով) և ռոբոտների էջերի գրառումն ու թվերը։
+- `app/utils/region-report.ts` — Տեղորոշումից հեռախոսում որոշում է մարզը և վիճակագրությանը ուղարկում միայն մարզը։
+- `app/utils/visitor-geo.ts` — Այցելուների տեղի օգնականներ. մարզերի, երկրների, քաղաքների հայերեն անունները։
+- `app/utils/armenian-date.ts` — Ամսաթիվը և ժամը հայերեն գրելը։
+- `app/utils/audio-dock.ts` — Ձայնը չի կանգնում այլ էջ անցնելիս (ներքևի գոտի)։
+- `app/utils/background-playback.ts` — Ձայնը չի կանգնում բրաուզերից դուրս գալիս (հեռախոսում)։
+- `app/utils/boot-script.ts` — Էջի առաջին պահի սկրիպտը (թեմա, տառաչափ)՝ որ էջը չթարթի։
+- `app/utils/calendar.ts` — Հիշեցումը որպես հեռախոսի օրացույցի իրադարձություն։
+- `app/utils/card-variant.ts` — Որ քարտի տեսքն օգտագործել որ բաժնի համար։
+- `app/utils/category-image.ts` — Բաժնի նկարը։
+- `app/utils/church-calendar.ts` — Տոնացույցի և պահքերի հաշվարկ (Զատկից և հաստատուն օրերից)։
+- `app/utils/church-find.ts` — «Կարգեր և վարքեր»-ի որոնման շարժիչը բրաուզերում։
+- `app/utils/church-fold.ts` — Որոնման բառերի ձևափոխումներ (վերջավորություններ, ուղղագրություն)։
+- `app/utils/clergy-titles.ts` — Հոգևորականների կոչումները։
+- `app/utils/contact.ts` — Կայքի էլ. հասցեները։
+- `app/utils/daily-reading.ts` — Օրվա ընթերցումների ամփոփում (տոնի տողը)։
+- `app/utils/etiquette-search.ts` — «Կարգեր և վարքեր»-ի արդյունքը ընդհանուր որոնման էջում։
+- `app/utils/find-flash.ts` — Որոնված բառը բացված էջում մի պահ լուսավորվում է։
+- `app/utils/glossary.ts` — Տեքստում բառարանի բառերը գտնելը (ձևերով և վերջավորություններով)։
+- `app/utils/guide-old-ids.ts` — Ուղեցույցների հին id-ները նորերին։
+- `app/utils/guide-view.ts` — Ուղեցույցի տեքստը մասերի բաժանելը (քայլեր, ցուցակ, մեջբերում)։
+- `app/utils/guides.ts` — Ուղեցույցների տիպերը և կանոնները։
+- `app/utils/help-videos.ts` — Օգնության տեսանյութերի լռելյայն ցանկը և տիպերը։
+- `app/utils/highlight-dom.ts` — Էջի տեքստը և նշման դիրքերը (DOM-ում)։
+- `app/utils/highlights.ts` — Նշումների տիպերը և սահմանները։
+- `app/utils/hymns.ts` — Շարականների ժամերը և ձայնեղանակները։
+- `app/utils/image-magic.ts` — Նկարի իսկական տեսակը առաջին բայթերով (անվտանգության համար)։
+- `app/utils/image-webp.ts` — Նկարը WebP դարձնելը և փոքրացնելը բրաուզերում։
+- `app/utils/last-place.ts` — «Որտեղ էիք կանգնել». վերջին կարդացածը ամեն բաժնում։
+- `app/utils/liturgy-text.ts` — Պատարագի տեքստի տողերի տիպերը (ով է ասում, գրաբար, աշխարհաբար)։
+- `app/utils/liturgy.ts` — Կիրակնօրյա հարցի ժամանակները, Զատկի օրը, Երևանի օրը։
+- `app/utils/local-day.ts` — Ընթերցողի տեղական օրը։
+- `app/utils/local-search.ts` — Հեռախոսում վերնագրերի արագ որոնում։
+- `app/utils/map-style.ts` — Քարտեզի տեսքը (գույներ, OpenFreeMap) և ներկայիս թեման (`currentTheme`)։
+- `app/utils/material-path.ts` — Նյութի և բաժնի հասցեները (/psalms/22 և այլն)։
+- `app/utils/material-title.ts` — Նյութի վերնագիրը, սաղմոսի պիտակը, հոգևորականի անունը տեքստից։
+- `app/utils/media-playback.ts` — Նվագարկման վիճակը և պիտակը։
+- `app/utils/my-location.ts` — «Իմ մոտակայքում». տեղորոշում միայն սեղմելիս։
+- `app/utils/navigation-cache.ts` — Արդեն բացված էջերի տվյալները հիշում է, որ «հետ»-ը արագ լինի։
+- `app/utils/notice.ts` — Կարճ ծանուցում էկրանի վերևում։
+- `app/utils/og-card-layout.ts` — Հղման նախադիտման քարտի դասավորությունը։
+- `app/utils/outside-close.ts` — Պատուհանը փակվում է դրսում սեղմելիս կամ Escape-ով։
+- `app/utils/patarag-book.ts` — Պատարագամատույցի գրքի տիպերը։
+- `app/utils/patarag-edit.ts` — Պատարագամատույցի խմբագրիչի օգնականները (ստուգում, տեքստ ↔ պարբերություններ)։
+- `app/utils/patarag-patches.ts` — Claude-ի փոփոխությունները Պատարագամատույցում՝ տիրոջ խմբագրածի վրա, մեկ անգամ։
+- `app/utils/patarag-day.ts` — Երեքսրբեանի տարբերակը ըստ օրվա (Զատիկ և տոներ՝ հաշվարկով), ժամանակավոր՝ մինչև Տոնացույցը։
+- `app/utils/personal-data.ts` — Էջի անձնական մասը բեռնելը և պահելը։
+- `app/utils/personal-storage.ts` — Սարքում պահված անձնական տվյալների մաքրում ելքի ժամանակ։
+- `app/utils/photo-upload.ts` — Նկարի պատրաստում և վերբեռնում։
+- `app/utils/place-answers.ts` — Սրբավայրի հարցերի պատասխանները (բոտի և կայքի ձևի համար ընդհանուր)։
+- `app/utils/place-schedule.ts` — Սրբավայրի ժամերի պատրաստի տարբերակներ։
+- `app/utils/place-visits.ts` — «Եղել եմ» նշումները։
+- `app/utils/place-web-form.ts` — «Ավելացնել սրբավայր» ձևի ստուգումը։
+- `app/utils/place-regions.ts` — Սրբավայրերի 11 մարզերի փակ ցուցակը և մարզի տեքստի ուղղումը («Գ. Առինջ» → «Կոտայքի մարզ, Առինջ»)։
+- `app/utils/places.ts` — Սրբավայրերի տեսակները և հասցեները։
+- `app/utils/prayer-groups.ts` — Աղոթքների խմբերը (առավոտյան, երեկոյան…)։
+- `app/utils/prayer-layout.ts` — Աղոթքի ձևավորման տվյալների կառուցվածքը։
+- `app/utils/preferences.ts` — Ընթերցողի կարգավորումները սարքում (տառատեսակ, տող, անիմացիա)։
+- `app/utils/private-chat.ts` — Անձնական չատի կանոնները։
+- `app/utils/private-letter.ts` — Անձնական չատի երկրորդ կողմի տվյալները։
+- `app/utils/psalm-number.ts` — Սաղմոսի համարը վերնագրից կամ տեքստից («(Սաղմոս 77)»)։
+- `app/utils/psalm-verses.ts` — Սաղմոսը բաժանում է համարների (ամեն համար՝ նոր տող)։
+- `app/utils/push-endpoint.ts` — Ստուգում է, որ ծանուցման հասցեն իսկական push-ծառայություն է։
+- `app/utils/questions.ts` — «Հարց ու պատասխան»-ի թեմաները և տիպերը։
+- `app/utils/rate-limit.ts` — Հարցումների արագության սահմանափակում (spam-ից պաշտպանություն)։
+- `app/utils/reminder-store.ts` — Հիշեցումների վիճակը բրաուզերում։
+- `app/utils/return-path.ts` — Մուտքից հետո անվտանգ վերադարձի հասցե։
+- `app/utils/rich-text.ts` — Ադմինի գրած պարզ ձևավորման վերլուծություն։
+- `app/utils/scroll-lock.ts` — Պատուհանը բաց լինելիս էջը չի ոլորվում։
+- `app/utils/search-state.ts` — Որոնման վիճակը (բովանդակության տարբերակ)։
+- `app/utils/search-suggestions.ts` — Հաճախ որոնվող բառերը։
+- `app/utils/search-validation.ts` — Ստուգում է, որ որոնման բառը ճիշտ է գրված։
+- `app/utils/sections.ts` — Բաժինների միակ ցանկը. նոր բաժին ավելացնելիս գրվում է այստեղ։
+- `app/utils/seo.ts` — Google-ի և կիսվելու տվյալները (վերնագիր, նկարագրություն, նկար)։
+- `app/utils/smooth-details.ts` — Բացվող քարտերի սահուն բացում/փակում։
+- `app/utils/story-backgrounds.ts` — «Նկարով կիսվել»-ի ֆոները։
+- `app/utils/story-layout.ts` — Story-ի տեքստի դասավորությունը տողերով և էջերով։
+- `app/utils/story-render.ts` — Story-ի նկարը նկարում է canvas-ի վրա։
+- `app/utils/support-relay.ts` — Բոտի աջակցության հաղորդագրությունները տիրոջն ու հետ։
+- `app/utils/text-parts.ts` — Տեքստը պարբերությունների և ցուցակների։
+- `app/utils/text.ts` — Telegram-ի տեքստի անտեսանելի նշանների մաքրում։
+- `app/utils/theme.ts` — Թեման (լուսավոր/մութ) և տառաչափը պահելը և կիրառելը։
+- `app/utils/trchnatar.ts` — Թռչնատառի ֆայլերը նախօրոք բեռնելը։
+- `app/utils/upload-file.ts` — Ֆայլի վերբեռնում տոկոսով։
+- `app/utils/verse-reference.ts` — Տարբերում է Աստվածաշնչի հղումը («Մատթ. 7:13») ժամից («01:09»)։
+- `app/utils/video-dock.ts` — Տեսանյութը փոքր պատուհանում և այլ էջ անցնելիս։
+- `app/utils/video-dock/auto-pip.ts` — Chrome-ին թույլ է տալիս ինքը բացել փոքր պատուհանը ներդիրը փոխելիս։
+- `app/utils/video-dock/controls.ts` — Անկյան նվագարկիչի կոճակները (10 վրկ հետ/առաջ, նվագել/կանգնեցնել)։
+- `app/utils/video-dock/dock.ts` — Նվագող տեսանյութը տեղափոխում է անկյան փոքր նվագարկիչ և հետ։
+- `app/utils/video-dock/gestures.ts` — Անկյան պատուհանը քաշել, չափը փոխել, սեղմել։
+- `app/utils/video-dock/layout.ts` — Անկյան պատուհանի տեղը և չափը (հիշվում է բրաուզերում)։
+- `app/utils/video-frame.ts` — Տեսանյութի շապիկը (առաջին կադրից)։
+- `app/utils/video-position.ts` — Տեսանյութի վերջին դիրքը հիշելը։
+- `app/utils/web-push.ts` — Բրաուզերի ծանուցումները միացնելը։
+- `app/utils/xlsx.ts` — Փոքր Excel ֆայլ բրաուզերում (մարդկանց ցանկի ներբեռնման համար)։
+
+## Մուտք, hook-եր, 3D
+
+- `app/auth/admin.server.ts` — Ով է ադմին և ինչ իրավունքներ ունի (տերը՝ ամեն ինչ)։
+- `app/auth/admin/access.server.ts` — Cloudflare Access-ի կարգավորումը և բանալիները։
+- `app/auth/admin/cookie.server.ts` — Ադմինի մենյուի cookie-ն։
+- `app/auth/admin/owner.server.ts` — Տիրոջ հաշիվները (OWNER_ACCOUNTS) և կապված հաշիվները։
+- `app/auth/admin/require.server.ts` — Ով է ադմին, ինչ իրավունքներ ունի, նույն կայքից է՞ կանչը։
+- `app/auth/google.server.ts` — Google-ով մուտքը և պատասխանի ստուգումը։
+- `app/auth/guides-admin.server.ts` — Ուղեցույցների խմբագրման իրավունքի ստուգում։
+- `app/auth/telegram-login.ts` — Telegram-ով մուտքի տվյալների ստուգումը (ստորագրությունը, ժամկետը)։
+- `app/auth/telegram-user.server.ts` — Մուտք գործած մարդը (Telegram կամ Google) և նրա նստաշրջանը։
+- `app/auth/telegram-user/crypto.server.ts` — Բոտի token, HMAC ստորագրություն, base64url։
+- `app/auth/telegram-user/init-data.server.ts` — Mini App-ի initData-ի ստուգումը։
+- `app/auth/telegram-user/login.server.ts` — Մուտքի ստեղծում (Mini App, Telegram Login) և `app_users`։
+- `app/auth/telegram-user/session.server.ts` — Ստորագրված session cookie-ն, ելք բոլոր սարքերից։
+- `app/auth/telegram-user/state.server.ts` — Ով է մուտք գործած, պարտադիր մուտք, նույն կայքից կանչ։
+- `app/hooks/use-back-to-close.ts` — «Հետ» կոճակը նախ փակում է բաց պատուհանը։
+- `app/hooks/use-dialog-focus.ts` — Պատուհանի ստեղնաշարի և screen reader-ի աջակցություն։
+- `app/hooks/use-long-press.ts` — Երկար սեղմում։
+- `app/hooks/use-return-anchor.ts` — Բաժին վերադառնալիս՝ նույն տեղը, որտեղ էիք։
+- `app/hooks/use-saved-materials.ts` — Պահված նյութերի վիճակը էջում։
+- `app/hooks/use-search-submit.ts` — Որոնումը սկսվում է միայն սեղմելիս։
+- `app/church3d/blocks.ts` — 3D եկեղեցու կառուցման բլոկները (դահլիճ, գմբեթ, զանգակատուն…)։
+- `app/church3d/build.ts` — Եկեղեցու նկարագրությունից (JSON) կառուցում է 3D մոդելը։
+- `app/church3d/canvas-tools.tsx` — 3D-ի ներսի կոճակները։
+- `app/church3d/church-plan.tsx` — Եկեղեցու հատակագիծը վերևից։
+- `app/church3d/editor.tsx` — 3D եկեղեցու խմբագիրը ադմինի համար։
+- `app/church3d/icon-crop.tsx` — Սրբապատկերի նկարի կտրում 3D-ի համար։
+- `app/church3d/info.ts` — Եկեղեցու մասերի և պարագաների անուններն ու բացատրությունները։
+- `app/church3d/model.ts` — Եկեղեցու «անձնագիրը»՝ մոդելի նկարագրությունը տվյալներով։
+- `app/church3d/prompt.ts` — AI-ի հրահանգը եկեղեցու նկարներից JSON ստանալու համար։
+- `app/church3d/scene.ts` — 3D տեսարանը (լույս, տեսախցիկ, պտտում)։
+- `app/church3d/templates.ts` — Եկեղեցու պատրաստի ձևանմուշներ։
+- `app/church3d/viewer.ts` — Պարագայի մանրամասն 3D դիտում (սկիհ, բուրվառ…)։
+- `app/vessels3d/gallery.tsx` — «Եկեղեցական սպասք՝ 3D» ցուցափեղկը։
+- `app/vessels3d/items.ts` — Սպասքի ցանկը և բացատրությունները։
+- `app/vessels3d/viewer.ts` — Սպասքի 3D դիտիչը։
+- `app/vessels3d/assets.json` — Սպասքի 3D մոդելների ֆայլերի ցանկը։
+
+## Worker և ընդհանուր կոդ
+
+- `workers/app.ts` — Cloudflare Worker-ի մուտքը. ամեն հարցում այստեղից է անցնում (քեշ, անվտանգության գլխագրեր, մեդիա), cron-ները (գիշերային sync և մաքրում, կիրակնօրյա ծանուցում)։
+- `workers/app/handle.ts` — Մեկ հարցման ճանապարհը. վերահղում իրական հասցեին, մեդիա, էջը cache-ից կամ նոր պատրաստված։
+- `workers/app/edge-cache.ts` — Էջերի պահումը Cloudflare-ի cache-ում. ինչ կարելի է կիսել, տարբերակներ, Երևանի օր։
+- `workers/app/media.ts` — Նկարներն ու ձայնագրությունները Cloudflare-ի cache-ից։
+- `workers/app/security.ts` — Անվտանգության գլխագրերը ամեն պատասխանի վրա (CSP և այլն)։
+- `workers/app/retry.ts` — Սխալի դեպքում մեկ անգամ ևս փորձել և «Կայքը կարճ ժամանակով անհասանելի է» էջը։
+- `workers/app/request-handler.ts` — React Router-ի մշակիչը (կայքի էջերն ու API-ները)։
+- `workers/clock.ts` — «Ժամացույցը» (Durable Object). սինքը սկսում է վերջին գրառումից 15 րոպե հետո, հիշեցումները ուղարկում ժամին։
+- `workers/chat-room.ts` — Անձնական չատի սենյակը (Durable Object). կենդանի հաղորդագրություններ WebSocket-ով։
+- `shared/async-lifecycle.ts` — Միաժամանակյա հարցումների միավորում և ժամանակավոր քեշ։
+- `shared/audio-optimize.ts` — Ձայնագրությունների սեղմման կանոնները։
+- `shared/navigation-state.ts` — Արդյոք էջի անցում է ընթանում։
+- `shared/search-correction.ts` — «Գուցե նկատի ունեիք…». սխալ գրված բառի ուղղում։
+- `shared/search-foreign.ts` — Այլ լեզուներով (անգլերեն, ռուսերեն…) որոնում։
+- `shared/telegram-bridge-contract.ts` — Կայքի և Telegram կամրջի ընդհանուր տիպերը (բաժիններ, գրառումներ)։
+- `shared/telegram-bridge-contract/categories.ts` — Կայքի 6 բաժինը և Telegram-ի թեմայից բաժին գտնելը։
+- `shared/telegram-bridge-contract/content.ts` — Գրառման մասերի տիպերը (ֆայլ, տեքստ, հարցում, վայր)։
+- `shared/telegram-bridge-contract/ids.ts` — Նյութի և թեմայի id-ներ և slug-եր ստեղծելը և կարդալը։
+- `shared/telegram-bridge-contract/post.ts` — Մեկ Telegram գրառման (նյութի) տիպը։
+- `shared/telegram-bridge-contract/search.ts` — Որոնման արդյունքի տիպերը և ստուգումը։
+- `shared/telegram-search.ts` — Telegram-ի տեքստի որոնման վերլուծություն և դասավորում։
+- `shared/theme.ts` — Թեմայի և տառաչափի տիպերը և սահմանները։
+- `shared/video-optimize.ts` — Տեսանյութերի սեղմման կանոնները։
+
+## Telegram-ի կամուրջ
+
+- `services/telegram-bridge/Dockerfile` — Կամրջի Docker նկարը (VPS-ի համար, հիմա չի օգտագործվում)։
+- `services/telegram-bridge/tsconfig.json` — Կամրջի TypeScript կարգավորումը։
+- `services/telegram-bridge/.env.example` — Կամրջի փոփոխականների օրինակ։
+- `services/telegram-bridge/src/adapter.ts` — Telegram-ից կարդալու ընդհանուր ձևը (գրառում, էջ)։
+- `services/telegram-bridge/src/app.ts` — Կամրջի հավելվածը (տեղական սերվերի ռեժիմ)։
+- `services/telegram-bridge/src/authorization-env.ts` — Telegram-ի մուտքի տվյալները միջավայրից։
+- `services/telegram-bridge/src/authorize.ts` — Մեկ անգամ Telegram-ի հաշվով մուտք գործելու սկրիպտ (session ստանալու համար)։
+- `services/telegram-bridge/src/category-mapping.ts` — Telegram-ի թեման → կայքի բաժինը։
+- `services/telegram-bridge/src/chat-discovery.ts` — Գտնում է հասանելի Telegram խմբերը։
+- `services/telegram-bridge/src/cloud-import.ts` — Ամբողջական ներմուծում ամպ (մեկնարկային)։
+- `services/telegram-bridge/src/cloud-sync.ts` — Sync-ի սիրտը. կարդում է գրառումները, մշակում, գրում D1 և R2։
+- `services/telegram-bridge/src/cloud-sync/hash.ts` — Գրառման hash-ը, R2-ի ֆայլի բանալին, սխալի կոդը։
+- `services/telegram-bridge/src/cloud-sync/post.ts` — Մեկ գրառման համաժամեցումը և հեղինակի թույլտվությունը։
+- `services/telegram-bridge/src/cloud-sync/run.ts` — Ամբողջ համաժամեցումը և կենդանի փոփոխությունները։
+- `services/telegram-bridge/src/cloud-sync/types.ts` — Համաժամեցման տիպերը և պահեստի սահմանը։
+- `services/telegram-bridge/src/config.ts` — Կամրջի կարգավորումները և սահմանները։
+- `services/telegram-bridge/src/diagnose-topic.ts` — Ստուգում է, թե թեմայի որ գրառումն ինչու չկա կայքում։
+- `services/telegram-bridge/src/discover-chats.ts` — Տպում է հասանելի խմբերի ցանկը։
+- `services/telegram-bridge/src/gramjs-adapter.ts` — Telegram-ի հետ իսկական կապը (MTProto, GramJS). գրառումներ, ֆայլեր, FLOOD_WAIT։
+- `services/telegram-bridge/src/gramjs-adapter/adapter.ts` — Telegram ադապտերի class-ը, իրադարձություններ (նոր, խմբագրված, ջնջված)։
+- `services/telegram-bridge/src/gramjs-adapter/chat.ts` — Ադապտերի ընդհանուր վիճակը, քեշեր, ալբոմի հաղորդագրություններ։
+- `services/telegram-bridge/src/gramjs-adapter/download.ts` — Ներբեռնման կանոններ, FLOOD_WAIT, անհայտ չափի որոշում։
+- `services/telegram-bridge/src/gramjs-adapter/media-stream.ts` — Մեդիայի նկարագիր և ֆայլի հոսք Telegram-ից։
+- `services/telegram-bridge/src/gramjs-adapter/media.ts` — Մեդիայի տեսակ, չափեր, մանրապատկեր, ներբեռնման տեղ։
+- `services/telegram-bridge/src/gramjs-adapter/message.ts` — Հաղորդագրության թեմա, խումբ, հեղինակ, հարցում, տեղանք։
+- `services/telegram-bridge/src/gramjs-adapter/posts.ts` — Հաղորդագրությունից նյութ, պատմության և որոնման էջեր։
+- `services/telegram-bridge/src/gramjs-adapter/text.ts` — Կուրսոր, տեքստի մաքրում, որոնման նորմալացում, ֆորմատավորում։
+- `services/telegram-bridge/src/gramjs-adapter/topics.ts` — Ֆորումի թեմաների ցուցակը։
+- `services/telegram-bridge/src/local-shared-secret.ts` — Տեղական գաղտնի բանալի կամրջի և կայքի միջև։
+- `services/telegram-bridge/src/media-scheduler.ts` — Մեդիայի ներբեռնման հերթը։
+- `services/telegram-bridge/src/mock-adapter.ts` — Կեղծ Telegram թեստերի համար։
+- `services/telegram-bridge/src/mock-adapter/adapter.ts` — Կեղծ Telegram adapter-ի class-ը (թեստերի համար)։
+- `services/telegram-bridge/src/mock-adapter/cursor.ts` — Կեղծ Telegram-ի էջավորման cursor-ը։
+- `services/telegram-bridge/src/mock-adapter/fixtures.ts` — Կեղծ Telegram-ի փորձնական գրառումները։
+- `services/telegram-bridge/src/range.ts` — Ֆայլի մասի (range) վերլուծություն։
+- `services/telegram-bridge/src/rich-message.ts` — Telegram-ի ձևավորված հաղորդագրությունը կայքի բլոկների։
+- `services/telegram-bridge/src/search-index.ts` — Կամրջի որոնման ինդեքսը։
+- `services/telegram-bridge/src/server.ts` — Կամրջի HTTP սերվերը (տեղական ռեժիմ)։
+- `services/telegram-bridge/src/telegram-client.ts` — Telegram-ի կլիենտը մեկ տեղում։
+- `services/telegram-bridge/src/wrangler-cloud-target.ts` — Sync-ը գրում է Cloudflare-ի բազա և պահեստ wrangler-ով։
+- `services/telegram-bridge/src/wrangler-cloud-target/material-sql.ts` — Մեկ նյութի D1 գրառման SQL-ը և նյութի վիճակը։
+- `services/telegram-bridge/src/wrangler-cloud-target/records.ts` — Սխալներ, հրապարակողներ, հեղինակներ, վիճակագրություն (D1)։
+- `services/telegram-bridge/src/wrangler-cloud-target/target.ts` — Համաժամեցման պահեստի class-ը (D1 + R2)։
+- `services/telegram-bridge/src/wrangler-cloud-target/wrangler.ts` — Wrangler-ի կանչը կրկնությամբ, SQL արժեքներ։
+- `deployment/docker-compose.yml` — Կամուրջը VPS-ում աշխատեցնելու կարգավորում (հիմա GitHub Actions-ն է անում)։
+- `deployment/cloud-sync.env.example` — Sync-ի փոփոխականների օրինակ։
+- `deployment/production.bridge.env.example` — Production-ի կամրջի փոփոխականների օրինակ։
+- `deployment/production.worker.env.example` — Production-ի Worker-ի փոփոխականների օրինակ։
+- `deployment/staging.bridge.env.example` — Staging-ի կամրջի փոփոխականների օրինակ։
+- `deployment/staging.worker.env.example` — Staging-ի Worker-ի փոփոխականների օրինակ։
+
+## Սկրիպտներ
+
+- `scripts/check.sh` — Ամբողջ ստուգումը մեկ հրամանով (build, թեստեր, տիպեր) կարճ ելքով։
+- `scripts/work-brief.mjs` — Չաթերի աշխատանքային ֆայլերի կարճ ամփոփումը։
+- `scripts/build-architecture-page.mjs` — Այս քարտեզը (ARCHITECTURE.md + սովորելու ուղի + ֆայլերի ցուցակ) → docs/architecture.html։
+- `scripts/architecture-page.template.html` — Քարտեզի էջի ձևանմուշը (ոճեր, որոնում, սխեմաների անիմացիա)։
+- `scripts/build-file-map.mjs` — Ֆայլերի ցուցակը քարտեզի համար (հաշվում է փաստերը)։
+- `scripts/build-pataragamatuyc.mjs` — Պատարագամատույցի տեքստը md ֆայլերից → JSON։
+- `scripts/build-pataragamatuyc-images.mjs` — Պատարագամատույցի սկաները → թեթև WebP։
+- `scripts/og-cards.ts` — Նկարում է հղման նախադիտման քարտերը և դնում R2 (og-cards աշխատանք)։
+- `scripts/optimize-videos.ts` — Տեսանյութերի և ձայնագրությունների ավտոմատ սեղմում sync-ից հետո։
+- `scripts/prepare-speech.mjs` — Ձայնագրությունից խոսքի տարբերակ (բնօրինակը չի փոխում)։
+- `scripts/reindex-search.ts` — Որոնման ինդեքսի վերակառուցում (երբ որոնման կանոնները փոխվում են)։
+- `scripts/sanitize-build-output.mjs` — Մաքրում է հավաքված ֆայլերը ավելորդից։
+- `scripts/seo-audit.mjs` — Ստուգում է sitemap-ի էջերը (Google-ի համար)։
+- `scripts/smoke.mjs` — Թողարկումից հետո կայքի արագ ստուգում։
+- `scripts/browser-media-smoke.mjs` — Բրաուզերում մեդիայի նվագարկման ստուգում։
+- `scripts/qa-ui-smoke.mjs` — Էկրանի հիմնական մասերի ավտոմատ ստուգում բրաուզերում։
+- `scripts/qa-ui-fixture.py` — Փորձնական տվյալներ էկրանի ստուգման համար։
+- `scripts/staging-preview.mjs` — Staging-ի տեղական նախադիտման վիճակը։
+- `scripts/staging-prune-media.mjs` — Staging-ի պահեստից ավելորդ ֆայլերի ջնջում։
+- `scripts/staging-reset.sql` — Staging-ը փոքր և մաքուր դարձնելու SQL-ը։
+- `scripts/storage-report.mjs` — Ինչով է լցված պահեստը և բազաները (միայն կարդում է)։
+- `scripts/set-bot-token.sh` — Բոտի token-ը պահում է Cloudflare-ում (տերը ինքն է մուտքագրում)։
+- `scripts/set-cloudflare-token.sh` — Cloudflare-ի token-ը ստուգում և պահում է (տերը ինքն է մուտքագրում)։
+- `scripts/setup-github-sync.sh` — GitHub-ի sync-ի մեկանգամյա կարգավորում։
+- `scripts/build-bird-initials.py` — Թռչնատառի տառերի նկարներ։
+- `scripts/build-brand-assets.py` — Լոգոյի (ոսկե աղավնի) բոլոր չափերը։
+- `scripts/generate-emblem.py` — Զինանշանի (փշե պսակ) նկարը։
+- `scripts/generate-logo.py` — «Կենաց ծառ» լոգոն։
+- `scripts/generate-parchment-texture.py` — Մագաղաթի (ճմրթված թղթի) ֆոնը։
+- `scripts/import-osm-places.py` — Հայաստանի եկեղեցիները OpenStreetMap-ից (staging-ի քարտեզի համար)։
+- `scripts/build-armenia-regions.py` — Մարզերի սահմանները OpenStreetMap-ից բերում և պարզեցնում է (`armenia-regions.ts`)։
+- `scripts/make-og-images.py` — Բաժինների նախադիտման նկարները (1200×630)։
+- `scripts/make-story-backgrounds.py` — «Նկարով կիսվել»-ի ֆոները։
+- `scripts/split-trchnatar.py` — Թռչնատառ տառատեսակը բաժանում է ըստ տառի (արագ բեռնման համար)։
+- `scripts/guides-seed/make-seed.ts` — Ուղեցույցների սկզբնական migration-ները ստեղծող սկրիպտ (մեկ անգամ)։
+- `scripts/guides-seed/new.ts` — Նոր ուղեցույցների սևագրերը։
+- `scripts/guides-seed/update-2.ts` — Ուղեցույցների երկրորդ տարբերակի migration-ը։
+- `scripts/guides-seed/update-3.ts` — Ուղեցույցների երրորդ տարբերակի migration-ը։
+- `scripts/guides-seed/existing.json` — Ուղեցույցների այն ժամանակվա տեքստը (սկրիպտների համար)։
+
+## GitHub Actions
+
+- `.github/workflows/cloud-sync.yml` — Telegram → կայք sync, հետո տեսանյութերի և ձայնի սեղմում։
+- `.github/workflows/deploy.yml` — Թողարկում. staging ճյուղը՝ staging.apostolic.am, main-ը՝ apostolic.am։ Migration-ները, ստուգում։
+- `.github/workflows/diagnose-topic.yml` — Ձեռքով. ինչու Telegram-ի թեմայի գրառումը չկա կայքում։
+- `.github/workflows/og-cards.yml` — Նկարում է հղման նախադիտման քարտերը։
+- `.github/workflows/private-backup.yml` — Բազայի գաղտնագրված պահուստային պատճեն առանձին պահեստում։
+- `.github/workflows/qa.yml` — Ստուգումներ (թեստեր, build) PR-ների համար։
+- `.github/workflows/staging-osm-places.yml` — Staging-ի քարտեզը լցնում է OpenStreetMap-ի եկեղեցիներով։
+- `.github/workflows/staging-reset.yml` — Staging-ը դարձնում է փոքր և մաքուր կայք։
+- `.github/workflows/storage-report.yml` — Պահեստի և բազայի ծավալի հաշվետվություն։

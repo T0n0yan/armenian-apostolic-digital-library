@@ -21,3 +21,6 @@ worker-configuration.d.ts
 
 !.dev.vars.example
 !.env.example
+
+# Քարտեզի ֆայլերի ցուցակը ստեղծվում է scripts/build-file-map.mjs-ով
+docs/architecture/files.md
