@@ -1,10 +1,9 @@
-import { BookOpenCheck, ChevronLeft, ChevronRight, CircleHelp, Flame, Headphones, LoaderCircle, MonitorPlay } from "lucide-react";
+import { ChevronLeft, ChevronRight, Flame } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router";
-
-import { materialPath } from "../utils/material-path";
 
 import { localDay } from "../utils/local-day";
+import { DayEntries } from "./reading-calendar/day-entries";
+import { MONTHS, MonthView, WeeksView } from "./reading-calendar/grid";
 
 type Range = "month" | "3" | "6" | "12" | "all";
 const RANGES: Array<{ value: Range; label: string }> = [
@@ -14,113 +13,6 @@ const RANGES: Array<{ value: Range; label: string }> = [
   { value: "12", label: "1 տարի" },
   { value: "all", label: "Սկզբից" },
 ];
-const MONTHS = ["Հունվար", "Փետրվար", "Մարտ", "Ապրիլ", "Մայիս", "Հունիս", "Հուլիս", "Օգոստոս", "Սեպտեմբեր", "Հոկտեմբեր", "Նոյեմբեր", "Դեկտեմբեր"];
-const WEEKDAYS = ["Երկ", "Երք", "Չոր", "Հնգ", "Ուրբ", "Շբթ", "Կիր"];
-
-function level(count: number) {
-  return count === 0 ? "bg-[rgb(160_130_90/14%)]" : count === 1 ? "bg-[rgb(217_181_111/50%)]" : count <= 3 ? "bg-[rgb(200_150_60/80%)]" : "bg-[rgb(176_125_46)]";
-}
-
-/** Days read in a month, as a calendar page with day numbers. */
-function MonthView({ days, month, today, selected, onSelect }: { days: Record<string, number>; month: Date; today: string | null; selected: string | null; onSelect: (day: string) => void }) {
-  const first = new Date(month.getFullYear(), month.getMonth(), 1);
-  const lead = (first.getDay() + 6) % 7;
-  const count = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
-  return (
-    <div className="grid grid-cols-7 gap-1.5 text-center">
-      {WEEKDAYS.map((name) => <span key={name} className="text-[10.5px] font-semibold text-faint">{name}</span>)}
-      {Array.from({ length: lead }, (_, index) => <span key={`lead-${index}`} />)}
-      {Array.from({ length: count }, (_, index) => {
-        const key = localDay(new Date(month.getFullYear(), month.getMonth(), index + 1));
-        const read = days[key] ?? 0;
-        const future = today !== null && key > today;
-        return (
-          <button key={key} type="button" disabled={future} onClick={() => onSelect(key)} aria-pressed={key === selected}
-            className={`grid aspect-square cursor-pointer place-items-center rounded-control border-0 p-0 text-[12.5px] font-semibold tabular-nums transition-transform active:scale-95 disabled:cursor-default min-[860px]:text-[13.5px] ${future ? "bg-transparent text-faint/50" : read ? `${level(read)} text-[#2a1708]` : "bg-[rgb(160_130_90/10%)] text-muted"} ${key === selected ? "ring-2 ring-gold ring-offset-2 ring-offset-[var(--page-bg)]" : key === today ? "ring-1 ring-gold/70" : ""}`}
-            title={read ? `${read} նյութ` : undefined}>
-            {index + 1}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
-/** Weeks as columns (GitHub style) for longer ranges. */
-function WeeksView({ days, weeks }: { days: Record<string, number>; weeks: number }) {
-  const end = new Date();
-  const start = new Date(end);
-  start.setDate(end.getDate() - ((end.getDay() + 6) % 7) - (weeks - 1) * 7);
-  return (
-    <div className="flex gap-[3px] overflow-x-auto pb-1 [direction:rtl] [scrollbar-width:none]">
-      {Array.from({ length: weeks }, (_, offset) => weeks - 1 - offset).map((week) => (
-        <div key={week} className="grid shrink-0 grid-rows-7 gap-[3px] [direction:ltr]">
-          {Array.from({ length: 7 }, (_, weekday) => {
-            const date = new Date(start);
-            date.setDate(start.getDate() + week * 7 + weekday);
-            const key = localDay(date);
-            return <span key={key} className={`block size-[12px] rounded-[3px] ${date > end ? "opacity-0" : level(days[key] ?? 0)}`} title={`${key}՝ ${days[key] ?? 0}`} />;
-          })}
-        </div>
-      ))}
-    </div>
-  );
-}
-
-type Entry = { materialId: string; kind: "read" | "listen" | "watch" | "quiz"; title: string; categoryName: string | null };
-const ENTRY_TEXT: Record<Entry["kind"], { verb: string; icon: typeof Flame }> = {
-  read: { verb: "Կարդացել եք", icon: BookOpenCheck },
-  listen: { verb: "Լսել եք", icon: Headphones },
-  watch: { verb: "Դիտել եք", icon: MonitorPlay },
-  quiz: { verb: "Պատասխանել եք", icon: CircleHelp },
-};
-
-function dayTitle(day: string, today: string | null) {
-  if (day === today) return "Այսօր";
-  const [year, month, date] = day.split("-").map(Number);
-  return `${date} ${MONTHS[month - 1].toLowerCase()}${year !== new Date().getFullYear() ? ` ${year}` : ""}`;
-}
-
-/** What the reader read, listened to or watched on the chosen day. */
-function DayEntries({ day, today, count }: { day: string; today: string | null; count: number }) {
-  const [entries, setEntries] = useState<Entry[] | null>(null);
-  useEffect(() => {
-    let active = true;
-    setEntries(null);
-    fetch(`/api/reading-log?day=${day}`, { headers: { accept: "application/json" } })
-      .then((response) => response.ok ? response.json() as Promise<{ entries: Entry[] }> : { entries: [] })
-      .then((data) => { if (active) setEntries(data.entries); })
-      .catch(() => { if (active) setEntries([]); });
-    return () => { active = false; };
-  }, [day, count]);
-  return (
-    <div className="grid content-start gap-2 rounded-button bg-subtle p-3">
-      <strong className="px-1 text-[13px] text-ink">{dayTitle(day, today)}</strong>
-      {entries === null ? (
-        <span className="flex items-center gap-2 px-1 py-2 text-[12.5px] text-muted"><LoaderCircle className="animate-search-spin" aria-hidden="true" size={15} /> Բեռնվում է…</span>
-      ) : entries.length === 0 ? (
-        <span className="px-1 py-1 text-[12.5px] leading-snug text-muted">Այս օրը նշված նյութ չկա։ Նյութի էջում սեղմեք «Կարդացել եմ», «Լսել եմ» կամ «Դիտել եմ»։</span>
-      ) : (
-        <ul className="m-0 grid list-none gap-1 p-0">
-          {entries.map((entry) => {
-            const { verb, icon: Icon } = ENTRY_TEXT[entry.kind];
-            return (
-              <li key={entry.materialId}>
-                <Link className="grid grid-cols-[30px_1fr] items-center gap-2.5 rounded-control px-1.5 py-1.5 text-inherit no-underline hover:bg-surface-strong" to={materialPath(entry.materialId, entry.categoryName, { title: entry.title })}>
-                  <span className="grid size-[30px] place-items-center rounded-full bg-[rgb(217_181_111/14%)] text-gold-bright"><Icon aria-hidden="true" size={15} /></span>
-                  <span className="grid min-w-0">
-                    <span className="text-[11px] font-semibold text-muted">{verb}{entry.categoryName ? ` · ${entry.categoryName}` : ""}</span>
-                    <strong className="truncate text-[13px] text-ink">{entry.title}</strong>
-                  </span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </div>
-  );
-}
 
 /**
  * The reader's reading calendar: this month as a calendar page by default, or 3, 6, 12 months or
@@ -216,3 +108,6 @@ export function ReadingCalendar({ days, joinedAt }: { days: Record<string, numbe
     </section>
   );
 }
+
+// Ինչ է անում այս ֆայլը. ընթերցողի օրացույցը «Իմ անկյունում». ամիս կամ 3/6/12 ամիս, այսօրվա վիճակը և անընդմեջ օրերը։
+// Մասերը՝ reading-calendar/ թղթապանակում։ Կանչում է app/routes/saved.tsx-ը։
