@@ -16,7 +16,8 @@ import { listChurchAudio } from "../data/liturgy-text.server";
 import { AnswerExtras } from "../components/answer-extras";
 import { fieldControl, primaryButton } from "../components/ui-styles";
 import { rateKey, tooMany, withinRateLimit, type RateLimiter } from "../utils/rate-limit";
-import { ASK_URL, QUESTION_TOPICS, SUBMISSION_LIMITS, type QuestionTopic } from "../utils/questions";
+import { ASK_URL, SUBMISSION_LIMITS } from "../utils/questions";
+import { CHURCH_SECTIONS } from "../data/church-sections";
 import { breadcrumbJsonLd, seoMeta } from "../utils/seo";
 import { parseTelegramSearchQuery } from "../../shared/telegram-search";
 import { TextWithLists } from "../components/text-with-lists";
@@ -36,7 +37,9 @@ export async function loader({ request }: Route.LoaderArgs) {
   const admin = await getOptionalTelegramAdmin(request, env.DB).catch(() => null);
   const [questions, media] = await Promise.all([listQuestions(env.DB), listChurchAudio(env.DB, "qvideo-").catch(() => new Map<string, { url: string }>())]);
   const videos = Object.fromEntries([...media].map(([id, file]) => [id.slice("qvideo-".length), file.url]));
-  return { questions, videos, editor: can(admin, "guides") };
+  // Խմբերը՝ «Կարգեր և վարքեր»-ի 6 բաժնով (նույնը, ինչ բաժինների էջերում)
+  const groups = CHURCH_SECTIONS.filter((section) => section.topics.length).map(({ key, title, topics }) => ({ key, title, topics }));
+  return { questions, videos, groups, editor: can(admin, "guides") };
 }
 
 /** Ընթերցողի հարցը՝ ադմինին (/admin/questions). անանուն, կապը՝ կամավոր։ */
@@ -78,7 +81,7 @@ function AskBox() {
 
 /** Հարց ու պատասխան կենտրոն՝ թեմաներով (տարբեր է /questions-ից, որը Աստվածաշնչի հարցերն են)։ */
 export default function ChurchQuestions({ loaderData }: Route.ComponentProps) {
-  const { questions, videos, editor } = loaderData;
+  const { questions, videos, groups, editor } = loaderData;
   const [query, setQuery] = useState("");
   const location = useLocation();
   const hash = decodeURIComponent(location.hash.slice(1));
@@ -93,7 +96,9 @@ export default function ChurchQuestions({ loaderData }: Route.ComponentProps) {
     const found = new Set((result?.hits ?? []).flatMap((hit) => hit.doc.href.startsWith("/church/questions#q-") ? [hit.doc.href.slice("/church/questions#".length)] : []));
     return questions.filter((item) => found.has(`q-${item.id}`));
   }, [typed, result, questions]);
-  const topics = (Object.keys(QUESTION_TOPICS) as QuestionTopic[]).map((topic) => ({ topic, items: shown.filter((item) => item.topic === topic) })).filter((group) => group.items.length);
+  const topics = groups.map(({ key, title, topics: keys }) => ({
+    key, title, items: keys.flatMap((topic) => shown.filter((item) => item.topic === topic)),
+  })).filter((group) => group.items.length);
 
   useEffect(() => {
     if (!hash.startsWith("q-")) return;
@@ -125,9 +130,9 @@ export default function ChurchQuestions({ loaderData }: Route.ComponentProps) {
           <p className="m-0 text-base text-ink">Այս հարցերում «{query.trim()}» չգտանք։</p>
           <button type="button" className="search-field min-h-11 w-fit cursor-pointer rounded-full px-4 text-base font-semibold text-gold-bright" onClick={() => search.openWith(query.trim())}>Փնտրել ամբողջ բաժնում</button>
         </div>
-      ) : topics.map(({ topic, items }) => (
-        <section key={topic} className="mt-6 grid gap-2" aria-labelledby={`topic-${topic}`}>
-          <h2 className={groupTitle} id={`topic-${topic}`}>{QUESTION_TOPICS[topic]}</h2>
+      ) : topics.map(({ key, title, items }) => (
+        <section key={key} className="mt-6 grid gap-2" aria-labelledby={`topic-${key}`}>
+          <h2 className={groupTitle} id={`topic-${key}`}>{title}</h2>
           <div className={`${card} px-1`}>
             {items.map((item, index) => (
               <details key={item.id} id={`q-${item.id}`} className={`group scroll-mt-24 ${index ? divider : ""}`}>
@@ -151,3 +156,5 @@ export default function ChurchQuestions({ loaderData }: Route.ComponentProps) {
     </PageShell>
   );
 }
+
+// Ինչ է անում այս ֆայլը. /church/questions՝ բոլոր հարցերը 6 բաժնով խմբավորված, որոնում և «Չգտա՞ք․ հարցրեք» ձևը։

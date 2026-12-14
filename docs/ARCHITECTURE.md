@@ -353,7 +353,8 @@ flowchart LR
   HOME --> CH["/church Կարգեր և վարքեր"]
   CH --> ETQ["/church/etiquette Վարք եկեղեցում"]
   ETQ --> ETQT["/church/etiquette/:topic"]
-  CH --> CHG["/church/:section ուղեցույց (բազայից, guides)"]
+  CH --> CHS["/church/section/:key 6 բաժին (app/data/church-sections.ts)"]
+  CHS --> CHG["/church/:section ուղեցույց (բազայից, guides)"]
   CHG --> CHD["/church/:section/:block մանրամասն էջ (բլոկի more)"]
   CH --> CHW["/church/when Ի՞նչ անել, երբ… (app/data/situations.ts)"]
   CHW --> CHWI["/church/when/:id մեկ իրավիճակ"]
@@ -396,7 +397,8 @@ flowchart TD
 ```
 
 - **Հղումներ և տեսանյութեր պատասխանների տակ** (`components/answer-extras.tsx`, խմբագիրը՝ `links-editor.tsx`)՝ ուղեցույցի բլոկում (`links` մարմնի JSON-ում) և ՀՏՀ-ում (`guide_questions.links_json`, migration 0064)։ Հասցեն՝ կայքի էջ (`/…`) կամ `https://…` (օր.՝ YouTube կոնկրետ րոպեից), մնացածը մերժվում է (`normalizeLinks`)։ Տեսանյութը՝ `church_audio`-ում `qvideo-<id>` կամ `gvideo-<slug>--<բլոկ>` անունով, R2 `church/`, գիշերը սեղմվում է `optimize-videos.ts`-ով (նույն բանալիով, աղբյուր `church`)։
-- **ՀՏՀ** (`/church/questions`)՝ թեմաներով (`QUESTION_TOPICS`), տարբեր է `/questions`-ից (Աստվածաշնչի հարցեր)։ Էջի ներքևում «Գրեք ձեր հարցը» ձևը → `question_submissions` (անանուն, կապը՝ կամավոր, 1 տարի, `WRITE_RATE_LIMIT`, բոտերի թակարդ դաշտ) → `/admin/questions`՝ «Դարձնել հարց»։ Ոչինչ չգտնելիս՝ «Չգտա՞ք․ հարցրեք» (`t.me/<bot>?start=contact` → Support խումբ)։ `search_misses`-ում պահվում է միայն բառը, օրը և աղբյուրը (`church`՝ /church-ի որոնում, `library`՝ կայքի որոնման զրո արդյունք)։
+- **6 բաժին** (տիրոջ որոշում, 2026-12-14, `app/data/church-sections.ts`). Յոթ խորհուրդները · Թաղում և օրհնության կարգեր · Պատարագ և ժամերգություններ · Տոներ և պահքեր · Ինչպես վարվել եկեղեցում · Ճանաչենք մեր Եկեղեցին։ `/church`-ում՝ «Ի՞նչ անել, երբ…» քարտեր, «Այսօր» և 6 բաժնի տողերը (հարցեր այնտեղ չկան)։ Բաժնի էջը (`/church/section/:key`)՝ ենթաթեմաներ + այդ բաժնի հարցերը (`topics`)։ Ուղեցույցի `section` դաշտը նույն 6 բանալին է (migration 0087), «Նախորդը/Հաջորդը»՝ բաժնի ներսում։
+- **ՀՏՀ** (`/church/questions`)՝ խմբավորված նույն 6 բաժնով (ամեն բաժնի `topics`-ը `QUESTION_TOPICS`-ից), տարբեր է `/questions`-ից (Աստվածաշնչի հարցեր)։ Էջի ներքևում «Գրեք ձեր հարցը» ձևը → `question_submissions` (անանուն, կապը՝ կամավոր, 1 տարի, `WRITE_RATE_LIMIT`, բոտերի թակարդ դաշտ) → `/admin/questions`՝ «Դարձնել հարց»։ Ոչինչ չգտնելիս՝ «Չգտա՞ք․ հարցրեք» (`t.me/<bot>?start=contact` → Support խումբ)։ `search_misses`-ում պահվում է միայն բառը, օրը և աղբյուրը (`church`՝ /church-ի որոնում, `library`՝ կայքի որոնման զրո արդյունք)։
 - **Տոնացույց** (`app/utils/church-calendar.ts`)՝ Մայր Աթոռի 2026 թ. տոնացույցից հանված կանոններ (թեստը համեմատում է ամբողջ ցանկը)․ շարժականները՝ Զատկից (`easterDay`), Վերափոխումից (օգոստոսի 15-ին մոտ կիրակի) և Խաչվերացից (սեպտեմբերի 14-ին մոտ կիրակի), պահքերը՝ Մեծ պահք և տասը շաբաթապահք (Բարեկենդանին հաջորդող երկուշաբթի–ուրբաթ) + չորեքշաբթի/ուրբաթ (բացի Զատիկ→Հոգեգալուստ և հունվարի 6–13)։ Տեսակները՝ Տաղավար տոն, Տոն, Հիշատակ, Պահք և «Պահքի նախօրե» (`barekendan`, բոլոր Բարեկենդանները. տոն չեն, migration 0086)։ Ադմինը համեմատում է Մայր Աթոռի տոնացույցի հետ. «Թաքցնել» կամ «Ավելացնել» (`calendar_days`)։ ⚑ ամբողջ հաշվարկը պետք է ստուգի քահանան։ Գլխավոր էջի «Այսօր» տողը՝ `todayLine()` (ուղղումները քեշվում են 10 րոպե)։
 - **Հին Պատարագամատույցը** (`/church/patarag`, `/admin/patarag`) ջնջված է 2026-12-14 (տիրոջ որոշում). Պատարագամատույցը՝ միայն `/liturgy` (իր ճյուղում)։ `liturgy_lines` աղյուսակը (0062) մնում է բազայում, կոդը այն չի կարդում։
 - **Շարականներ**՝ տոն, ժամ (`HOURS`, նույն id-ները, ինչ Ժամերգությունների բլոկները), ձայնեղանակ (`MODES`), կատարող, ձայնագրություն (`church_audio` «hymn-<id>»)։
@@ -1234,7 +1236,7 @@ erDiagram
 | **Հիշեցումներ** | `reading_reminders`, `reminder_inbox`, `reminder_sound_sent`, `push_subscriptions` |
 | **Սրբավայրեր** | `places`, `place_submissions`, `bot_place_drafts`, `place_blocklist`, `place_rejected` |
 | **Բառարան** | `glossary_terms` |
-| **Կարգեր և վարքեր** | `etiquette_links` (կանոններին կցված հղումներ, migration 0056, «layout» իրավունք), `guides` (0057–0059), `guide_questions` և `search_misses` (0060), `calendar_days` (0061, 0086), `liturgy_lines` և `church_audio` (0062), `hymns` (0063), `question_submissions` (0064). ուղեցույցների երկրորդ տարբերակը՝ 0065 (`scripts/guides-seed/update-2.ts`). խմբագրում՝ «guides» իրավունքով |
+| **Կարգեր և վարքեր** | `etiquette_links` (կանոններին կցված հղումներ, migration 0056, «layout» իրավունք), `guides` (0057–0059, բաժինները՝ 0066, 0087), `guide_questions` և `search_misses` (0060), `calendar_days` (0061, 0086), `liturgy_lines` և `church_audio` (0062), `hymns` (0063), `question_submissions` (0064). ուղեցույցների երկրորդ տարբերակը՝ 0065 (`scripts/guides-seed/update-2.ts`). խմբագրում՝ «guides» իրավունքով |
 | **Կայք** | `site_settings` (քեշի epoch…), `site_presence` (անանուն այցեր), `search_query_aggregates`, `video_optimizations` (սեղմված տեսանյութեր), `client_errors` (բրաուզերի սխալներ, անանուն, 30 օր) |
 
 Բազայի ամեն փոփոխություն՝ `migrations/00NN_*.sql` ֆայլ (այժմ 51 հատ), կիրառվում է deploy-ի ժամանակ։

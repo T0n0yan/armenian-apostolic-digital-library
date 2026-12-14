@@ -56,14 +56,14 @@ export type Guide = {
   updatedAt: string;
 };
 
-/**
- * «Կարգեր և վարքեր» էջի ենթավերնագրերը՝ այս հերթականությամբ. նախ կարգերը, հետո վարքը, ամենավերջում՝ հարց ու պատասխան։
- */
+/** «Կարգեր և վարքեր»-ի 6 բաժինը (տիրոջ որոշում, 2026-12-14) + ՀՏՀ. ենթաթեմաները՝ `app/data/church-sections.ts`։ */
 export const GUIDE_SECTIONS = {
-  rites: "Խորհուրդներ և կարգեր",
+  sacraments: "Յոթ խորհուրդները",
+  rites: "Թաղում և օրհնության կարգեր",
+  liturgy: "Պատարագ և ժամերգություններ",
   year: "Տոներ և պահքեր",
-  church: "Եկեղեցին և հավատը",
-  conduct: "Վարք",
+  conduct: "Ինչպես վարվել եկեղեցում",
+  know: "Ճանաչենք մեր Եկեղեցին",
   questions: "Հաճախ տրվող հարցեր",
 } as const;
 export type GuideSection = keyof typeof GUIDE_SECTIONS;
@@ -169,7 +169,7 @@ export function guideFromRow(row: GuideRow): Guide {
     status: isStatus(row.status) ? row.status : "draft",
     verifiedBy: row.verified_by,
     sort: row.sort,
-    section: isGuideSection(row.section) ? row.section : "church",
+    section: isGuideSection(row.section) ? row.section : "know",
     updatedAt: row.updated_at,
   };
 }
@@ -198,7 +198,7 @@ export function guideInput(form: { get(name: string): unknown }) {
     status: isStatus(status) ? status : "draft" as GuideStatus,
     verifiedBy: clean(form.get("verifiedBy"), LIMIT.line),
     sort: Math.max(0, Math.min(9999, Math.round(Number(form.get("sort")) || 0))),
-    section: (isGuideSection(form.get("section")) ? form.get("section") : "church") as GuideSection,
+    section: (isGuideSection(form.get("section")) ? form.get("section") : "know") as GuideSection,
   };
 }
 export type GuideInput = NonNullable<ReturnType<typeof guideInput>>;

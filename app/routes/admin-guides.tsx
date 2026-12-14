@@ -30,7 +30,7 @@ export async function action({ request }: Route.ActionArgs) {
   const title = String(form.get("title") ?? "").trim();
   if (!isGuideSlug(slug) || !title) return { error: "Հասցեն՝ լատինատառ, թվեր և գծիկ (2–40 նիշ), վերնագիրը՝ պարտադիր։" };
   if (await getGuide(env.DB, slug)) return { error: "Այդ հասցեով ուղեցույց արդեն կա։" };
-  await saveGuide(env.DB, { slug, title, description: "", summary: "", kind: "guide", link: "", icon: "book-open", body: { blocks: [], faq: [] }, sources: [], status: "draft", verifiedBy: "", sort: 500, section: "church" }, admin.email);
+  await saveGuide(env.DB, { slug, title, description: "", summary: "", kind: "guide", link: "", icon: "book-open", body: { blocks: [], faq: [] }, sources: [], status: "draft", verifiedBy: "", sort: 500, section: "know" }, admin.email);
   throw redirect(`/admin/guides/${slug}`);
 }
 
