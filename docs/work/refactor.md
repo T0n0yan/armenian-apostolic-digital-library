@@ -10,7 +10,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 ուստի սպասում է, մինչև «Կարգեր և վարքեր»-ը պռոդ գնա։ Ստուգված 2026-12-13. ⏸-ը հանվել է այն ֆայլերից, որոնք ոչ անավարտ ճյուղերում, ոչ `staging`-ում փոխված չեն։ Սկսելուց առաջ նորից ստուգել. `git diff --quiet origin/main...origin/staging -- <ֆայլ>` (և նույնը `feat/spiritual-guide`-ի համար)։
 
 ## Հիմա
-- (դատարկ. հաջորդ քայլը՝ ստորև «Հաջորդ չատի համար»)
+- `app/routes/places.tsx`-ի բաժանում (392 → 140 + `app/components/places/` 4 մաս), ճյուղ `chore/places-route-split`
 
 ## Հաջորդ չատի համար (հանձնում, 2026-12-14)
 Վիճակը (2026-12-14). պռոդում են մաքրման բոլոր քայլերը մինչև #318, ինչպես նաև տիրոջ խնդրանքով 4 ուղղում
@@ -111,7 +111,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 - [ ] `app/routes/admin-places.tsx` — 430 ⏸
 - [x] `services/telegram-bridge/src/app.ts` — 416 (ջնջված, Դ1)
 - [x] `app/utils/video-dock.ts` — 400 → 7 + `app/utils/video-dock/` (4000 փորձ jsdom-ում, 0 տարբերություն)
-- [ ] `app/routes/places.tsx` — 389
+- [~] `app/routes/places.tsx` — 389 → 140 + `app/components/places/` 4 մաս (ճյուղ `chore/places-route-split`)
 - [x] `workers/app.ts` — 387 → 91 + `workers/app/` 6 մաս (կեղծ cache/React Router, 30000 հարցում, 0 տարբերություն, Miniflare թեստերը կանաչ) staging
 - [x] `app/utils/prayer-layout.ts` — 372 → 8 + `app/utils/prayer-layout/`
 - [ ] `app/components/reminder-button.tsx` — 359 ⏸
