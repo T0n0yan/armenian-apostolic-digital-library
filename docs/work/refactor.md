@@ -135,7 +135,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 - [x] `app/data/places.server.ts` — 323 → 9 + `app/data/places/` 5 մաս (կեղծ D1/R2/Telegram, 4000 փորձ, 0 տարբերություն) staging
 - [ ] `app/routes/material.tsx` — 314 ⏸
 - [x] `shared/telegram-bridge-contract.ts` — 313 → 9 + `shared/telegram-bridge-contract/` (200000 կանչ, 0 տարբերություն)
-- [ ] `app/components/psalm-read-along.tsx` — 306
+- [x] `app/components/psalm-read-along.tsx` — 306 → 195 + `psalm-read-along/` 5 մաս (4 hook, մարմինները բառացի, effect-ների հերթականությունը նույնը). jsdom-ում կեղծ ձայնով 2000 փորձ, 0 տարբերություն, մուտացիաները նկատվել են — staging
 - [ ] `app/routes/place-new.tsx` — 304 ⏸
 - [x] `app/data/reminders.server.ts` — 291 → 3 մաս (կեղծ D1, 3000 փորձ, 0 տարբերություն) [#297](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/297)
 - [x] `services/telegram-bridge/src/mock-adapter.ts` — 284 → 3 մաս (3000 փորձ, 0 տարբերություն) [#302](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/302)
