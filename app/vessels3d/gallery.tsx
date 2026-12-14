@@ -1,15 +1,16 @@
 // «Եկեղեցական սպասք՝ 3D». ցուցափեղկ «Խորհրդանիշներ և եկեղեցական առարկաներ» էջում (`/church/symbols`)։
 // three.js-ը բեռնվում է միայն այստեղ (dynamic import), որ մնացած էջերը չծանրանան։
 import { useEffect, useRef, useState } from "react";
-import { DoorOpen, Hourglass, Pause, Play, RotateCcw } from "lucide-react";
+import { DoorOpen, Pause, Play, RotateCcw } from "lucide-react";
 import { Corner, FullscreenButton, canvasButton } from "../church3d/canvas-tools";
 import { groupTitle } from "../components/etiquette-ui";
-import { SOON, VESSELS, type VesselId } from "./items";
+import { VESSEL_GROUPS, type VesselId } from "./items";
 import type { VesselViewer } from "./viewer";
 
 const flag = "w-fit rounded-chip bg-[rgb(178_72_63/12%)] px-2 py-0.5 text-[11.5px] font-bold text-danger";
 
 export function VesselsGallery() {
+  const [groupKey, setGroupKey] = useState<VesselId>("burvar");
   const [id, setId] = useState<VesselId>("burvar");
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
@@ -18,7 +19,9 @@ export function VesselsGallery() {
   const cardRef = useRef<HTMLDivElement>(null);
   const hostRef = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<VesselViewer | null>(null);
-  const vessel = VESSELS.find((item) => item.id === id) ?? VESSELS[0];
+  const group = VESSEL_GROUPS.find((item) => item.key === groupKey) ?? VESSEL_GROUPS[0];
+  const variant = group.variants.find((item) => item.id === id) ?? group.variants[0];
+  const pick = (key: VesselId) => { setGroupKey(key); setId(key); };
 
   useEffect(() => {
     let cancelled = false;
@@ -37,9 +40,9 @@ export function VesselsGallery() {
   return (
     <section className="mt-6 grid gap-2" aria-labelledby="vessels-3d">
       <h2 className={groupTitle} id="vessels-3d">Եկեղեցական սպասք՝ 3D</h2>
-      <div ref={cardRef} className="vessel-stage paper-card relative h-[min(68svh,600px)] min-h-[360px] overflow-hidden">
+      <div ref={cardRef} className="vessel-stage paper-card relative h-[min(50svh,440px)] min-h-[300px] min-[560px]:h-[min(68svh,600px)] min-[560px]:min-h-[360px] overflow-hidden">
         {failed ? (
-          <img className="absolute inset-0 m-auto max-h-[90%] max-w-[90%] object-contain" src={vessel.thumb} alt={vessel.title} />
+          <img className="absolute inset-0 m-auto max-h-[90%] max-w-[90%] object-contain" src={variant.thumb} alt={group.title} />
         ) : (
           <div ref={hostRef} className="absolute inset-0" />
         )}
@@ -62,33 +65,36 @@ export function VesselsGallery() {
             </button>
           </Corner>
         ) : null}
-        <p className="pointer-events-none absolute bottom-3 left-3 m-0 max-w-[55%] text-[11.5px] leading-snug text-[rgb(240_225_200/70%)]">Մատով պտտեք, երկու մատով մեծացրեք</p>
+        <p className="pointer-events-none absolute bottom-3 left-3 m-0 max-w-[55%] text-[11.5px] leading-snug text-[rgb(240_225_200/70%)]">Պտտեք մատով աջ ու ձախ, մեծացնել՝ լիէկրանում</p>
       </div>
 
+      {/* Մի քանի մոդել ունեցող առարկայի տարբերակները (մասնատուփ, խաչվառ) */}
+      {group.variants.length > 1 ? (
+        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={`${group.title}՝ տարբերակներ`}>
+          {group.variants.map((item) => (
+            <button key={item.id} type="button" role="radio" aria-checked={item.id === id} onClick={() => setId(item.id)}
+              className={`pill-link cursor-pointer ${item.id === id ? "chip-on" : ""}`}>{item.label}</button>
+          ))}
+        </div>
+      ) : null}
+
       <div className="vessel-thumbs flex gap-2 overflow-x-auto px-0.5 pt-1 pb-2" role="tablist" aria-label="Ընտրել առարկան">
-        {VESSELS.map((item) => (
-          <button key={item.id} type="button" role="tab" aria-selected={item.id === id} onClick={() => setId(item.id)}
-            className={`paper-card grid w-[84px] shrink-0 cursor-pointer justify-items-center gap-1 rounded-button p-1.5 ${item.id === id ? "chip-on" : ""}`}>
-            <img className="h-[72px] w-full object-contain" src={item.thumb} alt="" loading="lazy" decoding="async" />
+        {VESSEL_GROUPS.map((item) => (
+          <button key={item.key} type="button" role="tab" aria-selected={item.key === groupKey} onClick={() => pick(item.key)}
+            className={`paper-card grid w-[84px] shrink-0 cursor-pointer justify-items-center gap-1 rounded-button p-1.5 ${item.key === groupKey ? "chip-on" : ""}`}>
+            <img className="h-[72px] w-full object-contain" src={item.variants[0].thumb} alt="" loading="lazy" decoding="async" />
             <span className="line-clamp-2 text-center text-[11.5px] leading-tight font-semibold text-ink">{item.title}</span>
           </button>
-        ))}
-        {SOON.map((item) => (
-          <div key={item.title} aria-disabled="true" title="Շուտով"
-            className="paper-card grid w-[84px] shrink-0 justify-items-center gap-1 rounded-button p-1.5 opacity-45 grayscale">
-            {item.thumb ? <img className="h-[72px] w-full object-contain" src={item.thumb} alt="" loading="lazy" decoding="async" /> : <span className="grid h-[72px] w-full place-items-center text-faint"><Hourglass aria-hidden="true" size={22} /></span>}
-            <span className="line-clamp-2 text-center text-[11.5px] leading-tight font-semibold text-ink">{item.title}</span>
-            <span className="text-[10px] font-bold text-muted">Շուտով</span>
-          </div>
         ))}
       </div>
 
       <div className="paper-panel rounded-card grid gap-1.5 px-4 py-3">
-        <h3 className="m-0 font-noto text-[18px] font-semibold text-ink">{vessel.title}</h3>
+        <h3 className="m-0 font-noto text-[18px] font-semibold text-ink">{group.title}</h3>
         <span className={flag}>⚑ Ճշտել</span>
-        <p className="reading-body m-0 text-[14.5px] leading-[1.65] text-ink">{vessel.text}</p>
-        <p className="m-0 text-[12px] leading-snug text-muted">Մոդելը կառուցված է մեկ լուսանկարից. հետևի կողմում երևում է առջևի պատկերը։</p>
+        <p className="reading-body m-0 text-[14.5px] leading-[1.65] text-ink">{group.text.replace(/\s*⚑\s*Ճշտել\.?/gu, "")}</p>
       </div>
     </section>
   );
 }
+
+// Ինչ է անում այս ֆայլը. «Եկեղեցական սպասք՝ 3D» ցուցափեղկը (/church/symbols)՝ 3D դիտիչ, առարկաների ցանկ, տարբերակներ, նկարագրություն։

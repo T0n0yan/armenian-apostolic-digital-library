@@ -29,7 +29,8 @@ export default function ChurchWhen() {
   // Հին հասցեները (/church/when#death)՝ նոր էջին. #-ը սերվեր չի հասնում, ուստի տեղափոխումը բրաուզերում է
   useEffect(() => {
     const id = decodeURIComponent(window.location.hash.slice(1));
-    if (SITUATIONS.some((item) => item.id === id)) navigate(`/church/when/${id}`, { replace: true });
+    const found = SITUATIONS.find((item) => item.id === id);
+    if (found) navigate(found.home ?? `/church/when/${id}`, { replace: true });
   }, [navigate]);
   return (
     <PageShell>
@@ -45,7 +46,7 @@ export default function ChurchWhen() {
           const Icon = SITUATION_ICONS[item.icon];
           return (
             <li key={item.id} className={index ? "border-t border-edge" : ""}>
-              <Link className="flex min-h-[64px] items-center gap-3 px-3.5 py-3 text-inherit no-underline" to={`/church/when/${item.id}`}>
+              <Link className="flex min-h-[64px] items-center gap-3 px-3.5 py-3 text-inherit no-underline" to={item.home ?? `/church/when/${item.id}`}>
                 <span className={`${ringIcon} size-10`} aria-hidden="true"><Icon size={19} strokeWidth={1.7} /></span>
                 <span className="grid min-w-0 flex-1 gap-0.5">
                   <strong className="font-noto text-base leading-snug font-semibold text-ink">{item.title}</strong>
@@ -63,3 +64,5 @@ export default function ChurchWhen() {
     </PageShell>
   );
 }
+
+// Ինչ է անում այս ֆայլը. /church/when՝ «Ի՞նչ անել, երբ…» իրավիճակների ցուցակը. ամեն մեկը տանում է իր թեմայի էջ կամ /church/when/:id։

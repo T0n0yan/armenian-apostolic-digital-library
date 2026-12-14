@@ -14,6 +14,8 @@ import { newGuideBlockId } from "../utils/guide-old-ids";
 import { GUIDE_TAGS, isGuideSlug, parseGuideMore } from "../utils/guides";
 import { breadcrumbJsonLd, NOINDEX, seoMeta } from "../utils/seo";
 import { TextWithLists } from "../components/text-with-lists";
+import { SituationSteps } from "../components/church/situation-steps";
+import { SITUATIONS } from "../data/situations";
 
 // Ուղեցույցի մեկ բլոկի մանրամասն էջը (օր.՝ /church/sacraments/baptism)։ Տեքստը՝ բլոկի «more» դաշտից։
 export async function loader({ request, params }: Route.LoaderArgs) {
@@ -68,6 +70,9 @@ export default function ChurchGuideDetail({ loaderData }: Route.ComponentProps) 
           </div>
         </header>
 
+        {/* «Ի՞նչ անել, երբ…»՝ այս խորհրդի իրավիճակները (օր. «Երեխա է ծնվել»՝ Մկրտության էջում) */}
+        {SITUATIONS.filter((item) => item.home?.startsWith(`${back}/${block.id}#`)).map((item) => <SituationSteps key={item.id} item={item} />)}
+
         {more.sections.map((section, index) => (
           <section key={index} className={`${card} grid gap-2 px-4 py-4`}>
             {section.title ? <h2 className="m-0 text-[17px] font-semibold text-gold-bright">{section.title}</h2> : null}
@@ -78,7 +83,7 @@ export default function ChurchGuideDetail({ loaderData }: Route.ComponentProps) 
         {more.faq.length ? (
           <section className="grid gap-2" aria-labelledby="detail-faq">
             <h2 className={groupTitle} id="detail-faq">Հարցեր և առարկություններ</h2>
-            <div className={`${card} px-1`}>
+            <div className={`${card} overflow-hidden px-1`}>
               {more.faq.map((item, index) => (
                 <details key={item.q} className={`group ${index ? divider : ""}`}>
                   <summary onClick={onSummaryClick} className="paper-row flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-3 py-2 text-[15px] font-medium text-ink [&::-webkit-details-marker]:hidden">
@@ -98,3 +103,5 @@ export default function ChurchGuideDetail({ loaderData }: Route.ComponentProps) 
     </PageShell>
   );
 }
+
+// Ինչ է անում այս ֆայլը. /church/:section/:block՝ ուղեցույցի բլոկի մանրամասն էջը (օր. Մկրտություն). վերևում՝ «Ի՞նչ անել» քայլերը, հետո մանրամասն տեքստը և հարցերը։

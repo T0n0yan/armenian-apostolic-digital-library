@@ -50,16 +50,17 @@ export async function callTelegram(token: string, method: string, body: unknown)
 }
 
 /**
- * A message in the team's places topic (the group's General topic when that one is missing), for
- * places sent from the site's form. Nothing happens when the bot or the support group isn't set.
+ * Հաղորդագրություն թիմին՝ աջակցության խմբի թեմայում (places՝ սրբավայրերի ձևից, contact՝ /church/questions-ի հարցերից).
+ * թեման չկա՝ խմբի General-ում։ Բոտը կամ խումբը կարգավորված չէ՝ ոչինչ չի արվում։
  */
-export async function notifyPlacesTeam(text: string) {
+export async function notifyTeam(text: string, where: "places" | "contact") {
   const { token, relay } = settings();
   if (!token || !relay) return false;
+  const thread = where === "places" ? relay.places : relay.topics.contact;
   const send = (target: { chat_id: number; message_thread_id?: number }) =>
     callTelegram(token, "sendMessage", { ...target, text: text.slice(0, 4096), link_preview_options: { is_disabled: true } });
-  const posted = await send({ chat_id: relay.chat, message_thread_id: relay.places });
-  return Boolean(posted.ok || (relay.places && (await send({ chat_id: relay.chat })).ok));
+  const posted = await send({ chat_id: relay.chat, message_thread_id: thread });
+  return Boolean(posted.ok || (thread && (await send({ chat_id: relay.chat })).ok));
 }
 
 /** The secret Telegram sends with every webhook call, derived from the bot token. */
@@ -69,4 +70,4 @@ export async function webhookSecret(token: string) {
 }
 
 // Ինչ է անում այս ֆայլը. բոտի կարգավորումները (token, կայքի հասցե, աջակցության խումբ), Telegram API-ի կանչը,
-// սրբավայրերի թիմին հաղորդագրություն և webhook-ի գաղտնի բանալին։ Կանչում են telegram-bot-replies/ մյուս մասերը և մուտքը։
+// թիմին հաղորդագրություն (սրբավայրեր, ընթերցողների հարցեր) և webhook-ի գաղտնի բանալին։ Կանչում են telegram-bot-replies/ մյուս մասերը և մուտքը։
