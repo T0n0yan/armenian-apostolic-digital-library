@@ -359,7 +359,6 @@ flowchart LR
   CHW --> CHWI["/church/when/:id մեկ իրավիճակ"]
   CH --> CHQ["/church/questions Հաճախ տրվող հարցեր"]
   CH --> CHC["/church/calendar Տոնացույց և պահքի օրեր"]
-  CH --> CHP["/church/patarag Պատարագամատույց"]
   CH --> CHH["/church/hymnal Շարականներ"] --> CHH1["/church/hymnal/:id"]
   PLACES --> PLACE["/places/:id"]
   PLACES --> PNEW["/places/new նոր սրբավայր"]
@@ -373,7 +372,7 @@ flowchart LR
   ADM --> A3["/admin/usage Կայքի վիճակը"]
   ADM --> A4["/admin/glossary"]
   ADM --> A6["/admin/help Օգնության տեսանյութեր"]
-  ADM --> A7["/admin/guides Կարգեր և վարքեր<br/>(+ /admin/questions, /admin/calendar, /admin/patarag, /admin/hymns)"]
+  ADM --> A7["/admin/guides Կարգեր և վարքեր<br/>(+ /admin/questions, /admin/calendar, /admin/hymns)"]
   A3 --> A5["/admin/media-inventory"]
 ```
 
@@ -385,21 +384,19 @@ flowchart TD
   ADM --> Q["/admin/questions"] --> GQ[("guide_questions")]
   Q --> SM[("search_misses<br/>ինչ էին փնտրում ու չգտան, անանուն, 90 օր")]
   ADM --> C["/admin/calendar"] --> CD[("calendar_days<br/>ձեռքով ուղղումներ")]
-  ADM --> P["/admin/patarag"] --> LL[("liturgy_lines<br/>մաս · ով · գրաբար · աշխարհաբար · ցուցում · բացատրություն · start")]
   ADM --> H["/admin/hymns"] --> HY[("hymns")]
-  P & H -->|"/admin/church-audio/:id"| CA[("church_audio")] --> R2[("R2 church/")]
+  H -->|"/admin/church-audio/:id"| CA[("church_audio")] --> R2[("R2 church/")]
   G --> HUB["/church · /church/:slug"]
   GQ --> FAQ["/church/questions<br/>«Չգտա՞ք․ հարցրեք» → բոտ → Support խումբ"]
   CD --> CAL["/church/calendar<br/>Զատկից հաշվարկ + ուղղումներ"] --> TODAY["գլխավոր էջ՝ «Այսօր» տող"]
-  LL --> PAT["/church/patarag<br/>հետևել / ձայնով տող առ տող"]
   HY --> HYP["/church/hymnal · /:id"] --> HRS["/church/hours (Ժամերգություններ)<br/>ամեն ժամի տակ՝ շարականները"]
-  R2 -->|"/church-media/:file?v=չափը"| PAT & HYP
+  R2 -->|"/church-media/:file?v=չափը"| HYP
 ```
 
 - **Հղումներ և տեսանյութեր պատասխանների տակ** (`components/answer-extras.tsx`, խմբագիրը՝ `links-editor.tsx`)՝ ուղեցույցի բլոկում (`links` մարմնի JSON-ում) և ՀՏՀ-ում (`guide_questions.links_json`, migration 0064)։ Հասցեն՝ կայքի էջ (`/…`) կամ `https://…` (օր.՝ YouTube կոնկրետ րոպեից), մնացածը մերժվում է (`normalizeLinks`)։ Տեսանյութը՝ `church_audio`-ում `qvideo-<id>` կամ `gvideo-<slug>--<բլոկ>` անունով, R2 `church/`, գիշերը սեղմվում է `optimize-videos.ts`-ով (նույն բանալիով, աղբյուր `church`)։
 - **ՀՏՀ** (`/church/questions`)՝ թեմաներով (`QUESTION_TOPICS`), տարբեր է `/questions`-ից (Աստվածաշնչի հարցեր)։ Էջի ներքևում «Գրեք ձեր հարցը» ձևը → `question_submissions` (անանուն, կապը՝ կամավոր, 1 տարի, `WRITE_RATE_LIMIT`, բոտերի թակարդ դաշտ) → `/admin/questions`՝ «Դարձնել հարց»։ Ոչինչ չգտնելիս՝ «Չգտա՞ք․ հարցրեք» (`t.me/<bot>?start=contact` → Support խումբ)։ `search_misses`-ում պահվում է միայն բառը, օրը և աղբյուրը (`church`՝ /church-ի որոնում, `library`՝ կայքի որոնման զրո արդյունք)։
 - **Տոնացույց** (`app/utils/church-calendar.ts`)՝ Մայր Աթոռի 2026 թ. տոնացույցից հանված կանոններ (թեստը համեմատում է ամբողջ ցանկը)․ շարժականները՝ Զատկից (`easterDay`), Վերափոխումից (օգոստոսի 15-ին մոտ կիրակի) և Խաչվերացից (սեպտեմբերի 14-ին մոտ կիրակի), պահքերը՝ Մեծ պահք և տասը շաբաթապահք (Բարեկենդանին հաջորդող երկուշաբթի–ուրբաթ) + չորեքշաբթի/ուրբաթ (բացի Զատիկ→Հոգեգալուստ և հունվարի 6–13)։ Ադմինը համեմատում է Մայր Աթոռի տոնացույցի հետ. «Թաքցնել» կամ «Ավելացնել» (`calendar_days`)։ ⚑ ամբողջ հաշվարկը պետք է ստուգի քահանան։ Գլխավոր էջի «Այսօր» տողը՝ `todayLine()` (ուղղումները քեշվում են 10 րոպե)։
-- **Պատարագամատույց** (`/church/patarag`)՝ «Գրաբար / Աշխարհաբար / Երկուսը», տառի չափ, «Էկրանը չմարի» (Screen Wake Lock), ժողովրդի (`people`, `all`) տողերը ընդգծված։ Ձայնագրությամբ՝ ընթացիկ տողը լուսավորվում է ըստ `start`-ի (`lineAt`), սեղմելով տողը՝ այնտեղից։ Ժամանակները նշում է ադմինը՝ նվագելիս «Տողը սկսվեց» (ինչպես `psalm-timings`-ը)։ Տեքստը մուտքագրում է տերը. սկզբում՝ 4 «ՕՐԻՆԱԿ» տող։
+- **Հին Պատարագամատույցը** (`/church/patarag`, `/admin/patarag`) ջնջված է 2026-12-14 (տիրոջ որոշում). Պատարագամատույցը՝ միայն `/liturgy` (իր ճյուղում)։ `liturgy_lines` աղյուսակը (0062) մնում է բազայում, կոդը այն չի կարդում։
 - **Շարականներ**՝ տոն, ժամ (`HOURS`, նույն id-ները, ինչ Ժամերգությունների բլոկները), ձայնեղանակ (`MODES`), կատարող, ձայնագրություն (`church_audio` «hymn-<id>»)։
 - **Ձայնագրություններ**՝ մինչև 95 ՄԲ, MP3/M4A/OGG, նոր ֆայլը նոր բանալիով, հինը ջնջվում է։ Գիշերային `optimize-videos.ts`-ը սեղմում է նաև դրանք (աղբյուր `church`, նույն բանալիով, `church_audio.size`-ը փոխվում է, ուստի հղման `?v=`-ն էլ)։
 

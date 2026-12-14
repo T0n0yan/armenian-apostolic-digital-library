@@ -1,31 +1,4 @@
-import { churchAudioUrl, isSpeaker, type ChurchAudio, type LiturgyLine } from "../utils/liturgy-text";
-
-type Row = Omit<LiturgyLine, "speaker"> & { speaker: string };
-
-export async function listLiturgyLines(db: D1Database): Promise<LiturgyLine[]> {
-  const { results } = await db.prepare("SELECT id, sort, part, speaker, grabar, ashkharhabar, rubric, note, start FROM liturgy_lines ORDER BY sort, id").all<Row>();
-  return results.map((row) => ({ ...row, speaker: isSpeaker(row.speaker) ? row.speaker : "priest" }));
-}
-
-export async function saveLiturgyLine(db: D1Database, line: Omit<LiturgyLine, "id" | "start"> & { id?: number }, userId: string) {
-  if (line.id) {
-    await db.prepare(`UPDATE liturgy_lines SET sort = ?, part = ?, speaker = ?, grabar = ?, ashkharhabar = ?, rubric = ?, note = ?, updated_by = ?,
-      updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?`).bind(line.sort, line.part, line.speaker, line.grabar, line.ashkharhabar, line.rubric, line.note, userId, line.id).run();
-  } else {
-    await db.prepare("INSERT INTO liturgy_lines (sort, part, speaker, grabar, ashkharhabar, rubric, note, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
-      .bind(line.sort, line.part, line.speaker, line.grabar, line.ashkharhabar, line.rubric, line.note, userId).run();
-  }
-}
-
-export function deleteLiturgyLine(db: D1Database, id: number) {
-  return db.prepare("DELETE FROM liturgy_lines WHERE id = ?").bind(id).run();
-}
-
-/** Ժամանակները՝ { id: վայրկյան | null }։ */
-export async function saveLiturgyTimings(db: D1Database, starts: Record<string, number | null>) {
-  const statements = Object.entries(starts).map(([id, start]) => db.prepare("UPDATE liturgy_lines SET start = ? WHERE id = ?").bind(start, Number(id)));
-  if (statements.length) await db.batch(statements);
-}
+import { churchAudioUrl, type ChurchAudio } from "../utils/liturgy-text";
 
 export async function getChurchAudio(db: D1Database, id: string): Promise<ChurchAudio | null> {
   const row = await db.prepare("SELECT id, object_key, size FROM church_audio WHERE id = ?").bind(id).first<{ id: string; object_key: string; size: number }>();
@@ -52,3 +25,5 @@ export async function removeChurchAudio(db: D1Database, media: R2Bucket, id: str
   await db.prepare("DELETE FROM church_audio WHERE id = ?").bind(id).run();
   await media.delete(old.object_key);
 }
+
+// Ինչ է անում այս ֆայլը. եկեղեցու ձայնագրությունները բազայում և R2-ում (church_audio). կանչում են շարականների, ուղեցույցների և ադմինի էջերը։

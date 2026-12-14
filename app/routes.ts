@@ -83,7 +83,6 @@ export default [
   route("admin/guides/:slug", "routes/admin-guide.tsx"),
   route("admin/questions", "routes/admin-questions.tsx"),
   route("admin/calendar", "routes/admin-calendar.tsx"),
-  route("admin/patarag", "routes/admin-patarag.tsx"),
   route("admin/hymns", "routes/admin-hymns.tsx"),
   route("admin/church-audio/:id", "routes/admin-church-audio.ts"),
   // «Կարգեր և վարքեր» (app/data/church.ts, app/data/etiquette.ts)
@@ -91,7 +90,6 @@ export default [
   route("church/etiquette", "routes/etiquette.tsx"),
   route("church/questions", "routes/church-questions.tsx"),
   route("church/calendar", "routes/church-calendar.tsx"),
-  route("church/patarag", "routes/church-patarag.tsx"),
   route("church/hymnal", "routes/church-hymns.tsx"),
   route("church/hymnal/:id", "routes/church-hymn.tsx"),
   route("church/sharakanner/:id?", "routes/church-hymns-redirect.ts"),
@@ -111,3 +109,5 @@ export default [
   // A section (/psalms) or an old short address (/pray_364, redirected); static routes win.
   route(":section", "routes/category.tsx", { id: "section" }),
 ] satisfies RouteConfig;
+
+// Ինչ է անում այս ֆայլը. կայքի բոլոր հասցեները (route) և նրանց ֆայլերը. կարդում է React Router-ը։
