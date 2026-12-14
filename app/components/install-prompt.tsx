@@ -3,52 +3,13 @@ import { useOutsideClose } from "../utils/outside-close";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import DoveMark from "../assets/dove-mark.png";
+import {
+  DISMISS_KEY, INSTALL_PARAM, INSTALL_REQUEST_EVENT, type InstallEvent, type Mode, SHOW_AFTER_MS,
+  isAppleDevice, isInAppBrowser, isInstalledApp, isTelegramMiniApp, recentlyDismissed,
+} from "./install-prompt/detect";
 
-const DISMISS_KEY = "library-install-dismissed-at";
-const DISMISS_DAYS = 30;
-const SHOW_AFTER_MS = 12_000;
-/** An address with ?install=1 (a link to share) shows the prompt at once. */
-const INSTALL_PARAM = "install";
-/** Dispatched by the menu's "Add to home screen" item; opens the prompt even if it was dismissed. */
-export const INSTALL_REQUEST_EVENT = "library:install";
+export { INSTALL_REQUEST_EVENT, isInstalledApp, isTelegramMiniApp } from "./install-prompt/detect";
 
-type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: "accepted" | "dismissed" }> };
-type TelegramWebApp = { initData?: string };
-
-// "browser": the browser's own install dialog (Chrome, Edge, Samsung). "ios": Safari, which has no
-// install API, so a one-line hint and an arrow to its Share button. "manual": other browsers.
-// "open-safari": an iPhone app's own browser (Instagram, Facebook…), which cannot add to the home
-// screen. In Telegram's Mini App nothing is offered.
-type Mode = "browser" | "ios" | "manual" | "open-safari";
-
-function recentlyDismissed() {
-  try {
-    const at = Number(localStorage.getItem(DISMISS_KEY) ?? 0);
-    return at > 0 && Date.now() - at < DISMISS_DAYS * 86_400_000;
-  } catch {
-    return false;
-  }
-}
-
-function telegramWebApp() {
-  return (window as Window & { Telegram?: { WebApp?: TelegramWebApp } }).Telegram?.WebApp;
-}
-
-/**
- * Opened as Telegram's Mini App. There the site can't be added to the home screen and links out
- * don't open reliably, so nothing about it is offered. Telegram's SDK loads a moment after the
- * page; until then its launch data in the address, or the flag root.tsx sets, gives it away.
- */
-export function isTelegramMiniApp() {
-  if (typeof window === "undefined") return false;
-  return Boolean(telegramWebApp()?.initData) || document.documentElement.dataset.telegramContext === "true" || /tgWebApp/u.test(window.location.hash);
-}
-
-export function isInstalledApp() {
-  return typeof window !== "undefined" && (
-    window.matchMedia("(display-mode: standalone)").matches || Boolean((navigator as Navigator & { standalone?: boolean }).standalone)
-  );
-}
 
 // The browser fires beforeinstallprompt once, possibly before React mounts; keep it for later.
 let deferredInstall: InstallEvent | null = null;
@@ -59,15 +20,6 @@ if (typeof window !== "undefined") {
     deferredInstall = event as InstallEvent;
     window.dispatchEvent(new Event(INSTALL_READY_EVENT));
   });
-}
-
-function isAppleDevice() {
-  return /iphone|ipad|ipod/iu.test(navigator.userAgent);
-}
-
-/** Instagram, Facebook, TikTok… open links in their own browser, which has no «Add to Home Screen». */
-function isInAppBrowser() {
-  return /FBAN|FBAV|Instagram|Line\/|TikTok|musical_ly|Snapchat|LinkedInApp|Twitter|GSA\//u.test(navigator.userAgent);
 }
 
 /** Which way of adding to the home screen this device supports right now (null: none, in Telegram). */
@@ -202,3 +154,6 @@ export function InstallPrompt() {
     </>
   );
 }
+
+// Ինչ է անում այս ֆայլը. «Ավելացնել հիմնական էկրանին» պատուհանը (բրաուզերի տեղադրման պատուհան, iPhone-ի հուշում, ձեռքով քայլեր)։
+// Սարքի որոշումը՝ install-prompt/detect.ts-ում։ Կանչում են root.tsx-ը (պատուհանը) և site-nav.tsx-ը (մենյուի կետը)։

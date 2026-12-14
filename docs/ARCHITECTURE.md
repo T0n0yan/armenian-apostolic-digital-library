@@ -526,7 +526,7 @@ flowchart TD
   T -->|"տեսանյութ"| WT["«Դիտել եմ»"]
   RD & LS & WT --> API["/api/reading-log<br/>(մարդու տեղական օրով)"]
   API --> DB[("reading_log")]
-  DB --> CAL["Ընթերցանության օրացույց<br/>(reading-calendar.tsx)՝ կարդացած օրերը ամսվա էջում"]
+  DB --> CAL["Ընթերցանության օրացույց<br/>(reading-calendar.tsx, մասերը՝ reading-calendar/)՝ կարդացած օրերը ամսվա էջում"]
   DB --> SUM["«Իմ տարին»-ի թվերը"]
 ```
 
@@ -883,7 +883,7 @@ flowchart LR
 | Հարցման ձայներ | `poll_votes` | Telegram-ի հարցումները կայքում |
 | Սաղմոսի ժամանակացույց (տող↔ձայն) | `psalm_timings` | տող առ տող ընթերցում |
 | Օրվա համար | `daily-verses.ts` | գլխավոր էջ |
-| Տեղադրել որպես հավելված (PWA) | — | `install-prompt.tsx` |
+| Տեղադրել որպես հավելված (PWA) | — | `install-prompt.tsx` (սարքի որոշումը՝ `install-prompt/detect.ts`) |
 
 Պատկերակներ (`public/`). `favicon.ico`, `favicon-64.png`՝ աղունիկ մագաղաթե կլորացված սալիկի վրա (մուգ ֆոնին էլ ամբողջական է երևում, տիրոջ ընտրություն 2026-11-26), `icon-*.png`՝ հավելվածի պատկերակներ, `badge-64.png`՝ թափանցիկ աղունիկ ծանուցումների փոքր նշանի համար (Android-ը օգտագործում է միայն ուրվագիծը)։ Բոլորը ստեղծում է `python3 scripts/build-brand-assets.py`-ը։
 
