@@ -13,7 +13,6 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import ASSETS from "./assets.json";
 import { createFluidSmoke, fluidSupported, type SmokeSource } from "./smoke-fluid";
 import type { VesselId } from "./items"; import { silverize } from "./silver";
-import { buildReliquary } from "./masnatup";
 import { buildChrismDove } from "./aghavni";
 import { buildReliquary2 } from "./masnatup2";
 
@@ -264,7 +263,7 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
   controls.autoRotateSpeed = 1.1;
   controls.rotateSpeed = 0.7; renderer.domElement.style.touchAction = ""; // OrbitControls-ի «none»-ը հանում ենք. էջում ուղղահայաց սահեցնելը ոլորում է էջը (CSS pan-y), լիէկրանում՝ none
 
-  const root = new Group();
+  const root = new Group(); root.visible = false; // թաքցված, մինչև մոդելը ամբողջովին կառուցվի ու տեսախցիկը տեղում լինի
   scene.add(root);
   const loader = new TextureLoader();
   const disposables: { dispose: () => void }[] = [pmrem, envTexture];
@@ -1036,16 +1035,16 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
       lidToggle = built.toggle;
       target = new Vector3(0, built.topY * 0.5, 0);
       distance = fit(built.topY * 1.15, built.maxR * 2.2);
-    } else if (id === "masnatup" || id === "masnatup2") {
-      const built = await (id === "masnatup" ? buildReliquary : buildReliquary2)({
+    } else if (id === "masnatup2") {
+      const built = await buildReliquary2({
         root, height: HEIGHT, loadTexture, photoMaterial, tick,
         track: (item) => disposables.push(item),
         goldMetal: () => { const m = metal("gold"); disposables.push(m); return m; },
         shadow: contactShadow,
       });
       lidToggle = built.toggle;
-      // Նոր մասնատուփի տակն էլ զարդարված է (խաչ). թույլ տալ նայել ներքևից։
-      if (id === "masnatup2") controls.maxPolarAngle = Math.PI - 0.35;
+      // Մասնատուփի տակն էլ զարդարված է (խաչ). թույլ տալ նայել ներքևից։
+      controls.maxPolarAngle = Math.PI - 0.35;
       target = new Vector3(0, built.topY * 0.42, 0);
       distance = fit(built.topY * 1.3, built.maxR * 2.4);
     } else if (id === "burvar") {
@@ -1072,7 +1071,7 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
     controls.maxDistance = distance * 1.5;
     controls.saveState();
     resize();
-    onReady?.();
+    root.visible = true; onReady?.();
   }
 
   /**
@@ -1469,7 +1468,7 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
     renderer.render(scene, camera);
   };
   loop();
-  void build().catch(() => onReady?.());
+  void build().catch(() => { root.visible = true; onReady?.(); });
 
   return {
     dispose() {
