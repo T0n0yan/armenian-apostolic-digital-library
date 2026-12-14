@@ -1,4 +1,4 @@
-import type { Dispatch, SetStateAction } from "react";
+import type { Dispatch, RefObject, SetStateAction, SyntheticEvent } from "react";
 
 import { mediaPlaybackStateForEvent, type MediaPlaybackState } from "./media-playback";
 
@@ -28,5 +28,21 @@ export function followAdoptedAudio(audio: HTMLMediaElement, setState: Dispatch<S
   return () => { for (const stop of stops) stop(); };
 }
 
+/**
+ * Վերցնելուց հետո էջի սեփական <audio>-ը մնում է անգործ, բայց դեռ ուղարկում է loadstart և այլն,
+ * ու կոճակը կրկին դառնում էր «բեռնվում է»։ React-ի on…-երը աշխատում են միայն օգտագործվող նվագարկչի համար։
+ */
+export function onlyActive<T extends object>(elementRef: RefObject<HTMLMediaElement | null>, props: T): T {
+  const result = { ...props } as Record<string, unknown>;
+  for (const [key, value] of Object.entries(props)) {
+    if (!key.startsWith("on") || typeof value !== "function") continue;
+    result[key] = (event: SyntheticEvent<HTMLMediaElement>) => {
+      if (!elementRef.current || event.currentTarget === elementRef.current) value(event);
+    };
+  }
+  return result as T;
+}
+
 // Ինչ է անում այս ֆայլը. ներքևի գոտուց վերցրած սաղմոսի ձայնագրիչի իրադարձությունները փոխանցում է
-// նվագարկչի կոճակին (նվագում է / բեռնվում է / կանգնած է)։ Կանչում է app/components/material-media.tsx-ը։
+// նվագարկչի կոճակին (նվագում է / բեռնվում է / կանգնած է) և անտեսում է էջի անգործ նվագարկչի իրադարձությունները։
+// Կանչում է app/components/material-media.tsx-ը։
