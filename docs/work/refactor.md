@@ -147,7 +147,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 - [x] `app/data/saved-materials.server.ts` — 228 → 2 մաս (2000 փորձ, 0 տարբերություն) [#299](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/299)
 - [x] `services/telegram-bridge/src/server.ts` — 223 (ջնջված, Դ1)
 - [x] `app/components/reading-calendar.tsx` — 218 → 113 + `reading-calendar/grid.tsx`, `day-entries.tsx` (jsdom, 2000 փորձ, 0 տարբերություն, 2 մուտացիա նկատվել է) — staging
-- [ ] `app/components/visitor-map.tsx` — 212
+- [x] `app/components/visitor-map.tsx` — 212 → 185 + `visitor-map/bar-list.tsx`; չօգտագործվող `radius`-ը հանված է (bundle-ում նույնն է) — staging
 - [ ] `app/components/settings-panel.tsx` — 212 ⏸
 - [ ] `app/components/page-layout.tsx` — 209 ⏸
 - [ ] `app/routes/place.tsx` — 205 ⏸
