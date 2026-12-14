@@ -2,8 +2,9 @@ import { Globe2, MapPin } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { ARMENIA_BOUNDS } from "../utils/armenia-border";
-import { MAP_PALETTES, mapStyle, type MapTheme } from "../utils/map-style";
+import { MAP_PALETTES, currentTheme, mapStyle } from "../utils/map-style";
 import { AM_REGIONS, cityName, countryName, type LocationStats } from "../utils/visitor-geo";
+import { BarList, topRows } from "./visitor-map/bar-list";
 // maplibre-gl 6-ի worker-ը առանձին ֆայլ է (տես places-map.tsx)։
 import maplibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 
@@ -12,38 +13,7 @@ type MapInstance = import("maplibre-gl").Map;
 type View = "armenia" | "world";
 type Picked = { title: string; count: number } | null;
 
-const currentTheme = (): MapTheme => (document.documentElement.dataset.theme === "dark" ? "dark" : "light");
 const GOLD = "#c39448";
-const LIST_SIZE = 15;
-
-/** Շրջանի չափը՝ ըստ այցելուների (մակերեսը համեմատական է թվին)։ */
-function radius(count: number, max: number, smallest: number, largest: number) {
-  return smallest + (largest - smallest) * Math.sqrt(count / Math.max(1, max));
-}
-
-/** Թվերի ցանկ՝ նույն ոսկեգույն գծերով, ինչ «Սարքեր»-ում։ */
-function BarList({ rows, empty }: { rows: Array<{ key: string; label: string; count: number }>; empty: string }) {
-  const total = rows.reduce((sum, row) => sum + row.count, 0);
-  if (total === 0) return <p className="m-0 text-[12.5px] text-faint">{empty}</p>;
-  return (
-    <ul className="m-0 grid list-none gap-1.5 p-0">
-      {rows.map((row) => (
-        <li key={row.key} className="grid grid-cols-[minmax(0,150px)_1fr_auto] items-center gap-2.5 text-[12.5px]">
-          <span className="truncate text-ink">{row.label}</span>
-          <span className="h-2.5 overflow-hidden rounded-full bg-subtle"><span className="block h-full rounded-full bg-[linear-gradient(90deg,#b07d2e,#e2c27e)]" style={{ width: `${Math.max(3, (row.count / total) * 100)}%` }} /></span>
-          <span className="tabular-nums text-muted">{row.count} · {Math.round((row.count / total) * 100)}%</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/** Առաջին LIST_SIZE տողերը, մնացածը՝ մեկ «Այլ» տողում։ */
-function topRows(rows: Array<{ key: string; label: string; count: number }>) {
-  if (rows.length <= LIST_SIZE) return rows;
-  const rest = rows.slice(LIST_SIZE).reduce((sum, row) => sum + row.count, 0);
-  return [...rows.slice(0, LIST_SIZE), { key: "__other", label: "Այլ", count: rest }];
-}
 
 /**
  * Ադմինի քարտեզը. որտեղից են մտնում (մոտավոր, Cloudflare-ի IP-ով որոշած քաղաքը)։ «Հայաստան»՝ մարզերը
@@ -210,3 +180,6 @@ export function VisitorMap({ stats }: { stats: LocationStats }) {
     </div>
   );
 }
+
+// Ինչ է անում այս ֆայլը. ադմինի այցելուների քարտեզը (որ երկրներից և քաղաքներից են բացել կայքը, անանուն)։
+// Կանչում է app/routes/admin.tsx-ը։

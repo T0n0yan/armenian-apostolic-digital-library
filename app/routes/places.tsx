@@ -1,21 +1,23 @@
 import { env } from "cloudflare:workers";
 import mapCss from "maplibre-gl/dist/maplibre-gl.css?url";
-import { Check, LoaderCircle, LocateFixed, MapPin, Plus, Search, Send, SlidersHorizontal, X } from "lucide-react";
+import { Plus, Search, Send, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 
 import type { Route } from "./+types/places";
 import { PageHeader, PageShell } from "../components/page-layout";
-import { PlacesMap, type MapPlace, type NearView, type PlacesShown } from "../components/places-map";
+import { PlacesMap, type MapPlace, type PlacesShown } from "../components/places-map";
 import { MAP_ATTRIBUTION } from "../utils/map-style";
 import { SiteNav } from "../components/site-nav";
 import { listPublicPlaceSummaries } from "../data/places.server";
-import { formatDistance, NEARBY_RADII, nearbyPlaces, PLACE_KINDS, placeMatches, placeThumbUrl } from "../utils/places";
+import { nearbyPlaces, PLACE_KINDS, placeMatches } from "../utils/places";
 import { useSignInGuard } from "../components/sign-in-sheet";
-import { findMyPosition, type LocationFailure } from "../utils/my-location";
-import { LocationHelp } from "../components/location-help";
 import { usePlaceVisits } from "../utils/place-visits";
 import { breadcrumbJsonLd, seoMeta } from "../utils/seo";
+import { FilterBar } from "../components/places/filter-bar";
+import { NearbyList, NearControls } from "../components/places/nearby";
+import { byProvince, OTHER, ProvinceList, ProvincePlaces } from "../components/places/province-list";
+import { useNear } from "../components/places/use-near";
 
 export const links: Route.LinksFunction = () => [{ rel: "stylesheet", href: mapCss }];
 
@@ -46,86 +48,6 @@ export async function loader({ request }: Route.LoaderArgs) {
     })),
   };
 }
-
-const YEREVAN = "Երևան";
-
-// Մարզի կարճ անունը կոճակի համար (մեկ տող, բոլորը նույն բարձրությամբ). ամբողջականը՝ title-ում։
-const SHORT_PROVINCE: Record<string, string> = {
-  "Արագածոտնի մարզ": "Արագածոտն", "Արարատի մարզ": "Արարատ", "Արմավիրի մարզ": "Արմավիր",
-  "Գեղարքունիքի մարզ": "Գեղարքունիք", "Լոռու մարզ": "Լոռի", "Կոտայքի մարզ": "Կոտայք",
-  "Շիրակի մարզ": "Շիրակ", "Սյունիքի մարզ": "Սյունիք", "Վայոց ձորի մարզ": "Վայոց ձոր", "Տավուշի մարզ": "Տավուշ",
-};
-const shortProvince = (name: string) => SHORT_PROVINCE[name] ?? name;
-const OTHER = "Այլ";
-
-/** Places by province (the region's first part): Yerevan first, the provinces alphabetically, the rest last. */
-function byProvince(places: MapPlace[]) {
-  const groups = new Map<string, MapPlace[]>();
-  for (const place of places) {
-    const province = place.region.split(", ")[0] || OTHER;
-    groups.set(province, [...(groups.get(province) ?? []), place]);
-  }
-  const rank = (name: string) => (name === YEREVAN ? 0 : name === OTHER ? 2 : 1);
-  return [...groups.entries()].sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b, "hy"));
-}
-
-/** One province's places, shown across the whole width under its row. */
-function ProvincePlaces({ items }: { items: MapPlace[] }) {
-  return (
-    <ul className="paper-card col-span-2 m-0 grid list-none gap-1.5 p-2 min-[560px]:grid-cols-2">
-      {items.map((place) => (
-        <li key={place.id}>
-          <Link className="flex items-center gap-3 rounded-control p-2 text-inherit no-underline hover:bg-subtle" to={`/places/${place.id}`}>
-            <span className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-control bg-[#efe3c8]">
-              {place.icon ? <img className="size-10 object-contain" src={placeThumbUrl(place.icon)} alt="" loading="lazy" decoding="async" /> : place.cover ? <img className="size-full object-cover" src={placeThumbUrl(place.cover)} alt="" loading="lazy" decoding="async" /> : <MapPin aria-hidden="true" size={18} className="text-[#a06d22]" />}
-            </span>
-            <span className="grid min-w-0 gap-0.5">
-              <strong className="truncate font-noto text-[14px] text-ink">{place.name}</strong>
-              <span className="truncate text-[12px] text-muted">{PLACE_KINDS[place.kind]}{place.region.includes(", ") ? ` · ${place.region.split(", ").slice(1).join(", ")}` : ""}</span>
-            </span>
-          </Link>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/** One place in the «Իմ մոտակայքում» list: its picture, name and how far it is. */
-function NearbyRow({ place, km }: { place: MapPlace; km: number }) {
-  return (
-    <li>
-      <Link className="paper-card flex items-center gap-3 px-3 py-2.5 text-inherit no-underline" to={`/places/${place.id}`}>
-        <span className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-control bg-[#efe3c8]">
-          {place.icon ? <img className="size-10 object-contain" src={placeThumbUrl(place.icon)} alt="" loading="lazy" decoding="async" /> : place.cover ? <img className="size-full object-cover" src={placeThumbUrl(place.cover)} alt="" loading="lazy" decoding="async" /> : <MapPin aria-hidden="true" size={18} className="text-[#a06d22]" />}
-        </span>
-        <span className="grid min-w-0 flex-1 gap-0.5">
-          <strong className="truncate font-noto text-[14px] text-ink">{place.name}</strong>
-          <span className="truncate text-[12px] text-muted">{PLACE_KINDS[place.kind]}{place.region ? ` · ${place.region}` : ""}</span>
-        </span>
-        <span className="shrink-0 rounded-full border border-[rgb(217_181_111/35%)] bg-[rgb(217_181_111/10%)] px-2.5 py-1 text-[12px] font-semibold text-gold-bright tabular-nums">{formatDistance(km)}</span>
-      </Link>
-    </li>
-  );
-}
-
-/** «Իմ մոտակայքում» survives a visit to a place's page and back, for half an hour. */
-const NEAR_KEY = "library-places-near";
-const NEAR_FOR_MS = 30 * 60_000;
-type NearState = { status: "off" } | { status: "locating" } | { status: "failed"; failure: LocationFailure } | { status: "on"; view: NearView };
-
-function savedNear(): NearView | null {
-  try {
-    const saved = JSON.parse(sessionStorage.getItem(NEAR_KEY) ?? "null") as (NearView & { at: number }) | null;
-    return saved && Date.now() - saved.at < NEAR_FOR_MS ? { latitude: saved.latitude, longitude: saved.longitude, radiusKm: saved.radiusKm } : null;
-  } catch { return null; }
-}
-function saveNear(view: NearView | null) {
-  try { if (view) sessionStorage.setItem(NEAR_KEY, JSON.stringify({ ...view, at: Date.now() })); else sessionStorage.removeItem(NEAR_KEY); } catch { /* private mode */ }
-}
-
-
-/** Ինչպես միացնել տեղորոշումը՝ ըստ սարքի. բրաուզերը նորից չի հարցնում, եթե մեկ անգամ արգելվել է։ */
-
 /** The map of sacred places, and the same places as a list under it. */
 export default function Places({ loaderData }: Route.ComponentProps) {
   const { places } = loaderData;
@@ -134,40 +56,13 @@ export default function Places({ loaderData }: Route.ComponentProps) {
   const [signInSheet, guard] = useSignInGuard(signedIn);
   const navigate = useNavigate();
   const [show, setShow] = useState<PlacesShown>("all");
-  // Filters: provinces and kinds ticked (none ticked: all of them).
-  const [filtersOpen, setFiltersOpen] = useState(false);
-  const filterBox = useRef<HTMLDivElement>(null);
-  // A tap anywhere outside the bar and its panel closes the filters.
-  useEffect(() => {
-    if (!filtersOpen) return;
-    const outside = (event: PointerEvent) => { if (filterBox.current && !filterBox.current.contains(event.target as Node)) setFiltersOpen(false); };
-    document.addEventListener("pointerdown", outside);
-    return () => document.removeEventListener("pointerdown", outside);
-  }, [filtersOpen]);
   const [provinces, setProvinces] = useState<Set<string>>(() => new Set());
   const [kinds, setKinds] = useState<Set<string>>(() => new Set());
   const provinceOf = (place: MapPlace) => place.region.split(", ")[0] || OTHER;
   const allProvinces = useMemo(() => byProvince(places).map(([name]) => name), [places]);
   const allKinds = useMemo(() => Object.keys(PLACE_KINDS).filter((kind) => places.some((place) => place.kind === kind)) as Array<keyof typeof PLACE_KINDS>, [places]);
-  // «Իմ մոտակայքում»: asked only on the button; the position never leaves the phone.
-  const [near, setNear] = useState<NearState>({ status: "off" });
-  useEffect(() => { const view = savedNear(); if (view) setNear({ status: "on", view }); }, []);
-  const nearView = near.status === "on" ? near.view : null;
-  const locate = async (radiusKm = 30) => {
-    setNear({ status: "locating" });
-    // Միշտ փորձում ենք. եթե բրաուզերը կարող է հարցնել, հենց հիմա կհարցնի (iPhone-ում նախնական
-    // ստուգումը երբեմն «արգելված» էր ասում, ու հարցումը ընդհանրապես չէր բացվում)։
-    try {
-      const position = await findMyPosition();
-      const view = { ...position, radiusKm };
-      saveNear(view);
-      setNear({ status: "on", view });
-    } catch (failure) {
-      setNear({ status: "failed", failure: (typeof failure === "string" ? failure : "unavailable") as LocationFailure });
-    }
-  };
-  const setRadius = (radiusKm: number) => { if (!nearView) return; const view = { ...nearView, radiusKm }; saveNear(view); setNear({ status: "on", view }); };
-  const stopNear = () => { saveNear(null); setNear({ status: "off" }); };
+  const nearState = useNear();
+  const { nearView } = nearState;
   // The header's search filters the map and the list right here, in Armenian or Latin letters.
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -187,38 +82,8 @@ export default function Places({ loaderData }: Route.ComponentProps) {
   // A new Set only when what is shown changes, so the map redraws its markers only then.
   const shownKey = shown.length === places.length ? "" : shown.map((place) => place.id).join(",");
   const only = useMemo(() => (shownKey ? new Set(shownKey.split(",")) : shown.length ? undefined : new Set<string>()), [shownKey]); // eslint-disable-line react-hooks/exhaustive-deps
-  const toggleIn = (set: Set<string>, value: string, update: (next: Set<string>) => void) => {
-    const next = new Set(set);
-    if (next.has(value)) next.delete(value); else next.add(value);
-    update(next);
-  };
-  const chip = (active: boolean, label: string, onClick: () => void) => (
-    <button key={label} type="button" aria-pressed={active} onClick={onClick}
-      className={`inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-[12.5px] font-semibold transition-colors ${active ? "border-[rgb(217_181_111/70%)] bg-[rgb(217_181_111/18%)] text-gold-bright" : "border-edge bg-subtle text-muted"}`}>
-      <span className={`grid size-4 place-items-center rounded-chip border ${active ? "border-gold-bright bg-gold-bright text-[#2a1708]" : "border-current"}`}>{active ? <Check aria-hidden="true" size={11} strokeWidth={3} /> : null}</span>
-      {label}
-    </button>
-  );
-  const filterCount = provinces.size + kinds.size;
   // One province open at a time; opening another closes it.
   const [open, setOpen] = useState<string | null>(null);
-  // Rows of the province list: Yerevan and the rest («Այլ») alone, the provinces two by two.
-  const rows: Array<Array<[string, MapPlace[]]>> = [];
-  for (const group of byProvince(filtered)) {
-    const last = rows.at(-1);
-    const alone = group[0] === YEREVAN || group[0] === OTHER;
-    if (!alone && last && last.length === 1 && last[0][0] !== YEREVAN && last[0][0] !== OTHER) last.push(group);
-    else rows.push([group]);
-  }
-  const been = filtered.filter((place) => visited.has(place.id)).length;
-  // One segment of the bar above the map: its count and what it shows.
-  const segment = (value: PlacesShown, count: number, label: string, color: string) => (
-    <button type="button" aria-pressed={show === value} onClick={() => setShow(value)}
-      className={`grid min-w-0 flex-1 cursor-pointer place-items-center gap-0 rounded-button border-0 px-1 py-1.5 transition-colors ${show === value ? "bg-[rgb(217_181_111/18%)] shadow-[inset_0_0_0_1px_rgb(217_181_111/55%)]" : "bg-transparent"}`}>
-      <strong className={`font-noto text-[17px] leading-tight ${color}`}>{count}</strong>
-      <span className="truncate text-[11px] leading-tight text-muted">{label}</span>
-    </button>
-  );
   return (
     <PageShell>
       <SiteNav />
@@ -237,74 +102,10 @@ export default function Places({ loaderData }: Route.ComponentProps) {
         Հայաստանի վանքերն ու եկեղեցիները քարտեզի վրա։ Հպեք եկեղեցուն՝ տեղեկության և ճանապարհի համար։
       </p>
       {places.length ? (
-        // One bar above the map: all / visited / not yet (each shows just those), and the filters.
-        <div ref={filterBox} className="relative z-30 mx-auto mb-3 grid w-full max-w-[560px] gap-2">
-          <div className="flex items-stretch gap-2">
-            <div className="paper-card flex flex-1 gap-1 p-1.5" role="group" aria-label="Ցույց տալ քարտեզում">
-              {/* Մուտք չգործածը տեսնում է միայն ընդհանուր թիվը. մեկ «ընտրված» կոճակը իմաստ չունի։ */}
-              {signedIn ? segment("all", filtered.length, "բոլորը", "text-gold-bright") : (
-                <div className="grid min-w-0 flex-1 place-items-center gap-0 px-1 py-1.5">
-                  <strong className="font-noto text-[17px] leading-tight text-gold-bright">{filtered.length}</strong>
-                  <span className="truncate text-[11px] leading-tight text-muted">սրբավայր քարտեզում</span>
-                </div>
-              )}
-              {/* «Եղել եմ» is a signed-in reader's own: guests see only the total. */}
-              {signedIn ? segment("visited", been, "եղել եմ", "text-[#3f8f5a]") : null}
-              {signedIn ? segment("unvisited", filtered.length - been, "դեռ չեմ եղել", "text-[#b8483e]") : null}
-            </div>
-            <button type="button" aria-expanded={filtersOpen} aria-label="Ֆիլտր" onClick={() => setFiltersOpen(!filtersOpen)}
-              className={`paper-card relative grid w-14 shrink-0 cursor-pointer place-items-center text-gold-bright ${filtersOpen ? "shadow-[inset_0_0_0_1px_rgb(217_181_111/55%)]" : ""}`}>
-              <SlidersHorizontal aria-hidden="true" size={19} />
-              {filterCount ? <span className="absolute -top-1.5 -right-1.5 grid size-5 place-items-center rounded-full bg-gold-bright text-[11px] font-bold text-[#2a1708]">{filterCount}</span> : null}
-            </button>
-          </div>
-          {/* Opens over the map (the page doesn't move), fading and sliding in and out. */}
-          <div className="places-filters absolute rounded-card top-full right-0 left-0 mt-2 grid gap-3 p-3.5" data-open={filtersOpen} aria-hidden={!filtersOpen} inert={!filtersOpen}>
-              <div className="grid gap-2">
-                <span className="text-[12px] font-semibold text-faint">Մարզ</span>
-                <div className="flex flex-wrap gap-1.5">{allProvinces.map((name) => chip(provinces.has(name), name, () => toggleIn(provinces, name, setProvinces)))}</div>
-              </div>
-              {allKinds.length > 1 ? (
-                <div className="grid gap-2">
-                  <span className="text-[12px] font-semibold text-faint">Տեսակ</span>
-                  <div className="flex flex-wrap gap-1.5">{allKinds.map((kind) => chip(kinds.has(kind), PLACE_KINDS[kind], () => toggleIn(kinds, kind, setKinds)))}</div>
-                </div>
-              ) : null}
-              <div className="flex items-center justify-between gap-2 text-[12.5px] text-muted">
-                <span>Ցույց է տրված՝ {shown.length} / {places.length}</span>
-                {filterCount ? <button type="button" className="cursor-pointer border-0 bg-transparent text-[12.5px] font-semibold text-gold-bright underline" onClick={() => { setProvinces(new Set()); setKinds(new Set()); }}>Մաքրել</button> : <span />}
-                <button type="button" className="inline-flex min-h-8 cursor-pointer items-center rounded-full border-0 bg-[linear-gradient(135deg,#e2c27e,#b07d2e)] px-3.5 text-[12.5px] font-bold text-[#2a1708]" onClick={() => setFiltersOpen(false)}>Պատրաստ է</button>
-              </div>
-            </div>
-        </div>
+        <FilterBar signedIn={signedIn} visited={visited} show={show} setShow={setShow} filtered={filtered} shownCount={shown.length} total={places.length}
+          allProvinces={allProvinces} provinces={provinces} setProvinces={setProvinces} allKinds={allKinds} kinds={kinds} setKinds={setKinds} />
       ) : null}
-      {places.length ? (
-        <div className="mx-auto mb-3 grid w-full max-w-[560px] gap-2">
-          {near.status === "on" ? (
-            <div className="paper-card flex items-center gap-1.5 p-1.5" role="group" aria-label="Իմ մոտակայքում">
-              <span className="grid size-9 shrink-0 place-items-center text-[#2f7fd8]"><LocateFixed aria-hidden="true" size={18} /></span>
-              {NEARBY_RADII.map((radius) => (
-                <button key={radius} type="button" aria-pressed={near.view.radiusKm === radius} onClick={() => setRadius(radius)}
-                  className={`min-h-9 flex-1 cursor-pointer rounded-button border-0 px-2 text-[13px] font-semibold transition-colors ${near.view.radiusKm === radius ? "bg-[rgb(217_181_111/18%)] text-gold-bright shadow-[inset_0_0_0_1px_rgb(217_181_111/55%)]" : "bg-transparent text-muted"}`}>
-                  {radius} կմ
-                </button>
-              ))}
-              <button type="button" onClick={stopNear} aria-label="Անջատել «Իմ մոտակայքում»-ը" className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-faint hover:text-ink"><X aria-hidden="true" size={17} /></button>
-            </div>
-          ) : (
-            <button type="button" disabled={near.status === "locating"} onClick={() => guard("գտնեք Ձեզ մոտ գտնվող սրբավայրերը", () => void locate())}
-              className="paper-card flex min-h-12 cursor-pointer items-center justify-center gap-2 px-4 text-[14px] font-semibold text-gold-bright disabled:cursor-wait">
-              {near.status === "locating" ? <LoaderCircle className="animate-search-spin" aria-hidden="true" size={18} /> : <LocateFixed aria-hidden="true" size={18} />}
-              {near.status === "locating" ? "Որոշում եմ ձեր տեղը…" : "Իմ մոտակայքում"}
-            </button>
-          )}
-          {near.status === "failed" ? (
-            <LocationHelp failure={near.failure} lead={near.failure === "denied" ? "Դրա համար «Իմ մոտակայքում»-ը չի աշխատում։" : undefined} onRetry={() => void locate()} />
-          ) : near.status === "on" ? (
-            <p className="m-0 text-center text-[12px] text-faint">Ձեր տեղը մնում է միայն ձեր սարքում։</p>
-          ) : null}
-        </div>
-      ) : null}
+      {places.length ? <NearControls {...nearState} guard={guard} /> : null}
       {signInSheet}
       <PlacesMap places={places} visited={visited} onToggleVisit={toggle} only={only} fitKey={[...provinces].sort().join("|") + (searching ? `?${shownKey}` : "")} near={nearView} />
       {/* Adding a place: on the site (any signed-in reader, Google too) or through the bot. */}
@@ -319,20 +120,7 @@ export default function Places({ loaderData }: Route.ComponentProps) {
         </a>
       </div>
       {nearView ? (
-        // Nearest first, with the distance; the visited filter of the bar applies too.
-        <section className="mt-5 grid gap-2" aria-labelledby="nearby-title">
-          <h2 className="m-0 px-1 text-[13px] font-semibold text-muted" id="nearby-title">Ձեր շուրջ {nearView.radiusKm} կմ-ում՝ {shown.length} սրբավայր</h2>
-          {shown.length ? (
-            <ul className="m-0 grid list-none gap-2 p-0 min-[700px]:grid-cols-2">
-              {nearby.filter(({ place }) => shown.includes(place)).map(({ place, km }) => <NearbyRow key={place.id} place={place} km={km} />)}
-            </ul>
-          ) : (
-            <p className="m-0 rounded-button bg-subtle px-4 py-5 text-center text-[13px] text-muted">
-              Այս շառավղում սրբավայր դեռ չկա։
-              {nearView.radiusKm < NEARBY_RADII[NEARBY_RADII.length - 1] ? <> <button type="button" className="cursor-pointer border-0 bg-transparent p-0 text-[13px] font-semibold text-gold-bright underline" onClick={() => setRadius(NEARBY_RADII[NEARBY_RADII.length - 1])}>Ցույց տալ {NEARBY_RADII[NEARBY_RADII.length - 1]} կմ-ում</button></> : null}
-            </p>
-          )}
-        </section>
+        <NearbyList nearView={nearView} nearby={nearby} shown={shown} setRadius={nearState.setRadius} />
       ) : searching ? (
         // What was typed, as one list; the map shows the same places.
         <section className="mt-5 grid gap-2" aria-labelledby="found-title">
@@ -340,31 +128,13 @@ export default function Places({ loaderData }: Route.ComponentProps) {
           {shown.length ? <ProvincePlaces items={shown} /> : <p className="m-0 rounded-button bg-subtle px-4 py-5 text-center text-[13px] text-muted">«{query.trim()}» անունով սրբավայր դեռ չկա քարտեզում։</p>}
         </section>
       ) : places.length ? (
-        // Մարզերը՝ երկու-երկու։ Ամեն մարզ մեկ բացվող քարտ է (<details>). բացվածը և իր զույգը գրավում են ամբողջ
-        // լայնությունը, սրբավայրերը՝ բացվածի տակ։ Փակի մեջ հղումները կան HTML-ում (որոնիչների և առանց
-        // JavaScript-ի ընթերցողի համար), նկարներով ցանկը գծվում է միայն բացելիս։
-        <div className="mt-5 grid grid-cols-2 items-start gap-2">
-          {rows.flatMap((row) => row.map(([province, items]) => (
-            <details key={province} open={open === province}
-              onToggle={(event) => { const isOpen = event.currentTarget.open; setOpen((current) => (isOpen ? province : current === province ? null : current)); }}
-              className={row.length === 1 || row.some(([name]) => name === open) ? "col-span-2" : ""}>
-              <summary title={province} className={`paper-card flex h-14 cursor-pointer list-none items-center justify-between gap-2 px-4 text-left text-[14px] font-semibold text-ink [&::-webkit-details-marker]:hidden ${open === province ? "ring-2 ring-[rgb(217_181_111/60%)]" : ""}`}>
-                <span className="min-w-0 truncate">{shortProvince(province)}</span>
-                <span className="flex shrink-0 items-center gap-1 text-[12.5px] font-normal text-muted tabular-nums">{items.length} <span className={`inline-block transition-transform ${open === province ? "rotate-90" : ""}`}>›</span></span>
-              </summary>
-              <div className="mt-2 grid">
-                {open === province ? <ProvincePlaces items={items} /> : (
-                  <ul className="paper-card m-0 grid list-none gap-1 p-3 text-[14px] min-[560px]:grid-cols-2">
-                    {items.map((place) => <li key={place.id}><a className="block rounded-control px-2 py-1.5 text-ink no-underline hover:bg-subtle" href={`/places/${place.id}`}>{place.name}</a></li>)}
-                  </ul>
-                )}
-              </div>
-            </details>
-          )))}
-        </div>
+        <ProvinceList places={filtered} open={open} setOpen={setOpen} />
       ) : <p className="mt-5 text-center text-[13px] text-faint">Քարտեզը դեռ լրացվում է։</p>}
       {/* OpenStreetMap's licence asks for its credit: one quiet line at the end of the page. */}
       <p className="mt-6 mb-0 text-center text-[10px] text-faint opacity-60">Քարտեզ՝ {MAP_ATTRIBUTION}</p>
     </PageShell>
   );
 }
+
+// Ինչ է անում այս ֆայլը. /places էջը՝ loader (սրբավայրերը D1-ից), meta, էջի վիճակը (ֆիլտրեր, որոնում,
+// «Իմ մոտակայքում») և էջի կմախքը։ Մասերը՝ app/components/places/-ում։ Երթուղին գրանցված է app/routes.ts-ում։

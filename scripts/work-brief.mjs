@@ -16,7 +16,7 @@ try {
 const show = (file) => git("show", `origin/main:docs/work/${file}`).trim();
 
 console.log(show("README.md"));
-for (const file of ["bugs.md", "features.md", "integrations.md"]) {
+for (const file of ["bugs.md", "features.md", "integrations.md", "refactor.md"]) {
   const text = show(file);
   if (all) {
     console.log(`\n\n${text}`);

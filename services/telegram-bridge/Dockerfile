@@ -15,8 +15,6 @@ FROM node:22-bookworm-slim AS runtime
 ENV NODE_ENV=production
 ENV PNPM_HOME=/pnpm
 ENV PATH=$PNPM_HOME:$PATH
-ENV TELEGRAM_BRIDGE_HOST=0.0.0.0
-ENV TELEGRAM_BRIDGE_PORT=8788
 
 RUN corepack enable
 WORKDIR /app
@@ -31,9 +29,7 @@ COPY wrangler.jsonc ./
 RUN chown -R node:node /app
 USER node
 
-EXPOSE 8788
+CMD ["node", "--import", "tsx", "services/telegram-bridge/src/cloud-import.ts", "watch"]
 
-HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
-  CMD ["node", "-e", "const secret=process.env.TELEGRAM_BRIDGE_SHARED_SECRET;const port=process.env.TELEGRAM_BRIDGE_PORT||'8788';fetch('http://127.0.0.1:'+port+'/ready',{headers:{authorization:'Bearer '+secret}}).then(response=>process.exit(response.ok?0:1)).catch(()=>process.exit(1))"]
-
-CMD ["node", "--import", "tsx", "services/telegram-bridge/src/server.ts"]
+# Ինչ է անում այս ֆայլը. Telegram → Cloudflare համաժամեցման կոնտեյներ (VPS-ի տարբերակ,
+# deployment/docker-compose.yml)։ Հիմնական համաժամեցումը GitHub Actions-ում է (cloud-sync.yml)։

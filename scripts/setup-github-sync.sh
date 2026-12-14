@@ -12,7 +12,6 @@ echo "1/4  Telegram API keys → GitHub secrets"
 for key in TELEGRAM_API_ID TELEGRAM_API_HASH; do
   printf %s "$(value "$key")" | gh secret set "$key"
 done
-openssl rand -hex 32 | gh secret set TELEGRAM_BRIDGE_SHARED_SECRET
 
 echo "2/4  Non-secret settings → GitHub variables"
 gh variable set TELEGRAM_CONTENT_CHAT_ID --body "$(value TELEGRAM_CONTENT_CHAT_ID)"
@@ -26,3 +25,6 @@ echo "4/4  New Telegram session for GitHub (phone, code, 2FA are asked by Telegr
 pnpm -s telegram:authorize --github-secret
 
 echo "Done. Start a first run with: gh workflow run cloud-sync.yml"
+
+# Ինչ է անում այս ֆայլը. մեկ անգամ կարգավորում է GitHub-ի ժամային համաժամեցումը (Telegram-ի բանալիներ,
+# Cloudflare token, Telegram session)։ Ձեռքով է աշխատեցվում, տես docs/github-sync.md։

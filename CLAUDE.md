@@ -28,6 +28,7 @@ Each chat has one lane and one work file in `docs/work/`:
 | Բագեր | Things that are broken on the site, Mini App or bot | `docs/work/bugs.md` |
 | Նոր հնարավորություններ | New features, pages, design, content tools | `docs/work/features.md` |
 | Ինտեգրացիաներ | Telegram group and bot settings, BotFather, Google, Cloudflare, email | `docs/work/integrations.md` |
+| Մաքրում | Cleanup and refactor with no visible change, one small step at a time | `docs/work/refactor.md` |
 
 `docs/work/README.md` is the shared overview (lanes, decisions everyone must know).
 
@@ -80,6 +81,22 @@ one line that they are ready for production.
 6. Never force-push `staging` or `main`. If the push trigger lags,
    `gh workflow run deploy.yml --ref <branch>`. Docs-only changes (`*.md`, `docs/**`) don't deploy;
    work-file and rule changes still go to `main` (PR) so every chat sees them.
+
+## Clean code (owner's decision, 2026-12-12)
+
+The owner writes no code; every line here is written by AI chats, so they must keep it tidy.
+- **A file is at most 200 lines** (components, routes, `*.server.ts`, utils, CSS files). Near the
+  limit, split it by responsibility: a route keeps `loader`/`action`/`meta` and the page shell;
+  server logic goes to `app/data/<name>.server.ts`, pure helpers to `app/utils/`, UI pieces to
+  `app/components/<area>/`. Never add lines to a file already over 200: split first, in its own step.
+- **File footer (owner's decision, 2026-12-12):** every file you touch ends with a short Armenian comment
+  «Ինչ է անում այս ֆայլը» — what the file does and who calls it, so a new teammate is not lost. Keep it true when the file changes. The footer is allowed even in a file over 200 lines (those get split later anyway).
+- One helper, one place: before writing a small function (date, cookie, format, theme), `grep` for an
+  existing one and import it. Don't copy it into a second file.
+- No dead code: no unused files, exports, flags or commented-out code. A flag that is off for good is
+  removed with its code (ask the owner first).
+- A refactor never changes how the site looks or behaves. It goes in its own small branch with
+  checks green, never mixed with a feature or a fix. The step list and progress: `docs/work/refactor.md`.
 
 ## Saving tokens (the owner's weekly limit runs out)
 

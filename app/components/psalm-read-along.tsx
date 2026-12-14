@@ -1,18 +1,11 @@
 import { Check, PencilLine, RotateCcw, SkipForward, X } from "lucide-react";
-import { psalmLines, verseNumber } from "../utils/psalm-verses";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-type Timings = Array<number | null>;
-
-function formatSeconds(value: number) {
-  const minutes = Math.floor(value / 60);
-  return `${minutes}:${String(Math.floor(value % 60)).padStart(2, "0")}`;
-}
-
-function currentAudio() {
-  // Ներքևի գոտու (այլ էջից եկած) ձայնագրությունը այս սաղմոսինը չէ։
-  return document.querySelector<HTMLAudioElement>("audio:not(.audio-dock-audio)");
-}
+import { useVerseBar } from "./psalm-read-along/bar";
+import { useFollowAudio } from "./psalm-read-along/follow";
+import { usePsalmPopup } from "./psalm-read-along/popup";
+import { usePsalmVerses } from "./psalm-read-along/verses";
+import { currentAudio, formatSeconds, type Timings } from "./psalm-read-along/audio";
 
 /**
  * A psalm's text, verse by verse, following its recording: while the audio plays, the verse
@@ -33,26 +26,7 @@ export function PsalmReadAlong({ text, materialId, timings: savedTimings, canMar
   /** false՝ համարներ չունեցող տեքստ (աղոթք). ամեն տողը առանձին մաս է, որը հետևում է ձայնին։ */
   numbered?: boolean;
 }) {
-  // Սաղմոսը՝ գրադարանի կանոնով (վերնագիր, համարներ, ենթավերնագրեր), իսկ մնացածը՝ տող առ տող։
-  const parsed = useMemo(() => (numbered
-    ? psalmLines(text).filter((line) => line.kind !== "label")
-    : text.split("\n").map((line) => line.trim()).filter(Boolean).map((line) => ({ text: line, kind: "verse" as const }))), [numbered, text]);
-  const lines = useMemo(() => parsed.map((line) => line.text), [parsed]);
-  // Only numbered verses are marked and followed ("1 Երանելի է…"); the title, the psalm number and
-  // the superscription are not. Numbering may start at 2; an unnumbered line after a verse belongs to it.
-  const { verseOf, verseCount, verseNumbers } = useMemo(() => {
-    const map: number[] = [];
-    const numbers: number[] = [];
-    let current = -1;
-    for (const line of parsed) {
-      // Առանց համարների տեքստում ամեն տողն ինքն է «համարը»։
-      const number = line.kind === "verse" ? (numbered ? verseNumber(line.text) : current + 2) : null;
-      if (number) { current += 1; numbers.push(Number(number)); }
-      // Superscription and headings belong to no verse; a continuation to the verse before it.
-      map.push(line.kind === "verse" || line.kind === "continuation" ? current : -1);
-    }
-    return { verseOf: map, verseCount: current + 1, verseNumbers: numbers };
-  }, [numbered, parsed]);
+  const { parsed, lines, verseOf, verseCount, verseNumbers } = usePsalmVerses(text, numbered);
   const [timings, setTimings] = useState<Timings | null>(savedTimings && savedTimings.length === verseCount ? savedTimings : null);
   const estimated = useMemo(() => {
     const lengths = Array.from({ length: verseCount }, () => 0);
@@ -84,27 +58,7 @@ export function PsalmReadAlong({ text, materialId, timings: savedTimings, canMar
     return index;
   }, [draft, estimated, marking, timings]);
 
-  useEffect(() => {
-    const update = (event: Event) => {
-      const audio = event.target;
-      if (!(audio instanceof HTMLAudioElement) || !Number.isFinite(audio.duration) || audio.duration <= 0) return;
-      if (audio.classList.contains("audio-dock-audio")) return;
-      if (audio.paused && event.type !== "seeked") { if (!marking && (event.type === "pause" || event.type === "ended")) setActive(-1); return; }
-      const index = indexAt(audio);
-      setActive((current) => {
-        if (current !== index && !audio.paused) {
-          const element = lineRefs.current[verseOf.indexOf(index)];
-          const rect = element?.getBoundingClientRect();
-          // Keep the verse in view without yanking the page while the reader looks elsewhere.
-          if (element && rect && (rect.top < 80 || rect.bottom > window.innerHeight - 160)) element.scrollIntoView({ behavior: "smooth", block: "center" });
-        }
-        return index;
-      });
-    };
-    const types = ["timeupdate", "play", "pause", "ended", "seeked"];
-    for (const type of types) document.addEventListener(type, update, true);
-    return () => { for (const type of types) document.removeEventListener(type, update, true); };
-  }, [indexAt, marking, verseOf]);
+  useFollowAudio({ indexAt, marking, verseOf, setActive, lineRefs });
 
   const startMarking = () => {
     setDraft(timings ? [...timings] : Array.from({ length: verseCount }, () => null));
@@ -157,20 +111,6 @@ export function PsalmReadAlong({ text, materialId, timings: savedTimings, canMar
     setMessage(starts ? "Պահված է։ Հիմա տեքստը կհետևի ձայնին ճշգրիտ։" : "Նշումները ջնջված են։");
   };
 
-  // The verse lit for a moment (a shared link «/psalms/22#3»), an index into the numbered verses.
-  const [selected, setSelected] = useState<number | null>(null);
-  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const closePopup = useCallback(() => {
-    if (closeTimer.current) clearTimeout(closeTimer.current);
-    closeTimer.current = setTimeout(() => setSelected(null), 380);
-  }, []);
-  const openPopup = useCallback((index: number) => {
-    if (closeTimer.current) clearTimeout(closeTimer.current);
-    setSelected(index);
-  }, []);
-  useEffect(() => () => { if (closeTimer.current) clearTimeout(closeTimer.current); }, []);
-
-
   const listenFrom = (index: number) => {
     const audio = currentAudio();
     if (!audio) return;
@@ -181,39 +121,7 @@ export function PsalmReadAlong({ text, materialId, timings: savedTimings, canMar
     else { audio.addEventListener("loadedmetadata", seek, { once: true }); void audio.play().catch(() => undefined); }
   };
 
-  // A shared verse ("/psalms/22#3"): light it for a moment.
-  useEffect(() => {
-    const number = Number(window.location.hash.slice(1));
-    const index = Number.isInteger(number) && number > 0 ? verseNumbers.indexOf(number) : -1;
-    if (index < 0) return;
-    openPopup(index);
-    lineRefs.current[verseOf.indexOf(index)]?.scrollIntoView({ block: "center" });
-    const timer = setTimeout(closePopup, 3_000);
-    return () => clearTimeout(timer);
-  }, [closePopup, openPopup, verseNumbers, verseOf]);
-
-  // Նշման պատուհանի «▶ Լսել» (components/highlight-layer.tsx)՝ այս համարից։
-  useEffect(() => {
-    const onListen = (event: Event) => {
-      const index = verseNumbers.indexOf(Number((event as CustomEvent<{ verse: number }>).detail?.verse));
-      if (index >= 0) listenFrom(index);
-    };
-    window.addEventListener("psalm-listen", onListen);
-    return () => window.removeEventListener("psalm-listen", onListen);
-  });
-
-  // A tap outside the verses and the popup, or Escape, closes the popup.
-  useEffect(() => {
-    if (selected === null) return;
-    const onDown = (event: PointerEvent) => {
-      if (event.target instanceof Element && event.target.closest("[data-verse-popup], .psalm-lines [data-verse]")) return;
-      closePopup();
-    };
-    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") closePopup(); };
-    document.addEventListener("pointerdown", onDown);
-    document.addEventListener("keydown", onKey);
-    return () => { document.removeEventListener("pointerdown", onDown); document.removeEventListener("keydown", onKey); };
-  }, [closePopup, selected]);
+  const { selected } = usePsalmPopup({ verseNumbers, verseOf, lineRefs, listenFrom });
 
   const onLineClick = (lineIndex: number) => {
     const index = verseOf[lineIndex];
@@ -230,29 +138,7 @@ export function PsalmReadAlong({ text, materialId, timings: savedTimings, canMar
 
   const following = active >= 0;
 
-  // Ընթացիկ համարի ոսկե գիծը մեկ տարր է, որ սահուն սահում է տողից տող (ինչպես ներդիրներում),
-  // ոչ թե անջատվում մի տողում ու միանում մյուսում։
-  const barRef = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const bar = barRef.current;
-    if (!bar) return;
-    const place = () => {
-      const rows = lineRefs.current.filter((element, index) => element && verseOf[index] === active) as HTMLElement[];
-      if (!following || !rows.length) { bar.style.opacity = "0"; return; }
-      const top = rows[0].offsetTop;
-      const last = rows[rows.length - 1];
-      const hidden = bar.style.opacity !== "1";
-      // Առաջին անգամ հայտնվելիս գիծը տեղում է երևում, չի սահում վերևից։
-      if (hidden) bar.style.transition = "none";
-      bar.style.transform = `translate3d(0, ${top}px, 0)`;
-      bar.style.height = `${last.offsetTop + last.offsetHeight - top}px`;
-      if (hidden) { void bar.offsetHeight; bar.style.transition = ""; }
-      bar.style.opacity = "1";
-    };
-    place();
-    window.addEventListener("resize", place);
-    return () => window.removeEventListener("resize", place);
-  }, [active, following, verseOf]);
+  const barRef = useVerseBar({ lineRefs, verseOf, active, following });
 
   const button = "inline-flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-control border px-3 text-[12.5px] font-bold disabled:opacity-50";
   return (
@@ -304,3 +190,6 @@ export function PsalmReadAlong({ text, materialId, timings: savedTimings, canMar
   );
 }
 
+
+// Ինչ է անում այս ֆայլը. սաղմոսի (կամ աղոթքի) տեքստը, որը հետևում է ձայնագրությանը (վառվող համար, ոսկե գիծ, համարի պատուհան),
+// և խմբագրի «նշման» ռեժիմը (երբ է սկսվում ամեն համարը)։ Մասերը՝ psalm-read-along/ թղթապանակում։ Կանչում է app/routes/material.tsx-ը։

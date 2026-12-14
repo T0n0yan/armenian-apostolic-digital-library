@@ -1,6 +1,7 @@
 import { createRemoteJWKSet, jwtVerify } from "jose";
 
 import { safeReturnPath } from "../utils/return-path";
+import { readCookie } from "./auth-helpers";
 import { env } from "cloudflare:workers";
 
 // Google-ի հրապարակային բանալիները՝ ID token-ի ստորագրությունը ստուգելու համար (defense-in-depth)։
@@ -34,15 +35,6 @@ function redirectUri(request: Request) {
 
 /** Only paths on this site, so the return address can't send the reader elsewhere. */
 export { safeReturnPath } from "../utils/return-path";
-
-function readCookie(request: Request, name: string) {
-  const header = request.headers.get("cookie") ?? "";
-  for (const part of header.split(";")) {
-    const [key, ...rest] = part.trim().split("=");
-    if (key === name) return rest.join("=");
-  }
-  return null;
-}
 
 function stateCookie(request: Request, value: string, maxAge: number) {
   const secure = new URL(request.url).protocol === "https:" ? "; Secure" : "";
@@ -117,3 +109,6 @@ export async function finishGoogleSignIn(request: Request) {
   } : null;
   return { profile, returnTo: safeReturnPath(saved.returnTo ?? null), clearState };
 }
+
+// Ինչ է անում այս ֆայլը. Google-ով մուտքը՝ սկիզբ (state cookie) և վերադարձ (ID token-ի ստուգում)։
+// Կանչում են app/routes/auth-google.ts և auth-google-callback.ts route-երը։

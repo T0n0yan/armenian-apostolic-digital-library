@@ -18,6 +18,7 @@ import { clergyName, CLERGY_RANKS } from "../utils/clergy-titles";
 import { findMyPosition, type LocationFailure } from "../utils/my-location";
 import { ACTIVE_LABELS, parseCoordinates, PLACE_KINDS, type PlaceKind } from "../utils/places";
 import { ACCESS_PARTS, accessButton, type AccessKey } from "../utils/place-answers";
+import { PLACE_REGIONS, splitRegion } from "../utils/place-regions";
 
 type Bindings = { DB: D1Database; MEDIA: R2Bucket };
 
@@ -60,7 +61,8 @@ const SERVING_KINDS = new Set<PlaceKind>(["church", "monastery", "complex"]);
 
 const LOCATION_FAILURES: Record<LocationFailure, string> = {
   denied: "Տեղորոշման թույլտվություն չկա։ Տեղադրեք Google Maps-ի հղումը ներքևում։",
-  unavailable: "Չհաջողվեց որոշել տեղը։ Տեղադրեք Google Maps-ի հղումը ներքևում։",
+  unavailable: "Միացրեք հեռախոսի տեղորոշումը (GPS) և փորձեք կրկին, կամ տեղադրեք Google Maps-ի հղումը ներքևում։",
+  timeout: "Տեղը ժամանակին չորոշվեց։ Փորձեք կրկին կամ տեղադրեք Google Maps-ի հղումը ներքևում։",
   unsupported: "Այս բրաուզերը չի որոշում տեղը։ Տեղադրեք Google Maps-ի հղումը ներքևում։",
 };
 
@@ -209,7 +211,14 @@ export default function PlaceNew({ loaderData }: Route.ComponentProps) {
               <Check aria-hidden="true" size={15} /> Տեղը գտնված է՝ {point.latitude.toFixed(5)}, {point.longitude.toFixed(5)} · ստուգել քարտեզում ↗
             </a>
           ) : null}
-          <input className={fieldControl} name="region" placeholder="Մարզ, բնակավայր (եթե չգրեք, կլրացվի ինքնաբերաբար)" maxLength={120} defaultValue={target?.region} />
+          {/* Մարզը՝ միայն 11-ից (ազատ տեքստը «Գ. Առինջ»-ի պես առանձին «մարզ» էր դառնում)։ Չընտրեք՝ կորոշվի տեղից։ */}
+          <div className="grid gap-2 sm:grid-cols-2">
+            <select className={fieldControl} name="regionCode" defaultValue={target ? splitRegion(target.region).code ?? "" : ""} aria-label="Մարզ">
+              <option value="">Մարզ՝ ինքնաբերաբար (ըստ տեղի)</option>
+              {PLACE_REGIONS.map((region) => <option key={region.code} value={region.code}>{region.name}</option>)}
+            </select>
+            <input className={fieldControl} name="settlement" placeholder="Բնակավայր (ոչ պարտադիր)" maxLength={80} defaultValue={target ? splitRegion(target.region).settlement : ""} aria-label="Բնակավայր" />
+          </div>
           {problem(errors.location)}
         </Step>
 

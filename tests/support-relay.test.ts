@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { readerIdFrom, registeredHeader, relayedText, relayHeader, SUPPORT_PROMPTS, supportHeader, supportKindFor } from "../app/utils/support-relay";
+import { hasReaderContent, readerIdFrom, registeredHeader, relayedText, relayHeader, SUPPORT_PROMPTS, supportHeader, supportKindFor } from "../app/utils/support-relay";
 
 test("a relayed message carries the reader's id, and only that id is read back", () => {
   const header = supportHeader("support", { id: 123456789, first_name: "Արամ", username: "aram" });
@@ -35,4 +35,14 @@ test("a reader who signed in goes to the registered topic with where they came f
   assert.equal(registeredHeader({}, { id: 5, first_name: "Աննա" }), "🆕 Գրանցվեց (կայք) · Աննա · #u5");
   assert.equal(registeredHeader({ from_request: true }, { id: 6, first_name: "Zoy", username: "zoy" }), "🆕 Գրանցվեց (Mini App) · Zoy @zoy · #u6");
   assert.equal(readerIdFrom(registeredHeader({}, { id: 5 })), 5);
+});
+
+test("Telegram-ի ծառայողական նշանները (կայքում մուտք՝ connected_website) հարց չեն", () => {
+  const from = { id: 986156184, first_name: "Մարտին" };
+  assert.equal(hasReaderContent({ chat: { id: 1 }, from, connected_website: "apostolic.am" }), false);
+  assert.equal(hasReaderContent({ chat: { id: 1 }, from, write_access_allowed: {} }), false);
+  assert.equal(hasReaderContent({ chat: { id: 1 }, from, text: "" }), false);
+  assert.equal(hasReaderContent({ chat: { id: 1 }, from, text: "Բարև" }), true);
+  assert.equal(hasReaderContent({ chat: { id: 1 }, from, sticker: {} }), true);
+  assert.equal(hasReaderContent({ chat: { id: 1 }, from, photo: [] }), true);
 });
