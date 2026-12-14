@@ -207,7 +207,6 @@ export type GuideInput = NonNullable<ReturnType<typeof guideInput>>;
 export const GUIDE_TOOLS: Array<{ to: string; title: string; note: string }> = [
   { to: "/admin/questions", title: "Հարց ու պատասխան", note: "Հարցեր և «ինչ էին փնտրում ու չգտան»" },
   { to: "/admin/calendar", title: "Տոնացույց", note: "Ուղղումներ՝ ըստ Մայր Աթոռի տոնացույցի" },
-  { to: "/admin/patarag", title: "Պատարագամատույց", note: "Տեքստ, ձայնագրություն, տողերի ժամանակներ" },
   { to: "/admin/hymns", title: "Շարականներ", note: "Տոն, ժամ, ձայնեղանակ, կատարող, ձայնագրություն" },
 ];
 
@@ -236,3 +235,5 @@ export function parseGuideMore(input: string): GuideMore {
   flush();
   return result;
 }
+
+// Ինչ է անում այս ֆայլը. ուղեցույցների (guides) տիպերը, հասցեները և ադմինի քարտերը. կանչում են /church և /admin/guides էջերը։
