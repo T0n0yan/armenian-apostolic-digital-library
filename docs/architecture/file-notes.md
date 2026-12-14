@@ -267,6 +267,7 @@
 - `app/components/home-title.tsx` — Գլխավոր էջի վերնագիրը և կնիքը։
 - `app/components/infinite-load-controls.tsx` — «Բեռնել ավելին» և ոլորելիս ավտոմատ բեռնում։
 - `app/components/install-prompt.tsx` — «Տեղադրել հավելվածը» առաջարկը։
+- `app/components/install-prompt/detect.ts` — Սարքի և բրաուզերի որոշումը (Telegram, iPhone, տեղադրված հավելված), վերջերս փակե՞լ է։
 - `app/components/links-editor.tsx` — Հղումների խմբագիր (ադմին)։
 - `app/components/location-help.tsx` — Տեղորոշումը միացնելու օգնությունը։
 - `app/components/material-action-sheet.tsx` — Նյութի գործողությունների պատուհանը (պահել, կիսվել, հիշեցում)։
@@ -294,6 +295,8 @@
 - `app/components/psalm-read-along.tsx` — Սաղմոսի տող առ տող ընդգծումը ձայնի հետ։
 - `app/components/read-mark.tsx` — «Կարդացել եմ / Լսել եմ» կոճակը։
 - `app/components/reading-calendar.tsx` — Կարդացածների օրացույցը։
+- `app/components/reading-calendar/day-entries.tsx` — Ընտրված օրվա կարդացած/լսած/դիտածների ցանկը։
+- `app/components/reading-calendar/grid.tsx` — Օրացույցի ցանցերը՝ ամիս և շաբաթներ։
 - `app/components/reminder-alarm.tsx` — Հիշեցման զանգը կայքում։
 - `app/components/reminder-button.tsx` — «Հիշեցնել» կոճակը։
 - `app/components/reminder-error.tsx` — Հիշեցման սխալի հաղորդագրությունը։
@@ -353,7 +356,7 @@
 - `app/utils/liturgy.ts` — Կիրակնօրյա հարցի ժամանակները, Զատկի օրը, Երևանի օրը։
 - `app/utils/local-day.ts` — Ընթերցողի տեղական օրը։
 - `app/utils/local-search.ts` — Հեռախոսում վերնագրերի արագ որոնում։
-- `app/utils/map-style.ts` — Քարտեզի տեսքը (գույներ, OpenFreeMap)։
+- `app/utils/map-style.ts` — Քարտեզի տեսքը (գույներ, OpenFreeMap) և ներկայիս թեման (`currentTheme`)։
 - `app/utils/material-path.ts` — Նյութի և բաժնի հասցեները (/psalms/22 և այլն)։
 - `app/utils/material-title.ts` — Նյութի վերնագիրը, սաղմոսի պիտակը, հոգևորականի անունը տեքստից։
 - `app/utils/media-playback.ts` — Նվագարկման վիճակը և պիտակը։
