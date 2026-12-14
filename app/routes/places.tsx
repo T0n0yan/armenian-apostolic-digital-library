@@ -317,7 +317,7 @@ export default function Places({ loaderData }: Route.ComponentProps) {
               lead={(near.status === "failed" ? near.failure : near.retry) === "denied" ? "Դրա համար «Իմ մոտակայքում»-ը չի աշխատում։" : undefined}
               retrying={near.status === "locating"}
               repeated={near.status === "failed" && near.repeated}
-              onRetry={() => void locate()}
+              onRetry={() => void locate()} onClose={stopNear}
             />
           ) : near.status === "on" ? (
             <p className="m-0 text-center text-[12px] text-faint">Ձեր տեղը մնում է միայն ձեր սարքում։</p>
@@ -387,3 +387,6 @@ export default function Places({ loaderData }: Route.ComponentProps) {
     </PageShell>
   );
 }
+
+// Ինչ է անում այս ֆայլը. /places էջը՝ սրբավայրերի քարտեզ, ֆիլտրեր, «Իմ մոտակայքում», որոնում և մարզերի ցանկ։
+// Երթուղին գրանցված է app/routes.ts-ում։ (Ֆայլը 200 տողից երկար է. բաժանելը refactor.md-ի հերթում է։)

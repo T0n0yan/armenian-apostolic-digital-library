@@ -671,7 +671,7 @@ html[data-daily-verse="off"] .daily-verse { display: none; }
   filter: drop-shadow(0 10px 22px rgb(40 20 10 / 22%));
 }
 /* On a wide screen the map stays a comfortable size in the middle, not the whole width. */
-@media (min-width: 860px) { .places-map-free { width: 100%; max-width: 1040px; margin-inline: auto; } .places-map-free .places-map { min-height: 560px; max-height: min(72svh, 780px); } }
+@media (min-width: 860px) { .places-map-free { width: 100%; max-width: 1040px; margin-inline: auto; } .places-map-free .places-map { min-height: 420px; max-height: min(65svh, 600px); border: 1px solid rgb(217 181 111 / 40%); } .places-map-free .places-map-zoom { top: 12px; left: 12px; } }
 .places-map-small .places-map {
   width: 100%; aspect-ratio: 16 / 10; touch-action: none; min-height: 220px; max-height: 360px;
   overflow: hidden; border: 1px solid rgb(217 181 111 / 40%); border-radius: var(--radius-card);
@@ -1191,3 +1191,6 @@ li[data-audio-playing] > a.paper-card.flex::after { top: 50%; right: 46px; trans
 .psalm-ring-fill { stroke: var(--gold-bright); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; animation: psalm-ring var(--ring-ms, 3s) linear forwards; }
 @keyframes psalm-ring { to { stroke-dashoffset: 0; } }
 @media (prefers-reduced-motion: reduce) { .psalm-ring { display: none; } }
+
+/* Ինչ է անում այս ֆայլը. կայքի ընդհանուր ոճերը (գույներ, քարտեր, քարտեզ, սաղմոսներ և այլն)։
+   Միացնում է app/root.tsx-ը։ Համակարգչում սրբավայրերի քարտեզը ունի բարակ շրջանակ և սահմանափակ բարձրություն։ */
