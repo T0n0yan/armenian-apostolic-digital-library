@@ -3,8 +3,6 @@ const DISMISS_DAYS = 30;
 export const SHOW_AFTER_MS = 12_000;
 /** An address with ?install=1 (a link to share) shows the prompt at once. */
 export const INSTALL_PARAM = "install";
-/** Dispatched by the menu's "Add to home screen" item; opens the prompt even if it was dismissed. */
-export const INSTALL_REQUEST_EVENT = "library:install";
 
 export type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: "accepted" | "dismissed" }> };
 type TelegramWebApp = { initData?: string };
@@ -54,4 +52,4 @@ export function isInAppBrowser() {
 }
 
 // Ինչ է անում այս ֆայլը. որոշում է, թե ինչ սարքում և բրաուզերում է բացված կայքը (Telegram Mini App, տեղադրված հավելված, iPhone, ներկառուցված բրաուզեր)
-// և արդյոք ընթերցողը վերջերս փակել է «Ավելացնել էկրանին» պատուհանը։ Կանչում են install-prompt.tsx-ը և (նրա միջով) site-nav.tsx-ը։
+// և արդյոք ընթերցողը վերջերս փակել է «Ավելացնել էկրանին» պատուհանը։ Կանչում է install-prompt.tsx-ը։

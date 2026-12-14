@@ -4,11 +4,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import DoveMark from "../assets/dove-mark.png";
 import {
-  DISMISS_KEY, INSTALL_PARAM, INSTALL_REQUEST_EVENT, type InstallEvent, type Mode, SHOW_AFTER_MS,
+  DISMISS_KEY, INSTALL_PARAM, type InstallEvent, type Mode, SHOW_AFTER_MS,
   isAppleDevice, isInAppBrowser, isInstalledApp, isTelegramMiniApp, recentlyDismissed,
 } from "./install-prompt/detect";
 
-export { INSTALL_REQUEST_EVENT, isInstalledApp, isTelegramMiniApp } from "./install-prompt/detect";
 
 
 // The browser fires beforeinstallprompt once, possibly before React mounts; keep it for later.
@@ -67,15 +66,12 @@ export function InstallPrompt() {
       if (!next || recentlyDismissed() || next === "manual") return;
       timer = window.setTimeout(() => open(currentMode()), SHOW_AFTER_MS);
     }, requested ? 800 : 1_500);
-    const onRequest = () => open(currentMode());
     // Chrome may allow installing only after the hint is already on screen: offer the button then.
     const onReady = () => setMode((current) => (current === "manual" ? "browser" : current));
-    window.addEventListener(INSTALL_REQUEST_EVENT, onRequest);
     window.addEventListener(INSTALL_READY_EVENT, onReady);
     return () => {
       window.clearTimeout(decide);
       if (timer) window.clearTimeout(timer);
-      window.removeEventListener(INSTALL_REQUEST_EVENT, onRequest);
       window.removeEventListener(INSTALL_READY_EVENT, onReady);
     };
   }, [open]);
@@ -156,4 +152,4 @@ export function InstallPrompt() {
 }
 
 // Ինչ է անում այս ֆայլը. «Ավելացնել հիմնական էկրանին» պատուհանը (բրաուզերի տեղադրման պատուհան, iPhone-ի հուշում, ձեռքով քայլեր)։
-// Սարքի որոշումը՝ install-prompt/detect.ts-ում։ Կանչում են root.tsx-ը (պատուհանը) և site-nav.tsx-ը (մենյուի կետը)։
+// Սարքի որոշումը՝ install-prompt/detect.ts-ում։ Կանչում է root.tsx-ը։
