@@ -14,6 +14,9 @@ importers:
 
   .:
     dependencies:
+      abcjs:
+        specifier: 6.7.3
+        version: 6.7.3
       big-integer:
         specifier: ^1.6.52
         version: 1.6.52
@@ -1019,6 +1022,9 @@ packages:
 
   '@webgpu/types@0.1.74':
     resolution: {integrity: sha512-lgiI4hbuLcI9unnm2cL/tvCaQU45dp0xcLWJh5uB/9MBGvIA4F8XIk7nSiBeg+K4xWGYwgZKn80LmERI5CxoTA==}
+
+  abcjs@6.7.3:
+    resolution: {integrity: sha512-yAf6kPrhwJuH4Amy1ZynX01rH74wWXJRULPpn4KpBur5aUr+NzZP9OZCNsN6thfH83NXJS00WB2mrg9hXNesbQ==}
 
   acorn-jsx@5.3.2:
     resolution: {integrity: sha512-rq9s+JNhf0IChjtDXxllJ7g41oZk5SlXtp0LHwyA5cejwn7vKmKp4pPri6YEePv2PU65sAsegbXtIinmDFDXgQ==}
@@ -2755,6 +2761,8 @@ snapshots:
       eslint-visitor-keys: 5.0.1
 
   '@webgpu/types@0.1.74': {}
+
+  abcjs@6.7.3: {}
 
   acorn-jsx@5.3.2(acorn@8.19.2):
     dependencies:
