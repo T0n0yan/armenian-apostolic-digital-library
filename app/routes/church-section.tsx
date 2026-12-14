@@ -17,12 +17,10 @@ const clean = (text: string) => text.replace(/\s*⚑\s*Ճշտել\.?/g, "").trim
 export async function loader({ params }: Route.LoaderArgs) {
   const section = churchSection(params.key);
   if (!section) throw new Response("Not Found", { status: 404 });
-  const topics = new Set<string>(section.topics);
-  const questions = topics.size ? await remember(env.DB, "church-questions", 60_000, () => listQuestions(env.DB)).catch(() => []) : [];
-  return {
-    section,
-    questions: questions.filter((item) => topics.has(item.topic)).map((item) => ({ id: item.id, question: item.question, answer: clean(item.answer) })),
-  };
+  const all = section.topics.length ? await remember(env.DB, "church-questions", 60_000, () => listQuestions(env.DB)).catch(() => []) : [];
+  // Հերթականությունը՝ ըստ բաժնի topics-ի (օր. մկրտություն → Հաղորդություն → պսակ), ոչ այբբենական
+  const questions = section.topics.flatMap((topic) => all.filter((item) => item.topic === topic));
+  return { section, questions: questions.map((item) => ({ id: item.id, question: item.question, answer: clean(item.answer) })) };
 }
 
 export function meta({ loaderData }: Route.MetaArgs) {
