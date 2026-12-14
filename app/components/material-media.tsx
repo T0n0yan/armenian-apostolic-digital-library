@@ -1,7 +1,7 @@
 import { AlertCircle, ChevronLeft, ChevronRight, FileText, Headphones, ImageIcon, LoaderCircle, Pause, Play, RotateCcw, RotateCw, SkipForward, Video, X } from "lucide-react";
 import { useDialogFocus } from "../hooks/use-dialog-focus";
 import { lockScroll } from "../utils/scroll-lock";
-import { followAdoptedAudio } from "../utils/adopted-audio";
+import { followAdoptedAudio, onlyActive } from "../utils/adopted-audio";
 import { createContext, memo, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type SyntheticEvent } from "react";
 import { createPortal } from "react-dom";
 import { Link, useLocation, useNavigate } from "react-router";
@@ -329,7 +329,7 @@ function StreamingMedia({ asset, kind, ratio, psalm: psalmProp }: { asset: Mater
     element.currentTime = position.time;
     if (position.play) void element.play().catch(() => {});
   };
-  const common = {
+  const common = onlyActive(elementRef, {
     src: sources[Math.min(sourceIndex, sources.length - 1)],
     controls: true,
     // Ձայնագրությունը չի բեռնվում, մինչև «Լսել» չսեղմեն (հեռախոսում սաղմոսի էջը 2.5 ՄԲ-ով
@@ -379,7 +379,7 @@ function StreamingMedia({ asset, kind, ratio, psalm: psalmProp }: { asset: Mater
       const canPlayType = browserCanPlay(element, asset.mimeType);
       setState((current) => mediaPlaybackStateForEvent(current, "error", { errorCode, canPlayType }));
     },
-  };
+  });
 
   return (
     <div ref={kind === "video" ? (posterRef as React.RefObject<HTMLDivElement>) : undefined} className={kind === "video" ? "overflow-hidden rounded-card border border-edge bg-[radial-gradient(circle_at_30%_20%,rgb(217_181_111/18%),transparent_55%),linear-gradient(150deg,#2a1633,#120a17)] shadow-card" : "grid min-w-0 gap-2.5"}>
