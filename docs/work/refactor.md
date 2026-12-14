@@ -66,7 +66,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 ## Հերթ
 
 ### Ա. Անվտանգության ցանց (միայն թեստեր, կայքը չի փոխվում)
-- [ ] Ա1. `scripts/smoke.mjs`-ին ավելացնել `/psalms/1`, `/psalms/1/1`, `/search?q=…`, `/places`, `/ognutyun`, `/og/card/psalms/1`, մեդիայի `HEAD`, `/api/search-index`։ Նախ ձեռքով ստուգել staging-ի և պռոդի վրա (ձախողումը rollback է անում)
+- [x] Ա1. `scripts/smoke.mjs`. սաղմոսի համարը, հղման քարտը (og:image), որոնումը, `/places`, `/ognutyun`, `/api/search-index` (հասցեները՝ էջերից, staging-ում `/psalms/1` չկա). մեդիան չի ստուգվում՝ այն գալիս է CDN-ից, ոչ թե Worker-ից, և նրա ձախողումը սխալ rollback կաներ
 - [x] Ա2. `tests/telegram-bridge.test.ts`-ը (1054 տող) բաժանված է 6 ֆայլի. `worker-integration.test.ts` (Miniflare, կայքը), `cloud-sync-import.test.ts`, `navigation-client.test.ts`, `async-lifecycle.test.ts`, `search-hits.test.ts`, օգնական `cloud-library-seed.ts`. `delayedValue`-ն՝ `worker-setup.ts`-ում։ Թեստերը բառացի են, 255 → 255։ `worker-integration.test.ts`-ը 542 տող է. մեկ թեստը միայնակ 438 տող է, առանց թեստը փոխելու չի կրճատվում
 - [x] Ա2բ (տիրոջ խնդրանքով). 438 տողանոց մեծ թեստը և SSR-ի ծանրաբեռնվածության թեստը նորից գրված են ավելի կարճ, նույն ստուգումներով. `library-pages`, `library-media`, `library-search`, `library-personal`, `library-load` (`*.test.ts`) և օգնական `library-worker.ts`. ամեն ֆայլ ≤131 տող։ Ամեն ֆայլի վերջում ստուգվում է, որ կայքը դրսից ոչինչ չի կանչել։ `worker-integration.test.ts`-ը չկա
 - [x] Ա3. Ինտեգրացիոն թեստ. մուտք (`/auth/telegram`, `/telegram/session`, `/auth/logout`)
