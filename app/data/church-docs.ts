@@ -28,7 +28,7 @@ export function churchDocs(guides: Guide[], questions: Array<{ id: number; quest
     if (topic.status === "soon") continue;
     const base = `/church/etiquette/${topic.slug}`;
     docs.push({ href: base, section: "Վարք եկեղեցում", title: topic.title, kind: "topic", aliases: words(base), summary: join(topic.description, topic.summary) });
-    for (const rule of topic.rules) docs.push({ href: `${base}#${rule.id}`, section: topic.title, title: rule.title, kind: "rule", summary: clean(rule.what), body: clean(rule.why) });
+    for (const rule of topic.rules) docs.push({ href: `${base}#${rule.id}`, section: topic.title, title: rule.title, kind: "rule", summary: clean(rule.what), body: clean([rule.why, ...(rule.more ?? []).flatMap((part) => [part.title, part.text])].join(" ")) });
     for (const [index, faq] of (topic.faq ?? []).entries()) docs.push({ href: `${base}#faq-${index}`, section: topic.title, title: faq.q, kind: "faq", summary: clean(faq.a) });
   }
 
