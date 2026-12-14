@@ -1,5 +1,14 @@
 let lastCleanupAt = 0;
 
+// Որոնման վիճակագրության բանալին։ Նախ՝ իր սեփականը (SEARCH_ANALYTICS_SECRET),
+// եթե դեռ դրված չէ՝ հինը (TELEGRAM_BRIDGE_SHARED_SECRET)։ Բանալի չկա՝ ոչինչ չի հաշվվում։
+// Երկուսն էլ secret են (wrangler.jsonc-ում չկան), ուստի Env տիպում չկան։
+type AnalyticsSecrets = { SEARCH_ANALYTICS_SECRET?: string; TELEGRAM_BRIDGE_SHARED_SECRET?: string };
+export function searchAnalyticsSecret(environment: object): string | undefined {
+  const secrets = environment as AnalyticsSecrets;
+  return secrets.SEARCH_ANALYTICS_SECRET?.trim() || secrets.TELEGRAM_BRIDGE_SHARED_SECRET?.trim() || undefined;
+}
+
 function hex(bytes: Uint8Array) {
   return [...bytes].map((value) => value.toString(16).padStart(2, "0")).join("");
 }
@@ -54,3 +63,8 @@ export async function recordSearchAggregate(
     ).run();
   }
 }
+
+// ── Ինչ է անում այս ֆայլը ──
+// Պահում է որոնման անանուն վիճակագրությունը (search_query_aggregates)՝ առանց հարցման տեքստի։
+// Հարցումը պահվում է միայն HMAC-ով (բանալին՝ searchAnalyticsSecret), օրական խմբերով, 90 օրից ջնջվում է։
+// Կանչում է /search էջը (app/routes/search.tsx)՝ միայն գրադարանի որոնման ժամանակ։
