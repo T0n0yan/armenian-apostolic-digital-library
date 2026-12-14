@@ -1,4 +1,4 @@
-// Պատարագամատույց (/patarag), միայն Սուրբ Պատարագը (Հոգեհանգիստը՝ ոչ). տվյալները՝ app/data/patarag-book.json (scripts/build-pataragamatuyc.mjs-ով՝
+// Պատարագամատույց (/liturgy), միայն Սուրբ Պատարագը (Հոգեհանգիստը՝ ոչ). տվյալները՝ app/data/patarag-book.json (scripts/build-pataragamatuyc.mjs-ով՝
 // docs/pataragamatuyc-ի md ֆայլերից), նկարներն ու նոտաները՝ public/patarag/*.webp։
 // Ծածուկ և չասվող տեքստը JSON-ում չկա։
 
@@ -233,3 +233,5 @@ export function bookletRow(row: BookRow, view: BookView, whole: boolean): { row:
   delete next.inc;
   return { row: next, cut: Boolean(row.inc) && !row.bk.v };
 }
+
+// Ինչ է անում այս ֆայլը. Պատարագամատույցի գրքի տիպերը և օգնականները (բաժիններ, նշաններ, նկարներ). կանչում են /liturgy էջը, որոնումը և թեստերը։
