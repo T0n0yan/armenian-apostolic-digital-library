@@ -1,6 +1,7 @@
 import { AlertCircle, ChevronLeft, ChevronRight, FileText, Headphones, ImageIcon, LoaderCircle, Pause, Play, RotateCcw, RotateCw, SkipForward, Video, X } from "lucide-react";
 import { useDialogFocus } from "../hooks/use-dialog-focus";
 import { lockScroll } from "../utils/scroll-lock";
+import { followAdoptedAudio } from "../utils/adopted-audio";
 import { createContext, memo, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type SyntheticEvent } from "react";
 import { createPortal } from "react-dom";
 import { Link, useLocation, useNavigate } from "react-router";
@@ -263,7 +264,7 @@ function StreamingMedia({ asset, kind, ratio, psalm: psalmProp }: { asset: Mater
       adoptedRef.current = true;
       elementRef.current = adopted;
       setActiveAudio(adopted);
-      return;
+      return followAdoptedAudio(adopted, setState);
     }
     setActiveAudio(element instanceof HTMLAudioElement ? element : null);
     // Նախորդ սաղմոսը ավարտվեց և բացեց այս էջը, բայց նվագարկիչը չհասավ՝ փորձել այստեղ։
