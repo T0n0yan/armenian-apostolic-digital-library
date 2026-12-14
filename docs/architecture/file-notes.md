@@ -287,12 +287,24 @@
 - `app/components/photo-upload-tiles.tsx` — Նկարների վերբեռնման սալիկներ (տոկոսով)։
 - `app/components/place-schedule.tsx` — Սրբավայրի ժամերի և մուտքի ընտրիչներ։
 - `app/components/places-map.tsx` — Սրբավայրերի քարտեզը (MapLibre)։
+- `app/components/places-map/buttons.tsx` — Քարտեզի վրա բացվող սրբավայրի քարտը, «Եղել եմ» և «Լրացնել» կոճակները։
+- `app/components/places-map/framing.ts` — Մարզի ֆիլտրից և «Իմ մոտակայքում»-ից հետո քարտեզի շրջանակումը։
+- `app/components/places-map/images.ts` — Նշանների նկարները (խաչ, լուսանկար, եկեղեցու նկար) և գույներ ըստ թեմայի։
+- `app/components/places-map/layers.ts` — Քարտեզի շերտերը և սեղմումները (load-ի ժամանակ)։
+- `app/components/places-map/loader.ts` — Բեռնման նկարը և քարտեզի ուշ բեռնումը։
+- `app/components/places-map/view.ts` — Քարտեզի տիպերը, պահված դիրքը և «մոտակայքի» օղակը։
 - `app/components/visitor-map.tsx` — Ադմինի «Որտեղից են մտնում» քարտեզը. Հայաստան (մարզեր, քաղաքներ) և Աշխարհ, տակը՝ ցանկեր։
+- `app/components/visitor-map/bar-list.tsx` — Այցելուների ցանկերը ոսկեգույն գծերով (առաջին 15-ը և «Այլ»)։
 - `app/components/prayer-layout-editor.tsx` — Աղոթքի ձևավորման խմբագիրը (ադմին)։
 - `app/components/prayer-layout-view.tsx` — Ձևավորված աղոթքը ցույց տալը։
 - `app/components/private-chat-presence.tsx` — Անձնական չատի «առցանց է» և չկարդացածների նշանը։
 - `app/components/private-chat.tsx` — Անձնական չատի պատուհանը։
 - `app/components/psalm-read-along.tsx` — Սաղմոսի տող առ տող ընդգծումը ձայնի հետ։
+- `app/components/psalm-read-along/audio.ts` — Սաղմոսի ձայնի օգնականներ (նշումների տիպ, 1:05 տեսք, էջի ձայնագրություն)։
+- `app/components/psalm-read-along/bar.ts` — Ընթացիկ համարի ոսկե գծի դիրքը։
+- `app/components/psalm-read-along/follow.ts` — Ձայնին հետևելը. ո՞ր համարն է կարդացվում։
+- `app/components/psalm-read-along/popup.ts` — Համարի պատուհանը (կիսված «#3», «▶ Լսել», փակվել)։
+- `app/components/psalm-read-along/verses.ts` — Տեքստի տողերն ու համարները։
 - `app/components/read-mark.tsx` — «Կարդացել եմ / Լսել եմ» կոճակը։
 - `app/components/reading-calendar.tsx` — Կարդացածների օրացույցը։
 - `app/components/reading-calendar/day-entries.tsx` — Ընտրված օրվա կարդացած/լսած/դիտածների ցանկը։
