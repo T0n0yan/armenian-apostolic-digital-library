@@ -40,7 +40,6 @@ export const CHURCH_ALIASES: Record<string, SearchWords> = {
     aliases: ["տոնացույց", "օրացույց", "տոներ", "պահքի օրեր", "այսօր ինչ տոն է", "ինչ տոն է", "tonacuyc", "oracuyc"],
     questions: ["այսօր ինչ տոն է", "երբ է տոնը", "այսօր պահք է"],
   },
-  "/church/patarag": { aliases: ["պատարագամատույց", "պատարագի տեքստ", "պատարագի խոսքերը", "patarag"], questions: ["ինչ են երգում պատարագին"] },
   "/church/hymnal": { aliases: ["շարականներ", "շարական", "հոգևոր երգեր", "sharakan"] },
   "/church/sacraments": {
     aliases: ["յոթ խորհուրդներ", "7 խորհուրդ", "խորհուրդներ", "խորհուրդ", "xorhurd"],
@@ -108,3 +107,5 @@ export const CHURCH_ALIASES: Record<string, SearchWords> = {
   "/church/structure": { aliases: ["եկեղեցու կառույց", "եկեղեցու մասեր", "սեղան", "բեմ", "գավիթ"], questions: ["ինչից է բաղկացած եկեղեցին"] },
   "/church/liturgy": { aliases: ["պատարագ", "սուրբ պատարագ", "patarag"], questions: ["ինչ է պատարագը", "ինչ է կատարվում պատարագին"] },
 };
+
+// Ինչ է անում այս ֆայլը. «Կարգեր և վարքեր»-ի որոնման հոմանիշներն ու հարցերը ըստ էջի. կարդում է church-docs.ts-ը (որոնում)։
