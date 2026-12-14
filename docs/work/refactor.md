@@ -113,7 +113,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 - [ ] `app/components/highlight-layer.tsx` — 543
 - [ ] `app/root.tsx` — 522 ⏸
 - [ ] `app/components/material-result-card.tsx` — 507 ⏸
-- [ ] `app/components/places-map.tsx` — 508
+- [x] `app/components/places-map.tsx` — 508 → 187 + `places-map/` 6 մաս (load-ի մարմինը և 2 hook՝ բառացի). կեղծ maplibre-ով 2000 փորձ, 0 տարբերություն, մուտացիաները նկատվել են — staging
 - [x] `app/utils/story-render.ts` — 471 → 17 + `app/utils/story-render/` (4000 պատահական համեմատություն, 0 տարբերություն)
 - [x] `services/telegram-bridge/src/wrangler-cloud-target.ts` — 463 → 4 մաս (կեղծ wrangler, 1500 փորձ, 0 տարբերություն) [#304](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/304)
 - [ ] `app/routes/admin-place.tsx` — 446 ⏸
@@ -135,7 +135,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 - [x] `app/data/places.server.ts` — 323 → 9 + `app/data/places/` 5 մաս (կեղծ D1/R2/Telegram, 4000 փորձ, 0 տարբերություն) staging
 - [ ] `app/routes/material.tsx` — 314 ⏸
 - [x] `shared/telegram-bridge-contract.ts` — 313 → 9 + `shared/telegram-bridge-contract/` (200000 կանչ, 0 տարբերություն)
-- [ ] `app/components/psalm-read-along.tsx` — 306
+- [x] `app/components/psalm-read-along.tsx` — 306 → 195 + `psalm-read-along/` 5 մաս (4 hook, մարմինները բառացի, effect-ների հերթականությունը նույնը). jsdom-ում կեղծ ձայնով 2000 փորձ, 0 տարբերություն, մուտացիաները նկատվել են — staging
 - [ ] `app/routes/place-new.tsx` — 304 ⏸
 - [x] `app/data/reminders.server.ts` — 291 → 3 մաս (կեղծ D1, 3000 փորձ, 0 տարբերություն) [#297](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/297)
 - [x] `services/telegram-bridge/src/mock-adapter.ts` — 284 → 3 մաս (3000 փորձ, 0 տարբերություն) [#302](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/302)
@@ -147,7 +147,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 - [x] `app/data/saved-materials.server.ts` — 228 → 2 մաս (2000 փորձ, 0 տարբերություն) [#299](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/299)
 - [x] `services/telegram-bridge/src/server.ts` — 223 (ջնջված, Դ1)
 - [x] `app/components/reading-calendar.tsx` — 218 → 113 + `reading-calendar/grid.tsx`, `day-entries.tsx` (jsdom, 2000 փորձ, 0 տարբերություն, 2 մուտացիա նկատվել է) — staging
-- [ ] `app/components/visitor-map.tsx` — 212
+- [x] `app/components/visitor-map.tsx` — 212 → 185 + `visitor-map/bar-list.tsx`; չօգտագործվող `radius`-ը հանված է (bundle-ում նույնն է) — staging
 - [ ] `app/components/settings-panel.tsx` — 212 ⏸
 - [ ] `app/components/page-layout.tsx` — 209 ⏸
 - [ ] `app/routes/place.tsx` — 205 ⏸
