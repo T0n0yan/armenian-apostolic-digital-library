@@ -934,9 +934,8 @@ flowchart TD
 ### Պատարագամատույց (`/liturgy`)
 
 Սուրբ Պատարագի ամբողջ տեքստը՝ եկեղեցում հետևելու համար (Հոգեհանգստյան կարգը տիրոջ որոշմամբ կայքում չկա)։ Առանձին էջ է,
-Production-ում D1 չի օգտագործում (միայն JSON)։ «Կարգեր և վարքեր»-ի `/church/patarag`-ից (`liturgy_lines`) կախված չէ։
-Հասցեն 2026-12-11-ից `/liturgy` է (կայքի մյուս հասցեների պես՝ անգլերեն). հին `/patarag`-ը 301-ով տանում է նորին
-(`routes/patarag-redirect.ts`), որ Telegram-ում կիսված հղումները չկոտրվեն։
+Production-ում D1 չի օգտագործում (միայն JSON)։ Հասցեն՝ միայն `/liturgy` (կայքի մյուս հասցեների պես՝ անգլերեն). հին `/patarag`-ը
+և «Կարգեր և վարքեր»-ի հին `/church/patarag`-ը ջնջված են 2026-12-14 (տիրոջ որոշում)։
 
 **Տիրոջ հաստատած տարբերակը (2026-12-11).** Տերը staging-ում ստուգեց ամբողջը սպիտակ գրքույկի հետ. այդ տարբերակը արտահանված է
 `app/data/patarag-saved.json`-ում (staging-ի `/patarag.data`-ից)։ Production-ը և staging-ը (մինչև խմբագրիչում նոր տարբերակ) ցույց են տալիս
@@ -1001,7 +1000,7 @@ flowchart LR
   MD["docs/pataragamatuyc/<br/>grabar/NNN.md, ashkharhabar/NNN.md"] -->|"node scripts/build-pataragamatuyc.mjs"| JSON["app/data/patarag-book.json (v2)<br/>տողեր, նոտաներ, «Որտե՞ղ ենք» պահեր"]
   SCANS["docs/pataragamatuyc/scans"] -->|"node scripts/build-pataragamatuyc-images.mjs<br/>(ImageMagick)"| WEBP["public/patarag/*.webp"]
   JSON -.->|"staging-ի խմբագրիչ → տիրոջ ստուգած տարբերակ"| SAVED["app/data/patarag-saved.json"]
-  SAVED --> SERVER["data/patarag-book.server.ts"] --> PAGE["routes/patarag.tsx<br/>/liturgy (/patarag → 301)"]
+  SAVED --> SERVER["data/patarag-book.server.ts"] --> PAGE["routes/patarag.tsx<br/>/liturgy"]
   PAGE --> SEARCH["utils/patarag-search.ts<br/>որոնում բրաուզերում"]
   WEBP --> PAGE
   ABC["docs/pataragamatuyc/notes/ID.abc"] -->|"նույն սկրիպտը → music[ID].abc"| JSON
