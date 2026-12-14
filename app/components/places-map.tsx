@@ -4,7 +4,7 @@ import { Link, useNavigate } from "react-router";
 
 import { ARMENIA_BORDER, ARMENIA_BOUNDS } from "../utils/armenia-border";
 import { ArmeniaOutline } from "./armenia-outline";
-import { MAP_PALETTES, mapStyle, type MapTheme } from "../utils/map-style";
+import { MAP_PALETTES, currentTheme, mapStyle, type MapTheme } from "../utils/map-style";
 import { circleRing, directionLinks, PLACE_KINDS, placeThumbUrl, type PlaceKind } from "../utils/places";
 import { useSignedIn } from "../utils/use-signed-in";
 import { SignInSheet } from "./sign-in-sheet";
@@ -20,7 +20,6 @@ export type MapPlace = {
 type MapLibre = typeof import("maplibre-gl");
 type MapInstance = import("maplibre-gl").Map;
 
-const currentTheme = (): MapTheme => (document.documentElement.dataset.theme === "dark" ? "dark" : "light");
 
 /** The card that slides up over the map when a church is tapped. */
 function PlaceCard({ place, onClose, visited, onToggleVisit, closing }: { place: MapPlace; onClose: () => void; visited: boolean; onToggleVisit: () => void; closing: boolean }) {
