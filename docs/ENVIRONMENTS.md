@@ -26,10 +26,11 @@ Deploys run on GitHub Actions (`.github/workflows/deploy.yml`) on every push:
 | `staging` | staging |
 | `main` | production |
 
-1. Work on a feature branch and open a pull request into `staging`. Merging it deploys staging
-   (tests → migrations → build → deploy).
-2. When staging is right, open a pull request from `staging` into `main`. Merging it deploys
-   production the same way.
+1. Each site section has its own branch from `main` (list: `docs/work/README.md`, «Կայքի բաժինները»).
+   Merge it into `staging`. That deploys staging (tests → migrations → build → deploy). This is the default.
+2. Only when the owner says so, open a pull request from **that section's branch** into `main`.
+   Merging it deploys production the same way; then merge `main` into `staging`.
+   Never merge `staging` into `main`: it holds unfinished sections (rules: `CLAUDE.md`).
 
 Each deploy applies that environment's new D1 migrations before the new code goes live, so a
 migration must keep working with the code still running until the deploy finishes.
@@ -67,6 +68,7 @@ Worker → Settings → Variables and Secrets) or with `wrangler secret put NAME
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | needed | set | Google sign-in |
 | `VAPID_PRIVATE_JWK` | set | set | Browser notifications |
 | `GITHUB_SYNC_TOKEN` | optional | set | Starting the sync every 30 minutes |
+| `SEARCH_ANALYTICS_SECRET` | to set | to set | Key for the anonymous search statistics (HMAC of the query). Until it is set, the old `TELEGRAM_BRIDGE_SHARED_SECRET` is used; with neither, nothing is counted |
 
 The Google client must list each site's `/auth/google/callback` address as an authorized
 redirect URI.

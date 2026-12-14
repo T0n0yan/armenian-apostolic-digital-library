@@ -1,9 +1,9 @@
 import { env } from "cloudflare:workers";
-import { Check, ImagePlus, LoaderCircle, LocateFixed, LogIn, MapPin, Plus, Send, Trash2, X } from "lucide-react";
+import { Check, ImagePlus, LoaderCircle, LocateFixed, LogIn, MapPin, Plus, Send, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { data, Link, useActionData, useNavigation, useSubmit } from "react-router";
 
-import { photoName, toWebp } from "../utils/image-webp";
+import { UploadTileView, usePhotoUploads } from "../components/photo-upload-tiles";
 import type { Route } from "./+types/place-new";
 import { getOptionalTelegramUser, requireSameOriginUserRequest, requireTelegramUser } from "../auth/telegram-user.server";
 import { RouteErrorPage } from "../components/error-page";
@@ -12,12 +12,13 @@ import { SiteNav } from "../components/site-nav";
 import { fieldControl, fieldHint, panelSection, primaryButton } from "../components/ui-styles";
 import { createWebPlace, openWebPlaces } from "../data/place-web.server";
 import { getPlace } from "../data/places.server";
-import { readWebPlace, WEB_PHOTO_LIMIT, type WebPlaceErrors } from "../utils/place-web-form";
+import { PHOTO_BYTES, readWebPlace, WEB_PHOTO_LIMIT, type WebPlaceErrors } from "../utils/place-web-form";
 import { rateKey, tooMany, withinRateLimit, type RateLimiter } from "../utils/rate-limit";
 import { clergyName, CLERGY_RANKS } from "../utils/clergy-titles";
 import { findMyPosition, type LocationFailure } from "../utils/my-location";
 import { ACTIVE_LABELS, parseCoordinates, PLACE_KINDS, type PlaceKind } from "../utils/places";
 import { ACCESS_PARTS, accessButton, type AccessKey } from "../utils/place-answers";
+import { PLACE_REGIONS, splitRegion } from "../utils/place-regions";
 
 type Bindings = { DB: D1Database; MEDIA: R2Bucket };
 
@@ -60,7 +61,8 @@ const SERVING_KINDS = new Set<PlaceKind>(["church", "monastery", "complex"]);
 
 const LOCATION_FAILURES: Record<LocationFailure, string> = {
   denied: "Տեղորոշման թույլտվություն չկա։ Տեղադրեք Google Maps-ի հղումը ներքևում։",
-  unavailable: "Չհաջողվեց որոշել տեղը։ Տեղադրեք Google Maps-ի հղումը ներքևում։",
+  unavailable: "Միացրեք հեռախոսի տեղորոշումը (GPS) և փորձեք կրկին, կամ տեղադրեք Google Maps-ի հղումը ներքևում։",
+  timeout: "Տեղը ժամանակին չորոշվեց։ Փորձեք կրկին կամ տեղադրեք Google Maps-ի հղումը ներքևում։",
   unsupported: "Այս բրաուզերը չի որոշում տեղը։ Տեղադրեք Google Maps-ի հղումը ներքևում։",
 };
 
@@ -114,12 +116,11 @@ export default function PlaceNew({ loaderData }: Route.ComponentProps) {
   const [location, setLocation] = useState(target ? `${target.latitude.toFixed(6)}, ${target.longitude.toFixed(6)}` : "");
   const [locating, setLocating] = useState<"idle" | "busy" | LocationFailure>("idle");
   const point = useMemo(() => parseCoordinates(location), [location]);
-  const [photos, setPhotos] = useState<Array<{ file: File; url: string }>>([]);
-  useEffect(() => () => photos.forEach((photo) => URL.revokeObjectURL(photo.url)), []); // eslint-disable-line react-hooks/exhaustive-deps
+  // Նկարները վերբեռնվում են ընտրելուն պես, ամեն մեկն իր առաջընթացով. ձևը ուղարկում է միայն բանալիները։
+  const uploads = usePhotoUploads("/places/new/photo", PHOTO_BYTES);
   const [clergy, setClergy] = useState<Array<{ role: string; name: string }>>([]);
   const [access, setAccess] = useState<Partial<Record<AccessKey, string>>>({});
   const [credit, setCredit] = useState<"name" | "anonymous">("name");
-  const [preparing, setPreparing] = useState(false);
   const top = useRef<HTMLDivElement>(null);
   useEffect(() => { if (answer) top.current?.scrollIntoView({ behavior: "smooth" }); }, [answer]);
 
@@ -165,23 +166,13 @@ export default function PlaceNew({ loaderData }: Route.ComponentProps) {
     }
   };
 
-  const addPhotos = (files: FileList | null) => {
-    const picked = [...(files ?? [])].filter((file) => file.type.startsWith("image/")).slice(0, WEB_PHOTO_LIMIT - photos.length);
-    setPhotos([...photos, ...picked.map((file) => ({ file, url: URL.createObjectURL(file) }))]);
-  };
+  const room = WEB_PHOTO_LIMIT - uploads.tiles.length;
 
-  // The photos go lighter, then the whole form as multipart.
-  const send = async (event: FormEvent<HTMLFormElement>) => {
+  // Նկարներն արդեն վերբեռնված են. ձևը գնում է իր դաշտերով և նկարների բանալիներով։
+  const send = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    form.delete("photos");
-    setPreparing(true);
-    for (const photo of photos) {
-      const blob = await toWebp(photo.file);
-      form.append("photos", blob, blob === photo.file ? photo.file.name : photoName(blob));
-    }
-    setPreparing(false);
-    void submit(form, { method: "post", encType: "multipart/form-data", preventScrollReset: true });
+    if (uploads.busy) return;
+    void submit(new FormData(event.currentTarget), { method: "post", encType: "multipart/form-data", preventScrollReset: true });
   };
 
   const serving = SERVING_KINDS.has(kind as PlaceKind);
@@ -220,26 +211,28 @@ export default function PlaceNew({ loaderData }: Route.ComponentProps) {
               <Check aria-hidden="true" size={15} /> Տեղը գտնված է՝ {point.latitude.toFixed(5)}, {point.longitude.toFixed(5)} · ստուգել քարտեզում ↗
             </a>
           ) : null}
-          <input className={fieldControl} name="region" placeholder="Մարզ, բնակավայր (եթե չգրեք, կլրացվի ինքնաբերաբար)" maxLength={120} defaultValue={target?.region} />
+          {/* Մարզը՝ միայն 11-ից (ազատ տեքստը «Գ. Առինջ»-ի պես առանձին «մարզ» էր դառնում)։ Չընտրեք՝ կորոշվի տեղից։ */}
+          <div className="grid gap-2 sm:grid-cols-2">
+            <select className={fieldControl} name="regionCode" defaultValue={target ? splitRegion(target.region).code ?? "" : ""} aria-label="Մարզ">
+              <option value="">Մարզ՝ ինքնաբերաբար (ըստ տեղի)</option>
+              {PLACE_REGIONS.map((region) => <option key={region.code} value={region.code}>{region.name}</option>)}
+            </select>
+            <input className={fieldControl} name="settlement" placeholder="Բնակավայր (ոչ պարտադիր)" maxLength={80} defaultValue={target ? splitRegion(target.region).settlement : ""} aria-label="Բնակավայր" />
+          </div>
           {problem(errors.location)}
         </Step>
 
         <Step number={4} title="Նկարներ" note={`Մինչև ${WEB_PHOTO_LIMIT} նկար։ Լավագույնն է, երբ ամբողջ շենքը երևում է։`}>
-          {photos.length ? (
+          {uploads.tiles.length ? (
             <div className="grid grid-cols-3 gap-2 min-[560px]:grid-cols-4">
-              {photos.map((photo, index) => (
-                <figure key={photo.url} className="relative m-0">
-                  <img className="aspect-square w-full rounded-control object-cover" src={photo.url} alt="" />
-                  <button type="button" aria-label="Հանել նկարը" onClick={() => { URL.revokeObjectURL(photo.url); setPhotos(photos.filter((_, at) => at !== index)); }}
-                    className="absolute top-1 right-1 grid size-7 cursor-pointer place-items-center rounded-full border-0 bg-[rgb(17_8_22/70%)] text-white"><X aria-hidden="true" size={15} /></button>
-                </figure>
-              ))}
+              {uploads.tiles.map((tile) => <UploadTileView key={tile.id} tile={tile} aspect="aspect-square" onRemove={() => uploads.remove(tile.id)} onRetry={() => uploads.retry(tile)} />)}
             </div>
           ) : null}
-          {photos.length < WEB_PHOTO_LIMIT ? (
+          {uploads.tiles.filter((tile) => tile.status === "done" && tile.key).map((tile) => <input key={tile.id} type="hidden" name="photoKeys" value={tile.key} />)}
+          {room > 0 ? (
             <label className="inline-flex min-h-11 w-fit cursor-pointer items-center gap-2 rounded-button border border-dashed border-[rgb(217_181_111/55%)] px-4 text-[14px] font-semibold text-gold-bright">
-              <ImagePlus aria-hidden="true" size={17} /> Ընտրել նկարներ
-              <input className="sr-only" type="file" accept="image/*" multiple onChange={(event) => { addPhotos(event.currentTarget.files); event.currentTarget.value = ""; }} />
+              <ImagePlus aria-hidden="true" size={17} /> {uploads.tiles.length ? "Ավելացնել ևս" : "Ընտրել նկարներ"}
+              <input className="sr-only" type="file" accept="image/*" multiple onChange={(event) => { const input = event.currentTarget; uploads.add([...(input.files ?? [])].slice(0, room)); input.value = ""; }} />
             </label>
           ) : null}
           {problem(errors.photos)}
@@ -296,9 +289,9 @@ export default function PlaceNew({ loaderData }: Route.ComponentProps) {
           {credit === "name" ? <input className={fieldControl} name="creditName" defaultValue={loaderData.name} maxLength={80} placeholder="Անունը, ինչպես երևա կայքում" /> : null}
         </Step>
 
-        <button className={`${primaryButton} min-h-12 justify-self-center px-8 text-[15px]`} type="submit" disabled={sending || preparing}>
-          {sending || preparing ? <LoaderCircle aria-hidden="true" size={18} className="animate-search-spin" /> : <Send aria-hidden="true" size={18} />}
-          {preparing ? "Պատրաստում եմ նկարները…" : sending ? "Ուղարկվում է…" : "Ուղարկել"}
+        <button className={`${primaryButton} min-h-12 justify-self-center px-8 text-[15px]`} type="submit" disabled={sending || uploads.busy}>
+          {sending || uploads.busy ? <LoaderCircle aria-hidden="true" size={18} className="animate-search-spin" /> : <Send aria-hidden="true" size={18} />}
+          {uploads.busy ? "Նկարները վերբեռնվում են…" : sending ? "Ուղարկվում է…" : "Ուղարկել"}
         </button>
         {loaderData.waiting ? <p className="m-0 text-center text-[12.5px] text-faint">Ձեր ուղարկածներից {loaderData.waiting}-ը դեռ դիտվում է թիմի կողմից։</p> : null}
       </form>

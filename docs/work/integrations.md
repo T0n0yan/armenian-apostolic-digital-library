@@ -1,9 +1,7 @@
 # Ինտեգրացիաներ
 
 ## Հիմա
-- 2026-10-28 — Տիրոջ ընտրությամբ macOS/WebStorm տեղական գործարկում. հրահանգները պատրաստ են, cloud-ում `npx`/local migrations/HTML պատասխանը ստուգված են, սպասում ենք Mac-ում գործարկման արդյունքին։
-- Անվճար պլանի օպտիմալացում և գլխավոր ադմինի օգտագործման վահանակ՝ `feat/free-tier-efficiency`, կոդ՝ `15a60ba`։ Push-ը հաջողված է, staging merge՝ `c0391b6` ([Deploy](https://github.com/T0n0yan/armenian-apostolic-digital-library/actions/runs/40739457560))։ Staging-ի build/tests/migrations/deploy-ը հաջող են (2026-10-28 17:51 UTC)։ Production-ի լիազորությունը տրված է, բայց GitHub API-ն PR ստեղծելիս `Forbidden` է վերադարձնում, իսկ live կայքերը՝ proxy CONNECT 403։ Հանձնում՝ [հաշվետվություն](../qa/FREE-TIER-REVIEW.md)։
-- Սրբավայրերի քարտեզ՝ `feat/places-map` (հանված է staging-ից 2026-10-23, տերը կվերադառնա)։ Staging DB-ում մնացել են 0028/0029 աղյուսակները և 9 փորձնական տեղ։
+Մաքրված է 2026-11-28/29-ին. WebStorm/macOS տեղական գործարկումը պետք չէ (տիրոջ որոշում, 11-29, `docs/qa/WEBSTORM-LOCAL.md`-ը հնացած է). անվճար պլանի վահանակը (`/admin/usage`) և սրբավայրերի քարտեզը արդեն production-ում են։
 
 ## Հերթ
 1. Telegram խմբի կարգավորումներ՝ անդամների ցուցակ, slow mode, հակասպամ (թեմաներն արդեն փակ են)։
@@ -13,20 +11,20 @@
 5. Տիրոջ Telegram հաշիվը և dav.tonoyan.90@gmail.com-ը production-ում ադմին դարձնել (/admin → «Կայքի ադմիններ», t0n0yan.contact@gmail.com-ով մտած)։
 6. Անդամների «բաց» թեմա (նկար/գրառում)՝ մնացած թեմաները փակ են։ Կոդ՝ այդ թեման չպետք է հայտնվի կայքում որպես բաժին (bridge-ը բոլոր թեմաները բերում է, `isNavigableCategory`)։ Անել թեման ստեղծելուց առաջ, staging-ում։ Նպատակը՝ սրբավայրերի քարտեզ (քարտեզը «Նոր հնարավորություններ»-ի հերթում է, ավելի ուշ)։
 7. `/admin/usage`-ի իրական թվերի համար՝ Cloudflare-ում առանձին Account Analytics Read token և Worker-ի գաղտնիքներ `CF_ANALYTICS_ACCOUNT_ID`, `CF_ANALYTICS_TOKEN` (պռոդ, ըստ ցանկության՝ staging)։ Տերը մուտքագրում է ինքը (ավելացրեց «Նոր հնարավորություններ»-ը, 2026-10-31)։
-8. Google Search Console՝ ավելացնել apostolic.am-ը, ուղարկել `https://apostolic.am/sitemap.xml`, գլխավոր էջի համար «Request indexing» (տերը մտնում է ինքը). Google-ում `apostolic.am` գրելիս կայքը դեռ չի երևում (ավելացրեց կայքի ստուգման չաթը, 2026-11-10)։
+9. **AI ռոբոտներ, տիրոջ որոշում (2026-11-29). թույլ տալ ընտրովի, Gemini-ին՝ նույնպես։** Cloudflare-ի «Block AI bots»-ը հիմա robots.txt-ում արգելում է բոլորին։ Թույլ տալ (պատասխանում և հղում են տալիս)՝ `Google-Extended` (Gemini), `OAI-SearchBot`, `ChatGPT-User`, `PerplexityBot`, `Claude-SearchBot`, `Claude-User`։ Արգելված թողնել (միայն ուսուցման համար են հավաքում)՝ `GPTBot`, `ClaudeBot`, `CCBot`, `Bytespider`, `meta-externalagent`, `Applebot-Extended`, `Amazonbot`, `cohere-ai` և այլն։ Տերը փոխում է ինքը Cloudflare dashboard-ում (apostolic.am → AI Crawl Control → Crawlers, ամեն մեկի համար Allow/Block)։ Հետո ստուգել `https://apostolic.am/robots.txt`-ը։ Կոդ չի պահանջվում։
 
 ## Արված
+- 2026-12-13 — IndexNow. նոր էջերը ավտոմատ Bing/Yandex-ին (`scripts/indexnow.ts`, `indexnow.yml`, պռոդի Deploy-ից և Cloud sync-ից հետո) — [#275](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/275)
+- 2026-12-13 — Google Search Console. apostolic.am-ը և sitemap-ը ավելացված են (տերը)։
 - 2026-10-23 — Բոտը գլխավոր խմբում ադմին է (Pin messages, Allow Groups-ը հետո անջատված)։ Ողջույնը նկարով և կոճակներով («Բացել Telegram-ում», «Բացել բրաուզերում», «Կապ մեզ հետ») հրապարակվեց և ամրացվեց առանց ծանուցման. տեքստը խմբագրվում է /admin → «Ողջույն խմբում» (`site_settings.group_welcome`) ([#36](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/36), [#39](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/39))։ Խմբի նկարագրությունը թարմացված է։
 - 2026-10-23 — Տիրոջ ցուցակը՝ օրվա ընթերցման նկարում միայն ենթավերնագիրը (չկա՝ ընթերցումները), «Լսել», հավելվածի լրիվ անունը, թռչնագրի նախաբեռնում, կարգավորումները մեկ տողով, footer-ի տարածություն, Կապ էջի հասցեի պատճենում, նոր աղավնի ամենուր (`scripts/build-brand-assets.py`) ([#28](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/28))։ «Բագեր» և «Նոր հնարավորություններ» չաթերը փակված էին, արվեց այստեղ։
 - 2026-10-23 — Սփորթ բոտով՝ /support, /contact → փակ Support խումբ (թեմաներ՝ Տեխնիկական 2, Հարցեր և առաջարկներ 7), ադմինի Reply-ը → օգտատիրոջը. staging-ում ստուգեց տերը ([#26](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/26))։
 - 2026-10-23 — BotFather՝ «Գրադարան» menu button և Main Mini App → https://apostolic.am։
 - 2026-10-23 — Support խումբը ստեղծված է (տերը)՝ Topics միացված, երկու բոտն էլ ադմին են (Delete messages, Manage topics)։
 - 2026-10-23 — BotFather `/setdomain`՝ staging բոտ → staging.apostolic.am, @armenian_apostolic_church_bot → apostolic.am. Telegram-ով մուտքը աշխատում է երկու կայքում էլ։
-- 2026-10-23 — Երեք էլ. հասցե կայքում՝ contact@ (հարցեր), support@ (տեխնիկական), info@ (պաշտոնական, գաղտնիություն). թողարկվեց #24-ով։
-- 2026-10-22 — Telegram խմբի բոլոր թեմաները փակված են (գրում են միայն ադմինները)։
-- 2026-10-21 — info@apostolic.am, դոմենը Cloudflare-ում, media.apostolic.am։
 
 ## Կարևոր մյուսների համար
+- 2026-12-13 — IndexNow-ի բանալին՝ `public/b2abc6515003d829feade99dabf0c584.txt` (գաղտնի չէ)։ Այն մի ջնջեք և մի վերանվանեք, այլապես Bing/Yandex-ը կմերժեն։
 - 2026-10-28 — Տիրոջ նոր պահանջը՝ հաշվիչների ակտիվացումը հետաձգել։ Ենթակառուցվածքային/production յուրաքանչյուր քայլից առաջ ներկայացնել կոնկրետ առաջարկը և սպասել տիրոջ ընտրությանը։ WebStorm local ուղեցույց՝ [WEBSTORM-LOCAL.md](../qa/WEBSTORM-LOCAL.md)։ Cloud-ում development սերվերը ստուգված է՝ գլխավոր/բաժին/նյութ HTTP 200, սակայն օգտագործողի համակարգչի գործարկումը դեռ չի ստուգվել։
 - 2026-10-28 — Անվճար պլանի աշխատանքի ամբողջ հանձնման փաստաթուղթը՝ [FREE-TIER-REVIEW.md](../qa/FREE-TIER-REVIEW.md)։ Նոր `/admin/usage` և `/admin/media-inventory` էջերը միայն owner-ին են։ Analytics-ի համար առանձին Worker secret է պետք. թվերը դեռ live չեն ստուգվել։ Backup workflow-ը առանց կարգավորման բաց է թողնվում։
 - Խմբի բոլոր թեմաները փակ են. «փակ» նշանակում է միայն «գրում են ադմինները», կայքում այն ցույց տալ պետք չէ։

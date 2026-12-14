@@ -214,7 +214,7 @@ test("from the review any answer can be added to, rewritten or left as it was", 
   assert.equal(toTeam(tg).length, 0);
 });
 
-test("the kind can be the reader's own words; the region is asked when the map can't find it", async () => {
+test("the kind can be the reader's own words; the region comes from the coordinates when the map can't find it", async () => {
   const { db, sqlite } = database();
   const tg = telegram();
   const saved = globalThis.fetch;
@@ -225,14 +225,25 @@ test("the kind can be the reader's own words; the region is asked when the map c
     ends(tg, PLACE_TEXT.askLocation);
     // Coordinates typed longitude first are turned round.
     await continuePlace(tg.call, db, topic, name("44.3365, 40.1600"));
-    ends(tg, PLACE_TEXT.askRegion);
-    await continuePlace(tg.call, db, topic, name("Արմավիրի մարզ, Զվարթնոց"));
+    // Nominatim-ը չպատասխանեց. մարզը՝ մարզերի սահմաններից, հարցը բաց է թողնվում։
     ends(tg, PLACE_TEXT.askPhotos);
     const row = sqlite.prepare("SELECT kind, kind_note, latitude, region FROM place_submissions").get() as Record<string, unknown>;
-    assert.deepEqual({ ...row }, { kind: "", kind_note: "Հեթանոսական տաճար", latitude: 40.16, region: "Արմավիրի մարզ, Զվարթնոց" });
+    assert.deepEqual({ ...row }, { kind: "", kind_note: "Հեթանոսական տաճար", latitude: 40.16, region: "Արմավիրի մարզ" });
   } finally {
     globalThis.fetch = saved;
   }
+});
+
+test("the region step takes only one of the 11 provinces («Գ. Առինջ» alone is asked again)", async () => {
+  const { db, sqlite } = database();
+  const tg = telegram();
+  await upToReview(tg, db);
+  await answerPlaceCallback(tg.call, db, topic, press("place:edit"));
+  await answerPlaceCallback(tg.call, db, topic, press("place:field:region"));
+  await continuePlace(tg.call, db, topic, name("Գ. Առինջ"));
+  ends(tg, PLACE_TEXT.regionHelp);
+  await continuePlace(tg.call, db, topic, name("Կոտայք, գ. Առինջ"));
+  assert.equal(sqlite.prepare("SELECT region FROM place_submissions").get()?.region, "Կոտայքի մարզ, Առինջ");
 });
 
 test("a place under renovation isn't asked for opening hours; the team gets it in General when the topic is gone", async () => {

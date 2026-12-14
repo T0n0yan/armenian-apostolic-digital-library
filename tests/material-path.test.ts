@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { categoryForSection, currentSection, isLibraryPath, materialIdFromShortPath, materialPath, parseItemSegment, sectionPath } from "../app/utils/material-path";
+import { categoryForSection, currentSection, isLibraryPath, materialIdFromShortPath, materialPath, sitePathForTelegramLink, parseItemSegment, sectionPath } from "../app/utils/material-path";
 
 test("materials get short English addresses by section, psalms by their number", () => {
   const id = "material_tg_n1002993860753_364";
@@ -72,4 +72,13 @@ test("աղոթքի SEO վերնագիրը վերցնում է բացահայտ �
   assert.equal(materialHeading(narrative, '', 'Աղոթքներ'), 'Հայր մեր');
   assert.notEqual(materialHeading('ԱՂՕԹՔ Ա', 'Առաջնորդի՛ր մեզ, Տէր Աստուած մեր', 'Աղոթքներ'), materialHeading('ԱՂՕԹՔ Ա', 'Պահպանիր մեզ քո խաղաղությամբ', 'Աղոթքներ'));
   assert.equal(materialHeading('ՃԱՆԱՊԱՐՀ ԳՆԱԼՈՒՑ ԱՌԱՋ', '', 'Աղոթքներ'), 'ՃԱՆԱՊԱՐՀ ԳՆԱԼՈՒՑ ԱՌԱՋ');
+});
+
+test("the group's Telegram post links open the same post on the site", () => {
+  assert.equal(sitePathForTelegramLink("https://t.me/armenian_apostolic_church/136/143"), "/post/143");
+  assert.equal(sitePathForTelegramLink("https://t.me/armenian_apostolic_church/526"), "/post/526");
+  assert.equal(sitePathForTelegramLink("t.me/armenian_apostolic_church/136/143?single"), "/post/143");
+  assert.equal(sitePathForTelegramLink("https://t.me/armenian_apostolic_church"), null);
+  assert.equal(sitePathForTelegramLink("https://t.me/armenian_apostolic_church_bot?start=x"), null);
+  assert.equal(sitePathForTelegramLink("https://t.me/other_group/5"), null);
 });

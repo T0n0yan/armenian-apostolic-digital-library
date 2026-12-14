@@ -36,6 +36,22 @@ export function supportHeader(kind: SupportKind, user: Reader) {
   return relayHeader(LABELS[kind], user);
 }
 
+/** Telegram-ի ծառայողական նշանը, երբ մարդը թույլ է տալիս բոտին գրել իրեն (մուտք կայք, Mini App)։ */
+export type WriteAccess = { from_request?: boolean; web_app_name?: string; from_attachment_menu?: boolean };
+
+/** Ինչ կարող է ուղարկել մարդը. մնացածը Telegram-ի ծառայողական նշաններ են (մուտք, թույլտվություն), ոչ թե հարց։ */
+const READER_CONTENT = ["text", "caption", "photo", "video", "document", "audio", "voice", "animation", "sticker", "video_note", "location", "venue", "contact", "poll", "dice", "story"];
+export function hasReaderContent(message: object) {
+  const fields = message as Record<string, unknown>;
+  return READER_CONTENT.some((key) => fields[key] !== undefined && fields[key] !== "");
+}
+
+/** Նոր գրանցվածի տողը «Գրանցվածներ» բաժնի համար. որտեղից է եկել, ով է և նրա id-ն։ */
+export function registeredHeader(access: WriteAccess, user: Reader) {
+  const where = access.from_request || access.web_app_name ? "Mini App" : access.from_attachment_menu ? "կցման մենյու" : "կայք";
+  return relayHeader(`🆕 Գրանցվեց (${where})`, user);
+}
+
 /** The /place conversation: what the reader is asked and the buttons that end it. */
 export const PLACE_TEXT = {
   start: [
@@ -49,7 +65,8 @@ export const PLACE_TEXT = {
   nameUnknown: "Եթե անունը չգիտեք, նկարագրեք կարճ, օրինակ՝ «Մատուռ Ագարակ գյուղի մոտ»։",
   askKind: "Ի՞նչ է սա։\n\nՀամալիր՝ մի քանի շինությունից բաղկացած տարածք, օրինակ՝ Մայր Աթոռ, Զվարթնոց։",
   kindHelp: "Ընտրեք ներքևի կոճակներից մեկը։",
-  askRegion: "Ո՞ր մարզում և բնակավայրում է։\nՕրինակ՝ Արմավիրի մարզ, Վաղարշապատ",
+  askRegion: "Ո՞ր մարզում է։ Ընտրեք կոճակներից կամ գրեք մարզը և բնակավայրը։\nՕրինակ՝ Արմավիրի մարզ, Վաղարշապատ",
+  regionHelp: "Մարզը չճանաչվեց։ Ընտրեք 11 մարզերից մեկը կոճակներից (կարող եք ավելացնել բնակավայրը՝ «Կոտայքի մարզ, Առինջ»)։",
   askLocation: [
     "Որտե՞ղ է գտնվում։",
     "",

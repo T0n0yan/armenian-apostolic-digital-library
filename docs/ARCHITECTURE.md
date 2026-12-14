@@ -181,8 +181,9 @@ sequenceDiagram
 
 - **Կայքի լուսավորություն (թեմա), տառաչափ, շարժում** (`app/utils/preferences.ts`, `theme.ts`). պահվում են բրաուզերում, էջը բացվում է արդեն ճիշտ գույնով (առանց «թարթման»)։ «Տառաչափ» (12–22, լռությամբ 16) տալիս է երկու փոփոխական. `--reading-size` (px, ընթերցանության տեքստը) և `--ui-scale` (`uiScale()` = max(1, արժեք/16), `html { font-size: calc(100% * var(--ui-scale)) }`), որ rem-ով գրված ամբողջ UI-ը մեծանա։ 16-ից փոքրը UI-ը չի փոքրացնում։ Ընթերցանության տեքստը px է, կրկնակի չի մեծանում։
 - **Մոմի ներածություն** (`candle-loader.tsx`). օրը մեկ անգամ այս սարքում (`localStorage` `library-loader-day`, Երևանի օրով, նույն ստուգումը `boot-script.ts`-ում). Telegram-ը Mini App-ի ամեն բացումը նոր session է համարում, դրա համար session-ով չէ։ Մատով սեղմելիս բացվում է 0,4 վրկ-ում։ Մոմի տակ տառ առ տառ ոսկեգույն գրվում է «…Ես ձեզ հետ եմ բոլոր օրերին, / մինչև աշխարհի վախճանը» (Մատթ. 28:20՝ Էջմիածնի Աստվածաշնչից, `VERSE_LINES`), ստորակետից հետո դադար, վերջին տառից 0,5 վրկ հետո լույսը բացում է էջը (ընդհանուր ~6 վրկ)։
-- **Edge cache-ը** (`workers/app.ts`, `handle()`). բանալին՝ հասցե + `contentVersion` (նոր/փոփոխված գրառում կամ «Թարմացնել կայքը») + Երևանի օր (էջերը «այսօր»-ով)։ 5 րոպե թարմ է. գրադարանի էջերը (բաժին, նյութ, գլխավոր) 24 ժամ պահվում են և տրվում են անմիջապես, իսկ նոր պատճենը պատրաստվում է ֆոնում։ Սրբավայրերը, որոնումը և մյուսները՝ միայն 5 րոպե։ Cookie ունեցող (մուտք գործած) ընթերցողի **առաջին բացման HTML-ը** cache չունի (root-ում անձնականն է). Worker-ը աշխատում է բազային մոտ (`placement: smart`, `wrangler.jsonc`)։
-- **Մուտք գործածների (Mini App) նավարկումը** (`app/utils/personal-data.ts`). կայքի ներսում բեռնվող էջի տվյալները (`<էջ>.data`, route-եր՝ `PUBLIC_DATA_ROUTES` `workers/app.ts`-ում. գլխավոր, բաժին, նյութ, համար) loader-ները **cookie չեն կարդում** (`isPageDataRequest`), ուստի բոլորի համար նույնն են և տրվում են Cloudflare-ի և հեռախոսի cache-ից։ Անձնականը (պահածներ, կարդացել եմ, նշված համարներ, հարցման ձայն, ադմինի իրավունքներ) բերվում է զուգահեռ՝ `/api/personal?kind=material|category&path=…` (`routes/personal-api.ts`, `private, no-store`), և `clientLoader`-ը միացնում է։ Անանուն ընթերցողը այդ հարցումը չի անում։ `tests/telegram-bridge.test.ts`-ը ստուգում է, որ երկու ընթերցողի և անանունի .data-ն բայթ առ բայթ նույնն է։ Նոր route-ը `PUBLIC_DATA_ROUTES`-ում՝ միայն եթե նրա loader-ը .data-ի համար ընթերցողին չի կարդում։ Ամեն պատասխան ունի `Server-Timing: edge;desc="hit|stale|miss|bypass", app;dur=…`։
+- **Edge cache-ը** (`workers/app/handle.ts` `handle()`, պահելը՝ `workers/app/edge-cache.ts`). բանալին՝ հասցե + `contentVersion` (նոր/փոփոխված գրառում կամ «Թարմացնել կայքը») + Երևանի օր (էջերը «այսօր»-ով)։ 5 րոպե թարմ է. գրադարանի էջերը (բաժին, նյութ, գլխավոր) 24 ժամ պահվում են և տրվում են անմիջապես, իսկ նոր պատճենը պատրաստվում է ֆոնում։ Սրբավայրերը, որոնումը և մյուսները՝ միայն 5 րոպե։ Cookie ունեցող (մուտք գործած) ընթերցողի **առաջին բացման HTML-ը** cache չունի (root-ում անձնականն է). Worker-ը աշխատում է բազային մոտ (`placement: smart`, `wrangler.jsonc`)։
+- **Worker-ի կոդը** (`workers/app.ts`, մուտք. `fetch`, `scheduled`, չատի հասցեներ, ռոբոտների հաշվարկ). մասերը՝ `workers/app/`. `handle` մեկ հարցման ճանապարհը (վերահղում, մեդիա, cache), `edge-cache` պահելը և տալը, `media` նկար/ձայն edge-ից, `security` գլխագրերը (CSP), `retry` կրկնակի փորձ և 503 էջը, `request-handler` React Router-ը։
+- **Մուտք գործածների (Mini App) նավարկումը** (`app/utils/personal-data.ts`). կայքի ներսում բեռնվող էջի տվյալները (`<էջ>.data`, route-եր՝ `PUBLIC_DATA_ROUTES` `workers/app/edge-cache.ts`-ում. գլխավոր, բաժին, նյութ, համար) loader-ները **cookie չեն կարդում** (`isPageDataRequest`), ուստի բոլորի համար նույնն են և տրվում են Cloudflare-ի և հեռախոսի cache-ից։ Անձնականը (պահածներ, կարդացել եմ, նշված համարներ, հարցման ձայն, ադմինի իրավունքներ) բերվում է զուգահեռ՝ `/api/personal?kind=material|category&path=…` (`routes/personal-api.ts`, `private, no-store`), և `clientLoader`-ը միացնում է։ Անանուն ընթերցողը այդ հարցումը չի անում։ `tests/library-personal.test.ts`-ը ստուգում է, որ երկու ընթերցողի և անանունի .data-ն բայթ առ բայթ նույնն է։ Նոր route-ը `PUBLIC_DATA_ROUTES`-ում՝ միայն եթե նրա loader-ը .data-ի համար ընթերցողին չի կարդում։ Ամեն պատասխան ունի `Server-Timing: edge;desc="hit|stale|miss|bypass", app;dur=…`։
 - **Ձայնագրությունը** (`material-media.tsx`) չի բեռնվում, մինչև «Լսել» (`preload="none"`), տևողությունը՝ Telegram-ի տվյալից։
 - **Նյութի էջը հիշողությունում** (`material.tsx` clientLoader, `"material-page"`). ընդհանուր տվյալը 5 րոպե, նույն էջի revalidate-ը միշտ սերվերից։ Քարտերի և սաղմոսի ցանցի հղումները `prefetch="intent"` են, իսկ նյութի հղմանը մատը դիպչելիս (`pointerdown`, ոլորելիս՝ ոչ) սկսվում է անձնականի հարցումը (`prefetchPersonal`, `root.tsx`)։
 - **Ոլորման դիրքը** (`<ScrollRestoration />`, `root.tsx`) հիշվում է պատմության ամեն քայլի համար. մենյուից կամ հղումով բացված էջը միշտ վերևից է, «հետ»-ը վերադարձնում է նույն տեղը։ Առաջ դիրքը հիշվում էր հասցեով, ու մենյուից բացված բաժինը բացվում էր նախորդ անգամվա կեսից (2026-11-25)։
@@ -210,10 +211,16 @@ flowchart TD
   VID --> R2W
 ```
 
+Պահեստը՝ `services/telegram-bridge/src/wrangler-cloud-target.ts` (մուտք). մասերը՝ `wrangler-cloud-target/`. `target` պահեստի class-ը (ինչ կա, ինչ վերբեռնել, checkpoint), `material-sql` նյութի SQL գրառումը և վիճակը, `records` սխալներ, հրապարակողներ, հեղինակներ, վիճակագրություն, `wrangler` wrangler-ի կանչը կրկնությամբ։
+
+Կոդը՝ `services/telegram-bridge/src/cloud-sync.ts` (մուտք). մասերը՝ `cloud-sync/`. `run` թեմաներով և էջերով անցնելը, checkpoint, ջնջվածներ, `post` մեկ գրառում և հեղինակի թույլտվություն, `hash` բովանդակության hash և R2-ի բանալի, `types` պահեստի սահմանը։
+
 **Telegram-ի «սպասիր» (FLOOD_WAIT)**. մեծ ֆայլ ներբեռնելիս Telegram-ը կարող է ասել «սպասիր N վրկ»։ `streamMedia`-ն
-(`gramjs-adapter.ts`, `floodWaitSeconds`) սպասում է և շարունակում նույն բայթից (մինչև 20 անգամ, ≤120 վրկ)։ Եթե մեկ ֆայլ
+(`gramjs-adapter/media-stream.ts`, `floodWaitSeconds`՝ `download.ts`) սպասում է և շարունակում նույն բայթից (մինչև 20 անգամ, ≤120 վրկ)։ Եթե մեկ ֆայլ
 այնուամենայնիվ չհաջողվի, գրանցվում է `library_sync_failures`-ում, իսկ sync-ը շարունակում է մյուս գրառումները
 (wrangler-ի stdin-ի սխալը այլևս պրոցեսը չի գցում)։
+
+Telegram ադապտերը՝ `services/telegram-bridge/src/gramjs-adapter.ts` (մուտք). մասերը՝ `gramjs-adapter/`. `adapter` class-ը և Telegram-ի իրադարձությունները, `chat` ընդհանուր վիճակ և քեշեր, `posts` նյութեր, էջեր և որոնում, `topics` թեմաներ, `media` և `media-stream` մեդիայի նկարագիր և հոսք, `download` ներբեռնման կանոններ, `message` և `text` հաղորդագրության դաշտեր և տեքստ։
 
 **Տեսանյութերի ավտոմատ սեղմում** (`scripts/optimize-videos.ts`, կանոնները՝ `shared/video-optimize.ts`, աղյուսակ՝
 `video_optimizations`)։ `cloud-sync.yml`-ի վերջին քայլն է, ուստի աշխատում է ամեն sync-ից հետո (նոր գրառումից 15 րոպե հետո
@@ -243,7 +250,7 @@ flowchart TD
   Տեսակը (`mime_type`) չի փոխվում (sync-ը ձայնագրության համար `video/mp4` չի գրում)։ Ձայնային հաղորդագրությունները
   (Opus) և արդեն փոքր ֆայլերը (≤136 kbps ստերեո) չեն սեղմվում։ Սաղմոս 22. 2.5 ՄԲ → 0.8 ՄԲ։
 
-**Տեսանյութը փոքր պատուհանում (PiP) և էջից դուրս գալիս** (`app/utils/video-dock.ts`, `material-media.tsx`)։
+**Տեսանյութը փոքր պատուհանում (PiP) և էջից դուրս գալիս** (`app/utils/video-dock.ts`. մասերը՝ `app/utils/video-dock/`. `dock`, `layout`, `gestures`, `controls`, `auto-pip`, `material-media.tsx`)։
 - Առանձին PiP կոճակ չկա. PiP-ը նվագարկիչի ներսում է (բրաուզերի կոճակները՝ Chrome-ում ⋮ մենյուում,
   Safari-ում՝ պատկերակով)։ Chrome-ը ինքն էլ է բացում PiP-ը ներդիրը/ծրագիրը
   փոխելիս (`mediaSession` → `enterpictureinpicture`, `autopictureinpicture`)։
@@ -274,6 +281,14 @@ flowchart TD
   Նույն նյութը բացելիս գոտին փակվում է, և էջի նվագարկիչը շարունակում է նույն տեղից։ Այլ ձայն միացնելիս գոտին փակվում է։
   Ցանկում քարտը և գլխավոր էջում բաժինը նշվում են «Լսում եք» (`data-audio-playing`, `markPlayingCards`),
   տեսանյութինը՝ «▶ Դիտում եք» (`data-video-playing`)։ Սաղմոսի տող առ տող ընդգծումը անտեսում է գոտու ձայնը։
+- **Սաղմոսները իրար հետևից** (`app/utils/psalm-chain.ts`, `components/psalm-countdown.tsx`, `/api/psalm-audio/:number`).
+  Սաղմոսը ավարտվում է → 3 վրկ ոսկեգույն օղակ նվագել կոճակի շուրջը և «Հաջորդը՝ Սաղմոս N · 3 · Չեղարկել» (էջում),
+  գոտում՝ «Հաջորդը · 3» և ×-ը չեղարկում է։ Կոճակը հաշվարկի ժամանակ միացնում է հաջորդը հիմա։ Հաջորդը նվագում է **նույն**
+  `<audio>`-ը (փոխվում է միայն `src`-ը), քանի որ iPhone-ը նոր նվագարկիչը առանց սեղմելու չի միացնում։ Էջում հետո բացվում է
+  հաջորդ սաղմոսի էջը, որը գոտուց վերցնում է նույն նվագարկիչը (`adoptDockedAudio`, `<span hidden>` slot), գոտում՝ փոխվում է
+  միայն անունը։ Վերցրած նվագարկչի իրադարձությունները կոճակին հասցնում է `app/utils/adopted-audio.ts`-ը (`followAdoptedAudio`),
+  իսկ էջի սեփական, անգործ `<audio>`-ի իրադարձությունները անտեսվում են (`onlyActive`), որ կոճակը չպտտվի։ Էկրանը կողպված/ֆոնում՝ միանգամից, առանց հաշվարկի։ Հաջորդի հասցեն բերվում է նախօրոք։ Կողպված էկրանին ⏮ ⏭
+  (Media Session `nexttrack`/`previoustrack`)։ Ձայն չունեցող սաղմոսը բաց է թողնվում, 150-ից հետո կանգնում է։
 - Վերջին դիտած տեղը՝ `app/utils/video-position.ts` (localStorage `video-position:<url>`, ամեն 3 վրկ և կանգնելիս)։
   Էջը նորից բացելիս տեսանյութը սկսում է այդտեղից (առանց ինքնաբերաբար միանալու). վերջին 15 վրկ-ում ջնջվում է։
 - Ամեն քայլ գրանցվում է (`pending` → `optimized` / `kept`), ընդհատվածը շարունակվում է, ոչինչ երկու անգամ չի սեղմվում։
@@ -295,7 +310,9 @@ flowchart TD
 Ստուգվում է ամբողջ պարբերության տեքստով, որ ընդգծված կամ հղում դարձած «7:13»-ն էլ ճանաչվի։
 
 **Նյութի էջը** (`material.tsx`). տեքստ (`rich-text`, `telegram-content`), մեդիա (`material-media`), սաղմոսի տող առ տող
-ընթերցում ձայնի հետ (`psalm-read-along`, `psalm_timings`), նախորդ/հաջորդ սաղմոս, կիսվել, պահել, «Կարդացել եմ»,
+ընթերցում ձայնի հետ (`psalm-read-along`, մասերը՝ `psalm-read-along/`. `verses` տողեր ու համարներ, `follow` ձայնին հետևելը, `popup` համարի պատուհան, `bar` ոսկե գիծ, `audio` օգնականներ; `psalm_timings`), խմբի գրառման Telegram-ի հղումը կայքում բացում է նույն
+նյութի էջը (`sitePathForTelegramLink` → `/post/<id>`), Telegram-ի շեղ տառերը շեղ են (`font-synthesis`), նախորդ/հաջորդ սաղմոս (ձայնը ավարտվելուց 3 վրկ հետո
+հաջորդ սաղմոսը բացվում և նվագում է ինքն իրեն՝ տես «Սաղմոսները իրար հետևից» ստորև), կիսվել, պահել, «Կարդացել եմ»,
 հիշեցում, բառարանի բառեր, հարցման քվեարկություն։ Կայքում ավելացված ձայնագրություններ (`material_attachments`),
 երբ Telegram-ը չի կարող (երկար տեքստ)։
 Սաղմոսից սաղմոս անցնելիս (`isPsalmPagePath`) էջի կմախքը (`navigation-progress.tsx` → `PageSkeleton`) չի ցուցադրվում. էջը մնում է տեղում, `article`-ը բեռնման ընթացքում թեթև մարում է, հետո փոխվում է միայն բովանդակությունը։
@@ -309,7 +326,7 @@ flowchart TD
 Կմախքի վերնագիրը ենթարկվում է «Վերնագրի չափ» կարգավորմանը (`.page-skeleton h1`, `.page-skeleton-title`, `app.css`), այլապես
 վերնագիրը նախ մեծ էր, հետո փոքրանում էր։ «Հետ» գնալիս (popstate) կմախք չկա. էջը վերադառնում է իր դիրքին, իսկ կմախքը միշտ վերևն է։
 
-**Աղոթքների ձևավորում** (`prayer-layout-editor.tsx`, `prayer-layout-view.tsx`, `utils/prayer-layout.ts`). աղոթքի էջում
+**Աղոթքների ձևավորում** (`prayer-layout-editor.tsx`, `prayer-layout-view.tsx`, `utils/prayer-layout.ts`. մասերը՝ `utils/prayer-layout/`. `model`, `styles`, `sanitize`, `source`). աղոթքի էջում
 «Ձևավորել» կոճակը (միայն գլխավոր ադմին կամ `layout` իրավունքով) բացում է խմբագիր. ամեն պարբերության տեսակ
 (տեքստ / նկարագրություն / պիտակ), դիրք, չափ, տառատեսակ (գրքային / սերիֆ / սովորական), թռչնատառ, ամբողջը թավ/շեղ,
 «Աղոթք» նշան (բուն աղոթքի պարբերությունները՝ ընթերցողին չի երևում, հետագա «կիսվել աղոթքը նկարով»-ի համար,
@@ -397,6 +414,8 @@ flowchart TD
 
 Sitemap-ը բաց է թողնում բաժնի ներածական գրառումները՝ նույն կանոնով, ինչ որոնման ինդեքսը (`INTRO_TOPICS`, առաջին տեքստային նյութ՝ առանց պատրաստ մեդիայի)։ Դրանց հին էջերը պահպանվում են։ Սաղմոսի համարի էջը (`/psalms/47/3`) պահպանում է իր UI-ը, կիսվելու `og:url`-ն ու նկարը, իսկ `canonicalPath`-ը ցույց է տալիս ամբողջ սաղմոսը (`/psalms/47`)։ Canonical հասցեները production դոմենով են, staging-ը շարունակում է ունենալ `X-Robots-Tag: noindex`։ Սաղմոսի որոնման վերնագրում միշտ նշվում է համարը (`materialSeoTitle`)։ Հանրային sitemap-ի ամբողջական ստուգում՝ `node scripts/seo-audit.mjs https://apostolic.am`․ երկու զուգահեռ հարցում, HTTP/canonical/noindex/title/description/H1 ստուգումներ։ Սա Google-ի ինդեքսավորման երաշխիք կամ Search Console-ի տվյալների փոխարինում չէ։
 
+**IndexNow**. նոր էջերը Bing-ին, Yandex-ին և մյուսներին հայտնվում են ավտոմատ (`indexnow.yml`)։ Google-ը IndexNow չի ընդունում, նա կարդում է Search Console-ում ավելացված sitemap-ը։ Staging-ը չի ինդեքսավորվում (`X-Robots-Tag: noindex`, `workers/app.ts`)։
+
 ## 6. Մուտք և հաշիվներ
 
 ```mermaid
@@ -417,7 +436,9 @@ flowchart TD
 ```
 
 - Մուտք չգործած ընթերցողը կարդում է ամեն ինչ. մուտքը պետք է միայն անձնական բաների համար։
-- **Այցերի վիճակագրությունը անանուն է** (`site_presence`). հաշվի հետ չի կապվում։
+- Կոդը՝ `app/auth/telegram-user.server.ts` (session cookie, ստուգում, `app_users`. մասերը՝ `telegram-user/`. `state` ով է մուտք գործած, `session` cookie, `login` մուտքի ստեղծում և `app_users`, `init-data` Mini App-ի ստորագրություն, `crypto` HMAC և base64url), `telegram-login.ts` (Telegram Login-ի ստորագրություն), `google.server.ts` (Google), `admin.server.ts` (ադմին. մասերը՝ `admin/`. `require` ադմինի և իրավունքների ստուգում, `owner` տիրոջ հաշիվները, `access` Cloudflare Access, `cookie` ադմինի մենյուի cookie) և `auth-helpers.ts` (ընդհանուր՝ `toHex`, `constantTimeEqual`, `readCookie`)։
+- **Այցերի վիճակագրությունը անանուն է** (`site_presence`). հաշվի հետ չի կապվում։ Migration 0077-ից պահվում է նաև
+  մոտավոր տեղը՝ երկիր, մարզ, քաղաք և քաղաքի կետը (Cloudflare-ի `request.cf`, IP-ն չի պահվում)։
 
 ### Անձնական չատ (`/namak`)
 
@@ -442,7 +463,7 @@ flowchart TD
 - Ստացողը նշվում է տիրոջ «Կարգավորում»-ում (Gmail կամ @username → անփոփոխ id-ներ)։ Չջնջված նամակներ ունենալուց հետո ստացողին փոխել չի կարելի։ Ամեն պահելիս `resetRecipient`-ը փակում է նախկին ստացողի բաց socket-ները և ջնջում նրա `members`-ը, «վերջին անգամ»-ը և կարգավորումները (նույն ստացողինը՝ ոչ), որ նրան ոչ նամակ, ոչ ծանուցում չհասնի։
 - Hibernation. socket-ները բաց են, օբյեկտը քնում է. «ping»-ին պատասխանում է առանց արթնանալու։ Կենդանի է այն socket-ը, որի վերջին «ping»-ը (`getWebSocketAutoResponseTimestamp`) կամ իրադարձությունը 90 վայրկյանից նոր է (`isAlive`)։ Մնացածը (հեռախոսը փակել է էջը առանց կապը փակելու) լույսի մեջ չեն հաշվվում, և `alarm()`-ը (րոպեն մեկ, միայն երբ կապեր կան) փակում է դրանք ու թարմացնում լույսը։ Նախկին ստացողի փակվող socket-ները (`revoked`) «վերջին անգամ» չեն գրանցում։ Չհաստատված տեքստերը նորից են ուղարկվում (`client_id`՝ կրկնություն չկա)։ Ձայնի համար `Permissions-Policy: microphone=(self)`։
 - Չատի էջում root-ի պատուհանները (կիրակնօրյա հարց, ուղեցույց, «Ավելացնել էկրանին», եկեղեցու հուշում) չեն բացվում։
-- Կոդը՝ `app/routes/private-chat.tsx`, `app/components/private-chat.tsx`, `app/components/chat-socket.ts`, `app/components/private-chat-presence.tsx`, `app/data/private-chat.server.ts`, `app/utils/private-chat.ts`, `workers/chat-room.ts`, `wrangler.jsonc` (`CHAT`, migration `v2`)։
+- Կոդը՝ `app/routes/private-chat.tsx`, `app/components/private-chat.tsx` (մասերը՝ `app/components/private-chat/`. վերնագիր, նամակ, ներքևի դաշտ, կարգավորումներ, socket, ոլորում, վերբեռնում, ձայնագրում), `app/components/chat-socket.ts`, `app/components/private-chat-presence.tsx`, `app/data/private-chat.server.ts`, `app/utils/private-chat.ts`, `workers/chat-room.ts` (դասը, կապերը) և `workers/chat-room/` (`state` աղյուսակներ և կարգավորումներ, `messages` նամակների SQL, `files` ֆայլեր կտորներով, `sockets`, `presence` «կայքում է», `notify` Telegram/Push ծանուցումներ, `client-events` էջից եկած իրադարձություններ), `wrangler.jsonc` (`CHAT`, migration `v2`)։ Թեստերը՝ `tests/chat-room.test.ts` և `tests/chat-room-notify.test.ts` (Miniflare, իրական build)։
 
 ## 7. Որոնում
 
@@ -459,6 +480,9 @@ flowchart LR
 
 Էջի ներսում որոնում (`page-find.tsx`). բաժնի ցուցակը նեղանում է մուտքագրելիս։
 
+**Որոնման վիճակագրություն** (`app/data/search-analytics.server.ts`). հարցման տեքստը չի պահվում, միայն
+նրա HMAC-ը, օրական, 90 օր։ Բանալին՝ `SEARCH_ANALYTICS_SECRET`, մինչ այն դրվելը՝ հինը (`TELEGRAM_BRIDGE_SHARED_SECRET`)։
+
 **«Գուցե նկատի ունեիք»** (`shared/search-correction.ts`). լատինատառը դառնում է հայերեն, տառասխալը
 ուղղվում է ըստ վերնագրերի բառերի (սերվերում՝ `app/data/search-correction.server.ts`, 10 րոպե
 հիշողության մեջ, հեռախոսում՝ վերնագրերի ինդեքսից)։ Լատինատառ կամ ոչինչ չգտած որոնումը բացվում է
@@ -472,7 +496,7 @@ flowchart LR
 Հեռախոսում բաժնի անունով որոնումը («Սաղ», «saxmos») բերում է այդ բաժնի նյութերը՝ վերնագրով
 գտածներից հետո։ «Ճշգրիտ համընկնում չգտնվեց»-ը երևում է միայն երբ բոլոր արդյունքները տառասխալով են։
 
-**Բառի տեղը տեքստում** (`foldedMatches`, `shared/telegram-search.ts`). հին և նոր ուղղագրությունը
+**Բառի տեղը տեքստում** (`foldedMatches`, `shared/telegram-search.ts`. մասերը՝ `shared/telegram-search/`. `spelling` նորմալացում և ուղղագրություն, `match` համընկնում և միավոր, `locate` ընդգծում և հատված, `document` գրառման դաշտերը, `common` տիպեր և օգնականներ). հին և նոր ուղղագրությունը
 համեմատվում են (անիրավ = անիրաւ, Տեր = Տէր, թյուն = թիւն)։ Օգտագործվում է արդյունքի հատվածում
 (`locateStoredSearchHit`) և բացված էջում բառի ընդգծման համար (`app/utils/find-flash.ts`)։
 
@@ -501,7 +525,7 @@ flowchart TD
   T -->|"տեսանյութ"| WT["«Դիտել եմ»"]
   RD & LS & WT --> API["/api/reading-log<br/>(մարդու տեղական օրով)"]
   API --> DB[("reading_log")]
-  DB --> CAL["Ընթերցանության օրացույց<br/>(reading-calendar.tsx)՝ կարդացած օրերը ամսվա էջում"]
+  DB --> CAL["Ընթերցանության օրացույց<br/>(reading-calendar.tsx, մասերը՝ reading-calendar/)՝ կարդացած օրերը ամսվա էջում"]
   DB --> SUM["«Իմ տարին»-ի թվերը"]
 ```
 
@@ -522,6 +546,8 @@ flowchart TD
   IND --> SHT
   INB --> ALM["Բաց կայքում՝ ազդանշան (reminder-alarm)"]
 ```
+
+Սերվերի կոդը՝ `app/data/reminders.server.ts` (մուտք). մասերը՝ `app/data/reminders/`. `rules` տիպեր, ժամի ստուգում, կրկնության հաջորդ ժամը, `store` աղյուսակների հետ աշխատանք, `send` ուղարկում բոտով և ծանուցումներով (15-ական)։
 
 ## 10. Կիրակնօրյա հարց և «Իմ տարին»
 
@@ -548,6 +574,7 @@ flowchart TD
   OSM["OpenStreetMap + Wikidata<br/>scripts/import-osm-places.py"] --> PL[("places")]
   BOTP["Բոտի /place (քայլ առ քայլ հարցեր)"] --> DR[("bot_place_drafts")] --> SUB[("place_submissions")]
   WEB["/places/new ձևը կայքում<br/>(նկարները բրաուզերում դառնում են WebP ≤1920px)"] --> SUB
+  WEB --> PEND["Նկարը ընտրելուն պես՝ /places/new/photo<br/>→ R2 submissions/pending/ (ուղարկելիս տեղափոխվում է,<br/>չուղարկվածները գիշերը ջնջվում են)"]
   SUB --> TEAM["Թիմի «Սրբավայրեր» թեման Telegram-ում"]
   SUB --> ADM["/admin/places. ընդունել / մերժել / խմբագրել"]
   ADM --> PL
@@ -566,11 +593,33 @@ flowchart TD
 **Ճանապարհը և մուտքը** (`places.accessibility`)՝ 4 հարց, նույնը բոտում և կայքի ձևում (`ACCESS_PARTS`, `app/utils/place-answers.ts`)․
 🚗 Մեքենայով հասանելիություն, 🪨 Ճանապարհ, ♿ Թեքահարթակ, 🚪 Մուտք։ Ամեն պատասխան՝ իր տողով («Թեքահարթակ՝ առկա է»),
 նշանները ավելացվում են ցուցադրելիս (`readAccess`, `accessText`)։ Հին «Ճանապարհը՝ …», «Մուտքը՝ …» տողերը նույնպես ցույց են տրվում։
+- **Քարտեզի կոդը** (`app/components/places-map.tsx`, մուտք և `PlacesMap`). մասերը՝ `app/components/places-map/`. `view` տիպեր, պահված դիրք, «մոտակայքի» օղակ, `buttons` քարտ և «Եղել եմ»/«Լրացնել», `images` նշանների նկարներ և գույներ, `layers` load-ի շերտերն ու սեղմումները, `loader` բեռնման նկար և ուշ բեռնում, `framing` ֆիլտրով և «մոտակայքով» շրջանակում։
+- **`/places` էջի կոդը** (`app/routes/places.tsx`). route-ում՝ loader, meta, էջի վիճակը (ֆիլտրեր, որոնում) և կմախքը։ Մասերը՝ `app/components/places/`. `filter-bar` (քարտեզի վերևի գոտին և ֆիլտրերը), `use-near` («Իմ մոտակայքում»-ի վիճակը, sessionStorage-ում կես ժամ), `nearby` (մոտակայքի կոճակը/շառավիղը և ցանկը), `province-list` (մարզերի ցանկը, `byProvince`, `PlaceThumb`)։
 - Քարտեզի եզրը (Հայաստանի ուրվագիծ)՝ `clip-path` canvas-ի վրա. canvas-ի տակ թափանցիկ `.places-map-catcher` շերտը MapLibre-ի container-ում է, որ ուրվագծից դուրս քաշելը նույնպես շարժի քարտեզը (`places-map.tsx`)։
+- Համակարգչում (≥860px) քարտեզը 65vh-ից (մինչև 600px) բարձր չէ և ունի բարակ ոսկեգույն շրջանակ (`.places-map-free`, `app/app.css`), որ մոտեցնելիս եզրը երևա։ Հեռախոսում՝ առանց շրջանակի։
 - Քարտեզի քարտիկում՝ «Կիսվել» կոճակ (`ShareButton`). կիսվում է `/places/<id>` էջի հղումը։
 - Սրբավայրի էջում «Կիսվել»-ը վերևի աջ անկյունում է (`PageHeader`-ի `action`, որոնման ձախ կողմում)։ Հղման նախադիտման նկարը եկեղեցու առաջին լուսանկարն է՝ JPEG (`/place-media/…?w=1200&f=jpg`, R2 `thumbs/…-w1200.jpg`), չափերով (`og:image:width/height`). WhatsApp-ը WebP-ն միշտ ցույց չի տալիս։
+- **Նկարների վերբեռնում** (`app/components/photo-upload-tiles.tsx`, `app/utils/photo-upload.ts`)․ ադմինում և `/places/new`-ում նկարը վերբեռնվում է ընտրելուն պես, մեկ առ մեկ. ամեն նկար ունի իր սալիկը (skeleton → առաջընթաց % → ✓), HEIC-ը (Android-ի Chrome-ը չի բացում) ուղարկվում է ինչպես կա և սերվերում Cloudflare Images-ով դառնում WebP ≤1920px (`normalizePhoto`, `app/data/photo-normalize.server.ts`). չբացվող ձևաչափը (AVIF…) կամ սերվերի մերժումը գրվում է սալիկի տակ, «Կրկին փորձել»-ով։ Ադմինը՝ `POST /admin/places/:id/photo` (ավելանում է ցուցակի վերջում), օգտատերը՝ `POST /places/new/photo` (ձևը ուղարկում է `photoKeys`, միայն իր թղթապանակից)։ Ադմինում հերթականությունը՝ ← → (`intent=move-back/forward`), «Պահել»-ը էջի ներքևում է (`form="place-form"`)։
 - **Ծառայողների դիմելաձևերը** (`app/utils/clergy-titles.ts`)․ բոտում, `/places/new`-ում և ադմինի խմբագրիչում (`ClergyField`) ընտրվում է աստիճանը, գրվում է միայն անուն-ազգանունը, և կայքը ինքն է դնում դիմելաձևը («Սարկավագ» + «Կարեն Առաքելյան» → «Բարեշնորհ Կարեն սրկ. Առաքելյան»)։ Ձեռքով գրված «Դեր՝ Անուն Ազգանուն» տողերը ձևավորվում են պահելիս և ցուցադրելիս (`formatClergy`). արդեն դիմելաձևով անունները և անծանոթ դերերը («Թեմի Առաջնորդ») չեն փոխվում։ ⚑ Դիմելաձևերի ցանկը՝ հոգևորականների ստուգման համար։
 - **Ադմինի խմբագրիչի ընտրիչները** (`app/components/place-schedule.tsx`, `app/utils/place-schedule.ts`)․ Սուրբ Պատարագ, Ժամերգություններ, Բաց է՝ օրը մեկ սեղմումով, ժամերը՝ մի քանիսը միանգամից (կամ իր ժամը), «+ Ավելացնել»-ը դաշտում ավելացնում է «Կիրակի 10:00 և 12:00» տողը. «Ճանապարհը և մուտքը»՝ 4 հարցի կոճակները (հին/ազատ տողերը մնում են)։ Դաշտերը մնում են ազատ խմբագրելի։
+- **Մարզերը՝ փակ ցուցակ** (`app/utils/place-regions.ts`, DB-ում՝ `regions` աղյուսակ, migration 0080)․ `places.region` և
+  `place_submissions.region` դաշտերի առաջին մասը միշտ 11 անուններից մեկն է («Կոտայքի մարզ, Առինջ», «Երևան») կամ դաշտը դատարկ է։
+  Trigger-ները (`places_region_*`, `place_submissions_region_*`) մերժում են այլ արժեք։ Ամեն գրելիս՝ `normalizeRegion`
+  (կարճ/անգլերեն անուններ, «գ.»/«ք.» նախածանց), իսկ մարզ չգտնվելու դեպքում՝ կոորդինատից (`regionAt`, մարզերի սահմաններ)։
+  Nominatim-ի պատասխանը (`regionFor`) նույնպես բերվում է ցուցակին։ Կայքի ձևում մարզի հերթականությունը (`resolvePlaceRegion`)՝ ընտրվածը → լրացման
+  դեպքում տեղի եղած մարզը → քարտեզում արդեն եղած նույն բնակավայրի մարզը → Nominatim → սահմաններ։ `/places/new`-ում և ադմինում՝ մարզի dropdown + բնակավայր,
+  բոտում՝ մարզերի կոճակներ։ Ցուցակի խմբավորումը (`places/province-list.tsx`, `admin-places.tsx`) դեռ region-ի առաջին մասով է։
+- **Անունները՝ միասնական ձևով** (`app/utils/place-names.ts`, տիրոջ որոշում 2026-12-12)․ «Սուրբ [անուն] [տեսակ]», տեսակը վերջում
+  և փոքրատառ, «Սուրբ»՝ լրիվ (ոչ «Ս.», «Սբ.»), «և», առանց հոդի, լատինատառի և «…, գյուղ» պոչի։ Գրաբար պատմական անունները (Զվարթնոց,
+  Սրբոց Հրեշտակապետաց) մնում են։ Համալիրի մաս կազմող եկեղեցին՝ համալիրի անունով («Նորավանքի Սուրբ Կարապետ եկեղեցի»)։
+  `createPlace`/`updatePlace`-ը ամեն անուն անցկացնում են `normalizePlaceName`-ով. եղածները ուղղված են migrations 0082–0083-ով։
+- **Բոտի /place հարցաշարը** (`app/data/place-intake.server.ts`, մուտք). մասերը՝ `app/data/place-intake/`. `model` տիպեր, հարցերի հերթականություն, սևագիր (`bot_place_drafts`), `location` կոորդինատներ հղումից և մարզը, `questions` ամեն հարցը կոճակներով և ամփոփումը, `continue` ընթերցողի պատասխանը, `review` ամփոփման կոճակները և թիմին ուղարկելը։
+- **Սերվերի կոդը** (`app/data/places.server.ts`, մուտք). մասերը՝ `app/data/places/`. `rows` տիպեր և բազայի տողից `Place`, `store` կարդալ, արգելված բառեր, «Եղել եմ», լրացումների ցանկ, `edit` ստեղծել/փոխել/ջնջել, `submissions` R2 ֆայլեր, Telegram-ի ֆայլեր, լրացումից տեղ, `photo-sizes` նկարների չափերը։
+- **«Իմ մոտակայքում»-ի սխալները** (`app/utils/my-location.ts`, `app/components/location-help.tsx`)․ սխալի կոդ 1՝ մերժված,
+  2՝ GPS-ն անջատված, 3՝ timeout։ «Փորձել կրկին»-ը ցույց է տալիս «Ստուգում եմ…», կրկնված սխալի դեպքում՝ «դեռ արգելված է»։
+  Մերժումը ոչ մի տեղ չի պահվում, կանչը միշտ արվում է։ Մերժվածի դեպքում `permissions` onchange-ով էջը ինքը նորից փորձում է։
+  Քայլերը՝ ըստ սարքի (`deviceKind`. Telegram, iPhone, Android, Mac, Windows). համակարգչում՝ «Համակարգչի տեղորոշումը…»
+  և System Settings / Windows Settings-ի ճանապարհը։ Վահանակը փակվում է ✕-ով («Իմ մոտակայքում»-ը անջատվում է)։
 
 
 ## 12. Բոտը
@@ -581,9 +630,15 @@ flowchart LR
   WH --> G1["Խմբի նոր/փոփոխված գրառում → sync (բաժին 4)"]
   WH --> G2["/place → սրբավայր ավելացնել"]
   WH --> G3["Ընթերցողի հարց/հաղորդագրություն → թիմի փակ խումբ<br/>(support-relay), պատասխանը՝ ետ"]
+  WH --> G4["Մուտք Telegram-ով (Mini App՝ write_access_allowed,<br/>կայք՝ connected_website) → «Գրանցվածներ» բաժին"]
   WH --> G5["Հարցումներ (poll)"]
   BOTOUT["Բոտը գրում է"] --> H["Հիշեցումներ, կիրակնօրյա հարց"]
 ```
+
+Թիմի փակ խմբի բաժինները (`wrangler.jsonc` vars). `SUPPORT_TOPIC_SUPPORT`՝ Տեխնիկական, `SUPPORT_TOPIC_CONTACT`՝ Հարցեր և առաջարկներ, `SUPPORT_TOPIC_PLACES`՝ Սրբավայրեր, `SUPPORT_TOPIC_REGISTERED`՝ Գրանցվածներ։ Երբ մարդը մտնում է կայք կամ Mini App Telegram-ով, Telegram-ը բոտին ուղարկում է ծառայողական նշան (`write_access_allowed`). բոտը այն գրում է «Գրանցվածներ» բաժին («🆕 Գրանցվեց (կայք) · Անուն · #u…»), մարդուն ոչինչ չի պատասխանում։ Այդ տողին պատասխանելը, ինչպես մյուսներում, գնում է մարդուն։ Եթե բաժնի id-ն դեռ չկա, գրում է General։
+Ծառայողական նշանները (առանց տեքստի և մեդիայի, `hasReaderContent`) «Հարցեր և առաջարկներ» չեն ուղարկվում։
+
+Կոդը՝ `app/data/telegram-bot-replies.server.ts` (մուտք). մասերը՝ `app/data/telegram-bot-replies/`. `telegram` կարգավորումներ և API-ի կանչ, `answer` պատասխանները չատում և խմբերում, `group-welcome` խմբի ողջույնը, `webhook` webhook-ի միացում և վիճակ։
 
 ## 13. Բառարան
 
@@ -600,13 +655,13 @@ flowchart LR
 
 | Ինչ | Աղյուսակ | Որտեղ է երևում |
 | --- | --- | --- |
-| Պահված նյութեր և նշումներ | `saved_materials` | `/saved` |
+| Պահված նյութեր և նշումներ (`app/data/saved-materials.server.ts`. մասերը՝ `saved-materials/`. `store` բազա, `hydrate` քարտեր) | `saved_materials` | `/saved` |
 | Սաղմոսի համարի «Նշել» | `highlights` (`verse` սյունակ). հին `saved_verses`-ը տեղափոխվեց (migration 0048) և այլևս չի գրվում | համարի պատուհան, «Իմ նշումները» |
 | Նշումներ տեքստում (պահված խոսք, ❓ հարց, սմայլիկ, նոթ, պատասխան) | `highlights` | ամեն նյութի տեքստում, «Իմ անկյունը» → «Իմ նշումները» |
 | Հարցման ձայներ | `poll_votes` | Telegram-ի հարցումները կայքում |
 | Սաղմոսի ժամանակացույց (տող↔ձայն) | `psalm_timings` | տող առ տող ընթերցում |
 | Օրվա համար | `daily-verses.ts` | գլխավոր էջ |
-| Տեղադրել որպես հավելված (PWA) | — | `install-prompt.tsx` |
+| Տեղադրել որպես հավելված (PWA) | — | `install-prompt.tsx` (սարքի որոշումը՝ `install-prompt/detect.ts`) |
 
 Պատկերակներ (`public/`). `favicon.ico`, `favicon-64.png`՝ աղունիկ մագաղաթե կլորացված սալիկի վրա (մուգ ֆոնին էլ ամբողջական է երևում, տիրոջ ընտրություն 2026-11-26), `icon-*.png`՝ հավելվածի պատկերակներ, `badge-64.png`՝ թափանցիկ աղունիկ ծանուցումների փոքր նշանի համար (Android-ը օգտագործում է միայն ուրվագիծը)։ Բոլորը ստեղծում է `python3 scripts/build-brand-assets.py`-ը։
 
@@ -661,7 +716,44 @@ flowchart TD
   A --> RF["«Թարմացնել կայքը» (քեշի epoch)"]
   A --> SP["Կիրակնօրյա պատուհան · Նախադիտում (ժամանակավոր)"]
   U --> MI["Մեդիայի հաշվառում (առանց ջնջելու)"]
+  A --> VM["«Որտեղից են մտնում»՝ քարտեզ<br/>Հայաստան (մարզեր + քաղաքներ) / Աշխարհ (քաղաքներ)"]
+  A --> RV["Իրական այցելուներ (visitor_days)<br/>Ռոբոտներ (bot_hits)"]
 ```
+
+### Իրական այցելուներ և ռոբոտներ
+
+```mermaid
+flowchart LR
+  P["Բրաուզեր (root.tsx)<br/>10 վրկ տեսանելի կամ ոլորել/սեղմել,<br/>օրը մեկ անգամ (library-visit-day)"] -->|"/api/presence { daily: true }"| F{"User-Agent-ը ռոբո՞տ է<br/>(utils/bots.ts)"}
+  F -->|"ոչ"| VD[("visitor_days<br/>visitor_id + օր (Երևան)")]
+  F -->|"այո"| X["ոչինչ չի գրվում"]
+  R["Ռոբոտ (Google, Bing, GPTBot…)"] -->|"ամեն HTML էջ"| WK["workers/app.ts countBotPage()<br/>(քեշից առաջ)"] --> BH[("bot_hits<br/>օր + ռոբոտ + էջեր")]
+  VD --> ADM2["/admin → RealVisitors, BotVisits<br/>(components/visitor-stats.tsx)"]
+  BH --> ADM2
+```
+
+- «Իրական այցելու» = եզակի սարք (պատահական համար), առանց ռոբոտների, իրական գործողությամբ։ Ընդամենը, 30/7 օր, այսօր,
+  վերադարձողներ (2+ տարբեր օր), ամիսներով։ Հին «Այցելած սարքեր»-ը (`site_presence`) ներառում է ռոբոտներ (մինչև migration 0079)։
+- Ռոբոտների ցանկը՝ `BOTS` (`app/utils/bots.ts`), առաջինը համընկնողն է հաղթում։ Նոր ռոբոտ՝ նոր տող այնտեղ + թեստ (`tests/bots.test.ts`)։
+  `public/`-ի ֆայլերը (robots.txt) Worker-ին չեն հասնում, ուստի չեն հաշվվում։ Cloudflare-ի «Block AI bots»-ով արգելվածները նույնպես։
+
+### Որտեղից են մտնում (այցելուների քարտեզ)
+
+```mermaid
+flowchart LR
+  B["Բրաուզեր (root.tsx)<br/>օրը մեկ անգամ, իրական գործողությունից հետո"] -->|"/api/presence"| W["Worker. request.cf<br/>երկիր, մարզ, քաղաք, կետ"]
+  W --> T[("site_presence<br/>country, region_code, city, latitude, longitude")]
+  T -->|"locationStats()"| ADM["/admin → VisitorMap<br/>(maplibre, միայն այս էջում)"]
+  RG["app/utils/armenia-regions.ts<br/>(OSM, scripts/build-armenia-regions.py)"] --> ADM
+```
+
+- Տեղը մոտավոր է (IP-ով, քաղաքի ճշտությամբ). բջջային ինտերնետը հաճախ երևում է Երևանում։ Կետը կլորացված է 2 նիշով։
+- Մարզի կոդը՝ ISO 3166-2:AM (`AM_REGIONS`, `app/utils/visitor-geo.ts`). երկրների/քաղաքների հայերեն անունները՝ նույն ֆայլում։
+- Migration 0079-ից տեղը թարմանում է նույն օրական հարցումով (`library-visit-day`). հին `library-presence-geo`/`-sent` նշանները այլևս չեն օգտագործվում։
+- **Ճշգրիտ մարզ** (migration 0078, `precise_region`). երբ ընթերցողը թույլ է տալիս տեղորոշումը (`findMyPosition`.
+  «Իմ մոտակայքում», եկեղեցու հիշեցում, նոր սրբավայր, նշումներ), հեռախոսում `regionAt()`-ը (`utils/region-report.ts`)
+  որոշում է մարզը, և `/api/presence`-ին գնում է միայն կոդը (`{ region }`), կոորդինատները՝ ոչ։ Մեկ անգամ ամեն մարզի համար
+  (`library-presence-region`)։ Ադմինում այն առաջնային է IP-ով որոշվածից. «Արմավիր (3-ը՝ ճշգրիտ)»։
 
 ### Օգնություն (ուսուցողական տեսանյութեր)
 
@@ -734,7 +826,7 @@ flowchart LR
   PRE -->|Ձևավորել| ED["3 բաժին՝ Ֆոն / Վերնագիր / Տեքստ<br/>չափը px-ով, էֆեկտ (Ստվեր/Լույս/Ոսկեզօծ) և ուժգնություն, գույն (Ավտո/պատրաստի/սեփական),<br/>տառատեսակ, շերտի ուժ, թռչնատառ, շրջանակը քաշել և լայնացնել (կպչում է մեջտեղին)"]
   ED --> PLAN["story-layout.ts. տողեր և էջեր<br/>(շատ ընտրվածը՝ մի քանի հավասար նկար)"]
   PRE --> PLAN
-  PLAN --> CV["story-render.ts. canvas → JPEG"]
+  PLAN --> CV["story-render.ts (մասերը՝ story-render/). canvas → JPEG"]
   CV -->|Հեռախոս| OS["Համակարգի «Կիսվել» ֆայլերով →<br/>Instagram / Facebook / Telegram story"]
   CV -->|Mini App| UP["/api/story-image → R2 stories/ →<br/>WebApp.shareToStory / downloadFile"]
   CV -->|Համակարգիչ| DL["Ներբեռնում"]
@@ -806,15 +898,15 @@ erDiagram
 | **Մարդիկ** | `app_users`, `account_links`, `admin_access`, `user_settings` |
 | **Անձնական** | `saved_materials`, `saved_verses`, `highlights`, `reading_log`, `poll_votes`, `place_visits`, `liturgy_marks`, `yearly_summaries` |
 | **Հիշեցումներ** | `reading_reminders`, `reminder_inbox`, `reminder_sound_sent`, `push_subscriptions` |
-| **Սրբավայրեր** | `places`, `place_submissions`, `bot_place_drafts`, `place_blocklist`, `place_rejected` (հին՝ `sacred_places`, `sacred_place_submissions`, `sacred_place_photos`) |
+| **Սրբավայրեր** | `places`, `place_submissions`, `bot_place_drafts`, `place_blocklist`, `place_rejected` |
 | **Բառարան** | `glossary_terms` |
 | **Կարգեր և վարքեր** | `etiquette_links` (կանոններին կցված հղումներ, migration 0056, «layout» իրավունք), `guides` (0057–0059), `guide_questions` և `search_misses` (0060), `calendar_days` (0061), `liturgy_lines` և `church_audio` (0062), `hymns` (0063), `question_submissions` (0064). ուղեցույցների երկրորդ տարբերակը՝ 0065 (`scripts/guides-seed/update-2.ts`). խմբագրում՝ «guides» իրավունքով |
 | **Կայք** | `site_settings` (քեշի epoch…), `site_presence` (անանուն այցեր), `search_query_aggregates`, `video_optimizations` (սեղմված տեսանյութեր), `client_errors` (բրաուզերի սխալներ, անանուն, 30 օր) |
-| **Telegram** | `telegram_bot_updates`, `telegram_group_integrations`, `telegram_review_items`, `telegram_hashtag_mappings`, `telegram_post_category_mappings` |
-| **Հին (առաջին տարբերակից)** | `categories`, `materials`, `telegram_sources`, `telegram_topics`, `telegram_imports` |
 
 Բազայի ամեն փոփոխություն՝ `migrations/00NN_*.sql` ֆայլ (այժմ 51 հատ), կիրառվում է deploy-ի ժամանակ։
 **Միայն ավելացնող migrations**. migration-ը կիրառվում է նոր կոդից առաջ, և smoke-ի ձախողման դեպքում Worker-ը վերադառնում է հին կոդին, ուստի հին կոդը պետք է աշխատի նոր բազայով։ Սյուն ջնջել/վերանվանել՝ երկու թողարկումով (նախ կոդը դադարում է օգտագործել, հետո migration)։ Migration-ից առաջ deploy-ը գրում է D1 Time Travel-ի bookmark-ը (job-ի Summary)՝ `wrangler d1 time-travel restore <db> --env <միջավայր> --bookmark <…>`։
+
+Միակ բացառությունը՝ `0084_drop_legacy_tables.sql` (2026-12-13, տիրոջ որոշում). ջնջվեցին առաջին տարբերակի 9 չօգտագործվող աղյուսակ (`categories`, `telegram_*`, `sacred_*`)՝ պռոդի տվյալները ստուգելուց հետո։
 **Ինչպես նայել՝ ինչքան է լցված**. Կառավարում → Կայքի վիճակը → «D1 ընդհանուր պահեստ» (պետք է token-ին D1 Read իրավունք),
 կամ Cloudflare → Storage & Databases → D1 → բազան → **Metrics** (չափը) և **Console** (աղյուսակներ)։
 
@@ -843,15 +935,16 @@ erDiagram
 
 ```mermaid
 flowchart LR
-  BR["Ճյուղ feat/… fix/… chore/…"] -->|"QA review (lint, tsc, թեստեր)"| PR["PR → main"]
+  BR["Բաժնի ճյուղ feat/… fix/… chore/…<br/>(main-ից)"] -->|"միշտ (լռելյայն)"| ST["staging ճյուղ"] -->|"Deploy + smoke"| STS["staging.apostolic.am<br/>իր D1 + R2"]
+  BR -->|"միայն տիրոջ խոսքով.<br/>QA review (lint, tsc, թեստեր)"| PR["PR → main"]
   PR -->|"Deploy. build → թեստեր → tsc/lint → bookmark → migrations → deploy → smoke"| PROD["apostolic.am<br/>իր D1 + R2"]
   PROD -->|"smoke-ը ձախողվեց"| RB["wrangler rollback<br/>(նախորդ տարբերակը)"]
-  PR -->|"նույն ճյուղը merge"| ST["staging ճյուղ"] -->|"Deploy + smoke"| STS["staging.apostolic.am<br/>իր D1 + R2"]
+  PR -->|"main-ը merge staging-ի մեջ"| ST
 ```
 
 Smoke ստուգումը՝ `scripts/smoke.mjs <հասցե>`. գլխավոր, `/psalms`, `/pray`, մեկ սաղմոս, sitemap, robots, `/api/content-version` և էջի JS/CSS ֆայլերը, ամեն մեկը մինչև 4 փորձ։ Կարելի է աշխատեցնել նաև ձեռքով։
 
-Մանրամասն՝ `docs/ENVIRONMENTS.md`, `docs/deployment-runbook.md`։ Աշխատանքը բաժանված է 3 չատի միջև՝ `docs/work/`։
+Տիրոջ որոշում (2026-11-28). ամեն ինչ նախ միայն staging, production՝ միայն տիրոջ խոսքով, այդ բաժնի ճյուղից (ոչ երբեք `staging`-ից)։ Որ բաժինը որտեղ է՝ `docs/work/README.md` «Կայքի բաժինները»։ Մանրամասն՝ `docs/ENVIRONMENTS.md`։ Աշխատանքը բաժանված է 3 չատի միջև՝ `docs/work/`։
 
 ## 21. GitHub Actions
 
@@ -859,6 +952,7 @@ Smoke ստուգումը՝ `scripts/smoke.mjs <հասցե>`. գլխավոր, `/p
 | --- | --- | --- |
 | `deploy.yml` | push `main`/`staging` (ոչ `.md`, ոչ `docs/`) | build, թեստեր, tsc/lint (պռոդ), D1 bookmark, migrations, deploy, smoke, ձախողվելիս՝ rollback |
 | `og-cards.yml` | պռոդի deploy-ից հետո, ձեռքով | հղումների քարտեր |
+| `indexnow.yml` | պռոդի Deploy-ից և Cloud sync-ից հետո, ձեռքով | IndexNow. Bing/Yandex-ին ուղարկում է sitemap-ի վերջին 2 օրվա էջերը (`scripts/indexnow.ts`, բանալին՝ `public/<բանալի>.txt`) |
 | `cloud-sync.yml` | Clock-ից, շաբաթական, ձեռքով | Telegram → D1/R2, հետո տեսանյութերի սեղմում |
 | `qa.yml` | PR | lint, typecheck, թեստեր (`bash scripts/check.sh`-ը նույնն է անում տեղում) |
 | `private-backup.yml` | շաբաթական | D1-ի գաղտնագրված պատճեն |
@@ -871,7 +965,7 @@ Smoke ստուգումը՝ `scripts/smoke.mjs <հասցե>`. գլխավոր, `/p
 
 ## 22. Արագություն և խնայողություն
 
-- Անանուն էջերը քեշվում են Cloudflare-ում (stale-while-revalidate, բաժին 3)։ Բովանդակության տարբերակը cache-ի բանալու մեջ չէ, այլ `X-Stored-Version` header-ում (`workers/app.ts`). նոր/փոփոխված գրառումից հետո գրադարանի էջը տրվում է անմիջապես, թարմը պատրաստվում է հետևում։ «Թարմացնել կայքը» (epoch) և ոչ գրադարանային էջերը (places, search…) թարմանում են միանգամից։
+- Անանուն էջերը քեշվում են Cloudflare-ում (stale-while-revalidate, բաժին 3)։ Բովանդակության տարբերակը cache-ի բանալու մեջ չէ, այլ `X-Stored-Version` header-ում (`workers/app/edge-cache.ts`). նոր/փոփոխված գրառումից հետո գրադարանի էջը տրվում է անմիջապես, թարմը պատրաստվում է հետևում։ «Թարմացնել կայքը» (epoch) և ոչ գրադարանային էջերը (places, search…) թարմանում են միանգամից։
 - Ցանկի գրառումների մեդիան բազայից մեկ `db.batch()`-ով (`hydrateRows`, `cloud-library.server.ts`). հաջորդական հարցումներ ցիկլում չանել. սաղմոսի էջը դրանից 2 վ էր։
 - Թռչնատառը (Trchnatar, 250 ԿԲ) բաժանված է 38 ֆայլի (~9 ԿԲ) `unicode-range`-ով (`scripts/split-trchnatar.py` → `app/trchnatar-faces.css`). բեռնվում է միայն պետք եղած տառը։ `font-display: block`. սովորական տառը թռչնատառի տեղում երբեք չի երևում։ Էջի զարդատառը բեռնվում է էջի հետ միասին (`preloadTrchnatar`, սերվերում՝ `<link rel="preload">`), իսկ բրաուզերի ազատ պահին բեռնվում են բոլոր 38 տառերը (`warmTrchnatar`, `app/utils/trchnatar.ts`, Save-Data ռեժիմում՝ ոչ)։
 - **Անվերջ անիմացիաներ չկան** (2026-11-25). մենյուի կոճակի պսակը առաջ անընդհատ պտտվում էր, ու հեռախոսը ամեն էջում վայրկյանում 60 անգամ նորից էր նկարում էկրանը (անգործ վիճակում 3 վրկ-ում 180 կադր → 0)։ Հիմա պսակը պտտվում է միայն մենյուն բացելիս (`transition`, `site-nav.tsx`), բեռնվող նկարի փայլը՝ 6 անգամ (~9 վրկ)։ Նոր անվերջ (`infinite`) անիմացիա չավելացնել։
@@ -881,7 +975,7 @@ Smoke ստուգումը՝ `scripts/smoke.mjs <հասցե>`. գլխավոր, `/p
 - Նյութի էջի առաջին նկարը (`priority`, `telegram-content.tsx` / `MaterialMediaGallery`) `eager` է, առանց թափանցիկ նախնական պատկերի։
 - Worker-ը աշխատում է D1-ին մոտ (Smart Placement). cache-ում չեղած էջի SQL հարցումները կարճ են։
 - Ձայնագրությունը բեռնվում է միայն «Լսել»-ից հետո. մեծ նկարները ունեն 560/880/1200/1774px տարբերակներ (`app/assets/responsive.ts`), հրեշտակը՝ 240/540 (`home.tsx`), մենյուի պսակը՝ 112/168 (`site-nav.tsx`)։ Նոր նկարին՝ նույնպես փոքր տարբերակ + `srcSet`/`sizes`։
-- Cache-ից տրվող էջը բազային չի դիմում. բովանդակության տարբերակը պահվում է Cloudflare-ի cache-ում 15 վ (`edgeContentVersion`, `workers/app.ts`), `bumpCacheEpoch`-ը այն ջնջում է։ Root loader-ի բազայի հարցումները զուգահեռ են։
+- Cache-ից տրվող էջը բազային չի դիմում. բովանդակության տարբերակը պահվում է Cloudflare-ի cache-ում 15 վ (`edgeContentVersion`, `workers/app/edge-cache.ts`), `bumpCacheEpoch`-ը այն ջնջում է։ Root loader-ի բազայի հարցումները զուգահեռ են։
 - Էջի գլխավոր նկարը (`ArtImage` + `fetchPriority="high"`) `reveal-img` չունի՝ միանգամից է երևում (LCP)։
 - Բառարան, նշումներ, հիշեցման զանգ, կիրակնօրյա հարց՝ առանձին JS ֆայլեր, բեռնվում են էջը բացվելուց հետո (`useIdleReady`, `root.tsx`)։ Նման «ամբողջ կայքի» նոր շերտը՝ նույն ձևով։
 - `ArianGrqi` տառատեսակը կրճատված է (միայն հայերեն, լատիներեն, կետադրություն; 100 → 22 ԿԲ, `pyftsubset`)։ Նոր տառատեսակ ավելացնելիս՝ նույնը։
@@ -912,16 +1006,20 @@ flowchart TD
   APP --> UT["utils/ — մաքուր հաշվարկներ (ամսաթիվ, ուղիներ, տոներ…)"]
   APP --> AU["auth/ — մուտք, իրավունքներ"]
   APP --> CSS["app.css — ոճեր, թեմաներ, անիմացիաներ"]
-  ROOT --> WK["workers/ — app.ts (մուտքի կետ), clock.ts (ժամացույց)"]
+  ROOT --> WK["workers/ — app.ts (մուտքի կետ, մասերը՝ app/), clock.ts (ժամացույց)"]
   ROOT --> SH["shared/ — ընդհանուր կոդ"]
   ROOT --> MG["migrations/ — բազայի փոփոխություններ"]
   ROOT --> TS["tests/ — թեստեր"]
   ROOT --> SC["scripts/ — sync, քարտեր, OSM, լոգո…"]
-  ROOT --> SV["services/ — Telegram Bridge (տեղական/MTProto)"]
+  ROOT --> SV["services/ — Telegram-ից համաժամեցում (MTProto)"]
   ROOT --> GHW[".github/workflows/ — Actions"]
   ROOT --> DOC["docs/ — փաստաթղթեր, docs/work/ — չատերի աշխատանքը"]
   ROOT --> WR["wrangler.jsonc — Cloudflare-ի կարգավորումներ (D1, R2, cron)"]
 ```
+
+`shared/telegram-bridge-contract.ts`՝ Telegram-ի և կայքի ընդհանուր տիպերը և id-ները (կայքը, համաժամեցումը և թեստերը ներմուծում են այստեղից). մասերը՝ `shared/telegram-bridge-contract/`. `categories` 6 բաժինը և թեմայից բաժին գտնելը, `content` գրառման մասերի տիպերը, `search` որոնման արդյունքի տիպերը և ստուգումը, `post` գրառման տիպը, `ids` նյութի/թեմայի id-ներ և slug-եր։
+
+`services/telegram-bridge/src/mock-adapter.ts`՝ կեղծ Telegram միայն թեստերի համար. մասերը՝ `mock-adapter/`. `fixtures` փորձնական գրառումները, `cursor` էջավորում, `adapter` կեղծ adapter-ի class-ը։
 
 ## 24. Կարևոր բանաձևեր և ֆունկցիաներ
 
@@ -1079,6 +1177,7 @@ export function normalizeWord(word: string) {
 ```bash
 npm run dev                      # լոկալ, http://localhost:5173
 bash scripts/check.sh            # կախվածություններ, build, թեստեր, tsc, lint՝ կարճ ելքով (նույնը, ինչ QA review-ը)
+pnpm lint:hooks                  # React hooks-ի կանոնները (ESLint, eslint.config.js)՝ միայն զգուշացում. check.sh-ը ցույց է տալիս դրանց թիվը
 node scripts/smoke.mjs https://apostolic.am   # կենդանի կայքի արագ ստուգում
 node scripts/work-brief.mjs      # մյուս չաթերի աշխատանքը (docs/work/), առանց «Արված»-ի
 ```
@@ -1119,6 +1218,8 @@ flowchart LR
 - `storedThumb`-ը նույն worker-ի ներսում միավորում է նույն պատկերի միաժամանակյա փոխարկումները։ Չշահավետ արդյունքի մասին պահում է `.skip` նշում նույն տարբերակի բանալիով. ժամանակավոր սխալը մշտապես չի հիշվում։ Տարբեր worker-ների միջև գլոբալ lock չկա։ Փոքր պատկերի HEAD և GET-ը տալիս են նույն տեսակը և չափը։
 - Առանց JavaScript-ի՝ `<noscript>`-ը վերականգնում է էջի սահքն ու `.reveal-img` նկարների տեսանելիությունը։
 - `/settings`-ը `noindex, follow` է։ robots.txt-ը թույլ է տալիս կարդալ `/settings` և `/search` էջերի noindex հրահանգները։
+- AI ռոբոտներ (տիրոջ որոշում, 2026-11-29). `public/robots.txt`-ը թույլ է տալիս որոնիչներին և AI-ի պատասխանող ռոբոտներին (`Google-Extended`, `ChatGPT-User`, `OAI-SearchBot`, `PerplexityBot`, `Claude-SearchBot`, `Claude-User`), արգելում է միայն ուսուցման համար հավաքողներին (`GPTBot`, `ClaudeBot`, `CCBot` …). `Content-Signal: search=yes,ai-input=yes,ai-train=no`։ Cloudflare-ի AI Crawl Control-ում «Bot Preference Sync»-ը պետք է անջատված լինի, այլապես Cloudflare-ը վերևից ավելացնում է իր ցուցակը (որը արգելում էր նաև Gemini-ին)։
+- `www.apostolic.am` և հին `workers.dev` հասցեները տալիս են միայն 301 դեպի `apostolic.am`, առանց `X-Robots-Tag`-ի (2026-11-29)։ `noindex, nofollow`-ը դրվում է միայն ոչ-հիմնական հասցեի իսկական էջերին (staging)։
 - QA workflow-ը նաև պատրաստում է տեղական փորձնական բազա և պատրաստ build-ը բացում `vite preview`-ով և գործարկում Chromium-ի `scripts/qa-ui-smoke.mjs`-ը՝ մրցակցող որոնումների, սխալների, էջավորման, modal-ի և առանց JavaScript-ի աշխատանքի ստուգումներով։
 
 - Բառային որոնումը բերում է միայն համընկնումները՝ առանց բաժնի բոլոր նյութերի նախնական ներբեռնման։ Թվով սաղմոս որոնելիս համարը համեմատվում է ճշգրիտ, այդ թվում՝ դեռ չբեռնված նյութերի համար։

@@ -11,11 +11,10 @@ services:
     environment:
       WRANGLER_SEND_METRICS: "false"
     restart: unless-stopped
-    # The image's HTTP healthcheck is for the Bridge server, which this container does not run.
-    healthcheck:
-      disable: true
     logging:
       driver: json-file
       options:
         max-size: "10m"
         max-file: "3"
+
+# Ինչ է անում այս ֆայլը. VPS-ում Telegram → Cloudflare համաժամեցումը միացնելու տարբերակ (պահուստային)։

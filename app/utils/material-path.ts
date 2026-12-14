@@ -89,3 +89,13 @@ export function isLibraryPath(pathname: string) {
   if (second === undefined) return true;
   return /^[a-z0-9-]{1,80}$/u.test(second) && (third === undefined || /^\d{1,3}$/u.test(third));
 }
+
+/**
+ * Խմբի գրառման Telegram-ի հղումը (t.me/armenian_apostolic_church/136/143) կայքում տանում է
+ * նույն նյութի էջը (/post/143 → /saints/143)։ Telegram-ում հղումը մնում է Telegram-ինը։
+ */
+export function sitePathForTelegramLink(value: string | null | undefined) {
+  if (!value) return null;
+  const match = /^(?:https?:\/\/)?(?:www\.)?(?:t|telegram)\.me\/armenian_apostolic_church\/(?:\d+\/)?(\d+)\/?(?:[?#].*)?$/iu.exec(value.trim());
+  return match ? `/post/${match[1]}` : null;
+}

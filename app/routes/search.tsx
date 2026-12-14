@@ -51,7 +51,7 @@ import {
 import {
   searchMaterials,
 } from "../data/search-materials.server";
-import { recordSearchAggregate } from "../data/search-analytics.server";
+import { recordSearchAggregate, searchAnalyticsSecret } from "../data/search-analytics.server";
 import { resolveSearchQuery } from "../data/search-query.server";
 import { useSavedMaterials } from "../hooks/use-saved-materials";
 import { useSearchSubmit, useSyncedQueryInput } from "../hooks/use-search-submit";
@@ -291,8 +291,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     ? savedMatches.length
     : telegramMaterials.length + personalMaterials.length;
 
-  // A secret (not in wrangler.jsonc), so not in the generated Env type; without it nothing is counted.
-  const analyticsSecret = (env as Env & { TELEGRAM_BRIDGE_SHARED_SECRET?: string }).TELEGRAM_BRIDGE_SHARED_SECRET;
+  const analyticsSecret = searchAnalyticsSecret(env);
   // «Ինչ էին փնտրում ու չգտան» (անանուն, միայն բառը)՝ ադմինում /admin/questions։
   if (hasSearchQuery && scope === "library" && !categoryId && total === 0) await recordMiss(env.DB, resolvedQuery.normalized, "library").catch(() => null);
   if (hasSearchQuery && scope === "library" && analyticsSecret) {
@@ -954,3 +953,4 @@ function PlaceMatches({ query }: { query: string }) {
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   return <RouteErrorPage error={error} />;
 }
+// Ինչ է անում այս ֆայլը. /search էջը՝ որոնում գրադարանում և պահվածներում, ուղղագրության ուղղում, անանուն վիճակագրություն։

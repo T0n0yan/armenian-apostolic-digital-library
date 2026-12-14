@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { useRouteLoaderData } from "react-router";
+import { useSignedIn } from "./use-signed-in";
 
 /**
  * «Եղել եմ»: which sacred places this reader has visited. Only signed-in readers have it: their
@@ -29,11 +29,6 @@ function writeLocal(ids: Iterable<string>, owner: string) {
 
 function send(places: string[], visited: boolean) {
   return fetch("/api/place-visits", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ places, visited }) }).catch(() => null);
-}
-
-/** Whether the reader is signed in (from the root loader): guests can't see or mark visits. */
-export function useSignedIn() {
-  return Boolean((useRouteLoaderData("root") as { signedIn?: boolean } | undefined)?.signedIn);
 }
 
 export function usePlaceVisits() {
@@ -72,3 +67,6 @@ export function usePlaceVisits() {
   }, [account, signedIn]);
   return { visited, toggle, signedIn };
 }
+
+// Ինչ է անում այս ֆայլը. «Եղել եմ» նշանները՝ հաշվում և բրաուզերի պատճենում (usePlaceVisits)։
+// Կանչում են սրբավայրերի էջերը (places.tsx, place.tsx)։

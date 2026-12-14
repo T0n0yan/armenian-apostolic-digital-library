@@ -13,40 +13,25 @@ Telegram MTProto → GitHub Actions (cloud-sync) → D1 + R2
 D1 → գրադարան, օգտատերեր, պահված նյութեր, հիշեցումներ, սրբավայրեր
 ```
 
-Ընթերցողների հարցումները մատուցվում են D1/R2-ից՝ առանց մշտական Telegram Bridge-ի։ Հիմնական մեդիան ուղիղ CDN-ից է, Worker-ի /media երթուղին պահեստային տարբերակն է։ Տեղական մշակման համար առկա է նաև mock Bridge։
+Ընթերցողների հարցումները մատուցվում են D1/R2-ից՝ առանց մշտական Telegram Bridge-ի։ Հիմնական մեդիան ուղիղ CDN-ից է, Worker-ի /media երթուղին պահեստային տարբերակն է։
 
-## Local mock mode
-
-Առաջին terminal՝
+## Տեղական աշխատանք
 
 ```bash
 pnpm install
-pnpm bridge:mock
-```
-
-Երկրորդ terminal՝
-
-```bash
 cp .dev.vars.example .dev.vars
-# .dev.vars-ում TELEGRAM_BRIDGE_SHARED_SECRET-ը դիր նույն local fixture արժեքը,
-# որն օգտագործում է bridge:mock script-ը։
 pnpm db:migrate:local
 pnpm dev
 ```
 
-Local URL՝ `http://127.0.0.1:5173/`։ Mock Bridge-ը լսում է `http://127.0.0.1:8788` հասցեում։
-
-Եթե հին local-only 0010 migration-ը նախկինում արդեն կիրառված է, նախ export արա local D1-ը, հետո վերակառուցիր միայն local D1 state-ը։ Remote database-ի վրա reset մի կատարիր։
+Local URL՝ `http://127.0.0.1:5173/`։ Կայքը տվյալները կարդում է միայն D1/R2-ից. առանձին Bridge սերվեր այլևս չկա (հանված է 2026-12-13)։
 
 ## Worker variables
 
 | Name | Purpose |
 |---|---|
 | `TELEGRAM_BOT_TOKEN` | Telegram Mini App `initData` server-side validation |
-| `TELEGRAM_BRIDGE_URL` | Internal HTTPS Bridge origin |
-| `TELEGRAM_BRIDGE_SHARED_SECRET` | Worker → Bridge Bearer authentication |
-| `CF_ACCESS_CLIENT_ID` | Optional Cloudflare Access service-token client ID; configure only with its secret |
-| `CF_ACCESS_CLIENT_SECRET` | Optional Cloudflare Access service-token secret; configure only with its ID |
+| `TELEGRAM_BRIDGE_SHARED_SECRET` | Որոնման վիճակագրության պահուստային բանալի (`SEARCH_ANALYTICS_SECRET`-ի բացակայության դեպքում) |
 | `CF_ACCESS_TEAM_DOMAIN` | Optional Cloudflare Access issuer for `/admin` |
 | `CF_ACCESS_AUD` | Optional Cloudflare Access audience |
 | `CF_ANALYTICS_ACCOUNT_ID` | Cloudflare հաշվի ID՝ գլխավոր ադմինի օգտագործման վահանակի համար |
@@ -54,9 +39,9 @@ Local URL՝ `http://127.0.0.1:5173/`։ Mock Bridge-ը լսում է `http://127.
 
 Սրանք Worker secrets են և չունեն `VITE_` prefix։
 
-## Telegram Bridge
+## Telegram համաժամեցում
 
-Service-ը գտնվում է `services/telegram-bridge/`-ում և աշխատում է Node.js-ով։
+`services/telegram-bridge/`-ում Telegram-ից նյութերը D1/R2 բերող կոդն է (Node.js)։
 
 `TELEGRAM_BOT_TOKEN`-ը միայն Mini App `initData` validation-ի և bot-ի գործող
 ֆունկցիաների համար է։ MTProto history access-ը user session է և առանձին պահանջում
@@ -95,56 +80,14 @@ Production adapter-ի variables՝
 - `TELEGRAM_CONTENT_CHAT_ID`՝ տվյալ environment-ի միակ active content forum-ը։ Այն
   պետք է ներառված լինի allowlist-ում։ Մեկ-chat allowlist-ի դեպքում այդ միակ արժեքը
   backward-compatible fallback է, իսկ բազմաչատ allowlist-ը պահանջում է explicit արժեք։
-- `TELEGRAM_BRIDGE_SHARED_SECRET`
-- optional `TELEGRAM_MEDIA_CONCURRENCY`
-- optional `TELEGRAM_MEDIA_QUEUE_LIMIT`
-- optional `TELEGRAM_MEDIA_PER_ASSET_CONCURRENCY`
-- optional `TELEGRAM_MEDIA_PER_CLIENT_CONCURRENCY`
-- optional `TELEGRAM_MEDIA_RANGE_WINDOW_BYTES` (defaults to a 2 MiB window for open-ended browser ranges)
-- optional `TELEGRAM_MEDIA_TIMEOUT_MS`
-- optional `TELEGRAM_REQUEST_CONCURRENCY`
-- optional `TELEGRAM_REQUEST_TIMEOUT_MS`
-- optional `TELEGRAM_SHUTDOWN_GRACE_MS`
 
-Գործարկում՝
-
-```bash
-pnpm bridge:start
-```
-
-Bridge API՝
-
-- `GET /health`
-- `GET /ready`
-- `GET /categories`
-- `GET /categories/:slug/posts?cursor=...`
-- `GET /posts/:chatId/:messageId`
-- `GET /search?q=...&category=...&cursor=...`
-- `GET|HEAD /media/:chatId/:messageId/:mediaIndex`
-
-Բոլոր endpoints-ը պահանջում են service authentication։ Bridge-ը մերժում է allowlist-ից դուրս chat ID-ները։
-
-Search-ը deterministic է և AI provider չի օգտագործում։ Bridge-ը lazy կերպով կառուցում է
-default 10,000 Telegram material / 20,000,000 searchable character պարունակող
-memory-only index։ Configurable hard ceiling-ները համապատասխանաբար 50,000 և
-100,000,000 են։ Default TTL-ը 30 վայրկյան է, նույն build-ի concurrent request-ները
-deduplicate են արվում, իսկ restart-ից հետո index-ը նորից է կառուցվում Telegram-ից։
-Index-ը disk/D1/R2 content mirror չէ։ Նոր, խմբագրված և ջնջված նյութերը երևում են
-հաջորդ TTL refresh-ից հետո։ Սահմանները server-only
-`TELEGRAM_SEARCH_INDEX_MAX_DOCUMENTS` և `TELEGRAM_SEARCH_INDEX_MAX_CHARACTERS`
-environment variables-ով կարող են միայն նվազեցվել սահմանափակ runtime-ների համար։
+Այս փոփոխականները կարդում է Telegram-ից համաժամեցումը (`cloud-import.ts`, GitHub Actions `cloud-sync.yml`)։
 
 D1-ի `search_query_aggregates` table-ը պահում է միայն server-keyed HMAC-SHA-256 query key, scope,
 day bucket և aggregate counters։ Query text, user ID, IP, initData, note կամ Telegram
 body չի պահվում։ 90 օրից հին bucket-ները մաքրվում են opportunistic cleanup-ով։
 
-Staging/production environment contract-ը, Docker deployment-ը, անվտանգ rollout-ը և
-rollback-ը նկարագրված են [`docs/deployment-runbook.md`](docs/deployment-runbook.md)-ում։
-Bridge image-ի local build command-ը՝
-
-```bash
-docker build -f services/telegram-bridge/Dockerfile -t telegram-bridge:local .
-```
+Միջավայրերը և թողարկումը՝ [`docs/ENVIRONMENTS.md`](ENVIRONMENTS.md)։
 
 ## Category mapping
 
