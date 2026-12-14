@@ -2,7 +2,7 @@ import { Globe2, MapPin } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { ARMENIA_BOUNDS } from "../utils/armenia-border";
-import { MAP_PALETTES, mapStyle, type MapTheme } from "../utils/map-style";
+import { MAP_PALETTES, currentTheme, mapStyle } from "../utils/map-style";
 import { AM_REGIONS, cityName, countryName, type LocationStats } from "../utils/visitor-geo";
 // maplibre-gl 6-ի worker-ը առանձին ֆայլ է (տես places-map.tsx)։
 import maplibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
@@ -12,7 +12,6 @@ type MapInstance = import("maplibre-gl").Map;
 type View = "armenia" | "world";
 type Picked = { title: string; count: number } | null;
 
-const currentTheme = (): MapTheme => (document.documentElement.dataset.theme === "dark" ? "dark" : "light");
 const GOLD = "#c39448";
 const LIST_SIZE = 15;
 
@@ -210,3 +209,6 @@ export function VisitorMap({ stats }: { stats: LocationStats }) {
     </div>
   );
 }
+
+// Ինչ է անում այս ֆայլը. ադմինի այցելուների քարտեզը (որ երկրներից և քաղաքներից են բացել կայքը, անանուն)։
+// Կանչում է app/routes/admin.tsx-ը։

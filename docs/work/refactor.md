@@ -78,7 +78,7 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 ### Բ. Կրկնությունների միավորում (վարքագիծը նույնն է)
 - [ ] Բ1. `durationLabel` (`material-media.tsx`, `material-result-card.tsx`) ⏸
 - [ ] Բ2. `formatWhen` (`reminder-button.tsx`, `reminder-indicator.tsx`) ⏸
-- [ ] Բ3. Քարտեզի `currentTheme` (`visitor-map.tsx`, `places-map.tsx`)
+- [x] Բ3. Քարտեզի `currentTheme` (`visitor-map.tsx`, `places-map.tsx`) → `app/utils/map-style.ts` (bundle-ների տարբերությունը՝ միայն այդ տողի տեղը) — staging
 - [x] Բ4. `useSignedIn` (`continue-reading.tsx`, `utils/place-visits.ts`)
 - [x] Բ5. `constantTimeEqual`, `toHex`, `readCookie` → մեկ ֆայլ `app/auth/`-ում
 - [x] Բ6. `isLocalDevelopmentRequest`. `admin.server.ts`-ինը ոչ մի տեղից չէր կանչվում (մեռած կոդ)՝ ջնջված։ Մնում է `telegram-user.server.ts`-ինը (տան Wi-Fi-ից հեռախոսով փորձելու համար). պռոդի build-ում այն միշտ `false` է
