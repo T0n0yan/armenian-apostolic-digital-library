@@ -4,7 +4,7 @@
 import { formatDayMonth } from "./armenian-date";
 import { easterDay } from "./liturgy";
 
-export type CalendarKind = "taghavar" | "feast" | "memorial" | "fast";
+export type CalendarKind = "taghavar" | "feast" | "memorial" | "fast" | "barekendan";
 export type CalendarEntry = { day: string; title: string; kind: CalendarKind; manual?: boolean; id?: number };
 export type FastPeriod = { from: string; to: string; title: string };
 /** Ադմինի ձեռքով ուղղումը. hide՝ թաքցնել հաշվարկված տողը (նույն օր և վերնագիր)։ */
@@ -15,6 +15,8 @@ export const CALENDAR_KINDS: Record<CalendarKind, { label: string; className: st
   feast: { label: "Տոն", className: "bg-[rgb(217_181_111/12%)] text-gold-bright" },
   memorial: { label: "Հիշատակ", className: "bg-[rgb(120_110_95/14%)] text-muted" },
   fast: { label: "Պահք", className: "bg-[rgb(61_118_80/14%)] text-success" },
+  // Բարեկենդանը տոն չէ. պահքից առաջվա օրն է (գույնը՝ «Հիշատակ»-ի նման)։
+  barekendan: { label: "Պահքի նախօրե", className: "bg-[rgb(120_110_95/14%)] text-muted" },
 };
 export const isCalendarKind = (value: unknown): value is CalendarKind => typeof value === "string" && value in CALENDAR_KINDS;
 
@@ -49,12 +51,12 @@ export function computedFeasts(year: number): CalendarEntry[] {
     [fixed(1, 7), "Մեռելոց", "memorial"],
     [fixed(1, 13), "Անվանակոչություն", "feast"],
     [fixed(1, 15), "Ծնունդ Սուրբ Հովհաննես Կարապետի", "feast"],
-    [e(-70), "Առաջավորաց պահքի Բարեկենդան", "feast"],
+    [e(-70), "Առաջավորաց պահքի Բարեկենդան", "barekendan"],
     [e(-64), "Սուրբ Սարգիս", "feast"],
     [e(-54), "Սուրբ Ղևոնդյանց քահանաներ", "feast"],
     [e(-52), "Սուրբ Վարդանանց", "feast"],
     [fixed(2, 14), "Տյառնընդառաջ", "feast"],
-    [e(-49), "Բուն Բարեկենդան", "feast"],
+    [e(-49), "Բուն Բարեկենդան", "barekendan"],
     [e(-15), "Սուրբ Գրիգոր Լուսավորչի մուտքը Վիրապ", "feast"],
     [e(-7), "Ծաղկազարդ", "feast"],
     [e(-3), "Ավագ Հինգշաբթի", "feast"],
@@ -69,43 +71,43 @@ export function computedFeasts(year: number): CalendarEntry[] {
     [e(28), "Երևման Սուրբ Խաչի", "feast"],
     [e(39), "Համբարձում", "feast"],
     [e(49), "Հոգեգալուստ (Պենտեկոստե)", "feast"],
-    [e(49), "Եղիական պահքի Բարեկենդան", "feast"],
+    [e(49), "Եղիական պահքի Բարեկենդան", "barekendan"],
     [e(57), "Սուրբ Հռիփսիմյանց կույսեր", "feast"],
     [e(58), "Սուրբ Գայանյանց կույսեր", "feast"],
     [e(60), "Սուրբ Հովհաննես Կարապետ և Աթանագինես (Ս. Շողակաթ)", "feast"],
     [e(62), "Սուրբ Գրիգոր Լուսավորչի ելքը Վիրապից", "feast"],
     [e(63), "Կաթողիկե Սուրբ Էջմիածնի տոն", "feast"],
-    [e(70), "Սուրբ Գրիգոր Լուսավորչի պահքի Բարեկենդան", "feast"],
+    [e(70), "Սուրբ Գրիգոր Լուսավորչի պահքի Բարեկենդան", "barekendan"],
     [e(76), "Սուրբ Գրիգոր Լուսավորչի նշխարների գյուտը", "feast"],
     [e(81), "Սուրբ Թարգմանիչներ Սահակ և Մեսրոպ", "feast"],
-    [e(91), "Վարդավառի պահքի Բարեկենդան", "feast"],
+    [e(91), "Վարդավառի պահքի Բարեկենդան", "barekendan"],
     [e(98), "Պայծառակերպություն (Վարդավառ)", "taghavar"],
     [e(99), "Մեռելոց", "memorial"],
-    [a(-7), "Սուրբ Աստվածածնի պահքի Բարեկենդան", "feast"],
+    [a(-7), "Սուրբ Աստվածածնի պահքի Բարեկենդան", "barekendan"],
     [a(-1), "Շողակաթի Սուրբ Էջմիածնի տոն", "feast"],
     [assumption, "Աստվածածնի Վերափոխում և Խաղողօրհնեք", "taghavar"],
     [a(1), "Մեռելոց", "memorial"],
-    [c(-7), "Սուրբ Խաչի պահքի Բարեկենդան", "feast"],
+    [c(-7), "Սուրբ Խաչի պահքի Բարեկենդան", "barekendan"],
     [fixed(9, 8), "Ծնունդ Սուրբ Աստվածածնի", "feast"],
     [cross, "Խաչվերաց", "taghavar"],
     [c(1), "Մեռելոց", "memorial"],
-    [c(7), "Վարագա Սուրբ Խաչի Բարեկենդան", "feast"],
+    [c(7), "Վարագա Սուրբ Խաչի Բարեկենդան", "barekendan"],
     [c(13), "Սուրբ Գևորգ", "feast"],
     [c(14), "Վարագա Սուրբ Խաչ", "feast"],
     [c(27), "Սուրբ Թարգմանիչ վարդապետներ", "feast"],
     [c(42), "Գյուտ Սուրբ Խաչի", "feast"],
     [c(55), "Սուրբ հրեշտակապետներ Գաբրիել և Միքայել", "feast"],
-    [c(63), "Հիսնակաց պահքի Բարեկենդան", "feast"],
+    [c(63), "Հիսնակաց պահքի Բարեկենդան", "barekendan"],
     [fixed(11, 21), "Ընծայում Սուրբ Աստվածածնի տաճարին", "feast"],
     [c(76), "Սուրբ Թադեոս և Սուրբ Բարդուղիմեոս առաքյալներ", "feast"],
-    [c(84), "Սուրբ Հակոբի պահքի Բարեկենդան", "feast"],
+    [c(84), "Սուրբ Հակոբի պահքի Բարեկենդան", "barekendan"],
     [fixed(12, 9), "Հղություն Սուրբ Աստվածածնի", "feast"],
     [c(90), "Սուրբ Հակոբ Մծբնա հայրապետ", "feast"],
     [fixed(12, 24), "Սուրբ Դավիթ մարգարե և Հակոբոս Տեառնեղբայր", "feast"],
     [fixed(12, 26), "Սուրբ Ստեփանոս նախավկա", "feast"],
     [fixed(12, 28), "Սուրբ Պետրոս և Պողոս առաքյալներ", "feast"],
     [fixed(12, 29), "Որոտման որդիներ Հակոբոս և Հովհաննես", "feast"],
-    [fixed(12, 29), "Սուրբ Ծննդյան պահքի Բարեկենդան", "feast"],
+    [fixed(12, 29), "Սուրբ Ծննդյան պահքի Բարեկենդան", "barekendan"],
   ];
   return list.filter(([day]) => day.startsWith(`${year}-`)).map(([day, title, kind]) => ({ day, title, kind }));
 }

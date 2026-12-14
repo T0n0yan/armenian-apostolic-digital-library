@@ -59,6 +59,12 @@ test("2026 թ. տոնացույցը համընկնում է Մայր Աթոռի 
   for (const [title, day] of expected) assert.ok(on(title).includes(day), `${title} ${day} ≠ ${on(title)}`);
 });
 
+test("Բարեկենդանը տոն չէ. պիտակը «Պահքի նախօրե» է", () => {
+  const barekendans = computedFeasts(2026).filter((entry) => entry.title.includes("Բարեկենդան"));
+  assert.ok(barekendans.length >= 9);
+  for (const entry of barekendans) assert.equal(entry.kind, "barekendan", entry.title);
+});
+
 test("բոլոր տասը շաբաթապահքերը և Մեծ պահքը", () => {
   const periods = fastPeriods(2026);
   assert.equal(periods.length, 12);
