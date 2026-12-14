@@ -10,7 +10,6 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 ուստի սպասում է, մինչև «Կարգեր և վարքեր»-ը պռոդ գնա։ Ստուգված 2026-12-13. ⏸-ը հանվել է այն ֆայլերից, որոնք ոչ անավարտ ճյուղերում, ոչ `staging`-ում փոխված չեն։ Սկսելուց առաջ նորից ստուգել. `git diff --quiet origin/main...origin/staging -- <ֆայլ>` (և նույնը `feat/spiritual-guide`-ի համար)։
 
 ## Հիմա
-- Ա1. smoke-ի ընդլայնում — `chore/refactor-smoke`
 - Սրբավայրերի 4 ֆայլը (6-րդ կետ), ճյուղեր `chore/places-server-split`, `chore/place-intake-split`, `chore/bot-replies-split`, `chore/worker-app-split`
 
 ## Հաջորդ չատի համար (հանձնում, 2026-12-13)
@@ -68,12 +67,6 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 
 ### Ա. Անվտանգության ցանց (միայն թեստեր, կայքը չի փոխվում)
 - [x] Ա1. `scripts/smoke.mjs`. սաղմոսի համարը, հղման քարտը (og:image), որոնումը, `/places`, `/ognutyun`, `/api/search-index` (հասցեները՝ էջերից, staging-ում `/psalms/1` չկա). մեդիան չի ստուգվում՝ այն գալիս է CDN-ից, ոչ թե Worker-ից, և նրա ձախողումը սխալ rollback կաներ
-- [ ] Ա2. `tests/telegram-bridge.test.ts`-ը բաժանել `worker-integration.test.ts`-ի (կայքը) և `bridge-http.test.ts`-ի (հին Bridge-ը)՝ առանց թեստերը փոխելու (236 թեստ մնում է)
-- [ ] Ա3. Ինտեգրացիոն թեստ. մուտք (`/auth/telegram`, `/telegram/session`, `/auth/logout`)
-- [ ] Ա4. Ինտեգրացիոն թեստ. `/telegram/webhook` (սխալ secret → մերժում)
-- [ ] Ա5. Ինտեգրացիոն թեստ. `/api/reminders`, `/api/push`, `/api/highlights`, `/api/saved-verses`
-- [ ] Ա6. Ինտեգրացիոն թեստ. `/places/new` և ադմինի action առանց իրավունքի → 403
-- [ ] Ա1. `scripts/smoke.mjs`-ին ավելացնել `/psalms/1`, `/psalms/1/1`, `/search?q=…`, `/places`, `/ognutyun`, `/og/card/psalms/1`, մեդիայի `HEAD`, `/api/search-index`։ Նախ ձեռքով ստուգել staging-ի և պռոդի վրա (ձախողումը rollback է անում)
 - [x] Ա2. `tests/telegram-bridge.test.ts`-ը (1054 տող) բաժանված է 6 ֆայլի. `worker-integration.test.ts` (Miniflare, կայքը), `cloud-sync-import.test.ts`, `navigation-client.test.ts`, `async-lifecycle.test.ts`, `search-hits.test.ts`, օգնական `cloud-library-seed.ts`. `delayedValue`-ն՝ `worker-setup.ts`-ում։ Թեստերը բառացի են, 255 → 255։ `worker-integration.test.ts`-ը 542 տող է. մեկ թեստը միայնակ 438 տող է, առանց թեստը փոխելու չի կրճատվում
 - [x] Ա2բ (տիրոջ խնդրանքով). 438 տողանոց մեծ թեստը և SSR-ի ծանրաբեռնվածության թեստը նորից գրված են ավելի կարճ, նույն ստուգումներով. `library-pages`, `library-media`, `library-search`, `library-personal`, `library-load` (`*.test.ts`) և օգնական `library-worker.ts`. ամեն ֆայլ ≤131 տող։ Ամեն ֆայլի վերջում ստուգվում է, որ կայքը դրսից ոչինչ չի կանչել։ `worker-integration.test.ts`-ը չկա
 - [x] Ա3. Ինտեգրացիոն թեստ. մուտք (`/auth/telegram`, `/telegram/session`, `/auth/logout`)
@@ -185,8 +178,6 @@ staging → տերը ստուգում է → հաջորդ քայլ։ Պռոդ՝ 
 - 2026-12-12. նոր կոդում ֆայլը՝ առավելագույնը 200 տող։ 200-ից մեծ ֆայլին տող մի ավելացրեք, նախ այն բաժանեք (`CLAUDE.md` «Clean code»)։
 
 ## Արված
-- 2026-12-12 — Ա1. smoke-ի ընդլայնում (`chore/refactor-smoke`)
-- 2026-12-12 — Քայլ 0. «Clean code» կանոն և այս ցանկը (#269)
 - 2026-12-13 — Ե համաժամեցում. mock-adapter, cloud-sync, wrangler-cloud-target, gramjs-adapter — [#302](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/302), [#303](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/303), [#304](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/304), [#305](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/305)
 - 2026-12-13 — Ե սերվեր. reminders, saved-materials, admin, telegram-user — [#297](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/297), [#299](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/299), [#300](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/300), [#301](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/301)
 - 2026-12-13 — Ե video-dock.ts → 5 մաս — [#295](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/295), telegram-bridge-contract.ts → 5 մաս (sync dry-run կարգին, պռոդի 10 էջ՝ նույնը) — [#296](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/296)
