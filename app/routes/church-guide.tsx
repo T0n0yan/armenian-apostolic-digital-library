@@ -75,7 +75,8 @@ export default function ChurchGuide({ loaderData }: Route.ComponentProps) {
   // Որոնումից եկած՝ գտնված բառը մի պահ վառվում է և մարում (utils/find-flash.ts)
   useFindFlash(location.pathname, "main");
   const checked = guide.status === "published";
-  const blocks = guide.body.blocks;
+  // Սպասքի էջում ամեն առարկայի նկարագրությունը 3D ցուցափեղկում է. ներքևի բլոկները չենք կրկնում (տիրոջ որոշում, 2026-12-14)
+  const blocks = guide.slug === "symbols" ? [] : guide.body.blocks;
   const faq = guide.body.faq;
   const path = `/church/${guide.slug}`;
   const situations = SITUATIONS.filter((item) => item.home?.startsWith(`${path}#`));

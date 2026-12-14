@@ -12,7 +12,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import ASSETS from "./assets.json";
 import { createFluidSmoke, fluidSupported, type SmokeSource } from "./smoke-fluid";
-import type { VesselId } from "./items";
+import type { VesselId } from "./items"; import { silverize } from "./silver";
 import { buildReliquary } from "./masnatup";
 import { buildChrismDove } from "./aghavni";
 import { buildReliquary2 } from "./masnatup2";
@@ -262,7 +262,7 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
   controls.enablePan = false;
   controls.autoRotate = true;
   controls.autoRotateSpeed = 1.1;
-  controls.rotateSpeed = 0.7;
+  controls.rotateSpeed = 0.7; renderer.domElement.style.touchAction = ""; // OrbitControls-ի «none»-ը հանում ենք. էջում ուղղահայաց սահեցնելը ոլորում է էջը (CSS pan-y), լիէկրանում՝ none
 
   const root = new Group();
   scene.add(root);
@@ -359,13 +359,13 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
     const yOf = (y: number) => (bottom - y) * scale;
     const waxTop = yOf(data.candle[0][0]);
     const brass = (extra: Partial<ConstructorParameters<typeof MeshStandardMaterial>[0]> = {}) => {
-      const m = new MeshStandardMaterial({ color: 0x9c7a44, metalness: 1, roughness: 0.38, envMapIntensity: 0.8, ...extra });
+      const m = new MeshStandardMaterial({ color: 0xc8c5be, metalness: 1, roughness: 0.38, envMapIntensity: 0.8, ...extra });
       disposables.push(m);
       return m;
     };
     // Բնի հատակը (բաժակի ներսում)՝ մոմը նստում է դրա վրա, ներսը դատարկ չի երևում
     if (data.socket) {
-      const floor = new Mesh(new CircleGeometry(data.socket[1] * scale, 64), brass({ color: 0x6b4f26, roughness: 0.55, envMapIntensity: 0.5 }));
+      const floor = new Mesh(new CircleGeometry(data.socket[1] * scale, 64), brass({ color: 0x6c6963, roughness: 0.55, envMapIntensity: 0.5 }));
       floor.rotation.x = -Math.PI / 2;
       floor.position.y = yOf(data.socket[0]);
       disposables.push(floor.geometry);
@@ -1027,8 +1027,8 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
       target = new Vector3(0, id === "khnkaman" ? HEIGHT * 0.95 : HEIGHT / 2, 0);
       distance = id === "sapor" ? fit(HEIGHT * 1.15, maxR * 3.2) : id === "khnkaman" ? fit(HEIGHT * 1.75, maxR * 2.4) : fit(HEIGHT, maxR * 2);
       if (id === "ashtanak") {
-        // Բաժակի ներսը՝ նույն տաք արույրը (ոչ թե մոխրագույն)
-        built.inner.color.set(0x8f6d36); built.inner.metalness = 1; built.inner.roughness = 0.4; built.inner.envMapIntensity = 0.9;
+        // Արծաթ (տիրոջ սպասքը արծաթից է). լուսանկարը՝ մոխրագույն, բաժակի ներսը՝ արծաթագույն
+        built.inner.color.set(0x8d8a84); built.inner.metalness = 1; built.inner.roughness = 0.4; built.inner.envMapIntensity = 0.9; const silver = silverize(built.meshes[0].material as MeshStandardMaterial); if (silver) disposables.push(silver);
         addCandle(ASSETS.ashtanak as Lathe, built.texture, built.scale, built.bottom, maxR);
       }
     } else if (id === "aghavni") {
@@ -1487,3 +1487,5 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
     get toggleLid() { return lidToggle; },
   };
 }
+
+// Ինչ է անում այս ֆայլը. 3D սպասքի դիտիչը (three.js). կառուցում է ամեն առարկան լուսանկարներից, պտույտ, կափարիչ, ծուխ. կանչում է gallery.tsx-ը։
