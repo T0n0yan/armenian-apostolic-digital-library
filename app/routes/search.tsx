@@ -899,7 +899,7 @@ function EtiquetteMatches({ query }: { query: string }) {
       <ul className="m-0 grid list-none gap-2 p-0 min-[560px]:grid-cols-2">
         {hits.map((hit) => (
           <li key={hit.href}>
-            <Link className="frosted-card grid gap-0.5 px-3.5 py-2.5 text-inherit no-underline" to={hit.href} onClick={() => rememberHit(hit)}>
+            <Link className="paper-card grid gap-0.5 px-3.5 py-2.5 text-inherit no-underline" to={hit.href} onClick={() => rememberHit(hit)}>
               <span className="text-[11.5px] font-semibold text-gold-bright">{hit.topic}</span>
               <strong className="font-noto text-[14px] leading-snug text-ink"><Marked text={hit.title} mark={hit.titleMark} /></strong>
               <span className="line-clamp-2 text-[12.5px] text-muted"><Marked text={hit.text} mark={hit.textMark} /></span>
