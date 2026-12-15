@@ -29,14 +29,14 @@ export function SituationSteps({ item, level = 2 }: { item: Situation; level?: 1
       </section>
 
       <section className="grid gap-1.5">
-        <h3 className={h3}>Ինչ նախապատրաստել</h3>
+        <h3 className={h3}>Ի՞նչ նախապատրաստել</h3>
         <ul className="reading-body m-0 grid list-disc gap-1 pl-6 text-base leading-[1.6] text-ink marker:text-gold">
           {item.prepare.map((thing) => <li key={thing}>{thing}</li>)}
         </ul>
       </section>
 
       <section className="grid gap-1.5">
-        <h3 className={h3}>Ում դիմել</h3>
+        <h3 className={h3}>Ո՞ւմ դիմել</h3>
         <p className="reading-body m-0 text-base leading-[1.6] text-ink">{item.whom}</p>
       </section>
     </article>
