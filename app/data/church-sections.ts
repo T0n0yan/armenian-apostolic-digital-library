@@ -40,7 +40,7 @@ export const CHURCH_SECTIONS: ChurchSection[] = [
   }),
   section("rites", {
     intro: "Թաղում և հոգեհանգիստ, հիշատակության օրեր, տան, ջրի և խաղողի օրհնություն, մատաղ։",
-    icon: "hand",
+    icon: "cross", // ոչ «hand». այն խոստովանության պատկերակն է
     topics: ["departed"],
     items: [
       { title: "Թաղում և հիշատակության օրեր", text: "Թաղման կարգ, Այգուց, Յոթնօրեք, Քառասունք, Տարելից", to: "/church/remembrance" },
