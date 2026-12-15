@@ -45,8 +45,8 @@ function closest(list: Word[], raw: string) {
   return best && bestDistance <= limit ? best.text : null;
 }
 
-/** Ուղղված հարցումը, եթե այն ինչ-որ բան գտնում է, այլապես null։ */
-export function suggestQuery(index: FindIndex, query: string) {
+/** Ուղղված հարցումը, եթե այն ավելին է գտնում, քան `found`-ը (ներկա արդյունքների քանակը), այլապես null։ */
+export function suggestQuery(index: FindIndex, query: string, found = 0) {
   const list = vocabulary(index);
   let changed = false;
   const fixed = words(churchQuery(query)).map(({ word }) => {
@@ -57,7 +57,7 @@ export function suggestQuery(index: FindIndex, query: string) {
   }).join(" ");
   if (!changed) return null;
   const result = findInChurch(index, fixed);
-  return result.hits.length || result.intent ? fixed : null;
+  return result.hits.length > found || (result.intent && !found) ? fixed : null;
 }
 
 // Ինչ է անում այս ֆայլը. Կարգերի որոնման «Գուցե նկատի ունեիք…» առաջարկը. կանչում է church-search.tsx-ը։
