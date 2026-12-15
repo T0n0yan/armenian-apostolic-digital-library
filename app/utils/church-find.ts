@@ -5,6 +5,7 @@
 import {
   coarseArmenian, coarseCyrillic, coarseLatin, coarseStem, distance, foldWord, fromKeyboard, fuzzyLimit, stem, STOP_WORDS, words,
 } from "./church-fold";
+import { churchQuery, SYNONYMS } from "./church-query";
 
 export type FindKind = "situation" | "topic" | "guide" | "block" | "rule" | "faq" | "question";
 
@@ -59,15 +60,6 @@ const BOOST: Record<FindKind, number> = { situation: 1.4, topic: 1.4, guide: 0.8
 const ARMENIAN = /\p{Script=Armenian}/u;
 const CYRILLIC = /\p{Script=Cyrillic}/u;
 
-/** Հոմանիշներ. բովանդակության մեջ գրված է այլ բառով։ */
-const SYNONYMS: Record<string, string[]> = {
-  քավոր: ["կնքահայր", "կնքամայր"],
-  կնքահայր: ["քավոր"],
-  տերտեր: ["քահանա"],
-  հարսանիք: ["պսակ"],
-  կնունք: ["մկրտություն"],
-  մոմավառություն: ["մոմ"],
-};
 
 function token(word: string, start: number, end: number): Token {
   if (ARMENIAN.test(word)) {
@@ -170,7 +162,7 @@ function snippetAround(text: string, marks: TextMark[]): { text: string; marks: 
 /** Որոնում ինդեքսում. արդյունքները՝ ըստ կշռի, վերևում՝ տոն կամ իրավիճակ (եթե հարցումը դա է)։ */
 export function findInChurch(index: FindIndex, query: string): FindResult {
   const seen = new Set<string>();
-  const terms = words(query).map((span) => term(span.word)).filter((item) => {
+  const terms = words(churchQuery(query)).map((span) => term(span.word)).filter((item) => {
     const key = [...item.norms, ...item.coarses].join("|") || item.raw;
     if (seen.has(key)) return false;
     seen.add(key);
@@ -265,3 +257,5 @@ function matchFeast(index: FindIndex, main: Term[]): FindFeast | null {
   }
   return best?.feast ?? null;
 }
+
+// Ինչ է անում այս ֆայլը. Կարգերի որոնման շարժիչը (ինդեքս, համընկնում, կշիռներ). կանչում են church-search.tsx-ը և /api/church-search-ը։
