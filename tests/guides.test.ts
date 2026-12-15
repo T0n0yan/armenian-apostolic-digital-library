@@ -45,13 +45,13 @@ test("նոր սևագրերի հասցեները եզակի են, ամեն ու�
   for (const guide of NEW_GUIDES) if (guide.kind !== "link") assert.ok(guide.sources?.length && guide.blocks?.length, guide.slug);
 });
 
-test("«Կարգեր և վարքեր»-ի 6 բաժինը. ամեն ՀՏՀ խումբ մեկ բաժնում է, հասցեները՝ /church-ով", async () => {
+test("«Կարգեր և վարքեր»-ի 6 բաժինը. ամեն ՀՏՀ խումբ մեկ բաժնում է, հասցեները՝ /church-ով (և Պատարագամատույցը՝ /liturgy)", async () => {
   const { CHURCH_SECTIONS } = await import("../app/data/church-sections");
   const { QUESTION_TOPICS } = await import("../app/utils/questions");
   assert.equal(CHURCH_SECTIONS.length, 6);
   const topics = CHURCH_SECTIONS.flatMap((section) => section.topics);
   assert.deepEqual([...topics].sort(), Object.keys(QUESTION_TOPICS).sort());
-  for (const section of CHURCH_SECTIONS) for (const item of section.items) assert.ok(item.to.startsWith("/church/") && item.text, `${section.key}: ${item.title}`);
+  for (const section of CHURCH_SECTIONS) for (const item of section.items) assert.ok((item.to.startsWith("/church/") || item.to === "/liturgy") && item.text, `${section.key}: ${item.title}`);
 });
 
 // Ինչ է անում այս ֆայլը. ուղեցույցների (guides) և «Կարգեր և վարքեր»-ի 6 բաժնի թեստերը։
