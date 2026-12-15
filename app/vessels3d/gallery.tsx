@@ -46,14 +46,14 @@ export function VesselsGallery() {
   return (
     <section className="mt-6 grid gap-2" aria-labelledby="vessels-3d">
       <h2 className={groupTitle} id="vessels-3d">Եկեղեցական սպասք՝ 3D</h2>
-      <div ref={cardRef} className="paper-card relative h-[min(50svh,440px)] min-h-[300px] min-[560px]:h-[min(68svh,600px)] min-[560px]:min-h-[360px] overflow-hidden">
+      <div ref={cardRef} className="vessel-stage paper-card relative h-[min(50svh,440px)] min-h-[300px] min-[560px]:h-[min(68svh,600px)] min-[560px]:min-h-[360px] overflow-hidden">
         {failed ? (
           <img className="absolute inset-0 m-auto max-h-[90%] max-w-[90%] object-contain" src={variant.thumb} alt={group.title} />
         ) : (
           <div ref={hostRef} className="absolute inset-0" />
         )}
         {loading ? (
-          <div className="vessel-loading absolute inset-0 z-[1] grid place-content-center justify-items-center gap-3 text-[14px] font-semibold text-ink" role="status" aria-live="polite">
+          <div className="vessel-loading absolute inset-0 z-[1] grid place-content-center justify-items-center gap-3 text-[14px] font-semibold text-[#f3e6cc]" role="status" aria-live="polite">
             <span className="vessel-spinner" aria-hidden="true" />
             <span>{group.title}՝ բեռնվում է…</span>
           </div>
@@ -76,7 +76,7 @@ export function VesselsGallery() {
             </button>
           </div>
         ) : null}
-        <p className="vessel-hint pointer-events-none absolute bottom-3 left-3 m-0 max-w-[55%] text-[11.5px] leading-snug text-muted">Պտտեք մատով աջ ու ձախ, մեծացնել՝ լիէկրանում</p>
+        <p className="vessel-hint pointer-events-none absolute bottom-3 left-3 m-0 max-w-[55%] text-[11.5px] leading-snug text-[rgb(243_230_204/70%)]">Պտտեք մատով աջ ու ձախ, մեծացնել՝ լիէկրանում</p>
       </div>
 
       {/* Մի քանի մոդել ունեցող առարկայի տարբերակները (մասնատուփ, խաչվառ) */}
