@@ -98,13 +98,13 @@ export function computedFeasts(year: number): CalendarEntry[] {
     [c(42), "Գյուտ Սուրբ Խաչի", "feast"],
     [c(55), "Սուրբ հրեշտակապետներ Գաբրիել և Միքայել", "feast"],
     [c(63), "Հիսնակաց պահքի Բարեկենդան", "barekendan"],
-    [fixed(11, 21), "Ընծայում Սուրբ Աստվածածնի տաճարին", "feast"],
+    [fixed(11, 21), "Սուրբ Աստվածածնի ընծայումը տաճարին", "feast"],
     [c(76), "Սուրբ Թադեոս և Սուրբ Բարդուղիմեոս առաքյալներ", "feast"],
     [c(84), "Սուրբ Հակոբի պահքի Բարեկենդան", "barekendan"],
-    [fixed(12, 9), "Հղություն Սուրբ Աստվածածնի", "feast"],
+    [fixed(12, 9), "Սուրբ Աստվածածնի հղությունը Աննայից", "feast"],
     [c(90), "Սուրբ Հակոբ Մծբնա հայրապետ", "feast"],
-    [fixed(12, 24), "Սուրբ Դավիթ մարգարե և Հակոբոս Տեառնեղբայր", "feast"],
-    [fixed(12, 26), "Սուրբ Ստեփանոս նախավկա", "feast"],
+    [fixed(12, 24), "Սուրբ Դավիթ մարգարե և Սուրբ Հակոբոս Տյառնեղբայր առաքյալ", "feast"],
+    [fixed(12, 26), "Սուրբ Ստեփանոս նախավկա և առաջին մարտիրոս", "feast"],
     [fixed(12, 28), "Սուրբ Պետրոս և Պողոս առաքյալներ", "feast"],
     [fixed(12, 29), "Որոտման որդիներ Հակոբոս և Հովհաննես", "feast"],
     [fixed(12, 29), "Սուրբ Ծննդյան պահքի Բարեկենդան", "barekendan"],
@@ -189,3 +189,5 @@ export function getTodayAndNext(day: string, overrides: CalendarOverride[] = [])
     .find((entry) => entry.day > day && (entry.kind === "taghavar" || entry.kind === "feast"));
   return { ...todayLine(day, overrides), next: next ? { title: next.title, day: next.day, inDays: daysBetween(day, next.day) } : null };
 }
+
+// Ինչ է անում այս ֆայլը. Տոնացույցի հաշվարկը (տոներ, պահքեր, «Այսօր» և հաջորդ տոնը). կանչում են /church, /church/calendar և ադմինի տոնացույցը։
