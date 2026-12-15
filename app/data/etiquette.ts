@@ -4,6 +4,7 @@
 import { ETIQUETTE_TOPICS_A } from "./etiquette-topics-a";
 import { ETIQUETTE_TOPICS_B } from "./etiquette-topics-b";
 import { ETIQUETTE_TOPICS_C } from "./etiquette-topics-c";
+import { ETIQUETTE_TOPICS_D } from "./etiquette-topics-d";
 import type { EtiquetteTopic } from "./etiquette-types";
 
 export { RULE_KINDS, type EtiquetteRule, type EtiquetteTopic, type RuleKind } from "./etiquette-types";
@@ -15,9 +16,7 @@ export const ETIQUETTE_TOPICS: EtiquetteTopic[] = [
   ...ETIQUETTE_TOPICS_A,
   ...ETIQUETTE_TOPICS_B,
   ...ETIQUETTE_TOPICS_C,
-  { slug: "offering", letter: "Է", title: "Նվիրատվություն", description: "Գանձանակ, անուն տալ հոգեհանգստի, մատաղ", status: "soon", rules: [] },
-  { slug: "special", letter: "Ը", title: "Հատուկ իրավիճակներ", description: "Սուգ, հղիություն, կանայք եկեղեցում", status: "soon", rules: [] },
-  { slug: "home", letter: "Թ", title: "Տանը", description: "Աղոթքի անկյուն, խաչ կրել, սուրբ գրքեր", status: "soon", rules: [] },
+  ...ETIQUETTE_TOPICS_D,
 ];
 
 
@@ -34,11 +33,11 @@ export function readyEtiquetteTopics() {
 export const POPULAR_QUESTIONS: Array<[string, string, string]> = [
   ["Պարտադի՞ր է գլխաշորը", "appearance", "headscarf"],
   ["Ինչպե՞ս ճիշտ խաչակնքվել", "entrance", "sign-of-cross"],
-  ["Ինչ հագնել եկեղեցի գնալիս", "appearance", "clothes"],
+  ["Ի՞նչ հագնել եկեղեցի գնալիս", "appearance", "clothes"],
   ["Ե՞րբ կանգնել Պատարագի ժամանակ", "liturgy", "stand"],
   ["Ինչպե՞ս վառել մոմը", "candles", "prayer"],
   ["Ինչպե՞ս դիմել քահանային", "clergy", "titles"],
-  ["Ինչպե՞ս պատրաստվել Հաղորդության", "liturgy", "confession"],
+  ["Ինչպե՞ս պատրաստվել Հաղորդությանը", "liturgy", "confession"],
 ];
 
 // Ինչ է անում այս ֆայլը. «Վարք եկեղեցում»-ի թեմաների ցանկը (մասերը՝ etiquette-topics-*.ts), որոնում ըստ slug-ի, հաճախ տրվող հարցեր.

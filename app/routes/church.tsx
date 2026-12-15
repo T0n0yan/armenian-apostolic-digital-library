@@ -63,7 +63,6 @@ export default function Church({ loaderData }: Route.ComponentProps) {
       <section className="mt-8 grid gap-3" id="sections" aria-labelledby="church-all">
         <h2 className={sectionH2} id="church-all">Բաժիններ</h2>
         <SectionRows rows={sections} />
-        <Link className="inline-flex min-h-11 w-fit items-center px-1 text-base font-semibold text-gold-bright" to="/church/questions">Բոլոր հարցերը →</Link>
       </section>
 
       {editor ? <p className="mt-5 mb-0 text-center text-sm"><Link className="inline-flex min-h-11 items-center font-semibold text-gold-bright" to="/admin/guides">Խմբագրել ուղեցույցները</Link></p> : null}
