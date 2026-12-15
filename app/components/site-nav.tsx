@@ -251,17 +251,16 @@ export const SiteNav = memo(function SiteNav({ showAdminLink = false }: SiteNavP
             ) : null}
 
             <section className="grid gap-2 border-t border-edge pt-3" aria-label="Կարգավորումներ և օգնություն">
-              {/* Վերնագիրը և նամակների կոճակը մեկ տողում (նամակները՝ միայն երկու կողմին, root-ը ուրիշներին null է տալիս)։ */}
-              <div className="flex min-h-7 items-center justify-between">
-                <h2 className="m-0 px-2 text-[11px] font-bold tracking-[1.2px] text-gold uppercase">Կարգավորումներ</h2>
-                {/* Չատը փակ է (PRIVATE_CHAT_OPEN), կոճակը թաքցված է։ */}
-                {rootData?.privateChat && PRIVATE_CHAT_OPEN ? (
+              {/* «Կարգավորումներ» վերնագիրը հանված է (տիրոջ որոշում, 2026-12-15), սալիկները մնում են։
+                  Նամակների կոճակը՝ միայն երկու կողմին (root-ը ուրիշներին null է տալիս). չատը փակ է (PRIVATE_CHAT_OPEN)։ */}
+              {rootData?.privateChat && PRIVATE_CHAT_OPEN ? (
+                <div className="flex min-h-7 items-center justify-end">
                   <NavLink className="relative mr-1 grid size-7 place-items-center rounded-full text-faint no-underline hover:text-gold-bright" to="/namak" aria-label="Նամակներ" title="Նամակներ" tabIndex={isOpen ? 0 : -1} onClick={() => setIsOpen(false)}>
                     <Mail aria-hidden="true" size={15} />
                     {chatUnread > 0 ? <span className="absolute right-0.5 top-0.5 size-2 rounded-full bg-gold-bright" /> : null}
                   </NavLink>
-                ) : null}
-              </div>
+                </div>
+              ) : null}
               {/* Միայն պատկերակներ (անունը՝ title-ում և էկրանի ընթերցողի համար), նույն ոճով։ */}
               <ul className={`m-0 grid list-none gap-1.5 p-0 ${canInstall ? "grid-cols-3" : "grid-cols-2"}`}>
                 <li>
@@ -341,3 +340,5 @@ export const SiteNav = memo(function SiteNav({ showAdminLink = false }: SiteNavP
     </>
   );
 });
+
+// Ինչ է անում այս ֆայլը. կայքի լողացող մենյուն (գլխավոր էջեր, բաժիններ, լույս և տառեր, օգնություն, կառավարում, մուտք և ելք). կանչում են բոլոր էջերը։
