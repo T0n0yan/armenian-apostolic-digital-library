@@ -42,7 +42,7 @@ export default function ChurchWhen() {
         <p className="m-0 max-w-[480px] text-base leading-[1.6] text-muted">Կյանքի կարևոր պահեր՝ ինչ անել քայլ առ քայլ և ում դիմել</p>
       </header>
       <ul className="paper-card mt-6 mb-0 list-none overflow-hidden rounded-card p-0">
-        {SITUATIONS.map((item, index) => {
+        {SITUATIONS.filter((item) => item.id !== "confession").map((item, index) => {
           const Icon = SITUATION_ICONS[item.icon];
           return (
             <li key={item.id} className={index ? "border-t border-edge" : ""}>

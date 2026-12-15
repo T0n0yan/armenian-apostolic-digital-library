@@ -1,4 +1,4 @@
-import { ArrowRight, Baby, ChevronRight, DoorOpen, Droplets, Flower2, HandHeart, HeartHandshake, Home, Leaf, type LucideIcon } from "lucide-react";
+import { ArrowRight, Baby, ChevronRight, DoorOpen, Droplets, Flower2, HandHeart, HeartHandshake, Home, Leaf, MessageCircleQuestion, type LucideIcon } from "lucide-react";
 import { Link } from "react-router";
 import type { Situation } from "../data/situations";
 import { dayMonth, weekdayName, type TodayAndNext } from "../utils/church-calendar";
@@ -9,12 +9,13 @@ export const SITUATION_ICONS: Record<Situation["icon"], LucideIcon> = {
 };
 
 /**
- * «Ի՞նչ անել, երբ…»՝ իրավիճակների քարտեր + վերջում «Բոլոր իրավիճակները» (7 + 1 = 8, որ ցանցը միշտ լցված լինի).
+ * «Ի՞նչ անել, երբ…»՝ իրավիճակների քարտեր + վերջում «Հաճախ տրվող հարցեր» և «Բոլոր իրավիճակները» (6 + 2 = 8, որ ցանցը լցված լինի).
  * հեռախոսում 2 սյունակ (մեծ տառաչափով՝ 1), լայն էկրանին՝ 4։ Բոլոր քարտերը նույն բարձրության են։
  */
 export function SituationCards({ items }: { items: Array<Pick<Situation, "id" | "title" | "icon" | "home">> }) {
   const tiles = [
     ...items.map((item) => ({ key: item.id, to: item.home ?? `/church/when/${item.id}`, title: item.title, Icon: SITUATION_ICONS[item.icon], all: false })),
+    { key: "questions", to: "/church/questions", title: "Հաճախ տրվող հարցեր", Icon: MessageCircleQuestion, all: true },
     { key: "all", to: "/church/when", title: "Բոլոր իրավիճակները", Icon: ArrowRight, all: true },
   ];
   return (
