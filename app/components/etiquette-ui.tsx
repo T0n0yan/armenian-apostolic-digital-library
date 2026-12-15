@@ -41,12 +41,21 @@ export function ChurchIcon({ icon, size = 20 }: { icon: string; size?: number })
   return <Icon aria-hidden="true" size={size} strokeWidth={1.7} />;
 }
 
+/** Աղբյուրի տող. «— https://…» մասը դառնում է հղում (տերը ստուգում է աղբյուրը, 2026-12-15)։ */
+export function SourceText({ text }: { text: string }) {
+  const [label, url] = text.split(/\s+—\s+(?=https?:\/\/)/u);
+  if (!url) return <>{text}</>;
+  return <a className="text-gold-bright underline-offset-2 hover:underline" href={url} target="_blank" rel="noreferrer">{label}</a>;
+}
+
 /** Էջի ներքևի տողը՝ որտեղից է վերցված, և խորհուրդ դիմել քահանային։ */
 export function SourceNote({ sources = [], reviewing = false }: { sources?: string[]; reviewing?: boolean }) {
   return (
     <footer className="mx-auto mt-7 grid max-w-[560px] gap-1.5 text-center text-[12.5px] leading-relaxed text-muted">
-      {sources.length ? <p className="m-0"><span className="font-semibold">Աղբյուր. </span>{sources.join("; ")}</p> : null}
+      {sources.length ? <p className="m-0"><span className="font-semibold">Աղբյուր. </span>{sources.map((source, index) => <span key={source}>{index ? "; " : ""}<SourceText text={source} /></span>)}</p> : null}
       <p className="m-0">{reviewing ? "⚑ Ստուգվում է հոգևորականի կողմից։ " : ""}Ձեր կոնկրետ դեպքի համար դիմեք ձեր ծխի քահանային։ Հարց ունե՞ք՝ <Link className="text-gold-bright" to="/kap">գրեք մեզ</Link>։</p>
     </footer>
   );
 }
+
+// Ինչ է անում այս ֆայլը. «Վարք եկեղեցում» էջերի ընդհանուր մասերը (քարտ, վերնագիր, աղբյուրներ՝ սեղմվող հղումով). կանչում են etiquette*.tsx էջերը։

@@ -5,7 +5,7 @@ import { Check, ChevronDown, ChevronLeft, ChevronRight, ExternalLink, Plus, X } 
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useLocation, useNavigate, useRevalidator, useRouteLoaderData } from "react-router";
 import type { Route } from "./+types/etiquette-topic";
-import { card, groupTitle, SourceNote } from "../components/etiquette-ui";
+import { card, groupTitle, SourceNote, SourceText } from "../components/etiquette-ui";
 import { PageHeader, PageShell } from "../components/page-layout";
 import { SiteNav } from "../components/site-nav";
 import { RULE_KINDS, etiquetteTopic, readyEtiquetteTopics, type EtiquetteRule } from "../data/etiquette";
@@ -123,7 +123,7 @@ function RuleMore({ rule }: { rule: EtiquetteRule }) {
         {rule.sources?.length ? (
           <div className="grid gap-1 border-t border-[rgb(150_110_50/14%)] pt-2.5 text-[12.5px] leading-relaxed text-muted">
             <span className="font-semibold">Աղբյուրներ</span>
-            {rule.sources.map((source) => <span key={source}>{source}</span>)}
+            {rule.sources.map((source) => <span key={source}><SourceText text={source} /></span>)}
           </div>
         ) : null}
       </div>
@@ -250,3 +250,5 @@ export default function EtiquetteTopic({ loaderData }: Route.ComponentProps) {
     </PageShell>
   );
 }
+
+// Ինչ է անում այս ֆայլը. «Վարք եկեղեցում»-ի մեկ թեմայի էջը (/church/etiquette/<թեմա>)՝ կանոններ, աղբյուրներ, ՀՏՀ։

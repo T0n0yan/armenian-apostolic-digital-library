@@ -58,11 +58,11 @@ export type Guide = {
 
 /** «Կարգեր և վարքեր»-ի 6 բաժինը (տիրոջ որոշում, 2026-12-14) + ՀՏՀ. ենթաթեմաները՝ `app/data/church-sections.ts`։ */
 export const GUIDE_SECTIONS = {
-  sacraments: "Յոթ խորհուրդները",
-  rites: "Թաղում և օրհնության կարգեր",
+  sacraments: "7 խորհուրդներ",
+  rites: "Ծիսակարգեր",
   liturgy: "Պատարագ և ժամերգություններ",
   year: "Տոներ և պահքեր",
-  conduct: "Ինչպես վարվել եկեղեցում",
+  conduct: "Վարք եկեղեցում",
   know: "Ճանաչենք մեր Եկեղեցին",
   questions: "Հաճախ տրվող հարցեր",
 } as const;
@@ -83,11 +83,11 @@ export const GUIDE_TAGS: Record<GuideTag, { label: string; className: string }> 
 
 /** Ձևանմուշի դաշտերը՝ ցուցադրման կարգով (text-ը և when-ը՝ առանձին)։ */
 export const BLOCK_PARTS = [
-  ["prepare", "Ինչպես պատրաստվել"],
+  ["prepare", "Ինչպե՞ս պատրաստվել"],
   ["steps", "Ընթացքը"],
   ["prayer", "Տեքստ"],
-  ["why", "Ինչու"],
-  ["address", "Ինչպես դիմել"],
+  ["why", "Ինչո՞ւ"],
+  ["address", "Ինչպե՞ս դիմել"],
 ] as const;
 
 export const isGuideSlug = (value: unknown): value is string => typeof value === "string" && /^[a-z0-9-]{2,40}$/u.test(value);
