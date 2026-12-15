@@ -1,4 +1,4 @@
-import { BellRing, Bookmark, Church, LogIn, LogOut, Mail, Search, Settings, X } from "lucide-react";
+import { ArrowLeft, BellRing, Bookmark, Church, CircleHelp, LogIn, LogOut, Mail, Search, Settings, Settings2, Smartphone, X } from "lucide-react";
 import { clearPersonalStorage } from "../utils/personal-storage";
 import { UNREAD_EVENT } from "./private-chat-presence";
 import { PRIVATE_CHAT_OPEN } from "../utils/private-chat";
@@ -13,6 +13,8 @@ import { CategoryIcon } from "./category-icon";
 import { EtiquetteIcon, PlacesIcon } from "./topic-icons";
 import { ReminderIndicator, ReminderSheet } from "./reminder-indicator";
 import { useActiveReminders } from "../utils/reminder-store";
+import { INSTALL_REQUEST_EVENT, isInstalledApp, isTelegramMiniApp } from "./install-prompt";
+import { SettingsPanel } from "./settings-panel";
 import { sectionPath } from "../utils/material-path";
 import { getCategoryImage } from "../utils/category-image";
 import { preloadArt } from "./art-image";
@@ -49,6 +51,10 @@ const quickItems = [
 
 // Փոքր սալիկ (պատկերակ վերևում, անունը տակը)՝ գլխավոր էջեր և «Այլ»։
 const smallTileClass = "menu-tile flex min-h-[64px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-control px-0.5 text-center text-[11px] leading-tight font-semibold text-muted no-underline outline-none hover:text-ink focus-visible:ring-3 focus-visible:ring-[rgb(217_181_111/34%)]";
+// Միայն պատկերակով սալիկ (կարգավորումներ, օգնություն, տեղադրել)։
+const iconTileClass = "menu-tile grid min-h-[64px] cursor-pointer content-center justify-items-center gap-1 rounded-control px-1 py-2 text-gold no-underline outline-none hover:text-gold-bright";
+/** Պատկերակի տակի փոքր անունը (առանց տեքստի կոճակ չլինի)։ */
+const iconTileLabel = "text-center text-sm leading-tight font-semibold text-ink";
 // Ամբողջ լայնությամբ սալիկ՝ պատկերակ և անուն մեկ տողում (կառավարում, մուտք)։
 const rowTileClass = "menu-tile flex min-h-12 items-center justify-center gap-2 rounded-control px-3 text-[13px] font-semibold no-underline outline-none focus-visible:ring-3 focus-visible:ring-[rgb(217_181_111/34%)]";
 // Բաժնի սալիկ մենյուում (2 սյուն)։
@@ -79,17 +85,22 @@ export const SiteNav = memo(function SiteNav({ showAdminLink = false, tools }: S
     const timer = window.setTimeout(() => setClosing(false), 280);
     return () => window.clearTimeout(timer);
   }, [isOpen]);
+  // The menu shows either its links or, in place, the settings (with a way back).
+  const [view, setView] = useState<"main" | "settings">("main");
   // Հիշեցումների պատուհանը (ներքևից)՝ մենյուի սալիկից կամ զանգած զանգակից։
   const [remindersOpen, setRemindersOpen] = useState(false);
   // Դրված հիշեցումները՝ մենյուում «Իմ անկյունը»-ի կողքին (միայն երբ կան)։
   const reminderCount = useActiveReminders().length;
-  // «Կառավարում»-ը տիրոջն է. մյուս ադմինը տեսնում է միայն իրեն թույլատրված էջերը։
-  const adminLinks = canManage ? [["/admin", "Կառավարում"]] : [
-    ...(permissions.includes("places") ? [["/admin/places", "Սրբավայրերի կառավարում"]] : []),
-    ...(permissions.includes("people") ? [["/admin/people", "Օգտատերեր"]] : []),
-    ...(permissions.includes("glossary") ? [["/admin/glossary", "Բառարան"]] : []),
-    ...(permissions.includes("help") ? [["/admin/help", "Օգնության տեսանյութեր"]] : []),
-  ];
+  useEffect(() => { if (!isOpen) { const timer = window.setTimeout(() => setView("main"), 300); return () => window.clearTimeout(timer); } }, [isOpen]);
+  // Hidden once the library already runs as an installed app.
+  const [canInstall, setCanInstall] = useState(false);
+  // Not offered when already installed, nor in Telegram's Mini App (its SDK may arrive a moment later).
+  useEffect(() => {
+    const check = () => setCanInstall(!isInstalledApp() && !isTelegramMiniApp());
+    check();
+    const later = window.setTimeout(check, 1500);
+    return () => window.clearTimeout(later);
+  }, []);
   // The Mini App signs its reader in by itself, so signing out there would not last.
   const [inMiniApp, setInMiniApp] = useState(true);
   useEffect(() => setInMiniApp(Boolean((window as { Telegram?: { WebApp?: { initData?: string } } }).Telegram?.WebApp?.initData)), []);
@@ -186,13 +197,19 @@ export const SiteNav = memo(function SiteNav({ showAdminLink = false, tools }: S
       >
         <div className="menu-panel mb-3 w-[min(360px,calc(100vw-24px))] overflow-hidden rounded-panel p-3" data-open={isOpen || undefined} data-closing={closing || undefined} aria-hidden={!isOpen} inert={!isOpen}>
           <div className="flex items-center justify-between px-2 pt-1 pb-2">
-            <span className="text-[13px] font-bold text-ink">Մենյու</span>
+            {view === "settings" ? (
+              <button className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border-0 bg-transparent px-1 text-[13px] font-bold text-gold-bright" type="button" onClick={() => setView("main")}>
+                <ArrowLeft aria-hidden="true" size={17} /> Կարգավորումներ
+              </button>
+            ) : <span className="text-[13px] font-bold text-ink">Մենյու</span>}
             <button className="grid size-9 cursor-pointer place-items-center rounded-full border-0 bg-subtle text-muted hover:text-ink" type="button" onClick={() => setIsOpen(false)} aria-label="Փակել մենյուն">
               <X aria-hidden="true" size={18} />
             </button>
           </div>
           {/* Փակ մենյուի պարունակությունը DOM-ում չկա. նրա h2-ները չեն երևում վերնագրերի ծառում h1-ից առաջ */}
-          {!isOpen && !closing ? null : (
+          {!isOpen && !closing ? null : view === "settings" ? (
+            <div className="menu-view no-scrollbar rounded-card max-h-[min(72svh,660px)] overflow-y-auto overscroll-contain pr-0.5" key="settings"><SettingsPanel /></div>
+          ) : (
           <div className="menu-view no-scrollbar rounded-card grid max-h-[min(72svh,660px)] gap-3 overflow-y-auto overscroll-contain pr-0.5" key="main">
             <ul className={`m-0 grid list-none gap-1.5 p-0 ${reminderCount ? "grid-cols-4" : "grid-cols-3"}`} aria-label="Հիմնական էջեր">
               {quickItems.map(({ to, label, icon: Icon, end }) => (
@@ -246,25 +263,52 @@ export const SiteNav = memo(function SiteNav({ showAdminLink = false, tools }: S
               </section>
             ) : null}
 
-            {/* Կարգավորումների սալիկները (Լույս և տառեր, Օգնություն, Գլխավոր էկրան) հանված են (տիրոջ որոշում, 2026-12-14).
-                տառաչափը և թեման՝ /settings էջում, Օգնությունը՝ էջի ներքևի հղումով։ Այստեղ մնում են նամակները և կառավարումը։ */}
-            {(rootData?.privateChat && PRIVATE_CHAT_OPEN) || adminLinks.length ? (
-            <section className="grid gap-2 border-t border-edge pt-3" aria-label="Կառավարում">
-              {/* Չատը փակ է (PRIVATE_CHAT_OPEN), կոճակը թաքցված է։ */}
+            <section className="grid gap-2 border-t border-edge pt-3" aria-label="Կարգավորումներ և օգնություն">
+              {/* «Կարգավորումներ» վերնագիրը հանված է (տիրոջ որոշում, 2026-12-15), սալիկները մնում են։
+                  Նամակների կոճակը՝ միայն երկու կողմին (root-ը ուրիշներին null է տալիս). չատը փակ է (PRIVATE_CHAT_OPEN)։ */}
               {rootData?.privateChat && PRIVATE_CHAT_OPEN ? (
-                <NavLink className={`${rowTileClass} text-ink`} to="/namak" tabIndex={isOpen ? 0 : -1} onClick={() => setIsOpen(false)}>
-                  <Mail aria-hidden="true" size={18} strokeWidth={1.8} className="text-gold" />Նամակներ
-                  {chatUnread > 0 ? <span className="size-2 rounded-full bg-gold-bright" /> : null}
-                </NavLink>
+                <div className="flex min-h-7 items-center justify-end">
+                  <NavLink className="relative mr-1 grid size-7 place-items-center rounded-full text-faint no-underline hover:text-gold-bright" to="/namak" aria-label="Նամակներ" title="Նամակներ" tabIndex={isOpen ? 0 : -1} onClick={() => setIsOpen(false)}>
+                    <Mail aria-hidden="true" size={15} />
+                    {chatUnread > 0 ? <span className="absolute right-0.5 top-0.5 size-2 rounded-full bg-gold-bright" /> : null}
+                  </NavLink>
+                </div>
               ) : null}
+              {/* Պատկերակ և տակը՝ փոքր անուն։ */}
+              <ul className={`m-0 grid list-none gap-1.5 p-0 ${canInstall ? "grid-cols-3" : "grid-cols-2"}`}>
+                <li>
+                  <button className={`${iconTileClass} w-full`} type="button" tabIndex={isOpen ? 0 : -1} onClick={() => setView("settings")} title="Լույս, տառատեսակ, տառաչափ">
+                    <Settings2 aria-hidden="true" size={20} strokeWidth={1.8} />
+                    <span className={iconTileLabel}>Լույս և տառեր</span>
+                  </button>
+                </li>
+                <li>
+                  <NavLink className={({ isActive }) => `${iconTileClass} ${isActive ? "text-gold-bright" : ""}`} to="/ognutyun" end tabIndex={isOpen ? 0 : -1} onClick={() => setIsOpen(false)} title="Օգնություն՝ տեսանյութեր">
+                    <CircleHelp aria-hidden="true" size={20} strokeWidth={1.8} />
+                    <span className={iconTileLabel}>Օգնություն</span>
+                  </NavLink>
+                </li>
+                {canInstall ? (
+                  <li>
+                    <button className={`${iconTileClass} w-full`} type="button" tabIndex={isOpen ? 0 : -1} onClick={() => { setIsOpen(false); window.dispatchEvent(new Event(INSTALL_REQUEST_EVENT)); }} title="Ավելացնել գլխավոր էկրանին">
+                      <Smartphone aria-hidden="true" size={20} strokeWidth={1.8} />
+                      <span className={iconTileLabel}>Գլխավոր էկրան</span>
+                    </button>
+                  </li>
+                ) : null}
+              </ul>
               {/* «Կառավարում» is the owner's; another admin sees only the pages the owner allowed. Առանձին տող՝ անունով։ */}
-              {adminLinks.map(([to, label]) => (
+              {(canManage ? [["/admin", "Կառավարում"]] : [
+                ...(permissions.includes("places") ? [["/admin/places", "Սրբավայրերի կառավարում"]] : []),
+                ...(permissions.includes("people") ? [["/admin/people", "Օգտատերեր"]] : []),
+                ...(permissions.includes("glossary") ? [["/admin/glossary", "Բառարան"]] : []),
+                ...(permissions.includes("help") ? [["/admin/help", "Օգնության տեսանյութեր"]] : []),
+              ]).map(([to, label]) => (
                 <NavLink key={to} className={({ isActive }) => `${rowTileClass} ${isActive ? "text-gold-bright" : "text-ink"}`} to={to} end tabIndex={isOpen ? 0 : -1} onClick={() => setIsOpen(false)}>
                   <Settings aria-hidden="true" size={18} strokeWidth={1.8} className="text-gold" />{label}
                 </NavLink>
               ))}
             </section>
-            ) : null}
 
             {/* Sign-in, last in the menu where people look for it; it leads to «Իմ անկյունը». */}
             {rootData && !rootData.signedIn ? (
@@ -314,4 +358,4 @@ export const SiteNav = memo(function SiteNav({ showAdminLink = false, tools }: S
   );
 });
 
-// Ինչ է անում այս ֆայլը. կայքի լողացող մենյուն (գլխավոր էջեր, բաժիններ, նամակներ/կառավարում, մուտք և ելք). կանչում են բոլոր էջերը։
+// Ինչ է անում այս ֆայլը. կայքի լողացող մենյուն (գլխավոր էջեր, բաժիններ, լույս և տառեր, օգնություն, կառավարում, մուտք և ելք). կանչում են բոլոր էջերը։
