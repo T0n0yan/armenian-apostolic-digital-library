@@ -39,6 +39,8 @@ test("Գուցե նկատի ունեիք. ամենամոտ բառը, միայն 
   assert.equal(suggestQuery(index, "պատարք"), "պատարագ");
   assert.equal(suggestQuery(index, "hogehngist"), "հոգեհանգիստ");
   assert.equal(suggestQuery(index, "ասդֆգհ"), null);
+  // «պատարք»-ը տառասխալով գտնում է «դատարկ»-ը (1 արդյունք), ուղղվածը՝ ավելին
+  assert.equal(suggestQuery(index, "պատարք", 1), "պատարագ");
 });
 
 // Ինչ է անում այս ֆայլը. ստուգում է Կարգերի որոնման հարցման թարգմանությունը (app/utils/church-query.ts) և «Գուցե նկատի ունեիք»-ը (church-suggest.ts)։

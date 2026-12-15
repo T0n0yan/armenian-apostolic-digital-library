@@ -6,7 +6,7 @@ import type { EtiquetteHit, TextMark } from "../utils/etiquette-search";
 import { buildFindIndex, findInChurch, type FindHit, type FindIndex } from "../utils/church-find";
 import { rememberFind } from "../utils/find-flash";
 import { suggestQuery } from "../utils/church-suggest";
-import { SearchEmpty } from "./church/search-empty";
+import { SearchEmpty, SuggestLine } from "./church/search-empty";
 import { dayMonth } from "../utils/church-calendar";
 import { yerevanDay } from "../utils/liturgy";
 import { useScrollLock } from "../utils/scroll-lock";
@@ -50,8 +50,8 @@ export function useChurchFind(query: string, active = true) {
     return () => { alive = false; };
   }, [active, index]);
   const result = useMemo(() => (index && query.trim() ? findInChurch(index, query) : null), [index, query]);
-  // «Գուցե նկատի ունեիք…»՝ միայն երբ ոչինչ չգտնվեց
-  const suggestion = useMemo(() => (index && result && !result.hits.length && !result.intent ? suggestQuery(index, query) : null), [index, result, query]);
+  // «Գուցե նկատի ունեիք…»՝ երբ ոչինչ կամ շատ քիչ է գտնվել (ուղղվածը պետք է ավելին գտնի)
+  const suggestion = useMemo(() => (index && result && result.hits.length <= 3 && !result.intent ? suggestQuery(index, query, result.hits.length) : null), [index, result, query]);
   return { ready: Boolean(index), failed, result, suggestion };
 }
 
@@ -259,7 +259,7 @@ export function ChurchSearchSheet({ onClose }: { onClose: () => void }) {
             <SearchEmpty query={query} suggestion={suggestion} chips={chips} onPick={(value) => { setQuery(value); input.current?.focus(); }} onClose={close} />
           ) : (
             <>
-              <h2 className="m-0 px-1 text-sm font-semibold text-muted">Գտնվեց՝ {total}</h2>
+              <h2 className="m-0 px-1 text-sm font-semibold text-muted">Գտնվեց՝ {total}</h2>{suggestion ? <SuggestLine suggestion={suggestion} onPick={(value) => { setQuery(value); input.current?.focus(); }} /> : null}
               <ul className="m-0 grid list-none gap-1 p-0" id={listId} role="listbox" aria-label="Արդյունքներ">
                 {rows.map((row, position) => (
                   <li key={row.key} id={`${listId}-${position}`} role="option" aria-selected={active === position} className={optionClass(position)}>

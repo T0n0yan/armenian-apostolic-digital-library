@@ -9,12 +9,7 @@ export function SearchEmpty({ query, suggestion, chips, onPick, onClose }: Props
   return (
     <div className="grid gap-3">
       <p className="m-0 px-1 text-base leading-relaxed text-ink">Ոչինչ չգտանք «<strong>{query.trim()}</strong>»-ի համար։</p>
-      {suggestion ? (
-        <p className="m-0 px-1 text-base text-ink">
-          Գուցե նկատի ունեիք՝{" "}
-          <button type="button" className="cursor-pointer border-0 bg-transparent p-0 text-base font-bold text-gold-bright underline underline-offset-2" onClick={() => onPick(suggestion)}>{suggestion}</button>
-        </p>
-      ) : null}
+      {suggestion ? <SuggestLine suggestion={suggestion} onPick={onPick} /> : null}
       <p className="m-0 px-1 text-sm font-semibold text-muted">Փորձեք՝</p>
       {chips}
       <div className="grid gap-1 px-1">
@@ -25,4 +20,14 @@ export function SearchEmpty({ query, suggestion, chips, onPick, onClose }: Props
   );
 }
 
-// Ինչ է անում այս ֆայլը. Կարգերի որոնման դատարկ արդյունքի բլոկը. կանչում է church-search.tsx-ը։
+/** «Գուցե նկատի ունեիք՝ …»՝ սեղմելիս որոնում է ուղղված բառով։ */
+export function SuggestLine({ suggestion, onPick }: { suggestion: string; onPick: (value: string) => void }) {
+  return (
+    <p className="m-0 px-1 text-base text-ink">
+      Գուցե նկատի ունեիք՝{" "}
+      <button type="button" className="cursor-pointer border-0 bg-transparent p-0 text-base font-bold text-gold-bright underline underline-offset-2" onClick={() => onPick(suggestion)}>{suggestion}</button>
+    </p>
+  );
+}
+
+// Ինչ է անում այս ֆայլը. Կարգերի որոնման դատարկ արդյունքի բլոկը և «Գուցե նկատի ունեիք» տողը. կանչում է church-search.tsx-ը։
