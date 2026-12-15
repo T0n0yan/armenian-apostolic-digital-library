@@ -189,7 +189,7 @@ export const SiteNav = memo(function SiteNav({ showAdminLink = false }: SiteNavP
         aria-modal={isOpen || undefined}
         role={isOpen ? "dialog" : undefined}
       >
-        <div className="menu-panel mb-3 w-[min(360px,calc(100vw-24px))] overflow-hidden rounded-panel p-3" data-open={isOpen || undefined} data-closing={closing || undefined} aria-hidden={!isOpen}>
+        <div className="menu-panel mb-3 w-[min(360px,calc(100vw-24px))] overflow-hidden rounded-panel p-4" data-open={isOpen || undefined} data-closing={closing || undefined} aria-hidden={!isOpen}>
           <div className="flex items-center justify-between px-2 pt-1 pb-2">
             {view === "settings" ? (
               <button className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border-0 bg-transparent px-1 text-[13px] font-bold text-gold-bright" type="button" onClick={() => setView("main")}>
@@ -201,9 +201,9 @@ export const SiteNav = memo(function SiteNav({ showAdminLink = false }: SiteNavP
             </button>
           </div>
           {view === "settings" ? (
-            <div className="menu-view no-scrollbar rounded-card max-h-[min(72svh,660px)] overflow-y-auto overscroll-contain pr-0.5" key="settings"><SettingsPanel /></div>
+            <div className="menu-view no-scrollbar rounded-control max-h-[min(72svh,660px)] overflow-y-auto overscroll-contain pr-0.5" key="settings"><SettingsPanel /></div>
           ) : (
-          <div className="menu-view no-scrollbar rounded-card grid max-h-[min(72svh,660px)] gap-3 overflow-y-auto overscroll-contain pr-0.5" key="main">
+          <div className="menu-view no-scrollbar rounded-control grid max-h-[min(72svh,660px)] gap-3 overflow-y-auto overscroll-contain pr-0.5" key="main">
             <ul className={`m-0 grid list-none gap-1.5 p-0 ${reminderCount ? "grid-cols-4" : "grid-cols-3"}`} aria-label="Հիմնական էջեր">
               {quickItems.map(({ to, label, icon: Icon, end }) => (
                 <li key={to}>
