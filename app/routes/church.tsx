@@ -54,7 +54,8 @@ export default function Church({ loaderData }: Route.ComponentProps) {
 
       <section className="mt-6 grid gap-3" aria-labelledby="church-what">
         <h2 className={sectionH2} id="church-what">Ի՞նչ անել, երբ…</h2>
-        <SituationCards items={SITUATIONS} />
+        {/* Խոստովանությունը այստեղ չէ (տիրոջ որոշում, 2026-12-15). դրա քայլերը Ապաշխարության էջում են։ */}
+        <SituationCards items={SITUATIONS.filter((item) => item.id !== "confession")} />
       </section>
 
       <div className="mt-6"><TodayCard today={today} /></div>
