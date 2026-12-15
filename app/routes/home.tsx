@@ -34,7 +34,7 @@ import { yerevanDay } from "../utils/liturgy";
 
 export function meta({}: Route.MetaArgs) {
     return seoMeta({
-        title: "Apostolic.am — Հայաստանյայց Առաքելական Եկեղեցուն նվիրված | աղոթքներ, սաղմոսներ",
+        title: "Apostolic.am — Հայաստանյայց Առաքելական Սուրբ Եկեղեցուն նվիրված | աղոթքներ, սաղմոսներ",
         description: "Հայ Առաքելական Սուրբ Եկեղեցու հոգևոր գրադարան. աղոթքներ, սաղմոսներ՝ ձայնագրությամբ, սրբերի վարքեր, Ավետարանի ուսուցում, օրվա ընթերցումներ և հարցեր Աստվածաշնչից։",
         path: "/",
         jsonLd: [websiteJsonLd, organizationJsonLd],
@@ -198,3 +198,5 @@ export default function Home({loaderData}: Route.ComponentProps) {
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   return <RouteErrorPage error={error} />;
 }
+
+// Ինչ է անում այս ֆայլը. գլխավոր էջը (/)՝ meta, տվյալների բեռնում և էջի կառուցվածքը։
