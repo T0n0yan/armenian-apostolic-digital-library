@@ -56,7 +56,8 @@ export const CHURCH_SECTIONS: ChurchSection[] = [
     icon: "church",
     topics: [],
     items: [
-      { title: "Սուրբ Պատարագ", text: "Ինչ է կատարվում, երբ կանգնել և խոնարհվել, ինչպես հաղորդվել", to: "/church/etiquette/liturgy" },
+      { title: "Սուրբ Պատարագ", text: "Պատարագի չորս մասը քայլ առ քայլ և դրանց իմաստը", to: "/church/liturgy" },
+      { title: "Ինչպես վարվել Պատարագին", text: "Երբ կանգնել և խոնարհվել, ինչպես հաղորդվել", to: "/church/etiquette/liturgy" },
       { title: "Ժամերգություններ", text: "Օրվա ինը ժամերգությունները՝ գիշերից մինչև քնելը", to: "/church/hours" },
       { title: "Շարականներ", text: "Եկեղեցու երգերը", to: "/church/hymnal" },
     ],

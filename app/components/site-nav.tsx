@@ -48,9 +48,7 @@ const quickItems = [
 // Փոքր սալիկ (պատկերակ վերևում, անունը տակը)՝ գլխավոր էջեր և «Այլ»։
 const smallTileClass = "menu-tile flex min-h-[64px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-control px-0.5 text-center text-[11px] leading-tight font-semibold text-muted no-underline outline-none hover:text-ink focus-visible:ring-3 focus-visible:ring-[rgb(217_181_111/34%)]";
 // Միայն պատկերակով սալիկ (կարգավորումներ, օգնություն, տեղադրել)։
-const iconTileClass = "menu-tile grid min-h-[64px] cursor-pointer content-center justify-items-center gap-1 rounded-control px-1 py-2 text-gold no-underline outline-none hover:text-gold-bright";
-/** Պատկերակի տակի փոքր անունը (առանց տեքստի կոճակ չլինի)։ */
-const iconTileLabel = "text-center text-sm leading-tight font-semibold text-ink";
+const iconTileClass = "menu-tile grid min-h-12 cursor-pointer place-items-center rounded-control text-gold no-underline outline-none hover:text-gold-bright focus-visible:ring-3 focus-visible:ring-[rgb(217_181_111/34%)]";
 // Ամբողջ լայնությամբ սալիկ՝ պատկերակ և անուն մեկ տողում (կառավարում, մուտք)։
 const rowTileClass = "menu-tile flex min-h-12 items-center justify-center gap-2 rounded-control px-3 text-[13px] font-semibold no-underline outline-none focus-visible:ring-3 focus-visible:ring-[rgb(217_181_111/34%)]";
 // Բաժնի սալիկ մենյուում (2 սյուն)։
@@ -191,7 +189,7 @@ export const SiteNav = memo(function SiteNav({ showAdminLink = false }: SiteNavP
         aria-modal={isOpen || undefined}
         role={isOpen ? "dialog" : undefined}
       >
-        <div className="menu-panel mb-3 w-[min(360px,calc(100vw-24px))] overflow-hidden rounded-panel p-3" data-open={isOpen || undefined} data-closing={closing || undefined} aria-hidden={!isOpen} inert={!isOpen}>
+        <div className="menu-panel mb-3 w-[min(360px,calc(100vw-24px))] overflow-hidden rounded-panel p-4" data-open={isOpen || undefined} data-closing={closing || undefined} aria-hidden={!isOpen} inert={!isOpen}>
           <div className="flex items-center justify-between px-2 pt-1 pb-2">
             {view === "settings" ? (
               <button className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border-0 bg-transparent px-1 text-[13px] font-bold text-gold-bright" type="button" onClick={() => setView("main")}>
@@ -204,9 +202,9 @@ export const SiteNav = memo(function SiteNav({ showAdminLink = false }: SiteNavP
           </div>
           {/* Փակ մենյուի պարունակությունը DOM-ում չկա. նրա h2-ները չեն երևում վերնագրերի ծառում h1-ից առաջ */}
           {!isOpen && !closing ? null : view === "settings" ? (
-            <div className="menu-view no-scrollbar rounded-card max-h-[min(72svh,660px)] overflow-y-auto overscroll-contain pr-0.5" key="settings"><SettingsPanel /></div>
+            <div className="menu-view no-scrollbar rounded-control max-h-[min(72svh,660px)] overflow-y-auto overscroll-contain pr-0.5" key="settings"><SettingsPanel /></div>
           ) : (
-          <div className="menu-view no-scrollbar rounded-card grid max-h-[min(72svh,660px)] gap-3 overflow-y-auto overscroll-contain pr-0.5" key="main">
+          <div className="menu-view no-scrollbar rounded-control grid max-h-[min(72svh,660px)] gap-3 overflow-y-auto overscroll-contain pr-0.5" key="main">
             <ul className={`m-0 grid list-none gap-1.5 p-0 ${reminderCount ? "grid-cols-4" : "grid-cols-3"}`} aria-label="Հիմնական էջեր">
               {quickItems.map(({ to, label, icon: Icon, end }) => (
                 <li key={to}>
@@ -271,25 +269,22 @@ export const SiteNav = memo(function SiteNav({ showAdminLink = false }: SiteNavP
                   </NavLink>
                 ) : null}
               </div>
-              {/* Պատկերակ և տակը՝ փոքր անուն։ */}
+              {/* Միայն պատկերակներ (անունը՝ title-ում և էկրանի ընթերցողի համար), նույն ոճով (տիրոջ որոշում, 2026-12-15)։ */}
               <ul className={`m-0 grid list-none gap-1.5 p-0 ${canInstall ? "grid-cols-3" : "grid-cols-2"}`}>
                 <li>
-                  <button className={`${iconTileClass} w-full`} type="button" tabIndex={isOpen ? 0 : -1} onClick={() => setView("settings")} title="Լույս, տառատեսակ, տառաչափ">
+                  <button className={`${iconTileClass} w-full`} type="button" tabIndex={isOpen ? 0 : -1} onClick={() => setView("settings")} aria-label="Լույս, տառատեսակ, տառաչափ" title="Լույս, տառատեսակ, տառաչափ">
                     <Settings2 aria-hidden="true" size={20} strokeWidth={1.8} />
-                    <span className={iconTileLabel}>Լույս և տառեր</span>
                   </button>
                 </li>
                 <li>
-                  <NavLink className={({ isActive }) => `${iconTileClass} ${isActive ? "text-gold-bright" : ""}`} to="/ognutyun" end tabIndex={isOpen ? 0 : -1} onClick={() => setIsOpen(false)} title="Օգնություն՝ տեսանյութեր">
+                  <NavLink className={({ isActive }) => `${iconTileClass} ${isActive ? "text-gold-bright" : ""}`} to="/ognutyun" end tabIndex={isOpen ? 0 : -1} onClick={() => setIsOpen(false)} aria-label="Օգնություն՝ տեսանյութեր" title="Օգնություն">
                     <CircleHelp aria-hidden="true" size={20} strokeWidth={1.8} />
-                    <span className={iconTileLabel}>Օգնություն</span>
                   </NavLink>
                 </li>
                 {canInstall ? (
                   <li>
-                    <button className={`${iconTileClass} w-full`} type="button" tabIndex={isOpen ? 0 : -1} onClick={() => { setIsOpen(false); window.dispatchEvent(new Event(INSTALL_REQUEST_EVENT)); }} title="Ավելացնել գլխավոր էկրանին">
+                    <button className={`${iconTileClass} w-full`} type="button" tabIndex={isOpen ? 0 : -1} onClick={() => { setIsOpen(false); window.dispatchEvent(new Event(INSTALL_REQUEST_EVENT)); }} aria-label="Ավելացնել գլխավոր էկրանին" title="Ավելացնել գլխավոր էկրանին">
                       <Smartphone aria-hidden="true" size={20} strokeWidth={1.8} />
-                      <span className={iconTileLabel}>Գլխավոր էկրան</span>
                     </button>
                   </li>
                 ) : null}
