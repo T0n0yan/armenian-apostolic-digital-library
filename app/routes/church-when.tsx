@@ -8,7 +8,7 @@ import { ringIcon } from "../components/guide-parts";
 import { PageHeader, PageShell } from "../components/page-layout";
 import { SiteNav } from "../components/site-nav";
 import { CHURCH_TITLE } from "../data/church";
-import { SITUATIONS } from "../data/situations";
+import { inSituationList, SITUATIONS, situationHref } from "../data/situations";
 import { breadcrumbJsonLd, seoMeta } from "../utils/seo";
 
 const TITLE = "Ի՞նչ անել, երբ…";
@@ -22,7 +22,7 @@ export function meta({}: Route.MetaArgs) {
   });
 }
 
-/** «Ի՞նչ անել, երբ…»՝ իրավիճակների ցուցակ. ամեն մեկը իր թեմայի էջում է (`home`, տվյալները՝ app/data/situations.ts)։ */
+/** «Ի՞նչ անել, երբ…»՝ իրավիճակների ցուցակ. ամեն մեկը իր թեմայի էջում կամ իր էջում է (տվյալները՝ app/data/situations.ts)։ */
 export default function ChurchWhen() {
   const search = useChurchSearchSheet();
   const navigate = useNavigate();
@@ -30,7 +30,7 @@ export default function ChurchWhen() {
   useEffect(() => {
     const id = decodeURIComponent(window.location.hash.slice(1));
     const found = SITUATIONS.find((item) => item.id === id);
-    if (found) navigate(found.home, { replace: true });
+    if (found) navigate(situationHref(found), { replace: true });
   }, [navigate]);
   return (
     <PageShell>
@@ -42,11 +42,11 @@ export default function ChurchWhen() {
         <p className="m-0 max-w-[480px] text-base leading-[1.6] text-muted">Կյանքի կարևոր պահեր՝ ինչ անել քայլ առ քայլ և ում դիմել</p>
       </header>
       <ul className="paper-card mt-6 mb-0 list-none overflow-hidden rounded-card p-0">
-        {SITUATIONS.filter((item) => item.id !== "confession").map((item, index) => {
+        {SITUATIONS.filter(inSituationList).map((item, index) => {
           const Icon = SITUATION_ICONS[item.icon];
           return (
             <li key={item.id} className={index ? "border-t border-edge" : ""}>
-              <Link className="flex min-h-[64px] items-center gap-3 px-3.5 py-3 text-inherit no-underline" to={item.home}>
+              <Link className="flex min-h-[64px] items-center gap-3 px-3.5 py-3 text-inherit no-underline" to={situationHref(item)}>
                 <span className={`${ringIcon} size-10`} aria-hidden="true"><Icon size={19} strokeWidth={1.7} /></span>
                 <span className="grid min-w-0 flex-1 gap-0.5">
                   <strong className="font-noto text-base leading-snug font-semibold text-ink">{item.title}</strong>

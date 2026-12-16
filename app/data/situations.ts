@@ -17,10 +17,12 @@ export type Situation = {
   steps: string[];
   prepare: string[];
   whom: string;
-  /** Թեմայի էջը, որտեղ ցույց են տրվում քայլերը (/church/when/<id>-ը տանում է այստեղ) */
-  home: string;
+  /** Թեմայի էջը, որտեղ ցույց են տրվում քայլերը (/church/when/<id>-ը տանում է այստեղ). չկա՝ իր էջն ունի */
+  home?: string;
   /** Լրացուցիչ հարցեր՝ միայն որոնման համար (էջում հարցերը guide_questions-ից են) */
   faq?: Array<{ q: string; a: string }>;
+  /** Իր էջ ունեցողի ներքևի «Կապված էջեր» հղումները */
+  related?: Array<{ title: string; url: string }>;
   /** Որոնման բառապաշար. ինչպես են մարդիկ գրում (բովանդակություն չէ) */
   aliases: string[];
   questions: string[];
@@ -34,5 +36,11 @@ export const SITUATIONS: Situation[] = [...SITUATIONS_LIFE, ...SITUATIONS_MORE];
 
 export const situation = (id: string) => SITUATIONS.find((item) => item.id === id);
 
-// Ինչ է անում այս ֆայլը. «Ի՞նչ անել, երբ…» իրավիճակները. քայլերը ցույց են տրվում թեմայի էջում (`home`), /church/when/:id-ը տանում է այնտեղ.
+/** Իրավիճակի հասցեն՝ թեմայի էջը կամ իր էջը */
+export const situationHref = (item: Pick<Situation, "id" | "home">) => item.home ?? `/church/when/${item.id}`;
+
+/** /church-ի և /church/when-ի ցուցակներում չեն երևում (դրանց տանում են այլ քարտեր) */
+export const inSituationList = (item: Situation) => item.id !== "confession" && item.id !== "child-baptism";
+
+// Ինչ է անում այս ֆայլը. «Ի՞նչ անել, երբ…» իրավիճակները. քայլերը ցույց են տրվում թեմայի էջում (`home`) կամ իրենց էջում (/church/when/:id).
 // Տվյալները՝ situations-life.ts և situations-more.ts. կարդում են /church, /church/when, խորհրդի և ուղեցույցի էջերը, որոնումը (church-docs.ts) և sitemap-ը։
