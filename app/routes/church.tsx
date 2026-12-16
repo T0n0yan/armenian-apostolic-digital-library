@@ -11,7 +11,7 @@ import { CHURCH_SUBTITLE, CHURCH_TITLE } from "../data/church";
 import { CHURCH_SECTIONS, churchSectionPath } from "../data/church-sections";
 import { listOverrides } from "../data/calendar.server";
 import { remember } from "../data/memory-cache.server";
-import { SITUATIONS } from "../data/situations";
+import { inSituationList, SITUATIONS } from "../data/situations";
 import divider2 from "../assets/divider2.webp";
 import { getTodayAndNext } from "../utils/church-calendar";
 import { yerevanDay } from "../utils/liturgy";
@@ -52,13 +52,14 @@ export default function Church({ loaderData }: Route.ComponentProps) {
         <p className="m-0 max-w-[420px] text-base leading-[1.6] text-muted">{CHURCH_SUBTITLE}</p>
       </header>
 
-      <section className="mt-6 grid gap-3" aria-labelledby="church-what">
-        <h2 className={sectionH2} id="church-what">Ի՞նչ անել, երբ…</h2>
-        {/* Խոստովանությունը այստեղ չէ (տիրոջ որոշում, 2026-12-15). դրա քայլերը Ապաշխարության էջում են։ */}
-        <SituationCards items={SITUATIONS.filter((item) => item.id !== "confession")} />
-      </section>
-
+      {/* «Այսօր» քարտը՝ էջի սկզբում (տիրոջ որոշում, 2026-12-16) */}
       <div className="mt-6"><TodayCard today={today} /></div>
+
+      <section className="mt-8 grid gap-3" aria-labelledby="church-what">
+        <h2 className={sectionH2} id="church-what">Ի՞նչ անել, երբ…</h2>
+        {/* Խոստովանությունը (Ապաշխարության էջում) և երեխայի մկրտությունը («Երեխա է ծնվել» էջից) այստեղ չեն */}
+        <SituationCards items={SITUATIONS.filter(inSituationList)} />
+      </section>
 
       <section className="mt-8 grid gap-3" id="sections" aria-labelledby="church-all">
         <h2 className={sectionH2} id="church-all">Բաժիններ</h2>
@@ -71,4 +72,4 @@ export default function Church({ loaderData }: Route.ComponentProps) {
   );
 }
 
-// Ինչ է անում այս ֆայլը. «Կարգեր և վարքեր»-ի գլխավոր էջը (/church)՝ «Ի՞նչ անել, երբ…», «Այսօր», 6 բաժինը (app/data/church-sections.ts)։
+// Ինչ է անում այս ֆայլը. «Կարգեր և վարքեր»-ի գլխավոր էջը (/church)՝ «Այսօր», «Ի՞նչ անել, երբ…», 6 բաժինը (app/data/church-sections.ts)։

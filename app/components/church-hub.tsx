@@ -1,6 +1,6 @@
 import { Baby, ChevronRight, DoorOpen, Droplets, Flower2, HandHeart, HeartHandshake, Home, Leaf, MessageCircleQuestion, type LucideIcon } from "lucide-react";
 import { Link } from "react-router";
-import type { Situation } from "../data/situations";
+import { situationHref, type Situation } from "../data/situations";
 import { dayMonth, weekdayName, type TodayAndNext } from "../utils/church-calendar";
 import { ringIcon } from "./guide-parts";
 
@@ -14,7 +14,7 @@ export const SITUATION_ICONS: Record<Situation["icon"], LucideIcon> = {
  */
 export function SituationCards({ items }: { items: Array<Pick<Situation, "id" | "title" | "icon" | "home">> }) {
   const tiles = [
-    ...items.map((item) => ({ key: item.id, to: item.home, title: item.title, Icon: SITUATION_ICONS[item.icon], all: false })),
+    ...items.map((item) => ({ key: item.id, to: situationHref(item), title: item.title, Icon: SITUATION_ICONS[item.icon], all: false })),
     { key: "fasting", to: "/church/fasting", title: "Ուզում եմ պահք պահել", Icon: Leaf, all: false },
     { key: "questions", to: "/church/questions", title: "Հաճախ տրվող հարցեր", Icon: MessageCircleQuestion, all: true },
   ];

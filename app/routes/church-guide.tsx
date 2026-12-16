@@ -79,7 +79,7 @@ export default function ChurchGuide({ loaderData }: Route.ComponentProps) {
   const blocks = guide.slug === "symbols" ? [] : guide.body.blocks;
   const faq = guide.body.faq;
   const path = `/church/${guide.slug}`;
-  const situations = SITUATIONS.filter((item) => item.home.startsWith(`${path}#`));
+  const situations = SITUATIONS.filter((item) => item.home?.startsWith(`${path}#`));
   useEffect(() => { if (hash) jump(hash); }, [hash]);
   return (
     <PageShell>
