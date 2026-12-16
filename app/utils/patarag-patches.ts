@@ -2,14 +2,11 @@
 // Ամեն փոփոխություն գտնում է տողերը իրենց տեքստով և կիրառվում է մեկ անգամ՝ տիրոջ վերջին տարբերակի վրա
 // (patches-ում գրանցվում է id-ն)։ Չգտնված տողերի դեպքում բաց է թողնվում, գիրքը չի փչանում։
 import { type BookRow, computeLandmarks, type Music, type PataragBook, type Side } from "./patarag-book";
-import { mainParts, Missing, movePictures, stanzas, take, text } from "./patarag-patch-kit";
+import { mainParts, Missing, regrqouyk, movePictures, REFRAIN_A, REFRAIN_G, stanzas, take, text } from "./patarag-patch-kit";
 import type { DayKey } from "./patarag-day";
 import { applyGrqouyk, applyGrqouykOnly, applyGrqouykText, clearGrqouyk } from "./patarag-grqouyk";
 
 export type Patch = { id: string; note: string; apply: (rows: BookRow[], music: Record<string, Music>) => void };
-
-const REFRAIN_G = ["Երեւեալ լոյս յարութեան, աւետիս,", "ի խաւարի ստուերաց մահու, աւետիս:", "Յարեաւ Քրիստոս, աւետիս:"];
-const REFRAIN_A = ["Հայտնվեց հարության լույսը, ավետիս,", "մահվան ստվերների խավարում, ավետիս:", "Քրիստոս հարություն առավ, ավետիս:"];
 
 export const PATCHES: Patch[] = [
   {
@@ -155,12 +152,22 @@ export const PATCHES: Patch[] = [
   {
     id: "2026-12-10-grqouyk-3",
     note: "Claude. Կանգնել/նստել/ծնկել նշանները՝ ինչպես առաջ, ըստ օրվա փոխվող աղոթքներում՝ առանց «Ամբողջ աղոթքը»-ի",
-    apply(rows) { clearGrqouyk(rows); applyGrqouyk(rows); applyGrqouykText(rows); applyGrqouykOnly(rows); },
+    apply: regrqouyk,
   },
   {
     id: "2026-12-11-glxavor-nkarner",
     note: "Claude. Գլխավոր մասերը՝ 5 (մանր վերնագրերը՝ «Որտե՞ղ ենք»-ում), նկարները՝ իրենց պահի սկզբում",
     apply(rows) { mainParts(rows); movePictures(rows); },
+  },
+  {
+    id: "2026-12-16-varagujr-kangnel",
+    note: "Claude. Հաղորդությունից հետո «Վարագույրը փակվում է»՝ ↑ Կանգնել (քահանայի ուղղում, 2026-12-16)",
+    apply(rows) {
+      const at = rows.length - 2 - [...rows].reverse().findIndex((row) => row.k === "rubric" && text(row).includes("Զգեսցեն զվարագոյրն"));
+      const sign = rows[at];
+      if (sign?.k !== "sign") throw new Missing();
+      sign.sign = "↑"; delete sign.check; regrqouyk(rows);
+    },
   },
 ];
 

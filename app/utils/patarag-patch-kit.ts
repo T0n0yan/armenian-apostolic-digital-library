@@ -1,5 +1,6 @@
 // Պատարագամատույցի փոփոխությունների (patarag-patches.ts) օգնականները. տող գտնել, տներ, գլխավոր մասեր, նկարների տեղ։
 import type { BookRow, Side } from "./patarag-book";
+import { applyGrqouyk, applyGrqouykOnly, applyGrqouykText, clearGrqouyk } from "./patarag-grqouyk";
 export const text = (row: BookRow) => JSON.stringify(row);
 export class Missing extends Error {}
 export function take(rows: BookRow[], test: (row: BookRow) => boolean) {
@@ -19,6 +20,10 @@ export const stanzas = (lines: string[]) => {
   return paras;
 };
 
+
+/** «Նոր ծաղիկ»-ի կրկներգը (գրաբար, աշխարհաբար)։ */
+export const REFRAIN_G = ["Երեւեալ լոյս յարութեան, աւետիս,", "ի խաւարի ստուերաց մահու, աւետիս:", "Յարեաւ Քրիստոս, աւետիս:"];
+export const REFRAIN_A = ["Հայտնվեց հարության լույսը, ավետիս,", "մահվան ստվերների խավարում, ավետիս:", "Քրիստոս հարություն առավ, ավետիս:"];
 
 /** Կարդալու տեսքի 5 գլխավոր մասը. Պատրաստություն, Ճաշու Ժամ, Կանոն, Սուրբ Հաղորդություն, Արձակման Ավետարան։ */
 export function mainParts(rows: BookRow[]) {
@@ -62,6 +67,11 @@ export function movePictures(rows: BookRow[]) {
     }
     rows.splice(at >= 0 ? at : from, 0, image);
   }
+}
+
+/** Գրքույկի նշումները՝ զրոյից (կանգնել/նստել, թաքցվող տողեր, իրար հաջորդող նույն նշանը՝ մեկ անգամ)։ */
+export function regrqouyk(rows: BookRow[]) {
+  clearGrqouyk(rows); applyGrqouyk(rows); applyGrqouykText(rows); applyGrqouykOnly(rows);
 }
 
 // Ինչ է անում այս ֆայլը. Պատարագամատույցի փոփոխությունների ընդհանուր օգնականներն են. կանչում է patarag-patches.ts-ը։
