@@ -34,7 +34,7 @@ import { yerevanDay } from "../utils/liturgy";
 
 export function meta({}: Route.MetaArgs) {
     return seoMeta({
-        title: "Apostolic.am — Հայաստանյայց Առաքելական Սուրբ Եկեղեցուն նվիրված | աղոթքներ, սաղմոսներ",
+        title: "Apostolic.am — Հայաստանյայց Առաքելական Սուրբ Եկեղեցուն նվիրված",
         description: "Հայ Առաքելական Սուրբ Եկեղեցու հոգևոր գրադարան. աղոթքներ, սաղմոսներ՝ ձայնագրությամբ, սրբերի վարքեր, Ավետարանի ուսուցում, օրվա ընթերցումներ և հարցեր Աստվածաշնչից։",
         path: "/",
         jsonLd: [websiteJsonLd, organizationJsonLd],
