@@ -104,7 +104,7 @@ X0, Y0 = box[0], box[1]
 d = json.load(open(JS))
 d['sapor'] = {'tex': '/vessels/sapor.webp', 'w': crop.width, 'h': crop.height, 'axis': round(ax - X0, 1),
   'parts': [[[round(y - Y0, 1), round(rl, 1), round(cx - X0, 1), round(rr, 1)] for y, rl, cx, rr in arr]],
-  'flats': [], 'handleTubes': [[[int(x - X0), int(y - Y0), round(float(r), 1)] for x, y, r in t] for t in tubes],
+  'flats': [], 'open': True, 'handleTubes': [[[int(x - X0), int(y - Y0), round(float(r), 1)] for x, y, r in t] for t in tubes],
   'handleBalls': [[int(x - X0), int(y - Y0), round(float(r), 1)] for x, y, r in balls]}
 json.dump(d, open(JS, 'w'), separators=(',', ':'))
 print('ok axis', ax, 'rows', len(arr), crop.size)
