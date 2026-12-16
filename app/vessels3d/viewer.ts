@@ -1067,6 +1067,16 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
       // Խնկաման՝ կադրի ներքևում, վերևը՝ ծխին (ինչպես տեսանյութում)։
       target = new Vector3(0, id === "khnkaman" ? HEIGHT * 0.95 : HEIGHT / 2, 0);
       distance = id === "sapor" ? fit(HEIGHT * 1.15, maxR * 3.2) : id === "khnkaman" ? fit(HEIGHT * 1.75, maxR * 2.4) : fit(HEIGHT, maxR * 2);
+      if (id === "sapor") {
+        // Փարչի բերանը բաց է (ինչպես սկիհը). ներսը՝ արծաթագույն, խորքում՝ մթնող։
+        built.inner.color.set(0x9a968f); built.inner.metalness = 1; built.inner.roughness = 0.35; built.inner.envMapIntensity = 0.8;
+        // Խորություն. ներսի պատը շուրթից դեպի հատակը աստիճանաբար մթնում է (գույնը՝ ըստ բարձրության, միայն ներսի նյութում)։
+        const g = built.meshes[0].geometry, p = g.attributes.position as BufferAttribute, col = new Float32Array(p.count * 3);
+        let y0 = Infinity, y1 = -Infinity;
+        for (let i = 0; i < p.count; i++) { y0 = Math.min(y0, p.getY(i)); y1 = Math.max(y1, p.getY(i)); }
+        for (let i = 0; i < p.count; i++) { const k = (p.getY(i) - y0) / (y1 - y0), c = 0.12 + 0.88 * Math.pow(Math.max(0, (k - 0.55) / 0.45), 1.6); col.set([c, c, c], i * 3); }
+        g.setAttribute("color", new BufferAttribute(col, 3)); built.inner.vertexColors = true;
+      }
       if (id === "ashtanak") {
         // Արծաթ (տիրոջ սպասքը արծաթից է). լուսանկարը՝ մոխրագույն, բաժակի ներսը՝ արծաթագույն
         built.inner.color.set(0x8d8a84); built.inner.metalness = 1; built.inner.roughness = 0.4; built.inner.envMapIntensity = 0.9; const silver = silverize(built.meshes[0].material as MeshStandardMaterial); if (silver) disposables.push(silver);
@@ -1106,7 +1116,7 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
     // Սկիհը՝ թեթև վերևից, որ ոսկեզօծ ներսը երևա։
     // Տափակ մասնատուփը (masnatup2)՝ վերևից, որ կափարիչի Գառը երևա։
     // Մաղզման՝ վերևից, որ ոսկեզօծ ներսը երևա։
-    const dir = new Vector3(0, id === "maghzma" ? 0.95 : id === "masnatup2" ? 0.85 : id === "burvar" || id === "khnkaman" ? 0.45 : id === "skih2" ? 0.3 : 0.12, 1).normalize();
+    const dir = new Vector3(0, id === "maghzma" ? 0.95 : id === "masnatup2" ? 0.85 : id === "burvar" || id === "khnkaman" ? 0.45 : id === "skih2" ? 0.3 : id === "sapor" ? 0.28 : 0.12, 1).normalize();
     camera.position.copy(target).addScaledVector(dir, distance);
     controls.target.copy(target);
     controls.minDistance = distance * 0.45;
