@@ -82,7 +82,9 @@ main = [[drop[0], drop[1], r]] + [[p[1], p[0], r] for p in path[::6]] + [[curl[0
 lipx = ax - arr[2, 1]
 topi = min(range(len(main)), key=lambda i: abs(main[i][0] - (curl[0] - 60)) + (0 if main[i][1] < curl[1] - 30 else 1e9))
 low = min(main, key=lambda q: abs(q[1] - (drop[1] - 90)))
-tubes = [main, [main[topi], [(main[topi][0] + lipx) / 2, LIP0 + 12, r * 0.85], [lipx + 12, LIP0 + 14, r * 0.7]],
+# վերևի կարճ կամուրջը՝ բռնակի գալարից (գնդիկից վեր) հորիզոնական դեպի շուրթի եզրը (բերանի եզրը այնտեղ y≈90 է)
+bx, by = curl[0] - 23, curl[1] - 70
+tubes = [main, [[bx, by, 22], [bx + 38, by, 19], [lipx - 1, by - 2, 16]],
          [low, [low[0] + r * 1.6, low[1] - 10, r * 0.8]]]
 balls = [drop, curl]
 tube = main
