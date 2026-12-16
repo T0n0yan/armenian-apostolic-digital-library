@@ -6,7 +6,7 @@ import {
   ExtrudeGeometry, IcosahedronGeometry, LatheGeometry, PointLight, RepeatWrapping, ShaderMaterial, Shape, Vector2, NormalBlending, DynamicDrawUsage,
   DirectionalLight, DoubleSide, FrontSide, Group, InstancedMesh, LinearFilter, Matrix4, Mesh, MeshPhysicalMaterial, MeshStandardMaterial,
   Object3D, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Quaternion, Scene, SphereGeometry, SRGBColorSpace, TextureLoader,
-  TorusGeometry, Vector3, AdditiveBlending, MeshBasicMaterial, Sprite, SpriteMaterial, WebGLRenderer, type Material, type Texture,
+  TorusGeometry, Vector3, CatmullRomCurve3, AdditiveBlending, MeshBasicMaterial, Sprite, SpriteMaterial, WebGLRenderer, type Material, type Texture,
 } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
@@ -17,7 +17,7 @@ import { buildChrismDove } from "./aghavni";
 import { buildReliquary2 } from "./masnatup2";
 
 type Rows = number[][];
-type Lathe = { tile?: string; tex: string; w: number; h: number; axis: number; parts: Rows[]; flats: number[][]; handle?: number[][]; handleThick?: number; wrap?: Wrap; open?: boolean; openParts?: number[]; hollowParts?: number[]; cutout?: boolean; mirror?: number[][]; bell?: number[]; inside?: "gold"; bottom?: string; facets?: number[]; candle?: Rows; flame?: number[]; wick?: number[]; socket?: number[]; dish?: Rows };
+type Lathe = { tile?: string; tex: string; w: number; h: number; axis: number; parts: Rows[]; flats: number[][]; handle?: number[][]; handleThick?: number; handleTubes?: number[][][]; handleBalls?: number[][]; wrap?: Wrap; open?: boolean; openParts?: number[]; hollowParts?: number[]; cutout?: boolean; mirror?: number[][]; bell?: number[]; inside?: "gold"; bottom?: string; facets?: number[]; candle?: Rows; flame?: number[]; wick?: number[]; socket?: number[]; dish?: Rows };
 type Disk = { tex: string; relief: string; standTex?: string; bellTex?: string; bells?: number[][]; w: number; h: number; axis: number; diskBottom: number; parts: Rows[] };
 type Banner = { tex: string; w: number; h: number; rod: number; pole: number };
 /** Մաղզմա. պրոֆիլը՝ [r, y] (r-ը և y-ը՝ շառավղի մասերով), վերևը՝ կենտրոնից դուրս, տակը՝ եզրից կենտրոն։ */
@@ -168,6 +168,34 @@ function latheGeometry(rows: Rows, axis: number, w: number, h: number, scale: nu
 }
 
 /** Հարթ կտրվածք նկարից (օր.՝ բուրվառի գագաթի խաչը)։ */
+// Կլոր խողովակ (փարչի բռնակ). [x, y, r] կետերը նկարից են, խողովակը՝ նկարի հարթությունում (z = 0)։
+// Մակերեսը՝ նույն լուսանկարը, առջևից ուղիղ նախագծված (բռնակի լույսն ու ստվերը նկարից են)։
+function tubeGeometry(points: number[][], axis: number, w: number, h: number, scale: number, base: number, radial = 28) {
+  const curve = new CatmullRomCurve3(points.map(([x, y]) => new Vector3((x - axis) * scale, (base - y) * scale, 0)));
+  const n = Math.max(24, points.length * 6), ring = radial + 1;
+  const pos = new Float32Array((n + 1) * ring * 3), uv = new Float32Array((n + 1) * ring * 2), index: number[] = [];
+  for (let i = 0; i <= n; i++) {
+    const t = i / n, p = curve.getPoint(t), tan = curve.getTangent(t);
+    // շառավիղը՝ հարևան կետերի միջև գծային
+    const f = t * (points.length - 1), k = Math.min(points.length - 2, Math.floor(f));
+    const r = (points[k][2] + (points[k + 1][2] - points[k][2]) * (f - k)) * scale;
+    const nx = -tan.y, ny = tan.x;
+    for (let j = 0; j < ring; j++) {
+      const a = (j / radial) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a);
+      const x = p.x + nx * r * c, y = p.y + ny * r * c, z = r * s, q = (i * ring + j) * 3, u = (i * ring + j) * 2;
+      pos[q] = x; pos[q + 1] = y; pos[q + 2] = z;
+      uv[u] = (x / scale + axis) / w; uv[u + 1] = 1 - (base - y / scale) / h;
+      if (i < n && j < radial) { const a0 = i * ring + j, b = a0 + ring; index.push(a0, a0 + 1, b, b, a0 + 1, b + 1); }
+    }
+  }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute("position", new BufferAttribute(pos, 3));
+  geometry.setAttribute("uv", new BufferAttribute(uv, 2));
+  geometry.setIndex(index);
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
 function flatPiece(texture: Texture, rect: number[], w: number, h: number, scale: number, base: number, axis: number, material: Material) {
   const [x0, y0, x1, y1] = rect;
   const geometry = new PlaneGeometry((x1 - x0) * scale, (y1 - y0) * scale);
@@ -294,7 +322,7 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
     // Սափորը շատ փայլուն էր (սպիտակ). ավելի զուսպ արտացոլում։
     // cutout՝ ծակոտկեն պատեր (նկարի alpha-ի անցքերը իսկապես բաց են)։
     const cut = data.cutout ? { alphaTest: 0.5 } : {};
-    const material = photoMaterial(texture, data.handle ? { side: FrontSide, envMapIntensity: 0.45, metalness: 0.3, roughness: 0.5, bumpScale: 2 } : { side: FrontSide, ...cut });
+    const material = photoMaterial(texture, data.handle || data.handleTubes ? { side: FrontSide, envMapIntensity: 0.45, metalness: 0.3, roughness: 0.5, bumpScale: 2 } : { side: FrontSide, ...cut });
     // Ներսը (բաց ամանի, խնկամանի ներսը)՝ մաքուր մուգ մետաղ, ոչ թե լուսանկարի ձգված հայելին։
     // Սկիհի ներսը ոսկեզօծ է (ինչպես վերևի տեսքի լուսանկարում)։
     const inner = data.inside === "gold"
@@ -322,6 +350,20 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
       geometry.computeVertexNormals();
       disposables.push(geometry);
       root.add(new Mesh(geometry, photoMaterial(texture, { bumpScale: 0.8, envMapIntensity: 0.5 })));
+    }
+    if (data.handleTubes?.length) {
+      const handleMaterial = photoMaterial(texture, { bumpScale: 0.6, envMapIntensity: 0.55 });
+      const pieces = [
+        ...data.handleTubes.map((points) => tubeGeometry(points, data.axis, data.w, data.h, scale, bottom)),
+        ...(data.handleBalls ?? []).map(([x, y, r]) => {
+          const ball = new SphereGeometry(r * scale, 32, 20);
+          ball.translate((x - data.axis) * scale, (bottom - y) * scale, 0);
+          const p = ball.attributes.position as BufferAttribute, uv = ball.attributes.uv as BufferAttribute;
+          for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) / scale + data.axis) / data.w, 1 - (bottom - p.getY(i) / scale) / data.h);
+          return ball;
+        }),
+      ];
+      for (const geometry of pieces) { disposables.push(geometry); root.add(new Mesh(geometry, handleMaterial)); }
     }
     const flatMaterial = photoMaterial(texture, { side: DoubleSide, alphaTest: 0.5, bumpScale: 0.6 });
     const flats = data.flats.map((rect) => {
