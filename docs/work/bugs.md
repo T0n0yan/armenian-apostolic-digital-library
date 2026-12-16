@@ -1,7 +1,6 @@
 # Բագեր
 
 ## Հիմա
-- Բառարանի պատուհանը երկար բացատրության դեպքում դուրս էր գալիս էկրանից. այժմ չափվում է և պետք լինի՝ էջը մեղմ թերթվում է (`fix/glossary-popover-scroll`, staging)։
 
 ## Հերթ
 - `fix/dialog-focus-android-audio` (main-ից, staging-ում է, 2026-12-14). պատուհանների focus (Tab/Esc), նկարի դիտման պատուհան, մոմի ներածության ոլորում, Android ֆոնի ձայն, մուտքի վերստուգում, չատի հաշվիչի React զգուշացում։ Check-ը կանաչ է. պռոդ՝ միայն տիրոջ խոսքով։ Ավելացրեց «Նոր հնարավորություններ» չաթը (մաքրում)։
@@ -11,6 +10,7 @@
 - `fix/media-reuse-guard` (2026-11-12) main-ում չկա. «Փակել հանրային մեդիայի արտաքին ներդրումը» (`workers/app.ts`, թեստ, միայն կարդացող հաշվետվություն `scripts/media-reuse-report.mjs`)։ Ստուգել՝ դեռ պե՞տք է, թե արդեն այլ կերպ է լուծված. ճյուղը պահված է։
 
 ## Արված
+- 2026-12-17 — Բառարանի պատուհանը երկար բացատրության դեպքում դուրս էր գալիս էկրանից. հիմա չափվում է և պետք լինի՝ էջը մեղմ թերթվում է այնքան, որքան պետք է — [#333](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/333)
 - 2026-12-13 — Սրբավայրեր. 12 տառասխալ (0082), անունների միասնական կանոն `normalizePlaceName` (0083, 116 անուն, ճշտված աղբյուրներով), դատարկ էջի հրավեր — `fix/place-names`
 - 2026-12-13 — React Router 8.4 → 8.5.4 (2 բարձր վտանգ) — [#271](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/271)
 - 2026-12-13 — Որոնման վիճակագրության առանձին բանալի `SEARCH_ANALYTICS_SECRET` (հինը՝ պահուստ) — [#270](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/270)
@@ -18,7 +18,6 @@
 - 2026-12-12 — Սրբավայրեր. «Փորձել կրկին»-ը արձագանքում է մերժված տեղորոշմանը (կոդեր 1/2/3, onchange, հրահանգներ ըստ սարքի). մարզերը՝ փակ ցուցակ (`regions` + trigger-ներ, dropdown), «Գ. Առինջ» → Կոտայք, Մելիքգյուղ → Արագածոտն։ Migrations 0080–0081, [PR #265](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/265)
 - 2026-12-11 — Բոտ. նոր գրանցվածները (Telegram-ով մուտք, `write_access_allowed`) գնում են թիմի խմբի «Գրանցվածներ» բաժին (156), ոչ թե «Հարցեր և առաջարկներ», մարդը «Ստացանք ✅» չի ստանում։ `fix/registered-topic` → staging և production ([#264](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/264))
 - 2026-12-03 — Պռոդի սխալների ցանկ. ադմինի նկարների դաշտի `null.value` սխալը, հաշվիչը չի գրանցում թարմացումից հետո հին ֆայլի և օտար script-ների սխալները ([#250](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/250))
-- 2026-11-29 — GPT QA-ի (`docs/qa/GPT-REVIEW.md`, 2026-10-25) բոլոր 9 կետերը և «Մյուս ուղղումները» ստուգված են. արդեն main-ում են (`useSearchSubmit`, SW `v6` + `X-Offline-Public`, `sourceFileId`, retry 1/2/4/8/16, presence rate-limit, QA workflow)։ `fix/gpt-qa-review` ճյուղը պետք չէ։ Մնացած փոքր ռիսկեր՝ սառը որոնման ինդեքսը D1-ից, sync token-ի 401/403-ը առանձին չի դասակարգվում։
 
 ## Կարևոր մյուսների համար
 - 2026-12-12 — `places.region` և `place_submissions.region`-ի առաջին մասը DB-ն ընդունում է միայն `regions.name`-ից (trigger-ներ, migration 0080)։ Գրելիս օգտագործեք `normalizeRegion`/`placeRegion` (`app/utils/place-regions.ts`), այլապես INSERT/UPDATE-ը կմերժվի։
