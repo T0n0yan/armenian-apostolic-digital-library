@@ -34,3 +34,6 @@ cd .. && .venv/bin/python -I scripts/vessels3d/build_assets.py work design/vesse
 Մասնատուփ «Սուրբ Էջմիածին»՝ `work/`-ից. rm.py (19 20 21 22), depth.py (21, 22), հետո
 `python3 -I ../scripts/vessels3d/masnatup2.py ../design/vessels/sources ../public/vessels ../app/vessels3d/masnatup2.json`
 (նկարները՝ masnatup2-front/back/bottom/top.jpg = 19/20/21/22)։
+
+Խաչվառներ (նոր, 2026-12-16)՝ առանց դիմակների (ֆոնը մուգ, միագույն). `python3 -I scripts/vessels3d/khachvar2.py design/vessels/sources public/vessels app/vessels3d/assets.json` (numpy, scipy, pillow, opencv)։
+Փարչ (նոր)՝ `python3 -I scripts/vessels3d/sapor2.py design/vessels/sources public/vessels app/vessels3d/assets.json` (+ scikit-image)։
