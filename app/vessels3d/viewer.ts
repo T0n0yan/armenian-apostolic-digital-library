@@ -173,7 +173,8 @@ function latheGeometry(rows: Rows, axis: number, w: number, h: number, scale: nu
 /** Հարթ կտրվածք նկարից (օր.՝ բուրվառի գագաթի խաչը)։ */
 // Կլոր խողովակ (փարչի բռնակ). [x, y, r] կետերը նկարից են, խողովակը՝ նկարի հարթությունում (z = 0)։
 // Մակերեսը՝ նույն լուսանկարը, առջևից ուղիղ նախագծված (բռնակի լույսն ու ստվերը նկարից են)։
-function tubeGeometry(points: number[][], axis: number, w: number, h: number, scale: number, base: number, radial = 28) {
+// uvAt՝ [x, y]. կարճ միացումների մակերեսը վերցնել բռնակի այդ կետից (նրանց տեղում նկարում ֆոն է, բաց ու տափակ էր երևում)։
+function tubeGeometry(points: number[][], axis: number, w: number, h: number, scale: number, base: number, radial = 28, uvAt?: number[]) {
   const curve = new CatmullRomCurve3(points.map(([x, y]) => new Vector3((x - axis) * scale, (base - y) * scale, 0)));
   const n = Math.max(24, points.length * 6), ring = radial + 1;
   const pos = new Float32Array((n + 1) * ring * 3), uv = new Float32Array((n + 1) * ring * 2), index: number[] = [];
@@ -187,7 +188,8 @@ function tubeGeometry(points: number[][], axis: number, w: number, h: number, sc
       const a = (j / radial) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a);
       const x = p.x + nx * r * c, y = p.y + ny * r * c, z = r * s, q = (i * ring + j) * 3, u = (i * ring + j) * 2;
       pos[q] = x; pos[q + 1] = y; pos[q + 2] = z;
-      uv[u] = (x / scale + axis) / w; uv[u + 1] = 1 - (base - y / scale) / h;
+      if (uvAt) { uv[u] = (uvAt[0] + points[0][2] * 0.8 * c) / w; uv[u + 1] = 1 - (uvAt[1] + points[0][2] * 0.5 * s) / h; }
+      else { uv[u] = (x / scale + axis) / w; uv[u + 1] = 1 - (base - y / scale) / h; }
       if (i < n && j < radial) { const a0 = i * ring + j, b = a0 + ring; index.push(a0, a0 + 1, b, b, a0 + 1, b + 1); }
     }
   }
@@ -419,7 +421,8 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
     if (data.handleTubes?.length) {
       const handleMaterial = photoMaterial(texture, { bumpScale: 0.6, envMapIntensity: 0.55 });
       const pieces = [
-        ...data.handleTubes.map((points) => tubeGeometry(points, data.axis, data.w, data.h, scale, bottom)),
+        // առաջինը՝ բռնակը, մյուսները՝ կարճ միացումներ (մակերեսը՝ բռնակի գագաթից)
+        ...data.handleTubes.map((points, i) => tubeGeometry(points, data.axis, data.w, data.h, scale, bottom, 28, i ? data.handleTubes![0][Math.floor(data.handleTubes![0].length * 0.45)] : undefined)),
         ...(data.handleBalls ?? []).map(([x, y, r]) => {
           const ball = new SphereGeometry(r * scale, 32, 20);
           ball.translate((x - data.axis) * scale, (bottom - y) * scale, 0);
