@@ -17,7 +17,10 @@ import { buildChrismDove } from "./aghavni";
 import { buildReliquary2 } from "./masnatup2";
 
 type Rows = number[][];
-type Lathe = { tile?: string; tex: string; w: number; h: number; axis: number; parts: Rows[]; flats: number[][]; handle?: number[][]; handleThick?: number; handleTubes?: number[][][]; handleBalls?: number[][]; wrap?: Wrap; open?: boolean; openParts?: number[]; hollowParts?: number[]; cutout?: boolean; mirror?: number[][]; bell?: number[]; inside?: "gold"; bottom?: string; facets?: number[]; candle?: Rows; flame?: number[]; wick?: number[]; socket?: number[]; dish?: Rows };
+// Փարչի բերան (y-երը՝ նկարի պիքսելներով). top..neck՝ շուրթի գոտի, rim՝ եզրի բարձրությունը [կողքերում, բռնակի կողմում, ծորակում],
+// spout՝ ծորակի դուրս գալը եզրին, plain՝ նկարի մաքուր (առանց գծերի) հատվածի վերևը, bead՝ գլորված եզրի շառավիղը։
+type JugLip = { top: number; neck: number; neckR: number; rim: number[]; spout: number; plain: number; bead: number };
+type Lathe = { tile?: string; tex: string; w: number; h: number; axis: number; parts: Rows[]; flats: number[][]; handle?: number[][]; handleThick?: number; handleTubes?: number[][][]; handleBalls?: number[][]; lip?: JugLip; wrap?: Wrap; open?: boolean; openParts?: number[]; hollowParts?: number[]; cutout?: boolean; mirror?: number[][]; bell?: number[]; inside?: "gold"; bottom?: string; facets?: number[]; candle?: Rows; flame?: number[]; wick?: number[]; socket?: number[]; dish?: Rows };
 type Disk = { tex: string; relief: string; standTex?: string; bellTex?: string; bells?: number[][]; w: number; h: number; axis: number; diskBottom: number; parts: Rows[] };
 type Banner = { tex: string; w: number; h: number; rod: number; pole: number };
 /** Մաղզմա. պրոֆիլը՝ [r, y] (r-ը և y-ը՝ շառավղի մասերով), վերևը՝ կենտրոնից դուրս, տակը՝ եզրից կենտրոն։ */
@@ -196,6 +199,62 @@ function tubeGeometry(points: number[][], axis: number, w: number, h: number, sc
   return geometry;
 }
 
+// Փարչի բերանը. պտտման մարմնի հարթ կտրված վերևը դառնում է «թամբաձև» եզր (բռնակի և ծորակի կողմերում բարձր,
+// կողքերում ցածր), ծորակը՝ նեղ, դուրս ձգված, մակերեսը՝ նկարի մաքուր պարանոցից (ոչ թե եզրի գծերից)։
+// Վերադարձնում է վերևի օղակի կետերը (գլորված եզրի համար)։
+function shapeJugLip(geometry: BufferGeometry, lip: JugLip, rows: Rows, axis: number, w: number, h: number, scale: number, base: number, segments: number) {
+  const p = geometry.attributes.position as BufferAttribute, uv = geometry.attributes.uv as BufferAttribute;
+  const ring = segments + 1, span = lip.neck - lip.top;
+  const [side, back, front] = lip.rim;
+  const rimY = (s: number) => side - (side - back) * Math.pow(Math.max(0, -s), 1.4) - (side - front) * Math.pow(Math.max(0, s), 1.4);
+  const rlAt = (y: number) => { let best = rows[0]; for (const r of rows) if (Math.abs(r[0] - y) < Math.abs(best[0] - y)) best = r; return best[1]; };
+  const rim: Vector3[] = [];
+  for (let i = 0; i < p.count; i++) {
+    const y = (1 - uv.getY(i)) * h;
+    if (y >= lip.neck) continue;
+    const x = p.getX(i), z = p.getZ(i), a = Math.atan2(x, z), sn = Math.sin(a), cs = Math.cos(a);
+    const k = Math.min(1, (lip.neck - y) / span);
+    const r = rlAt(y) + lip.spout * Math.pow(k, 1.6) * Math.pow(Math.max(0, sn), 6);
+    const yNew = lip.neck - k * (lip.neck - rimY(sn));
+    p.setXYZ(i, r * sn * scale, (base - yNew) * scale, r * cs * scale);
+    // մակերես՝ պարանոցի մաքուր հատվածից, լայնությունը՝ պարանոցի սահմաններում
+    const yTex = lip.neck - k * (lip.neck - lip.plain);
+    uv.setXY(i, (axis + lip.neckR * 0.94 * sn) / w, 1 - yTex / h);
+    if (y < lip.top + 1 && rim.length < segments) rim.push(new Vector3(r * sn * scale, (base - yNew) * scale, r * cs * scale));
+  }
+  p.needsUpdate = true; uv.needsUpdate = true;
+  geometry.computeVertexNormals();
+  // կարի նորմալները (առաջին և վերջին սյունը նույն տեղում են)՝ միջինացված, որ գիծ չերևա
+  const n = geometry.attributes.normal as BufferAttribute, rowsN = p.count / ring;
+  for (let i = 0; i < rowsN; i++) {
+    const a = i * ring, b = a + segments;
+    const v = new Vector3(n.getX(a) + n.getX(b), n.getY(a) + n.getY(b), n.getZ(a) + n.getZ(b)).normalize();
+    n.setXYZ(a, v.x, v.y, v.z); n.setXYZ(b, v.x, v.y, v.z);
+  }
+  return rim;
+}
+
+// Գլորված եզր. փակ խողովակ վերևի օղակի երկայնքով (մի քիչ դուրս և ցած)։
+function rimBead(rim: Vector3[], radius: number, axis: number, w: number, h: number, plainY: number, radial = 16) {
+  const n = rim.length, ring = radial + 1;
+  const pos = new Float32Array((n + 1) * ring * 3), uv = new Float32Array((n + 1) * ring * 2), index: number[] = [];
+  for (let i = 0; i <= n; i++) {
+    const c = rim[i % n], out = new Vector3(c.x, 0, c.z).normalize();
+    for (let j = 0; j < ring; j++) {
+      const a = (j / radial) * Math.PI * 2, q = (i * ring + j) * 3, u = (i * ring + j) * 2;
+      pos[q] = c.x + out.x * radius * (0.55 + Math.cos(a)); pos[q + 1] = c.y + radius * (Math.sin(a) - 0.35); pos[q + 2] = c.z + out.z * radius * (0.55 + Math.cos(a));
+      uv[u] = (axis + 40 * Math.cos(a)) / w; uv[u + 1] = 1 - plainY / h;
+      if (i < n && j < radial) { const a0 = i * ring + j, b = a0 + ring; index.push(a0, b, a0 + 1, a0 + 1, b, b + 1); }
+    }
+  }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute("position", new BufferAttribute(pos, 3));
+  geometry.setAttribute("uv", new BufferAttribute(uv, 2));
+  geometry.setIndex(index);
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
 function flatPiece(texture: Texture, rect: number[], w: number, h: number, scale: number, base: number, axis: number, material: Material) {
   const [x0, y0, x1, y1] = rect;
   const geometry = new PlaneGeometry((x1 - x0) * scale, (y1 - y0) * scale);
@@ -333,6 +392,12 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
     const meshes = data.parts.map((rows, i) => {
       const wrap = data.tile ? { ...data.wrap, tile: true } : data.mirror ? { ...data.wrap, mirror: data.mirror } : data.wrap;
       const geometry = latheGeometry(rows, data.axis, data.w, data.h, scale, bottom, 160, wrap, data.open || data.openParts?.includes(i), data.hollowParts?.includes(i), data.facets);
+      if (data.lip && i === 0) {
+        const rim = shapeJugLip(geometry, data.lip, rows, data.axis, data.w, data.h, scale, bottom, 160);
+        const bead = rimBead(rim, data.lip.bead * scale, data.axis, data.w, data.h, data.lip.plain + 20);
+        disposables.push(bead);
+        root.add(new Mesh(bead, material));
+      }
       const mesh = new Mesh(geometry, material);
       mesh.add(new Mesh(geometry, inner));
       disposables.push(geometry);
