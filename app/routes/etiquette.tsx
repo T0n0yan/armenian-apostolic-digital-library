@@ -1,4 +1,4 @@
-import { ChevronRight, DoorOpen } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { Link } from "react-router";
 import type { Route } from "./+types/etiquette";
 import { card, groupTitle, TopicIcon } from "../components/etiquette-ui";
@@ -7,6 +7,8 @@ import { SiteNav } from "../components/site-nav";
 import { ETIQUETTE_INTRO, ETIQUETTE_TOPICS, POPULAR_QUESTIONS } from "../data/etiquette";
 import { useChurchSearchSheet } from "../components/church-search";
 import { CHURCH_TITLE } from "../data/church";
+import { situation } from "../data/situations";
+import { SituationSteps } from "../components/church/situation-steps";
 import { seoMeta } from "../utils/seo";
 
 export function meta({}: Route.MetaArgs) {
@@ -25,6 +27,7 @@ export default function Etiquette() {
   const search = useChurchSearchSheet();
   const ready = ETIQUETTE_TOPICS.filter((topic) => topic.status !== "soon");
   const soon = ETIQUETTE_TOPICS.filter((topic) => topic.status === "soon");
+  const firstVisit = situation("first-visit");
 
   return (
     <PageShell>
@@ -38,23 +41,14 @@ export default function Etiquette() {
       </header>
 
       <>
-          
-          <section className="mt-5 grid gap-2" aria-labelledby="etq-topics">
+          {/* «Առաջին անգամ եկեղեցում»՝ էջի վերևում (տիրոջ որոշում 2026-12-16), տակը՝ թեմաները */}
+          {firstVisit ? <div className="mt-5"><SituationSteps item={firstVisit} /></div> : null}
+
+          <section className="mt-6 grid gap-2" aria-labelledby="etq-topics">
             <h2 className={groupTitle} id="etq-topics">Բաժիններ</h2>
             <ul className={`${card} m-0 list-none p-0`}>
-              {/* «Առաջին անգամ եկեղեցում»՝ բաժնի առաջին տողը (այս էջը «Վարք եկեղեցում» բաժնի գլխավորն է, տիրոջ որոշում 2026-12-15) */}
-              <li>
-                <Link className={row} to="/church/when/first-visit">
-                  <span className="grid size-9 shrink-0 place-items-center rounded-control bg-[rgb(176_125_46/14%)] text-gold-bright"><DoorOpen aria-hidden="true" size={19} /></span>
-                  <span className="grid min-w-0 flex-1 gap-0.5">
-                    <strong className="text-[15.5px] leading-snug font-semibold text-ink">Առաջին անգամ եկեղեցում</strong>
-                    <span className="text-[13px] leading-snug text-muted">Քայլ առ քայլ՝ մուտքից մինչև դուրս գալը</span>
-                  </span>
-                  <ChevronRight className="shrink-0 text-faint" aria-hidden="true" size={18} />
-                </Link>
-              </li>
-              {ready.map((topic) => (
-                <li key={topic.slug} className={divider}>
+              {ready.map((topic, index) => (
+                <li key={topic.slug} className={index ? divider : ""}>
                   <Link className={row} to={`/church/etiquette/${topic.slug}`}>
                     <span className="grid size-9 shrink-0 place-items-center rounded-control bg-[rgb(176_125_46/14%)] text-gold-bright"><TopicIcon slug={topic.slug} size={19} /></span>
                     <span className="grid min-w-0 flex-1 gap-0.5">
@@ -108,4 +102,4 @@ export default function Etiquette() {
   );
 }
 
-// Ինչ է անում այս ֆայլը. «Վարք եկեղեցում» գլխավոր էջը (/church/etiquette)՝ «Առաջին անգամ եկեղեցում» և թեմաների ցանկը։
+// Ինչ է անում այս ֆայլը. «Վարք եկեղեցում» գլխավոր էջը (/church/etiquette)՝ վերևում «Առաջին անգամ եկեղեցում» քարտը, ապա թեմաների ցանկը։

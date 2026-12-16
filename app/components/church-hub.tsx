@@ -14,7 +14,7 @@ export const SITUATION_ICONS: Record<Situation["icon"], LucideIcon> = {
  */
 export function SituationCards({ items }: { items: Array<Pick<Situation, "id" | "title" | "icon" | "home">> }) {
   const tiles = [
-    ...items.map((item) => ({ key: item.id, to: item.home ?? `/church/when/${item.id}`, title: item.title, Icon: SITUATION_ICONS[item.icon], all: false })),
+    ...items.map((item) => ({ key: item.id, to: item.home, title: item.title, Icon: SITUATION_ICONS[item.icon], all: false })),
     { key: "fasting", to: "/church/fasting", title: "Ուզում եմ պահք պահել", Icon: Leaf, all: false },
     { key: "questions", to: "/church/questions", title: "Հաճախ տրվող հարցեր", Icon: MessageCircleQuestion, all: true },
   ];

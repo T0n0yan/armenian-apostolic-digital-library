@@ -22,7 +22,7 @@ export function meta({}: Route.MetaArgs) {
   });
 }
 
-/** «Ի՞նչ անել, երբ…»՝ իրավիճակների ցուցակ. ամեն մեկը իր էջում է (/church/when/<id>, տվյալները՝ app/data/situations.ts)։ */
+/** «Ի՞նչ անել, երբ…»՝ իրավիճակների ցուցակ. ամեն մեկը իր թեմայի էջում է (`home`, տվյալները՝ app/data/situations.ts)։ */
 export default function ChurchWhen() {
   const search = useChurchSearchSheet();
   const navigate = useNavigate();
@@ -30,7 +30,7 @@ export default function ChurchWhen() {
   useEffect(() => {
     const id = decodeURIComponent(window.location.hash.slice(1));
     const found = SITUATIONS.find((item) => item.id === id);
-    if (found) navigate(found.home ?? `/church/when/${id}`, { replace: true });
+    if (found) navigate(found.home, { replace: true });
   }, [navigate]);
   return (
     <PageShell>
@@ -46,7 +46,7 @@ export default function ChurchWhen() {
           const Icon = SITUATION_ICONS[item.icon];
           return (
             <li key={item.id} className={index ? "border-t border-edge" : ""}>
-              <Link className="flex min-h-[64px] items-center gap-3 px-3.5 py-3 text-inherit no-underline" to={item.home ?? `/church/when/${item.id}`}>
+              <Link className="flex min-h-[64px] items-center gap-3 px-3.5 py-3 text-inherit no-underline" to={item.home}>
                 <span className={`${ringIcon} size-10`} aria-hidden="true"><Icon size={19} strokeWidth={1.7} /></span>
                 <span className="grid min-w-0 flex-1 gap-0.5">
                   <strong className="font-noto text-base leading-snug font-semibold text-ink">{item.title}</strong>
@@ -65,4 +65,4 @@ export default function ChurchWhen() {
   );
 }
 
-// Ինչ է անում այս ֆայլը. /church/when՝ «Ի՞նչ անել, երբ…» իրավիճակների ցուցակը. ամեն մեկը տանում է իր թեմայի էջ կամ /church/when/:id։
+// Ինչ է անում այս ֆայլը. /church/when՝ «Ի՞նչ անել, երբ…» իրավիճակների ցուցակը. ամեն մեկը տանում է իր թեմայի էջ։
