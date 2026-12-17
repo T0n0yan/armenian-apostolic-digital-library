@@ -13,6 +13,7 @@ import { SiteNav } from "../components/site-nav";
 import { CHURCH_TITLE } from "../data/church";
 import { addSubmission, listQuestions } from "../data/questions.server";
 import { notifyClergyQuestion } from "../data/clergy-questions-notify.server";
+import { emailTeam } from "../data/email.server";
 import { listChurchAudio } from "../data/liturgy-text.server";
 import { AnswerExtras } from "../components/answer-extras";
 import { fieldControl, primaryButton } from "../components/ui-styles";
@@ -58,8 +59,9 @@ export async function action({ request }: Route.ActionArgs) {
   if (question.length < 5) return { ok: false, error: "Գրեք հարցը մի քանի բառով։" };
   const contact = String(form.get("contact") ?? "");
   await addSubmission(env.DB, question, contact);
-  // Ծանուցում թիմին («Հարցեր հոգևորականին» թեմա), որ հարցը չմնա միայն /admin/questions-ում
-  await notifyClergyQuestion(`❓ Նոր հարց կայքից (/church/questions)\n\n${question.slice(0, 1500)}${contact.trim() ? `\n\nԿապ՝ ${contact.trim().slice(0, 120)}` : ""}\n\nՊատասխանել՝ /admin/questions`).catch(() => false);
+  // Ծանուցում թիմին՝ Telegram («Հարցեր հոգևորականին» թեմա) և email (questions@), որ հարցը չմնա միայն /admin/questions-ում
+  const note = `❓ Նոր հարց կայքից (/church/questions)\n\n${question.slice(0, 1500)}${contact.trim() ? `\n\nԿապ՝ ${contact.trim().slice(0, 120)}` : ""}\n\nՊատասխանել՝ /admin/questions`;
+  await Promise.all([notifyClergyQuestion(note).catch(() => false), emailTeam("Նոր հարց հոգևորականին", note, contact).catch(() => false)]);
   return { ok: true };
 }
 
