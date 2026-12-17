@@ -1,6 +1,9 @@
 // Պատարագամատույցի փոփոխությունների (patarag-patches.ts) օգնականները. տող գտնել, տներ, գլխավոր մասեր, նկարների տեղ։
-import type { BookRow, Side } from "./patarag-book";
+import type { BookRow, Music, Side } from "./patarag-book";
 import { applyGrqouyk, applyGrqouykOnly, applyGrqouykText, clearGrqouyk } from "./patarag-grqouyk";
+/** Մեկ փոփոխություն. id-ն գրանցվում է գրքում, որ երկրորդ անգամ չկիրառվի։ */
+export type Patch = { id: string; note: string; apply: (rows: BookRow[], music: Record<string, Music>) => void };
+
 export const text = (row: BookRow) => JSON.stringify(row);
 export class Missing extends Error {}
 export function take(rows: BookRow[], test: (row: BookRow) => boolean) {

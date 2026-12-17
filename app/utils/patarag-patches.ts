@@ -2,11 +2,12 @@
 // Ամեն փոփոխություն գտնում է տողերը իրենց տեքստով և կիրառվում է մեկ անգամ՝ տիրոջ վերջին տարբերակի վրա
 // (patches-ում գրանցվում է id-ն)։ Չգտնված տողերի դեպքում բաց է թողնվում, գիրքը չի փչանում։
 import { type BookRow, computeLandmarks, type Music, type PataragBook, type Side } from "./patarag-book";
-import { mainParts, Missing, regrqouyk, movePictures, REFRAIN_A, REFRAIN_G, stanzas, take, text } from "./patarag-patch-kit";
+import { mainParts, Missing, type Patch, regrqouyk, movePictures, REFRAIN_A, REFRAIN_G, stanzas, take, text } from "./patarag-patch-kit";
 import type { DayKey } from "./patarag-day";
 import { applyGrqouyk, applyGrqouykOnly, applyGrqouykText, clearGrqouyk } from "./patarag-grqouyk";
+import { PRIEST_PATCHES } from "./patarag-patches-priest";
+export type { Patch } from "./patarag-patch-kit";
 
-export type Patch = { id: string; note: string; apply: (rows: BookRow[], music: Record<string, Music>) => void };
 
 export const PATCHES: Patch[] = [
   {
@@ -159,16 +160,7 @@ export const PATCHES: Patch[] = [
     note: "Claude. Գլխավոր մասերը՝ 5 (մանր վերնագրերը՝ «Որտե՞ղ ենք»-ում), նկարները՝ իրենց պահի սկզբում",
     apply(rows) { mainParts(rows); movePictures(rows); },
   },
-  {
-    id: "2026-12-16-varagujr-kangnel",
-    note: "Claude. Հաղորդությունից հետո «Վարագույրը փակվում է»՝ ↑ Կանգնել (քահանայի ուղղում, 2026-12-16)",
-    apply(rows) {
-      const at = rows.length - 2 - [...rows].reverse().findIndex((row) => row.k === "rubric" && text(row).includes("Զգեսցեն զվարագոյրն"));
-      const sign = rows[at];
-      if (sign?.k !== "sign") throw new Missing();
-      sign.sign = "↑"; delete sign.check; regrqouyk(rows);
-    },
-  },
+  ...PRIEST_PATCHES,
 ];
 
 /** Կիրառում է դեռ չկիրառված փոփոխությունները. changed՝ եթե ինչ-որ բան կիրառվեց։ */

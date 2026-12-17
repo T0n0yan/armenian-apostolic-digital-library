@@ -11,7 +11,7 @@ const book = JSON.parse(readFileSync("app/data/patarag-book.json", "utf8")) as P
 const text = (row: PataragBook["rows"][number]) => JSON.stringify(row);
 
 test("Գրքույկ. բոլոր քայլերը գտնում են իրենց տողը (մինչ այդ եղած փոփոխություններից հետո)", () => {
-  const before = applyPatches({ ...book, patches: ["2026-12-10-grqouyk", "2026-12-10-grqouyk-2", "2026-12-10-grqouyk-text", "2026-12-10-grqouyk-only", "2026-12-10-grqouyk-3", "2026-12-16-varagujr-kangnel"] }).book;
+  const before = applyPatches({ ...book, patches: ["2026-12-10-grqouyk", "2026-12-10-grqouyk-2", "2026-12-10-grqouyk-text", "2026-12-10-grqouyk-only", "2026-12-10-grqouyk-3", "2026-12-16-varagujr-kangnel", "2026-12-17-srbasacutyun-orhneal"] }).book;
   const rows = structuredClone(before.rows);
   assert.deepEqual(applyGrqouyk(rows).map((step) => step.has), []);
   // «Ամեն» կրկնված տողը տերը ավելացրել է միայն staging-ում (ռեպոյի գրքում չկա)
