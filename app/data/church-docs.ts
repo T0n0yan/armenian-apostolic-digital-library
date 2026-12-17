@@ -1,7 +1,7 @@
 // «Կարգեր և վարքեր»-ի որոնման քարտերը՝ բոլոր բաժիններից (մաքուր ֆունկցիա, թեստերի համար էլ)։
 import { CHURCH_ALIASES } from "./church-aliases";
 import { ETIQUETTE_TOPICS } from "./etiquette";
-import { SITUATIONS } from "./situations";
+import { SITUATIONS, situationHref } from "./situations";
 import type { FindDoc } from "../utils/church-find";
 import { GUIDE_SECTIONS, guidePath, type Guide } from "../utils/guides";
 
@@ -18,7 +18,7 @@ export function churchDocs(guides: Guide[], questions: Array<{ id: number; quest
 
   for (const item of SITUATIONS) {
     docs.push({
-      href: item.home ?? `/church/when/${item.id}`, section: WHEN_TITLE, title: item.title, kind: "situation",
+      href: situationHref(item), section: WHEN_TITLE, title: item.title, kind: "situation",
       aliases: [...item.aliases, ...item.questions], summary: item.short,
       body: join(...item.steps, ...item.prepare, ...(item.faq ?? []).flatMap((faq) => [faq.q, faq.a])),
     });

@@ -93,7 +93,7 @@ export function BlockParts({ block, hymns = 0, video }: { block: GuideBlock; hym
       {block.text ? <TextParts text={block.text} /> : null}
       {block.prepare ? (
         <section className="grid gap-2.5">
-          <RuleTitle as="h3">Ինչպես պատրաստվել</RuleTitle>
+          <RuleTitle as="h3">Ինչպե՞ս պատրաստվել</RuleTitle>
           <ul className="m-0 grid list-none gap-2 p-0">
             {listItems(block.prepare).map((line, index) => <li key={index} className="flex gap-3">{diamond}<span className={body}>{line}</span></li>)}
           </ul>
@@ -123,8 +123,8 @@ export function BlockParts({ block, hymns = 0, video }: { block: GuideBlock; hym
           <p className={`${body} prayer-text whitespace-pre-line`}>{block.prayer}</p>
         </section>
       ) : null}
-      {block.why ? <Frame title="Ինչու">{paragraphs(sentences(block.why)).map((part, index) => <QuoteSentence key={index} text={part} />)}</Frame> : null}
-      {block.address ? <Frame title="Ինչպես դիմել">{paragraphs(sentences(block.address)).map((part, index) => <QuoteSentence key={index} text={part} />)}</Frame> : null}
+      {block.why ? <Frame title="Ինչո՞ւ">{paragraphs(sentences(block.why)).map((part, index) => <QuoteSentence key={index} text={part} />)}</Frame> : null}
+      {block.address ? <Frame title="Ինչպե՞ս դիմել">{paragraphs(sentences(block.address)).map((part, index) => <QuoteSentence key={index} text={part} />)}</Frame> : null}
       <AnswerExtras links={block.links} video={video} />
       {hymns ? <Link className="w-fit text-[14px] font-semibold text-gold-bright" to={`/church/hymnal?hour=${block.id}`}>Շարականներ՝ {hymns} →</Link> : null}
     </div>
@@ -174,3 +174,5 @@ export function RuleTitle({ children, id, as: Tag = "h2" }: { children: ReactNod
 
 /** Պատկերակ՝ բարակ ոսկե օղակով (գլխավոր էջի քարտերի նման)։ */
 export const ringIcon = "grid shrink-0 place-items-center rounded-full border border-[rgb(217_181_111/38%)] bg-[radial-gradient(circle_at_35%_30%,rgb(255_255_255/18%),transparent_65%)] text-gold-bright shadow-[inset_0_1px_0_rgb(255_255_255/18%)]";
+
+// Ինչ է անում այս ֆայլը. ուղեցույցի բլոկի մասերը (պատրաստություն, ընթացք, «Ինչո՞ւ», հղումներ). կանչում են /church/<ուղեցույց> էջերը։

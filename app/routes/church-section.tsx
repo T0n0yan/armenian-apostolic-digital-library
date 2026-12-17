@@ -1,5 +1,5 @@
 import { env } from "cloudflare:workers";
-import { Link } from "react-router";
+import { Link, redirect } from "react-router";
 import type { Route } from "./+types/church-section";
 import { PriestNote, QuestionRows, SectionRows, sectionH2 } from "../components/church/section-parts";
 import { useChurchSearchSheet } from "../components/church-search";
@@ -17,6 +17,8 @@ const clean = (text: string) => text.replace(/\s*⚑\s*Ճշտել\.?/g, "").trim
 export async function loader({ params }: Route.LoaderArgs) {
   const section = churchSection(params.key);
   if (!section) throw new Response("Not Found", { status: 404 });
+  // Բաժինը, որ ունի իր ուղեցույցի էջը (7 խորհուրդներ, Ծիսակարգեր, Վարք եկեղեցում)՝ մեկ էջ, ոչ երկու
+  if (section.home) throw redirect(section.home, 301);
   const all = section.topics.length ? await remember(env.DB, "church-questions", 60_000, () => listQuestions(env.DB)).catch(() => []) : [];
   // Հերթականությունը՝ ըստ բաժնի topics-ի (օր. մկրտություն → Հաղորդություն → պսակ), ոչ այբբենական
   const questions = section.topics.flatMap((topic) => all.filter((item) => item.topic === topic));
@@ -58,7 +60,7 @@ export default function ChurchSectionPage({ loaderData }: Route.ComponentProps) 
         <section className="mt-8 grid gap-2.5" aria-labelledby="section-faq">
           <h2 className={sectionH2} id="section-faq">Հաճախ տրվող հարցեր</h2>
           <QuestionRows items={questions} />
-          <Link className="inline-flex min-h-11 w-fit items-center px-1 text-base font-semibold text-gold-bright" to="/church/questions">Բոլոր հարցերը →</Link>
+          <Link className="inline-flex min-h-11 w-fit items-center px-1 text-base font-semibold text-gold-bright" to="/church/questions#all">Բոլոր հարցերը →</Link>
         </section>
       ) : null}
 

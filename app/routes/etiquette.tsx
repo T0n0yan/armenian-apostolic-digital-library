@@ -1,3 +1,4 @@
+import { env } from "cloudflare:workers";
 import { ChevronRight } from "lucide-react";
 import { Link } from "react-router";
 import type { Route } from "./+types/etiquette";
@@ -7,7 +8,15 @@ import { SiteNav } from "../components/site-nav";
 import { ETIQUETTE_INTRO, ETIQUETTE_TOPICS, POPULAR_QUESTIONS } from "../data/etiquette";
 import { useChurchSearchSheet } from "../components/church-search";
 import { CHURCH_TITLE } from "../data/church";
+import { situation } from "../data/situations";
+import { SituationSteps } from "../components/church/situation-steps";
 import { seoMeta } from "../utils/seo";
+import { loadTextEdits } from "../data/content-edits.server";
+import { applyTextEdit, applyTextEdits } from "../utils/content-edits";
+
+export async function loader() {
+  return { textEdits: await loadTextEdits(env.DB, "etiquette:", "situation:first-visit") };
+}
 
 export function meta({}: Route.MetaArgs) {
   return seoMeta({
@@ -21,10 +30,12 @@ const row = "flex min-h-[60px] items-center gap-3.5 px-4 py-2.5 text-inherit no-
 const divider = "border-t border-[rgb(150_110_50/14%)]";
 
 /** «Վարք եկեղեցում»՝ հաճախ տրվող հարցեր, բաժիններ, շուտով ավելացողները։ */
-export default function Etiquette() {
+export default function Etiquette({ loaderData }: Route.ComponentProps) {
   const search = useChurchSearchSheet();
-  const ready = ETIQUETTE_TOPICS.filter((topic) => topic.status !== "soon");
-  const soon = ETIQUETTE_TOPICS.filter((topic) => topic.status === "soon");
+  const topics = applyTextEdits(ETIQUETTE_TOPICS, loaderData.textEdits, "etiquette:", (topic) => topic.slug);
+  const ready = topics.filter((topic) => topic.status !== "soon");
+  const soon = topics.filter((topic) => topic.status === "soon");
+  const firstVisit = applyTextEdit(situation("first-visit"), loaderData.textEdits["situation:first-visit"]);
 
   return (
     <PageShell>
@@ -38,8 +49,10 @@ export default function Etiquette() {
       </header>
 
       <>
-          
-          <section className="mt-5 grid gap-2" aria-labelledby="etq-topics">
+          {/* «Առաջին անգամ եկեղեցում»՝ էջի վերևում (տիրոջ որոշում 2026-12-16), տակը՝ թեմաները */}
+          {firstVisit ? <div className="mt-5"><SituationSteps item={firstVisit} /></div> : null}
+
+          <section className="mt-6 grid gap-2" aria-labelledby="etq-topics">
             <h2 className={groupTitle} id="etq-topics">Բաժիններ</h2>
             <ul className={`${card} m-0 list-none p-0`}>
               {ready.map((topic, index) => (
@@ -96,3 +109,5 @@ export default function Etiquette() {
     </PageShell>
   );
 }
+
+// Ինչ է անում այս ֆայլը. «Վարք եկեղեցում» գլխավոր էջը (/church/etiquette)՝ վերևում «Առաջին անգամ եկեղեցում» քարտը, ապա թեմաների ցանկը։

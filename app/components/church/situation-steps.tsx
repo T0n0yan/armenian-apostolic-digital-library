@@ -1,6 +1,7 @@
 import type { Situation } from "../../data/situations";
 import { SITUATION_ICONS } from "../church-hub";
 import { ringIcon } from "../guide-parts";
+import { EditTextLink } from "../edit-text-link";
 
 const h3 = "m-0 text-sm font-semibold text-muted";
 
@@ -29,19 +30,20 @@ export function SituationSteps({ item, level = 2 }: { item: Situation; level?: 1
       </section>
 
       <section className="grid gap-1.5">
-        <h3 className={h3}>Ինչ նախապատրաստել</h3>
+        <h3 className={h3}>Ի՞նչ նախապատրաստել</h3>
         <ul className="reading-body m-0 grid list-disc gap-1 pl-6 text-base leading-[1.6] text-ink marker:text-gold">
           {item.prepare.map((thing) => <li key={thing}>{thing}</li>)}
         </ul>
       </section>
 
       <section className="grid gap-1.5">
-        <h3 className={h3}>Ում դիմել</h3>
+        <h3 className={h3}>Ո՞ւմ դիմել</h3>
         <p className="reading-body m-0 text-base leading-[1.6] text-ink">{item.whom}</p>
       </section>
+      <EditTextLink editKey={`situation:${item.id}`} />
     </article>
   );
 }
 
 // Ինչ է անում այս ֆայլը. իրավիճակի «Ի՞նչ անել» քարտը (քայլեր, նախապատրաստել, ում դիմել).
-// կանչում են խորհրդի մանրամասն էջը, ուղեցույցի էջը (Թաղում) և /church/when/:id էջը։
+// Տիրոջ համար՝ «Խմբագրել տեքստը» հղում։ Կանչում են խորհրդի մանրամասն էջը, ուղեցույցի էջերը (Թաղում, Ծիսակարգեր) և «Վարք եկեղեցում» էջը։

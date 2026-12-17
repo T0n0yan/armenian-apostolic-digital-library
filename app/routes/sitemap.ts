@@ -1,6 +1,6 @@
+import { SITUATIONS } from "../data/situations";
 import { listGuides } from "../data/guides.server";
 import { readyEtiquetteTopics } from "../data/etiquette";
-import { SITUATIONS } from "../data/situations";
 import { listPublicPlaceSummaries } from "../data/places.server";
 import { env } from "cloudflare:workers";
 

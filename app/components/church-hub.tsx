@@ -1,6 +1,6 @@
-import { ArrowRight, Baby, ChevronRight, DoorOpen, Droplets, Flower2, HandHeart, HeartHandshake, Home, Leaf, type LucideIcon } from "lucide-react";
+import { Baby, ChevronRight, DoorOpen, Droplets, Flower2, HandHeart, HeartHandshake, Home, Leaf, MessageCircleQuestion, type LucideIcon } from "lucide-react";
 import { Link } from "react-router";
-import type { Situation } from "../data/situations";
+import { situationHref, type Situation } from "../data/situations";
 import { dayMonth, weekdayName, type TodayAndNext } from "../utils/church-calendar";
 import { ringIcon } from "./guide-parts";
 
@@ -9,13 +9,14 @@ export const SITUATION_ICONS: Record<Situation["icon"], LucideIcon> = {
 };
 
 /**
- * «Ի՞նչ անել, երբ…»՝ իրավիճակների քարտեր + վերջում «Բոլոր իրավիճակները» (7 + 1 = 8, որ ցանցը միշտ լցված լինի).
+ * «Ի՞նչ անել, երբ…»՝ իրավիճակների քարտեր + վերջում «Ուզում եմ պահք պահել» (→ /church/fasting) և «Հաճախ տրվող հարցեր» (6 + 2 = 8, որ ցանցը լցված լինի).
  * հեռախոսում 2 սյունակ (մեծ տառաչափով՝ 1), լայն էկրանին՝ 4։ Բոլոր քարտերը նույն բարձրության են։
  */
 export function SituationCards({ items }: { items: Array<Pick<Situation, "id" | "title" | "icon" | "home">> }) {
   const tiles = [
-    ...items.map((item) => ({ key: item.id, to: item.home ?? `/church/when/${item.id}`, title: item.title, Icon: SITUATION_ICONS[item.icon], all: false })),
-    { key: "all", to: "/church/when", title: "Բոլոր իրավիճակները", Icon: ArrowRight, all: true },
+    ...items.map((item) => ({ key: item.id, to: situationHref(item), title: item.title, Icon: SITUATION_ICONS[item.icon], all: false })),
+    { key: "fasting", to: "/church/fasting", title: "Ուզում եմ պահք պահել", Icon: Leaf, all: false },
+    { key: "questions", to: "/church/questions", title: "Հաճախ տրվող հարցեր", Icon: MessageCircleQuestion, all: true },
   ];
   return (
     // Container query rem-ով. մեծ տառաչափի դեպքում հեռախոսում 1 սյունակ, որ բառերը չկտրվեն
@@ -24,7 +25,7 @@ export function SituationCards({ items }: { items: Array<Pick<Situation, "id" | 
         {tiles.map(({ key, to, title, Icon, all }) => (
           <li key={key} className="grid">
             <Link className="paper-card flex min-h-16 items-center gap-3 rounded-card px-3.5 py-3 text-inherit no-underline" to={to}>
-              <span className={`${ringIcon} size-9`} aria-hidden="true"><Icon className={all ? "row-arrow" : undefined} size={17} strokeWidth={1.7} /></span>
+              <span className={`${ringIcon} size-9`} aria-hidden="true"><Icon size={17} strokeWidth={1.7} /></span>
               <span className={`min-w-0 flex-1 text-left font-noto text-body-sm leading-snug font-semibold [overflow-wrap:break-word] ${all ? "text-gold-bright" : "text-ink"}`}>{title}</span>
             </Link>
           </li>

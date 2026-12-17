@@ -12,7 +12,7 @@ import { PageHeader, PageShell } from "../components/page-layout";
 import { SiteNav } from "../components/site-nav";
 import { CHURCH_TITLE } from "../data/church";
 import { addSubmission, listQuestions } from "../data/questions.server";
-import { notifyTeam } from "../data/telegram-bot-replies.server";
+import { notifyClergyQuestion } from "../data/clergy-questions-notify.server";
 import { listChurchAudio } from "../data/liturgy-text.server";
 import { AnswerExtras } from "../components/answer-extras";
 import { fieldControl, primaryButton } from "../components/ui-styles";
@@ -22,6 +22,8 @@ import { CHURCH_SECTIONS } from "../data/church-sections";
 import { breadcrumbJsonLd, seoMeta } from "../utils/seo";
 import { parseTelegramSearchQuery } from "../../shared/telegram-search";
 import { TextWithLists } from "../components/text-with-lists";
+import { LinkedQuestions } from "../components/church/linked-questions";
+import { listLinkedQuestions } from "../data/linked-questions.server";
 
 const TITLE = "Հաճախ տրվող հարցեր";
 
@@ -40,7 +42,9 @@ export async function loader({ request }: Route.LoaderArgs) {
   const videos = Object.fromEntries([...media].map(([id, file]) => [id.slice("qvideo-".length), file.url]));
   // Խմբերը՝ «Կարգեր և վարքեր»-ի 6 բաժնով (նույնը, ինչ բաժինների էջերում)
   const groups = CHURCH_SECTIONS.filter((section) => section.topics.length).map(({ key, title, topics }) => ({ key, title, topics }));
-  return { questions, videos, groups, editor: can(admin, "guides") };
+  // Մյուս էջերի հարցերը՝ առանձին «Բոլոր հարցերը» մասում (տիրոջ որոշում, 2026-12-15)
+  const linked = await listLinkedQuestions(env.DB, questions.map((item) => item.question)).catch(() => []);
+  return { questions, videos, groups, linked, editor: can(admin, "guides") };
 }
 
 /** Ընթերցողի հարցը՝ ադմինին (/admin/questions). անանուն, կապը՝ կամավոր։ */
@@ -54,8 +58,8 @@ export async function action({ request }: Route.ActionArgs) {
   if (question.length < 5) return { ok: false, error: "Գրեք հարցը մի քանի բառով։" };
   const contact = String(form.get("contact") ?? "");
   await addSubmission(env.DB, question, contact);
-  // Ծանուցում թիմին (աջակցության խմբի «Կապ» թեմա), որ հարցը չմնա միայն /admin/questions-ում
-  await notifyTeam(`❓ Նոր հարց կայքից (/church/questions)\n\n${question.slice(0, 1500)}${contact.trim() ? `\n\nԿապ՝ ${contact.trim().slice(0, 120)}` : ""}\n\nՊատասխանել՝ /admin/questions`, "contact").catch(() => false);
+  // Ծանուցում թիմին («Հարցեր հոգևորականին» թեմա), որ հարցը չմնա միայն /admin/questions-ում
+  await notifyClergyQuestion(`❓ Նոր հարց կայքից (/church/questions)\n\n${question.slice(0, 1500)}${contact.trim() ? `\n\nԿապ՝ ${contact.trim().slice(0, 120)}` : ""}\n\nՊատասխանել՝ /admin/questions`).catch(() => false);
   return { ok: true };
 }
 
@@ -85,7 +89,7 @@ function AskBox() {
 
 /** Հարց ու պատասխան կենտրոն՝ թեմաներով (տարբեր է /questions-ից, որը Աստվածաշնչի հարցերն են)։ */
 export default function ChurchQuestions({ loaderData }: Route.ComponentProps) {
-  const { questions, videos, groups, editor } = loaderData;
+  const { questions, videos, groups, linked, editor } = loaderData;
   const [query, setQuery] = useState("");
   const location = useLocation();
   const hash = decodeURIComponent(location.hash.slice(1));
@@ -155,10 +159,12 @@ export default function ChurchQuestions({ loaderData }: Route.ComponentProps) {
         </section>
       ))}
 
+      <LinkedQuestions groups={linked} query={query} />
+
       <AskBox />
       <p className="mx-auto mt-6 mb-0 max-w-[560px] text-center text-[12.5px] leading-relaxed text-muted">Ձեր կոնկրետ դեպքի համար դիմեք ձեր ծխի քահանային։</p>
     </PageShell>
   );
 }
 
-// Ինչ է անում այս ֆայլը. /church/questions՝ բոլոր հարցերը 6 բաժնով խմբավորված, որոնում և «Չգտա՞ք․ հարցրեք» ձևը։
+// Ինչ է անում այս ֆայլը. /church/questions՝ ընտրված ՀՏՀ-ն 6 բաժնով, հետո «Բոլոր հարցերը» մյուս էջերից, որոնում և «Չգտա՞ք․ հարցրեք» ձևը։

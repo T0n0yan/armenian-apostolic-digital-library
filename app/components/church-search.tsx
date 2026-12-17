@@ -5,7 +5,8 @@ import { Link, useNavigate } from "react-router";
 import type { EtiquetteHit, TextMark } from "../utils/etiquette-search";
 import { buildFindIndex, findInChurch, type FindHit, type FindIndex } from "../utils/church-find";
 import { rememberFind } from "../utils/find-flash";
-import { ASK_URL } from "../utils/questions";
+import { suggestQuery } from "../utils/church-suggest";
+import { SearchEmpty, SuggestLine } from "./church/search-empty";
 import { dayMonth } from "../utils/church-calendar";
 import { yerevanDay } from "../utils/liturgy";
 import { useScrollLock } from "../utils/scroll-lock";
@@ -49,7 +50,9 @@ export function useChurchFind(query: string, active = true) {
     return () => { alive = false; };
   }, [active, index]);
   const result = useMemo(() => (index && query.trim() ? findInChurch(index, query) : null), [index, query]);
-  return { ready: Boolean(index), failed, result };
+  // «Գուցե նկատի ունեիք…»՝ երբ ոչինչ կամ շատ քիչ է գտնվել (ուղղվածը պետք է ավելին գտնի)
+  const suggestion = useMemo(() => (index && result && result.hits.length <= 3 && !result.intent ? suggestQuery(index, query, result.hits.length) : null), [index, result, query]);
+  return { ready: Boolean(index), failed, result, suggestion };
 }
 
 // ——— Ընդհանուր որոնման էջի համար (/search). նույն շարժիչը սերվերում ———
@@ -143,7 +146,7 @@ export function ChurchSearchSheet({ onClose }: { onClose: () => void }) {
   const [query, setQuery] = useState(readUrlQuery);
   const [limit, setLimit] = useState(PAGE);
   const [active, setActive] = useState(-1);
-  const { ready, failed, result } = useChurchFind(query);
+  const { ready, failed, result, suggestion } = useChurchFind(query);
   const navigate = useNavigate();
   const input = useRef<HTMLInputElement>(null);
   const panel = useRef<HTMLDivElement>(null);
@@ -253,18 +256,10 @@ export function ChurchSearchSheet({ onClose }: { onClose: () => void }) {
           ) : !result ? (
             <Searching />
           ) : !total && !result.intent ? (
-            <div className="grid gap-3">
-              <p className="m-0 px-1 text-base leading-relaxed text-ink">Ոչինչ չգտանք «<strong>{query.trim()}</strong>»-ի համար։</p>
-              <p className="m-0 px-1 text-sm font-semibold text-muted">Փորձեք՝</p>
-              {chips}
-              <div className="grid gap-1 px-1">
-                <Link className="inline-flex min-h-11 items-center font-semibold text-gold-bright" to="/church#sections" onClick={close}>Դիտել բոլոր բաժինները →</Link>
-                <a className="inline-flex min-h-11 items-center font-semibold text-gold-bright" href={ASK_URL} target="_blank" rel="noreferrer">Հարցրեք մեզ Telegram-ով →</a>
-              </div>
-            </div>
+            <SearchEmpty query={query} suggestion={suggestion} chips={chips} onPick={(value) => { setQuery(value); input.current?.focus(); }} onClose={close} />
           ) : (
             <>
-              <h2 className="m-0 px-1 text-sm font-semibold text-muted">Գտնվեց՝ {total}</h2>
+              <h2 className="m-0 px-1 text-sm font-semibold text-muted">Գտնվեց՝ {total}</h2>{suggestion ? <SuggestLine suggestion={suggestion} onPick={(value) => { setQuery(value); input.current?.focus(); }} /> : null}
               <ul className="m-0 grid list-none gap-1 p-0" id={listId} role="listbox" aria-label="Արդյունքներ">
                 {rows.map((row, position) => (
                   <li key={row.key} id={`${listId}-${position}`} role="option" aria-selected={active === position} className={optionClass(position)}>
@@ -305,3 +300,4 @@ export function ChurchSearchSheet({ onClose }: { onClose: () => void }) {
   );
 }
 
+// Ինչ է անում այս ֆայլը. Կարգերի որոնման պատուհանը (🔍) և useChurchFind հուկը. կանչում են /church էջերը և church-questions.tsx-ը։

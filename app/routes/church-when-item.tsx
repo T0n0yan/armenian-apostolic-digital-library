@@ -1,4 +1,5 @@
-import { ArrowLeft, ArrowRight, ChevronDown } from "lucide-react";
+import { env } from "cloudflare:workers";
+import { ChevronDown } from "lucide-react";
 import { Link, redirect } from "react-router";
 import type { Route } from "./+types/church-when-item";
 import { SituationSteps } from "../components/church/situation-steps";
@@ -9,29 +10,30 @@ import { TextWithLists } from "../components/text-with-lists";
 import { CHURCH_TITLE } from "../data/church";
 import { SITUATIONS, type Situation } from "../data/situations";
 import { breadcrumbJsonLd, seoMeta } from "../utils/seo";
+import { loadTextEdits } from "../data/content-edits.server";
+import { applyTextEdit } from "../utils/content-edits";
 import { onSummaryClick } from "../utils/smooth-details";
-
-const LIST_TITLE = "Ի՞նչ անել, երբ…";
 
 /** Առանձին էջ ունեցող իրավիճակները. մյուսները (`home`) ցույց են տրվում իրենց թեմայի էջում։ */
 const OWN_PAGE = SITUATIONS.filter((item) => !item.home);
 
-export function loader({ params }: Route.LoaderArgs) {
+export async function loader({ params }: Route.LoaderArgs) {
   const moved = SITUATIONS.find((item) => item.id === params.id)?.home;
   if (moved) throw redirect(moved, 301);
   const index = OWN_PAGE.findIndex((item) => item.id === params.id);
   if (index < 0) throw new Response("Not Found", { status: 404 });
-  return { index };
+  const key = `situation:${params.id}`;
+  return { index, edit: (await loadTextEdits(env.DB, key))[key] };
 }
 
 export function meta({ loaderData }: Route.MetaArgs) {
   const item = loaderData ? OWN_PAGE[loaderData.index] : null;
-  if (!item) return [{ title: `${LIST_TITLE} — Apostolic.am` }];
+  if (!item) return [{ title: `${CHURCH_TITLE} — Apostolic.am` }];
   return seoMeta({
-    title: `${item.title} — ${LIST_TITLE} — Apostolic.am`,
+    title: `${item.title} — ${CHURCH_TITLE} — Apostolic.am`,
     description: item.short,
     path: `/church/when/${item.id}`,
-    jsonLd: [breadcrumbJsonLd([{ name: "Գլխավոր", path: "/" }, { name: CHURCH_TITLE, path: "/church" }, { name: LIST_TITLE, path: "/church/when" }, { name: item.title, path: `/church/when/${item.id}` }])],
+    jsonLd: [breadcrumbJsonLd([{ name: "Գլխավոր", path: "/" }, { name: CHURCH_TITLE, path: "/church" }, { name: item.title, path: `/church/when/${item.id}` }])],
   });
 }
 
@@ -72,33 +74,16 @@ function SituationBlock({ item }: { item: Situation }) {
   );
 }
 
-/** Մեկ իրավիճակ՝ առանձին էջում (/church/when/<id>), ներքևում՝ նախորդը/հաջորդը և բոլորը։ */
+/** Իր էջն ունեցող իրավիճակ (/church/when/<id>, օր.՝ «Երեխա է ծնվել»). հետ՝ «Կարգեր և վարքեր»։ */
 export default function ChurchWhenItem({ loaderData }: Route.ComponentProps) {
-  const item = OWN_PAGE[loaderData.index];
-  const previous = OWN_PAGE[loaderData.index - 1];
-  const next = OWN_PAGE[loaderData.index + 1];
+  const item = applyTextEdit(OWN_PAGE[loaderData.index], loaderData.edit);
   const search = useChurchSearchSheet();
   return (
     <PageShell>
       <SiteNav />
-      <PageHeader backTo="/church/when" backLabel={LIST_TITLE} title="" onSearch={search.open} />
+      <PageHeader backTo="/church" backLabel={CHURCH_TITLE} title="" onSearch={search.open} />
       {search.sheet}
       <div className="mt-3"><SituationBlock item={item} /></div>
-      <nav className="mt-5 grid gap-2 min-[560px]:grid-cols-2" aria-label="Այլ իրավիճակներ">
-        {previous ? (
-          <Link className="paper-card flex min-h-14 items-center gap-2 rounded-card px-4 py-2.5 text-inherit no-underline" to={`/church/when/${previous.id}`}>
-            <ArrowLeft aria-hidden="true" size={17} className="shrink-0 text-gold" />
-            <span className="grid min-w-0"><span className="text-sm text-muted">Նախորդը</span><span className="font-semibold text-ink">{previous.title}</span></span>
-          </Link>
-        ) : <span className="hidden min-[560px]:block" />}
-        {next ? (
-          <Link className="paper-card flex min-h-14 items-center justify-end gap-2 rounded-card px-4 py-2.5 text-right text-inherit no-underline" to={`/church/when/${next.id}`}>
-            <span className="grid min-w-0"><span className="text-sm text-muted">Հաջորդը</span><span className="font-semibold text-ink">{next.title}</span></span>
-            <ArrowRight aria-hidden="true" size={17} className="shrink-0 text-gold" />
-          </Link>
-        ) : null}
-      </nav>
-      <p className="mt-4 mb-0 text-center"><Link className="inline-flex min-h-11 items-center font-semibold text-gold-bright" to="/church/when">Բոլոր իրավիճակները</Link></p>
       <p className="mx-auto mt-5 mb-0 max-w-[560px] text-center text-sm leading-relaxed text-muted">
         Բովանդակությունը ստուգվում է հոգևորականի կողմից։ Ձեր կոնկրետ դեպքի համար դիմեք ձեր ծխի քահանային։
       </p>
@@ -106,5 +91,5 @@ export default function ChurchWhenItem({ loaderData }: Route.ComponentProps) {
   );
 }
 
-// Ինչ է անում այս ֆայլը. /church/when/:id՝ առանձին էջ ունեցող իրավիճակը (Տնօրհնեք, Առաջին անգամ եկեղեցում).
+// Ինչ է անում այս ֆայլը. /church/when/:id՝ իր էջն ունեցող իրավիճակը («Երեխա է ծնվել»)՝ քայլեր, հարցեր, կապված էջեր.
 // մնացածները (`home`) վերահղվում են իրենց թեմայի էջ։

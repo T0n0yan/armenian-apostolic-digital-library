@@ -43,7 +43,7 @@ export default function AdminGuides({ loaderData, actionData }: Route.ComponentP
         <section className={`${panelSection} grid gap-2`}>
           <p className="m-0 text-[14px] leading-relaxed text-muted">
             Ամեն ուղեցույց՝ «Սևագիր» (միայն դուք եք տեսնում), «Ստուգման մեջ» (երևում է ⚑ նշումով) կամ «Ստուգված է» (քահանան ստուգել է)։
-            Էջը՝ <Link className="text-gold-bright" to="/church">/church</Link>։
+            Էջը՝ <Link className="text-gold-bright" to="/church">/church</Link>։ Բաժինների անունները, «Ի՞նչ անել, երբ…» և «Վարք եկեղեցում» տեքստերը՝ <Link className="text-gold-bright" to="/admin/texts">Տեքստերի խմբագրում</Link> (այնտեղ է նաև staging-ից apostolic.am տեղափոխելը)։
           </p>
         </section>
 
@@ -90,3 +90,5 @@ export default function AdminGuides({ loaderData, actionData }: Route.ComponentP
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   return <RouteErrorPage error={error} />;
 }
+
+// Ինչ է անում այս ֆայլը. /admin/guides. ուղեցույցների ցանկը, նոր ուղեցույցի ստեղծումը և հղումներ գործիքներին (ՀՏՀ, Տոնացույց, Շարականներ, Տեքստեր)։
