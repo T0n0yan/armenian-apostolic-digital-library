@@ -10,6 +10,7 @@
 - `fix/media-reuse-guard` (2026-11-12) main-ում չկա. «Փակել հանրային մեդիայի արտաքին ներդրումը» (`workers/app.ts`, թեստ, միայն կարդացող հաշվետվություն `scripts/media-reuse-report.mjs`)։ Ստուգել՝ դեռ պե՞տք է, թե արդեն այլ կերպ է լուծված. ճյուղը պահված է։
 
 ## Արված
+- 2026-12-17 — Բառարան. երկար ծանոթագրությունը (>120 նիշ)՝ «Կարդալ ավելին»-ով, էկրանից բարձր պատուհանի ներքևում մարում (տիրոջ համաձայնությամբ) — [#334](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/334)
 - 2026-12-17 — Բառարանի պատուհանը երկար բացատրության դեպքում դուրս էր գալիս էկրանից. հիմա չափվում է և պետք լինի՝ էջը մեղմ թերթվում է այնքան, որքան պետք է — [#333](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/333)
 - 2026-12-13 — Սրբավայրեր. 12 տառասխալ (0082), անունների միասնական կանոն `normalizePlaceName` (0083, 116 անուն, ճշտված աղբյուրներով), դատարկ էջի հրավեր — `fix/place-names`
 - 2026-12-13 — React Router 8.4 → 8.5.4 (2 բարձր վտանգ) — [#271](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/271)
@@ -17,7 +18,6 @@
 - 2026-12-12 — Բոտ. կայքում Telegram-ով մուտքը (`connected_website`) դատարկ «Հարց կամ առաջարկ» էր դառնում. հիմա՝ «Գրանցվածներ», ծառայողական նշանները թիմին չեն գնում ([PR #267](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/267))
 - 2026-12-12 — Սրբավայրեր. «Փորձել կրկին»-ը արձագանքում է մերժված տեղորոշմանը (կոդեր 1/2/3, onchange, հրահանգներ ըստ սարքի). մարզերը՝ փակ ցուցակ (`regions` + trigger-ներ, dropdown), «Գ. Առինջ» → Կոտայք, Մելիքգյուղ → Արագածոտն։ Migrations 0080–0081, [PR #265](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/265)
 - 2026-12-11 — Բոտ. նոր գրանցվածները (Telegram-ով մուտք, `write_access_allowed`) գնում են թիմի խմբի «Գրանցվածներ» բաժին (156), ոչ թե «Հարցեր և առաջարկներ», մարդը «Ստացանք ✅» չի ստանում։ `fix/registered-topic` → staging և production ([#264](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/264))
-- 2026-12-03 — Պռոդի սխալների ցանկ. ադմինի նկարների դաշտի `null.value` սխալը, հաշվիչը չի գրանցում թարմացումից հետո հին ֆայլի և օտար script-ների սխալները ([#250](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/250))
 
 ## Կարևոր մյուսների համար
 - 2026-12-12 — `places.region` և `place_submissions.region`-ի առաջին մասը DB-ն ընդունում է միայն `regions.name`-ից (trigger-ներ, migration 0080)։ Գրելիս օգտագործեք `normalizeRegion`/`placeRegion` (`app/utils/place-regions.ts`), այլապես INSERT/UPDATE-ը կմերժվի։
