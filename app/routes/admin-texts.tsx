@@ -46,7 +46,7 @@ export default function AdminTexts({ loaderData, actionData }: Route.ComponentPr
       <PageHeader showSearch={false} backTo="/admin/guides" backLabel="Կարգեր և վարքեր" title="Տեքստերի խմբագրում" />
       <div className="mt-4 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
         <section className={`${panelSection} grid gap-2 text-[14px] leading-relaxed text-muted`}>
-          <p className="m-0">Այստեղ փոխվում են «Կարգեր և վարքեր»-ի այն տեքստերը, որոնք ուղեցույցներում չեն. բաժինների անունները, «Ի՞նչ անել, երբ…» իրավիճակները և «Վարք եկեղեցում» թեմաները։ Պահպանելուց հետո էջում երևում է անմիջապես։</p>
+          <p className="m-0">Այստեղ փոխվում են «Կարգեր և վարքեր»-ի այն տեքստերը, որոնք ուղեցույցներում չեն. բաժինների անունները, «Ի՞նչ անել, երբ…» իրավիճակները, «Վարք եկեղեցում» թեմաները և 3D սպասքի նկարագրությունները։ Պահպանելուց հետո էջում երևում է անմիջապես։</p>
           <p className="m-0">Ուղեցույցները (խորհուրդներ, ծիսակարգեր, սպասք…)՝ <Link className="text-gold-bright" to="/admin/guides">Կարգեր և վարքեր</Link>, հարցերը՝ <Link className="text-gold-bright" to="/admin/questions">Հարց ու պատասխան</Link>։ Ամեն էջում ձեզ համար կա «✎ Խմբագրել» հղում։</p>
         </section>
 

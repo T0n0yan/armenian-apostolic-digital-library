@@ -3,6 +3,7 @@
 import { CHURCH_SECTIONS } from "./church-sections";
 import { ETIQUETTE_TOPICS } from "./etiquette";
 import { SITUATIONS } from "./situations";
+import { VESSEL_GROUPS } from "../vessels3d/items";
 
 export type EditGroup = { prefix: string; title: string; items: Array<{ id: string; title: string; value: unknown; page: string }> };
 
@@ -19,6 +20,10 @@ export const EDIT_GROUPS: EditGroup[] = [
     prefix: "etiquette:", title: "«Վարք եկեղեցում» թեմաները",
     items: ETIQUETTE_TOPICS.filter((topic) => topic.status !== "soon").map((topic) => ({ id: topic.slug, title: topic.title, value: topic, page: `/church/etiquette/${topic.slug}` })),
   },
+  {
+    prefix: "vessel:", title: "Եկեղեցական սպասք (3D քարտերը)",
+    items: VESSEL_GROUPS.map((item) => ({ id: item.key, title: item.title, value: item, page: "/church/symbols" })),
+  },
 ];
 
 /** "situation:birth" → խումբը և առարկան։ */
@@ -28,5 +33,5 @@ export function findEditItem(key: string) {
   return group && item ? { group, item } : null;
 }
 
-// Ինչ է անում այս ֆայլը. կոդի տեքստերի խմբերը տիրոջ խմբագրիչի համար (բաժիններ, իրավիճակներ, «Վարք եկեղեցում»).
+// Ինչ է անում այս ֆայլը. կոդի տեքստերի խմբերը տիրոջ խմբագրիչի համար (բաժիններ, իրավիճակներ, «Վարք եկեղեցում», 3D սպասք).
 // կանչում են admin-texts.tsx և admin-text.tsx։
