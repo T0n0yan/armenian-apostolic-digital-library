@@ -16,6 +16,8 @@ import { breadcrumbJsonLd, NOINDEX, seoMeta } from "../utils/seo";
 import { TextWithLists } from "../components/text-with-lists";
 import { SituationSteps } from "../components/church/situation-steps";
 import { SITUATIONS } from "../data/situations";
+import { loadTextEdits } from "../data/content-edits.server";
+import { applyTextEdits } from "../utils/content-edits";
 
 // Ուղեցույցի մեկ բլոկի մանրամասն էջը (օր.՝ /church/sacraments/baptism)։ Տեքստը՝ բլոկի «more» դաշտից։
 export async function loader({ request, params }: Route.LoaderArgs) {
@@ -33,6 +35,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     block: { id: block.id, title: block.title, when: block.when, tag: block.tag, text: block.text },
     more: parseGuideMore(block.more),
     editor,
+    textEdits: await loadTextEdits(env.DB, "situation:"),
   };
 }
 
@@ -54,7 +57,7 @@ const divider = "border-t border-[rgb(150_110_50/14%)]";
 export default function ChurchGuideDetail({ loaderData }: Route.ComponentProps) {
   // Որոնումից եկած՝ գտնված բառը մի պահ վառվում է և մարում (utils/find-flash.ts)
   useFindFlash(useLocation().pathname, "main");
-  const { guide, block, more, editor } = loaderData;
+  const { guide, block, more, editor, textEdits } = loaderData;
   const back = `/church/${guide.slug}`;
   return (
     <PageShell>
@@ -71,7 +74,7 @@ export default function ChurchGuideDetail({ loaderData }: Route.ComponentProps) 
         </header>
 
         {/* «Ի՞նչ անել, երբ…»՝ այս խորհրդի իրավիճակները (օր. «Երեխա է ծնվել»՝ Մկրտության էջում) */}
-        {SITUATIONS.filter((item) => item.home?.startsWith(`${back}/${block.id}#`)).map((item) => <SituationSteps key={item.id} item={item} />)}
+        {applyTextEdits(SITUATIONS, textEdits, "situation:", (item) => item.id).filter((item) => item.home?.startsWith(`${back}/${block.id}#`)).map((item) => <SituationSteps key={item.id} item={item} />)}
 
         {more.sections.map((section, index) => (
           <section key={index} className={`${card} grid gap-2 px-4 py-4`}>

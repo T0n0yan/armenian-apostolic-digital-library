@@ -1,3 +1,4 @@
+import { env } from "cloudflare:workers";
 import { ChevronDown } from "lucide-react";
 import { Link, redirect } from "react-router";
 import type { Route } from "./+types/church-when-item";
@@ -9,17 +10,20 @@ import { TextWithLists } from "../components/text-with-lists";
 import { CHURCH_TITLE } from "../data/church";
 import { SITUATIONS, type Situation } from "../data/situations";
 import { breadcrumbJsonLd, seoMeta } from "../utils/seo";
+import { loadTextEdits } from "../data/content-edits.server";
+import { applyTextEdit } from "../utils/content-edits";
 import { onSummaryClick } from "../utils/smooth-details";
 
 /** Առանձին էջ ունեցող իրավիճակները. մյուսները (`home`) ցույց են տրվում իրենց թեմայի էջում։ */
 const OWN_PAGE = SITUATIONS.filter((item) => !item.home);
 
-export function loader({ params }: Route.LoaderArgs) {
+export async function loader({ params }: Route.LoaderArgs) {
   const moved = SITUATIONS.find((item) => item.id === params.id)?.home;
   if (moved) throw redirect(moved, 301);
   const index = OWN_PAGE.findIndex((item) => item.id === params.id);
   if (index < 0) throw new Response("Not Found", { status: 404 });
-  return { index };
+  const key = `situation:${params.id}`;
+  return { index, edit: (await loadTextEdits(env.DB, key))[key] };
 }
 
 export function meta({ loaderData }: Route.MetaArgs) {
@@ -72,7 +76,7 @@ function SituationBlock({ item }: { item: Situation }) {
 
 /** Իր էջն ունեցող իրավիճակ (/church/when/<id>, օր.՝ «Երեխա է ծնվել»). հետ՝ «Կարգեր և վարքեր»։ */
 export default function ChurchWhenItem({ loaderData }: Route.ComponentProps) {
-  const item = OWN_PAGE[loaderData.index];
+  const item = applyTextEdit(OWN_PAGE[loaderData.index], loaderData.edit);
   const search = useChurchSearchSheet();
   return (
     <PageShell>

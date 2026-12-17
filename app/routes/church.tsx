@@ -12,6 +12,8 @@ import { CHURCH_SECTIONS, churchSectionPath } from "../data/church-sections";
 import { listOverrides } from "../data/calendar.server";
 import { remember } from "../data/memory-cache.server";
 import { inSituationList, SITUATIONS } from "../data/situations";
+import { loadTextEdits } from "../data/content-edits.server";
+import { applyTextEdits } from "../utils/content-edits";
 import divider2 from "../assets/divider2.webp";
 import { getTodayAndNext } from "../utils/church-calendar";
 import { yerevanDay } from "../utils/liturgy";
@@ -29,16 +31,18 @@ export async function loader({ request }: Route.LoaderArgs) {
     const year = Number(day.slice(0, 4)) + shift;
     return remember(env.DB, `calendar-${year}`, 600_000, () => listOverrides(env.DB, year)).catch(() => []);
   })).then((lists) => lists.flat());
+  const textEdits = await loadTextEdits(env.DB, "section:", "situation:");
   return {
+    textEdits,
     editor: can(admin, "guides"),
     today: getTodayAndNext(day, overrides),
-    sections: CHURCH_SECTIONS.map(({ key, title, intro, icon }) => ({ key, title, text: intro, icon, to: churchSectionPath(key) })),
+    sections: applyTextEdits(CHURCH_SECTIONS, textEdits, "section:", (item) => item.key).map(({ key, title, intro, icon }) => ({ key, title, text: intro, icon, to: churchSectionPath(key) })),
   };
 }
 
 /** «Կարգեր և վարքեր»՝ «Ի՞նչ անել, երբ…», «Այսօր», 6 բաժինը և «Բոլոր հարցերը»։ Ամբողջական պատասխաններ այստեղ չկան։ */
 export default function Church({ loaderData }: Route.ComponentProps) {
-  const { editor, sections, today } = loaderData;
+  const { editor, sections, today, textEdits } = loaderData;
   const search = useChurchSearchSheet();
   usePreloadChurchIndex();
   return (
@@ -58,7 +62,7 @@ export default function Church({ loaderData }: Route.ComponentProps) {
       <section className="mt-8 grid gap-3" aria-labelledby="church-what">
         <h2 className={sectionH2} id="church-what">Ի՞նչ անել, երբ…</h2>
         {/* Խոստովանությունը (Ապաշխարության էջում) և երեխայի մկրտությունը («Երեխա է ծնվել» էջից) այստեղ չեն */}
-        <SituationCards items={SITUATIONS.filter(inSituationList)} />
+        <SituationCards items={applyTextEdits(SITUATIONS, textEdits, "situation:", (item) => item.id).filter(inSituationList)} />
       </section>
 
       <section className="mt-8 grid gap-3" id="sections" aria-labelledby="church-all">
@@ -66,7 +70,7 @@ export default function Church({ loaderData }: Route.ComponentProps) {
         <SectionRows rows={sections} />
       </section>
 
-      {editor ? <p className="mt-5 mb-0 text-center text-sm"><Link className="inline-flex min-h-11 items-center font-semibold text-gold-bright" to="/admin/guides">Խմբագրել ուղեցույցները</Link></p> : null}
+      {editor ? <p className="mt-5 mb-0 text-center text-sm"><Link className="inline-flex min-h-11 items-center font-semibold text-gold-bright" to="/admin/guides">Խմբագրել ուղեցույցները</Link>{" · "}<Link className="inline-flex min-h-11 items-center font-semibold text-gold-bright" to="/admin/texts">Մյուս տեքստերը</Link></p> : null}
       <PriestNote />
     </PageShell>
   );

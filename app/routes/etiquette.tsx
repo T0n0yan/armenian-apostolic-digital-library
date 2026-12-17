@@ -1,3 +1,4 @@
+import { env } from "cloudflare:workers";
 import { ChevronRight } from "lucide-react";
 import { Link } from "react-router";
 import type { Route } from "./+types/etiquette";
@@ -10,6 +11,12 @@ import { CHURCH_TITLE } from "../data/church";
 import { situation } from "../data/situations";
 import { SituationSteps } from "../components/church/situation-steps";
 import { seoMeta } from "../utils/seo";
+import { loadTextEdits } from "../data/content-edits.server";
+import { applyTextEdit, applyTextEdits } from "../utils/content-edits";
+
+export async function loader() {
+  return { textEdits: await loadTextEdits(env.DB, "etiquette:", "situation:first-visit") };
+}
 
 export function meta({}: Route.MetaArgs) {
   return seoMeta({
@@ -23,11 +30,12 @@ const row = "flex min-h-[60px] items-center gap-3.5 px-4 py-2.5 text-inherit no-
 const divider = "border-t border-[rgb(150_110_50/14%)]";
 
 /** «Վարք եկեղեցում»՝ հաճախ տրվող հարցեր, բաժիններ, շուտով ավելացողները։ */
-export default function Etiquette() {
+export default function Etiquette({ loaderData }: Route.ComponentProps) {
   const search = useChurchSearchSheet();
-  const ready = ETIQUETTE_TOPICS.filter((topic) => topic.status !== "soon");
-  const soon = ETIQUETTE_TOPICS.filter((topic) => topic.status === "soon");
-  const firstVisit = situation("first-visit");
+  const topics = applyTextEdits(ETIQUETTE_TOPICS, loaderData.textEdits, "etiquette:", (topic) => topic.slug);
+  const ready = topics.filter((topic) => topic.status !== "soon");
+  const soon = topics.filter((topic) => topic.status === "soon");
+  const firstVisit = applyTextEdit(situation("first-visit"), loaderData.textEdits["situation:first-visit"]);
 
   return (
     <PageShell>
