@@ -1,16 +1,19 @@
 // «Եկեղեցական սպասք՝ 3D». ցուցափեղկ «Խորհրդանիշներ և եկեղեցական առարկաներ» էջում (`/church/symbols`)։
 // three.js-ը բեռնվում է միայն այստեղ (dynamic import), որ մնացած էջերը չծանրանան։
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { DoorOpen, Pause, Play, RotateCcw } from "lucide-react";
 import { Corner, FullscreenButton, canvasButton } from "../church3d/canvas-tools";
 import { groupTitle } from "../components/etiquette-ui";
 import { VESSEL_GROUPS, type VesselId } from "./items";
+import { applyTextEdits, type TextEdits } from "../utils/content-edits";
 import "./vessels.css";
 import type { VesselViewer } from "./viewer";
 
 const flag = "w-fit rounded-chip bg-[rgb(178_72_63/12%)] px-2 py-0.5 text-[11.5px] font-bold text-danger";
 
-export function VesselsGallery() {
+export function VesselsGallery({ edits }: { edits?: TextEdits }) {
+  // Տիրոջ խմբագրումները (/admin/texts, «vessel:<key>»)
+  const groups = useMemo(() => applyTextEdits(VESSEL_GROUPS, edits, "vessel:", (item) => item.key), [edits]);
   const [groupKey, setGroupKey] = useState<VesselId>("burvar");
   const [id, setId] = useState<VesselId>("burvar");
   const [loading, setLoading] = useState(true);
@@ -20,7 +23,7 @@ export function VesselsGallery() {
   const cardRef = useRef<HTMLDivElement>(null);
   const hostRef = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<VesselViewer | null>(null);
-  const group = VESSEL_GROUPS.find((item) => item.key === groupKey) ?? VESSEL_GROUPS[0];
+  const group = groups.find((item) => item.key === groupKey) ?? groups[0];
   const variant = group.variants.find((item) => item.id === id) ?? group.variants[0];
   // «Բեռնվում է»-ն միանգամից (սեղմելու պահին), որ մարդը տեսնի՝ ինչ-որ բան է կատարվում։
   const show = (next: VesselId) => { if (next !== id) { setLoading(true); setId(next); } };
@@ -90,11 +93,11 @@ export function VesselsGallery() {
       ) : null}
 
       <div className="vessel-thumbs flex gap-2 overflow-x-auto px-0.5 pt-1 pb-2" role="tablist" aria-label="Ընտրել առարկան">
-        {VESSEL_GROUPS.map((item) => (
+        {groups.map((item) => (
           <button key={item.key} type="button" role="tab" aria-selected={item.key === groupKey} onClick={() => pick(item.key)}
-            className={`paper-card grid w-[106px] shrink-0 cursor-pointer justify-items-center gap-1 rounded-button p-1.5 ${item.key === groupKey ? "chip-on" : ""}`}>
+            className={`paper-card grid w-[106px] shrink-0 cursor-pointer justify-items-center gap-1 rounded-button p-1.5 ${item.key === groupKey ? "chip-on -translate-y-0.5 outline-2 -outline-offset-2 outline-gold/75" : ""}`}>
             <img className="h-[72px] w-full object-contain" src={item.variants[0].thumb} alt="" loading="lazy" decoding="async" />
-            <span className="line-clamp-2 text-center text-[11.5px] leading-tight font-semibold text-ink">{item.title}</span>
+            <span className={`line-clamp-2 text-center text-[11.5px] leading-tight font-semibold ${item.key === groupKey ? "text-gold-bright" : "text-ink"}`}>{item.title}</span>
           </button>
         ))}
       </div>

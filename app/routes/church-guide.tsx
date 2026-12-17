@@ -41,7 +41,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   const group = (await listGuides(env.DB).catch(() => [] as Guide[])).filter((item) => item.section === guide.section);
   const at = group.findIndex((item) => item.slug === guide.slug);
   const near = (item?: Guide): GuideNeighbor => item ? { title: item.title, path: guidePath(item) } : null;
-  const textEdits = await loadTextEdits(env.DB, "situation:");
+  const textEdits = await loadTextEdits(env.DB, "situation:", "vessel:");
   return { textEdits, guide, editor, hymns: hymns as Record<string, number>, videos, prev: at > 0 ? near(group[at - 1]) : null, next: at >= 0 ? near(group[at + 1]) : null };
 }
 
@@ -95,7 +95,7 @@ export default function ChurchGuide({ loaderData }: Route.ComponentProps) {
       </header>
 
       {/* Եկեղեցական սպասք՝ 3D (առայժմ միայն staging-ում) */}
-      {guide.slug === "symbols" ? <VesselsGallery /> : null}
+      {guide.slug === "symbols" ? <VesselsGallery edits={textEdits} /> : null}
 
       {/* «Ի՞նչ անել, երբ…»՝ այս էջի իրավիճակները (օր. «Մարդ է մահացել»՝ Թաղման էջում) */}
       {situations.map((item) => <div key={item.id} className="mt-6"><SituationSteps item={item} /></div>)}
