@@ -3,7 +3,8 @@
 import { listGuides } from "./guides.server";
 import { ETIQUETTE_TOPICS, POPULAR_QUESTIONS } from "./etiquette";
 import { CHURCH_SECTIONS, type ChurchSectionKey } from "./church-sections";
-import { parseGuideMore, type Guide } from "../utils/guides";
+import type { Guide } from "../utils/guides";
+import { parseGuideMore } from "../utils/guide-more";
 
 export type LinkedQuestion = { q: string; a: string; href: string };
 export type LinkedGroup = { key: ChurchSectionKey; title: string; items: LinkedQuestion[] };

@@ -15,7 +15,8 @@ import { deleteGuide, getGuide, saveGuide } from "../data/guides.server";
 import { listChurchAudio } from "../data/liturgy-text.server";
 import { ChurchAudioUpload } from "../components/church-audio-upload";
 import { LinksEditor } from "../components/links-editor";
-import { BLOCK_PARTS, GUIDE_SECTIONS, GUIDE_STATUSES, type GuideSection, GUIDE_TAGS, guideInput, guidePath, isGuideSlug, type GuideBlock, type GuideFaq, type GuideStatus, type GuideTag } from "../utils/guides";
+import { BLOCK_PARTS, GUIDE_SECTIONS, GUIDE_STATUSES, type GuideSection, GUIDE_TAGS, guidePath, isGuideSlug, type GuideBlock, type GuideFaq, type GuideStatus, type GuideTag } from "../utils/guides";
+import { guideInput } from "../utils/guide-input";
 
 export function meta() {
   return [{ title: "Ուղեցույց — Կառավարում" }, { name: "robots", content: "noindex, nofollow" }];
@@ -178,3 +179,5 @@ export default function AdminGuide({ loaderData, actionData }: Route.ComponentPr
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   return <RouteErrorPage error={error} />;
 }
+
+// Ինչ է անում այս ֆայլը. /admin/guides/:slug՝ ուղեցույցի խմբագիրը (բլոկներ, պիտակ, ՀՏՀ, աղբյուրներ, կարգավիճակ). միայն ադմինի համար։
