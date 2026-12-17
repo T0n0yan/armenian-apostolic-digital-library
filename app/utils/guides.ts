@@ -3,8 +3,8 @@
 // Կարգավիճակ՝ սևագիր (միայն ադմինը տեսնի) / ստուգման մեջ / հրապարակված (քահանան ստուգել է)։
 
 export type GuideStatus = "draft" | "review" | "published";
-/** Կանոն՝ Եկեղեցու սահմանած, ավանդույթ՝ ընդունված սովորություն, ժողովրդական սովորույթ՝ ոչ եկեղեցական։ */
-export type GuideTag = "canon" | "tradition" | "custom";
+/** Կանոն՝ Եկեղեցու սահմանած, ավանդույթ՝ ընդունված սովորություն, ժողովրդական սովորույթ՝ ոչ եկեղեցական, Խորհուրդ՝ եկեղեցական Խորհուրդ։ */
+export type GuideTag = "canon" | "tradition" | "custom" | "sacrament";
 /** guide՝ էջ բլոկներով, link՝ քարտ, որը տանում է այլ էջ (Վարք եկեղեցում, Տոնացույց, Պատարագամատույց)։ */
 export type GuideKind = "guide" | "link";
 
@@ -79,6 +79,7 @@ export const GUIDE_TAGS: Record<GuideTag, { label: string; className: string }> 
   canon: { label: "Կանոն", className: "bg-[rgb(61_118_80/16%)] text-success" },
   tradition: { label: "Ավանդույթ", className: "bg-[rgb(217_181_111/20%)] text-gold-bright" },
   custom: { label: "Ժողովրդական սովորույթ", className: "bg-[rgb(120_110_95/14%)] text-muted" },
+  sacrament: { label: "Խորհուրդ", className: "bg-[rgb(74_120_196/16%)] text-[rgb(74_120_196)]" },
 };
 
 /** Ձևանմուշի դաշտերը՝ ցուցադրման կարգով (text-ը և when-ը՝ առանձին)։ */
@@ -92,7 +93,7 @@ export const BLOCK_PARTS = [
 
 export const isGuideSlug = (value: unknown): value is string => typeof value === "string" && /^[a-z0-9-]{2,40}$/u.test(value);
 export const isStatus = (value: unknown): value is GuideStatus => value === "draft" || value === "review" || value === "published";
-const isTag = (value: unknown): value is GuideTag => value === "canon" || value === "tradition" || value === "custom";
+const isTag = (value: unknown): value is GuideTag => typeof value === "string" && Object.hasOwn(GUIDE_TAGS, value);
 
 export const LIMIT = { title: 160, line: 300, text: 8000, more: 40000 };
 export const clean = (value: unknown, max: number) => (typeof value === "string" ? value.replace(/\r\n?/gu, "\n").trim().slice(0, max) : "");
