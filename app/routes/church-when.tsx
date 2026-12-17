@@ -1,3 +1,4 @@
+import { env } from "cloudflare:workers";
 import { ChevronRight } from "lucide-react";
 import { useEffect } from "react";
 import { Link, useNavigate } from "react-router";
@@ -10,6 +11,12 @@ import { SiteNav } from "../components/site-nav";
 import { CHURCH_TITLE } from "../data/church";
 import { inSituationList, SITUATIONS, situationHref } from "../data/situations";
 import { breadcrumbJsonLd, seoMeta } from "../utils/seo";
+import { loadTextEdits } from "../data/content-edits.server";
+import { applyTextEdits } from "../utils/content-edits";
+
+export async function loader() {
+  return { textEdits: await loadTextEdits(env.DB, "situation:") };
+}
 
 const TITLE = "Ի՞նչ անել, երբ…";
 
@@ -23,7 +30,7 @@ export function meta({}: Route.MetaArgs) {
 }
 
 /** «Ի՞նչ անել, երբ…»՝ իրավիճակների ցուցակ. ամեն մեկը իր թեմայի էջում կամ իր էջում է (տվյալները՝ app/data/situations.ts)։ */
-export default function ChurchWhen() {
+export default function ChurchWhen({ loaderData }: Route.ComponentProps) {
   const search = useChurchSearchSheet();
   const navigate = useNavigate();
   // Հին հասցեները (/church/when#death)՝ նոր էջին. #-ը սերվեր չի հասնում, ուստի տեղափոխումը բրաուզերում է
@@ -42,7 +49,7 @@ export default function ChurchWhen() {
         <p className="m-0 max-w-[480px] text-base leading-[1.6] text-muted">Կյանքի կարևոր պահեր՝ ինչ անել քայլ առ քայլ և ում դիմել</p>
       </header>
       <ul className="paper-card mt-6 mb-0 list-none overflow-hidden rounded-card p-0">
-        {SITUATIONS.filter(inSituationList).map((item, index) => {
+        {applyTextEdits(SITUATIONS, loaderData.textEdits, "situation:", (item) => item.id).filter(inSituationList).map((item, index) => {
           const Icon = SITUATION_ICONS[item.icon];
           return (
             <li key={item.id} className={index ? "border-t border-edge" : ""}>

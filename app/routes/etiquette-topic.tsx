@@ -12,17 +12,21 @@ import { breadcrumbJsonLd, seoMeta } from "../utils/seo";
 import { CHURCH_TITLE } from "../data/church";
 import { listEtiquetteLinks, type EtiquetteLink } from "../data/etiquette-links.server";
 import { divider, kindText, PrayerText, RuleItem, RuleLinks, RuleMore } from "../components/etiquette-rule";
+import { loadTextEdits } from "../data/content-edits.server";
+import { applyTextEdit } from "../utils/content-edits";
+import { EditTextLink } from "../components/edit-text-link";
 
 export async function loader({ params }: Route.LoaderArgs) {
   const topic = etiquetteTopic(params.topic);
   if (!topic || topic.status === "soon") throw new Response("Not Found", { status: 404 });
   // Ադմինի կցած հղումները (տեսանյութ, հոդված)։ Բազայի սխալը էջը չի կոտրում։
   const links = await listEtiquetteLinks(env.DB, topic.slug).catch(() => [] as EtiquetteLink[]);
-  return { slug: topic.slug, links };
+  const key = `etiquette:${topic.slug}`;
+  return { slug: topic.slug, links, edit: (await loadTextEdits(env.DB, key))[key] };
 }
 
 export function meta({ loaderData }: Route.MetaArgs) {
-  const topic = loaderData ? etiquetteTopic(loaderData.slug) : null;
+  const topic = loaderData ? applyTextEdit(etiquetteTopic(loaderData.slug), loaderData.edit) : null;
   if (!topic) return [{ title: "Վարք եկեղեցում — Apostolic.am" }];
   const path = `/church/etiquette/${topic.slug}`;
   return seoMeta({
@@ -36,7 +40,7 @@ export function meta({ loaderData }: Route.MetaArgs) {
 }
 
 export default function EtiquetteTopic({ loaderData }: Route.ComponentProps) {
-  const topic = etiquetteTopic(loaderData.slug)!;
+  const topic = applyTextEdit(etiquetteTopic(loaderData.slug)!, loaderData.edit);
   const rootData = useRouteLoaderData("root") as { adminPermissions?: string[] } | undefined;
   const canEdit = Boolean(rootData?.adminPermissions?.includes("layout"));
   const linksFor = (ruleId: string) => loaderData.links.filter((link) => link.ruleId === ruleId);
@@ -62,6 +66,7 @@ export default function EtiquetteTopic({ loaderData }: Route.ComponentProps) {
       <header className="mt-2 grid gap-2 px-1">
         <h1 className="m-0 font-noto text-[28px] leading-[36px] font-semibold tracking-[-0.3px] text-ink min-[560px]:text-[34px] min-[560px]:leading-[42px]">{topic.title}</h1>
         {topic.summary ? <p className="reading-body m-0 text-[15px] leading-[1.7] text-muted">{topic.summary}</p> : null}
+        <EditTextLink editKey={`etiquette:${topic.slug}`} />
       </header>
 
       {rules.length ? (

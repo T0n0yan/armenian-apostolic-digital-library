@@ -81,6 +81,9 @@ export default [
   // Ուղեցույցներ («Կարգեր և վարքեր»)՝ խմբագրում
   route("admin/guides", "routes/admin-guides.tsx"),
   route("admin/guides/:slug", "routes/admin-guide.tsx"),
+  route("admin/texts", "routes/admin-texts.tsx"),
+  route("admin/texts/export", "routes/admin-texts-export.ts"),
+  route("admin/texts/:key", "routes/admin-text.tsx"),
   route("admin/questions", "routes/admin-questions.tsx"),
   route("admin/calendar", "routes/admin-calendar.tsx"),
   route("admin/hymns", "routes/admin-hymns.tsx"),

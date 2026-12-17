@@ -10,6 +10,8 @@ import { PageHeader, PageShell } from "../components/page-layout";
 import { SiteNav } from "../components/site-nav";
 import { CHURCH_TITLE } from "../data/church";
 import { SITUATIONS } from "../data/situations";
+import { loadTextEdits } from "../data/content-edits.server";
+import { applyTextEdits } from "../utils/content-edits";
 import { SituationSteps } from "../components/church/situation-steps";
 import { getGuide, listGuides } from "../data/guides.server";
 import { BlockChips, BlockParts, GuideNav, Ornament, type GuideNeighbor } from "../components/guide-parts";
@@ -38,7 +40,8 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   const group = (await listGuides(env.DB).catch(() => [] as Guide[])).filter((item) => item.section === guide.section);
   const at = group.findIndex((item) => item.slug === guide.slug);
   const near = (item?: Guide): GuideNeighbor => item ? { title: item.title, path: guidePath(item) } : null;
-  return { guide, editor, hymns: hymns as Record<string, number>, videos, prev: at > 0 ? near(group[at - 1]) : null, next: at >= 0 ? near(group[at + 1]) : null };
+  const textEdits = await loadTextEdits(env.DB, "situation:");
+  return { textEdits, guide, editor, hymns: hymns as Record<string, number>, videos, prev: at > 0 ? near(group[at - 1]) : null, next: at >= 0 ? near(group[at + 1]) : null };
 }
 
 export function meta({ loaderData }: Route.MetaArgs) {
@@ -68,7 +71,7 @@ function jump(id: string) {
 
 /** «Կարգեր և վարքեր»-ի ուղեցույցի էջ (Յոթ խորհուրդներ, Հիշատակության օրեր և այլն)։ */
 export default function ChurchGuide({ loaderData }: Route.ComponentProps) {
-  const { guide, editor, hymns, videos, prev, next } = loaderData;
+  const { guide, editor, hymns, videos, prev, next, textEdits } = loaderData;
   const location = useLocation();
   const hash = decodeURIComponent(location.hash.slice(1));
   // Որոնումից եկած՝ գտնված բառը մի պահ վառվում է և մարում (utils/find-flash.ts)
@@ -77,7 +80,7 @@ export default function ChurchGuide({ loaderData }: Route.ComponentProps) {
   const blocks = guide.body.blocks;
   const faq = guide.body.faq;
   const path = `/church/${guide.slug}`;
-  const situations = SITUATIONS.filter((item) => item.home?.startsWith(`${path}#`));
+  const situations = applyTextEdits(SITUATIONS, textEdits, "situation:", (item) => item.id).filter((item) => item.home?.startsWith(`${path}#`));
   useEffect(() => { if (hash) jump(hash); }, [hash]);
   return (
     <PageShell>
