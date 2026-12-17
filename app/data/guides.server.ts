@@ -1,4 +1,5 @@
-import { GUIDE_SECTIONS, guideFromRow, type Guide, type GuideInput, type GuideRow } from "../utils/guides";
+import { GUIDE_SECTIONS, guideFromRow, type Guide, type GuideRow } from "../utils/guides";
+import type { GuideInput } from "../utils/guide-input";
 
 const SECTION_ORDER = Object.keys(GUIDE_SECTIONS);
 
@@ -37,3 +38,5 @@ export async function saveGuide(db: D1Database, input: GuideInput, userId: strin
 export function deleteGuide(db: D1Database, slug: string) {
   return db.prepare("DELETE FROM guides WHERE slug = ?").bind(slug).run();
 }
+
+// Ինչ է անում այս ֆայլը. guides աղյուսակից կարդում և գրում է ուղեցույցները. կանչում են /church էջերը և ադմինի խմբագիրը։
