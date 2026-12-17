@@ -8,7 +8,7 @@ export type TextEdit = Record<string, string>;
 export type TextEdits = Record<string, TextEdit>;
 
 /** Դաշտեր, որոնք տեքստ չեն (հասցե, տեսակ, նշան). խմբագրիչում չեն երևում։ */
-const SKIP = new Set(["id", "slug", "icon", "kind", "status", "home", "href", "url", "tag", "style", "letter", "sources", "reviewed", "related", "aliases", "check", "topic", "rule", "to", "topics", "image"]);
+const SKIP = new Set(["id", "slug", "icon", "kind", "status", "home", "href", "url", "tag", "style", "letter", "sources", "reviewed", "related", "aliases", "check", "topic", "rule", "to", "topics", "image", "thumb"]);
 
 const LABELS: Record<string, string> = {
   title: "Վերնագիր", short: "Կարճ նկարագրություն", description: "Նկարագրություն", summary: "Ամփոփում",
