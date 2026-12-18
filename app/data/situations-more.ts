@@ -61,7 +61,6 @@ export const SITUATIONS_MORE: Situation[] = [
   {
     id: "house-blessing",
     title: "Ուզում ենք տնօրհնեք",
-    home: "/church/rites#when-house-blessing",
     icon: "home",
     short: "Տնօրհնեքը տան օրհնության կարգ է։ Կատարվում է Սուրբ Ծննդյան ութօրյակին (հունվարի 6–13), Զատկից մինչև Հոգեգալուստ (2027-ին՝ մարտի 28-ից մայիսի 16) և նոր տուն մտնելիս։",
     steps: [
