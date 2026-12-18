@@ -49,7 +49,7 @@ export const CHURCH_SECTIONS: ChurchSection[] = [
     items: [
       { title: "Թաղում և հիշատակության օրեր", text: "Թաղման կարգ, Այգուց, Յոթնօրեք, Քառասունք, Տարելից", to: "/church/remembrance" },
       { title: "Հոգեհանգիստ", text: "Աղոթք ննջեցյալի հոգու համար", to: "/church/remembrance#requiem" },
-      { title: "Տնօրհնեք", text: "Տան օրհնությունը", to: "/church/rites#when-house-blessing" },
+      { title: "Տնօրհնեք", text: "Տան օրհնությունը", to: "/church/rites#house-blessing" },
       { title: "Ջրօրհնեք", text: "Սուրբ Ծննդյան և Աստվածահայտնության տոնին", to: "/church/rites#blessing-of-water" },
       { title: "Խաղողօրհնեք", text: "Աստվածածնի Վերափոխման տոնին", to: "/church/rites#blessing-of-grapes" },
       { title: "Մատաղ", text: "Գոհության և ողորմության ընծա", to: "/church/rites#matagh" },
