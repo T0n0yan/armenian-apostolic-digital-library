@@ -1,4 +1,4 @@
-const ARMENIAN_MONTHS = [
+export const ARMENIAN_MONTHS = [
   "հունվարի",
   "փետրվարի",
   "մարտի",
@@ -44,3 +44,6 @@ export function formatYerevanDateTime(iso: string) {
   const pad = (value: number) => String(value).padStart(2, "0");
   return `${date.getUTCDate()} ${ARMENIAN_MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear()}, ${pad(date.getUTCHours())}:${pad(date.getUTCMinutes())}`;
 }
+
+// Ինչ է անում այս ֆայլը. ամսաթվի և ժամի հայերեն ձևաչափեր (ամիսների սեռական հոլովով անունները՝ ARMENIAN_MONTHS).
+// կանչում են կայքի բազմաթիվ էջեր, church-calendar.ts-ը և paschal-season.ts-ը։
