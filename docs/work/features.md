@@ -7,7 +7,7 @@
 
 - **Կարգեր և վարքեր (վերամշակում)** — `feat/spiritual-guide`, միայն staging։ Աուդիտ (նկարներ), հետո քայլ առ քայլ տիրոջ հետ։
 
-- **Մագաղաթ՝ 3D** (`/parchment`) — `feat/parchment-3d`, միայն staging։ Առաջին տարբերակը՝ տիրոջ դիտելու համար։
+- **Մագաղաթ «Ի՞նչ անել, երբ…»-ում** — `feat/spiritual-guide`, staging։ Կնիք + ժապավեն, բացում/փակում, հորիզոնական/ուղղահայաց, թույլ սարքում՝ քարտեր։ Տերը դիտում է։
 
 ## Հերթ
 
@@ -24,6 +24,7 @@
 6. ⚑ Պսակի արգելված օրերը. տերը ճշտում է քահանայի հետ (3 աղբյուր տարբեր են, տես `situations.ts`-ի `check`)։ Պատասխանից հետո՝ մեկ տեքստ ՀՏՀ q-28-ում, «when» ուղեցույցում և Պսակ էջում։
 
 ### Եկեղեցական սպասք 3D (staging, `feat/church-vessels`)
+0. **Թույլ հեռախոսներ** (տիրոջ խնդրանք, 2026-12-19). merge անել `feat/device-3d`, `graphicsTier()`-ով՝ off → նկարները (3D չբեռնել), lite → ցածր որակ/առանց ծխի (տեսքը՝ տիրոջ «այո»-ից հետո), `webglcontextlost` → նկարներ + `lowerGraphicsTier("off")`։
 Ստեղծված է `feat/spiritual-guide`-ի վրա (ցուցադրվում է /church/symbols-ում)։ Մեջը՝ `app/vessels3d/`, `public/vessels/`, `scripts/vessels3d/`,
 `design/vessels/` (բնօրինակ լուսանկարներ), `app/church3d/canvas-tools.tsx`, three.js։ Հին 5 ճյուղը (`feat/church-vessels-3d`,
 `feat/vessels-aghavni`, `feat/vessels-descriptions`, `feat/vessels-masnatup`, `ccr-4e828edf-lnxsfz`) այլևս պետք չեն։
@@ -64,12 +65,14 @@ Main-ից, միայն իր ֆայլերով + `claude/epic-dirac-eps7ml`-ի «ս
 - 2026-12-10 — Սաղմոսները իրար հետևից. 3 վրկ օղակ կոճակի շուրջը և «Հաջորդը՝ Սաղմոս N · Չեղարկել», ներքևի գոտում էլ, նույն նվագարկիչով (iPhone, կողպված էկրան), ⏮ ⏭ կողպված էկրանին։ Ճյուղ `feat/psalm-autoplay` → staging և production ([#255](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/255), [#257](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/257))։
 - 2026-12-04 — Կարգեր և վարքեր, 2-րդ փուլ (միայն staging). «Տառաչափ»-ը մեծացնում է ամբողջ UI-ը (`--ui-scale`, 12–22), կոմպակտ իրավիճակների քարտեր (մեծ տառաչափով 1 սյունակ), դեսքթոփի հավասար սյունակներ, կոմպակտ «Այսօր», h3 խմբեր, փակ մենյուն DOM-ում չկա, ՀՏՀ-ի «- » ցուցակները՝ ul/li, որոնման focus և «Փնտրել ամբողջ կայքում», տոնացույցի ընդգծում/կրճատ ամսաթիվ/հաջորդ տարի, `/church/when/<id>` առանձին էջեր։ Ճյուղ `feat/church-ux` → `feat/spiritual-guide` → staging։
 - 2026-12-04 — Կարգեր և վարքեր (աուդիտ, միայն staging). «Ի՞նչ է պատահել» 7 քարտ, «Այսօր» քարտ հաջորդ տոնով, բաժինները միշտ բաց, 5 ՀՏՀ, `/church/when` մեկ ձևանմուշով, նոր որոնում բրաուզերում (լատինատառ, արմատ, տառասխալ, aliases, տոնի/իրավիճակի քարտ, 66 թեստ), տոնացույցի #օր և ավտո-scroll, «← Հետ» ամբողջ կայքում, rem սանդղակ, կոնտրաստ ≥4,5:1, focus, մենյուի անուններ։ Ճյուղ `feat/church-ux` → `feat/spiritual-guide` → staging։
+- 2026-12-03 — Նկարների վերբեռնում (ադմին + «Ավելացնել սրբավայր»). սալիկներ, առաջընթաց, սխալը նկարի տակ, HEIC → WebP սերվերում, ադմինում ← → հերթականություն, «Պահել»-ը ներքևում։ Արվեց «Բագեր» չաթում ([#251](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/251))
 
 ## Կարևոր մյուսների համար
-- 2026-12-15 — `feat/spiritual-guide`-ի «Պատարագ և ժամերգություններ» բաժինը հղվում է `/liturgy` (Պատարագամատույց, `feat/pataragamatuyc-s0nmy0`), իսկ `/church/liturgy`-ն մեջբերում է գրքից (0089–0090). Կարգեր և վարքերը պռոդ՝ Պատարագամատույցի հետ միասին, կամ հղումը հանել։
-- 2026-12-14 — Ճյուղերի մաքրում. staging = main + `fix/dialog-focus-android-audio` + `docs/architecture-map` + `feat/church-vessels` (իր մեջ՝ `feat/spiritual-guide`) + `feat/pataragamatuyc-s0nmy0` + `feat/church-3d`։ **Staging-ում ուղղակի commit մի արեք**. փոխեք բաժնի ճյուղը, հետո merge staging։ Migrations 0054–0076 զբաղված են այս ճյուղերում, main-ում՝ մինչև 0084. նորը՝ 0085-ից։
 - 2026-12-15 — Migrations 0093–0104 զբաղված են (`feat/spiritual-guide`, staging). նորը՝ 0105-ից։ Տերը կոդի տեքստերը փոխում է `/admin/texts`-ում (`content_edits`). կոդում տեքստ փոխելիս հիշել, որ տիրոջ խմբագրումը կարող է վրան լինել։ Քահանայի ուղղումները (2026-12-16)՝ 0100–0101, սպասքի 3D տեքստերը՝ `feat/church-vessels`, Պատարագամատույցը՝ `feat/pataragamatuyc-s0nmy0`։ `/church/section/<key>`-ը բաժին ունեցողների համար 301 է տալիս իր էջին (`ChurchSection.home`)։ Ուղեցույցի բլոկի «Ինչո՞ւ», «Ինչպե՞ս պատրաստվել», «Ինչպե՞ս դիմել» վերնագրերը՝ հարցականով։
 - 2026-12-17 — Կարգերի հարցերը email-ով՝ `questions@apostolic.am` (Resend, `app/data/email.server.ts`). `RESEND_API_KEY`-ը միայն պռոդի worker-ում է, staging-ում email չկա։ Ուրիշ բաժին email ուղարկելու համար՝ `emailTeam()`։
+
+- 2026-12-15 — `feat/spiritual-guide`-ի «Պատարագ և ժամերգություններ» բաժինը հղվում է `/liturgy` (Պատարագամատույց, `feat/pataragamatuyc-s0nmy0`), իսկ `/church/liturgy`-ն մեջբերում է գրքից (0089–0090). Կարգեր և վարքերը պռոդ՝ Պատարագամատույցի հետ միասին, կամ հղումը հանել։
+- 2026-12-14 — Ճյուղերի մաքրում. staging = main + `fix/dialog-focus-android-audio` + `docs/architecture-map` + `feat/church-vessels` (իր մեջ՝ `feat/spiritual-guide`) + `feat/pataragamatuyc-s0nmy0` + `feat/church-3d`։ **Staging-ում ուղղակի commit մի արեք**. փոխեք բաժնի ճյուղը, հետո merge staging։ Migrations 0054–0076 զբաղված են այս ճյուղերում, main-ում՝ մինչև 0084. նորը՝ 0085-ից։
 - 2026-12-10 — Migrations 0077–0079 զբաղված են (production). նորը՝ 0080-ից։ Նոր ռոբոտ ճանաչելու համար՝ տող `app/utils/bots.ts`-ում։ Այցելուի օրական նշանը՝ `root.tsx` (`library-visit-day`). նոր «այցի» հարցումներ մի ավելացրեք, օգտագործեք այն։
 - 2026-12-04 — `feat/spiritual-guide`-ում «Տառաչափ»-ի առավելագույնը 22 է և այն փոխում է html-ի տառաչափը (`--ui-scale`). նոր UI-ում տառաչափն ու բացատները՝ rem-ով, ոչ px։
 - 2026-12-04 — Migration 0075 զբաղված է (`faq_title`)։ `feat/spiritual-guide`-ում (staging) կան ամբողջ կայքի փոփոխություններ, որոնք production կգնան «Կարգեր և վարքեր»-ի հետ. `BackLink` (← հետ՝ `navigate(-1)`), բաց թեմայի գույներ (`--muted/--faint/--gold`), քարտերը 88%, մեծատառ պիտակներ չկան, `--fab-space`, `--focus-ring`, rem տառաչափեր (`text-caption` … `text-h1`), մենյուի պատկերակների անուններ, փակ մենյուն `inert`։ Կանոնները՝ `docs/DESIGN.md` բաժին 5 (այդ ճյուղում)։

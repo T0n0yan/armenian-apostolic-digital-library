@@ -2,7 +2,8 @@ import { env } from "cloudflare:workers";
 import { Link } from "react-router";
 import type { Route } from "./+types/church";
 import { can, getOptionalTelegramAdmin } from "../auth/admin.server";
-import { SituationCards, TodayCard } from "../components/church-hub";
+import { TodayCard } from "../components/church-hub";
+import { ParchmentSituations } from "../components/church/parchment-situations";
 import { PriestNote, SectionRows, sectionH2 } from "../components/church/section-parts";
 import { usePreloadChurchIndex, useChurchSearchSheet } from "../components/church-search";
 import { PageHeader, PageShell } from "../components/page-layout";
@@ -62,7 +63,7 @@ export default function Church({ loaderData }: Route.ComponentProps) {
       <section className="mt-8 grid gap-3" aria-labelledby="church-what">
         <h2 className={sectionH2} id="church-what">Ի՞նչ անել, երբ…</h2>
         {/* Խոստովանությունը (Ապաշխարության էջում) և երեխայի մկրտությունը («Երեխա է ծնվել» էջից) այստեղ չեն */}
-        <SituationCards items={applyTextEdits(SITUATIONS, textEdits, "situation:", (item) => item.id).filter(inSituationList)} />
+        <ParchmentSituations items={applyTextEdits(SITUATIONS, textEdits, "situation:", (item) => item.id).filter(inSituationList)} />
       </section>
 
       <section className="mt-8 grid gap-3" id="sections" aria-labelledby="church-all">

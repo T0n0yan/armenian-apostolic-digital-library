@@ -1,153 +1,173 @@
-// Մագաղաթի դիտիչը. տեսարան, լույս, մատով պտտել/մեծացնել, բացել/փակել, GLB ներբեռնում։
-// Նկարում է միայն երբ ինչ-որ բան փոխվում է (մարտկոցը խնայելու համար հեռախոսներում)։
+// Մագաղաթի դիտիչը. ֆիքսված տեսախցիկ (առանց պտտելու), կնիքի կոտրում, բացում/փակում։
+// Հորիզոնական (համակարգիչ)՝ գլանները կանգնած են, բացվում է երկու կողմ. ուղղահայաց (հեռախոս)՝ վերևի գլանը տեղում է, ներքևինը իջնում է։
+// Նկարում է միայն անիմացիայի ժամանակ։ Թուղթի վրայի HTML-ը դասավորվում է onFrame-ով։
 import * as THREE from "three";
-import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { MIN_SPAN } from "./paper";
 import { createParchmentScroll, type ParchmentScroll } from "./scroll";
 
-export type ParchmentViewer = {
-  toggle(): boolean;
-  setOpen(open: number): void;
-  exportGLB(): Promise<Blob>;
-  resetView(): void;
-  dispose(): void;
+export type Orientation = "horizontal" | "vertical";
+export type Rect = { x: number; y: number; w: number; h: number };
+export type ViewerEvents = {
+  /** full՝ ամբողջովին բացված թղթի ուղղանկյունը, shown՝ հիմա երևացող մասը (px, canvas-ի նկատմամբ), height՝ բեմի բարձրությունը */
+  onFrame(full: Rect, shown: Rect, height: number): void;
+  onReady(): void;
+  onFail(reason: "context" | "load"): void;
+  /** կադրերի միջին տևողությունը անիմացիայի ժամանակ (մվ) */
+  onSlow(ms: number): void;
 };
+export type ParchmentViewer = { open(animate: boolean): void; close(): void; dispose(): void };
 
-export function webglAvailable() {
-  try {
-    const test = document.createElement("canvas");
-    return Boolean(test.getContext("webgl2") ?? test.getContext("webgl"));
-  } catch { return false; }
+/** maxSpan՝ բացված մասի երկարությունը, height՝ թղթի բարձրությունը (հեռախոսում՝ ավելի լայն թուղթ)։ */
+export const SHAPE: Record<Orientation, { maxSpan: number; height: number }> = {
+  horizontal: { maxSpan: 0.74, height: 0.29 },
+  vertical: { maxSpan: 0.84, height: 0.44 },
+};
+// գլանի ծայրերը թղթի եզրից. ներքևում՝ 0.107, վերևում՝ խաչով 0.127
+const extent = (height: number) => ({ min: -(height / 2 + 0.1065), max: height / 2 + 0.1265 });
+const TILT = THREE.MathUtils.degToRad(7);
+
+/** Բեմի չափերը տվյալ լայնության համար (px). ուղղահայացում բարձրությունը փոխվում է բացվելիս։ */
+export function stageSize(orientation: Orientation, width: number) {
+  const { maxSpan: max, height } = SHAPE[orientation];
+  const ends = extent(height);
+  if (orientation === "horizontal") { const ppm = width / (max + 0.1); const h = (ends.max - ends.min + 0.04) * ppm; return { ppm, open: h, closed: h }; }
+  const ppm = width / (ends.max - ends.min + 0.03);
+  return { ppm, open: (max + 0.1) * ppm, closed: (MIN_SPAN + 0.1 + 0.075) * ppm };
 }
 
-/** Ստվերի բիծ ներքևում (առանց իրական ստվերների, որ թույլ հեռախոսներն էլ քաշեն)։ */
-function contactShadow() {
-  const c = document.createElement("canvas"); c.width = 256; c.height = 64;
-  const ctx = c.getContext("2d")!;
-  const g = ctx.createRadialGradient(128, 32, 4, 128, 32, 120);
-  g.addColorStop(0, "rgba(0,0,0,0.55)"); g.addColorStop(1, "rgba(0,0,0,0)");
-  ctx.setTransform(1, 0, 0, 0.27, 0, 23); ctx.fillStyle = g; ctx.fillRect(0, 0, 256, 256);
-  const map = new THREE.CanvasTexture(c);
-  const plane = new THREE.Mesh(new THREE.PlaneGeometry(1, 0.25), new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false }));
-  plane.rotation.x = -Math.PI / 2;
-  plane.position.y = -0.272;
-  return plane;
-}
+const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
-export function createParchmentViewer(host: HTMLElement, onReady: (ok: boolean) => void): ParchmentViewer {
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+export function createParchmentViewer(host: HTMLElement, orientation: Orientation, lite: boolean, events: ViewerEvents): ParchmentViewer {
+  const renderer = new THREE.WebGLRenderer({ antialias: !lite, alpha: true, powerPreference: lite ? "low-power" : "default" });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lite ? 1.25 : 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.9;
-  renderer.domElement.style.display = "block";
-  renderer.domElement.setAttribute("aria-label", "Մագաղաթ՝ 3D. մատով պտտել, երկու մատով մեծացնել");
-  host.appendChild(renderer.domElement);
+  renderer.toneMappingExposure = 0.95;
+  const canvas = renderer.domElement;
+  canvas.style.cssText = "position:absolute;left:0;top:0;display:block";
+  canvas.setAttribute("aria-hidden", "true");
+  host.appendChild(canvas);
 
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
   const environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environment = environment;
   scene.add(new THREE.HemisphereLight(0xffeccc, 0x3a2614, 0.55));
-  const key = new THREE.DirectionalLight(0xffdcaa, 1.7); key.position.set(0.6, 0.9, 1.2); scene.add(key);
-  const rim = new THREE.DirectionalLight(0xb9c8ff, 0.5); rim.position.set(-1, 0.4, -0.8); scene.add(rim);
-  const shadow = contactShadow(); scene.add(shadow);
+  const key = new THREE.DirectionalLight(0xffdcaa, 1.8); key.position.set(0.5, 0.9, 1.3); scene.add(key);
+  const fill = new THREE.DirectionalLight(0xb9c8ff, 0.35); fill.position.set(-1, 0.3, 0.6); scene.add(fill);
 
-  const camera = new THREE.PerspectiveCamera(32, 1, 0.01, 20);
-  const controls = new OrbitControls(camera, renderer.domElement);
-  controls.enableDamping = true; controls.dampingFactor = 0.08;
-  controls.enablePan = false;
-  controls.minDistance = 0.25; controls.maxDistance = 3;
-  controls.target.set(0, 0, 0.01);
+  const vertical = orientation === "vertical";
+  const { maxSpan: max, height: paperHeight } = SHAPE[orientation];
+  const ends = extent(paperHeight);
+  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 10);
+  // Ուղղահայաց. խումբը պտտված է −90°, ձախ (ֆիքսված) գլանը դառնում է վերևինը
+  const holder = new THREE.Group();
+  if (vertical) holder.rotation.z = -Math.PI / 2;
+  scene.add(holder);
 
+  let width = 1, size = stageSize(orientation, 1);
   let scroll: ParchmentScroll | null = null;
-  let disposed = false;
-  let frame = 0;
-  let anim: { from: number; to: number; start: number } | null = null;
-  let target = 1;
+  let disposed = false, frame = 0;
+  let open = 0, seal = 0;
+  let queue: Array<{ key: "seal" | "open"; to: number; ms: number }> = [];
+  let step: { key: "seal" | "open"; from: number; to: number; ms: number; start: number } | null = null;
+  let timing = { sum: 0, count: 0, last: 0 };
 
-  // Տեսախցիկը այնպես, որ բացված մագաղաթն ամբողջովին տեղավորվի (նաև ուղղահայաց հեռախոսում)
-  const fit = () => {
-    const aspect = camera.aspect, v = THREE.MathUtils.degToRad(camera.fov / 2);
-    const h = Math.atan(Math.tan(v) * aspect);
-    const distance = Math.max(0.34 / Math.tan(v), 0.42 / Math.tan(h)) * 1.08;
-    camera.position.set(0.0, 0.07 * distance, distance);
-    controls.target.set(0, -0.005, 0.01);
-    controls.update();
-  };
-  const resize = () => {
-    const w = host.clientWidth || 1, h = host.clientHeight || 1;
-    renderer.setSize(w, h, false);
-    renderer.domElement.style.width = "100%"; renderer.domElement.style.height = "100%";
-    const first = camera.aspect === 1 && !scroll;
-    camera.aspect = w / h; camera.updateProjectionMatrix();
-    if (first) fit();
-    request();
+  const layoutCamera = () => {
+    width = host.clientWidth || 1;
+    size = stageSize(orientation, width);
+    const h = size.open, ppm = size.ppm;
+    renderer.setSize(width, h, false);
+    canvas.style.width = `${width}px`; canvas.style.height = `${h}px`;
+    // կենտրոն՝ գլանի առանցքով (խաչի կողմը մի քիչ երկար է)
+    const mid = (ends.max + ends.min) / 2;
+    const cx = vertical ? mid : 0;
+    const top = vertical ? max / 2 + 0.06 : h / 2 / ppm + mid;
+    camera.left = cx - width / 2 / ppm; camera.right = cx + width / 2 / ppm;
+    camera.top = top; camera.bottom = top - h / ppm;
+    camera.position.set(0, Math.sin(TILT) * 2, Math.cos(TILT) * 2);
+    camera.lookAt(0, 0, 0);
+    camera.updateProjectionMatrix();
   };
 
-  const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+  // Թղթի բաց մասի ուղղանկյունը էկրանին
+  const project = (x0: number, x1: number, z: number): Rect => {
+    holder.updateMatrixWorld();
+    const points = [[x0, -paperHeight / 2], [x1, paperHeight / 2]].map(([x, y]) => new THREE.Vector3(x, y, z).applyMatrix4(holder.matrixWorld).project(camera));
+    const sx = (v: THREE.Vector3) => ((v.x + 1) / 2) * width, sy = (v: THREE.Vector3) => ((1 - v.y) / 2) * size.open;
+    const xs = points.map(sx), ys = points.map(sy);
+    return { x: Math.min(...xs), y: Math.min(...ys), w: Math.abs(xs[1] - xs[0]), h: Math.abs(ys[1] - ys[0]) };
+  };
+
+  const report = () => {
+    if (!scroll) return;
+    const layout = scroll.setOpen(open);
+    const full = project(-max / 2, max / 2, 0.02);
+    const shown = project(layout.xL + 0.004, layout.xR - 0.004, 0.02);
+    const height = vertical ? size.closed + (size.open - size.closed) * open : size.open;
+    events.onFrame(full, open < 0.02 ? { ...shown, w: 0, h: 0 } : shown, height);
+  };
+
   const tick = (now: number) => {
     frame = 0;
-    if (disposed) return;
-    let busy = controls.update();
-    if (anim && scroll) {
-      const t = Math.min(1, (now - anim.start) / 1600);
-      scroll.setOpen(anim.from + (anim.to - anim.from) * ease(t));
-      if (t >= 1) anim = null; else busy = true;
+    if (disposed || !scroll) return;
+    if (!step && queue.length) { const next = queue.shift()!; step = { ...next, from: next.key === "seal" ? seal : open, start: now }; }
+    if (step) {
+      const t = Math.min(1, (now - step.start) / step.ms);
+      const value = step.from + (step.to - step.from) * (step.key === "seal" ? t : ease(t));
+      if (step.key === "seal") { seal = value; scroll.setSeal(seal); } else open = value;
+      if (t >= 1) step = null;
+      if (timing.last) { timing.sum += now - timing.last; timing.count++; }
+      timing.last = now;
     }
+    report();
     renderer.render(scene, camera);
-    if (busy) request();
+    if (step || queue.length) request();
+    else if (timing.count > 10) { events.onSlow(timing.sum / timing.count); timing = { sum: 0, count: 0, last: 0 }; }
+    else timing.last = 0;
   };
   function request() { if (!frame && !disposed) frame = requestAnimationFrame(tick); }
-  controls.addEventListener("change", request);
-  controls.addEventListener("start", request);
 
-  const observer = new ResizeObserver(resize);
+  const observer = new ResizeObserver(() => { if (Math.abs((host.clientWidth || 1) - width) > 1) { layoutCamera(); request(); } });
   observer.observe(host);
-  resize(); fit();
+  layoutCamera();
 
-  const lost = (event: Event) => { event.preventDefault(); onReady(false); };
-  renderer.domElement.addEventListener("webglcontextlost", lost);
+  const lost = (event: Event) => { event.preventDefault(); events.onFail("context"); };
+  canvas.addEventListener("webglcontextlost", lost);
 
-  createParchmentScroll(renderer, { open: 0 }).then((created) => {
+  let pending: (() => void) | null = null;
+  createParchmentScroll(renderer, { maxSpan: max, height: paperHeight, anchored: vertical, lite, sealTurn: vertical ? Math.PI / 2 : 0 }).then((created) => {
     if (disposed) { created.dispose(); return; }
     scroll = created;
-    scene.add(created.group);
-    onReady(true);
-    // Առաջին բացումը՝ անիմացիայով
-    anim = { from: 0, to: target, start: performance.now() + 250 };
-    request();
-  }).catch(() => { if (!disposed) onReady(false); });
+    holder.add(created.group);
+    pending?.(); pending = null;
+    report();
+    renderer.render(scene, camera);
+    events.onReady();
+  }).catch(() => { if (!disposed) events.onFail("load"); });
 
-  const animateTo = (to: number) => {
-    if (!scroll) { target = to; return; }
-    target = to;
-    anim = { from: scroll.open, to, start: performance.now() };
-    request();
-  };
-
+  const run = (fn: () => void) => { if (scroll) fn(); else pending = fn; };
   return {
-    toggle() { const next = target > 0.5 ? 0 : 1; animateTo(next); return next > 0.5; },
-    setOpen: animateTo,
-    resetView() { fit(); request(); },
-    async exportGLB() {
-      if (!scroll) throw new Error("not ready");
-      const { GLTFExporter } = await import("three/examples/jsm/exporters/GLTFExporter.js");
-      const result = await new GLTFExporter().parseAsync(scroll.group, { binary: true, maxTextureSize: 4096 });
-      return new Blob([result as ArrayBuffer], { type: "model/gltf-binary" });
+    open(animate: boolean) {
+      run(() => {
+        if (!animate) { queue = []; step = null; seal = 1; open = 1; scroll!.setSeal(1); report(); renderer.render(scene, camera); return; }
+        queue = [{ key: "seal", to: 1, ms: 750 }, { key: "open", to: 1, ms: 1700 }];
+        request();
+      });
     },
+    close() { run(() => { queue = [{ key: "open", to: 0, ms: 1300 }, { key: "seal", to: 0, ms: 650 }]; request(); }); },
     dispose() {
       disposed = true;
       if (frame) cancelAnimationFrame(frame);
       observer.disconnect();
-      controls.dispose();
-      renderer.domElement.removeEventListener("webglcontextlost", lost);
+      canvas.removeEventListener("webglcontextlost", lost);
       scroll?.dispose();
       environment.dispose(); pmrem.dispose();
-      (shadow.material as THREE.MeshBasicMaterial).map?.dispose();
-      shadow.geometry.dispose(); (shadow.material as THREE.Material).dispose();
       renderer.dispose();
-      renderer.domElement.remove();
+      canvas.remove();
     },
   };
 }
+
+// Ինչ է անում այս ֆայլը. ցուցադրում է մագաղաթը (լույս, տեսախցիկ, անիմացիաներ) և հաղորդում թղթի դիրքը HTML-ին։ Կանչում է parchment-situations.tsx-ը։
