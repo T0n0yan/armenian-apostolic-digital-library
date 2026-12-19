@@ -367,6 +367,7 @@ flowchart LR
   HOME --> SET["/settings"]
   HOME --> INFO["/mer-masin · /kap · /privacy"]
   HOME --> HELP["/ognutyun Օգնություն՝ տեսանյութեր"]
+  HOME -.-> SCROLL["/parchment Մագաղաթ՝ 3D<br/>(միայն staging, մենյուում չկա)"]
   HOME --> ADM["/admin Կառավարում"]
   ADM --> A1["/admin/people"]
   ADM --> A2["/admin/places"]
@@ -413,6 +414,10 @@ flowchart TD
 - **Հին Պատարագամատույցը** (`/church/patarag`, `/admin/patarag`) ջնջված է 2026-12-14 (տիրոջ որոշում). Պատարագամատույցը՝ միայն `/liturgy` (իր ճյուղում)։ `liturgy_lines` աղյուսակը (0062) մնում է բազայում, կոդը այն չի կարդում։
 - **Շարականներ**՝ տոն, ժամ (`HOURS`, նույն id-ները, ինչ Ժամերգությունների բլոկները), ձայնեղանակ (`MODES`), կատարող, ձայնագրություն (`church_audio` «hymn-<id>»)։
 - **Ձայնագրություններ**՝ մինչև 95 ՄԲ, MP3/M4A/OGG, նոր ֆայլը նոր բանալիով, հինը ջնջվում է։ Գիշերային `optimize-videos.ts`-ը սեղմում է նաև դրանք (աղբյուր `church`, նույն բանալիով, `church_audio.size`-ը փոխվում է, ուստի հղման `?v=`-ն էլ)։
+**Մագաղաթ՝ 3D** (`/parchment`, ճյուղ `feat/parchment-3d`, միայն staging). վերօգտագործվող three.js մոդել `app/parchment3d/`-ում։
+`scroll.ts`՝ `createParchmentScroll(renderer)` → խումբ, `setOpen(0..1)` (թուղթը իրական պարույր է, գլանները պտտվում են),
+`texture.ts`՝ թղթի նկարը canvas-ով (տեքստը փոխվում է `text` պարամետրով), `viewer.ts`՝ լույս, մատով պտտել, նկարում է միայն փոփոխության ժամանակ,
+«Ներբեռնել GLB» (GLTFExporter, ~3 ՄԲ)։ Գլանը (փայտ + ոսկի) Sculta-ով է՝ `scripts/parchment3d/roller-gen.mjs` → `public/parchment/roller.glb`։
 
 **API-ներ** (բրաուզերը կանչում է ֆոնում).
 `/api/search-page`, `/api/search-suggestions`, `/api/search-index`, `/api/content-version`, `/api/reading-log`,
