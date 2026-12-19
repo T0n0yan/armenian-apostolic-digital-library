@@ -32,35 +32,62 @@ export function paperLayout(open: number, maxSpan: number, anchored: boolean): P
   return { span, xL, xR: xL + span, rL, rR, turnsL: theta(rL, rolledL), turnsR: theta(rR, rolledR) };
 }
 
-/** Լրացնում է դիրքերը (x՝ երկարությամբ, y՝ բարձրությամբ, z՝ դեպի դիտողը)։ */
-export function fillPaper(positions: Float32Array, grid: PaperGrid, open: number, maxSpan: number, anchored: boolean, height: number) {
-  const layout = paperLayout(open, maxSpan, anchored);
-  const { span, xL, xR, rL, rR } = layout;
-  const rolledL = anchored ? (PAPER_LENGTH - maxSpan) / 2 : (PAPER_LENGTH - span) / 2;
+/**
+ * Թղթի ձևը. ամեն ինչ, որ կախված չէ բացվածությունից (ալիքավորություն, նրա թեքությունները), հաշվվում է մեկ անգամ,
+ * իսկ ամեն կադրում՝ միայն ամեն սյան դիրքը (պարույրի հաշվարկը՝ սյանը մեկ անգամ, ոչ թե ամեն կետի)։ Նորմալները՝ անալիտիկ։
+ */
+export function createPaperShape(grid: PaperGrid, maxSpan: number, anchored: boolean, height: number) {
+  const row = grid.rows + 1, count = (grid.segments + 1) * row;
+  const positions = new Float32Array(count * 3), normals = new Float32Array(count * 3), backNormals = new Float32Array(count * 3);
   const half = height / 2;
-  let k = 0;
+  const ys = Float32Array.from({ length: row }, (_, j) => -half + (height * j) / grid.rows);
+  // եզրերի ոլորում (|y|/half)^4 և նրա ածանցյալը
+  const curl = ys.map((y) => 0.005 * (Math.abs(y) / half) ** 4);
+  const curlDy = ys.map((y) => (0.02 * Math.sign(y) * (Math.abs(y) / half) ** 3) / half);
+  const wave = (s: number, y: number) => 0.0024 * (noise2(s * 14, y * 16) - 0.5) + 0.0009 * (noise2(s * 40 + 7, y * 45) - 0.5);
+  const cockle = new Float32Array(count), cockleDs = new Float32Array(count), cockleDy = new Float32Array(count);
+  const e = 0.0015;
   for (let i = 0; i <= grid.segments; i++) {
     const s = (i / grid.segments) * PAPER_LENGTH;
-    for (let j = 0; j <= grid.rows; j++) {
-      const y = -half + (height * j) / grid.rows;
-      let x: number, z: number;
-      if (s < rolledL) {
-        const t = theta(rL, rolledL - s), r = rL - B * t;
-        x = xL - r * Math.sin(t); z = r * Math.cos(t);
-      } else if (s > rolledL + span) {
-        const t = theta(rR, s - rolledL - span), r = rR - B * t;
-        x = xR + r * Math.sin(t); z = r * Math.cos(t);
-      } else {
-        const u = s - rolledL, f = u / span, w = Math.sin(Math.PI * f) ** 2;
-        // կաշվի ալիքավորություն (cockling) և եզրերի թեթև ոլորում, ծայրերում զրո
-        const cockle = 0.0024 * w * (noise2(s * 14, y * 16) - 0.5) + 0.0009 * w * (noise2(s * 40 + 7, y * 45) - 0.5);
-        const curl = 0.005 * w * Math.pow(Math.abs(y) / half, 4);
-        x = xL + u; z = rL + (rR - rL) * f - 0.004 * w * open + cockle + curl;
-      }
-      positions[k++] = x; positions[k++] = y; positions[k++] = z;
+    for (let j = 0; j < row; j++) {
+      const y = ys[j], k = i * row + j;
+      cockle[k] = wave(s, y) + curl[j];
+      cockleDs[k] = (wave(s + e, y) - wave(s - e, y)) / (2 * e);
+      cockleDy[k] = (wave(s, y + e) - wave(s, y - e)) / (2 * e) + curlDy[j];
     }
   }
-  return layout;
+  const put = (k: number, x: number, y: number, z: number, nx: number, ny: number, nz: number) => {
+    const a = k * 3;
+    positions[a] = x; positions[a + 1] = y; positions[a + 2] = z;
+    normals[a] = nx; normals[a + 1] = ny; normals[a + 2] = nz;
+    backNormals[a] = -nx; backNormals[a + 1] = -ny; backNormals[a + 2] = -nz;
+  };
+  const update = (open: number) => {
+    const layout = paperLayout(open, maxSpan, anchored);
+    const { span, xL, xR, rL, rR } = layout;
+    const rolledL = anchored ? (PAPER_LENGTH - maxSpan) / 2 : (PAPER_LENGTH - span) / 2;
+    for (let i = 0; i <= grid.segments; i++) {
+      const s = (i / grid.segments) * PAPER_LENGTH, base = i * row;
+      if (s < rolledL || s > rolledL + span) {
+        const left = s < rolledL;
+        const t = left ? theta(rL, rolledL - s) : theta(rR, s - rolledL - span);
+        const r = (left ? rL : rR) - B * t, sin = Math.sin(t), cos = Math.cos(t);
+        const x = left ? xL - r * sin : xR + r * sin, z = r * cos, nx = left ? -sin : sin;
+        for (let j = 0; j < row; j++) put(base + j, x, ys[j], z, nx, 0, cos);
+        continue;
+      }
+      const u = s - rolledL, f = u / span, w = Math.sin(Math.PI * f) ** 2, dw = (Math.PI / span) * Math.sin(2 * Math.PI * f);
+      const z0 = rL + (rR - rL) * f - 0.004 * w * open, dz0 = (rR - rL) / span - 0.004 * dw * open;
+      for (let j = 0; j < row; j++) {
+        const k = base + j;
+        const dzdu = dz0 + dw * cockle[k] + w * cockleDs[k], dzdy = w * cockleDy[k];
+        const n = 1 / Math.sqrt(dzdu * dzdu + dzdy * dzdy + 1);
+        put(k, xL + u, ys[j], z0 + w * cockle[k], -dzdu * n, -dzdy * n, n);
+      }
+    }
+    return layout;
+  };
+  return { positions, normals, backNormals, update };
 }
 
 export function paperUV(grid: PaperGrid) {

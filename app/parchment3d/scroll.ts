@@ -3,7 +3,7 @@
 //   scroll.setSeal(1) — կնիքը կոտրված, scroll.setOpen(1) — ամբողջովին բացված։
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { fillPaper, paperIndex, paperLayout, paperUV, type PaperLayout } from "./paper";
+import { createPaperShape, paperIndex, paperLayout, paperUV, type PaperLayout } from "./paper";
 import { ribbonLoop, ribbonMaterial, ribbonTail } from "./ribbon";
 import { paintParchment } from "./texture";
 
@@ -42,18 +42,17 @@ export async function createParchmentScroll(renderer: THREE.WebGLRenderer, optio
   disposables.push(frontMat, backMat);
 
   // Թուղթը. նույն դիրքերը երկու երեսի համար, հետևի նորմալները՝ հակառակ
-  const grid = lite ? { segments: 420, rows: 12 } : { segments: 820, rows: 26 };
-  const count = (grid.segments + 1) * (grid.rows + 1);
-  const positions = new Float32Array(count * 3);
-  const backNormals = new Float32Array(count * 3);
+  const grid = lite ? { segments: 360, rows: 10 } : { segments: 600, rows: 18 };
+  const shape = createPaperShape(grid, maxSpan, anchored, height);
+  const positionAttr = new THREE.BufferAttribute(shape.positions, 3).setUsage(THREE.DynamicDrawUsage);
+  const normalAttr = new THREE.BufferAttribute(shape.normals, 3).setUsage(THREE.DynamicDrawUsage);
+  const backNormalAttr = new THREE.BufferAttribute(shape.backNormals, 3).setUsage(THREE.DynamicDrawUsage);
+  const uvAttr = new THREE.BufferAttribute(paperUV(grid), 2);
   const front = new THREE.BufferGeometry();
-  front.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-  front.setAttribute("uv", new THREE.BufferAttribute(paperUV(grid), 2));
+  front.setAttribute("position", positionAttr); front.setAttribute("normal", normalAttr); front.setAttribute("uv", uvAttr);
   front.setIndex(paperIndex(grid, false));
   const back = new THREE.BufferGeometry();
-  back.setAttribute("position", front.getAttribute("position"));
-  back.setAttribute("uv", front.getAttribute("uv"));
-  back.setAttribute("normal", new THREE.BufferAttribute(backNormals, 3));
+  back.setAttribute("position", positionAttr); back.setAttribute("normal", backNormalAttr); back.setAttribute("uv", uvAttr);
   back.setIndex(paperIndex(grid, true));
   disposables.push(front, back);
   const frontMesh = new THREE.Mesh(front, frontMat), backMesh = new THREE.Mesh(back, backMat);
@@ -109,12 +108,8 @@ export async function createParchmentScroll(renderer: THREE.WebGLRenderer, optio
   group.add(loop, seal);
 
   const update = (open: number) => {
-    const layout = fillPaper(positions, grid, open, maxSpan, anchored, height);
-    front.getAttribute("position").needsUpdate = true;
-    front.computeVertexNormals();
-    const normals = front.getAttribute("normal").array as Float32Array;
-    for (let i = 0; i < normals.length; i++) backNormals[i] = -normals[i];
-    back.getAttribute("normal").needsUpdate = true;
+    const layout = shape.update(open);
+    positionAttr.needsUpdate = normalAttr.needsUpdate = backNormalAttr.needsUpdate = true;
     left.position.set(layout.xL, 0, 0); right.position.set(layout.xR, 0, 0);
     left.rotation.y = -layout.turnsL; right.rotation.y = layout.turnsR;
     return layout;
