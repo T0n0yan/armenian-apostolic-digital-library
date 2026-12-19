@@ -367,7 +367,6 @@ flowchart LR
   HOME --> SET["/settings"]
   HOME --> INFO["/mer-masin · /kap · /privacy"]
   HOME --> HELP["/ognutyun Օգնություն՝ տեսանյութեր"]
-  HOME -.-> SCROLL["/parchment Մագաղաթ՝ 3D<br/>(միայն staging, մենյուում չկա)"]
   HOME --> ADM["/admin Կառավարում"]
   ADM --> A1["/admin/people"]
   ADM --> A2["/admin/places"]
@@ -414,10 +413,13 @@ flowchart TD
 - **Հին Պատարագամատույցը** (`/church/patarag`, `/admin/patarag`) ջնջված է 2026-12-14 (տիրոջ որոշում). Պատարագամատույցը՝ միայն `/liturgy` (իր ճյուղում)։ `liturgy_lines` աղյուսակը (0062) մնում է բազայում, կոդը այն չի կարդում։
 - **Շարականներ**՝ տոն, ժամ (`HOURS`, նույն id-ները, ինչ Ժամերգությունների բլոկները), ձայնեղանակ (`MODES`), կատարող, ձայնագրություն (`church_audio` «hymn-<id>»)։
 - **Ձայնագրություններ**՝ մինչև 95 ՄԲ, MP3/M4A/OGG, նոր ֆայլը նոր բանալիով, հինը ջնջվում է։ Գիշերային `optimize-videos.ts`-ը սեղմում է նաև դրանք (աղբյուր `church`, նույն բանալիով, `church_audio.size`-ը փոխվում է, ուստի հղման `?v=`-ն էլ)։
-**Մագաղաթ՝ 3D** (`/parchment`, ճյուղ `feat/parchment-3d`, միայն staging). վերօգտագործվող three.js մոդել `app/parchment3d/`-ում։
-`scroll.ts`՝ `createParchmentScroll(renderer)` → խումբ, `setOpen(0..1)` (թուղթը իրական պարույր է, գլանները պտտվում են),
-`texture.ts`՝ թղթի նկարը canvas-ով (տեքստը փոխվում է `text` պարամետրով), `viewer.ts`՝ լույս, մատով պտտել, նկարում է միայն փոփոխության ժամանակ,
-«Ներբեռնել GLB» (GLTFExporter, ~3 ՄԲ)։ Գլանը (փայտ + ոսկի) Sculta-ով է՝ `scripts/parchment3d/roller-gen.mjs` → `public/parchment/roller.glb`։
+**Մագաղաթ՝ 3D** (`/church`-ի «Ի՞նչ անել, երբ…», `app/components/church/parchment-situations.tsx`, մոդելը՝ `app/parchment3d/`).
+Փակ մագաղաթ ժապավենով և մոմե կնիքով → սեղմելիս կնիքը կոտրվում է, մագաղաթը բացվում է (session-ում հիշվում է)։ Համակարգչում (≥ 720px)՝ հորիզոնական,
+2 սյունակ, հեռախոսում՝ ուղղահայաց (վերևի գլանը տեղում, թուղթը լայն՝ 0.44 մ), 1 սյունակ։ Տեսախցիկը ֆիքսված է (ortho, առանց պտտելու).
+8 հղումները HTML են թղթի վրա (`onFrame`-ը տալիս է թղթի ուղղանկյունը, բացված մասը՝ `clip-path`)։ `paper.ts`՝ պարույրի ձևը, `texture.ts`՝ պատռված և
+մգացած եզրեր (alphaMap), `ribbon.ts`, `scroll.ts`, `viewer.ts`։ Գլանի ծայրերը և կնիքը Sculta-ով են (`scripts/parchment3d/` → `public/parchment/*.glb`),
+մինչև 3D-ի բեռնվելը՝ `closed-h/v.webp` նկարը։ `data-gfx=off`՝ սովորական քարտերը (3D կոդ չի բեռնվում), `lite`՝ փոքր տեքստուրա, 1× պիքսել,
+3D-ի ընդհատում կամ դանդաղ կադրեր → մակարդակը իջնում է (`graphics-tier.ts`)։
 
 **API-ներ** (բրաուզերը կանչում է ֆոնում).
 `/api/search-page`, `/api/search-suggestions`, `/api/search-index`, `/api/content-version`, `/api/reading-log`,
