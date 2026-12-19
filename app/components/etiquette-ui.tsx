@@ -48,12 +48,12 @@ export function SourceText({ text }: { text: string }) {
   return <a className="text-gold-bright underline-offset-2 hover:underline" href={url} target="_blank" rel="noreferrer">{label}</a>;
 }
 
-/** Էջի ներքևի տողը՝ որտեղից է վերցված, և խորհուրդ դիմել քահանային։ */
-export function SourceNote({ sources = [], reviewing = false }: { sources?: string[]; reviewing?: boolean }) {
+/** Աղբյուրները ցույց են տրվում միայն Յոթ խորհուրդների էջերում (տիրոջ որոշում, 2026-12-19)։ Էջի ներքևի տողը՝ որտեղից է վերցված, և խորհուրդ դիմել քահանային։ */
+export function SourceNote({ sources = [] }: { sources?: string[] }) {
   return (
     <footer className="mx-auto mt-7 grid max-w-[560px] gap-1.5 text-center text-[12.5px] leading-relaxed text-muted">
       {sources.length ? <p className="m-0"><span className="font-semibold">Աղբյուր. </span>{sources.map((source, index) => <span key={source}>{index ? "; " : ""}<SourceText text={source} /></span>)}</p> : null}
-      <p className="m-0">{reviewing ? "⚑ Ստուգվում է հոգևորականի կողմից։ " : ""}Ձեր կոնկրետ դեպքի համար դիմեք ձեր ծխի քահանային։ Հարց ունե՞ք՝ <Link className="text-gold-bright" to="/kap">գրեք մեզ</Link>։</p>
+      <p className="m-0">Ձեր կոնկրետ դեպքի համար դիմեք ձեր ծխի քահանային։ Հարց ունե՞ք՝ <Link className="text-gold-bright" to="/kap">գրեք մեզ</Link>։</p>
     </footer>
   );
 }

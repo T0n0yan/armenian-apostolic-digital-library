@@ -103,7 +103,7 @@ export default function ChurchGuideDetail({ loaderData }: Route.ComponentProps) 
       </article>
 
       <Link className="mt-6 w-fit px-1 text-[14px] font-semibold text-gold-bright" to={back}>← {guide.title}</Link>
-      <SourceNote sources={more.sources} reviewing={guide.status !== "published"} />
+      <SourceNote sources={guide.slug === "sacraments" ? more.sources : []} />
     </PageShell>
   );
 }
