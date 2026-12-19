@@ -356,6 +356,7 @@ flowchart LR
   HOME --> SET["/settings"]
   HOME --> INFO["/mer-masin · /kap · /privacy"]
   HOME --> HELP["/ognutyun Օգնություն՝ տեսանյութեր"]
+  HOME -.-> SCROLL["/parchment Մագաղաթ՝ 3D<br/>(միայն staging, մենյուում չկա)"]
   HOME --> ADM["/admin Կառավարում"]
   ADM --> A1["/admin/people"]
   ADM --> A2["/admin/places"]
@@ -364,6 +365,11 @@ flowchart LR
   ADM --> A6["/admin/help Օգնության տեսանյութեր"]
   A3 --> A5["/admin/media-inventory"]
 ```
+
+**Մագաղաթ՝ 3D** (`/parchment`, ճյուղ `feat/parchment-3d`, միայն staging). վերօգտագործվող three.js մոդել `app/parchment3d/`-ում։
+`scroll.ts`՝ `createParchmentScroll(renderer)` → խումբ, `setOpen(0..1)` (թուղթը իրական պարույր է, գլանները պտտվում են),
+`texture.ts`՝ թղթի նկարը canvas-ով (տեքստը փոխվում է `text` պարամետրով), `viewer.ts`՝ լույս, մատով պտտել, նկարում է միայն փոփոխության ժամանակ,
+«Ներբեռնել GLB» (GLTFExporter, ~3 ՄԲ)։ Գլանը (փայտ + ոսկի) Sculta-ով է՝ `scripts/parchment3d/roller-gen.mjs` → `public/parchment/roller.glb`։
 
 **API-ներ** (բրաուզերը կանչում է ֆոնում).
 `/api/search-page`, `/api/search-suggestions`, `/api/search-index`, `/api/content-version`, `/api/reading-log`,
