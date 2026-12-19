@@ -134,7 +134,7 @@ export default function EtiquetteTopic({ loaderData }: Route.ComponentProps) {
         ) : <Link className={`${card} flex min-h-[64px] items-center justify-end gap-2 px-3.5 py-2 text-[14px] font-semibold text-gold-bright no-underline`} to="/church/etiquette">Բոլոր բաժինները<ChevronRight aria-hidden="true" size={20} /></Link>}
       </nav>
 
-      <SourceNote sources={topic.sources} reviewing={topic.status === "review"} />
+      <SourceNote />
     </PageShell>
   );
 }

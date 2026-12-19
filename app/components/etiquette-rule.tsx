@@ -3,7 +3,6 @@ import { ChevronDown, ExternalLink, Plus, X } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useRevalidator } from "react-router";
 import { onSummaryClick } from "../utils/smooth-details";
-import { SourceText } from "./etiquette-ui";
 import { fieldControl, primaryButton } from "./ui-styles";
 import type { EtiquetteRule } from "../data/etiquette";
 import type { EtiquetteLink } from "../data/etiquette-links.server";
@@ -92,12 +91,6 @@ export function RuleMore({ rule }: { rule: EtiquetteRule }) {
             <p className="reading-body m-0 whitespace-pre-line text-[14.5px] leading-[1.7] text-ink">{part.text}</p>
           </section>
         ))}
-        {rule.sources?.length ? (
-          <div className="grid gap-1 border-t border-[rgb(150_110_50/14%)] pt-2.5 text-[12.5px] leading-relaxed text-muted">
-            <span className="font-semibold">Աղբյուրներ</span>
-            {rule.sources.map((source) => <span key={source}><SourceText text={source} /></span>)}
-          </div>
-        ) : null}
       </div>
     </details>
   );
