@@ -58,9 +58,14 @@ function Stage({ items }: { items: SituationItem[] }) {
   // HTML-ը թղթի վրա. տուփը՝ բացված թղթի չափով, երևում է միայն արդեն բացված մասը (clip-path)
   const place = (full: Rect, shown: Rect, height: number) => {
     const stage = stageRef.current, paper = paperRef.current;
-    if (stage) { stage.style.height = `${height}px`; stage.style.aspectRatio = "auto"; }
+    // միայն փոփոխված արժեքները (ամեն գրանցում ստիպում է բրաուզերին նորից դասավորել էջը)
+    const set = (element: HTMLElement, name: "height" | "left" | "top" | "width", value: number) => {
+      const text = `${Math.round(value)}px`;
+      if (element.style[name] !== text) element.style[name] = text;
+    };
+    if (stage) { set(stage, "height", height); if (stage.style.aspectRatio !== "auto") stage.style.aspectRatio = "auto"; }
     if (!paper) return;
-    Object.assign(paper.style, { left: `${full.x}px`, top: `${full.y}px`, width: `${full.w}px`, height: `${full.h}px` });
+    set(paper, "left", full.x); set(paper, "top", full.y); set(paper, "width", full.w); set(paper, "height", full.h);
     const visible = shown.w > 2 && shown.h > 2;
     paper.style.opacity = visible ? "1" : "0";
     paper.style.clipPath = visible
@@ -86,7 +91,7 @@ function Stage({ items }: { items: SituationItem[] }) {
   const wide = orientation === "horizontal";
   return (
     <div className="grid gap-2">
-      <div ref={stageRef} className="relative -mx-3.5 overflow-hidden transition-[height] duration-100 min-[560px]:-mx-6 min-[720px]:mx-0 aspect-[2.82] min-[720px]:aspect-[1.49]">
+      <div ref={stageRef} className="relative -mx-3.5 overflow-hidden min-[560px]:-mx-6 min-[720px]:mx-0 aspect-[2.82] min-[720px]:aspect-[1.49]">
         <div ref={hostRef} className="absolute inset-x-0 top-0" />
         {phase === "loading" ? (
           <picture>
