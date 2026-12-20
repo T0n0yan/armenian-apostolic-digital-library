@@ -1,6 +1,7 @@
 // «Եկեղեցական սպասք՝ 3D». ցուցափեղկ «Խորհրդանիշներ և եկեղեցական առարկաներ» էջում (`/church/symbols`)։
 // three.js-ը բեռնվում է միայն այստեղ (dynamic import), որ մնացած էջերը չծանրանան։
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useLocation } from "react-router";
 import { DoorOpen, Pause, Play, RotateCcw } from "lucide-react";
 import { Corner, FullscreenButton, canvasButton } from "../church3d/canvas-tools";
 import { groupTitle } from "../components/etiquette-ui";
@@ -30,14 +31,17 @@ export function VesselsGallery({ edits }: { edits?: TextEdits }) {
   const pick = (key: VesselId) => { setGroupKey(key); show(key); };
 
   // Որոնումից եկած հղումը (/church/symbols#censer)՝ բացում է այդ առարկան և բեմը բերում էկրան
+  // (նաև երբ մարդը արդեն այս էջում է և որոնումից ընտրում է մեկ այլ առարկա)
+  const { hash } = useLocation();
   useEffect(() => {
-    const target = BLOCK_VESSEL[decodeURIComponent(window.location.hash.slice(1))];
+    const target = BLOCK_VESSEL[decodeURIComponent(hash.slice(1))];
     if (!target) return;
     const owner = VESSEL_GROUPS.find((item) => item.key === target || item.variants.some((variant) => variant.id === target));
     if (owner) setGroupKey(owner.key);
-    setLoading(true); setId(target);
+    // Նույն առարկան է՝ «Բեռնվում է» չդնել (դիտիչը չի վերաբեռնվի, և նշանը կմնար անվերջ)
+    setId((current) => { if (current !== target) setLoading(true); return target; });
     cardRef.current?.scrollIntoView({ block: "center" });
-  }, []);
+  }, [hash]);
 
   useEffect(() => {
     let cancelled = false;
