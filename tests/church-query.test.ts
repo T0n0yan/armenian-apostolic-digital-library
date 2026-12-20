@@ -58,6 +58,10 @@ test("որոնում. ադմինից խմբագրված տեքստը ինդեք�
   assert.ok(edited.some((doc) => doc.title === "Փորձնական նոր վերնագիր"));
 });
 
+test("որոնում. «Շարականներ» էջը գտնվում է նաև առանց հրապարակված շարականի", () => {
+  assert.equal(findInChurch(buildFindIndex(churchDocs([], []), []), "шаракан").hits[0]?.doc.href, "/church/hymnal");
+});
+
 test("որոնում. շարականները ինդեքսում են (անունով, տոնով, սկզբով)", () => {
   const docs = churchDocs([], [], { hymns: [{ id: 7, title: "Խորհուրդ խորին", feast: "Պատարագ", hour: "patarag", mode: "", performer: "", grabar: "Խորհուրդ խորին անհաս անսկիզբն", ashkharhabar: "Խորին խորհուրդ" }] });
   const hymns = findInChurch(buildFindIndex(docs, []), "sharakan").hits.map((hit) => hit.doc.href);
