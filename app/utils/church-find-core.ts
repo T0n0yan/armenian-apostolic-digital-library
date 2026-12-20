@@ -7,7 +7,7 @@ import {
 } from "./church-fold";
 import { SYNONYMS } from "./church-query";
 
-export type FindKind = "situation" | "topic" | "guide" | "block" | "rule" | "faq" | "question";
+export type FindKind = "situation" | "topic" | "guide" | "block" | "rule" | "faq" | "question" | "hymn";
 
 /** Մեկ քարտ որոնման ինդեքսում (սերվերից՝ /api/church-index)։ */
 export type FindDoc = {
@@ -55,7 +55,7 @@ export type FindIndex = { entries: Entry[]; feasts: Array<{ feast: FindFeast; fi
 export const TITLE = 5, ALIAS = 4, TAGS = 3, SUMMARY = 2, BODY = 1;
 // Քարտերը, որոնք պատասխանում են ընդհանուր հարցին (իրավիճակ, «Վարք»-ի թեմա), մի քիչ առաջ են,
 // իսկ ամբողջ ուղեցույցի էջը՝ մի քիչ հետ (նրա բլոկներն ավելի ճշգրիտ են)։
-const BOOST: Record<FindKind, number> = { situation: 1.4, topic: 1.4, guide: 0.85, block: 1, rule: 1, faq: 1, question: 1 };
+const BOOST: Record<FindKind, number> = { situation: 1.4, topic: 1.4, guide: 0.85, block: 1, rule: 1, faq: 1, question: 1, hymn: 0.9 };
 
 const ARMENIAN = /\p{Script=Armenian}/u;
 const CYRILLIC = /\p{Script=Cyrillic}/u;
