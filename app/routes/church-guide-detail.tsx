@@ -11,7 +11,8 @@ import { SiteNav } from "../components/site-nav";
 import { CHURCH_TITLE } from "../data/church";
 import { getGuide } from "../data/guides.server";
 import { newGuideBlockId } from "../utils/guide-old-ids";
-import { GUIDE_TAGS, isGuideSlug, parseGuideMore } from "../utils/guides";
+import { GUIDE_TAGS, isGuideSlug } from "../utils/guides";
+import { parseGuideMore } from "../utils/guide-more";
 import { breadcrumbJsonLd, NOINDEX, seoMeta } from "../utils/seo";
 import { TextWithLists } from "../components/text-with-lists";
 import { SituationSteps } from "../components/church/situation-steps";
@@ -102,7 +103,7 @@ export default function ChurchGuideDetail({ loaderData }: Route.ComponentProps) 
       </article>
 
       <Link className="mt-6 w-fit px-1 text-[14px] font-semibold text-gold-bright" to={back}>← {guide.title}</Link>
-      <SourceNote sources={more.sources} reviewing={guide.status !== "published"} />
+      <SourceNote sources={guide.slug === "sacraments" ? more.sources : []} />
     </PageShell>
   );
 }

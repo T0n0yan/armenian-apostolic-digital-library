@@ -5,11 +5,6 @@ const MATAGH = "Զորավոր Ս. Աստվածածին եկեղեցի, «Մատ
 const REQUIEM = "Զորավոր Ս. Աստվածածին եկեղեցի, «Հոգեհանգիստ» — https://surbzoravor.am/post/view/hogehangist";
 const ALMS = "ter-hambardzum.net, «Ողորմության մեծությունը» — https://ter-hambardzum.net/voghormuthyan-metcuthyuneh/";
 const MOURNING = "ter-hambardzum.net, «Մահացածի համար տևական սուգ անելու մասին» — https://ter-hambardzum.net/mahacatci-hamar-tevakan-sug-anelu-mas/";
-const PRAYER = "Զորավոր Ս. Աստվածածին եկեղեցի, «Աղոթքի մասին» — https://surbzoravor.am/menu/view/aghotqi-masin";
-const ICONS = "ter-hambardzum.net, «Սրբապատկերների մասին» — https://ter-hambardzum.net/%d5%bd%d6%80%d5%a2%d5%a1%d5%ba%d5%a1%d5%bf%d5%af%d5%a5%d6%80%d5%b6%d5%a5%d6%80%d5%ab-%d5%b4%d5%a1%d5%bd%d5%ab%d5%b6/";
-const CROSS = "Զորավոր Ս. Աստվածածին եկեղեցի, «Խաչ» — https://surbzoravor.am/post/view/khach";
-const WATER = "Զորավոր Ս. Աստվածածին եկեղեցի, «Ջրօրհնեքի մեծախորհուրդ արարողությունը» — https://surbzoravor.am/post/view/jrorhneqi-metsakhorhurd-araroghutyuny";
-const HOUSE = "Զորավոր Ս. Աստվածածին եկեղեցի, «Տնօրհնեք» — https://surbzoravor.am/post/view/tnorhneq";
 
 export const ETIQUETTE_TOPICS_D: EtiquetteTopic[] = [
   {
@@ -34,6 +29,7 @@ export const ETIQUETTE_TOPICS_D: EtiquetteTopic[] = [
         kind: "tradition",
         title: "Անուն տալ հոգեհանգստի",
         what: "Ննջեցյալների անունները տալիս ենք պատարագիչ քահանային Պատարագի սկսվելուց առաջ։ Քահանան դրանք բարձրաձայն կարդում է հոգեհանգստի ժամանակ։",
+        why: "Ննջեցյալների համար աղոթքը մեր սիրո և հիշողության շարունակությունն է։ Աստծո համար բոլորը կենդանի են (Ղուկ. 20.38), և մեր աղոթքով նրանց հոգիները հանձնում ենք Նրա ողորմությանը։",
         sources: [REQUIEM],
       },
       {
@@ -50,7 +46,7 @@ export const ETIQUETTE_TOPICS_D: EtiquetteTopic[] = [
     slug: "special",
     letter: "Ը",
     title: "Հատուկ իրավիճակներ",
-    description: "Սուգ և հիշատակ. մյուս հարցերը ստուգվում են քահանայի հետ",
+    description: "Սուգ և հիշատակ, անձնական հարցերի դեպքում՝ խորհրդակցել քահանայի հետ",
     summary: "Այստեղ միայն այն է, ինչ գտանք աղբյուրներում։ Հղիության, կանանց և երեխաների մասին հարցերը ստուգվում են քահանայի հետ։ ⚑ Ճշտել",
     status: "review",
     sources: [MOURNING],
@@ -72,52 +68,6 @@ export const ETIQUETTE_TOPICS_D: EtiquetteTopic[] = [
       },
     ],
   },
-  {
-    slug: "home",
-    letter: "Թ",
-    title: "Տանը",
-    description: "Աղոթք տանը, սրբապատկեր, խաչ, օրհնված ջուր, տնօրհնեք",
-    summary: "Քրիստոնյայի կյանքը չի ավարտվում եկեղեցու դռան մոտ. տունն էլ աղոթքի տեղ է։ ⚑ Ճշտել",
-    status: "review",
-    sources: [PRAYER, ICONS, CROSS, WATER, HOUSE],
-    rules: [
-      {
-        id: "pray-at-home",
-        kind: "advice",
-        title: "Աղոթել կարելի է ամենուր",
-        what: "Ընդհանրական աղոթքը (ժամերգությունը) կատարվում է եկեղեցում, իսկ առանձին աղոթքը՝ ամենուր։ Եթե չենք կարող գնալ եկեղեցի, աղոթում ենք տանը. կարևորը սրտի տրամադրվածությունն է։",
-        sources: [PRAYER],
-      },
-      {
-        id: "icons",
-        kind: "canon",
-        title: "Սրբապատկերը տանը",
-        what: "Սրբապատկերը օրհնվում և օծվում է։ Աղոթքը ուղղված է ոչ թե պատկերին, այլ նրան, ով պատկերված է։",
-        sources: [ICONS],
-      },
-      {
-        id: "cross",
-        kind: "canon",
-        title: "Խաչը՝ օրհնված և օծված",
-        what: "Խաչը, մինչև երկրպագելը, պետք է օրհնվի և օծվի Սուրբ Մյուռոնով՝ հինգ տեղից (կենտրոնում և չորս թևերին)։ Վզի խաչի մասին առանձին կանոն աղբյուրում չկա։ ⚑ Ճշտել",
-        sources: [CROSS],
-      },
-      {
-        id: "water",
-        kind: "tradition",
-        title: "Ջրօրհնեքի ջուրը",
-        what: "Ջրօրհնեքից հետո օրհնված ջուրը բաժանվում է ժողովրդին՝ հոգու և մարմնի նորոգության համար։ Ինչպես պահել այն տանը՝ ⚑ Ճշտել քահանայից։",
-        sources: [WATER],
-      },
-      {
-        id: "house-blessing",
-        kind: "tradition",
-        title: "Տնօրհնեք",
-        what: "Սուրբ Ծննդյան ութօրյակին, Զատկից մինչև Հոգեգալուստ և նոր տուն մտնելիս քահանան օրհնում է տունը. սեղանին դնում ենք հաց, ջուր և աղ, Զատկին՝ նաև գինի և ձու։",
-        sources: [HOUSE],
-      },
-    ],
-  },
 ];
 
-// Ինչ է անում այս ֆայլը. «Վարք եկեղեցում»-ի թեմաներ՝ Նվիրատվություն, Հատուկ իրավիճակներ, Տանը (սևագիր, աղբյուրներով)։ Միացնում է etiquette.ts-ը։
+// Ինչ է անում այս ֆայլը. «Վարք եկեղեցում»-ի թեմաներ՝ Նվիրատվություն, Հատուկ իրավիճակներ (սևագիր, աղբյուրներով)։ Միացնում է etiquette.ts-ը։

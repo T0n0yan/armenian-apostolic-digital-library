@@ -3,7 +3,8 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import { churchDocs } from "../app/data/church-docs";
-import { buildFindIndex, findInChurch } from "../app/utils/church-find";
+import { findInChurch } from "../app/utils/church-find";
+import { buildFindIndex } from "../app/utils/church-find-core";
 import { churchQuery } from "../app/utils/church-query";
 import { suggestQuery } from "../app/utils/church-suggest";
 import { guideFromRow, type GuideRow } from "../app/utils/guides";
@@ -41,6 +42,27 @@ test("Գուցե նկատի ունեիք. ամենամոտ բառը, միայն 
   assert.equal(suggestQuery(index, "ասդֆգհ"), null);
   // «պատարք»-ը տառասխալով գտնում է «դատարկ»-ը (1 արդյունք), ուղղվածը՝ ավելին
   assert.equal(suggestQuery(index, "պատարք", 1), "պատարագ");
+});
+
+
+test("որոնում. նոր բառեր (2026-12-20). ամուսնալուծություն, ամսական շրջան, սպասք, ժողովրդական անուններ", () => {
+  for (const query of ["divorce", "развод", "ամուսնալուծվել"]) assert.match(top(query), /պսակվել/i, query);
+  for (const query of ["chalice", "потир"]) assert.equal(churchQuery(query), "Սկիհ", query);
+  assert.equal(churchQuery("кадило"), "Բուրվառ");
+  assert.equal(churchQuery("месячные"), "Ամսական");
+  assert.equal(churchQuery("сретение"), "Տյառնընդառաջ");
+});
+
+test("որոնում. ադմինից խմբագրված տեքստը ինդեքսում է նույնը, ինչ էջում", () => {
+  const edited = churchDocs([], [], { edits: { "situation:birth": { title: "Փորձնական նոր վերնագիր" } } });
+  assert.ok(edited.some((doc) => doc.title === "Փորձնական նոր վերնագիր"));
+});
+
+test("որոնում. շարականները ինդեքսում են (անունով, տոնով, սկզբով)", () => {
+  const docs = churchDocs([], [], { hymns: [{ id: 7, title: "Խորհուրդ խորին", feast: "Պատարագ", hour: "patarag", mode: "", performer: "", grabar: "Խորհուրդ խորին անհաս անսկիզբն", ashkharhabar: "Խորին խորհուրդ" }] });
+  const hymns = findInChurch(buildFindIndex(docs, []), "sharakan").hits.map((hit) => hit.doc.href);
+  assert.ok(hymns.includes("/church/hymnal"));
+  assert.equal(findInChurch(buildFindIndex(docs, []), "khorhurd khorin").hits[0]?.doc.href, "/church/hymnal/7");
 });
 
 // Ինչ է անում այս ֆայլը. ստուգում է Կարգերի որոնման հարցման թարգմանությունը (app/utils/church-query.ts) և «Գուցե նկատի ունեիք»-ը (church-suggest.ts)։

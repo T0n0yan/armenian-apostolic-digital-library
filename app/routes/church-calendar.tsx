@@ -150,12 +150,12 @@ export default function ChurchCalendar({ loaderData }: Route.ComponentProps) {
               <span className="text-[15px] text-ink">{period.title}</span>
             </li>
           ))}
-          <li className={`px-4 py-2.5 text-[14px] leading-relaxed text-ink ${divider}`}>Ամեն չորեքշաբթի և ուրբաթ՝ բացի Զատկից Հոգեգալուստ ընկած օրերից և Սուրբ Ծննդից հետո ութ օրից ⚑։</li>
+          <li className={`px-4 py-2.5 text-[14px] leading-relaxed text-ink ${divider}`}>Ամեն չորեքշաբթի և ուրբաթ՝ բացի Զատկից Հոգեգալուստ ընկած օրերից և Սուրբ Ծննդից հետո ութ օրից։</li>
         </ul>
       </section>
 
       <p className="mx-auto mt-7 mb-0 max-w-[560px] text-center text-[12.5px] leading-relaxed text-muted">
-        ⚑ Ճշտել. օրերը հաշվարկված են Զատկից, Վերափոխումից և Խաչվերացից՝ ըստ Մայր Աթոռի տոնացույցի։ Այլ տարիների համար ստուգվում է ամեն տարի։ <Link className="text-gold-bright" to="/church/fasting">Ինչ է պահքը →</Link>
+        Օրերը հաշվարկված են Զատկից, Վերափոխումից և Խաչվերացից՝ ըստ Մայր Աթոռի տոնացույցի։ Այլ տարիների համար ստուգվում է ամեն տարի։ <Link className="text-gold-bright" to="/church/fasting">Ինչ է պահքը →</Link>
       </p>
     </PageShell>
   );

@@ -3,8 +3,8 @@
 // Կարգավիճակ՝ սևագիր (միայն ադմինը տեսնի) / ստուգման մեջ / հրապարակված (քահանան ստուգել է)։
 
 export type GuideStatus = "draft" | "review" | "published";
-/** Կանոն՝ Եկեղեցու սահմանած, ավանդույթ՝ ընդունված սովորություն, ժողովրդական սովորույթ՝ ոչ եկեղեցական։ */
-export type GuideTag = "canon" | "tradition" | "custom";
+/** Կանոն՝ Եկեղեցու սահմանած, ավանդույթ՝ ընդունված սովորություն, ժողովրդական սովորույթ՝ ոչ եկեղեցական, Խորհուրդ՝ եկեղեցական Խորհուրդ։ */
+export type GuideTag = "canon" | "tradition" | "custom" | "sacrament";
 /** guide՝ էջ բլոկներով, link՝ քարտ, որը տանում է այլ էջ (Վարք եկեղեցում, Տոնացույց, Պատարագամատույց)։ */
 export type GuideKind = "guide" | "link";
 
@@ -79,6 +79,7 @@ export const GUIDE_TAGS: Record<GuideTag, { label: string; className: string }> 
   canon: { label: "Կանոն", className: "bg-[rgb(61_118_80/16%)] text-success" },
   tradition: { label: "Ավանդույթ", className: "bg-[rgb(217_181_111/20%)] text-gold-bright" },
   custom: { label: "Ժողովրդական սովորույթ", className: "bg-[rgb(120_110_95/14%)] text-muted" },
+  sacrament: { label: "Խորհուրդ", className: "bg-[rgb(74_120_196/16%)] text-[rgb(74_120_196)]" },
 };
 
 /** Ձևանմուշի դաշտերը՝ ցուցադրման կարգով (text-ը և when-ը՝ առանձին)։ */
@@ -91,11 +92,11 @@ export const BLOCK_PARTS = [
 ] as const;
 
 export const isGuideSlug = (value: unknown): value is string => typeof value === "string" && /^[a-z0-9-]{2,40}$/u.test(value);
-const isStatus = (value: unknown): value is GuideStatus => value === "draft" || value === "review" || value === "published";
-const isTag = (value: unknown): value is GuideTag => value === "canon" || value === "tradition" || value === "custom";
+export const isStatus = (value: unknown): value is GuideStatus => value === "draft" || value === "review" || value === "published";
+const isTag = (value: unknown): value is GuideTag => typeof value === "string" && Object.hasOwn(GUIDE_TAGS, value);
 
-const LIMIT = { title: 160, line: 300, text: 8000, more: 40000 };
-const clean = (value: unknown, max: number) => (typeof value === "string" ? value.replace(/\r\n?/gu, "\n").trim().slice(0, max) : "");
+export const LIMIT = { title: 160, line: 300, text: 8000, more: 40000 };
+export const clean = (value: unknown, max: number) => (typeof value === "string" ? value.replace(/\r\n?/gu, "\n").trim().slice(0, max) : "");
 
 /** Ադմինից եկած (կամ բազայում պահված) մարմինը՝ մաքրված. անծանոթ դաշտերը դուրս են մնում։ */
 export function normalizeGuideBody(input: unknown): GuideBody {
@@ -179,61 +180,11 @@ export function guidePath(guide: Pick<Guide, "slug" | "kind" | "link">) {
   return guide.kind === "link" && guide.link.startsWith("/") ? guide.link : `/church/${guide.slug}`;
 }
 
-/** Ադմինի ձևից՝ ստուգված արժեքներ (null՝ եթե ինչ-որ բան սխալ է)։ */
-export function guideInput(form: { get(name: string): unknown }) {
-  const slug = form.get("slug"), title = clean(form.get("title"), LIMIT.title);
-  if (!isGuideSlug(slug) || !title) return null;
-  const status = form.get("status");
-  const link = clean(form.get("link"), LIMIT.line);
-  return {
-    slug,
-    title,
-    description: clean(form.get("description"), LIMIT.line),
-    summary: clean(form.get("summary"), LIMIT.text),
-    kind: (form.get("kind") === "link" ? "link" : "guide") as GuideKind,
-    link: link.startsWith("/") ? link : "",
-    icon: clean(form.get("icon"), 40),
-    body: normalizeGuideBody(parseJson(String(form.get("body") ?? ""))),
-    sources: normalizeSources(String(form.get("sources") ?? "")),
-    status: isStatus(status) ? status : "draft" as GuideStatus,
-    verifiedBy: clean(form.get("verifiedBy"), LIMIT.line),
-    sort: Math.max(0, Math.min(9999, Math.round(Number(form.get("sort")) || 0))),
-    section: (isGuideSection(form.get("section")) ? form.get("section") : "know") as GuideSection,
-  };
-}
-export type GuideInput = NonNullable<ReturnType<typeof guideInput>>;
-
 /** Կարգեր և վարքեր բաժնի մյուս խմբագիրները՝ /admin/guides էջում։ */
 export const GUIDE_TOOLS: Array<{ to: string; title: string; note: string }> = [
   { to: "/admin/questions", title: "Հարց ու պատասխան", note: "Հարցեր և «ինչ էին փնտրում ու չգտան»" },
   { to: "/admin/calendar", title: "Տոնացույց", note: "Ուղղումներ՝ ըստ Մայր Աթոռի տոնացույցի" },
   { to: "/admin/hymns", title: "Շարականներ", note: "Տոն, ժամ, ձայնեղանակ, կատարող, ձայնագրություն" },
 ];
-
-export type GuideMore = { sections: { title: string; text: string }[]; faq: GuideFaq[]; sources: string[] };
-
-/**
- * «Մանրամասն» տեքստը՝ մասերի բաժանված. «## Վերնագիր» տողը նոր մաս է, «? Հարց» տողը՝ նոր հարց
- * (պատասխանը՝ հաջորդ տողերը), «Աղբյուր. …» տողը՝ աղբյուր։ Առաջին վերնագրից առաջ եկած տեքստը՝ մաս առանց վերնագրի։
- */
-export function parseGuideMore(input: string): GuideMore {
-  const result: GuideMore = { sections: [], faq: [], sources: [] };
-  let current: { title: string; lines: string[]; faq: boolean } | null = null;
-  const flush = () => {
-    if (!current) return;
-    const text = current.lines.join("\n").trim();
-    if (current.faq) { if (current.title && text) result.faq.push({ q: current.title, a: text }); }
-    else if (current.title || text) result.sections.push({ title: current.title, text });
-    current = null;
-  };
-  for (const line of input.replace(/\r\n?/gu, "\n").split("\n")) {
-    if (line.startsWith("## ")) { flush(); current = { title: line.slice(3).trim(), lines: [], faq: false }; }
-    else if (line.startsWith("? ")) { flush(); current = { title: line.slice(2).trim(), lines: [], faq: true }; }
-    else if (line.startsWith("Աղբյուր. ")) result.sources.push(line.slice("Աղբյուր. ".length).trim());
-    else (current ??= { title: "", lines: [], faq: false }).lines.push(line);
-  }
-  flush();
-  return result;
-}
 
 // Ինչ է անում այս ֆայլը. ուղեցույցների (guides) տիպերը, հասցեները և ադմինի քարտերը. կանչում են /church և /admin/guides էջերը։

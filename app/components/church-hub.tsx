@@ -12,12 +12,20 @@ export const SITUATION_ICONS: Record<Situation["icon"], LucideIcon> = {
  * «Ի՞նչ անել, երբ…»՝ իրավիճակների քարտեր + վերջում «Ուզում եմ պահք պահել» (→ /church/fasting) և «Հաճախ տրվող հարցեր» (6 + 2 = 8, որ ցանցը լցված լինի).
  * հեռախոսում 2 սյունակ (մեծ տառաչափով՝ 1), լայն էկրանին՝ 4։ Բոլոր քարտերը նույն բարձրության են։
  */
-export function SituationCards({ items }: { items: Array<Pick<Situation, "id" | "title" | "icon" | "home">> }) {
-  const tiles = [
+export type SituationItem = Pick<Situation, "id" | "title" | "icon" | "home">;
+export type SituationTile = { key: string; to: string; title: string; Icon: LucideIcon; all: boolean };
+
+/** 8 կետերը (քարտերի և մագաղաթի համար նույնը)։ */
+export function situationTiles(items: SituationItem[]): SituationTile[] {
+  return [
     ...items.map((item) => ({ key: item.id, to: situationHref(item), title: item.title, Icon: SITUATION_ICONS[item.icon], all: false })),
     { key: "fasting", to: "/church/fasting", title: "Ուզում եմ պահք պահել", Icon: Leaf, all: false },
     { key: "questions", to: "/church/questions", title: "Հաճախ տրվող հարցեր", Icon: MessageCircleQuestion, all: true },
   ];
+}
+
+export function SituationCards({ items }: { items: SituationItem[] }) {
+  const tiles = situationTiles(items);
   return (
     // Container query rem-ով. մեծ տառաչափի դեպքում հեռախոսում 1 սյունակ, որ բառերը չկտրվեն
     <div className="@container">

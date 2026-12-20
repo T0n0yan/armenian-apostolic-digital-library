@@ -3,20 +3,24 @@
 // հավաքվում է սերվերում և պահվում հիշողության մեջ, իսկ բրաուզերը այն բեռնում է մեկ անգամ (🔍 սեղմելիս)։
 import { churchDocs } from "./church-docs";
 import { listOverrides } from "./calendar.server";
+import { loadTextEdits } from "./content-edits.server";
 import { listGuides } from "./guides.server";
+import { listHymns } from "./hymns.server";
 import { remember } from "./memory-cache.server";
 import { listQuestions } from "./questions.server";
 import { yearFeasts } from "../utils/church-calendar";
-import type { FindDoc, FindFeast } from "../utils/church-find";
+import type { FindDoc, FindFeast } from "../utils/church-find-core";
 
 export async function churchIndex(db: D1Database, day: string): Promise<{ docs: FindDoc[]; feasts: FindFeast[] }> {
   const year = Number(day.slice(0, 4));
-  const [guides, questions, overrides] = await Promise.all([
+  const [guides, questions, overrides, edits, hymns] = await Promise.all([
     remember(db, "church-guides", 60_000, () => listGuides(db)),
     remember(db, "church-questions", 60_000, () => listQuestions(db)),
     remember(db, `calendar-${year}`, 600_000, () => listOverrides(db, year)).catch(() => []),
+    remember(db, "church-text-edits", 60_000, () => loadTextEdits(db, "situation:", "etiquette:")),
+    remember(db, "church-hymns", 60_000, () => listHymns(db)).catch(() => []),
   ]);
-  return { docs: churchDocs(guides, questions), feasts: churchFeasts(year, overrides) };
+  return { docs: churchDocs(guides, questions, { edits, hymns }), feasts: churchFeasts(year, overrides) };
 }
 
 /** Տոները՝ այս և հաջորդ տարվա (տարվա վերջում «Ծնունդ»-ը հունվարին է)։ */
@@ -34,4 +38,5 @@ const FEAST_ALIASES: Record<string, string[]> = {
   "Աստվածածնի Վերափոխում և Խաղողօրհնեք": ["Վերափոխում"],
   "Հոգեգալուստ (Պենտեկոստե)": ["Հոգեգալուստ"],
   "Նոր կիրակի (Կրկնազատիկ)": ["Կրկնազատիկ"],
+  "Տյառնընդառաջ": ["Տրնդեզ", "Տեառնընդառաջ"],
 };

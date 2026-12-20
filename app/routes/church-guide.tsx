@@ -148,7 +148,7 @@ export default function ChurchGuide({ loaderData }: Route.ComponentProps) {
       <GuideNav prev={prev} next={next} />
       <Ornament className="mt-8" />
       {editor ? <p className="mt-5 mb-0 text-center text-[13px]"><Link className="inline-flex items-center gap-1 font-semibold text-gold-bright" to={`/admin/guides/${guide.slug}`}><Pencil aria-hidden="true" size={13} />Խմբագրել ուղեցույցը</Link></p> : null}
-      <SourceNote sources={guide.sources} reviewing={!checked} />
+      <SourceNote sources={guide.slug === "sacraments" ? guide.sources : []} />
     </PageShell>
   );
 }

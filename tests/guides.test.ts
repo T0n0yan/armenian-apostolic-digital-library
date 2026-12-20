@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { guideInput, guidePath, normalizeGuideBody, normalizeSources } from "../app/utils/guides";
+import { guidePath, normalizeGuideBody, normalizeSources } from "../app/utils/guides";
+import { guideInput } from "../app/utils/guide-input";
 import { NEW_GUIDES } from "../scripts/guides-seed/new";
 
 test("ուղեցույցի մարմինը մաքրվում է", () => {

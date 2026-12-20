@@ -85,7 +85,7 @@ export default function ChurchWhenItem({ loaderData }: Route.ComponentProps) {
       {search.sheet}
       <div className="mt-3"><SituationBlock item={item} /></div>
       <p className="mx-auto mt-5 mb-0 max-w-[560px] text-center text-sm leading-relaxed text-muted">
-        Բովանդակությունը ստուգվում է հոգևորականի կողմից։ Ձեր կոնկրետ դեպքի համար դիմեք ձեր ծխի քահանային։
+        Տեքստը կազմված է Հայ Առաքելական Եկեղեցու գրքերի հիման վրա և դեռ սպասում է հոգևորականի ստուգման։ Ձեր կոնկրետ դեպքի համար դիմեք ձեր ծխի քահանային։
       </p>
     </PageShell>
   );
