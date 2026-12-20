@@ -90,6 +90,7 @@ export default [
   route("admin/church-audio/:id", "routes/admin-church-audio.ts"),
   // «Կարգեր և վարքեր» (app/data/church.ts, app/data/etiquette.ts)
   route("church", "routes/church.tsx"),
+  route("church/v1", "routes/church-v1.tsx"), // փորձնական տարբերակ՝ մագաղաթով
   route("church/etiquette", "routes/etiquette.tsx"),
   route("church/questions", "routes/church-questions.tsx"),
   route("church/calendar", "routes/church-calendar.tsx"),

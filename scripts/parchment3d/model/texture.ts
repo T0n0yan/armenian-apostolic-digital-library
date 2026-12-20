@@ -143,4 +143,4 @@ export function paintParchment(maxSize: number, lite: boolean, height: number): 
   return { front: front.element, back: back.element, alpha: alpha.element };
 }
 
-// Ինչ է անում այս ֆայլը. նկարում է մագաղաթի թղթի տեքստուրաները (առջև, հետև, պատռված եզրեր)։ Կանչում է scroll.ts-ը։
+// Ինչ է անում այս ֆայլը. նկարում է մագաղաթի թղթի տեքստուրաները (առջև, հետև, պատռված եզրեր)։ Կանչում է scroll.ts-ը (նկարների գեներատոր)։

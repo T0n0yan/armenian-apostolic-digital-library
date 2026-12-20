@@ -413,13 +413,14 @@ flowchart TD
 - **Հին Պատարագամատույցը** (`/church/patarag`, `/admin/patarag`) ջնջված է 2026-12-14 (տիրոջ որոշում). Պատարագամատույցը՝ միայն `/liturgy` (իր ճյուղում)։ `liturgy_lines` աղյուսակը (0062) մնում է բազայում, կոդը այն չի կարդում։
 - **Շարականներ**՝ տոն, ժամ (`HOURS`, նույն id-ները, ինչ Ժամերգությունների բլոկները), ձայնեղանակ (`MODES`), կատարող, ձայնագրություն (`church_audio` «hymn-<id>»)։
 - **Ձայնագրություններ**՝ մինչև 95 ՄԲ, MP3/M4A/OGG, նոր ֆայլը նոր բանալիով, հինը ջնջվում է։ Գիշերային `optimize-videos.ts`-ը սեղմում է նաև դրանք (աղբյուր `church`, նույն բանալիով, `church_audio.size`-ը փոխվում է, ուստի հղման `?v=`-ն էլ)։
-**Մագաղաթ՝ 3D** (`/church`-ի «Ի՞նչ անել, երբ…», `app/components/church/parchment-situations.tsx`, մոդելը՝ `app/parchment3d/`).
-Փակ մագաղաթ ժապավենով և մոմե կնիքով → սեղմելիս կնիքը կոտրվում է, մագաղաթը բացվում է (session-ում հիշվում է)։ Համակարգչում (≥ 720px)՝ հորիզոնական,
-2 սյունակ, հեռախոսում՝ ուղղահայաց (վերևի գլանը տեղում, թուղթը լայն՝ 0.44 մ), 1 սյունակ։ Տեսախցիկը ֆիքսված է (ortho, առանց պտտելու).
-8 հղումները HTML են թղթի վրա (`onFrame`-ը տալիս է թղթի ուղղանկյունը, բացված մասը՝ `clip-path`)։ `paper.ts`՝ պարույրի ձևը, `texture.ts`՝ պատռված և
-մգացած եզրեր (alphaMap), `ribbon.ts`, `scroll.ts`, `viewer.ts`։ Գլանի ծայրերը և կնիքը Sculta-ով են (`scripts/parchment3d/` → `public/parchment/*.glb`),
-մինչև 3D-ի բեռնվելը՝ `closed-h/v.webp` նկարը։ `data-gfx=off`՝ սովորական քարտերը (3D կոդ չի բեռնվում), `lite`՝ փոքր տեքստուրա, 1× պիքսել,
-3D-ի ընդհատում կամ դանդաղ կադրեր → մակարդակը իջնում է (`graphics-tier.ts`)։
+**Մագաղաթ** (`/church/v1`՝ փորձնական տարբերակ, `/church`-ում՝ սովորական քարտեր, երկուսի մարմինը՝ `components/church/church-home.tsx`).
+«Ի՞նչ անել, երբ…»-ը մագաղաթի մեջ է (`components/church/parchment-situations.tsx` + `parchment.css`)։ Փակ մագաղաթ ժապավենով և մոմե կնիքով →
+սեղմելիս կնիքը կոտրվում է, մագաղաթը բացվում է (session-ում հիշվում է, վերադառնալիս միանգամից բաց է՝ inline script-ը `html[data-church-scroll]`)։
+Համակարգչում (≥ 720px)՝ հորիզոնական, 2 սյունակ, հեռախոսում՝ ուղղահայաց, 1 սյունակ։ **Կայքում 3D/WebGL չկա**. մասերը (թուղթ, գլաններ, ժապավեն,
+կնքի կեսերը) մեկ անգամ նկարվում են 3D մոդելից `node scripts/parchment3d/render-sprites.mjs`-ով (three.js + Sculta GLB-ներ `scripts/parchment3d/assets/`,
+մոդելը՝ `scripts/parchment3d/model/`) → `public/parchment/{h,v}-*.webp` և չափերը `app/data/parchment-sprites.ts` (կադրի լայնության %, `cqw`)։
+Շարժումը միայն CSS `transform`/`opacity` է (վիդեոչիպն է անում), JS-ը փոխում է միայն `data-state`-ը DOM-ում (առանց React-ի վերանկարման),
+ներքևի բովանդակությունը սահում է FLIP-ով։ `data-motion=reduced`՝ առանց անիմացիայի։
 
 **API-ներ** (բրաուզերը կանչում է ֆոնում).
 `/api/search-page`, `/api/search-suggestions`, `/api/search-index`, `/api/content-version`, `/api/reading-log`,
