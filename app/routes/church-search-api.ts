@@ -2,7 +2,8 @@ import { env } from "cloudflare:workers";
 
 import type { Route } from "./+types/church-search-api";
 import { churchIndex } from "../data/church-index.server";
-import { buildFindIndex, findInChurch, type FindIndex } from "../utils/church-find";
+import { buildFindIndex, type FindIndex } from "../utils/church-find-core";
+import { findInChurch } from "../utils/church-find";
 import type { EtiquetteHit } from "../utils/etiquette-search";
 import { yerevanDay } from "../utils/liturgy";
 

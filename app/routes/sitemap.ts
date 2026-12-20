@@ -1,6 +1,4 @@
-import { SITUATIONS } from "../data/situations";
-import { listGuides } from "../data/guides.server";
-import { readyEtiquetteTopics } from "../data/etiquette";
+import { churchSitemapPaths } from "../data/church-sitemap.server";
 import { listPublicPlaceSummaries } from "../data/places.server";
 import { env } from "cloudflare:workers";
 
@@ -55,15 +53,7 @@ export async function loader() {
       entry("/places", null, "0.7"),
       // Միայն բովանդակություն ունեցող սրբավայրերը. դատարկները noindex են (place.tsx)։
       ...(await listPublicPlaceSummaries(env.DB)).filter(placeHasContent).map((place) => entry(`/places/${place.id}`, place.updatedAt)),
-      entry("/church", null, "0.7"),
-      entry("/church/etiquette", null, "0.6"),
-      entry("/church/when", null, "0.6"),
-      ...SITUATIONS.filter((item) => !item.home).map((item) => entry(`/church/when/${item.id}`, null, "0.6")),
-      ...readyEtiquetteTopics().map((topic) => entry(`/church/etiquette/${topic.slug}`, null, "0.6")),
-      ...(await listGuides(env.DB)).filter((guide) => guide.kind === "guide").flatMap((guide) => [
-        entry(`/church/${guide.slug}`, guide.updatedAt, "0.6"),
-        ...guide.body.blocks.filter((block) => block.more).map((block) => entry(`/church/${guide.slug}/${block.id}`, guide.updatedAt, "0.5")),
-      ]),
+      ...(await churchSitemapPaths(env.DB)).map((item) => entry(item.path, item.changed, item.priority)),
       entry("/mer-masin", null, "0.3"),
       entry("/kap", null, "0.3"),
       entry("/ognutyun", null, "0.4"),
@@ -75,4 +65,4 @@ export async function loader() {
   return new Response(xml, { headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
 }
 
-// Ինչ է անում այս ֆայլը. /sitemap.xml՝ որոնիչների համար կայքի բոլոր հասցեները։
+// Ինչ է անում այս ֆայլը. /sitemap.xml՝ որոնիչների համար կայքի բոլոր հասցեները (Կարգերինը՝ church-sitemap.server.ts)։

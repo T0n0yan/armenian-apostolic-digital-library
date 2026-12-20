@@ -4,7 +4,8 @@ import test from "node:test";
 
 import { churchDocs } from "../app/data/church-docs";
 import { churchFeasts } from "../app/data/church-index.server";
-import { buildFindIndex, findInChurch } from "../app/utils/church-find";
+import { findInChurch } from "../app/utils/church-find";
+import { buildFindIndex } from "../app/utils/church-find-core";
 import { coarseArmenian, coarseLatin, foldWord, fromKeyboard, normalizeText, stem } from "../app/utils/church-fold";
 import { guideFromRow, type GuideRow } from "../app/utils/guides";
 

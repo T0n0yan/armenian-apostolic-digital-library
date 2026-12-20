@@ -2,8 +2,11 @@
 import { CHURCH_ALIASES } from "./church-aliases";
 import { ETIQUETTE_TOPICS } from "./etiquette";
 import { SITUATIONS, situationHref } from "./situations";
-import type { FindDoc } from "../utils/church-find";
+import type { FindDoc } from "../utils/church-find-core";
+import { applyTextEdits, type TextEdits } from "../utils/content-edits";
 import { GUIDE_SECTIONS, guidePath, type Guide } from "../utils/guides";
+import { HOURS, type Hymn } from "../utils/hymns";
+import { BLOCK_VESSEL } from "../vessels3d/items";
 
 /** Ներքին նշումները (⚑ Ճշտել) որոնման հատվածում չեն երևում։ */
 const clean = (text = "") => text.replace(/\s*⚑\s*Ճշտել\.?/g, "").trim();
@@ -12,11 +15,17 @@ const words = (href: string) => [...(CHURCH_ALIASES[href]?.aliases ?? []), ...(C
 
 export const WHEN_TITLE = "Ի՞նչ անել, երբ…";
 export const FAQ_TITLE = "Հաճախ տրվող հարցեր";
+const HYMNAL_TITLE = "Շարականներ";
+/** Շարականի տեքստից ինդեքսում՝ միայն սկիզբը (ամբողջը ինդեքսը կծանրացներ, իսկ մարդը փնտրում է սկզբով կամ անունով)։ */
+const HYMN_TEXT = 400;
 
-export function churchDocs(guides: Guide[], questions: Array<{ id: number; question: string; answer: string }>): FindDoc[] {
+/** Ինդեքսի լրացուցիչ աղբյուրները. տիրոջ խմբագրումները (որ որոնումը ցույց տա նույնը, ինչ էջը) և շարականները։ */
+export type ChurchExtras = { edits?: TextEdits; hymns?: Array<Pick<Hymn, "id" | "title" | "feast" | "hour" | "mode" | "performer" | "grabar" | "ashkharhabar">> };
+
+export function churchDocs(guides: Guide[], questions: Array<{ id: number; question: string; answer: string }>, extras: ChurchExtras = {}): FindDoc[] {
   const docs: FindDoc[] = [];
 
-  for (const item of SITUATIONS) {
+  for (const item of applyTextEdits(SITUATIONS, extras.edits, "situation:", (situation) => situation.id)) {
     docs.push({
       href: situationHref(item), section: WHEN_TITLE, title: item.title, kind: "situation",
       aliases: [...item.aliases, ...item.questions], summary: item.short,
@@ -24,7 +33,7 @@ export function churchDocs(guides: Guide[], questions: Array<{ id: number; quest
     });
   }
 
-  for (const topic of ETIQUETTE_TOPICS) {
+  for (const topic of applyTextEdits(ETIQUETTE_TOPICS, extras.edits, "etiquette:", (item) => item.slug)) {
     if (topic.status === "soon") continue;
     const base = `/church/etiquette/${topic.slug}`;
     docs.push({ href: base, section: "Վարք եկեղեցում", title: topic.title, kind: "topic", aliases: words(base), summary: join(topic.description, topic.summary) });
@@ -40,7 +49,8 @@ export function churchDocs(guides: Guide[], questions: Array<{ id: number; quest
     });
     if (guide.kind !== "guide" || guide.slug === "when") continue;
     for (const block of guide.body.blocks) {
-      const href = `${base}#${block.id}`;
+      // Սպասքի էջում բլոկների տեքստը չկա, կա 3D. հղումը բացում է 3D առարկան, իսկ 3D չունեցողը՝ էջը
+      const href = guide.slug === "symbols" && !BLOCK_VESSEL[block.id] ? base : `${base}#${block.id}`;
       docs.push({
         href, section: guide.title, title: block.title, kind: "block", aliases: words(href), tags: guide.title,
         summary: clean(block.text), body: join(block.when, block.prepare, block.steps, block.why),
@@ -49,9 +59,20 @@ export function churchDocs(guides: Guide[], questions: Array<{ id: number; quest
     for (const [index, faq] of guide.body.faq.entries()) docs.push({ href: `${base}#faq-${index}`, section: guide.title, title: faq.q, kind: "faq", summary: clean(faq.a) });
   }
 
+  const hymns = extras.hymns ?? [];
+  if (hymns.length) docs.push({ href: "/church/hymnal", section: "Կարգեր և վարքեր", title: HYMNAL_TITLE, kind: "guide", aliases: words("/church/hymnal"), summary: "Շարականները՝ ըստ տոնի և ժամի" });
+  for (const hymn of hymns) {
+    docs.push({
+      href: `/church/hymnal/${hymn.id}`, section: HYMNAL_TITLE, title: hymn.title, kind: "hymn",
+      tags: [hymn.feast, hymn.hour ? HOURS[hymn.hour] : "", hymn.mode, hymn.performer].filter(Boolean).join(" · "),
+      summary: clean(hymn.ashkharhabar).slice(0, HYMN_TEXT), body: clean(hymn.grabar).slice(0, HYMN_TEXT),
+    });
+  }
+
   for (const item of questions) docs.push({ href: `/church/questions#q-${item.id}`, section: FAQ_TITLE, title: item.question, kind: "question", summary: clean(item.answer) });
 
   return docs;
 }
 
-// Ինչ է անում այս ֆայլը. «Կարգեր և վարքեր»-ի որոնման փաստաթղթերը (իրավիճակներ, վարվելակարգ, ուղեցույցներ, հարցեր). կարդում է church-index-ը։
+// Ինչ է անում այս ֆայլը. «Կարգեր և վարքեր»-ի որոնման փաստաթղթերը (իրավիճակներ, վարվելակարգ՝ տիրոջ խմբագրումներով,
+// ուղեցույցներ, շարականներ, հարցեր). կանչում են church-index.server.ts-ը և թեստերը։

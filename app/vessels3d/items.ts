@@ -45,4 +45,14 @@ export const VESSEL_GROUPS: VesselGroup[] = [
     ] },
 ];
 
+
+/**
+ * «Եկեղեցական սպասք» ուղեցույցի բլոկը (/church/symbols#cross) → 3D առարկան։ Էջում բլոկների տեքստը չկա, ուստի
+ * որոնման հղումը (#cross) բացում է համապատասխան 3D առարկան։ Չնշվածները (սրբապատկեր, գրակալ) 3D չունեն։
+ */
+export const BLOCK_VESSEL: Record<string, VesselId> = {
+  cross: "khach", chalice: "skih2", wafer: "nshkhar", censer: "burvar", "liturgical-fan": "kshots", banner: "khachvar-khachelutyun",
+  chrism: "aghavni", reliquary: "masnatup2", candlestick: "ashtanak",
+};
+
 // Ինչ է անում այս ֆայլը. 3D սպասքի ցանկը (անուն, նշանակություն, տարբերակներ). կարդում է gallery.tsx-ը։

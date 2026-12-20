@@ -1,7 +1,8 @@
 // «Գուցե նկատի ունեիք…». երբ Կարգերի որոնումը ոչինչ չի գտնում, առաջարկում է ամենամոտ բառը
 // ինդեքսի բառերից (տառասխալ, սխալ տառադարձություն)։ Առաջարկը տրվում է միայն եթե այն արդյունք ունի։
 import { coarseArmenian, coarseCyrillic, coarseLatin, distance, foldWord, STOP_WORDS, words } from "./church-fold";
-import { findInChurch, type FindIndex } from "./church-find";
+import type { FindIndex } from "./church-find-core";
+import { findInChurch } from "./church-find";
 import { churchQuery } from "./church-query";
 
 type Word = { norm: string; coarse: string; text: string; count: number };
