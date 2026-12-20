@@ -1,7 +1,8 @@
-// «Կարգեր և վարքեր»-ի գլխավոր էջի մարմինը։ /church-ը ցույց է տալիս սովորական քարտեր, /church/v1-ը՝ մագաղաթ։
+// «Կարգեր և վարքեր»-ի գլխավոր էջի մարմինը։ /church-ը ցույց է տալիս սովորական քարտեր, /church/v1-ը՝ մագաղաթ, /church/v2-ը՝ կենաց ծառ։
 import { Link } from "react-router";
 import type { loader } from "../../routes/church";
 import { SituationCards, TodayCard } from "../church-hub";
+import { LifeTree } from "./life-tree";
 import { ParchmentSituations } from "./parchment-situations";
 import { PriestNote, SectionRows, sectionH2 } from "./section-parts";
 import { usePreloadChurchIndex, useChurchSearchSheet } from "../church-search";
@@ -12,7 +13,7 @@ import { inSituationList, SITUATIONS } from "../../data/situations";
 import { applyTextEdits } from "../../utils/content-edits";
 import divider2 from "../../assets/divider2.webp";
 
-type Props = { data: Awaited<ReturnType<typeof loader>>; situations: "cards" | "parchment" };
+type Props = { data: Awaited<ReturnType<typeof loader>>; situations: "cards" | "parchment" | "tree" };
 
 /** «Ի՞նչ անել, երբ…», «Այսօր», 6 բաժինը։ Ամբողջական պատասխաններ այստեղ չկան։ */
 export function ChurchHome({ data, situations }: Props) {
@@ -37,7 +38,7 @@ export function ChurchHome({ data, situations }: Props) {
       <section className="mt-8 grid gap-3" aria-labelledby="church-what">
         <h2 className={sectionH2} id="church-what">Ի՞նչ անել, երբ…</h2>
         {/* Խոստովանությունը (Ապաշխարության էջում) և երեխայի մկրտությունը («Երեխա է ծնվել» էջից) այստեղ չեն */}
-        {situations === "parchment" ? <ParchmentSituations items={items} /> : <SituationCards items={items} />}
+        {situations === "parchment" ? <ParchmentSituations items={items} /> : situations === "tree" ? <LifeTree items={items} /> : <SituationCards items={items} />}
       </section>
 
       <section className="mt-8 grid gap-3" id="sections" aria-labelledby="church-all">
@@ -51,4 +52,4 @@ export function ChurchHome({ data, situations }: Props) {
   );
 }
 
-// Ինչ է անում այս ֆայլը. «Կարգեր և վարքեր»-ի գլխավոր էջի մարմինը. կանչում են routes/church.tsx-ը (քարտեր) և routes/church-v1.tsx-ը (մագաղաթ)։
+// Ինչ է անում այս ֆայլը. «Կարգեր և վարքեր»-ի գլխավոր էջի մարմինը. կանչում են routes/church.tsx-ը (քարտեր) և routes/church-v1.tsx-ը (մագաղաթ) և routes/church-v2.tsx-ը (կենաց ծառ)։
