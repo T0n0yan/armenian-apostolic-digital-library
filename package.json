@@ -41,8 +41,7 @@
 		"react": "^19.2.8",
 		"react-dom": "^19.2.8",
 		"react-router": "^8.5.4",
-		"teleproto": "1.230.1",
-		"three": "0.181.2"
+		"teleproto": "1.230.1"
 	},
 	"devDependencies": {
 		"@cloudflare/vite-plugin": "^1.63.1",
@@ -61,6 +60,7 @@
 		"playwright": "1.56.1",
 		"satori": "0.33.5",
 		"tailwindcss": "^4.2.2",
+		"three": "0.181.2",
 		"tsx": "^4.23.15",
 		"typescript": "^5.9.3",
 		"vite": "^8.0.3",

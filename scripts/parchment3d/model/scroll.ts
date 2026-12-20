@@ -1,28 +1,23 @@
-// Մագաղաթը որպես three.js խումբ. երկու գլան (Sculta GLB), փաթաթված թուղթ, ժապավեն և մոմե կնիք։
-//   const scroll = await createParchmentScroll(renderer, { maxSpan: 0.8 }); scene.add(scroll.group);
-//   scroll.setSeal(1) — կնիքը կոտրված, scroll.setOpen(1) — ամբողջովին բացված։
+// Մագաղաթի 3D մոդելը (միայն նկարներ ստանալու համար, render-sprites.mjs). երկու գլան (Sculta GLB), փաթաթված թուղթ,
+// ժապավեն և մոմե կնիք։ Մասերը անվանված են («paper-front», «roller-left», «ribbon-loop», «seal-left»…), որ ամեն մեկը առանձին նկարվի։
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { createPaperShape, paperIndex, paperLayout, paperUV, type PaperLayout } from "./paper";
 import { ribbonLoop, ribbonMaterial, ribbonTail } from "./ribbon";
 import { paintParchment } from "./texture";
 
-export type ScrollOptions = { maxSpan: number; height: number; anchored?: boolean; lite?: boolean; sealTurn?: number };
+export type ScrollOptions = { maxSpan: number; height: number; anchored?: boolean; lite?: boolean; sealTurn?: number; ribbonRadius?: number };
 
 export type ParchmentScroll = {
   group: THREE.Group;
   setOpen(open: number): PaperLayout;
-  /** 0՝ կնիքը և ժապավենը տեղում, 1՝ կոտրված և ընկած */
-  setSeal(broken: number): void;
   dispose(): void;
 };
-
-const smooth = (a: number, b: number, t: number) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a))); return x * x * (3 - 2 * x); };
 
 export async function createParchmentScroll(renderer: THREE.WebGLRenderer, options: ScrollOptions): Promise<ParchmentScroll> {
   const { maxSpan, height, anchored = false, lite = false } = options;
   const loader = new GLTFLoader();
-  const [rollerGltf, sealGltf] = await Promise.all([loader.loadAsync("/parchment/roller.glb"), loader.loadAsync("/parchment/seal.glb")]);
+  const [rollerGltf, sealGltf] = await Promise.all([loader.loadAsync("assets/roller.glb"), loader.loadAsync("assets/seal.glb")]);
   const group = new THREE.Group();
   group.name = "parchment-scroll";
   const disposables: Array<{ dispose(): void }> = [];
@@ -57,6 +52,8 @@ export async function createParchmentScroll(renderer: THREE.WebGLRenderer, optio
   disposables.push(front, back);
   const frontMesh = new THREE.Mesh(front, frontMat), backMesh = new THREE.Mesh(back, backMat);
   frontMesh.frustumCulled = backMesh.frustumCulled = false;
+  frontMesh.name = "paper-front"; backMesh.name = "paper-back";
+  frontMesh.userData.grid = backMesh.userData.grid = grid;
   group.add(frontMesh, backMesh);
 
   // Գլանը. ծայրերը GLB-ից (վերևինը՝ խաչով), ձողը՝ թղթի բարձրությամբ
@@ -79,11 +76,12 @@ export async function createParchmentScroll(renderer: THREE.WebGLRenderer, optio
   for (const part of [...top.children, ...bottom.children]) part.position.set(0, 0, 0);
   const left = new THREE.Group(), right = new THREE.Group();
   left.add(roller); right.add(roller.clone());
+  left.name = "roller-left"; right.name = "roller-right";
   group.add(left, right);
 
   // Ժապավենը և կնիքը՝ փակ վիճակի դիրքով
   const closed = paperLayout(0, maxSpan, anchored);
-  const ribbonR = Math.max(closed.rL, closed.rR) + 0.0012;
+  const ribbonR = options.ribbonRadius ?? Math.max(closed.rL, closed.rR) + 0.0012;
   const centerX = (closed.xL + closed.xR) / 2;
   const ribbonMat = ribbonMaterial();
   const loop = new THREE.Mesh(ribbonLoop(closed.xL - centerX, closed.xR - centerX, ribbonR), ribbonMat);
@@ -103,6 +101,9 @@ export async function createParchmentScroll(renderer: THREE.WebGLRenderer, optio
     half.add(mesh);
     return half;
   });
+  loop.name = "ribbon-loop"; seal.name = "seal";
+  tails.forEach((tail, i) => { tail.name = i ? "tail-right" : "tail-left"; });
+  halves.forEach((half, i) => { half.name = i ? "seal-right" : "seal-left"; });
   seal.add(...tails, ...halves);
   disposables.push(loop.geometry, ribbonMat, ...tails.map((tail) => tail.geometry));
   group.add(loop, seal);
@@ -119,25 +120,8 @@ export async function createParchmentScroll(renderer: THREE.WebGLRenderer, optio
   return {
     group,
     setOpen: update,
-    setSeal(broken: number) {
-      const t = Math.min(1, Math.max(0, broken));
-      const visible = t < 1;
-      loop.visible = seal.visible = visible;
-      if (!visible) return;
-      // կեսերը բաժանվում են, պտտվում և ընկնում, ժապավենը թուլանում է և անհետանում
-      halves.forEach((half, i) => {
-        const side = i === 0 ? -1 : 1;
-        half.position.set(side * 0.012 * smooth(0, 0.35, t) + side * 0.03 * t * t, -0.32 * t * t, 0.01 * t);
-        half.rotation.set(0.9 * t * t, -side * 0.6 * t, side * 0.7 * t);
-        ((half.children[0] as THREE.Mesh).material as THREE.MeshStandardMaterial).opacity = 1 - smooth(0.55, 1, t);
-      });
-      tails.forEach((tail) => { tail.position.y = -0.3 * t * t; });
-      ribbonMat.opacity = 1 - smooth(0.15, 0.75, t);
-      loop.scale.set(1 + 0.12 * t, 1, 1 + 0.25 * t);
-      loop.position.y = -0.04 * t * t;
-    },
     dispose() { for (const item of disposables) item.dispose(); },
   };
 }
 
-// Ինչ է անում այս ֆայլը. հավաքում է մագաղաթի 3D մոդելը (գլաններ, թուղթ, ժապավեն, կնիք) և կառավարում բացումը։ Կանչում է viewer.ts-ը։
+// Ինչ է անում այս ֆայլը. հավաքում է մագաղաթի 3D մոդելը (գլաններ, թուղթ, ժապավեն, կնիք)։ Կանչում է sprites-page.ts-ը։

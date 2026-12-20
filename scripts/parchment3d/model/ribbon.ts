@@ -54,4 +54,4 @@ export function ribbonMaterial() {
   return new THREE.MeshStandardMaterial({ name: "ribbon", color: 0x7a1414, roughness: 0.42, metalness: 0.05, side: THREE.DoubleSide, transparent: true });
 }
 
-// Ինչ է անում այս ֆայլը. կառուցում է փակ մագաղաթի ժապավենը և նրա կախված ծայրերը։ Կանչում է scroll.ts-ը։
+// Ինչ է անում այս ֆայլը. կառուցում է փակ մագաղաթի ժապավենը և նրա կախված ծայրերը։ Կանչում է scroll.ts-ը (նկարների գեներատոր)։
