@@ -60,7 +60,7 @@ export function churchDocs(guides: Guide[], questions: Array<{ id: number; quest
   }
 
   const hymns = extras.hymns ?? [];
-  if (hymns.length) docs.push({ href: "/church/hymnal", section: "Կարգեր և վարքեր", title: HYMNAL_TITLE, kind: "guide", aliases: words("/church/hymnal"), summary: "Շարականները՝ ըստ տոնի և ժամի" });
+  docs.push({ href: "/church/hymnal", section: "Կարգեր և վարքեր", title: HYMNAL_TITLE, kind: "guide", aliases: words("/church/hymnal"), summary: "Շարականները՝ ըստ տոնի և ժամի" });
   for (const hymn of hymns) {
     docs.push({
       href: `/church/hymnal/${hymn.id}`, section: HYMNAL_TITLE, title: hymn.title, kind: "hymn",
