@@ -422,6 +422,13 @@ flowchart TD
 Շարժումը միայն CSS `transform`/`opacity` է (վիդեոչիպն է անում), JS-ը փոխում է միայն `data-state`-ը DOM-ում (առանց React-ի վերանկարման),
 ներքևի բովանդակությունը սահում է FLIP-ով։ `data-motion=reduced`՝ առանց անիմացիայի։
 
+**Կենաց ծառ** (`/church/v2`՝ երկրորդ փորձնական տարբերակ, `components/church/life-tree.tsx` + `life-tree.css`). «Ի՞նչ անել, երբ…»-ի 8 կետը
+ծառի ճյուղերին են (հեռախոսում՝ ուղղահայաց, 1-ը ներքևում, համակարգչում՝ լայն սաղարթ 2 շարքով)։ Ծառը նկարվում է կոդով
+`node scripts/life-tree/build.mjs`-ով (`geometry.mjs`՝ կորեր և հյուսված բուն, `parts.mjs`՝ տերև/ծաղիկ/ճյուղ, `layouts.mjs`՝ դասավորություն) →
+`public/life-tree/{v,h}-*.svg` (ամեն ճյուղը առանձին) և `app/data/life-tree-layout.ts`։ Երբ ծառը երևում է էկրանին, այն «աճում է»
+(բուն → ճյուղեր → կետեր → սաղարթ), հետո նկարները մեղմ օրորվում են (կետերի տեքստը չի պտտվում)։ Վիճակը՝ `html[data-life-tree]`
+(wait/run/grown), session-ում մեկ անգամ։ Միայն CSS transform/opacity, մուգ թեմայում՝ ոսկեգույն լույս։
+
 **API-ներ** (բրաուզերը կանչում է ֆոնում).
 `/api/search-page`, `/api/search-suggestions`, `/api/search-index`, `/api/content-version`, `/api/reading-log`,
 `/api/reminders`, `/api/calendar`, `/api/push`, `/api/saved-verses`, `/api/poll-vote`, `/api/psalm-timings`, `/api/material-layout`,

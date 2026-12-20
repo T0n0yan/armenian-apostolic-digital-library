@@ -1,0 +1,69 @@
+/* Կենաց ծառ (life-tree.tsx). շարժվում են միայն transform և opacity, որ ցանկացած հեռախոսում անիմացիան անի վիդեոչիպը։
+   Վիճակները՝ html[data-life-tree]. wait՝ սպասում է էկրանին երևալուն, run՝ աճում է, grown կամ առանց նշանի՝ պատրաստ է։ */
+.lt-frame { container-type: inline-size; }
+.lt-stage { position: relative; }
+.lt-branch, .lt-crown, .lt-trunk { position: absolute; }
+.lt-sway, .lt-grow { position: absolute; inset: 0; }
+.lt img { display: block; width: 100%; height: 100%; user-select: none; pointer-events: none; }
+.lt-trunk { overflow: hidden; }
+.lt-crown { --pivot: 50% 100%; }
+
+/* Շրջանակները (կետերը) */
+.lt-box {
+  position: absolute; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.15em;
+  padding: 0.45em 0.75em; border-radius: 2.4em; text-align: center; line-height: 1.2; text-decoration: none;
+  color: #3b2412; background: #fbf6ea; border: 2px solid #c9a978;
+  box-shadow: 0 0.35em 0.9em rgb(90 60 20 / 16%); transition: translate 180ms ease;
+}
+.lt-box::before { content: ""; position: absolute; inset: 5px; border: 1px dashed #d6bf95; border-radius: 2.1em; pointer-events: none; }
+.lt-v .lt-box { font-size: clamp(12px, 3.2cqw, 15.5px); }
+.lt-h .lt-box { font-size: clamp(12px, 1.62cqw, 15.5px); }
+.lt-box:hover { translate: 0 -2px; }
+.lt-box:active { translate: 0 1px; }
+.lt-box:focus-visible { outline: 2px solid #8a2414; outline-offset: 3px; }
+.lt-num {
+  position: absolute; top: -0.85em; left: 50%; translate: -50% 0; display: grid; place-items: center;
+  width: 1.7em; height: 1.7em; border-radius: 50%; font-size: 0.82em; font-weight: 600;
+  color: #6b4a22; background: #f1e4c6; border: 1.5px solid #c9a978;
+}
+.lt-icon { width: 1.05em; height: 1.05em; flex-shrink: 0; color: #9a6a2e; }
+.lt-title { overflow-wrap: break-word; max-width: 100%; }
+
+/* Մուգ թեմա. ոսկեգույն եզր և մեղմ լույս (լույսը «շնչում է» opacity-ով) */
+:root[data-theme="dark"] .lt-box { color: #f3e4c0; background: rgb(28 22 14 / 94%); border-color: #d6a948; box-shadow: 0 0 0.9em rgb(230 175 70 / 28%); }
+:root[data-theme="dark"] .lt-box::before { border-color: rgb(214 169 72 / 55%); }
+:root[data-theme="dark"] .lt-box::after {
+  content: ""; position: absolute; inset: -2px; border-radius: inherit; pointer-events: none;
+  box-shadow: 0 0 1.4em rgb(240 190 80 / 45%); opacity: 0.35; animation: lt-glow 4.5s ease-in-out infinite alternate;
+  animation-delay: calc(var(--o, 0) * -0.7s);
+}
+:root[data-theme="dark"] .lt-num { color: #2a1f10; background: #e2b85a; border-color: #f0d28c; }
+:root[data-theme="dark"] .lt-icon { color: #e2b85a; }
+@keyframes lt-glow { to { opacity: 1; } }
+
+/* Օրորում. միայն նկարները (տեքստը չի պտտվում, որ մնա հստակ) */
+.lt-sway { transform-origin: var(--pivot); will-change: transform; animation: lt-sway calc(5.6s + var(--o, 0) * 0.37s) ease-in-out infinite alternate; animation-delay: calc(var(--o, 0) * -1.3s); }
+.lt-crown .lt-sway { animation-duration: 7s; }
+@keyframes lt-sway { from { transform: rotate(-0.7deg); } to { transform: rotate(0.7deg); } }
+
+/* Աճ. բունը բացվում է ներքևից վերև, ճյուղերը դուրս են գալիս հերթով, հետո՝ կետերը և սաղարթը */
+:root:is([data-life-tree="wait"], [data-life-tree="run"]) .lt-grow { animation: lt-rise 1300ms cubic-bezier(0.25, 0.8, 0.3, 1) both; }
+:root:is([data-life-tree="wait"], [data-life-tree="run"]) .lt-grow > img { animation: lt-rise-back 1300ms cubic-bezier(0.25, 0.8, 0.3, 1) both; }
+:root:is([data-life-tree="wait"], [data-life-tree="run"]) .lt-branch {
+  transform-origin: var(--pivot); will-change: transform, opacity;
+  animation: lt-branch 950ms cubic-bezier(0.2, 0.75, 0.25, 1) both; animation-delay: calc(500ms + var(--o) * 130ms);
+}
+:root:is([data-life-tree="wait"], [data-life-tree="run"]) .lt-box { animation: lt-pop 520ms cubic-bezier(0.3, 1.4, 0.5, 1) both; animation-delay: calc(1050ms + var(--o) * 130ms); }
+:root:is([data-life-tree="wait"], [data-life-tree="run"]) .lt-crown {
+  transform-origin: 50% 100%; animation: lt-branch 1000ms cubic-bezier(0.2, 0.75, 0.25, 1) both; animation-delay: 1400ms;
+}
+:root[data-life-tree="wait"] .lt :is(.lt-grow, .lt-grow > img, .lt-branch, .lt-box, .lt-crown) { animation-play-state: paused; }
+@keyframes lt-rise { from { transform: translateY(100%); } }
+@keyframes lt-rise-back { from { transform: translateY(-100%); } }
+@keyframes lt-branch { from { opacity: 0; transform: scale(0.15); } 35% { opacity: 1; } }
+@keyframes lt-pop { from { opacity: 0; transform: scale(0.8); } }
+
+/* «Քիչ շարժում» (հեռախոսի կամ կայքի կարգավորում). ծառը անշարժ է */
+:root[data-motion="reduced"] .lt *, :root[data-motion="reduced"] .lt *::after { animation: none !important; }
+
+/* Ինչ է անում այս ֆայլը. կենաց ծառի տեսքը և անիմացիաները (միայն CSS)։ Ներմուծում է life-tree.tsx-ը։ */
