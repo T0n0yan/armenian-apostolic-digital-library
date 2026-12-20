@@ -2,7 +2,7 @@
 import { CHURCH_ALIASES } from "./church-aliases";
 import { ETIQUETTE_TOPICS } from "./etiquette";
 import { SITUATIONS, situationHref } from "./situations";
-import type { FindDoc } from "../utils/church-find";
+import type { FindDoc } from "../utils/church-find-core";
 import { GUIDE_SECTIONS, guidePath, type Guide } from "../utils/guides";
 
 /** Ներքին նշումները (⚑ Ճշտել) որոնման հատվածում չեն երևում։ */

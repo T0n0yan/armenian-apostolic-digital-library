@@ -3,7 +3,8 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import { churchDocs } from "../app/data/church-docs";
-import { buildFindIndex, findInChurch } from "../app/utils/church-find";
+import { findInChurch } from "../app/utils/church-find";
+import { buildFindIndex } from "../app/utils/church-find-core";
 import { churchQuery } from "../app/utils/church-query";
 import { suggestQuery } from "../app/utils/church-suggest";
 import { guideFromRow, type GuideRow } from "../app/utils/guides";

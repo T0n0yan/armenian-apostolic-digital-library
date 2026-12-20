@@ -1,136 +1,23 @@
-import { CalendarDays, ChevronRight, LoaderCircle, Search, X } from "lucide-react";
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { CalendarDays, ChevronRight, Search, X } from "lucide-react";
+import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 import { Link, useNavigate } from "react-router";
-import type { EtiquetteHit, TextMark } from "../utils/etiquette-search";
-import { buildFindIndex, findInChurch, type FindHit, type FindIndex } from "../utils/church-find";
-import { rememberFind } from "../utils/find-flash";
-import { suggestQuery } from "../utils/church-suggest";
+import type { FindHit } from "../utils/church-find-core";
 import { SearchEmpty, SuggestLine } from "./church/search-empty";
+import { loadChurchIndex, readUrlQuery, useChurchFind, writeUrlQuery } from "./church/search-hooks";
+import { MarkedAll, rememberHit, Searching } from "./church/search-marks";
 import { dayMonth } from "../utils/church-calendar";
 import { yerevanDay } from "../utils/liturgy";
 import { useScrollLock } from "../utils/scroll-lock";
 
-// ——— Ինդեքսը (բեռնվում է մեկ անգամ՝ 🔍 սեղմելիս կամ էջի պարապ պահին) ———
-
-let indexPromise: Promise<FindIndex> | null = null;
-
-export function loadChurchIndex() {
-  indexPromise ??= fetch("/api/church-index")
-    .then((response) => { if (!response.ok) throw new Error(String(response.status)); return response.json() as Promise<{ docs: Parameters<typeof buildFindIndex>[0]; feasts: Parameters<typeof buildFindIndex>[1] }>; })
-    .then(({ docs, feasts = [] }) => {
-      const today = yerevanDay();
-      return buildFindIndex(docs, feasts.filter((feast) => feast.day >= today));
-    })
-    .catch((error) => { indexPromise = null; throw error; });
-  return indexPromise;
-}
-
-/** Էջի պարապ պահին նախապես բեռնել ինդեքսը (որ 🔍-ից հետո արդյունքը ակնթարթային լինի)։ */
-export function usePreloadChurchIndex() {
-  useEffect(() => {
-    const run = () => { loadChurchIndex().catch(() => null); };
-    if ("requestIdleCallback" in window) { const id = window.requestIdleCallback(run, { timeout: 4000 }); return () => window.cancelIdleCallback(id); }
-    const timer = setTimeout(run, 2500);
-    return () => clearTimeout(timer);
-  }, []);
-}
-
-/**
- * Որոնում բրաուզերում. արդյունքը հաշվվում է նույն պահին (մի քանի մվ), ուստի նախորդ հարցման
- * արդյունքները կամ քանակը երբեք չեն երևում նոր հարցման տակ։ null՝ ինդեքսը դեռ բեռնվում է։
- */
-export function useChurchFind(query: string, active = true) {
-  const [index, setIndex] = useState<FindIndex | null>(null);
-  const [failed, setFailed] = useState(false);
-  useEffect(() => {
-    if (!active || index) return;
-    let alive = true;
-    loadChurchIndex().then((value) => { if (alive) setIndex(value); }).catch(() => { if (alive) setFailed(true); });
-    return () => { alive = false; };
-  }, [active, index]);
-  const result = useMemo(() => (index && query.trim() ? findInChurch(index, query) : null), [index, query]);
-  // «Գուցե նկատի ունեիք…»՝ երբ ոչինչ կամ շատ քիչ է գտնվել (ուղղվածը պետք է ավելին գտնի)
-  const suggestion = useMemo(() => (index && result && result.hits.length <= 3 && !result.intent ? suggestQuery(index, query, result.hits.length) : null), [index, result, query]);
-  return { ready: Boolean(index), failed, result, suggestion };
-}
-
-// ——— Ընդհանուր որոնման էջի համար (/search). նույն շարժիչը սերվերում ———
-
-/** Կայքի ընդհանուր որոնման «Կարգեր և վարքեր» բլոկը (/api/church-search, նույն շարժիչը)։ */
-export function useChurchSearch(query: string, limit = 20) {
-  const [result, setResult] = useState<{ query: string; hits: EtiquetteHit[] } | null>(null);
-  useEffect(() => {
-    if (!query.trim()) { setResult({ query, hits: [] }); return; }
-    const controller = new AbortController();
-    const timer = setTimeout(() => {
-      fetch(`/api/church-search?q=${encodeURIComponent(query)}&limit=${limit}`, { signal: controller.signal })
-        .then((response) => response.json() as Promise<{ hits: EtiquetteHit[] }>)
-        .then((data) => setResult({ hits: data.hits, query }))
-        .catch(() => { if (!controller.signal.aborted) setResult({ query, hits: [] }); });
-    }, 80);
-    return () => { clearTimeout(timer); controller.abort(); };
-  }, [query, limit]);
-  return result && result.query === query ? result.hits : null;
-}
-
-const markClass = "rounded-[4px] bg-[rgb(240_196_88/38%)] px-[2px] py-[1px] text-inherit shadow-[0_0_0_1px_rgb(240_196_88/16%)] [box-decoration-break:clone]";
-
-/** Տեքստ՝ գտնված մասը ընդգծված (նույն ոճը, ինչ գլխավոր որոնման արդյունքներում)։ */
-export function Marked({ text, mark }: { text: string; mark?: TextMark }) {
-  return <MarkedAll text={text} marks={mark ? [mark] : []} />;
-}
-
-/** Տեքստ՝ մի քանի ընդգծված մասով (արմատով գտնվածներն էլ՝ «մոմից»-ի համար «մոմը»)։ */
-export function MarkedAll({ text, marks }: { text: string; marks: TextMark[] }) {
-  const sorted = [...marks].filter(([start, end]) => end > start).sort((left, right) => left[0] - right[0]);
-  if (!sorted.length) return <>{text}</>;
-  const parts: Array<string | { text: string }> = [];
-  let at = 0;
-  for (const [start, end] of sorted) {
-    if (start < at) continue;
-    parts.push(text.slice(at, start), { text: text.slice(start, end) });
-    at = end;
-  }
-  parts.push(text.slice(at));
-  return <>{parts.map((part, index) => typeof part === "string" ? part : <mark key={index} className={markClass}>{part.text}</mark>)}</>;
-}
-
-/** Հղման սեղմումից հետո բացված էջում գտնված բառը մի պահ վառվում է (utils/find-flash.ts)։ */
-export function rememberHit(hit: { find?: string; href: string }) {
-  if (hit.find) rememberFind(hit.find, hit.href.split("#")[0]);
-}
-
-/** Պտտվող նշան՝ «փնտրում ենք»։ */
-export function Searching() {
-  return (
-    <p className="m-0 flex items-center gap-2 px-1 text-sm text-muted" role="status">
-      <LoaderCircle aria-hidden="true" size={16} className="animate-search-spin text-gold" /> Փնտրում ենք…
-    </p>
-  );
-}
-
 // ——— Որոնման պատուհանը ———
 
-export const SEARCH_CHIPS = ["Քառասունք", "Ինչ հագնել", "Պահք", "Մոմ", "Մկրտություն", "Պսակ", "Տնօրհնեք"];
+const SEARCH_CHIPS = ["Քառասունք", "Ինչ հագնել", "Պահք", "Մոմ", "Մկրտություն", "Պսակ", "Տնօրհնեք"];
 const PAGE = 20;
 
 const daysUntil = (from: string, to: string) => Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
 const whenLabel = (days: number) => (days === 0 ? "այսօր" : days === 1 ? "վաղը" : `${days} օրից`);
 
-function readUrlQuery() {
-  if (typeof window === "undefined") return "";
-  return new URLSearchParams(window.location.search).get("q") ?? "";
-}
-
-/** Հասցեում ?q= (առանց նավարկության, որ էջը նորից չբեռնվի)։ */
-function writeUrlQuery(value: string) {
-  const url = new URL(window.location.href);
-  if (value.trim()) url.searchParams.set("q", value); else url.searchParams.delete("q");
-  if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url);
-}
-
-/** Էջի 🔍 կոճակի համար. `open()`-ը բացում է պատուհանը, `sheet`-ը դնել էջում։ ?q=-ով բացված էջը բացում է այն ինքը։ */
 export function useChurchSearchSheet() {
   const [open, setOpen] = useState(false);
   useEffect(() => { if (readUrlQuery()) setOpen(true); }, []);
@@ -300,4 +187,5 @@ export function ChurchSearchSheet({ onClose }: { onClose: () => void }) {
   );
 }
 
-// Ինչ է անում այս ֆայլը. Կարգերի որոնման պատուհանը (🔍) և useChurchFind հուկը. կանչում են /church էջերը և church-questions.tsx-ը։
+// Ինչ է անում այս ֆայլը. Կարգերի որոնման պատուհանը (🔍) և useChurchSearchSheet-ը. կանչում են /church էջերը։
+// Ինդեքսն ու հուկերը՝ church/search-hooks.ts, ընդգծումը՝ church/search-marks.tsx։

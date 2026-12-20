@@ -7,7 +7,7 @@ import { listGuides } from "./guides.server";
 import { remember } from "./memory-cache.server";
 import { listQuestions } from "./questions.server";
 import { yearFeasts } from "../utils/church-calendar";
-import type { FindDoc, FindFeast } from "../utils/church-find";
+import type { FindDoc, FindFeast } from "../utils/church-find-core";
 
 export async function churchIndex(db: D1Database, day: string): Promise<{ docs: FindDoc[]; feasts: FindFeast[] }> {
   const year = Number(day.slice(0, 4));
