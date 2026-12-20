@@ -6,6 +6,7 @@ import type { FindDoc } from "../utils/church-find-core";
 import { applyTextEdits, type TextEdits } from "../utils/content-edits";
 import { GUIDE_SECTIONS, guidePath, type Guide } from "../utils/guides";
 import { HOURS, type Hymn } from "../utils/hymns";
+import { BLOCK_VESSEL } from "../vessels3d/items";
 
 /** Ներքին նշումները (⚑ Ճշտել) որոնման հատվածում չեն երևում։ */
 const clean = (text = "") => text.replace(/\s*⚑\s*Ճշտել\.?/g, "").trim();
@@ -48,7 +49,8 @@ export function churchDocs(guides: Guide[], questions: Array<{ id: number; quest
     });
     if (guide.kind !== "guide" || guide.slug === "when") continue;
     for (const block of guide.body.blocks) {
-      const href = `${base}#${block.id}`;
+      // Սպասքի էջում բլոկների տեքստը չկա, կա 3D. հղումը բացում է 3D առարկան, իսկ 3D չունեցողը՝ էջը
+      const href = guide.slug === "symbols" && !BLOCK_VESSEL[block.id] ? base : `${base}#${block.id}`;
       docs.push({
         href, section: guide.title, title: block.title, kind: "block", aliases: words(href), tags: guide.title,
         summary: clean(block.text), body: join(block.when, block.prepare, block.steps, block.why),

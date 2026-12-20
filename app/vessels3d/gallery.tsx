@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { DoorOpen, Pause, Play, RotateCcw } from "lucide-react";
 import { Corner, FullscreenButton, canvasButton } from "../church3d/canvas-tools";
 import { groupTitle } from "../components/etiquette-ui";
-import { VESSEL_GROUPS, type VesselId } from "./items";
+import { BLOCK_VESSEL, VESSEL_GROUPS, type VesselId } from "./items";
 import { applyTextEdits, type TextEdits } from "../utils/content-edits";
 import "./vessels.css";
 import type { VesselViewer } from "./viewer";
@@ -28,6 +28,16 @@ export function VesselsGallery({ edits }: { edits?: TextEdits }) {
   // «Բեռնվում է»-ն միանգամից (սեղմելու պահին), որ մարդը տեսնի՝ ինչ-որ բան է կատարվում։
   const show = (next: VesselId) => { if (next !== id) { setLoading(true); setId(next); } };
   const pick = (key: VesselId) => { setGroupKey(key); show(key); };
+
+  // Որոնումից եկած հղումը (/church/symbols#censer)՝ բացում է այդ առարկան և բեմը բերում էկրան
+  useEffect(() => {
+    const target = BLOCK_VESSEL[decodeURIComponent(window.location.hash.slice(1))];
+    if (!target) return;
+    const owner = VESSEL_GROUPS.find((item) => item.key === target || item.variants.some((variant) => variant.id === target));
+    if (owner) setGroupKey(owner.key);
+    setLoading(true); setId(target);
+    cardRef.current?.scrollIntoView({ block: "center" });
+  }, []);
 
   useEffect(() => {
     let cancelled = false;

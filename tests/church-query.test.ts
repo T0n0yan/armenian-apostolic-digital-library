@@ -66,3 +66,9 @@ test("որոնում. շարականները ինդեքսում են (անուն
 });
 
 // Ինչ է անում այս ֆայլը. ստուգում է Կարգերի որոնման հարցման թարգմանությունը (app/utils/church-query.ts) և «Գուցե նկատի ունեիք»-ը (church-suggest.ts)։
+
+test("որոնում. սպասքի բլոկների հղումները բացում են գոյություն ունեցող 3D առարկա կամ էջը", async () => {
+  const { BLOCK_VESSEL, VESSEL_GROUPS } = await import("../app/vessels3d/items");
+  const ids = new Set(VESSEL_GROUPS.flatMap((group) => group.variants.map((variant) => variant.id)));
+  for (const id of Object.values(BLOCK_VESSEL)) assert.ok(ids.has(id), id);
+});
