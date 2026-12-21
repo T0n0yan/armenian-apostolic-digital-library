@@ -15,7 +15,7 @@ export function SituationSteps({ item, level = 2 }: { item: Situation; level?: 1
   // Ենթավերնագրերը՝ մեկ մակարդակ ներքև (h1-ի տակ՝ h2), որ էկրանի ընթերցիչը ճիշտ կարդա կառուցվածքը
   const Sub = level === 1 ? "h2" : "h3";
   return (
-    <article className="paper-card grid gap-4 rounded-card px-4 py-4 min-[560px]:px-5" id={`when-${item.id}`} aria-labelledby={`${item.id}-title`}>
+    <article data-find-group className="paper-card grid gap-4 rounded-card px-4 py-4 min-[560px]:px-5" id={`when-${item.id}`} aria-labelledby={`${item.id}-title`}>
       <header className="flex items-center gap-3">
         <span className={`${ringIcon} size-11`} aria-hidden="true"><Icon size={21} strokeWidth={1.7} /></span>
         <Title className={`m-0 font-noto leading-tight font-semibold text-ink ${level === 1 ? "text-[1.625rem] min-[560px]:text-[1.875rem]" : "text-xl"}`} id={`${item.id}-title`}>

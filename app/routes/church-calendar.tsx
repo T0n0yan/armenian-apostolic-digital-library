@@ -9,7 +9,7 @@ import { PageHeader, PageShell } from "../components/page-layout";
 import { SiteNav } from "../components/site-nav";
 import { listOverrides } from "../data/calendar.server";
 import { CHURCH_TITLE } from "../data/church";
-import { CALENDAR_KINDS, dayMonth, fastPeriods, MONTHS, todayLine, weekdayName, weekdayShort, yearFeasts, type CalendarEntry } from "../utils/church-calendar";
+import { CALENDAR_KINDS, dayMonth, fastPeriods, MONTHS, plainDayLabel, todayLine, weekdayName, weekdayShort, yearFeasts, type CalendarEntry } from "../utils/church-calendar";
 import { yerevanDay } from "../utils/liturgy";
 import { breadcrumbJsonLd, seoMeta } from "../utils/seo";
 import { onSummaryClick } from "../utils/smooth-details";
@@ -100,7 +100,7 @@ export default function ChurchCalendar({ loaderData }: Route.ComponentProps) {
   const current = today.day.startsWith(`${year}-`);
   // Այսօրը՝ առանձին տող, եթե այդ օրը տոն չկա (որ #այսօր հասցեն միշտ գտնվի)
   const rows: Row[] = current && !feasts.some((entry) => entry.day === today.day)
-    ? [...feasts, { day: today.day, title: `Այսօր՝ ${today.fast ? `պահքի օր (${today.fast})` : "սովորական օր"}`, kind: "feast", today: true } satisfies Row].sort((left, right) => left.day.localeCompare(right.day))
+    ? [...feasts, { day: today.day, title: `Այսօր՝ ${today.fast ? `պահքի օր (${today.fast})` : plainDayLabel(today.day, true)}`, kind: "feast", today: true } satisfies Row].sort((left, right) => left.day.localeCompare(right.day))
     : feasts;
   const months = MONTHS.map((name, index) => ({ name, index, items: rows.filter((entry) => Number(entry.day.slice(5, 7)) === index + 1) })).filter((month) => month.items.length);
   const thisMonth = current ? Number(today.day.slice(5, 7)) - 1 : -1;

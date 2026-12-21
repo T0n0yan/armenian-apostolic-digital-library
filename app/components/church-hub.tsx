@@ -1,7 +1,7 @@
 import { Baby, ChevronRight, DoorOpen, Droplets, Flower2, HandHeart, HeartHandshake, Home, Leaf, MessageCircleQuestion, type LucideIcon } from "lucide-react";
 import { Link } from "react-router";
 import { situationHref, type Situation } from "../data/situations";
-import { dayMonth, weekdayName, type TodayAndNext } from "../utils/church-calendar";
+import { dayMonth, plainDayLabel, weekdayName, type TodayAndNext } from "../utils/church-calendar";
 import { ringIcon } from "./guide-parts";
 
 export const SITUATION_ICONS: Record<Situation["icon"], LucideIcon> = {
@@ -65,7 +65,7 @@ export function TodayCard({ today }: { today: TodayAndNext }) {
             {today.fast ? <Leaf aria-hidden="true" size={14} className="shrink-0 text-success" /> : null}
             <span>{[title, today.fast ? fastLabel(today.fast) : ""].filter(Boolean).join(" · ")}</span>
           </Link>
-        ) : <span className="text-sm text-muted">Սովորական օր</span>}
+        ) : <span className="text-sm text-muted">{plainDayLabel(today.day)}</span>}
       </div>
       {today.next ? (
         <div className="border-t border-edge pt-2 @min-[44rem]:grid @min-[44rem]:self-stretch @min-[44rem]:content-center @min-[44rem]:border-t-0 @min-[44rem]:border-l @min-[44rem]:pt-0 @min-[44rem]:pl-3">

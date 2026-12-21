@@ -30,7 +30,7 @@ export function meta({ loaderData }: Route.MetaArgs) {
   if (!topic) return [{ title: "Վարք եկեղեցում — Apostolic.am" }];
   const path = `/church/etiquette/${topic.slug}`;
   return seoMeta({
-    title: `${topic.title}. վարք եկեղեցում — Apostolic.am`,
+    title: `${topic.title}. Վարք եկեղեցում — Apostolic.am`,
     description: topic.summary ?? topic.description,
     path,
     jsonLd: [breadcrumbJsonLd([{ name: "Գլխավոր", path: "/" }, { name: CHURCH_TITLE, path: "/church" }, { name: "Վարք եկեղեցում", path: "/church/etiquette" }, { name: topic.title, path }]),

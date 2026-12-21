@@ -89,7 +89,7 @@ export default function ChurchGuideDetail({ loaderData }: Route.ComponentProps) 
             <h2 className={groupTitle} id="detail-faq">Հարցեր և առարկություններ</h2>
             <div className={`${card} overflow-hidden px-1`}>
               {more.faq.map((item, index) => (
-                <details key={item.q} className={`group ${index ? divider : ""}`}>
+                <details key={item.q} data-find-group className={`group ${index ? divider : ""}`}>
                   <summary onClick={onSummaryClick} className="paper-row flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-3 py-2 text-[15px] font-medium text-ink [&::-webkit-details-marker]:hidden">
                     {item.q}
                     <ChevronDown className="disclosure-chevron" aria-hidden="true" size={18} />
