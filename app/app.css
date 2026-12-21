@@ -369,6 +369,8 @@
 }
 .header-search.is-open .hs-field { opacity: 1; pointer-events: auto; transition: opacity 260ms ease 140ms; }
 .hs-field .search-go { width: 32px; height: 32px; }
+/* Բաց դաշտի շուրջ արդեն ոսկե օղակ կա. ներսի input-ը երկրորդ քառակուսի եզր չի ստանում։ */
+.hs-field input:focus-visible { outline: none; }
 /* Էջն իջնելիս բաց որոնումը կպչում է էկրանի վերևին, մինչև փակվի։ */
 .header-search.is-floating {
   position: fixed; top: calc(var(--tg-inset-top, 0px) + 10px); left: 12px; right: 12px;
