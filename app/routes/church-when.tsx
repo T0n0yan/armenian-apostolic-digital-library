@@ -5,6 +5,7 @@ import { Link, useNavigate } from "react-router";
 import type { Route } from "./+types/church-when";
 import { SITUATION_ICONS } from "../components/church-hub";
 import { useChurchSearchSheet } from "../components/church-search";
+import { SourceNote } from "../components/etiquette-ui";
 import { ringIcon } from "../components/guide-parts";
 import { PageHeader, PageShell } from "../components/page-layout";
 import { SiteNav } from "../components/site-nav";
@@ -65,9 +66,7 @@ export default function ChurchWhen({ loaderData }: Route.ComponentProps) {
           );
         })}
       </ul>
-      <p className="mx-auto mt-7 mb-0 max-w-[560px] text-center text-sm leading-relaxed text-muted">
-        Տեքստը կազմված է Հայ Առաքելական Եկեղեցու գրքերի հիման վրա և դեռ սպասում է հոգևորականի ստուգման։ Ձեր կոնկրետ դեպքի համար դիմեք ձեր ծխի քահանային։
-      </p>
+      <SourceNote />
     </PageShell>
   );
 }

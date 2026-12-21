@@ -54,14 +54,6 @@ export function QuestionRows({ items }: { items: ShortQuestion[] }) {
   );
 }
 
-/** Էջի վերջի տողը՝ մեկ անգամ (ոչ թե ամեն պատասխանի տակ)։ */
-export function PriestNote() {
-  return (
-    <p className="mx-auto mt-7 mb-0 max-w-[560px] text-center text-sm leading-relaxed text-muted">
-      Այս բաժինը հիմնված է Հայ Առաքելական Եկեղեցու հոգևորականների գրքերի վրա։ Ձեր կոնկրետ դեպքի համար դիմեք ձեր ծխի քահանային։
-    </p>
-  );
-}
 
-// Ինչ է անում այս ֆայլը. «Կարգեր և վարքեր»-ի ընդհանուր մասերը՝ բաժինների մեծ տողեր, բացվող հարցեր, վերջի նշում.
+// Ինչ է անում այս ֆայլը. «Կարգեր և վարքեր»-ի ընդհանուր մասերը՝ բաժինների մեծ տողեր, բացվող հարցեր, (վերջի նշումը՝ SourceNote, etiquette-ui).
 // օգտագործում են /church (church.tsx) և բաժնի էջը (church-section.tsx)։

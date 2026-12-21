@@ -2,7 +2,7 @@ import { env } from "cloudflare:workers";
 import { ChevronRight } from "lucide-react";
 import { Link } from "react-router";
 import type { Route } from "./+types/etiquette";
-import { card, groupTitle, TopicIcon } from "../components/etiquette-ui";
+import { card, groupTitle, SourceNote, TopicIcon } from "../components/etiquette-ui";
 import { PageHeader, PageShell } from "../components/page-layout";
 import { SiteNav } from "../components/site-nav";
 import { ETIQUETTE_INTRO, ETIQUETTE_TOPICS, POPULAR_QUESTIONS } from "../data/etiquette";
@@ -103,9 +103,7 @@ export default function Etiquette({ loaderData }: Route.ComponentProps) {
 
       </>
 
-      <p className="mx-auto mt-6 mb-0 max-w-[520px] text-center text-[12.5px] leading-relaxed text-muted">
-        Այս բաժինը հիմնված է Հայ Առաքելական Եկեղեցու հոգևորականների գրքերի վրա։ Ձեր կոնկրետ դեպքի համար դիմեք ձեր ծխի քահանային։ Հարց ունե՞ք՝ <Link className="text-gold-bright" to="/kap">գրեք մեզ</Link>։
-      </p>
+      <SourceNote />
     </PageShell>
   );
 }

@@ -1,7 +1,8 @@
 import { env } from "cloudflare:workers";
 import { Link, redirect } from "react-router";
 import type { Route } from "./+types/church-section";
-import { PriestNote, QuestionRows, SectionRows, sectionH2 } from "../components/church/section-parts";
+import { SourceNote } from "../components/etiquette-ui";
+import { QuestionRows, SectionRows, sectionH2 } from "../components/church/section-parts";
 import { useChurchSearchSheet } from "../components/church-search";
 import { PageHeader, PageShell } from "../components/page-layout";
 import { SiteNav } from "../components/site-nav";
@@ -64,7 +65,7 @@ export default function ChurchSectionPage({ loaderData }: Route.ComponentProps) 
         </section>
       ) : null}
 
-      <PriestNote />
+      <SourceNote />
     </PageShell>
   );
 }
