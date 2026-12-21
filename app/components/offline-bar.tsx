@@ -59,6 +59,15 @@ export function OfflineBar() {
     return () => { active = false; };
   }, [offline, location.pathname]);
 
+  // Service worker-ը առանց ինտերնետի երբեք չբացված էջի փոխարեն բերում է գլխավոր էջը (/?offline=1)։
+  useEffect(() => {
+    if (!new URLSearchParams(window.location.search).has("offline")) return;
+    window.history.replaceState(window.history.state, "", "/");
+    setNotice(true);
+    const timer = window.setTimeout(() => setNotice(false), 4000);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   useEffect(() => {
     if (!offline) return;
     const onClick = (event: MouseEvent) => {

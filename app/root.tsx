@@ -431,14 +431,7 @@ export default function App({ loaderData }: Route.ComponentProps) {
     return () => { active = false; document.removeEventListener("visibilitychange", check); };
   }, [loaderData.contentVersion, revalidator]);
 
-  // The service worker answers page data it already has while the content version stays the same.
-  useEffect(() => {
-    if (!("serviceWorker" in navigator)) return;
-    const tell = () => navigator.serviceWorker.controller?.postMessage({ type: "content-version", version: loaderData.contentVersion });
-    tell();
-    navigator.serviceWorker.addEventListener("controllerchange", tell);
-    return () => navigator.serviceWorker.removeEventListener("controllerchange", tell);
-  }, [loaderData.contentVersion]);
+  // Service worker-ը բովանդակության տարբերակը ինքն է իմանում կայքի պատասխանների header-ներից (public/sw.js)։
 
   // The service worker keeps visited pages and pictures for slow or missing connections.
   useEffect(() => {
