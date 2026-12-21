@@ -1,9 +1,10 @@
 import { env } from "cloudflare:workers";
-import { BookOpen, CalendarDays, ChevronDown, History, Info, ListOrdered, Minus, Music, Pencil, Plus, Search, Settings, Trash2 } from "lucide-react";
+import { BookOpen, CalendarDays, ChevronDown, Info, Minus, Music, Pencil, Plus, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { useRevalidator } from "react-router";
 import type { Route } from "./+types/patarag";
 import { BottomSheet } from "../components/bottom-sheet";
+import { PataragBar } from "../components/patarag-bar";
 import { PataragNotes } from "../components/patarag-notes";
 import { PataragSearch, type SearchPick } from "../components/patarag-search";
 import { PageHeader, PageShell } from "../components/page-layout";
@@ -58,7 +59,6 @@ const PAPER_CSS = `.patarag-paper{background:#fff}
 const segment = "min-h-11 flex-1 cursor-pointer rounded-button border-0 bg-transparent px-2 text-[13.5px] font-semibold text-muted no-underline grid place-items-center";
 const segmentOn = "bg-[rgb(217_181_111/18%)] text-ink shadow-[inset_0_0_0_1px_rgb(217_181_111/45%)]";
 /** Էջի կլոր կոճակները մենյուի վերևում. եզրագիծ և ստվեր, որ երկու թեմայում էլ երևան տեքստի վրա։ */
-const fab = "paper-fab grid size-12 cursor-pointer place-items-center rounded-full border border-[rgb(217_181_111/55%)] text-gold-bright transition-transform active:scale-95";
 /** Գրքույկի շապիկի լուսանկարը (տերը կուղարկի). null՝ դեռ չկա։ */
 const SOURCE_COVER: { src: string; w: number; h: number } | null = null;
 const roundButton = "grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border border-edge bg-subtle text-ink disabled:opacity-40";
@@ -597,17 +597,11 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
 
   return (
     <PageShell>
-      <SiteNav tools={<>
-        {editing ? <button type="button" className={fab} onClick={() => setHistoryOpen(true)} aria-label="Պատմություն" title="Պատմություն"><History aria-hidden="true" size={19} /></button> : null}
-        {canEdit ? (
-          <button type="button" className={`${fab} ${editing ? "!border-[rgb(217_181_111/80%)] !bg-[rgb(217_181_111/30%)]" : ""}`} onClick={() => switchEditing(!editing)} aria-pressed={editing} aria-label="Խմբագրման ռեժիմ" title="Խմբագրման ռեժիմ"><Pencil aria-hidden="true" size={19} /></button>
-        ) : null}
-        <button type="button" className={fab} onClick={() => setSheet("search")} aria-label="Որոնել" title="Որոնել"><Search aria-hidden="true" size={20} /></button>
-        <button type="button" className={fab} onClick={() => setSheet("contents")} aria-label="Որտե՞ղ ենք. Պատարագի մասերը" title="Որտե՞ղ ենք"><ListOrdered aria-hidden="true" size={20} /></button>
-        <button type="button" className={fab} onClick={() => setSheet("look")} aria-label="Կարգավորումներ. լեզու, տառ, էկրան" title="Կարգավորումներ"><Settings aria-hidden="true" size={20} /></button>
-      </>} />
+      <SiteNav />
+      <PataragBar onContents={() => setSheet("contents")} onSearch={() => setSheet("search")} onLook={() => setSheet("look")}
+        editor={canEdit ? { editing, onToggle: () => switchEditing(!editing), onHistory: () => setHistoryOpen(true) } : null} />
       <style>{PAPER_CSS}</style>
-      <PageHeader backTo="/" backLabel="Գլխավոր" title={TITLE} />
+      <PageHeader backTo="/" backLabel="Գլխավոր" title={TITLE} onSearch={() => setSheet("search")} />
       <p className="m-0 px-1 text-center text-[14px] leading-[1.6] text-muted">
         Սեղմեք տողի վրա՝ {mode === "ashkharhabar" ? "գրաբար բնագիրը" : "աշխարհաբար թարգմանությունը"} տեսնելու համար։ Ժողովրդի պատասխաններն ընդգծված են։
       </p>
@@ -631,10 +625,10 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
       ) : null}
 
       {canEdit && saving ? (
-        <div className="paper-sheet fixed right-[84px] bottom-[calc(var(--tg-inset-bottom,0px)+20px)] left-3 z-30 mx-auto w-fit rounded-card px-4 py-2 text-[13px] text-ink shadow-lg" role="status">{saving}</div>
+        <div className="paper-sheet fixed right-[84px] bottom-[calc(var(--tg-inset-bottom,0px)+84px)] left-3 z-30 mx-auto w-fit rounded-card px-4 py-2 text-[13px] text-ink shadow-lg" role="status">{saving}</div>
       ) : null}
       {resume ? (
-        <div className="paper-sheet fixed right-[84px] bottom-[calc(var(--tg-inset-bottom,0px)+20px)] left-3 z-20 mx-auto flex max-w-[440px] items-center gap-2 rounded-card py-1.5 pr-1.5 pl-4 text-[14px] shadow-lg" role="status">
+        <div className="paper-sheet fixed right-[84px] bottom-[calc(var(--tg-inset-bottom,0px)+84px)] left-3 z-20 mx-auto flex max-w-[440px] items-center gap-2 rounded-card py-1.5 pr-1.5 pl-4 text-[14px] shadow-lg" role="status">
           <span className="min-w-0 flex-1 text-muted">Շարունակե՞լ՝ <span className="text-ink">{sectionTitle(sectionOf(resume.row))}</span></span>
           <button type="button" className={`${segment} ${segmentOn} !flex-none px-4`} onClick={() => goTo(`r-${resume.row}`)}>Շարունակել</button>
           <button type="button" className={`${segment} !flex-none px-3`} onClick={() => setResume(null)} aria-label="Ոչ">✕</button>
@@ -787,3 +781,6 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
     </PageShell>
   );
 }
+
+// Ինչ է անում այս ֆայլը. /liturgy՝ Պատարագամատույցը (գրաբար/աշխարհաբար տողեր, մասեր, որոնում, կարգավորումներ, տիրոջ խմբագրում)։
+// Ներքևի գործիքագոտին՝ components/patarag-bar.tsx, որոնումը՝ patarag-search.tsx, խմբագրիչը՝ patarag-editor.tsx։
