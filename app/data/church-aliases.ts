@@ -40,7 +40,6 @@ export const CHURCH_ALIASES: Record<string, SearchWords> = {
     aliases: ["տոնացույց", "օրացույց", "տոներ", "պահքի օրեր", "այսօր ինչ տոն է", "ինչ տոն է", "tonacuyc", "oracuyc"],
     questions: ["այսօր ինչ տոն է", "երբ է տոնը", "այսօր պահք է"],
   },
-  "/church/hymnal": { aliases: ["շարականներ", "շարական", "հոգևոր երգեր", "sharakan"] },
   "/church/sacraments": {
     aliases: ["յոթ խորհուրդներ", "7 խորհուրդ", "խորհուրդներ", "խորհուրդ", "xorhurd"],
     questions: ["ինչ են խորհուրդները", "քանի խորհուրդ կա"],
