@@ -6,6 +6,7 @@ export default [
   route("api/search-page", "routes/search-page.ts"),
   route("api/search-suggestions", "routes/search-suggestions.ts"),
   route("api/content-version", "routes/content-version.ts"),
+  route("api/offline-changes", "routes/offline-changes.ts"),
   route("api/search-index", "routes/search-index.ts"),
   route("saved", "routes/saved.tsx"),
   route("notes", "routes/notes.tsx"),
