@@ -32,6 +32,8 @@ export type TextMark = [number, number];
 export type FindHit = {
   doc: FindDoc;
   score: number;
+  /** Հարցման բառերը տեքստում իրար կողքի, նույն հերթով։ */
+  sequence?: boolean;
   titleMarks: TextMark[];
   snippet: string;
   snippetMarks: TextMark[];
