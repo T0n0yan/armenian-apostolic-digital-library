@@ -24,7 +24,6 @@ import { listChurchAudio } from "../data/liturgy-text.server";
 import { guidePath, isGuideSlug, type Guide } from "../utils/guides";
 import { breadcrumbJsonLd, NOINDEX, seoMeta } from "../utils/seo";
 import { VesselsGallery } from "../vessels3d/gallery";
-import { BLOCK_VESSEL } from "../vessels3d/items";
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   const guide = isGuideSlug(params.section) ? await getGuide(env.DB, params.section) : null;
@@ -77,9 +76,8 @@ export default function ChurchGuide({ loaderData }: Route.ComponentProps) {
   // Որոնումից եկած՝ գտնված բառը մի պահ վառվում է և մարում (utils/find-flash.ts)
   useFindFlash(location.pathname, "main");
   const checked = guide.status === "published";
-  // Սպասքի էջում 3D ունեցող առարկայի նկարագրությունը ցուցափեղկում է. այդ բլոկները չենք կրկնում (տիրոջ որոշում, 2026-12-14),
-  // իսկ 3D չունեցողները (Սրբապատկեր, Գրակալ) մնում են սովորական բլոկ, որ չկորչեն։
-  const blocks = guide.slug === "symbols" ? guide.body.blocks.filter((block) => !BLOCK_VESSEL[block.id]) : guide.body.blocks;
+  // Սպասքի էջում միայն 3D ցուցափեղկն է. առարկայի նկարագրությունը գալիս է իր մոդելի հետ, 3D չունեցողը չի երևում (տիրոջ որոշում, 2026-12-21)
+  const blocks = guide.slug === "symbols" ? [] : guide.body.blocks;
   const faq = guide.body.faq;
   const path = `/church/${guide.slug}`;
   const situations = applyTextEdits(SITUATIONS, textEdits, "situation:", (item) => item.id).filter((item) => item.home?.startsWith(`${path}#`));

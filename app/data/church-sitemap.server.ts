@@ -16,7 +16,7 @@ export async function churchSitemapPaths(db: D1Database): Promise<SitemapPath[]>
     ...readyEtiquetteTopics().map((topic) => ({ path: `/church/etiquette/${topic.slug}`, priority: "0.6" })),
     ...guides.filter((guide) => guide.kind === "guide").flatMap((guide) => [
       { path: `/church/${guide.slug}`, changed: guide.updatedAt, priority: "0.6" },
-      ...guide.body.blocks.filter((block) => block.more).map((block) => ({ path: `/church/${guide.slug}/${block.id}`, changed: guide.updatedAt, priority: "0.5" })),
+      ...guide.body.blocks.filter((block) => block.more && guide.slug !== "symbols").map((block) => ({ path: `/church/${guide.slug}/${block.id}`, changed: guide.updatedAt, priority: "0.5" })),
     ]),
   ];
   const seen = new Set<string>();

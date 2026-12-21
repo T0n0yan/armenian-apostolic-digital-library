@@ -16,7 +16,7 @@ export async function churchIndex(db: D1Database, day: string): Promise<{ docs: 
     remember(db, "church-guides", 60_000, () => listGuides(db)),
     remember(db, "church-questions", 60_000, () => listQuestions(db)),
     remember(db, `calendar-${year}`, 600_000, () => listOverrides(db, year)).catch(() => []),
-    remember(db, "church-text-edits", 60_000, () => loadTextEdits(db, "situation:", "etiquette:")),
+    remember(db, "church-text-edits", 60_000, () => loadTextEdits(db, "situation:", "etiquette:", "vessel:")),
   ]);
   return { docs: churchDocs(guides, questions, { edits }), feasts: churchFeasts(year, overrides) };
 }
