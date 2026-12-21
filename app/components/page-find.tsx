@@ -22,7 +22,12 @@ export function PageFind({ onClose, active = true }: { onClose: () => void; acti
   useEffect(() => {
     const groups = [...document.querySelectorAll<HTMLElement>(GROUPS)].filter((group) => !group.closest("[data-find-skip]"));
     const items = [...document.querySelectorAll<HTMLElement>(ITEMS)];
-    const reset = () => { for (const element of [...groups, ...items]) element.hidden = false; };
+    // Փակ <details> բլոկը, որում բառը կա, բացվում է, որ մարդը տեքստը տեսնի. մաքրելիս նորից փակվում է։
+    const opened: HTMLDetailsElement[] = [];
+    const reset = () => {
+      for (const element of [...groups, ...items]) element.hidden = false;
+      for (const details of opened) details.open = false;
+    };
     const typed = query.trim();
     if (!typed) { reset(); setFound(null); return reset; }
     // A row shows when it has the words; a block when its own text does (title, settings) or a row in it does.
@@ -36,7 +41,12 @@ export function PageFind({ onClose, active = true }: { onClose: () => void; acti
       group.hidden = !visibleRow && !ownMatch;
       if (ownMatch) for (const item of rows) item.hidden = false;
       if (!group.hidden) count += 1;
+      if (!group.hidden && group instanceof HTMLDetailsElement && !group.open) { group.open = true; opened.push(group); }
     }
+    // Էջի վերնագիրն ու ամփոփումը (h1-ը և նրա <header>-ը) միշտ երևում են. եթե բառը այնտեղ է, «չգտնվեց» չենք գրում։
+    const title = document.querySelector("main h1");
+    const head = title?.closest("main header") ?? title;
+    if (head && matches(head, typed)) count += 1;
     setFound(count);
     document.querySelector<HTMLElement>(`${GROUPS.split(", ").map((selector) => `${selector}:not([hidden])`).join(", ")}`)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
     return reset;
@@ -53,3 +63,6 @@ export function PageFind({ onClose, active = true }: { onClose: () => void; acti
     </>
   );
 }
+
+// Ինչ է անում այս ֆայլը. վերնագրի «Փնտրել այս էջում» դաշտը (PageLayout-ը դնում է, երբ էջը սեփական որոնում չունի).
+// Թողնում է միայն այն բլոկներն ու տողերը, որոնցում բառը կա, բացում է համապատասխան փակ բլոկները։
