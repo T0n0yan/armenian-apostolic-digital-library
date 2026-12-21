@@ -19,7 +19,7 @@ export function LinkedQuestions({ groups, query }: { groups: LinkedGroup[]; quer
       <h2 className="m-0 px-1 font-noto text-xl leading-tight font-semibold text-ink" id="all-questions">Բոլոր հարցերը</h2>
       <p className="m-0 px-1 text-sm text-muted">Հարցեր «Կարգեր և վարքեր»-ի մյուս էջերից</p>
       {shown.map(({ key, title, items }) => (
-        <section key={key} className="mt-4 grid gap-2" aria-labelledby={`all-${key}`}>
+        <section key={key} className="mt-4 grid gap-2">
           <h3 className={groupTitle} id={`all-${key}`}>{title}</h3>
           <div className={`${card} overflow-hidden px-1`}>
             {items.map((item, index) => (
