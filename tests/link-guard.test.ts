@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { checkSite } from "../app/data/link-guard.server";
-import { externalLinks, looksParked, pageRedirect, problemKey, siteOf, urlsInJsonText, urlsInText } from "../app/utils/link-guard";
+import { externalLinks, frameAllowed, looksParked, pageTitle, pageRedirect, problemKey, siteOf, urlsInJsonText, urlsInText } from "../app/utils/link-guard";
 
 test("հղումները տեքստից և Telegram-ի JSON-ից", () => {
   assert.deepEqual(urlsInText("Տես https://qahana.am/am/holiday/1, (http://archive.org/x)։"), ["https://qahana.am/am/holiday/1", "http://archive.org/x"]);
@@ -60,4 +60,18 @@ test("ստուգում. վաճառվող էջ և http-ով հին կայք", asy
   };
   assert.equal((await checkSite("old.am", get)).status, "ok");
   assert.equal((await checkSite("sold.am", get)).status, "parked");
+});
+
+test("կայքի վերնագիրը և iframe-ի թույլտվությունը", () => {
+  assert.equal(pageTitle("<html><title>\n Internet Archive &amp; Books &#8212; ok</title>"), "Internet Archive & Books — ok");
+  assert.equal(pageTitle("<p>no title</p>"), "");
+  assert.equal(frameAllowed(new Headers()), true);
+  assert.equal(frameAllowed(new Headers({ "x-frame-options": "SAMEORIGIN" })), false);
+  assert.equal(frameAllowed(new Headers({ "content-security-policy": "default-src 'self'; frame-ancestors 'none'" })), false);
+  assert.equal(frameAllowed(new Headers({ "content-security-policy": "frame-ancestors *" })), true);
+});
+
+test("ստուգումը պահում է վերնագիրը և iframe-ի թույլտվությունը", async () => {
+  const get = async () => new Response("<title>Քահանա</title>", { status: 200, headers: { "x-frame-options": "DENY" } });
+  assert.deepEqual(await checkSite("qahana.am", get), { status: "ok", target: "", detail: "HTTP 200", title: "Քահանա", frameOk: false });
 });

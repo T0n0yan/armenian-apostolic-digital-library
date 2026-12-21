@@ -228,7 +228,7 @@ export default function Usage({ loaderData }: Route.ComponentProps) {
         </details>
         <div className="flex flex-wrap gap-4 px-1 text-[13px]">
           <Link className="text-gold-bright" to="/admin/media-inventory"><Database aria-hidden="true" size={14} className="mr-1 inline" />Պահեստի չօգտագործվող ֆայլերը →</Link>
-          <Link className="text-gold-bright" to="/admin/links">Արտաքին հղումների ստուգում →</Link>
+          <Link className="text-gold-bright" to="/admin/links" reloadDocument>Արտաքին հղումների ստուգում →</Link>
           <a className="text-gold-bright" href="https://dash.cloudflare.com/" target="_blank" rel="noreferrer">Cloudflare-ի ամբողջական էջը ↗</a>
           <a className="text-gold-bright" href="https://github.com/settings/billing/usage" target="_blank" rel="noreferrer">GitHub-ի ծախսը ↗</a>
         </div>

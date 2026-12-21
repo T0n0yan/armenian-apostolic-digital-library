@@ -2,14 +2,15 @@
 // արտաքին հղումները, ամեն կայքը ստուգում է մեկ անգամ (վերահղումներին առանց հետևելու) և տիրոջը գրում,
 // եթե նոր խնդիր կա։ Բովանդակությունը ինքը չի փոխում. որոշում է տերը (/admin/links)։
 import { createMaterialId } from "../../shared/telegram-bridge-contract";
-import { externalLinks, hostOf, looksParked, pageRedirect, problemKey, siteOf, STATUS_LABELS, urlsInJsonText, urlsInText, type LinkStatus } from "../utils/link-guard";
+import { externalLinks, frameAllowed, hostOf, looksParked, pageRedirect, pageTitle, problemKey, siteOf, STATUS_LABELS, urlsInJsonText, urlsInText, type LinkStatus } from "../utils/link-guard";
 import { materialPath } from "../utils/material-path";
 
 export type LinkOccurrence = { url: string; domain: string; source: string; title: string; path: string };
-export type CheckResult = { status: LinkStatus; target: string; detail: string };
+export type CheckResult = { status: LinkStatus; target: string; detail: string; title?: string; frameOk?: boolean };
 export type LinkDomainRow = {
   domain: string; approved: number; approved_target: string; approved_at: string | null; status: LinkStatus;
   target: string; detail: string; link_count: number; checked_at: string | null; notified_key: string;
+  page_title: string; frame_ok: number | null;
 };
 
 /** Մեկ ալարմում ստուգվող կայքերի թիվը (ամեն կայք՝ մինչև 6 հարցում, Worker-ի 50-ի սահմանից ցածր)։ */
@@ -121,16 +122,17 @@ export async function checkSite(domain: string, get: Fetcher = defaultFetch): Pr
     const inner = pageRedirect(body, url);
     const innerHost = inner ? hostOf(inner) : null;
     if (inner && innerHost && siteOf(innerHost) !== domain) return { status: "redirect", target: siteOf(innerHost), detail: inner.slice(0, 300) };
-    if (looksParked(body)) return { status: "parked", target: "", detail: `HTTP ${response.status}` };
-    if (response.status >= 500) return { status: "error", target: "", detail: `HTTP ${response.status}` };
-    return { status: "ok", target: "", detail: `HTTP ${response.status}` };
+    const page = { detail: `HTTP ${response.status}`, title: pageTitle(body), frameOk: frameAllowed(response.headers) };
+    if (looksParked(body)) return { status: "parked", target: "", ...page };
+    if (response.status >= 500) return { status: "error", target: "", ...page };
+    return { status: "ok", target: "", ...page };
   }
   return { status: "error", target: "", detail: "Չափազանց շատ վերահղումներ" };
 }
 
 export function saveCheck(db: D1Database, domain: string, result: CheckResult) {
-  return db.prepare("UPDATE link_domains SET status = ?, target = ?, detail = ?, checked_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE domain = ?")
-    .bind(result.status, result.target, result.detail, domain).run();
+  return db.prepare("UPDATE link_domains SET status = ?, target = ?, detail = ?, page_title = ?, frame_ok = ?, checked_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE domain = ?")
+    .bind(result.status, result.target, result.detail, result.title ?? "", result.frameOk === undefined ? null : Number(result.frameOk), domain).run();
 }
 
 /** Նոր խնդիրների մասին մեկ նամակ տիրոջը (Telegram, թիմի խումբ). նույն խնդիրը երկրորդ անգամ չի գրվում։ */
@@ -138,8 +140,14 @@ export async function notifyNewProblems(db: D1Database, site: string, send: (tex
   const { results } = await db.prepare("SELECT * FROM link_domains WHERE link_count > 0 ORDER BY domain").all<LinkDomainRow>();
   const fresh = results.filter((row) => { const key = problemKey(row); return key && key !== row.notified_key; });
   if (fresh.length) {
-    const lines = fresh.slice(0, 30).map((row) => `• ${row.domain} — ${row.status === "ok" && !row.approved ? "նոր կայք, հաստատեք" : STATUS_LABELS[row.status] ?? row.status}${row.target ? ` → ${row.target}` : ""} (${row.link_count} հղում)`);
-    const text = `⚠️ Արտաքին հղումների ստուգում (${site.replace(/^https?:\/\//u, "")})\n\n${lines.join("\n")}${fresh.length > 30 ? `\n… և ևս ${fresh.length - 30}` : ""}\n\nՈչինչ ինքնուրույն չի փոխվել. նայեք և որոշեք՝ ${site}/admin/links`;
+    // Վերևում՝ իսկական խնդիրները, իսկ մաքուր նոր կայքերը՝ մեկ տողով
+    const problems = fresh.filter((row) => problemKey(row) !== "unapproved");
+    const clean = fresh.filter((row) => problemKey(row) === "unapproved");
+    const lines = problems.slice(0, 30).map((row) => `⚠️ ${row.domain} — ${STATUS_LABELS[row.status] ?? row.status}${row.target ? ` → ${row.target}` : ""} (${row.link_count} հղում)`);
+    if (problems.length > 30) lines.push(`… և ևս ${problems.length - 30}`);
+    if (clean.length) lines.push(`✅ ${clean.length} նոր կայք, բոլորը մաքուր են (ուրիշ տեղ չեն տանում, վաճառքի/պոռնո/կազինո նշաններ չկան)՝ ${clean.slice(0, 10).map((row) => row.domain).join(", ")}${clean.length > 10 ? "…" : ""}`);
+    const head = problems.length ? "Արտաքին հղումներ. կա ուշադրության կարոտ կայք" : "Արտաքին հղումներ. խնդիր չկա";
+    const text = `${head} (${site.replace(/^https?:\/\//u, "")})\n\n${lines.join("\n")}\n\nՈչինչ ինքնուրույն չի փոխվել. նայել և հաստատել՝ ${site}/admin/links`;
     if (!await send(text)) return { sent: false, count: fresh.length };
   }
   // Հիշում ենք ներկա վիճակը (լուծված խնդիրը մաքրվում է, որ կրկնվելու դեպքում նորից գրվի)
@@ -159,6 +167,11 @@ export async function listLinkReport(db: D1Database) {
   return domains.results
     .map((row) => ({ ...row, problem: problemKey(row), links: byDomain.get(row.domain) ?? [] }))
     .sort((a, b) => Number(!a.problem) - Number(!b.problem) || a.domain.localeCompare(b.domain));
+}
+
+/** Բոլոր մաքուր (բացվող, ուրիշ տեղ չտանող) չհաստատված կայքերը՝ մեկ սեղմումով։ */
+export function approveCleanDomains(db: D1Database) {
+  return db.prepare("UPDATE link_domains SET approved = 1, approved_target = '', approved_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE approved = 0 AND status = 'ok' AND link_count > 0").run();
 }
 
 /** Տերը հաստատում է կայքը ներկա վիճակով (վերահղման դեպքում՝ նաև այդ նպատակակետը)։ */

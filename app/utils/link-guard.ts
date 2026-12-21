@@ -109,6 +109,28 @@ export function looksParked(html: string) {
   return PARKED_SIGNS.some((sign) => sign.test(html)) || ADULT_WORDS.test(visibleText(html));
 }
 
+const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", "#39": "'" };
+
+/** Էջի <title>-ը, կարճ, առանց HTML նշանների։ */
+export function pageTitle(html: string) {
+  const raw = /<title[^>]*>([\s\S]*?)<\/title>/iu.exec(html)?.[1] ?? "";
+  return raw
+    .replace(/&(#\d+|#x[\da-f]+|[a-z]+\d*);/giu, (whole, code: string) => {
+      if (code.startsWith("#x")) return String.fromCodePoint(Number.parseInt(code.slice(2), 16));
+      if (/^#\d+$/u.test(code) && code !== "#39") return String.fromCodePoint(Number(code.slice(1)));
+      return ENTITIES[code.toLowerCase()] ?? whole;
+    })
+    .replace(/\s+/gu, " ").trim().slice(0, 160);
+}
+
+/** Թույլ է տալիս արդյոք կայքը իրեն ցույց տալ ուրիշ կայքի ներսում (iframe)։ */
+export function frameAllowed(headers: Headers) {
+  if (headers.get("x-frame-options")?.trim()) return false;
+  const ancestors = /frame-ancestors([^;]*)/iu.exec(headers.get("content-security-policy") ?? "")?.[1]?.trim();
+  if (!ancestors) return true;
+  return ancestors.split(/\s+/u).some((source) => source === "*" || source === "https:" || /^https:\/\/(\*\.)?apostolic\.am$/iu.test(source));
+}
+
 /** Էջի ներսի վերահղումը (<meta http-equiv="refresh"> կամ location=…), եթե կա։ */
 export function pageRedirect(html: string, base: string) {
   const meta = /<meta[^>]+http-equiv=["']?refresh["']?[^>]*content=["'][^"']*url\s*=\s*['"]?([^"'>\s]+)/iu.exec(html);
