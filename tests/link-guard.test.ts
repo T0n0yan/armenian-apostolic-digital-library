@@ -22,6 +22,9 @@ test("վաճառվող և անպատշաճ էջերը", () => {
   assert.ok(looksParked("<h1>This domain is for sale!</h1>"));
   assert.ok(looksParked("<title>Free porn videos</title>"));
   assert.ok(!looksParked("<h1>Հայ Առաքելական Եկեղեցի</h1><p>Սուրբ Պատարագ</p>"));
+  // wikimedia.org-ի CSS-ը (սխալ նշում staging-ում, 2026-12-21)
+  assert.ok(!looksParked("<style>:root{--font-size-xxx-large:1.75rem}</style><h1>Wikimedia</h1><a class='btn-xxx'>x</a>"));
+  assert.ok(looksParked("<title>XXX videos</title><style>a{}</style>"));
   assert.equal(pageRedirect(`<meta http-equiv="refresh" content="0; url=https://spam.example/">`, "https://a.am/"), "https://spam.example/");
 });
 

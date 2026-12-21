@@ -45,7 +45,7 @@ export default function AdminLinks({ loaderData }: Route.ComponentProps) {
       <SiteNav />
       <PageHeader backTo="/admin/usage" backLabel="Կայքի վիճակը" title="Արտաքին հղումներ" />
       <div className="my-4 grid gap-3">
-        <p className="m-0">Ամեն կիրակի կայքը ստուգում է նյութերի և սրբավայրերի բոլոր արտաքին կայքերը՝ ամեն կայք մեկ անգամ։ Եթե կայքը տանում է ուրիշ տեղ, չի բացվում (դոմենի ժամկետը կարող է անցած լինել) կամ նման է վաճառվող/անպատշաճ էջի, Telegram-ի թիմի խմբում գալիս է նամակ։</p>
+        <p className="m-0">Ամեն կիրակի կայքը ստուգում է նյութերի և սրբավայրերի բոլոր արտաքին կայքերը՝ ամեն կայք մեկ անգամ։ Եթե կայքը տանում է ուրիշ տեղ, չի բացվում (դոմենի ժամկետը կարող է անցած լինել) կամ նման է վաճառվող/անպատշաճ էջի, բոտը նամակ է գրում ձեզ Telegram-ում և թիմի խմբում։</p>
         <p className="m-0">Ինքնուրույն ոչինչ չի փոխվում։ Լավ կայքը հաստատեք «Հաստատել» կոճակով. եթե հետո նրա վիճակը փոխվի, նորից կնշվի։</p>
         <Form method="post"><button className={primaryButton} type="submit" name="intent" value="check" disabled={busy}>Ստուգել հիմա</button></Form>
         {loaderData.started && <p className="m-0 text-faint">Ստուգումը սկսվեց. մի քանի րոպեից թարմացրեք էջը։</p>}

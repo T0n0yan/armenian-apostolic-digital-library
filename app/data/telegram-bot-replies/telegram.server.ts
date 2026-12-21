@@ -63,12 +63,24 @@ export async function notifyTeam(text: string, where: "places" | "contact") {
   return Boolean(posted.ok || (thread && (await send({ chat_id: relay.chat })).ok));
 }
 
-/** Հաղորդագրություն թիմի խմբի «General» թեմայում (օր.՝ կասկածելի արտաքին հղման մասին)։ */
-export async function notifyTeamGeneral(text: string) {
+/**
+ * Կարևոր նամակ տիրոջը (օր.՝ կասկածելի արտաքին հղում). բոտը գրում է տիրոջ Telegram հաշիվներին
+ * (OWNER_ACCOUNTS / CHAT_OWNER_ACCOUNTS-ի «telegram:<ID>»-ները) և թիմի խմբի «General» թեմային։
+ * Հաջող է, եթե գոնե մեկը հասավ. ձախողումները գրվում են log-ում։
+ */
+export async function notifyOwner(text: string) {
   const { token, relay } = settings();
-  if (!token || !relay) return false;
-  const posted = await callTelegram(token, "sendMessage", { chat_id: relay.chat, text: text.slice(0, 4096), link_preview_options: { is_disabled: true } });
-  return Boolean(posted.ok);
+  if (!token) { console.error("notifyOwner: bot token missing"); return false; }
+  const names = ["OWNER_ACCOUNTS", "CHAT_OWNER_ACCOUNTS"].map((name) => String((env as unknown as Record<string, unknown>)[name] ?? ""));
+  const owners = [...new Set(names.join(",").split(",").map((item) => /^telegram:(\d{1,15})$/u.exec(item.trim())?.[1]).filter((id): id is string => Boolean(id)))];
+  const targets: number[] = [...owners.map(Number), ...relay ? [relay.chat] : []];
+  let delivered = false;
+  for (const chat of targets) {
+    const posted = await callTelegram(token, "sendMessage", { chat_id: chat, text: text.slice(0, 4096), link_preview_options: { is_disabled: true } });
+    if (posted.ok) delivered = true;
+    else console.error("notifyOwner failed", chat, posted.description ?? "");
+  }
+  return delivered;
 }
 
 /** The secret Telegram sends with every webhook call, derived from the bot token. */
