@@ -741,13 +741,13 @@ flowchart LR
   RES -->|"«for sale», sedo, porn…"| R3["parked"]
   RES -->|"5xx"| R4["error"]
   RES -->|"լավ է"| R5["ok"]
-  CL --> NOTE["Նոր խնդիր → մեկ նամակ Telegram-ի թիմի խմբին (General)"]
+  CL --> NOTE["Նոր խնդիր → մեկ նամակ տիրոջը Telegram-ում (բոտից) և թիմի խմբին (General)"]
 ```
 
 - Կոդը՝ `app/data/link-guard.server.ts` (հավաքում, ստուգում, նամակ), մաքուր մասերը՝ `app/utils/link-guard.ts`, թեստեր՝ `tests/link-guard.test.ts`, էջը՝ `app/routes/admin-links.tsx` (միայն տերը)։
 - Չեն ստուգվում apostolic.am-ը և Telegram-ի հասցեները։ Նույն կայքի ներսի վերահղումը (http→https, www, ուղի) նորմալ է։ Ենթադոմենները նույն կայքն են (web.archive.org = archive.org)։
 - Խնդիր է (`problemKey`). չհաստատված նոր կայքը, ուրիշ կայք վերահղումը, unreachable/parked/error։ Տերը «Հաստատել այս վիճակով» է սեղմում. հաստատվում է հենց այդ վիճակը (`approved_target`), փոխվելիս նորից կնշվի։
-- Նույն խնդրի մասին երկրորդ նամակ չի գալիս (`notified_key`)։ Բովանդակությունը ինքնուրույն չի փոխվում։
+- Նամակը՝ `notifyOwner` (telegram.server.ts). տիրոջ `telegram:<ID>` հաշիվներին (OWNER_ACCOUNTS, CHAT_OWNER_ACCOUNTS) և խմբին։ Նույն խնդրի մասին երկրորդ նամակ չի գալիս (`notified_key`)։ Անպատշաճ բառերը փնտրվում են միայն տեսանելի տեքստում (CSS-ի «xxx-large»-ը չի բռնվում)։ Բովանդակությունը ինքնուրույն չի փոխվում։
 - Սահմաններ. ամեն Clock ալարմ՝ առավելագույնը 6 կայք (≤ 36 արտաքին հարցում, Worker-ի 50-ից ցածր), D1-ին՝ մի քանի հարցում (`json_each`)։ ~15 կայքը՝ 3–4 ալարմ շաբաթը մեկ։
 
 ## 16. Ժամացույց (Clock) և cron-ներ

@@ -6,7 +6,7 @@ import { dispatchCloudSync } from "../app/data/site-refresh.server";
 import { sendSundayBatch } from "../app/data/sunday-notify.server";
 import { sundayToAsk } from "../app/utils/liturgy";
 import { checkSite, collectLinks, notifyNewProblems, saveCheck, saveLinks, SITES_PER_RUN } from "../app/data/link-guard.server";
-import { notifyTeamGeneral } from "../app/data/telegram-bot-replies/telegram.server";
+import { notifyOwner } from "../app/data/telegram-bot-replies/telegram.server";
 
 /** How long after the last new post in the group the sync starts (posts often come in a row). */
 export const SYNC_DELAY_MS = 15 * 60_000;
@@ -82,7 +82,7 @@ export class Clock extends DurableObject<ClockEnv> {
     const rest = queue.slice(SITES_PER_RUN);
     if (rest.length) { await this.ctx.storage.put("linkQueue", rest); await this.ctx.storage.setAlarm(Date.now() + 2_000); return; }
     await this.ctx.storage.delete("linkQueue");
-    await notifyNewProblems(this.env.DB, (this.env.PUBLIC_URL ?? "https://apostolic.am").replace(/\/$/u, ""), notifyTeamGeneral);
+    await notifyNewProblems(this.env.DB, (this.env.PUBLIC_URL ?? "https://apostolic.am").replace(/\/$/u, ""), notifyOwner);
   }
 
   async alarm() {

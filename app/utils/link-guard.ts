@@ -89,17 +89,24 @@ export function externalLinks(urls: string[]) {
   return [...links].map(([url, domain]) => ({ url, domain }));
 }
 
-/** Վաճառվող/«կայանված» դոմենի և չթույլատրված բովանդակության նշաններ էջի HTML-ում։ */
+/** Վաճառվող/«կայանված» դոմենի նշաններ (ամբողջ HTML-ում, նաև script-երում)։ */
 const PARKED_SIGNS = [
   /domain\s+(?:name\s+)?(?:is|may\s+be)\s+for\s+sale/iu,
   /buy\s+this\s+domain/iu,
   /this\s+domain\s+(?:has\s+)?(?:expired|is\s+parked)/iu,
   /domain\s+parking|parked\s+(?:free|domain)|parkingcrew|bodis\.com|sedoparking|sedo\.com|dan\.com|afternic|hugedomains|undeveloped\.com|above\.com/iu,
-  /\b(?:porn|xxx|sex\s*cams?|escort|casino|betting|slots?\s+online|viagra)\b/iu,
 ];
+/** Անպատշաճ բովանդակության բառեր. միայն էջի տեսանելի տեքստում (ոչ CSS-ում. «font-size-xxx-large»-ը խնդիր չէ)։ */
+const ADULT_WORDS = /(?<![\p{L}\p{N}_-])(?:porn\w*|xxx|sex\s*cams?|escorts?|casino|betting|slots?\s+online|viagra)(?![\p{L}\p{N}_-])/iu;
+
+/** Էջի տեսանելի տեքստը. առանց style/script/noscript-ի և թեգերի։ */
+export function visibleText(html: string) {
+  const title = /<title[^>]*>([^<]*)/iu.exec(html)?.[1] ?? "";
+  return `${title} ${html.replace(/<(style|script|noscript|svg)\b[\s\S]*?<\/\1>/giu, " ").replace(/<[^>]+>/gu, " ")}`;
+}
 
 export function looksParked(html: string) {
-  return PARKED_SIGNS.some((sign) => sign.test(html));
+  return PARKED_SIGNS.some((sign) => sign.test(html)) || ADULT_WORDS.test(visibleText(html));
 }
 
 /** Էջի ներսի վերահղումը (<meta http-equiv="refresh"> կամ location=…), եթե կա։ */
