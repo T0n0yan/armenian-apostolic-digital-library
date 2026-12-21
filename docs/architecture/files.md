@@ -1,6 +1,6 @@
 ## Ֆայլերի ցուցակ
 
-Կայքի բոլոր 905 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
+Կայքի բոլոր 906 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
 
 > Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 138։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
 
@@ -469,7 +469,7 @@
 - **`app/utils/reminder-store.ts`** — Հիշեցումների վիճակը բրաուզերում։ Օգտագործում են (6)՝ `components/reminder-alarm.tsx`, `components/reminder-button.tsx`, `components/reminder-error.tsx`, `components/reminder-indicator.tsx` և ևս 2. Թեստ՝ `tests/qa-regressions.test.ts`, `tests/reminder-store.test.ts`։
 - **`app/utils/return-path.ts`** — Մուտքից հետո անվտանգ վերադարձի հասցե։ Օգտագործում են (2)՝ `auth/google.server.ts`, `routes/auth-telegram.tsx`. Թեստ՝ `tests/qa-regressions.test.ts`։
 - **`app/utils/rich-text.ts`** — Ադմինի գրած պարզ ձևավորման վերլուծություն։ Օգտագործում են (1)՝ `components/rich-text.tsx`. Թեստ՝ `tests/rich-text.test.ts`։
-- **`app/utils/scroll-lock.ts`** — Պատուհանը բաց լինելիս էջը չի ոլորվում։ Օգտագործում են (9)՝ `components/admin-rights-dialog.tsx`, `components/bottom-sheet.tsx`, `components/church-search.tsx`, `components/help-video-sheet.tsx` և ևս 5։
+- **`app/utils/scroll-lock.ts`** — Պատուհանը բաց լինելիս էջը չի ոլորվում։ Օգտագործում են (10)՝ `components/admin-rights-dialog.tsx`, `components/bottom-sheet.tsx`, `components/church-search.tsx`, `components/help-video-sheet.tsx` և ևս 6։
 - **`app/utils/search-state.ts`** — Որոնման վիճակը (բովանդակության տարբերակ)։ Օգտագործում են (3)՝ `components/search-suggestions.tsx`, `root.tsx`, `utils/local-search.ts`։
 - **`app/utils/search-suggestions.ts`** — Հաճախ որոնվող բառերը։ Օգտագործում են (2)՝ `routes/search-suggestions.ts`, `utils/local-search.ts`։
 - **`app/utils/search-validation.ts`** — Ստուգում է, որ որոնման բառը ճիշտ է գրված։ Օգտագործում են (6)՝ `hooks/use-search-submit.ts`, `routes/category-page.ts`, `routes/category.tsx`, `routes/home.tsx` և ևս 2. Թեստ՝ `tests/qa-regressions.test.ts`։
@@ -728,7 +728,7 @@
 - **`.github/workflows/staging-reset.yml`** — Staging-ը դարձնում է փոքր և մաքուր կայք։ Երբ՝ push-ից հետո։
 - **`.github/workflows/storage-report.yml`** — Պահեստի և բազայի ծավալի հաշվետվություն։ Երբ՝ ձեռքով կամ Worker-ի կանչով (workflow_dispatch)։
 
-### Բազայի migration-ներ (migrations) · 125
+### Բազայի migration-ներ (migrations) · 126
 
 - **`migrations/0001_initial_library.sql`** — Բազայի փոփոխություն («initial library»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Ստեղծում է՝ `categories`, `materials`։
 - **`migrations/0002_telegram_json_imports.sql`** — Բազայի փոփոխություն («telegram json imports»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Ստեղծում է՝ `telegram_sources`, `telegram_topics`, `telegram_imports`. Փոխում է՝ `materials`։
@@ -855,6 +855,7 @@
 - **`migrations/0123_priest_answers.sql`** — Բազայի փոփոխություն («priest answers»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Լցնում/ուղղում է՝ `guides`, `guide_questions`, `content_edits`։
 - **`migrations/0124_link_guard.sql`** — Բազայի փոփոխություն («link guard»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Ստեղծում է՝ `link_domains`, `link_occurrences`։
 - **`migrations/0125_faq_duplicates.sql`** — Բազայի փոփոխություն («faq duplicates»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Լցնում/ուղղում է՝ `guides`, `content_edits`, `guide_questions`։
+- **`migrations/0126_link_guard_preview.sql`** — Բազայի փոփոխություն («link guard preview»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Փոխում է՝ `link_domains`։
 
 ### Թեստեր (tests) · 94
 
