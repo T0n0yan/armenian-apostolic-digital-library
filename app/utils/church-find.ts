@@ -32,7 +32,9 @@ export function findInChurch(index: FindIndex, query: string): FindResult {
     seen.add(key);
     return true;
   });
-  const main = terms.filter((item) => !item.stop);
+  let main = terms.filter((item) => !item.stop);
+  // Միայն ընդհանուր բառեր («Ի՞նչ անել»)՝ դրանք էլ դառնում են հիմնական, որ արդյունք լինի։
+  if (!main.length) { for (const item of terms) item.stop = false; main = terms; }
   if (!main.length) return { hits: [], intent: null };
   const cache = new Map<string, number[]>();
   const qualities = (item: Token) => {
@@ -47,13 +49,19 @@ export function findInChurch(index: FindIndex, query: string): FindResult {
     const best = terms.map(() => 0);
     let titleBonus = 0;
     let phraseBonus = 0;
+    // Բառերը տեքստում հենց այդ հերթով, իրար կողքի («Հայր մեր»)՝ այդպիսի արդյունքները առաջ են։
+    let sequence = false;
     const titleMarks: TextMark[] = [];
     const textMarks = new Map<Field, TextMark[]>();
     for (const item of entry.fields) {
       const matched = terms.map(() => false);
-      let content = 0, covered = 0;
+      let content = 0, covered = 0, run = 0, plain = 0;
       for (const piece of item.tokens) {
         const values = qualities(piece);
+        if (terms.length > 1 && !sequence) {
+          run = values[run] ? run + 1 : values[0] ? 1 : 0;
+          if (run === terms.length) sequence = true;
+        }
         let hit = false;
         values.forEach((value, position) => {
           if (!value) return;
@@ -62,7 +70,7 @@ export function findInChurch(index: FindIndex, query: string): FindResult {
           const weighted = value * item.weight * (terms[position].stop ? 0.15 : 1);
           if (weighted > best[position]) best[position] = weighted;
         });
-        if (!piece.stop) { content++; if (hit) covered++; }
+        if (!piece.stop) { content++; if (hit) covered++; } else if (hit) plain++;
         if (hit) {
           if (item.weight === TITLE) titleMarks.push([piece.start, piece.end]);
           else if (item.weight !== ALIAS) textMarks.set(item, [...(textMarks.get(item) ?? []), [piece.start, piece.end]]);
@@ -70,7 +78,8 @@ export function findInChurch(index: FindIndex, query: string): FindResult {
       }
       if (item.weight === TITLE && matched.some((value, position) => value && !terms[position].stop)) titleBonus = 0.3;
       // Ամբողջ ձևակերպումը (վերնագիր կամ alias) համընկավ՝ մեծ բոնուս
-      if (item.phrase && content) phraseBonus = Math.max(phraseBonus, covered / content);
+      // Վերնագիր միայն ընդհանուր բառերից («Ի՞նչ անել, երբ…»)՝ հաշվում ենք դրանք։
+      if (item.phrase) phraseBonus = Math.max(phraseBonus, content ? covered / content : plain / Math.max(1, item.tokens.length));
     }
     const matchedMain = main.filter((query) => best[terms.indexOf(query)] > 0).length;
     if (!matchedMain) continue;
@@ -83,11 +92,11 @@ export function findInChurch(index: FindIndex, query: string): FindResult {
     const piece = source ? snippetAround(source.text, textMarks.get(source) ?? []) : snippetAround(fallback, []);
     const findMark = source ? textMarks.get(source)?.[0] : titleMarks[0];
     const findText = findMark ? (source ?? entry.fields[0]).text.slice(findMark[0], findMark[1]) : undefined;
-    hits.push({ doc: entry.doc, score, titleMarks, snippet: piece.text, snippetMarks: piece.marks, find: findText });
+    hits.push({ doc: entry.doc, score, sequence, titleMarks, snippet: piece.text, snippetMarks: piece.marks, find: findText });
   }
-  hits.sort((left, right) => right.score - left.score);
+  hits.sort((left, right) => Number(right.sequence) - Number(left.sequence) || right.score - left.score);
   // Մեծ մասը տառասխալով է, բայց կան ճշգրիտներ. թույլերը (երեք անգամ թույլ) դուրս
-  const top = hits[0]?.score ?? 0;
+  const top = Math.max(0, ...hits.map((hit) => hit.score));
   const list = hits.filter((hit) => hit.score >= top * 0.12);
 
   let intent: FindResult["intent"] = null;

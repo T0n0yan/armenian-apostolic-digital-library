@@ -69,4 +69,13 @@ test("որոնում. շարականները ինդեքսում են (անուն
   assert.equal(findInChurch(buildFindIndex(docs, []), "khorhurd khorin").hits[0]?.doc.href, "/church/hymnal/7");
 });
 
+test("որոնում. միայն ընդհանուր բառեր («Ի՞նչ անել») և բառերը իրար կողքի («Հայր մեր»)", () => {
+  assert.ok(findInChurch(index, "Ի՞նչ անել").hits.length > 0);
+  const docs = [
+    { href: "/a", section: "", title: "Տեր հայր", kind: "block" as const, summary: "Քահանային դիմում են «Տեր հայր»" },
+    { href: "/b", section: "", title: "Կանգնել", kind: "block" as const, body: "Պատարագի ժամանակ «Հայր մեր» աղոթքին կանգնում են" },
+  ];
+  assert.equal(findInChurch(buildFindIndex(docs, []), "Հայր մեր").hits[0]?.doc.href, "/b");
+});
+
 // Ինչ է անում այս ֆայլը. ստուգում է Կարգերի որոնման հարցման թարգմանությունը (app/utils/church-query.ts) և «Գուցե նկատի ունեիք»-ը (church-suggest.ts)։
