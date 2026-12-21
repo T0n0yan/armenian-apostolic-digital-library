@@ -1071,6 +1071,7 @@ flowchart TD
   A --> RF["«Թարմացնել կայքը» (քեշի epoch)"]
   A --> SP["Կիրակնօրյա պատուհան · Նախադիտում (ժամանակավոր)"]
   U --> MI["Մեդիայի հաշվառում (առանց ջնջելու)"]
+  U --> LG["Արտաքին հղումներ (/admin/links)"]
   A --> VM["«Որտեղից են մտնում»՝ քարտեզ<br/>Հայաստան (մարզեր + քաղաքներ) / Աշխարհ (քաղաքներ)"]
   A --> RV["Իրական այցելուներ (visitor_days)<br/>Ռոբոտներ (bot_hits)"]
 ```
@@ -1127,6 +1128,32 @@ flowchart TD
 - Օգնությունը ավտոմատ չի բացվում. տեսանյութը բեռնվում է միայն «Օգնություն» էջում ընթերցողի ընտրությունից հետո։ Պատուհանը պահում է ստեղնաշարի focus-ը ներսում, Escape-ով փակվում և focus-ը վերադարձնում բացող կոճակին։
 - Տեսանյութերը պատրաստվում են `scripts/video-guides/`-ով (README)։
 
+### Արտաքին հղումների պահակ (`/admin/links`)
+
+Ինչու. լքված կայքի դոմենը (օր.՝ armchurch.info) ժամկետանց է լինում, ուրիշն է գնում և վերահղում պոռնո/սպամ կայք։
+Ամեն կիրակի (`7 9 * * SUN` cron → Clock «links», `workers/clock.ts`).
+
+```mermaid
+flowchart LR
+  C["Կիրակի cron<br/>կամ «Ստուգել հիմա»"] --> CL["Clock «links»"]
+  CL --> COL["Հավաքել հղումները<br/>library_materials (ready) + places (published)"]
+  COL --> OCC["link_occurrences + link_domains.link_count"]
+  CL --> CHK["Ամեն կայք մեկ անգամ, 6-ական.<br/>GET https://կայք/ առանց վերահղման հետևելու"]
+  CHK --> RES{"Արդյունք"}
+  RES -->|"ուրիշ կայք է տանում"| R1["redirect"]
+  RES -->|"DNS/կապ չկա, 530"| R2["unreachable"]
+  RES -->|"«for sale», sedo, porn…"| R3["parked"]
+  RES -->|"5xx"| R4["error"]
+  RES -->|"լավ է"| R5["ok"]
+  CL --> NOTE["Նոր խնդիր → մեկ նամակ Telegram-ի թիմի խմբին (General)"]
+```
+
+- Կոդը՝ `app/data/link-guard.server.ts` (հավաքում, ստուգում, նամակ), մաքուր մասերը՝ `app/utils/link-guard.ts`, թեստեր՝ `tests/link-guard.test.ts`, էջը՝ `app/routes/admin-links.tsx` (միայն տերը)։
+- Չեն ստուգվում apostolic.am-ը և Telegram-ի հասցեները։ Նույն կայքի ներսի վերահղումը (http→https, www, ուղի) նորմալ է։ Ենթադոմենները նույն կայքն են (web.archive.org = archive.org)։
+- Խնդիր է (`problemKey`). չհաստատված նոր կայքը, ուրիշ կայք վերահղումը, unreachable/parked/error։ Տերը «Հաստատել այս վիճակով» է սեղմում. հաստատվում է հենց այդ վիճակը (`approved_target`), փոխվելիս նորից կնշվի։
+- Նույն խնդրի մասին երկրորդ նամակ չի գալիս (`notified_key`)։ Բովանդակությունը ինքնուրույն չի փոխվում։
+- Սահմաններ. ամեն Clock ալարմ՝ առավելագույնը 6 կայք (≤ 36 արտաքին հարցում, Worker-ի 50-ից ցածր), D1-ին՝ մի քանի հարցում (`json_each`)։ ~15 կայքը՝ 3–4 ալարմ շաբաթը մեկ։
+
 ## 16. Ժամացույց (Clock) և cron-ներ
 
 ```mermaid
@@ -1144,6 +1171,8 @@ flowchart LR
   CL --> J1["sync → GitHub"]
   CL --> J2["reminders → բոտ/push"]
   CL --> J3["sunday → խմբերով, մինչև ցուցակի վերջ"]
+  S --> J4
+  CL --> J4["links → արտաքին հղումների ստուգում, 6 կայք ամեն քայլում"]
 ```
 
 Ոչինչ չի աշխատում «ամեն րոպե». Clock-ը արթնանում է միայն այն պահին, երբ գործ կա (անվճար սահմանը օրական 100 000 հարցում է)։
@@ -1257,6 +1286,7 @@ erDiagram
 | **Անձնական** | `saved_materials`, `saved_verses`, `highlights`, `reading_log`, `poll_votes`, `place_visits`, `liturgy_marks`, `yearly_summaries` |
 | **Հիշեցումներ** | `reading_reminders`, `reminder_inbox`, `reminder_sound_sent`, `push_subscriptions` |
 | **Սրբավայրեր** | `places`, `place_submissions`, `bot_place_drafts`, `place_blocklist`, `place_rejected` |
+| **Արտաքին հղումներ** | `link_domains` (ամեն կայք՝ վիճակ, տիրոջ հաստատում), `link_occurrences` (որ նյութում/սրբավայրում է հղումը) |
 | **Բառարան** | `glossary_terms` |
 | **Կարգեր և վարքեր** | `etiquette_links` (կանոններին կցված հղումներ, migration 0056, «layout» իրավունք), `guides` (0057–0059, բաժինները՝ 0066, 0087), `guide_questions` և `search_misses` (0060), `calendar_days` (0061, 0086), `liturgy_lines` և `church_audio` (0062), `hymns` (0063), `question_submissions` (0064). ուղեցույցների երկրորդ տարբերակը՝ 0065 (`scripts/guides-seed/update-2.ts`). խմբագրում՝ «guides» իրավունքով |
 | **Կայք** | `site_settings` (քեշի epoch…), `site_presence` (անանուն այցեր), `search_query_aggregates`, `video_optimizations` (սեղմված տեսանյութեր), `client_errors` (բրաուզերի սխալներ, անանուն, 30 օր) |
