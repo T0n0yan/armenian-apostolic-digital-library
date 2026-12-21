@@ -440,7 +440,7 @@ flowchart LR
   Q --> AN[("search_query_aggregates<br/>ինչ են փնտրում (անանուն)")]
 ```
 
-Էջի ներսում որոնում (`page-find.tsx`). բաժնի ցուցակը նեղանում է մուտքագրելիս։
+Էջի ներսում որոնում (`page-find.tsx`). բաժնի ցուցակը նեղանում է մուտքագրելիս (`main section`, `li`, նաև `data-find-group` / `data-find` նշված բլոկները). բառը պարունակող փակ `<details>`-ը բացվում է, էջի վերնագիրը (h1 և իր `<header>`) հաշվվում է գտնված, «չգտնվեց»-ը անթափանց ֆոնով է (2026-12-21)։
 
 **Որոնման վիճակագրություն** (`app/data/search-analytics.server.ts`). հարցման տեքստը չի պահվում, միայն
 նրա HMAC-ը, օրական, 90 օր։ Բանալին՝ `SEARCH_ANALYTICS_SECRET`, մինչ այն դրվելը՝ հինը (`TELEGRAM_BRIDGE_SHARED_SECRET`)։
