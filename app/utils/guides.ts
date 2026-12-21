@@ -3,8 +3,8 @@
 // Կարգավիճակ՝ սևագիր (միայն ադմինը տեսնի) / ստուգման մեջ / հրապարակված (քահանան ստուգել է)։
 
 export type GuideStatus = "draft" | "review" | "published";
-/** Կանոն՝ Եկեղեցու սահմանած, ավանդույթ՝ ընդունված սովորություն, ժողովրդական սովորույթ՝ ոչ եկեղեցական, Խորհուրդ՝ եկեղեցական Խորհուրդ։ */
-export type GuideTag = "canon" | "tradition" | "custom" | "sacrament";
+/** Կանոն՝ Եկեղեցու սահմանած, ավանդույթ՝ ընդունված սովորություն, ժողովրդական սովորույթ՝ ոչ եկեղեցական, Խորհուրդ՝ եկեղեցական Խորհուրդ, Գլխավոր պաշտամունք՝ Սուրբ Պատարագը։ */
+export type GuideTag = "canon" | "tradition" | "custom" | "sacrament" | "worship";
 /** guide՝ էջ բլոկներով, link՝ քարտ, որը տանում է այլ էջ (Վարք եկեղեցում, Տոնացույց, Պատարագամատույց)։ */
 export type GuideKind = "guide" | "link";
 
@@ -80,6 +80,7 @@ export const GUIDE_TAGS: Record<GuideTag, { label: string; className: string }> 
   tradition: { label: "Ավանդույթ", className: "bg-[rgb(217_181_111/20%)] text-gold-bright" },
   custom: { label: "Ժողովրդական սովորույթ", className: "bg-[rgb(120_110_95/14%)] text-muted" },
   sacrament: { label: "Խորհուրդ", className: "bg-[rgb(74_120_196/16%)] text-[rgb(74_120_196)]" },
+  worship: { label: "Գլխավոր պաշտամունք", className: "bg-[rgb(150_70_90/16%)] text-[rgb(170_80_100)]" },
 };
 
 /** Ձևանմուշի դաշտերը՝ ցուցադրման կարգով (text-ը և when-ը՝ առանձին)։ */
