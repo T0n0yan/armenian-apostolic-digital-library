@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { computedFeasts, fastOn, fastPeriods, nearestSunday, todayLine, yearFeasts } from "../app/utils/church-calendar";
+import { computedFeasts, fastOn, fastPeriods, nearestSunday, plainDayLabel, todayLine, yearFeasts } from "../app/utils/church-calendar";
 
 test("շարժական տոները՝ Զատկից (2026՝ ապրիլի 5)", () => {
   const feasts = computedFeasts(2026);
@@ -72,4 +72,10 @@ test("բոլոր տասը շաբաթապահքերը և Մեծ պահքը", () =
   assert.equal(fastOn("2026-11-17"), "Հիսնակաց պահք");
   assert.equal(fastOn("2026-12-08"), "Սուրբ Հակոբի պահք");
   assert.equal(fastOn("2026-09-22"), "Վարագա Սուրբ Խաչի պահք");
+});
+
+test("տոն չունեցող կիրակին «սովորական օր» չէ", () => {
+  assert.equal(plainDayLabel("2026-12-20"), "Տիրոջ Հարության օր");
+  assert.equal(plainDayLabel("2026-12-21"), "Սովորական օր");
+  assert.equal(plainDayLabel("2026-12-21", true), "սովորական օր");
 });
