@@ -86,7 +86,7 @@ function TextParts({ text }: { text: string }) {
 }
 
 /** Բլոկի մասերը՝ ըստ իմաստի. ինչ է, ցուցակ, քայլեր, տեքստ, «Ինչու» շրջանակ։ */
-export function BlockParts({ block, hymns = 0, video }: { block: GuideBlock; hymns?: number; video?: string }) {
+export function BlockParts({ block, video }: { block: GuideBlock; video?: string }) {
   const steps = block.steps ? stepList(block.steps) : [];
   return (
     <div className="grid gap-4">
@@ -126,7 +126,6 @@ export function BlockParts({ block, hymns = 0, video }: { block: GuideBlock; hym
       {block.why ? <Frame title="Ինչո՞ւ">{paragraphs(sentences(block.why)).map((part, index) => <QuoteSentence key={index} text={part} />)}</Frame> : null}
       {block.address ? <Frame title="Ինչպե՞ս դիմել">{paragraphs(sentences(block.address)).map((part, index) => <QuoteSentence key={index} text={part} />)}</Frame> : null}
       <AnswerExtras links={block.links} video={video} />
-      {hymns ? <Link className="w-fit text-[14px] font-semibold text-gold-bright" to={`/church/hymnal?hour=${block.id}`}>Շարականներ՝ {hymns} →</Link> : null}
     </div>
   );
 }

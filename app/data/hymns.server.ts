@@ -10,17 +10,6 @@ export async function listHymns(db: D1Database, withDrafts = false) {
   return results.map(toHymn);
 }
 
-export async function getHymn(db: D1Database, id: number) {
-  const row = await db.prepare(`SELECT ${COLUMNS} FROM hymns WHERE id = ?`).bind(id).first<Row>();
-  return row ? toHymn(row) : null;
-}
-
-/** Ժամերի համար՝ քանի շարական կա (Ժամերգություններ ուղեցույցում)։ */
-export async function hymnCountsByHour(db: D1Database) {
-  const { results } = await db.prepare("SELECT hour, COUNT(*) AS count FROM hymns WHERE status != 'draft' AND hour != '' GROUP BY hour").all<{ hour: string; count: number }>();
-  return Object.fromEntries(results.map((row) => [row.hour, row.count])) as Record<string, number>;
-}
-
 export async function saveHymn(db: D1Database, hymn: Omit<Hymn, "id"> & { id?: number }, userId: string) {
   const values = [hymn.title, hymn.feast, hymn.hour, hymn.mode, hymn.performer, hymn.grabar, hymn.ashkharhabar, hymn.note, hymn.status, hymn.sort, userId];
   if (hymn.id) {
