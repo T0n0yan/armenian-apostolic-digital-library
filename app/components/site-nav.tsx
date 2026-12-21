@@ -24,8 +24,6 @@ const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : us
 
 type SiteNavProps = {
   showAdminLink?: boolean;
-  /** Էջի սեփական կլոր կոճակները՝ մենյուի կոճակի վերևում (օր.՝ Պատարագամատույցի որոնում, կարգավորումներ)։ Մենյուն բացելիս թաքնվում են։ */
-  tools?: React.ReactNode;
 };
 
 /** Երբ է վերջին անգամ բերվել բաժնի տվյալը. բրաուզերը այն պահում է 30 վրկ (`workers/app.ts`, `forClient`)։ */
@@ -58,7 +56,7 @@ const rowTileClass = "menu-tile flex min-h-12 items-center justify-center gap-2 
 // Բաժնի սալիկ մենյուում (2 սյուն)։
 const tileClass = "menu-tile relative flex min-h-[54px] items-center gap-2 rounded-control px-2 py-2 text-[12px] font-semibold text-muted no-underline outline-none hover:text-ink focus-visible:ring-3 focus-visible:ring-[rgb(217_181_111/34%)]";
 
-export const SiteNav = memo(function SiteNav({ showAdminLink = false, tools }: SiteNavProps) {
+export const SiteNav = memo(function SiteNav({ showAdminLink = false }: SiteNavProps) {
   const rootData = useRouteLoaderData<typeof rootLoader>("root");
   // Անձնական չատի չկարդացվածները՝ կենդանի (PrivateChatPresence-ից), սկզբում՝ root-ից։
   const [chatUnread, setChatUnread] = useState(rootData?.privateChat?.unread ?? 0);
@@ -324,7 +322,6 @@ export const SiteNav = memo(function SiteNav({ showAdminLink = false, tools }: S
         </div>
 
         {/* Զանգը թաքնված է նաև փակվելու ընթացքում. առաջ անմիջապես հայտնվում էր ու մենյուն վեր էր հրում։ */}
-        {tools && !isOpen && !closing ? <div className="pointer-events-auto mb-2.5 grid justify-items-center gap-2 pr-[7px]">{tools}</div> : null}
         <ReminderIndicator hidden={isOpen || closing} onOpen={() => setRemindersOpen(true)} />
         <button
           ref={triggerRef}
@@ -346,3 +343,6 @@ export const SiteNav = memo(function SiteNav({ showAdminLink = false, tools }: S
     </>
   );
 });
+
+// Ինչ է անում այս ֆայլը. կայքի ներքևի աջ անկյունի կլոր մենյուն (բաժիններ, մուտք, կարգավորումներ, հիշեցումներ)։
+// Կանչում են գրեթե բոլոր էջերը (SiteNav)։
