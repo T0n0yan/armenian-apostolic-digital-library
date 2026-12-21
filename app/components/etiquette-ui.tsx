@@ -53,7 +53,7 @@ export function SourceNote({ sources = [] }: { sources?: string[] }) {
   return (
     <footer className="mx-auto mt-7 grid max-w-[560px] gap-1.5 text-center text-[12.5px] leading-relaxed text-muted">
       {sources.length ? <p className="m-0"><span className="font-semibold">Աղբյուր. </span>{sources.map((source, index) => <span key={source}>{index ? "; " : ""}<SourceText text={source} /></span>)}</p> : null}
-      <p className="m-0">Տեքստը կազմված է Հայ Առաքելական Եկեղեցու գրքերի հիման վրա. դեռ չստուգված տեղերը նշված են «⚑ Ճշտել»։ Ձեր կոնկրետ դեպքի համար դիմեք ձեր ծխի քահանային։ Հարց ունե՞ք՝ <Link className="text-gold-bright" to="/kap">գրեք մեզ</Link>։</p>
+      <p className="m-0">Տեքստը կազմված է Հայ Առաքելական Եկեղեցու գրքերի հիման վրա։ Դեռ չստուգված տեղերը նշված են «⚑ Ճշտել» նշանով։ Ձեր կոնկրետ դեպքի համար դիմեք ձեր ծխի քահանային։ Հարց ունե՞ք՝ <Link className="text-gold-bright" to="/kap">գրեք մեզ</Link>։</p>
     </footer>
   );
 }
