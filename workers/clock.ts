@@ -5,6 +5,8 @@ import { pushKeysFrom } from "../app/data/web-push.server";
 import { dispatchCloudSync } from "../app/data/site-refresh.server";
 import { sendSundayBatch } from "../app/data/sunday-notify.server";
 import { sundayToAsk } from "../app/utils/liturgy";
+import { checkSite, collectLinks, notifyNewProblems, saveCheck, saveLinks, SITES_PER_RUN } from "../app/data/link-guard.server";
+import { notifyOwner } from "../app/data/telegram-bot-replies/telegram.server";
 
 /** How long after the last new post in the group the sync starts (posts often come in a row). */
 export const SYNC_DELAY_MS = 15 * 60_000;
@@ -27,6 +29,7 @@ type ClockEnv = {
  *   then the Telegram → cloud sync starts once for the whole batch;
  * - "reminders": set to the next reminder's minute; it sends what is due and sets itself again;
  * - "sunday": կիրակի 13:00-ին ուղարկում է կիրակնօրյա ծանուցումը խմբերով (sendSundayBatch)։
+ * - "links": կիրակի օրը ստուգում է արտաքին հղումների կայքերը, 6-ական (app/data/link-guard.server.ts)։
  */
 export class Clock extends DurableObject<ClockEnv> {
   /** Starts the sync 15 minutes after the latest call. */
@@ -59,8 +62,32 @@ export class Clock extends DurableObject<ClockEnv> {
     await this.ctx.storage.setAlarm(Date.now() + 1_000);
   }
 
+  /** Արտաքին հղումների ստուգման սկիզբը (կիրակնօրյա cron-ից կամ /admin/links էջից)։ */
+  async startLinkCheck() {
+    await this.ctx.storage.put("job", "links");
+    await this.ctx.storage.delete("linkQueue");
+    await this.ctx.storage.setAlarm(Date.now() + 1_000);
+  }
+
+  /** Մեկ քայլ. առաջինը հավաքում է հղումները, հետո ամեն ալարմ՝ 6 կայք, վերջում՝ նամակ տիրոջը։ */
+  private async linkStep() {
+    let queue = await this.ctx.storage.get<string[]>("linkQueue");
+    if (!queue) {
+      queue = await saveLinks(this.env.DB, await collectLinks(this.env.DB));
+      await this.ctx.storage.put("linkQueue", queue);
+      await this.ctx.storage.setAlarm(Date.now() + 1_000);
+      return;
+    }
+    for (const domain of queue.slice(0, SITES_PER_RUN)) await saveCheck(this.env.DB, domain, await checkSite(domain));
+    const rest = queue.slice(SITES_PER_RUN);
+    if (rest.length) { await this.ctx.storage.put("linkQueue", rest); await this.ctx.storage.setAlarm(Date.now() + 2_000); return; }
+    await this.ctx.storage.delete("linkQueue");
+    await notifyNewProblems(this.env.DB, (this.env.PUBLIC_URL ?? "https://apostolic.am").replace(/\/$/u, ""), notifyOwner);
+  }
+
   async alarm() {
     const job = await this.ctx.storage.get<string>("job");
+    if (job === "links") { await this.linkStep(); return; }
     if (job === "sunday") {
       const day = await this.ctx.storage.get<string>("sundayDay");
       if (!day || !this.env.PUBLIC_URL) return;

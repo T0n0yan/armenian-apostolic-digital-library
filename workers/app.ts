@@ -30,6 +30,8 @@ export default {
     if (controller.cron === SUNDAY_CRON) {
       const clock = (env as unknown as ClockEnv).CLOCK;
       if (clock) context.waitUntil(clock.get(clock.idFromName("sunday")).startSunday().catch((error: unknown) => console.error("sunday clock", error)));
+      // Շաբաթը մեկ՝ արտաքին հղումների ստուգում (app/data/link-guard.server.ts)։
+      if (clock) context.waitUntil(clock.get(clock.idFromName("links")).startLinkCheck().catch((error: unknown) => console.error("link check", error)));
       return;
     }
     // Once a night: posts deleted in Telegram send no update, so a full sync takes them down;

@@ -48,6 +48,7 @@ export default [
   route("api/categories/:slug/posts", "routes/category-page.ts"),
   route("admin/media-inventory", "routes/admin-media-inventory.tsx"),
   route("admin/usage", "routes/admin-usage.tsx"),
+  route("admin/links", "routes/admin-links.tsx"),
   route("admin", "routes/admin.tsx"),
   route("namak", "routes/private-chat.tsx"),
   route("admin/people", "routes/admin-people.tsx"),
