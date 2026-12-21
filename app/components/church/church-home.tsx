@@ -4,7 +4,8 @@ import type { loader } from "../../routes/church";
 import { SituationCards, TodayCard } from "../church-hub";
 import { LifeTree } from "./life-tree";
 import { ParchmentSituations } from "./parchment-situations";
-import { PriestNote, SectionRows, sectionH2 } from "./section-parts";
+import { SourceNote } from "../etiquette-ui";
+import { SectionRows, sectionH2 } from "./section-parts";
 import { useChurchSearchSheet } from "../church-search";
 import { usePreloadChurchIndex } from "./search-hooks";
 import { PageHeader, PageShell } from "../page-layout";
@@ -48,7 +49,7 @@ export function ChurchHome({ data, situations }: Props) {
       </section>
 
       {editor ? <p className="mt-5 mb-0 text-center text-sm"><Link className="inline-flex min-h-11 items-center font-semibold text-gold-bright" to="/admin/guides">Խմբագրել ուղեցույցները</Link>{" · "}<Link className="inline-flex min-h-11 items-center font-semibold text-gold-bright" to="/admin/texts">Մյուս տեքստերը</Link></p> : null}
-      <PriestNote />
+      <SourceNote />
     </PageShell>
   );
 }
