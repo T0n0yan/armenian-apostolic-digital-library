@@ -418,7 +418,12 @@
 }
 @keyframes hs-drop { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .header-search.is-floating { animation: none; } }
-.hs-note { position: absolute; top: calc(100% + 6px); left: 12px; right: 12px; margin: 0; text-align: center; font-size: 12.5px; color: var(--muted); }
+/* «Չգտնվեց» նշումը՝ անթափանց ֆոնով, որ էջը ոլորելիս տեքստի վրա չխառնվի։ */
+.hs-note {
+  position: absolute; top: calc(100% + 6px); left: 12px; right: 12px; margin: 0; padding: 6px 10px;
+  border: 1px solid var(--edge); border-radius: var(--radius-control); background: var(--sheet-bg);
+  box-shadow: 0 6px 18px rgb(20 8 24 / 16%); text-align: center; font-size: 12.5px; color: var(--muted);
+}
 /* Բացված որոնման տակ «Հետ» հղումը թաքնվում է։ */
 :has(> .header-search) > a { transition: opacity 200ms ease; }
 :has(> .header-search.is-open) > a { opacity: 0; pointer-events: none; }
