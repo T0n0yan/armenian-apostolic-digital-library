@@ -62,6 +62,14 @@ export async function notifyPlacesTeam(text: string) {
   return Boolean(posted.ok || (relay.places && (await send({ chat_id: relay.chat })).ok));
 }
 
+/** Հաղորդագրություն թիմի խմբի «General» թեմայում (օր.՝ կասկածելի արտաքին հղման մասին)։ */
+export async function notifyTeamGeneral(text: string) {
+  const { token, relay } = settings();
+  if (!token || !relay) return false;
+  const posted = await callTelegram(token, "sendMessage", { chat_id: relay.chat, text: text.slice(0, 4096), link_preview_options: { is_disabled: true } });
+  return Boolean(posted.ok);
+}
+
 /** The secret Telegram sends with every webhook call, derived from the bot token. */
 export async function webhookSecret(token: string) {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`library-webhook:${token}`));
