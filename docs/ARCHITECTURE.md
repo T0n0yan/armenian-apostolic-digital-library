@@ -745,6 +745,8 @@ flowchart LR
 ```
 
 - Կոդը՝ `app/data/link-guard.server.ts` (հավաքում, ստուգում, նամակ), մաքուր մասերը՝ `app/utils/link-guard.ts`, թեստեր՝ `tests/link-guard.test.ts`, էջը՝ `app/routes/admin-links.tsx` (միայն տերը)։
+- Էջում (migration 0126). կայքի վերնագիրը (`page_title`), կանաչ «Մաքուր է» նշում, հղումները բացվում են նոր ներդիրում, «Նայել»՝ կայքը iframe-ում (sandbox. առանց դուրս տանելու և նոր պատուհանների), «Հաստատել բոլոր մաքուր կայքերը»։ Iframe-ը արգելող կայքերի համար (`frame_ok = 0`, X-Frame-Options/frame-ancestors)՝ միայն հղում։ Կասկածելի կայքը ներսում չի բացվում։ Միայն այս էջի CSP-ում է `frame-src https:` (`workers/app.ts`), դրա համար «Կայքի վիճակը»-ից հղումը `reloadDocument` է։
+- Նամակում վերևում իսկական խնդիրներն են, մաքուր նոր կայքերը՝ մեկ տողով։
 - Չեն ստուգվում apostolic.am-ը և Telegram-ի հասցեները։ Նույն կայքի ներսի վերահղումը (http→https, www, ուղի) նորմալ է։ Ենթադոմենները նույն կայքն են (web.archive.org = archive.org)։
 - Խնդիր է (`problemKey`). չհաստատված նոր կայքը, ուրիշ կայք վերահղումը, unreachable/parked/error։ Տերը «Հաստատել այս վիճակով» է սեղմում. հաստատվում է հենց այդ վիճակը (`approved_target`), փոխվելիս նորից կնշվի։
 - Նամակը՝ `notifyOwner` (telegram.server.ts). տիրոջ `telegram:<ID>` հաշիվներին (OWNER_ACCOUNTS, CHAT_OWNER_ACCOUNTS) և խմբին։ Նույն խնդրի մասին երկրորդ նամակ չի գալիս (`notified_key`)։ Անպատշաճ բառերը փնտրվում են միայն տեսանելի տեքստում (CSS-ի «xxx-large»-ը չի բռնվում)։ Բովանդակությունը ինքնուրույն չի փոխվում։

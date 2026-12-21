@@ -68,6 +68,8 @@ export default {
     }), env);
     // Only the real address is indexed; staging and old addresses stay out of search results.
     // Վերահղմանը (www → apostolic.am) noindex չենք դնում. 301-ը բավական է, իսկ noindex-ը շփոթեցնում էր Search Console-ին։
+    // /admin/links-ի «Նայել»-ը ցույց է տալիս արտաքին կայքը iframe-ում (միայն տիրոջ էջ, sandbox-ով)։
+    if (chatPath === "/admin/links") response.headers.set("Content-Security-Policy", (response.headers.get("Content-Security-Policy") ?? "").replace(/frame-src [^;]*/u, "frame-src https:"));
     const isRedirect = response.status >= 300 && response.status < 400;
     if (new URL(request.url).hostname !== "apostolic.am" && !isRedirect) response.headers.set("X-Robots-Tag", "noindex, nofollow");
     return response;
