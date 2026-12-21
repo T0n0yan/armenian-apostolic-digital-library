@@ -58,15 +58,9 @@ test("որոնում. ադմինից խմբագրված տեքստը ինդեք�
   assert.ok(edited.some((doc) => doc.title === "Փորձնական նոր վերնագիր"));
 });
 
-test("որոնում. «Շարականներ» էջը գտնվում է նաև առանց հրապարակված շարականի", () => {
-  assert.equal(findInChurch(buildFindIndex(churchDocs([], []), []), "шаракан").hits[0]?.doc.href, "/church/hymnal");
-});
-
-test("որոնում. շարականները ինդեքսում են (անունով, տոնով, սկզբով)", () => {
-  const docs = churchDocs([], [], { hymns: [{ id: 7, title: "Խորհուրդ խորին", feast: "Պատարագ", hour: "patarag", mode: "", performer: "", grabar: "Խորհուրդ խորին անհաս անսկիզբն", ashkharhabar: "Խորին խորհուրդ" }] });
-  const hymns = findInChurch(buildFindIndex(docs, []), "sharakan").hits.map((hit) => hit.doc.href);
-  assert.ok(hymns.includes("/church/hymnal"));
-  assert.equal(findInChurch(buildFindIndex(docs, []), "khorhurd khorin").hits[0]?.doc.href, "/church/hymnal/7");
+test("որոնում. «Ճշտել» և «⚑» գտնում են ստուգելիք տեղերը", () => {
+  const docs = churchDocs([], [{ id: 5, question: "Ո՞վ կարող է կնքահայր լինել", answer: "Տղամարդ", status: "review" }]);
+  for (const query of ["Ճշտել", "⚑"]) assert.equal(findInChurch(buildFindIndex(docs, []), query).hits[0]?.doc.href, "/church/questions#q-5");
 });
 
 test("որոնում. միայն ընդհանուր բառեր («Ի՞նչ անել») և բառերը իրար կողքի («Հայր մեր»)", () => {
@@ -76,6 +70,13 @@ test("որոնում. միայն ընդհանուր բառեր («Ի՞նչ ան�
     { href: "/b", section: "", title: "Կանգնել", kind: "block" as const, body: "Պատարագի ժամանակ «Հայր մեր» աղոթքին կանգնում են" },
   ];
   assert.equal(findInChurch(buildFindIndex(docs, []), "Հայր մեր").hits[0]?.doc.href, "/b");
+});
+
+test("որոնում. Սպասքի առարկան՝ իր ?item= հղումով, 3D չունեցողը (Գրակալ)՝ ոչ", async () => {
+  const docs = churchDocs(content.guides.map(guideFromRow), []);
+  const find = (query: string) => findInChurch(buildFindIndex(docs, []), query).hits.map((hit) => hit.doc.href);
+  assert.equal(find("Խաչվառ")[0], "/church/symbols?item=khachvar-khachelutyun");
+  assert.ok(!find("Գրակալ").some((href) => href.startsWith("/church/symbols")));
 });
 
 // Ինչ է անում այս ֆայլը. ստուգում է Կարգերի որոնման հարցման թարգմանությունը (app/utils/church-query.ts) և «Գուցե նկատի ունեիք»-ը (church-suggest.ts)։

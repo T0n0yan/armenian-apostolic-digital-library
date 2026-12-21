@@ -25,8 +25,3 @@ export type Hymn = {
   grabar: string; ashkharhabar: string; note: string; status: GuideStatus; sort: number;
 };
 
-export type HymnFilter = { feast?: string; hour?: string; mode?: string };
-
-export function filterHymns<T extends Pick<Hymn, "feast" | "hour" | "mode">>(hymns: T[], filter: HymnFilter) {
-  return hymns.filter((hymn) => (!filter.feast || hymn.feast === filter.feast) && (!filter.hour || hymn.hour === filter.hour) && (!filter.mode || hymn.mode === filter.mode));
-}

@@ -1,6 +1,6 @@
 ## Ֆայլերի ցուցակ
 
-Կայքի բոլոր 897 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
+Կայքի բոլոր 894 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
 
 > Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 132։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
 
@@ -23,7 +23,7 @@
 - **`vite.config.ts`** — Կայքը հավաքելու (build) կարգավորումը. React Router, Tailwind, Cloudflare։
 - **`wrangler.jsonc`** — Cloudflare-ի կարգավորումը. Worker-ի անունը, բազաները (D1), պահեստները (R2), cron-ները, Durable Object-ները, staging և production միջավայրերը։
 
-### Էջեր և API-ներ (app/routes) · 109
+### Էջեր և API-ներ (app/routes) · 106
 
 - **`app/routes.ts`** — Հասցեների ցուցակը. որ հասցեն որ ֆայլն է բացում։ Նոր էջը նախ գրվում է այստեղ։
 - **`app/routes/about.tsx`** — «Մեր մասին» էջը։ Հասցե՝ `/mer-masin`։
@@ -63,9 +63,6 @@
 - **`app/routes/church-candles.ts`** — API. 3D եկեղեցում «Վառել մոմ» (անանուն, օրը մեկ անգամ)։ Հասցե՝ `/api/church-candles`։
 - **`app/routes/church-guide-detail.tsx`** — Մեկ ուղեցույցի բլոկի էջը։ Հասցե՝ `/church/:section/:block`։
 - **`app/routes/church-guide.tsx`** — Ուղեցույցների ենթաբաժնի էջը (օր.՝ Խորհուրդներ)։ Հասցե՝ `/church/:section`։
-- **`app/routes/church-hymn.tsx`** — Մեկ շարականի էջը։ Հասցե՝ `/church/hymnal/:id`։
-- **`app/routes/church-hymns-redirect.ts`** — Հին հասցեն (/church/sharakanner) տանում է նորին (/church/hymnal)։ Հասցե՝ `/church/sharakanner/:id?`։
-- **`app/routes/church-hymns.tsx`** — Շարակնոցը. շարականները ըստ ժամերգության։ Հասցե՝ `/church/hymnal`։
 - **`app/routes/church-icon-upload.ts`** — 3D խմբագրիչ. սրբապատկերի նկարի վերբեռնում։ Հասցե՝ `/api/church-icon`։
 - **`app/routes/church-index-api.ts`** — API. «Կարգեր և վարքեր»-ի ամբողջ ինդեքսը (JSON), բրաուզերում որոնելու համար։ Հասցե՝ `/api/church-index`։
 - **`app/routes/church-media.ts`** — Պատարագի և շարականների ձայնագրությունները R2-ից։ Հասցե՝ `/church-media/:file`։
@@ -148,7 +145,7 @@
 - **`app/data/church-models.server.ts`** — Սրբավայրերի 3D մոդելները. սևագիր, հրապարակված տարբերակ, պատմություն։ Օգտագործում են (3)՝ `routes/admin-church-model.tsx`, `routes/church-3d.tsx`, `routes/place.tsx`. Աղյուսակներ՝ `church_model_versions`, `church_models`, `places`. Թեստ՝ `tests/church-model.test.ts`։
 - **`app/data/church-sections.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (6)՝ `data/church-sitemap.server.ts`, `data/content-edit-groups.ts`, `data/linked-questions.server.ts`, `routes/church-questions.tsx` և ևս 2. Թեստ՝ `tests/guides.test.ts`։
 - **`app/data/church-sitemap.server.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `routes/sitemap.ts`։
-- **`app/data/church.ts`** — «Կարգեր և վարքեր»-ի վերնագրերը և ենթաբաժինների ցանկը։ Օգտագործում են (15)՝ `components/church/church-home.tsx`, `routes/church-calendar.tsx`, `routes/church-guide-detail.tsx`, `routes/church-guide.tsx` և ևս 11։
+- **`app/data/church.ts`** — «Կարգեր և վարքեր»-ի վերնագրերը և ենթաբաժինների ցանկը։ Օգտագործում են (13)՝ `components/church/church-home.tsx`, `routes/church-calendar.tsx`, `routes/church-guide-detail.tsx`, `routes/church-guide.tsx` և ևս 9։
 - **`app/data/clergy-questions-notify.server.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `routes/church-questions.tsx`. Աղյուսակներ՝ `site_settings`։
 - **`app/data/client-errors.server.ts`** — Բրաուզերի սխալների անանուն պահպանում և ամփոփում ադմինի համար։ Օգտագործում են (2)՝ `routes/admin-usage.tsx`, `routes/client-error.ts`. Աղյուսակներ՝ `client_errors`. Թեստ՝ `tests/client-errors.test.ts`։
 - **`app/data/clock.server.ts`** — «Ժամացույցին» (Clock) ասում է՝ սինք անել 15 րոպե հետո կամ հիշեցում ուղարկել։ Օգտագործում են (2)՝ `routes/reminders.ts`, `routes/telegram-webhook.ts`։
@@ -172,11 +169,11 @@
 - **`app/data/guides.server.ts`** — Ուղեցույցները բազայից. կարդալ, պահել, ջնջել։ Օգտագործում են (7)՝ `data/church-index.server.ts`, `data/church-sitemap.server.ts`, `data/linked-questions.server.ts`, `routes/admin-guide.tsx` և ևս 3. Աղյուսակներ՝ `guides`։
 - **`app/data/help-videos.server.ts`** — Օգնության տեսանյութերի ցանկը և ֆայլերը (site_settings-ում)։ Օգտագործում են (4)՝ `routes/admin-help-video.ts`, `routes/admin-help.tsx`, `routes/help-videos-api.ts`, `routes/help.tsx`. Աղյուսակներ՝ `site_settings`։
 - **`app/data/highlights.server.ts`** — Տեքստում նշումները (պահված խոսք, հարց) բազայում։ Օգտագործում են (4)՝ `data/material-page.server.ts`, `routes/highlights-api.ts`, `routes/saved-verses.ts`, `routes/saved.tsx`. Աղյուսակներ՝ `highlights`. Թեստ՝ `tests/highlights.test.ts`։
-- **`app/data/hymns.server.ts`** — Շարականները բազայից։ Օգտագործում են (6)՝ `data/church-index.server.ts`, `data/church-sitemap.server.ts`, `routes/admin-hymns.tsx`, `routes/church-guide.tsx` և ևս 2. Աղյուսակներ՝ `hymns`։
+- **`app/data/hymns.server.ts`** — Շարականները բազայից։ Օգտագործում են (1)՝ `routes/admin-hymns.tsx`. Աղյուսակներ՝ `hymns`։
 - **`app/data/image-thumb.server.ts`** — Նկարների փոքրացված տարբերակները (քարտերի համար)։ Օգտագործում են (4)՝ `data/cloud-media.server.ts`, `data/media-url.server.ts`, `routes/og-card.ts`, `routes/place-media.ts`. Թեստ՝ `tests/image-thumbnails.test.ts`։
 - **`app/data/life-tree-layout.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `components/church/life-tree.tsx`։
 - **`app/data/linked-questions.server.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `components/church/linked-questions.tsx`, `routes/church-questions.tsx`։
-- **`app/data/liturgy-text.server.ts`** — Պատարագի տեքստի տողերը և ձայնի ժամերը բազայում։ Օգտագործում են (8)՝ `routes/admin-church-audio.ts`, `routes/admin-guide.tsx`, `routes/admin-hymns.tsx`, `routes/admin-questions.tsx` և ևս 4. Աղյուսակներ՝ `church_audio`։
+- **`app/data/liturgy-text.server.ts`** — Պատարագի տեքստի տողերը և ձայնի ժամերը բազայում։ Օգտագործում են (6)՝ `routes/admin-church-audio.ts`, `routes/admin-guide.tsx`, `routes/admin-hymns.tsx`, `routes/admin-questions.tsx` և ևս 2. Աղյուսակներ՝ `church_audio`։
 - **`app/data/liturgy.server.ts`** — Կիրակնօրյա հարցը, պատասխանները և «Իմ ամիսը / Իմ տարին» ամփոփումը։ Օգտագործում են (5)՝ `data/retention.server.ts`, `data/sunday-notify.server.ts`, `routes/my-summary-api.ts`, `routes/my-year.tsx` և ևս 1. Աղյուսակներ՝ `app_users`, `highlights`, `library_materials`, `library_topics`, `liturgy_marks`, `place_visits`, `places`, `push_subscriptions`, `reading_log`, `saved_materials`, `user_settings`, `yearly_summaries`. Թեստ՝ `tests/liturgy-db.test.ts`։
 - **`app/data/material-content.server.ts`** — Տեքստի մաքրում և որոնման համար նորմալացում։ Օգտագործում են (2)՝ `data/saved-materials/hydrate.server.ts`, `data/saved-materials/store.server.ts`։
 - **`app/data/material-detail.server.ts`** — Մեկ նյութի ամբողջ տվյալները էջի համար (տեքստ, մեդիա, կայքում կցված ձայնագրություններ)։ Օգտագործում են (11)՝ `components/material-media.tsx`, `components/telegram-content.tsx`, `data/material-page.server.ts`, `data/og-cards.server.ts` և ևս 7։
@@ -281,7 +278,7 @@
 - **`app/components/edit-text-link.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `components/church/situation-steps.tsx`, `routes/etiquette-topic.tsx`։
 - **`app/components/error-page.tsx`** — Սխալի էջը («Էջը չգտնվեց» և այլն)։ Օգտագործում են (25)՝ `root.tsx`, `routes/admin-calendar.tsx`, `routes/admin-church-model.tsx`, `routes/admin-glossary.tsx` և ևս 21։
 - **`app/components/etiquette-rule.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `routes/etiquette-topic.tsx`։
-- **`app/components/etiquette-ui.tsx`** — «Վարք եկեղեցում»-ի պիտակներ և պատկերակներ։ Օգտագործում են (13)՝ `components/church/linked-questions.tsx`, `components/church/section-parts.tsx`, `routes/admin-guide.tsx`, `routes/admin-guides.tsx` և ևս 9։
+- **`app/components/etiquette-ui.tsx`** — «Վարք եկեղեցում»-ի պիտակներ և պատկերակներ։ Օգտագործում են (11)՝ `components/church/linked-questions.tsx`, `components/church/section-parts.tsx`, `routes/admin-guide.tsx`, `routes/admin-guides.tsx` և ևս 7։
 - **`app/components/glossary-layer.tsx`** — Տեքստում բառարանի բառերը ընդգծում է և սեղմելիս բացում բացատրությունը։ Օգտագործում են (1)՝ `root.tsx`։
 - **`app/components/glossary-term-form.tsx`** — Բառարանի բառի խմբագրման ձևը (ադմին)։ Օգտագործում են (2)՝ `components/glossary-term-sheet.tsx`, `routes/admin-glossary.tsx`։
 - **`app/components/glossary-term-sheet.tsx`** — Բառարանի բառի բացատրության պատուհանը։ Օգտագործում են (1)՝ `components/highlight-layer.tsx`։
@@ -304,7 +301,7 @@
 - **`app/components/notes-panel.tsx`** — «Իմ նշումները» ներդիրը։ Օգտագործում են (1)՝ `routes/saved.tsx`։
 - **`app/components/offline-bar.tsx`** — «Համացանց չկա» գոտին։ Օգտագործում են (1)՝ `root.tsx`։
 - **`app/components/page-find.tsx`** — Էջի ներսում որոնում (ցանկը նեղացնում է)։ Օգտագործում են (1)՝ `components/page-layout.tsx`։
-- **`app/components/page-layout.tsx`** — Էջի ընդհանուր շրջանակ, վերնագիր, դատարկ վիճակ։ Օգտագործում են (50)՝ `components/church/church-home.tsx`, `components/error-page.tsx`, `components/page-skeleton.tsx`, `components/section-header.tsx` և ևս 46։
+- **`app/components/page-layout.tsx`** — Էջի ընդհանուր շրջանակ, վերնագիր, դատարկ վիճակ։ Օգտագործում են (48)՝ `components/church/church-home.tsx`, `components/error-page.tsx`, `components/page-skeleton.tsx`, `components/section-header.tsx` և ևս 44։
 - **`app/components/page-skeleton.tsx`** — Ամեն էջի կմախքը, մինչ էջը կբեռնվի։ Օգտագործում են (1)՝ `components/navigation-progress.tsx`։
 - **`app/components/patarag-editor.tsx`** — Պատարագամատույցի խմբագրման գործիքները (տողի կոճակներ, խմբագրման պատուհան, պատմություն)։ Օգտագործում են (1)՝ `routes/patarag.tsx`։
 - **`app/components/patarag-notes.tsx`** — Պատարագի նոտաները (ABC նոտագրությունից)։ Օգտագործում են (1)՝ `routes/patarag.tsx`։
@@ -360,9 +357,9 @@
 - **`app/components/search-suggestions.tsx`** — Որոնման առաջարկների ցանկը։ Օգտագործում են (3)՝ `components/section-header.tsx`, `routes/home.tsx`, `routes/search.tsx`։
 - **`app/components/section-header.tsx`** — Բաժնի գլուխը (նկար, անուն, որոնում)։ Օգտագործում են (4)՝ `components/page-skeleton.tsx`, `routes/category.tsx`, `routes/home.tsx`, `routes/saved.tsx`։
 - **`app/components/settings-panel.tsx`** — Կարգավորումների վահանակը։ Օգտագործում են (2)՝ `components/site-nav.tsx`, `routes/settings.tsx`։
-- **`app/components/share-button.tsx`** — «Կիսվել» կոճակը (հղում, պատճենել, նկարով)։ Օգտագործում են (8)՝ `components/highlight-layer.tsx`, `components/material-action-sheet.tsx`, `components/places-map/buttons.tsx`, `components/story-editor.tsx` և ևս 4։
+- **`app/components/share-button.tsx`** — «Կիսվել» կոճակը (հղում, պատճենել, նկարով)։ Օգտագործում են (9)՝ `components/highlight-layer.tsx`, `components/material-action-sheet.tsx`, `components/places-map/buttons.tsx`, `components/story-editor.tsx` և ևս 5։
 - **`app/components/sign-in-sheet.tsx`** — Մուտքի պատուհանը (Telegram, Google)։ Օգտագործում են (3)՝ `components/highlight-layer.tsx`, `components/places-map/buttons.tsx`, `routes/places.tsx`։
-- **`app/components/site-nav.tsx`** — Կայքի մենյուն։ Օգտագործում են (46)՝ `components/church/church-home.tsx`, `components/error-page.tsx`, `routes/about.tsx`, `routes/admin-calendar.tsx` և ևս 42։
+- **`app/components/site-nav.tsx`** — Կայքի մենյուն։ Օգտագործում են (44)՝ `components/church/church-home.tsx`, `components/error-page.tsx`, `routes/about.tsx`, `routes/admin-calendar.tsx` և ևս 40։
 - **`app/components/story-color-picker.tsx`** — Story-ի գույնի ընտրիչ։ Օգտագործում են (1)՝ `components/story-editor.tsx`։
 - **`app/components/story-editor.tsx`** — «Նկարով կիսվել»-ի խմբագիրը։ Օգտագործում են (2)՝ `components/highlight-layer.tsx`, `components/share-button.tsx`։
 - **`app/components/sunday-prompt.tsx`** — Կիրակնօրյա հարցի պատուհանը։ Օգտագործում են (1)՝ `root.tsx`։
@@ -404,13 +401,13 @@
 - **`app/utils/graphics-tier.ts`** — ⚠ Բացատրություն դեռ չկա։
 - **`app/utils/guide-input.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `data/guides.server.ts`, `routes/admin-guide.tsx`. Թեստ՝ `tests/guides.test.ts`։
 - **`app/utils/guide-more.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `data/linked-questions.server.ts`, `routes/church-guide-detail.tsx`։
-- **`app/utils/guide-old-ids.ts`** — Ուղեցույցների հին id-ները նորերին։ Օգտագործում են (2)՝ `routes/church-guide-detail.tsx`, `routes/church-hymns-redirect.ts`։
+- **`app/utils/guide-old-ids.ts`** — Ուղեցույցների հին id-ները նորերին։ Օգտագործում են (1)՝ `routes/church-guide-detail.tsx`։
 - **`app/utils/guide-view.ts`** — Ուղեցույցի տեքստը մասերի բաժանելը (քայլեր, ցուցակ, մեջբերում)։ Օգտագործում են (2)՝ `components/guide-parts.tsx`, `routes/church-guide.tsx`։
-- **`app/utils/guides.ts`** — Ուղեցույցների տիպերը և կանոնները։ Օգտագործում են (25)՝ `components/answer-extras.tsx`, `components/guide-parts.tsx`, `components/links-editor.tsx`, `data/church-docs.ts` և ևս 21. Թեստ՝ `tests/church-find.test.ts`, `tests/church-query.test.ts`, `tests/guides.test.ts`։
+- **`app/utils/guides.ts`** — Ուղեցույցների տիպերը և կանոնները։ Օգտագործում են (24)՝ `components/answer-extras.tsx`, `components/guide-parts.tsx`, `components/links-editor.tsx`, `data/church-docs.ts` և ևս 20. Թեստ՝ `tests/church-find.test.ts`, `tests/church-query.test.ts`, `tests/guides.test.ts`։
 - **`app/utils/help-videos.ts`** — Օգնության տեսանյութերի լռելյայն ցանկը և տիպերը։ Օգտագործում են (6)՝ `components/help-video-sheet.tsx`, `data/help-videos.server.ts`, `routes/admin-help-video.ts`, `routes/admin-help.tsx` և ևս 2. Թեստ՝ `tests/help-videos.test.ts`։
 - **`app/utils/highlight-dom.ts`** — Էջի տեքստը և նշման դիրքերը (DOM-ում)։ Օգտագործում են (1)՝ `components/highlight-layer.tsx`։
 - **`app/utils/highlights.ts`** — Նշումների տիպերը և սահմանները։ Օգտագործում են (7)՝ `components/highlight-layer.tsx`, `components/highlight-sheet.tsx`, `components/notes-panel.tsx`, `data/highlights.server.ts` և ևս 3. Թեստ՝ `tests/highlights.test.ts`։
-- **`app/utils/hymns.ts`** — Շարականների ժամերը և ձայնեղանակները։ Օգտագործում են (5)՝ `data/church-docs.ts`, `data/hymns.server.ts`, `routes/admin-hymns.tsx`, `routes/church-hymn.tsx` և ևս 1. Թեստ՝ `tests/liturgy-text.test.ts`։
+- **`app/utils/hymns.ts`** — Շարականների ժամերը և ձայնեղանակները։ Օգտագործում են (2)՝ `data/hymns.server.ts`, `routes/admin-hymns.tsx`. Թեստ՝ `tests/liturgy-text.test.ts`։
 - **`app/utils/image-magic.ts`** — Նկարի իսկական տեսակը առաջին բայթերով (անվտանգության համար)։ Օգտագործում են (4)՝ `data/photo-normalize.server.ts`, `data/place-web.server.ts`, `routes/admin-place.tsx`, `routes/story-upload.ts`. Թեստ՝ `tests/image-magic.test.ts`։
 - **`app/utils/image-webp.ts`** — Նկարը WebP դարձնելը և փոքրացնելը բրաուզերում։ Օգտագործում են (3)՝ `routes/admin-place.tsx`, `routes/admin-places.tsx`, `utils/photo-upload.ts`։
 - **`app/utils/last-place.ts`** — «Որտեղ էիք կանգնել». վերջին կարդացածը ամեն բաժնում։ Օգտագործում են (2)՝ `components/continue-reading.tsx`, `routes/category.tsx`. Թեստ՝ `tests/highlights.test.ts`։
@@ -471,7 +468,7 @@
 - **`app/utils/search-suggestions.ts`** — Հաճախ որոնվող բառերը։ Օգտագործում են (2)՝ `routes/search-suggestions.ts`, `utils/local-search.ts`։
 - **`app/utils/search-validation.ts`** — Ստուգում է, որ որոնման բառը ճիշտ է գրված։ Օգտագործում են (6)՝ `hooks/use-search-submit.ts`, `routes/category-page.ts`, `routes/category.tsx`, `routes/home.tsx` և ևս 2. Թեստ՝ `tests/qa-regressions.test.ts`։
 - **`app/utils/sections.ts`** — Բաժինների միակ ցանկը. նոր բաժին ավելացնելիս գրվում է այստեղ։ Օգտագործում են (8)՝ `components/page-skeleton.tsx`, `data/cloud-library.server.ts`, `data/materials.server.ts`, `routes/category.tsx` և ևս 4։
-- **`app/utils/seo.ts`** — Google-ի և կիսվելու տվյալները (վերնագիր, նկարագրություն, նկար)։ Օգտագործում են (28)՝ `data/media-url.server.ts`, `routes/about.tsx`, `routes/auth-telegram.tsx`, `routes/category.tsx` և ևս 24. Թեստ՝ `tests/material-path.test.ts`, `tests/search-quality.test.ts`, `tests/search-visibility.test.ts`։
+- **`app/utils/seo.ts`** — Google-ի և կիսվելու տվյալները (վերնագիր, նկարագրություն, նկար)։ Օգտագործում են (26)՝ `data/media-url.server.ts`, `routes/about.tsx`, `routes/auth-telegram.tsx`, `routes/category.tsx` և ևս 22. Թեստ՝ `tests/material-path.test.ts`, `tests/search-quality.test.ts`, `tests/search-visibility.test.ts`։
 - **`app/utils/smooth-details.ts`** — Բացվող քարտերի սահուն բացում/փակում։ Օգտագործում են (13)՝ `components/church/linked-questions.tsx`, `components/church/section-parts.tsx`, `components/etiquette-rule.tsx`, `routes/admin-usage.tsx` և ևս 9։
 - **`app/utils/story-backgrounds.ts`** — «Նկարով կիսվել»-ի ֆոները։ Օգտագործում են (4)՝ `components/story-editor.tsx`, `utils/story-render/draw-page.ts`, `utils/story-render/layout.ts`, `utils/story-render/paint.ts`։
 - **`app/utils/story-layout.ts`** — Story-ի տեքստի դասավորությունը տողերով և էջերով։ Օգտագործում են (8)՝ `components/story-editor.tsx`, `routes/material.tsx`, `utils/story-backgrounds.ts`, `utils/story-render/assets.ts` և ևս 4. Թեստ՝ `tests/story-layout.test.ts`։
@@ -503,7 +500,7 @@
 
 ### Մուտք և իրավունքներ (app/auth) · 15
 
-- **`app/auth/admin.server.ts`** — Ով է ադմին և ինչ իրավունքներ ունի (տերը՝ ամեն ինչ)։ Օգտագործում են (44)՝ `auth/guides-admin.server.ts`, `data/material-page.server.ts`, `data/private-chat.server.ts`, `root.tsx` և ևս 40։
+- **`app/auth/admin.server.ts`** — Ով է ադմին և ինչ իրավունքներ ունի (տերը՝ ամեն ինչ)։ Օգտագործում են (42)՝ `auth/guides-admin.server.ts`, `data/material-page.server.ts`, `data/private-chat.server.ts`, `root.tsx` և ևս 38։
 - **`app/auth/admin/access.server.ts`** — Cloudflare Access-ի կարգավորումը և բանալիները։ Օգտագործում են (1)՝ `auth/admin/require.server.ts`։
 - **`app/auth/admin/cookie.server.ts`** — Ադմինի մենյուի cookie-ն։ Օգտագործում են (1)՝ `auth/admin.server.ts`։
 - **`app/auth/admin/owner.server.ts`** — Տիրոջ հաշիվները (OWNER_ACCOUNTS) և կապված հաշիվները։ Օգտագործում են (2)՝ `auth/admin.server.ts`, `auth/admin/require.server.ts`. Աղյուսակներ՝ `account_links`, `app_users`։
@@ -545,7 +542,7 @@
 - **`app/vessels3d/aghavni.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `vessels3d/viewer.ts`։
 - **`app/vessels3d/assets.json`** — Սպասքի 3D մոդելների ֆայլերի ցանկը։ Օգտագործում են (1)՝ `vessels3d/viewer.ts`։
 - **`app/vessels3d/gallery.tsx`** — «Եկեղեցական սպասք՝ 3D» ցուցափեղկը։ Օգտագործում են (1)՝ `routes/church-guide.tsx`։
-- **`app/vessels3d/items.ts`** — Սպասքի ցանկը և բացատրությունները։ Օգտագործում են (4)՝ `data/content-edit-groups.ts`, `routes/church-guide.tsx`, `vessels3d/gallery.tsx`, `vessels3d/viewer.ts`. Թեստ՝ `tests/church-query.test.ts`։
+- **`app/vessels3d/items.ts`** — Սպասքի ցանկը և բացատրությունները։ Օգտագործում են (4)՝ `data/church-docs.ts`, `data/content-edit-groups.ts`, `vessels3d/gallery.tsx`, `vessels3d/viewer.ts`. Թեստ՝ `tests/church-query.test.ts`։
 - **`app/vessels3d/masnatup2.json`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `vessels3d/masnatup2.ts`։
 - **`app/vessels3d/masnatup2.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `vessels3d/viewer.ts`։
 - **`app/vessels3d/silver.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `vessels3d/viewer.ts`։

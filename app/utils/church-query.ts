@@ -50,7 +50,8 @@ function synonymWord(word: string) {
  * (դրանք այլ լեզվի բառեր են, ոչ թե տառադարձված հայերեն, և պատահական արդյունքներ կտային)։
  */
 export function churchQuery(query: string) {
-  let text = ` ${foreignPlain(query).replace(/[^\p{L}\p{N}՛՜՞\s]/gu, " ").replace(/\s+/g, " ")} `;
+  // «⚑» նշանը որոնվում է որպես «Ճշտել» (ստուգելիք տեղերը)
+  let text = ` ${foreignPlain(query.replace(/⚑/gu, " ճշտել ")).replace(/[^\p{L}\p{N}՛՜՞\s]/gu, " ").replace(/\s+/g, " ")} `;
   let translated = false;
   for (const [phrase, armenian] of FOREIGN_PHRASES) {
     if (text.includes(` ${phrase} `)) { text = text.replace(` ${phrase} `, ` ${armenian} `); translated = true; }

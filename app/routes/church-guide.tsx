@@ -20,12 +20,10 @@ import divider2 from "../assets/divider2.webp";
 import { ShareButton } from "../components/share-button";
 import { blockLead } from "../utils/guide-view";
 import { onSummaryClick } from "../utils/smooth-details";
-import { hymnCountsByHour } from "../data/hymns.server";
 import { listChurchAudio } from "../data/liturgy-text.server";
 import { guidePath, isGuideSlug, type Guide } from "../utils/guides";
 import { breadcrumbJsonLd, NOINDEX, seoMeta } from "../utils/seo";
 import { VesselsGallery } from "../vessels3d/gallery";
-import { BLOCK_VESSEL } from "../vessels3d/items";
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   const guide = isGuideSlug(params.section) ? await getGuide(env.DB, params.section) : null;
@@ -35,7 +33,6 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   // Սևագիրը տեսնում է միայն խմբագիրը։
   if (guide.status === "draft" && !editor) throw new Response("Not Found", { status: 404 });
   // Ժամերգություններ. ամեն ժամի տակ՝ նրա շարականների հղումը։
-  const hymns = guide.slug === "hours" ? await hymnCountsByHour(env.DB).catch(() => ({})) : {};
   const media = await listChurchAudio(env.DB, `gvideo-${guide.slug}--`).catch(() => new Map<string, { url: string }>());
   const videos = Object.fromEntries([...media].map(([id, file]) => [id.slice(`gvideo-${guide.slug}--`.length), file.url]));
   // Նախորդը / Հաջորդը՝ նույն ենթավերնագրի մեջ
@@ -43,7 +40,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   const at = group.findIndex((item) => item.slug === guide.slug);
   const near = (item?: Guide): GuideNeighbor => item ? { title: item.title, path: guidePath(item) } : null;
   const textEdits = await loadTextEdits(env.DB, "situation:", "vessel:");
-  return { textEdits, guide, editor, hymns: hymns as Record<string, number>, videos, prev: at > 0 ? near(group[at - 1]) : null, next: at >= 0 ? near(group[at + 1]) : null };
+  return { textEdits, guide, editor, videos, prev: at > 0 ? near(group[at - 1]) : null, next: at >= 0 ? near(group[at + 1]) : null };
 }
 
 export function meta({ loaderData }: Route.MetaArgs) {
@@ -73,15 +70,14 @@ function jump(id: string) {
 
 /** «Կարգեր և վարքեր»-ի ուղեցույցի էջ (Յոթ խորհուրդներ, Հիշատակության օրեր և այլն)։ */
 export default function ChurchGuide({ loaderData }: Route.ComponentProps) {
-  const { guide, editor, hymns, videos, prev, next, textEdits } = loaderData;
+  const { guide, editor, videos, prev, next, textEdits } = loaderData;
   const location = useLocation();
   const hash = decodeURIComponent(location.hash.slice(1));
   // Որոնումից եկած՝ գտնված բառը մի պահ վառվում է և մարում (utils/find-flash.ts)
   useFindFlash(location.pathname, "main");
   const checked = guide.status === "published";
-  // Սպասքի էջում 3D ունեցող առարկայի նկարագրությունը ցուցափեղկում է. այդ բլոկները չենք կրկնում (տիրոջ որոշում, 2026-12-14),
-  // իսկ 3D չունեցողները (Սրբապատկեր, Գրակալ) մնում են սովորական բլոկ, որ չկորչեն։
-  const blocks = guide.slug === "symbols" ? guide.body.blocks.filter((block) => !BLOCK_VESSEL[block.id]) : guide.body.blocks;
+  // Սպասքի էջում միայն 3D ցուցափեղկն է. առարկայի նկարագրությունը գալիս է իր մոդելի հետ, 3D չունեցողը չի երևում (տիրոջ որոշում, 2026-12-21)
+  const blocks = guide.slug === "symbols" ? [] : guide.body.blocks;
   const faq = guide.body.faq;
   const path = `/church/${guide.slug}`;
   const situations = applyTextEdits(SITUATIONS, textEdits, "situation:", (item) => item.id).filter((item) => item.home?.startsWith(`${path}#`));
@@ -116,9 +112,9 @@ export default function ChurchGuide({ loaderData }: Route.ComponentProps) {
             </summary>
             <div className="guide-card-body grid gap-4 px-5 pb-4">
               <span aria-hidden="true" className="h-px bg-[linear-gradient(90deg,transparent,rgb(176_125_46/40%),transparent)]" />
-              <BlockParts block={block} hymns={hymns[block.id]} video={videos[block.id]} />
+              <BlockParts block={block} video={videos[block.id]} />
               {block.more ? <Link className="w-fit text-[14px] font-semibold text-gold-bright" to={`${path}/${block.id}`}>Մանրամասն →</Link> : null}
-              <div className="flex justify-center"><ShareButton className={share} pageUrl={`${path}#${block.id}`} label /></div>
+              <div className="flex justify-center"><ShareButton className={share} pageUrl={`${path}#${block.id}`} label exact /></div>
             </div>
           </details>
         ))}
@@ -139,7 +135,7 @@ export default function ChurchGuide({ loaderData }: Route.ComponentProps) {
                 </summary>
                 <div className="guide-card-body grid gap-2 px-3 pb-3">
                   <p className="reading-body m-0 text-[14.5px] leading-[1.65] text-ink">{item.a}</p>
-                  <ShareButton className={`${share} justify-self-end text-[12.5px]`} pageUrl={`${path}#faq-${index}`} label />
+                  <ShareButton className={`${share} justify-self-end text-[12.5px]`} pageUrl={`${path}#faq-${index}`} label exact />
                 </div>
               </details>
             ))}

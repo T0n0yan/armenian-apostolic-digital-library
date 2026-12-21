@@ -5,12 +5,21 @@ import { useLocation } from "react-router";
 import { DoorOpen, Pause, Play, RotateCcw } from "lucide-react";
 import { Corner, FullscreenButton, canvasButton } from "../church3d/canvas-tools";
 import { groupTitle } from "../components/etiquette-ui";
+import { ShareButton } from "../components/share-button";
 import { BLOCK_VESSEL, VESSEL_GROUPS, type VesselId } from "./items";
 import { applyTextEdits, type TextEdits } from "../utils/content-edits";
 import "./vessels.css";
 import type { VesselViewer } from "./viewer";
 
-const flag = "w-fit rounded-chip bg-[rgb(178_72_63/12%)] px-2 py-0.5 text-[11.5px] font-bold text-danger";
+const share = "inline-flex w-fit items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-semibold text-gold-bright hover:bg-[rgb(217_181_111/12%)]";
+const isVessel = (value: string | null): value is VesselId => !!value && VESSEL_GROUPS.some((item) => item.variants.some((variant) => variant.id === value));
+/** Ընտրված առարկան հասցեում (?item=), առանց էջը վերաբեռնելու. այդ հղումով ուղարկվածը բացում է հենց այն։ */
+const remember = (next: VesselId) => {
+  const url = new URL(window.location.href);
+  url.searchParams.set("item", next);
+  url.hash = "";
+  window.history.replaceState(window.history.state, "", url);
+};
 
 export function VesselsGallery({ edits }: { edits?: TextEdits }) {
   // Տիրոջ խմբագրումները (/admin/texts, «vessel:<key>»)
@@ -27,21 +36,22 @@ export function VesselsGallery({ edits }: { edits?: TextEdits }) {
   const group = groups.find((item) => item.key === groupKey) ?? groups[0];
   const variant = group.variants.find((item) => item.id === id) ?? group.variants[0];
   // «Բեռնվում է»-ն միանգամից (սեղմելու պահին), որ մարդը տեսնի՝ ինչ-որ բան է կատարվում։
-  const show = (next: VesselId) => { if (next !== id) { setLoading(true); setId(next); } };
+  const show = (next: VesselId) => { remember(next); if (next !== id) { setLoading(true); setId(next); } };
   const pick = (key: VesselId) => { setGroupKey(key); show(key); };
 
-  // Որոնումից եկած հղումը (/church/symbols#censer)՝ բացում է այդ առարկան և բեմը բերում էկրան
+  // Հղումից եկած առարկան (/church/symbols?item=burvar, հին՝ #censer)՝ բացում է այն և բեմը բերում էկրան
   // (նաև երբ մարդը արդեն այս էջում է և որոնումից ընտրում է մեկ այլ առարկա)
-  const { hash } = useLocation();
+  const { hash, search, key } = useLocation();
   useEffect(() => {
-    const target = BLOCK_VESSEL[decodeURIComponent(hash.slice(1))];
+    const item = new URLSearchParams(search).get("item");
+    const target = isVessel(item) ? item : BLOCK_VESSEL[decodeURIComponent(hash.slice(1))];
     if (!target) return;
     const owner = VESSEL_GROUPS.find((item) => item.key === target || item.variants.some((variant) => variant.id === target));
     if (owner) setGroupKey(owner.key);
     // Նույն առարկան է՝ «Բեռնվում է» չդնել (դիտիչը չի վերաբեռնվի, և նշանը կմնար անվերջ)
     setId((current) => { if (current !== target) setLoading(true); return target; });
     cardRef.current?.scrollIntoView({ block: "center" });
-  }, [hash]);
+  }, [hash, search, key]);
 
   useEffect(() => {
     let cancelled = false;
@@ -118,11 +128,12 @@ export function VesselsGallery({ edits }: { edits?: TextEdits }) {
 
       <div className="paper-panel rounded-card grid gap-1.5 px-4 py-3">
         <h3 className="m-0 font-noto text-[18px] font-semibold text-ink">{group.title}</h3>
-        <span className={flag}>⚑ Ճշտել</span>
-        <p className="reading-body m-0 text-[14.5px] leading-[1.65] text-ink">{group.text.replace(/\s*⚑\s*Ճշտել\.?/gu, "")}</p>
+        <p className="reading-body m-0 text-[14.5px] leading-[1.65] text-ink">{group.text}</p>
+        <ShareButton className={share} pageUrl={`/church/symbols?item=${variant.id}`} label exact />
       </div>
     </section>
   );
 }
 
-// Ինչ է անում այս ֆայլը. «Եկեղեցական սպասք՝ 3D» ցուցափեղկը (/church/symbols)՝ 3D դիտիչ, առարկաների ցանկ, տարբերակներ, նկարագրություն։
+// Ինչ է անում այս ֆայլը. «Եկեղեցական սպասք՝ 3D» ցուցափեղկը (/church/symbols)՝ 3D դիտիչ, առարկաների ցանկ, տարբերակներ, նկարագրություն,
+// ընտրվածի հղումը (?item=) և «Կիսվել» կոճակը։ Կանչում է church-guide.tsx-ը։
