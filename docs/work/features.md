@@ -6,7 +6,6 @@
 Հերթականությունը (տիրոջ որոշում). Կարգեր և վարքեր → Սպասք → Պատարագամատույց → 3D եկեղեցիներ։
 
 - **Կարգեր և վարքեր (վերամշակում)** — `feat/spiritual-guide`, միայն staging։ Աուդիտ (նկարներ), հետո քայլ առ քայլ տիրոջ հետ։
-- **Հեռախոսի քեշ** — `feat/offline-cache` (main-ից), միայն staging։ Բացված էջը պահվում է, թարմանում է միայն փոխվածը (`/api/offline-changes`), «Ինտերնետը բացակայում է» էջը հանված է։ Պռոդ՝ տիրոջ խոսքով։
 
 ## Հերթ
 
@@ -54,6 +53,7 @@ Main-ից, միայն իր ֆայլերով + `claude/epic-dirac-eps7ml`-ի «ս
   ⚠ `sections.ts`-ը main-ում դեռ չկա. եթե Աստվածաշունչը production գնա Ուղեցույցից առաջ, բաժինը գրել main-ի հին ձևով կամ նախ միայն `sections.ts`-ը առանձին `feat/` ճյուղով հանել main։
 
 ## Արված
+- 2026-12-21 — Հեռախոսի քեշ (production, [PR #337](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/337)). բացված էջը պահվում է հեռախոսում, թարմանում է միայն փոխվածը (`/api/offline-changes`), «Ինտերնետը բացակայում է» էջը հանված է։
 - 2026-12-16 — Գլխավոր էջի վերնագիր և նկարագրություն (LinkedIn/Telegram քարտ). «Apostolic.am — Հայաստանյայց Առաքելական Սուրբ Եկեղեցուն նվիրված», նոր նկարագրություն («…առցանց հարթակ՝ աղոթքներով, եկեղեցական կարգերով…»), կիսվելու նկարում՝ «Սուրբ» (`og-image.png?v=4`)։ Ճյուղ `fix/home-title` → staging և production ([#330](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/330), [#331](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/331))։
 - 2026-12-15 — Գլխավոր էջ. «Հայաստանյայց Առաքելական Սուրբ Եկեղեցուն նվիրված», հեռախոսում՝ մեկ տողով (պռոդ, https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/328)։
 - 2026-12-12 Մյուռոնաթափ աղունիկ՝ 3D (`feat/vessels-aghavni`) — staging-ում, տերը ընդունեց։ Հնեցված արծաթ, թևերը բացված, ոտքերը՝ ճանկերով գնդի վրա։ Production՝ միայն տիրոջ խոսքով։
@@ -61,9 +61,9 @@ Main-ից, միայն իր ֆայլերով + `claude/epic-dirac-eps7ml`-ի «ս
 - 2026-12-10 — Տեքստում խմբի գրառման Telegram-ի հղումը կայքում բացում է կայքի էջը (`/post/<id>`), Telegram-ի շեղ տառերը կայքում էլ են շեղ։ Ճյուղ `fix/telegram-links-italic` → staging և production ([#256](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/256))։
 - 2026-12-10 — Սաղմոսները իրար հետևից. 3 վրկ օղակ կոճակի շուրջը և «Հաջորդը՝ Սաղմոս N · Չեղարկել», ներքևի գոտում էլ, նույն նվագարկիչով (iPhone, կողպված էկրան), ⏮ ⏭ կողպված էկրանին։ Ճյուղ `feat/psalm-autoplay` → staging և production ([#255](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/255), [#257](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/257))։
 - 2026-12-04 — Կարգեր և վարքեր, 2-րդ փուլ (միայն staging). «Տառաչափ»-ը մեծացնում է ամբողջ UI-ը (`--ui-scale`, 12–22), կոմպակտ իրավիճակների քարտեր (մեծ տառաչափով 1 սյունակ), դեսքթոփի հավասար սյունակներ, կոմպակտ «Այսօր», h3 խմբեր, փակ մենյուն DOM-ում չկա, ՀՏՀ-ի «- » ցուցակները՝ ul/li, որոնման focus և «Փնտրել ամբողջ կայքում», տոնացույցի ընդգծում/կրճատ ամսաթիվ/հաջորդ տարի, `/church/when/<id>` առանձին էջեր։ Ճյուղ `feat/church-ux` → `feat/spiritual-guide` → staging։
-- 2026-12-04 — Կարգեր և վարքեր (աուդիտ, միայն staging). «Ի՞նչ է պատահել» 7 քարտ, «Այսօր» քարտ հաջորդ տոնով, բաժինները միշտ բաց, 5 ՀՏՀ, `/church/when` մեկ ձևանմուշով, նոր որոնում բրաուզերում (լատինատառ, արմատ, տառասխալ, aliases, տոնի/իրավիճակի քարտ, 66 թեստ), տոնացույցի #օր և ավտո-scroll, «← Հետ» ամբողջ կայքում, rem սանդղակ, կոնտրաստ ≥4,5:1, focus, մենյուի անուններ։ Ճյուղ `feat/church-ux` → `feat/spiritual-guide` → staging։
 
 ## Կարևոր մյուսների համար
+- 2026-12-21. Հեռախոսը (`public/sw.js`) նյութերի էջերը պահում է, մինչև `/api/offline-changes`-ը ասի, որ փոխվել են. Worker-ի պատասխանները կրում են `X-Content-Version`/`X-Build`։ Նոր հանրային էջի բաժին ավելացնելիս տես `keptUntilChanged` (`docs/ARCHITECTURE.md`, «Հեռախոսի քեշ»)։
 - 2026-12-15 — `feat/spiritual-guide`-ի «Պատարագ և ժամերգություններ» բաժինը հղվում է `/liturgy` (Պատարագամատույց, `feat/pataragamatuyc-s0nmy0`), իսկ `/church/liturgy`-ն մեջբերում է գրքից (0089–0090). Կարգեր և վարքերը պռոդ՝ Պատարագամատույցի հետ միասին, կամ հղումը հանել։
 - 2026-12-14 — Ճյուղերի մաքրում. staging = main + `fix/dialog-focus-android-audio` + `docs/architecture-map` + `feat/church-vessels` (իր մեջ՝ `feat/spiritual-guide`) + `feat/pataragamatuyc-s0nmy0` + `feat/church-3d`։ **Staging-ում ուղղակի commit մի արեք**. փոխեք բաժնի ճյուղը, հետո merge staging։ Migrations 0054–0076 զբաղված են այս ճյուղերում, main-ում՝ մինչև 0084. նորը՝ 0085-ից։
 - 2026-12-10 — Migrations 0077–0079 զբաղված են (production). նորը՝ 0080-ից։ Նոր ռոբոտ ճանաչելու համար՝ տող `app/utils/bots.ts`-ում։ Այցելուի օրական նշանը՝ `root.tsx` (`library-visit-day`). նոր «այցի» հարցումներ մի ավելացրեք, օգտագործեք այն։
