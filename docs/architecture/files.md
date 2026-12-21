@@ -545,7 +545,7 @@
 - **`app/vessels3d/aghavni.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `vessels3d/viewer.ts`։
 - **`app/vessels3d/assets.json`** — Սպասքի 3D մոդելների ֆայլերի ցանկը։ Օգտագործում են (1)՝ `vessels3d/viewer.ts`։
 - **`app/vessels3d/gallery.tsx`** — «Եկեղեցական սպասք՝ 3D» ցուցափեղկը։ Օգտագործում են (1)՝ `routes/church-guide.tsx`։
-- **`app/vessels3d/items.ts`** — Սպասքի ցանկը և բացատրությունները։ Օգտագործում են (4)՝ `data/church-docs.ts`, `data/content-edit-groups.ts`, `vessels3d/gallery.tsx`, `vessels3d/viewer.ts`. Թեստ՝ `tests/church-query.test.ts`։
+- **`app/vessels3d/items.ts`** — Սպասքի ցանկը և բացատրությունները։ Օգտագործում են (4)՝ `data/content-edit-groups.ts`, `routes/church-guide.tsx`, `vessels3d/gallery.tsx`, `vessels3d/viewer.ts`. Թեստ՝ `tests/church-query.test.ts`։
 - **`app/vessels3d/masnatup2.json`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `vessels3d/masnatup2.ts`։
 - **`app/vessels3d/masnatup2.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `vessels3d/viewer.ts`։
 - **`app/vessels3d/silver.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `vessels3d/viewer.ts`։
