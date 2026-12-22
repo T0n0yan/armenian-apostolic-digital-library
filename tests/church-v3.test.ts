@@ -3,7 +3,7 @@ import test from "node:test";
 import { contrast, CREAM } from "../app/church-v3/color";
 import { buildDecks, buildMoments } from "../app/church-v3/decks.server";
 import { layoutFor, LONGEST_WORD } from "../app/church-v3/layout";
-import { changeWords, EASE, reveal, stepSpring, wordAt, type Word } from "../app/church-v3/motion";
+import { changeWords, EASE, stepSpring, wordAt, type Word } from "../app/church-v3/motion";
 import { arrivalIndex, childView, nextRead, parentView, viewFromPath, viewPath } from "../app/church-v3/path";
 import { planeCorners } from "../app/church-v3/renderer";
 import { wheelPull } from "../app/church-v3/wheel";
@@ -116,7 +116,7 @@ test("v3. սովորական մկնիկ. մեկ չխկոցը մեկ նկար է,
   assert.equal(run([...tail, [40, -120, tail[tail.length - 1][2] + 16]]), run(tail));
 });
 
-test("v3. դեսկթոփում տեքստը փոխվում է մեկ անգամ՝ միանգամից վերջնականին", () => {
+test("v3. տեքստը փոխվում է մեկ անգամ՝ միանգամից վերջնականին", () => {
   const start: Word[] = [{ index: 0, way: "in", at: -1e9, alpha: 1, y: 0, end: 0 }];
   const words = changeWords(start, 3, 0, 1000);
   assert.deepEqual(words.map(({ index, way }) => [index, way]), [[0, "out"], [3, "in"]], "1-ը և 2-ը չեն երևում");
@@ -144,10 +144,6 @@ test("v3. «Ի՞նչ անել, երբ…»-ի տողերը տանում են գ�
     assert.ok(steps.length && to.startsWith("/church/"));
     if (inside) assert.deepEqual(viewFromPath(viewPath(inside, decks).replace("/church/v3/", ""), decks), inside);
   }
-});
-
-test("v3. հեռախոսում երկու սլայդի տեքստ երբեք իրար վրա չեն", () => {
-  for (let at = 0; at <= 1; at += 0.02) assert.ok(reveal(at) * reveal(1 - at) < 0.001);
 });
 
 test("v3. հեռախոսում երևում է 3 նկար՝ կես վերևինը, ամբողջ հիմնականը, հաջորդը ապակու հետևում", () => {

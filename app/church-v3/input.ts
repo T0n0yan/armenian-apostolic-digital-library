@@ -1,7 +1,7 @@
 import { useEffect, useRef, type RefObject } from "react";
 import { WHEEL_END, wheelPull } from "./wheel";
 
-type Handlers = { step: (by: number) => void; pull: (units: number) => void; land: (by: number) => void; drag: (pixels: number) => void; release: () => void; tap: (x: number, y: number) => void; hover: (x: number, y: number, on: boolean) => void };
+type Handlers = { step: (by: number) => void; pull: (units: number) => void; land: (by: number) => void; drag: (pixels: number) => void; release: (speed: number) => void; tap: (x: number, y: number) => void; hover: (x: number, y: number, on: boolean) => void };
 
 /**
  * Անիվ և trackpad՝ որքան քաշում ես, այնքան նկար (wheel.ts). ստեղներ՝ մեկ-մեկ. մատ՝ կողքի (դեսկթոփում նաև վեր-վար)։
@@ -42,12 +42,12 @@ export function useDeckInput(area: RefObject<HTMLElement | null>, active: boolea
       live.current.handlers.step(by);
     };
 
-    let held: { id: number; x: number; y: number; at: number; axis: "x" | "y" | null } | null = null;
+    let held: { id: number; x: number; y: number; axis: "x" | "y" | null; trail: { at: number; by: number }[] } | null = null;
     let swiped = 0;
     const onDown = (event: PointerEvent) => {
       if (event.pointerType === "mouse" && (!live.current.spacing().mouse || event.button)) return;
       if (!event.isPrimary) return;
-      held = { id: event.pointerId, x: event.clientX, y: event.clientY, at: event.timeStamp, axis: null };
+      held = { id: event.pointerId, x: event.clientX, y: event.clientY, axis: null, trail: [] };
     };
     const onMove = (event: PointerEvent) => {
       if (event.pointerType === "mouse" && !held) { live.current.handlers.hover(event.clientX, event.clientY, true); return; }
@@ -61,13 +61,18 @@ export function useDeckInput(area: RefObject<HTMLElement | null>, active: boolea
         if (axis === "x" && Math.abs(dy) > Math.abs(dx) * 1.2) { held = null; return; }
         element.setPointerCapture?.(event.pointerId);
       }
-      live.current.handlers.drag(held.axis === "x" ? dx : dy);
+      const by = held.axis === "x" ? dx : dy;
+      // Վերջին 80 մվրկ-ն է պետք. դրանից է երևում, թե մատն ինչ արագությամբ է պոկվում
+      held.trail = [...held.trail.filter(({ at }) => event.timeStamp - at < 80), { at: event.timeStamp, by }];
+      live.current.handlers.drag(by);
     };
     const onUp = (event: PointerEvent) => {
       if (!held || held.id !== event.pointerId) return;
       if (held.axis) {
         swiped = event.timeStamp;
-        live.current.handlers.release();
+        const [first, last] = [held.trail[0], held.trail[held.trail.length - 1]];
+        const fresh = event.type === "pointerup" && last && event.timeStamp - last.at < 80 && last.at > first.at;
+        live.current.handlers.release(fresh ? (last.by - first.by) / (last.at - first.at) : 0);
       }
       held = null;
     };

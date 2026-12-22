@@ -30,10 +30,7 @@ export const smooth = (low: number, high: number, value: number) => {
 
 export type Spring = { value: number; speed: number; target: number };
 
-/** Հեռախոսում տեքստը գնում է նկարի հետ և կես ճանապարհին մարում է։ */
-export const reveal = (away: number) => clamp(1 - Math.abs(away) * 2);
-
-/** Մեկ սլայդի տեքստը դեսկթոփում. `alpha`՝ որքան է երևում, `y`՝ որքան է շեղված (px)։ */
+/** Մեկ սլայդի տեքստը. `alpha`՝ որքան է երևում, `y`՝ որքան է շեղված (px)։ */
 export type Word = { index: number; way: "in" | "out"; at: number; alpha: number; y: number; end: number };
 const OUT = 320;
 const IN = 850;

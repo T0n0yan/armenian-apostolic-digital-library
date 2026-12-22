@@ -2,7 +2,7 @@
 import { paintArt, type ArtId, type ArtKind } from "./art";
 import { CREAM, luminance, readPalette, rgb, type Rgb } from "./color";
 import { cardPlace, cardSize, measureLayout, RADIUS, titlePlace, titleStyle, wheelStep, type Layout, type Pose } from "./layout";
-import { changeWords, clamp, EASE, mix, reveal, smooth, stepSpring, wordAt, type Spring, type Word } from "./motion";
+import { changeWords, clamp, EASE, mix, smooth, stepSpring, wordAt, type Spring, type Word } from "./motion";
 import { depth, sectionIndex } from "./path";
 import { createRenderer, planeCorners, type Label, type Plane, type Renderer, type Scene } from "./renderer";
 import type { Decks, Slide, View } from "./types";
@@ -15,6 +15,10 @@ const FADE_OUT = 260;
 const FADE_IN = [340, 480] as const;
 const FLIP = 1100;
 const IDLE_AFTER = 14_000;
+/** Որքան է տևում սլայդի փոխվելը (տեքստը՝ 350 + 850 մվրկ, քարտը՝ FLIP)։ */
+const CHANGE = 1250;
+/** Արագ, կարճ հպումը (px/մվրկ) նույնպես մեկ նկար է, ինչպես մկնիկի մեկ չխկոցը։ */
+const FLICK = 0.3;
 
 export class Director {
   layout: Layout;
@@ -61,7 +65,7 @@ export class Director {
   /** Որ սլայդի վրա ենք կանգնած (կամ դեպի որն ենք գնում). քաշելիս չի փոխվում, մինչև բաց չթողնես։ */
   private index = 0;
   private pulling = false;
-  /** Դեսկթոփի տեքստերը (motion.ts, changeWords)։ */
+  /** Սլայդների տեքստերը (motion.ts, changeWords)։ */
   private words: Word[] = [];
   /** Դեսկթոփի շրջվող քարտը. ամեն փոփոխությունը կես պտույտ է։ */
   private flip = { turns: 0, from: 0, at: -1e9, sides: [0, 0] };
@@ -197,7 +201,7 @@ export class Director {
     const wanted = this.index + slides;
     const inside = clamp(wanted, 0, last);
     const beyond = Math.abs(wanted - inside) * this.layout.gap;
-    const give = this.layout.upright ? (Math.log(1 + beyond) * 8) / this.layout.gap : Math.min(0.34, beyond / this.layout.gap);
+    const give = Math.min(0.34, beyond / this.layout.gap);
     this.spring("").target = inside + Math.sign(wanted - inside) * give;
     this.pulling = true;
     this.touch();
@@ -210,8 +214,11 @@ export class Director {
   drag(pixels: number) { this.pull(-(pixels * this.lead) / this.layout.gap); }
   private get lead() { return this.layout.width < 1200 ? 2.5 : 1.8; }
 
-  /** Մատը բարձրացավ. կանգնել մոտակա նկարի վրա։ */
-  release() { return clamp(Math.round(this.spring("").target), 0, this.decks[""].length - 1); }
+  /** Մատը բարձրացավ (`speed`՝ ինչ արագությամբ, px/մվրկ). կանգնել մոտակա նկարի վրա։ */
+  release(speed = 0) {
+    const near = Math.round(this.spring("").target);
+    return clamp(near === this.index && Math.abs(speed) > FLICK ? near - Math.sign(speed) : near, 0, this.decks[""].length - 1);
+  }
 
   /** Քարտի անկյունը հիմա։ */
   private angle(now: number) { return mix(this.flip.from, this.flip.turns * Math.PI, EASE.flip(clamp((now - this.flip.at) / FLIP))); }
@@ -338,7 +345,7 @@ export class Director {
   }
 
   /** Տեքստը կամ քարտը դեռ փոխվում է։ */
-  private changing(now: number) { return now - this.flip.at < FLIP; }
+  private changing(now: number) { return now - this.flip.at < CHANGE; }
 
   /** Ոչինչ չի շարժվում (թեթև լողալուց բացի)՝ կարելի է գործ անել։ */
   private get calm() {
@@ -383,8 +390,8 @@ export class Director {
       return t < 1;
     });
     let moving = this.tweens.length > 0;
-    for (const spring of this.springs.values()) moving = (this.layout.upright ? stepSpring(spring, seconds, 270, 40) : stepSpring(spring, seconds)) || moving;
-    moving ||= !this.layout.upright && this.changing(now); // շրջվող քարտը միայն դեսկթոփում է
+    for (const spring of this.springs.values()) moving = stepSpring(spring, seconds) || moving;
+    moving ||= this.changing(now);
     this.light = mix(this.light, this.lightTarget, 1 - Math.exp(-seconds * 6));
     if (Math.abs(this.light - this.lightTarget) > 0.002) moving = true;
     // Հեռախոսում կանգնած ժամանակ ոչինչ չի լողում՝ մարտկոցը չի ծախսվում
@@ -409,12 +416,8 @@ export class Director {
     this.renderer?.resize(this.layout, this.ratio);
   }
 
-  /** Որքան է երևում `index` սլայդի տեքստը և որքան է շեղված. հեռախոսում գնում է նկարի հետ, դեսկթոփում փոխվում է մեկ անգամ։ */
+  /** Որքան է երևում `index` սլայդի տեքստը և որքան է շեղված. փոխվում է մեկ անգամ՝ միանգամից վերջնականին։ */
   private word(index: number, now: number) {
-    if (this.layout.upright) {
-      const away = index - this.spring("").value;
-      return { alpha: reveal(away), x: 0, y: away * 36 };
-    }
     const word = this.words.find((item) => item.index === index);
     return word ? { x: 0, ...wordAt(word, now) } : { alpha: 0, x: 0, y: 0 };
   }
