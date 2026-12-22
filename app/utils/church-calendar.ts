@@ -168,8 +168,8 @@ export function todayLine(day: string, overrides: CalendarOverride[] = []) {
 export const MONTHS = ["Հունվար", "Փետրվար", "Մարտ", "Ապրիլ", "Մայիս", "Հունիս", "Հուլիս", "Օգոստոս", "Սեպտեմբեր", "Հոկտեմբեր", "Նոյեմբեր", "Դեկտեմբեր"];
 export const WEEKDAYS = ["Կիրակի", "Երկուշաբթի", "Երեքշաբթի", "Չորեքշաբթի", "Հինգշաբթի", "Ուրբաթ", "Շաբաթ"];
 export const weekdayName = (day: string) => WEEKDAYS[weekday(day)];
-/** Տոն և պահք չունեցող օրը. կիրակին երբեք «սովորական» չէ (Տիրոջ Հարության օր)։ */
-export const plainDayLabel = (day: string, inSentence = false) => (weekday(day) === 0 ? "Տիրոջ Հարության օր" : inSentence ? "սովորական օր" : "Սովորական օր");
+/** Տոն և պահք չունեցող օրը. կիրակին երբեք «սովորական» չէ՝ «Տերունի տոն» (քահանայի պատասխան, 2026-12-22)։ */
+export const plainDayLabel = (day: string, inSentence = false) => (weekday(day) === 0 ? "Տերունի տոն" : inSentence ? "սովորական օր" : "Սովորական օր");
 /** Շաբաթվա օրվա կրճատ անունը (օրացույցի նեղ սյունակի համար)։ */
 export const WEEKDAYS_SHORT = ["կիր.", "երկ.", "երք.", "չրք.", "հնգ.", "ուրբ.", "շբթ."];
 export const weekdayShort = (day: string) => WEEKDAYS_SHORT[weekday(day)];
