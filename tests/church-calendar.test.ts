@@ -75,7 +75,7 @@ test("բոլոր տասը շաբաթապահքերը և Մեծ պահքը", () =
 });
 
 test("տոն չունեցող կիրակին «սովորական օր» չէ", () => {
-  assert.equal(plainDayLabel("2026-12-20"), "Տիրոջ Հարության օր");
+  assert.equal(plainDayLabel("2026-12-20"), "Տերունի տոն");
   assert.equal(plainDayLabel("2026-12-21"), "Սովորական օր");
   assert.equal(plainDayLabel("2026-12-21", true), "սովորական օր");
 });
