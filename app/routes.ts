@@ -92,6 +92,7 @@ export default [
   route("church", "routes/church.tsx"),
   route("church/v1", "routes/church-v1.tsx"), // փորձնական տարբերակ՝ մագաղաթով
   route("church/v2", "routes/church-v2.tsx"), // փորձնական տարբերակ՝ կենաց ծառով
+  route("church/v3/*", "routes/church-v3.tsx"), // փորձնական տարբերակ՝ լիաէկրան 3D սլայդեր (app/church-v3)
   route("church/etiquette", "routes/etiquette.tsx"),
   route("church/questions", "routes/church-questions.tsx"),
   route("church/calendar", "routes/church-calendar.tsx"),
