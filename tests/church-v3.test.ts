@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { contrast, CREAM } from "../app/church-v3/color";
-import { buildDecks } from "../app/church-v3/decks.server";
+import { buildDecks, buildMoments } from "../app/church-v3/decks.server";
 import { layoutFor, LONGEST_WORD } from "../app/church-v3/layout";
 import { EASE, stepSpring } from "../app/church-v3/motion";
 import { arrivalIndex, childView, nextRead, parentView, viewFromPath, viewPath } from "../app/church-v3/path";
 import { wheelGate } from "../app/church-v3/wheel";
+import { SITUATIONS } from "../app/data/situations";
 import { CHURCH_SECTIONS } from "../app/data/church-sections";
 
 const decks = buildDecks(CHURCH_SECTIONS);
@@ -30,6 +31,12 @@ test("v3. ներս, հետ, հաջորդը", () => {
   const section = childView(home, decks);
   assert.equal(section.deck, decks[""][3].slug);
   assert.equal(arrivalIndex(section, parentView(section), {}, decks), 3);
+  assert.equal(section.kind, "list");
+  const when = viewFromPath("when", decks)!;
+  assert.equal(viewPath(when, decks), "/church/v3/when");
+  assert.equal(arrivalIndex(when, parentView(when), { "": 4 }, decks), 4);
+  const topic = { kind: "read" as const, deck: "sacraments", index: 2 };
+  assert.deepEqual(parentView(topic), { kind: "list", deck: "sacraments", index: 2 });
   const last = { kind: "read" as const, deck: "know", index: decks.know.length - 1 };
   assert.deepEqual(nextRead(last, decks), { kind: "read", deck: "sacraments", index: 0 });
   assert.equal(arrivalIndex(last, parentView(last), {}, decks), last.index);
@@ -74,4 +81,21 @@ test("v3. մեկ շարժում = մեկ սլայդ, որքան էլ կտրու�
   // սովորական մկնիկ. առանձին կտկտոցներ և արագ պտտել
   assert.deepEqual(steps([[100, 0], [100, 700], [100, 1400]]), [1, 1, 1]);
   assert.deepEqual(steps([[120, 0], [120, 40], [120, 80], [120, 120]]), [1]);
+});
+
+test("v3. ցանկի էջում նկարն ու ցանկը տեղավորվում են բոլոր էկրաններում", () => {
+  for (const [w, h] of [[320, 568], [390, 844], [812, 375], [820, 1180], [1280, 800], [2560, 1080]]) {
+    const { shelf, side, upright } = layoutFor(w, h);
+    assert.ok(shelf.left + shelf.width <= w - side + 0.5, `${w}×${h} նկար`);
+    if (!upright) assert.ok(shelf.column >= shelf.left + shelf.width && w - shelf.column > 250, `${w}×${h} ցանկ`);
+  }
+});
+
+test("v3. «Ի՞նչ անել, երբ…»-ի տողերը տանում են գոյություն ունեցող էջ", () => {
+  const moments = buildMoments(SITUATIONS, decks);
+  assert.ok(moments.length >= 5 && moments.some((item) => item.inside));
+  for (const { inside, to, steps } of moments) {
+    assert.ok(steps.length && to.startsWith("/church/"));
+    if (inside) assert.deepEqual(viewFromPath(viewPath(inside, decks).replace("/church/v3/", ""), decks), inside);
+  }
 });

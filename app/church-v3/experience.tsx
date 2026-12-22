@@ -2,19 +2,22 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { useNavigate } from "react-router";
 import { Director } from "./director";
 import { useDeckInput } from "./input";
-import { Back, Edge, Front, Picture, slideOf, Teaser } from "./parts";
-import { arrivalIndex, childView, depth, nextRead, sameScreen, viewPath } from "./path";
+import { Back, Edge, Front, Head, Picture, slideOf, Teaser } from "./parts";
+import { arrivalIndex, childView, depth, nextRead, sameScreen, sectionIndex, viewPath } from "./path";
 import { pictureFonts } from "./placeholder";
 import { useChurchSearchSheet } from "../components/church-search";
 import { SiteNav } from "../components/site-nav";
 import { Reading } from "./reading";
-import type { Decks, View } from "./types";
+import { ListContent } from "./list";
+import { fetchTopic } from "./topic";
+import { WhenContent } from "./when";
+import type { Decks, Moment, Topic, View } from "./types";
 import "./v3.css";
 
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 type Screen = { view: View; from: View | null; turn: number };
 
-export function Experience({ decks, route }: { decks: Decks; route: View }) {
+export function Experience({ decks, moments, topic, route }: { decks: Decks; moments: Moment[]; topic: { path: string; value: Topic | null } | null; route: View }) {
   const [screen, setScreen] = useState<Screen>({ view: route, from: null, turn: 0 });
   const [saved, setSaved] = useState<Record<string, number>>({});
   /** wait՝ մինչև շարժիչը պատրաստ լինի, plain՝ սարքը WebGL չունի։ */
@@ -24,6 +27,8 @@ export function Experience({ decks, route }: { decks: Decks; route: View }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const director = useRef<Director | null>(null);
   const instant = useRef(false);
+  /** Ցանկի և «Ի՞նչ անել»-ի ոլորման տեղը, որ վերադառնալիս էջը նույն տեղում լինի։ */
+  const scrolls = useRef<Record<string, number>>({});
   const navigate = useNavigate();
   const search = useChurchSearchSheet();
 
@@ -36,7 +41,9 @@ export function Experience({ decks, route }: { decks: Decks; route: View }) {
   }
 
   const { view, from } = screen;
-  const reading = view.kind === "read" && !from;
+  /** Հանգիստ էջ (ցանկ, թեմա, «Ի՞նչ անել»)՝ սովորական HTML, 3D-ն կանգնած է։ */
+  const page = view.kind !== "deck" && !from;
+  const path = viewPath(view, decks);
 
   const latest = useRef(view);
   useIsomorphicLayoutEffect(() => { latest.current = view; });
@@ -76,6 +83,10 @@ export function Experience({ decks, route }: { decks: Decks; route: View }) {
     if (!stage) { setScreen((now) => ({ ...now, from: null })); return; }
     stage.frozen = false;
     stage.resize();
+    if (screen.view.kind === "read") void fetchTopic(slideOf(screen.view, decks)).catch(() => null);
+    const list = [screen.from, screen.view].find((item) => item.kind === "list");
+    stage.scroll = list ? (scrolls.current[viewPath(list, decks)] ?? 0) : 0;
+    for (const node of host.current?.querySelectorAll<HTMLElement>("[data-scrolled]") ?? []) node.style.transform = `translateY(${-(scrolls.current[node.dataset.scrolled!] ?? 0)}px)`;
     const still = stage.still;
     stage.still = still || instant.current;
     instant.current = false;
@@ -88,17 +99,24 @@ export function Experience({ decks, route }: { decks: Decks; route: View }) {
   }, [screen.turn]);
 
   useIsomorphicLayoutEffect(() => {
-    if (!reading) return;
-    window.scrollTo(0, 0);
+    if (!page) return;
+    const keep = view.kind !== "read";
+    window.scrollTo(0, keep ? (scrolls.current[path] ?? 0) : 0);
     if (director.current) director.current.frozen = true;
-  }, [reading, screen.turn]);
+    if (!keep) return;
+    const onScroll = () => { scrolls.current[path] = window.scrollY; };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [page, screen.turn]);
 
   useEffect(() => {
-    if (view.kind !== "deck" || from) return;
     const stage = director.current;
-    if (!stage) return;
-    const inside = view.deck ? stage.needs("", decks[""].findIndex((slide) => slide.slug === view.deck)) : stage.needs(decks[""][view.index].slug, 0);
-    stage.prepare([...stage.needs(view.deck, view.index), ...inside, ...stage.needs(view.deck, view.index, 8)]);
+    if (from || !stage || view.kind === "read" || view.kind === "when") return;
+    // Ցանկում՝ նախ բոլոր թեմաները (մեկը հիմա կբացվի), հետո գլխավորի սլայդերը («հետ»-ի համար)
+    const home: View = { kind: "deck", deck: "", index: sectionIndex(view, decks) };
+    stage.prepare(view.kind === "list"
+      ? [...decks[view.deck].flatMap((_, index) => stage.needs({ kind: "read", deck: view.deck, index })), ...stage.needs(home)]
+      : [...stage.needs(view), ...stage.needs(view, 6)]);
   }, [decks, view, from, mode]);
 
   const go = useCallback((to: View) => {
@@ -116,6 +134,8 @@ export function Experience({ decks, route }: { decks: Decks; route: View }) {
     setLeaving(true);
     window.setTimeout(() => navigate(path), 200);
   }, [decks, navigate, view]);
+
+  const show = useCallback((id: string | null) => { if (director.current) director.current.shown = id; }, []);
 
   const pick = useCallback((index: number) => {
     if (view.kind !== "deck") return;
@@ -144,26 +164,36 @@ export function Experience({ decks, route }: { decks: Decks; route: View }) {
 
   // Խորը էկրանը միշտ վերևում է. ներս գնալիս գիծը բացում է այն, հետ գալիս՝ փակում
   const sideways = !(from?.kind === "read" && view.kind === "read");
+  const glide = from && ((from.kind === "deck" && view.kind === "list" && sectionIndex(view, decks) === from.index) || (from.kind === "list" && view.kind === "deck" && sectionIndex(from, decks) === view.index));
   const top = from && (!sideways || depth(view) > depth(from) ? view : from);
   const under = from && (top === view ? from : view);
   const axis = sideways ? "x" : "y";
-  const layers = from
-    ? [{ id: "under", view: under!, clip: "rest" as const }, { id: "top", view: top!, clip: "covered" as const }]
-    : reading ? [] : [{ id: "all", view, clip: "all" as const }];
+  const layers: { id: string; view: View; clip: "all" | "covered" | "rest"; fade?: "in" | "out" }[] = glide
+    ? [{ id: "out", view: from, clip: "all", fade: "out" }, { id: "in", view, clip: "all", fade: "in" }]
+    : from
+    ? [{ id: "under", view: under!, clip: "rest" }, { id: "top", view: top!, clip: "covered" }]
+    : page ? [] : [{ id: "all", view, clip: "all" }];
+
+  const inside = (at: View, live = false) => at.kind === "list" ? <ListContent key={at.deck} view={at} decks={decks} go={go} onShow={live ? show : undefined} />
+    : at.kind === "when" ? <WhenContent moments={moments} decks={decks} go={go} /> : null;
 
   return <main className="v3">
-    <div className="v3-stage" ref={host} data-off={reading || undefined} data-mode={mode}>
+    <div className="v3-stage" ref={host} data-off={page || undefined} data-mode={mode}>
       {mode === "gl" ? null : layers.map((layer) => sideways ? <Back key={layer.id} view={layer.view} clip={layer.clip} decks={decks} go={go} axis={axis} />
         : layer.clip === "rest" ? <Teaser key={layer.id} view={layer.view} decks={decks} go={go} picture={false} />
           : <Back key={layer.id} view={layer.view} clip={layer.clip} decks={decks} go={go} axis={axis} />)}
-      {mode === "plain" && !reading ? <div className="v3-plain" data-kind={view.kind}><Picture key={slideOf(view, decks).id} slide={slideOf(view, decks)} className="v3-figure" /></div> : null}
+      {mode === "plain" && (view.kind === "deck" || (from && view.kind === "read")) ? <div className="v3-plain" data-kind={view.kind}><Picture key={slideOf(view, decks).id} slide={slideOf(view, decks)} className="v3-figure" /></div> : null}
       <canvas ref={canvas} className="v3-canvas" aria-hidden="true" />
-      {layers.map((layer) => !sideways && layer.clip === "rest" ? (mode === "gl" ? <Edge key={layer.id} clip="rest"><Teaser view={layer.view} decks={decks} go={go} picture={false} /></Edge> : null) : <Front key={layer.id} view={layer.view} clip={layer.clip} decks={decks} go={go} search={search.open} axis={axis} pick={layer.clip === "all" ? pick : undefined} plain={mode !== "gl"} />)}
-      {from ? <div className="v3-fold" data-fold data-axis={axis} aria-hidden="true" /> : null}
+      {layers.map((layer) => !sideways && layer.clip === "rest" ? (mode === "gl" ? <Edge key={layer.id} clip="rest"><Teaser view={layer.view} decks={decks} go={go} picture={false} /></Edge> : null) : <Front key={layer.id} view={layer.view} clip={layer.clip} decks={decks} go={go} search={search.open} axis={axis} pick={layer.id === "all" ? pick : undefined} fade={layer.fade} inner={inside(layer.view)} plain={mode !== "gl"} />)}
+      {from && !glide ? <div className="v3-fold" data-fold data-axis={axis} aria-hidden="true" /> : null}
     </div>
     {search.sheet}
     <SiteNav />
-    {reading ? <Reading key={`${view.deck}/${view.index}`} view={view} decks={decks} go={go} search={search.open} leaving={leaving} late={screen.turn > 0} /> : null}
+    {page && view.kind !== "read" ? <div className="v3-page v3-flat">
+      <Head view={view} decks={decks} go={go} search={search.open} />
+      {inside(view, true)}
+    </div> : null}
+    {page && view.kind === "read" ? <Reading key={`${view.deck}/${view.index}`} view={view} decks={decks} go={go} search={search.open} leaving={leaving} late={screen.turn > 0} first={topic?.path === slideOf(view, decks).to ? topic.value : undefined} /> : null}
   </main>;
 }
 

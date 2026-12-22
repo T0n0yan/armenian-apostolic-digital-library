@@ -2,7 +2,8 @@
 // Ֆոնը և տեքստի գույները կայքինն են (color.ts, readPalette), այստեղ միայն ժամանակավոր նկարի գույնն է։
 import type { ChurchSection } from "../data/church-sections";
 import { churchSectionPath } from "../data/church-sections";
-import type { Decks, Slide } from "./types";
+import { inSituationList, situationHref, type Situation } from "../data/situations";
+import type { Decks, Moment, Slide, View } from "./types";
 
 /** Ժամանակավոր «նկարների» գույները՝ մեր ոսկեգույնի և մանուշակագույնի շրջանակում, մինչև իսկական նկարները։ */
 export const PAINTS = ["#7d3c56", "#8f5f1c", "#5c326d", "#8a4a2c", "#5f5a2c", "#6b4a3a"];
@@ -32,6 +33,16 @@ export function buildDecks(sections: ChurchSection[]): Decks {
     }));
   });
   return decks;
+}
+
+/** «Ի՞նչ անել, երբ…»-ի տողերը։ Առայժմ v3-ի ներսում տանում են միայն 7 խորհուրդներինը, մյուսները՝ այսօրվա էջերը։ */
+export function buildMoments(situations: Situation[], decks: Decks): Moment[] {
+  return situations.filter(inSituationList).map((item) => {
+    const to = situationHref(item);
+    const index = decks.sacraments?.findIndex((slide) => slide.to === to.split("#")[0]) ?? -1;
+    const inside: View | null = index < 0 ? null : { kind: "read", deck: "sacraments", index };
+    return { id: item.id, title: item.title, short: item.short, steps: item.steps, to, inside };
+  });
 }
 
 // Ինչ է անում այս ֆայլը. 6 բաժնից և նրանց թեմաներից սարքում է v3-ի սլայդերը (գույներ, հասցեներ, ժամանակավոր նկարի գույն)։

@@ -29,6 +29,7 @@ export default [
   route("api/material-layout", "routes/material-layout-api.ts"),
   route("api/etiquette-links", "routes/etiquette-links-api.ts"),
   route("api/church-search", "routes/church-search-api.ts"),
+  route("api/church-v3-topic", "routes/church-v3-topic.ts"),
   route("api/church-index", "routes/church-index-api.ts"),
   route("api/saved-verses", "routes/saved-verses.ts"),
   route("api/highlights", "routes/highlights-api.ts"),
