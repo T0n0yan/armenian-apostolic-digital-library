@@ -142,7 +142,7 @@ export function Experience({ decks, moments, topic, route }: { decks: Decks; mom
     navigate(path);
   }, [decks, navigate, view]);
 
-  // Telegram-ում մատը վեր-վար քաշելը փակում է Mini App-ը. սլայդերի էկրանում դա անջատում ենք, որ ժապավենը շարժվի
+  // Telegram-ում մատը վեր-վար քաշելը փակում է Mini App-ը. սլայդերի էկրանում դա անջատում ենք, որ սլայդերը շարժվեն
   const deckOpen = view.kind === "deck";
   useEffect(() => {
     const app = (window as Window & { Telegram?: { WebApp?: { isVersionAtLeast?: (version: string) => boolean; disableVerticalSwipes?: () => void; enableVerticalSwipes?: () => void } } }).Telegram?.WebApp;

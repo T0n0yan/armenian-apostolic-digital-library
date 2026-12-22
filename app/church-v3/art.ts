@@ -79,7 +79,7 @@ function paintCard(canvas: HTMLCanvasElement, slide: Slide, layout: Layout, rati
 export function paintArt(kind: ArtKind, slide: Slide, layout: Layout, ratio: number, palette: Palette): Art {
   const canvas = document.createElement("canvas");
   if (kind === "p") {
-    paintPicture(canvas, slide, Math.max(layout.plane.width, layout.upright ? (layout.band.card.height * PICTURE.width) / PICTURE.height : 0) * ratio * 1.1);
+    paintPicture(canvas, slide, layout.plane.width * ratio * 1.1);
     return { image: canvas, width: PICTURE.width, height: PICTURE.height, pad: 0, mask: false };
   }
   return kind === "c" ? paintCard(canvas, slide, layout, ratio, palette) : paintTitle(canvas, slide, layout, kind, CREAM, ratio);

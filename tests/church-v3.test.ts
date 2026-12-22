@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { bandFor, bandRows, GAP } from "../app/church-v3/band";
 import { contrast, CREAM } from "../app/church-v3/color";
 import { buildDecks, buildMoments } from "../app/church-v3/decks.server";
 import { layoutFor, LONGEST_WORD } from "../app/church-v3/layout";
 import { changeWords, EASE, reveal, stepSpring, wordAt, type Word } from "../app/church-v3/motion";
 import { arrivalIndex, childView, nextRead, parentView, viewFromPath, viewPath } from "../app/church-v3/path";
+import { planeCorners } from "../app/church-v3/renderer";
 import { wheelPull } from "../app/church-v3/wheel";
 import { SITUATIONS } from "../app/data/situations";
 import { CHURCH_SECTIONS } from "../app/data/church-sections";
@@ -150,25 +150,15 @@ test("v3. հեռախոսում երկու սլայդի տեքստ երբեք ի�
   for (let at = 0; at <= 1; at += 0.02) assert.ok(reveal(at) * reveal(1 - at) < 0.001);
 });
 
-test("v3. հեռախոսի ժապավենը մեկ փափուկ կոր է, նկարն ու ապակին իրար չեն ծածկում", () => {
+test("v3. հեռախոսում երևում է 3 նկար՝ կես վերևինը, ամբողջ հիմնականը, հաջորդը ապակու հետևում", () => {
   for (const [w, h] of [[320, 568], [360, 600], [390, 844], [412, 915], [820, 1180]]) {
-    const { band, panel, upright, top } = layoutFor(w, h);
-    assert.ok(upright && band.top >= top && band.top + band.card.height < panel.top, `${w}×${h} նկարը ապակուց վերև է`);
-    assert.ok(panel.top + panel.height <= h - 84 && panel.left >= 12, `${w}×${h} ապակին մենյուի կոճակից վերև է`);
-    band.path.forEach((point, at) => {
-      if (at) assert.ok(point[0] > band.path[at - 1][0] && point[1] > band.path[at - 1][1], "ժապավենը հետ չի գնում");
-      // Լայնության փոփոխությունն ինքն էլ մեղմ է փոխվում՝ կոտրված անկյուն չկա
-      if (at > 1) assert.ok(Math.abs(point[2] - 2 * band.path[at - 1][2] + band.path[at - 2][2]) < 0.004, `${w}×${h} անկյուն`);
-    });
+    const layout = layoutFor(w, h);
+    const { panel, rest, plane } = layout;
+    assert.ok(layout.upright && panel.top + panel.height <= h - 84 && panel.left >= 12, `${w}×${h} ապակին մենյուի կոճակից վերև է`);
+    const heights = (away: number) => planeCorners(layout, { id: "p:x", size: plane, pose: rest, along: [0, -away * layout.apart], turn: 0, color: 1, alpha: 1, zoom: 1, float: 0, lit: 0, radius: 0 }).map(([, y]) => y);
+    const middle = (away: number) => heights(away).reduce((sum, y) => sum + y, 0) / 4;
+    assert.ok(Math.min(...heights(0)) > 0 && middle(0) < panel.top - 40, `${w}×${h} հիմնականը երևում է`);
+    assert.ok(Math.max(...heights(-1)) > 20 && middle(-1) < 90, `${w}×${h} վերևինը կիսով է երևում`);
+    assert.ok(middle(1) > panel.top && middle(1) < panel.top + panel.height, `${w}×${h} հաջորդը ապակու հետևում է`);
   }
-});
-
-test("v3. կենտրոնի նկարը ուղիղ է, հարևանները կպած են նրան", () => {
-  const band = bandFor(400, 800, 80, 300);
-  const rows = bandRows(band, 0)!;
-  assert.ok(Math.abs(rows[0] - 80) < 0.01 && Math.abs(rows[rows.length - 3] - (380 - GAP)) < 0.01);
-  for (let at = 1; at < rows.length; at += 3) assert.ok(Math.abs(rows[at] - 1) < 1e-6);
-  assert.ok(Math.abs(bandRows(band, 300)![0] - 380) < 0.2);
-  assert.equal(bandRows(band, 1e5), null);
-  assert.equal(bandRows(band, -1e5), null);
 });

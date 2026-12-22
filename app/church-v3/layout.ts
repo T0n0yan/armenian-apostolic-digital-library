@@ -1,4 +1,3 @@
-import { bandFor, type Band } from "./band";
 import { clamp } from "./motion";
 import { PICTURE } from "./placeholder";
 
@@ -6,18 +5,19 @@ export type Pose = { x: number; y: number; z: number; rx: number; ry: number; rz
 export type Layout = {
   width: number;
   height: number;
-  /** Հեռախոս (կանգնած). նկարները ժապավեն են (band.ts), տեքստը ապակու վրա է։ */
+  /** Հեռախոս (կանգնած). նկարները քիչ են թեքված, տեքստը ապակու վրա է։ */
   upright: boolean;
   /** 1rem-ը px-ով (ընթերցողի տառաչափից է կախված)։ */
   rem: number;
   plane: { width: number; height: number };
   /** Կայքի սյունակի ձախ եզրը (հետ կոճակը, վերնագիրը, տեքստը)։ */
   side: number;
+  /** Մատի քաշած որքանն է մեկ նկար (px), և նկարների իրական հեռավորությունը։ */
   gap: number;
+  apart: number;
   /** Վերևի տողի (հետ, որոնում) ներքևի եզրը։ */
   top: number;
-  /** Հեռախոսի ժապավենը և տեքստի ապակին (`pad`՝ ներսի լուսանցքը) սլայդերի էկրանում։ */
-  band: Band;
+  /** Հեռախոսի տեքստի ապակին (`pad`՝ ներսի լուսանցքը) սլայդերի էկրանում։ */
   panel: { left: number; top: number; width: number; height: number; pad: number };
   /** Բաժնի ցանկի էջում՝ նկարի տեղը և ցանկի սյունակի սկիզբը։ */
   shelf: { left: number; top: number; width: number; height: number; column: number; title: number };
@@ -36,6 +36,9 @@ export const sideOf = (width: number) => (width < 560 ? 16 : width < 960 ? 30 : 
 
 const ratio = PICTURE.height / PICTURE.width;
 
+/** Հեռախոսի նկարների տեսքը. դեսկթոփի թեքությունը՝ մոտ կիսով չափ (`fit`՝ որքան մեծ են, `middle`՝ որտեղ է հիմնականը, `apart`՝ իրարից որքան հեռու)։ */
+const PHONE = { pose: { rx: -0.34, ry: -0.44, rz: -0.2, bend: 0.045 }, fit: 1.9, middle: 0.6, apart: 1.16 };
+
 /** Բոլոր չափերը CSS px-ով են. 3D խորքը 0 կետում 1 միավորը = 1px, այդ պատճառով HTML-ն ու 3D-ն ճիշտ համընկնում են։ */
 export function layoutFor(width: number, height: number, rem = 16, head = 17, foot = 84): Layout {
   const upright = width < 768 ? height > width * 1.05 : width / height < 0.95;
@@ -45,22 +48,20 @@ export function layoutFor(width: number, height: number, rem = 16, head = 17, fo
   const plane = { width: planeWidth, height: planeWidth * ratio };
   const flat: Pose = { x: 0, y: upright ? height * 0.06 : 0, z: 0, rx: 0, ry: 0, rz: 0, bend: 0, scale: 1 };
   const tilt = { z: -height * 0.07, rx: -0.556, ry: -0.84, rz: -0.393, bend: 0.045, scale: 1.073 };
-  // Հեռախոս. վերևում նկարը, ներքևում (մենյուի կոճակից վերև) ապակին, արանքում ժապավենը գնում է խորքը
+  // Հեռախոս. վերևում կես նկար, մեջտեղում հիմնականը, հաջորդը՝ ապակու հետևում. ապակին մենյուի կոճակից վերև է
   const small = height < rem * 42;
   const tall = rem * (small ? 14.5 : 18);
   const wideGlass = Math.min(width - 24, rem * 38);
   const panel = { left: (width - wideGlass) / 2, top: height - foot - tall, width: wideGlass, height: tall, pad: small ? 16 : 20 };
-  const above = top + rem * (small ? 0.6 : 1);
-  const free = panel.top - above;
-  const band = bandFor(width, height, above, Math.max(120, Math.min(width * 0.8, free - clamp(free * 0.24, 24, 110))));
-  const rest: Pose = upright ? { ...flat, x: side + plane.width / 2 - width / 2, y: height / 2 - band.top - band.card.height / 2 } : { ...tilt, x: width * 0.21, y: 0 };
-  const start: Pose = upright ? { ...rest, y: rest.y - rem * 4, scale: 0.94 } : { ...rest, y: rest.y - height * 0.85, z: -height * 0.3, rx: -0.95, ry: -0.35, scale: 0.9 };
+  const size = clamp(panel.top / (plane.height * PHONE.fit), 0.8, 0.97);
+  const rest: Pose = upright ? { ...PHONE.pose, x: width * -0.012, y: height / 2 - panel.top * PHONE.middle, z: 0, scale: size } : { ...tilt, x: width * 0.21, y: 0 };
+  const start: Pose = upright ? { ...rest, y: rest.y - height * 0.45, rx: -0.7, scale: size * 0.9 } : { ...rest, y: rest.y - height * 0.85, z: -height * 0.3, rx: -0.95, ry: -0.35, scale: 0.9 };
   const room = upright ? width - side * 2 : width / 2 + rest.x - plane.width * 0.32 - side;
   const wide = Math.min(room, (height * (upright ? 0.31 : 0.4)) / ratio);
   const shelfTop = top + (upright ? rem * 0.75 : rem * 1.5);
   const shelf = { left: side, top: shelfTop, width: wide, height: wide * ratio, column: upright ? side : side + room + rem * (width < 960 ? 1.5 : 3), title: shelfTop + wide * ratio + rem * 1.25 };
   const stand: Pose = { ...flat, x: shelf.left + shelf.width / 2 - width / 2, y: height / 2 - shelf.top - shelf.height / 2, scale: shelf.width / plane.width };
-  return { width, height, upright, rem, plane, gap: upright ? width : plane.height * 1.182, side, top, band, panel, shelf, rest, start, stand, flat };
+  return { width, height, upright, rem, plane, gap: upright ? width : plane.height * 1.182, apart: plane.height * (upright ? PHONE.apart * size : 1.182), side, top, panel, shelf, rest, start, stand, flat };
 }
 
 /** Էկրանի չափերը՝ բեմից (v3-stage). վերևի տողի տեղը CSS-ն է հաշվում (Telegram-ի և հեռախոսի վերևի գոտիներով)։ */
