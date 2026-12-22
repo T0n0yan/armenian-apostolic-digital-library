@@ -3,6 +3,7 @@ import { useFindFlash } from "../utils/find-flash";
 import { onSummaryClick } from "../utils/smooth-details";
 import { Check, ChevronDown, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { Link, useLocation, useNavigate, useRouteLoaderData } from "react-router";
+import { ChurchHero } from "../components/church/church-hero";
 import type { Route } from "./+types/etiquette-topic";
 import { card, groupTitle, SourceNote } from "../components/etiquette-ui";
 import { PageHeader, PageShell } from "../components/page-layout";
@@ -63,11 +64,7 @@ export default function EtiquetteTopic({ loaderData }: Route.ComponentProps) {
       {/* Որոնումը փնտրում է բոլոր բաժիններում (/etiquette?q=), ոչ միայն այս էջում։ */}
       <PageHeader backTo="/church/etiquette" backLabel="Վարք եկեղեցում" title="" onSearch={() => navigate("/church/etiquette?q=")} />
 
-      <header className="mt-2 grid gap-2 px-1">
-        <h1 className="m-0 font-noto text-[28px] leading-[36px] font-semibold tracking-[-0.3px] text-ink min-[560px]:text-[34px] min-[560px]:leading-[42px]">{topic.title}</h1>
-        {topic.summary ? <p className="reading-body m-0 text-[15px] leading-[1.7] text-muted">{topic.summary}</p> : null}
-        <EditTextLink editKey={`etiquette:${topic.slug}`} />
-      </header>
+      <ChurchHero title={topic.title} intro={topic.summary || undefined}><EditTextLink editKey={`etiquette:${topic.slug}`} /></ChurchHero>
 
       {rules.length ? (
         <section className="mt-6 grid gap-2" aria-labelledby="etq-do">
@@ -76,11 +73,11 @@ export default function EtiquetteTopic({ loaderData }: Route.ComponentProps) {
             {rules.map((rule, index) => (
               <RuleItem key={rule.id} rule={rule} first={index === 0} open={hash === rule.id}
                 icon={<span className="grid size-[22px] shrink-0 place-items-center rounded-full bg-[rgb(61_118_80/15%)] text-success" aria-hidden="true"><Check size={13} strokeWidth={3} /></span>}>
-                {rule.style === "prayer" ? <PrayerText text={rule.what} /> : <p className="reading-body m-0 whitespace-pre-line text-[15px] leading-[1.7] text-ink">{rule.what}</p>}
-                {rule.why ? <p className="reading-body m-0 whitespace-pre-line rounded-button bg-[rgb(217_181_111/12%)] px-3.5 py-2.5 text-[14px] leading-[1.65] text-ink"><span className="font-semibold text-gold-bright">Ինչու. </span>{rule.why}</p> : null}
+                {rule.style === "prayer" ? <PrayerText text={rule.what} /> : <p className="reading-body m-0 whitespace-pre-line text-body-sm leading-[1.7] text-ink">{rule.what}</p>}
+                {rule.why ? <p className="reading-body m-0 whitespace-pre-line rounded-button bg-[rgb(217_181_111/12%)] px-3.5 py-2.5 text-sm leading-[1.65] text-ink"><span className="font-semibold text-gold-bright">Ինչու. </span>{rule.why}</p> : null}
                 <RuleMore rule={rule} />
                 <RuleLinks topic={topic.slug} ruleId={rule.id} links={linksFor(rule.id)} canEdit={canEdit} />
-                <span className={`text-[12px] font-semibold ${kindText[rule.kind]}`}>{RULE_KINDS[rule.kind].label}՝ {RULE_KINDS[rule.kind].hint}</span>
+                <span className={`text-sm font-semibold ${kindText[rule.kind]}`}>{RULE_KINDS[rule.kind].label}՝ {RULE_KINDS[rule.kind].hint}</span>
               </RuleItem>
             ))}
           </div>
@@ -94,7 +91,7 @@ export default function EtiquetteTopic({ loaderData }: Route.ComponentProps) {
             {myths.map((rule, index) => (
               <RuleItem key={rule.id} rule={rule} first={index === 0} open={hash === rule.id}
                 icon={<span className="grid size-[22px] shrink-0 place-items-center rounded-full bg-[rgb(178_72_63/13%)] text-danger" aria-hidden="true"><X size={12} strokeWidth={3} /></span>}>
-                <p className="reading-body m-0 whitespace-pre-line text-[15px] leading-[1.7] text-ink"><span className="font-semibold text-success">Իրականում. </span>{rule.what}</p>
+                <p className="reading-body m-0 whitespace-pre-line text-body-sm leading-[1.7] text-ink"><span className="font-semibold text-success">Իրականում. </span>{rule.what}</p>
                 <RuleLinks topic={topic.slug} ruleId={rule.id} links={linksFor(rule.id)} canEdit={canEdit} />
               </RuleItem>
             ))}
@@ -108,11 +105,11 @@ export default function EtiquetteTopic({ loaderData }: Route.ComponentProps) {
           <div className={`${card} overflow-hidden px-1`}>
             {topic.faq.map((item, index) => (
               <details key={item.q} id={`faq-${index}`} className={`group scroll-mt-24 ${index ? divider : ""}`}>
-                <summary onClick={onSummaryClick} className="paper-row flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-3 py-2 text-[15px] font-medium text-ink [&::-webkit-details-marker]:hidden">
+                <summary onClick={onSummaryClick} className="paper-row flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-3 py-2 text-body-sm font-medium text-ink [&::-webkit-details-marker]:hidden">
                   {item.q}
                   <ChevronDown className="disclosure-chevron" aria-hidden="true" size={18} />
                 </summary>
-                <p className="reading-body m-0 px-3 pb-3 text-[14.5px] leading-[1.65] text-ink">{item.a}</p>
+                <p className="reading-body m-0 px-3 pb-3 text-sm leading-[1.65] text-ink">{item.a}</p>
               </details>
             ))}
           </div>
@@ -121,17 +118,17 @@ export default function EtiquetteTopic({ loaderData }: Route.ComponentProps) {
 
       <nav className="mt-6 grid grid-cols-2 gap-2.5" aria-label="Այլ բաժիններ">
         {prev ? (
-          <Link className={`${card} flex min-h-[64px] items-center gap-2 px-3.5 py-2 text-inherit no-underline`} to={`/church/etiquette/${prev.slug}`}>
+          <Link className={`${card} flex min-h-16 items-center gap-2 px-3.5 py-2 text-inherit no-underline`} to={`/church/etiquette/${prev.slug}`}>
             <ChevronLeft className="shrink-0 text-gold" aria-hidden="true" size={20} />
-            <span className="grid min-w-0"><span className="text-[11.5px] text-muted">Նախորդը</span><strong className="text-[14px] leading-snug font-semibold text-ink">{prev.title}</strong></span>
+            <span className="grid min-w-0"><span className="text-sm text-muted">Նախորդը</span><strong className="text-sm leading-snug font-semibold text-ink">{prev.title}</strong></span>
           </Link>
-        ) : <Link className={`${card} flex min-h-[64px] items-center gap-2 px-3.5 py-2 text-[14px] font-semibold text-gold-bright no-underline`} to="/church/etiquette"><ChevronLeft aria-hidden="true" size={20} />Բոլոր բաժինները</Link>}
+        ) : <Link className={`${card} flex min-h-16 items-center gap-2 px-3.5 py-2 text-sm font-semibold text-gold-bright no-underline`} to="/church/etiquette"><ChevronLeft aria-hidden="true" size={20} />Բոլոր բաժինները</Link>}
         {next ? (
-          <Link className={`${card} flex min-h-[64px] items-center justify-end gap-2 px-3.5 py-2 text-right text-inherit no-underline`} to={`/church/etiquette/${next.slug}`}>
-            <span className="grid min-w-0"><span className="text-[11.5px] text-muted">Հաջորդը</span><strong className="text-[14px] leading-snug font-semibold text-ink">{next.title}</strong></span>
+          <Link className={`${card} flex min-h-16 items-center justify-end gap-2 px-3.5 py-2 text-right text-inherit no-underline`} to={`/church/etiquette/${next.slug}`}>
+            <span className="grid min-w-0"><span className="text-sm text-muted">Հաջորդը</span><strong className="text-sm leading-snug font-semibold text-ink">{next.title}</strong></span>
             <ChevronRight className="shrink-0 text-gold" aria-hidden="true" size={20} />
           </Link>
-        ) : <Link className={`${card} flex min-h-[64px] items-center justify-end gap-2 px-3.5 py-2 text-[14px] font-semibold text-gold-bright no-underline`} to="/church/etiquette">Բոլոր բաժինները<ChevronRight aria-hidden="true" size={20} /></Link>}
+        ) : <Link className={`${card} flex min-h-16 items-center justify-end gap-2 px-3.5 py-2 text-sm font-semibold text-gold-bright no-underline`} to="/church/etiquette">Բոլոր բաժինները<ChevronRight aria-hidden="true" size={20} /></Link>}
       </nav>
 
       <SourceNote />

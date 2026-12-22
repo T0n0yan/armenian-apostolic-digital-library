@@ -2,6 +2,7 @@
 import { Link } from "react-router";
 import type { loader } from "../../routes/church";
 import { SituationCards, TodayCard } from "../church-hub";
+import { ChurchHero } from "./church-hero";
 import { LifeTree } from "./life-tree";
 import { ParchmentSituations } from "./parchment-situations";
 import { SourceNote } from "../etiquette-ui";
@@ -13,7 +14,6 @@ import { SiteNav } from "../site-nav";
 import { CHURCH_SUBTITLE, CHURCH_TITLE } from "../../data/church";
 import { inSituationList, SITUATIONS } from "../../data/situations";
 import { applyTextEdits } from "../../utils/content-edits";
-import divider2 from "../../assets/divider2.webp";
 
 type Props = { data: Awaited<ReturnType<typeof loader>>; situations: "cards" | "parchment" | "tree" };
 
@@ -28,11 +28,7 @@ export function ChurchHome({ data, situations }: Props) {
       <SiteNav />
       <PageHeader backTo="/" backLabel="Գրադարան" title="" onSearch={search.open} />
       {search.sheet}
-      <header className="mt-2 grid justify-items-center gap-2 px-1 text-center">
-        <h1 className="m-0 font-noto text-[1.875rem] leading-tight font-semibold tracking-[-0.3px] text-ink min-[560px]:text-[2.25rem]">{CHURCH_TITLE}</h1>
-        <img src={divider2} alt="" width={1200} height={126} decoding="async" className="h-5 w-full object-contain" />
-        <p className="m-0 max-w-[420px] text-base leading-[1.6] text-muted">{CHURCH_SUBTITLE}</p>
-      </header>
+      <ChurchHero title={CHURCH_TITLE} intro={CHURCH_SUBTITLE} />
 
       {/* «Այսօր» քարտը՝ էջի սկզբում (տիրոջ որոշում, 2026-12-16) */}
       <div className="mt-6"><TodayCard today={today} /></div>

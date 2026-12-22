@@ -2,6 +2,7 @@ import { env } from "cloudflare:workers";
 import { ChevronLeft, ChevronRight, Pencil } from "lucide-react";
 import { useEffect } from "react";
 import { Link } from "react-router";
+import { ChurchHero } from "../components/church/church-hero";
 import type { Route } from "./+types/church-calendar";
 import { can, getOptionalTelegramAdmin } from "../auth/admin.server";
 import { card, groupTitle } from "../components/etiquette-ui";
@@ -111,15 +112,12 @@ export default function ChurchCalendar({ loaderData }: Route.ComponentProps) {
     <PageShell>
       <SiteNav />
       <PageHeader backTo="/church" backLabel={CHURCH_TITLE} title="" showSearch={false} />
-      <header className="mt-2 grid gap-1.5 px-1">
-        <h1 className="m-0 font-noto text-[1.75rem] leading-tight font-semibold tracking-[-0.3px] text-ink min-[560px]:text-[2.125rem]">{TITLE}</h1>
-        <div className="flex items-center gap-2">
+      <ChurchHero title={TITLE}>
           <Link className="grid size-11 place-items-center rounded-full text-gold-bright" to={`?year=${year - 1}`} aria-label={`${year - 1}`}><ChevronLeft aria-hidden="true" size={18} /></Link>
           <strong className="text-lg tabular-nums text-ink">{year}</strong>
           <Link className="grid size-11 place-items-center rounded-full text-gold-bright" to={`?year=${year + 1}`} aria-label={`${year + 1}`}><ChevronRight aria-hidden="true" size={18} /></Link>
-          {editor ? <Link className="ml-auto inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-gold-bright" to={`/admin/calendar?year=${year}`}><Pencil aria-hidden="true" size={13} />Ուղղել</Link> : null}
-        </div>
-      </header>
+          {editor ? <Link className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-gold-bright" to={`/admin/calendar?year=${year}`}><Pencil aria-hidden="true" size={13} />Ուղղել</Link> : null}
+      </ChurchHero>
 
       {past.length ? (
         <details className="group mt-4">
@@ -146,15 +144,15 @@ export default function ChurchCalendar({ loaderData }: Route.ComponentProps) {
         <ul className={`${card} m-0 list-none p-0`}>
           {periods.map((period, index) => (
             <li key={`${period.from}-${period.title}`} className={`flex items-center gap-3 px-4 py-2.5 ${index ? divider : ""}`}>
-              <span className="w-[120px] shrink-0 text-[12.5px] text-muted">{dayMonth(period.from)}{period.to !== period.from ? ` – ${dayMonth(period.to)}` : ""}</span>
-              <span className="text-[15px] text-ink">{period.title}</span>
+              <span className="w-[120px] shrink-0 text-sm text-muted">{dayMonth(period.from)}{period.to !== period.from ? ` – ${dayMonth(period.to)}` : ""}</span>
+              <span className="text-body-sm text-ink">{period.title}</span>
             </li>
           ))}
-          <li className={`px-4 py-2.5 text-[14px] leading-relaxed text-ink ${divider}`}>Ամեն չորեքշաբթի և ուրբաթ՝ բացի Զատկից Հոգեգալուստ ընկած օրերից և Սուրբ Ծննդից հետո ութ օրից։</li>
+          <li className={`px-4 py-2.5 text-sm leading-relaxed text-ink ${divider}`}>Ամեն չորեքշաբթի և ուրբաթ՝ բացի Զատկից Հոգեգալուստ ընկած օրերից և Սուրբ Ծննդից հետո ութ օրից։</li>
         </ul>
       </section>
 
-      <p className="mx-auto mt-7 mb-0 max-w-[560px] text-center text-[12.5px] leading-relaxed text-muted">
+      <p className="mx-auto mt-7 mb-0 max-w-[560px] text-center text-sm leading-relaxed text-muted">
         Օրերը հաշվարկված են Զատկից, Վերափոխումից և Խաչվերացից՝ ըստ Մայր Աթոռի տոնացույցի։ Այլ տարիների համար ստուգվում է ամեն տարի։ <Link className="text-gold-bright" to="/church/fasting">Ինչ է պահքը →</Link>
       </p>
     </PageShell>

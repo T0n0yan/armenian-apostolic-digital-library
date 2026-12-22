@@ -24,13 +24,13 @@ export function LinkedQuestions({ groups, query }: { groups: LinkedGroup[]; quer
           <div className={`${card} overflow-hidden px-1`}>
             {items.map((item, index) => (
               <details key={item.href + item.q} className={`group scroll-mt-24 ${index ? divider : ""}`}>
-                <summary onClick={onSummaryClick} className="paper-row flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-3 py-2.5 text-[15px] font-medium text-ink [&::-webkit-details-marker]:hidden">
+                <summary onClick={onSummaryClick} className="paper-row flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-3 py-2.5 text-body-sm font-medium text-ink [&::-webkit-details-marker]:hidden">
                   {item.q}
                   <ChevronDown className="disclosure-chevron" aria-hidden="true" size={18} />
                 </summary>
                 <div className="grid gap-2 px-3 pb-3">
-                  <TextWithLists className="reading-body text-[14.5px] leading-[1.65] text-ink" text={item.a} />
-                  <Link className="w-fit text-[14px] font-semibold text-gold-bright" to={item.href}>Կարդալ էջում →</Link>
+                  <TextWithLists className="reading-body text-sm leading-[1.65] text-ink" text={item.a} />
+                  <Link className="w-fit text-sm font-semibold text-gold-bright" to={item.href}>Կարդալ էջում →</Link>
                 </div>
               </details>
             ))}
