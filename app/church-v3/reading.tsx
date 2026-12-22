@@ -96,7 +96,7 @@ function HeroTitle({ slide, figure }: { slide: Slide; figure: RefObject<HTMLDivE
       const { size } = titleStyle(layout);
       const ratio = Math.min(3, window.devicePixelRatio || 1);
       for (const canvas of [under.current, over.current]) {
-        const art = paintTitle(canvas, slide, layout, canvas === over.current, canvas === over.current ? CREAM : getComputedStyle(document.documentElement).getPropertyValue("--ink").trim(), ratio);
+        const art = paintTitle(canvas, slide, layout, canvas === over.current ? "o" : "s", canvas === over.current ? CREAM : getComputedStyle(document.documentElement).getPropertyValue("--ink").trim(), ratio);
         const corner = titlePlace(layout, art.height - art.pad * 2, size);
         // Եզրագիծը նկարի ներսում է, որ թղթի վրա չերևա
         const inside = canvas === over.current && figure.current ? { x: figure.current.offsetLeft, y: figure.current.offsetTop } : { x: 0, y: 0 };
