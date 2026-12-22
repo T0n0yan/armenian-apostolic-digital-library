@@ -94,6 +94,27 @@ test("v3. սքռոլը չափվում է քաշելու երկարությամբ
   assert.equal(total([...stroke(430, 400), ...stroke(430, 400, 1, 2500)]), 2);
 });
 
+test("v3. սովորական մկնիկ. մեկ չխկոցը մեկ նկար է, երկար պտտելը՝ ավելի", () => {
+  const click = (at: number, way = 1): [number, number, number] => [way * 100, way * -120, at];
+  const run = (events: [number, number, number][]) => {
+    const wheel = wheelPull();
+    let [sum, last] = [0, 0];
+    for (const [pixels, force, at] of events) {
+      if (at - last > 140) sum += wheel.end().land ?? 0;
+      sum += wheel.push(pixels, force, at).land ?? 0;
+      last = at;
+    }
+    return sum + (wheel.end().land ?? 0);
+  };
+  assert.equal(run([click(0)]), 1);
+  assert.equal(run([click(0, -1)]), -1);
+  assert.equal(run([click(0), click(700), click(1400)]), 3);
+  assert.equal(run(Array.from({ length: 30 }, (_, i) => click(i * 40))), 7, "երկար պտտելը իներցիա չի համարվում");
+  // trackpad-ի իներցիայի մեջ պատահած 40 px հրումը (ուժը 120) չխկոց չէ
+  const tail = stroke(1500, 600).map(([delta, at]): [number, number, number] => [delta, delta * -3, at]);
+  assert.equal(run([...tail, [40, -120, tail[tail.length - 1][2] + 16]]), run(tail));
+});
+
 test("v3. դեսկթոփում տեքստը փոխվում է մեկ անգամ՝ միանգամից վերջնականին", () => {
   const start: Word[] = [{ index: 0, way: "in", at: -1e9, alpha: 1, y: 0, end: 0 }];
   const words = changeWords(start, 3, 0, 1000);

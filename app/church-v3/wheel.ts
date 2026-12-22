@@ -34,15 +34,22 @@ export function wheelPull() {
   const byHand = handReader();
   let sum = 0;
   let holding = false;
+  // Սովորական մկնիկի անիվը պտտվում է չխկոցներով (հրումը միշտ 120-ի բազմապատիկ է) և իներցիա չունի
+  let clicks = false;
+  let lastAt = -1e9;
   const finish = () => {
-    const land = Math.sign(sum) * Math.round(Math.abs(sum));
+    // Մկնիկի մեկ չխկոցը կարճ է (≈100 px), բայց մի նկար պիտի անցնի, այլապես էջը փչացած է թվում
+    const land = Math.sign(sum) * Math.max(clicks ? 1 : 0, Math.round(Math.abs(sum)));
     sum = 0;
     holding = false;
     return { pull: 0, land: land || 0 };
   };
   return {
     push(pixels: number, force: number, now: number): { pull: number; land: number | null } {
-      if (byHand(force, now)) {
+      const click = force !== 0 && force % 120 === 0;
+      clicks = click && (holding ? clicks : clicks || now - lastAt > WHEEL_END);
+      lastAt = now;
+      if (byHand(force, now) || clicks) {
         sum += pixels * FRICTION;
         holding = true;
         return { pull: sum, land: null };
