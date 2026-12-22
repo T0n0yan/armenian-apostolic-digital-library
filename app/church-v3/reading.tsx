@@ -1,17 +1,17 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { Link } from "react-router";
 import { paintTitle } from "./art";
-import { layoutFor, titlePlace, titleStyle } from "./layout";
-import { Down, Head, longest, Picture, slideOf, Teaser, type Go } from "./parts";
+import { layoutFor, longest, titlePlace, titleStyle } from "./layout";
+import { Down, Head, Picture, slideOf, Teaser, type Go } from "./parts";
 import { fontsReady, pictureFonts } from "./placeholder";
 import { nextRead } from "./path";
 import type { Decks, Slide, View } from "./types";
-import { inkOn } from "./color";
+import { CREAM } from "./color";
 
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 /** Ընթերցման էջ. սովորական HTML և սովորական ոլորում, առանց 3D-ի։ */
-export function Reading({ view, decks, go, leaving, late }: { view: View; decks: Decks; go: Go; leaving: boolean; late: boolean }) {
+export function Reading({ view, decks, go, search, leaving, late }: { view: View; decks: Decks; go: Go; search: () => void; leaving: boolean; late: boolean }) {
   const slide = slideOf(view, decks);
   const figure = useRef<HTMLDivElement>(null);
   const page = useRef<HTMLDivElement>(null);
@@ -62,11 +62,10 @@ export function Reading({ view, decks, go, leaving, late }: { view: View; decks:
     return () => { window.removeEventListener("wheel", onWheel); window.clearTimeout(timer); };
   }, [view, decks, go]);
 
-  const ink = inkOn(slide.accent);
   return <div className="v3-page" ref={page} data-leaving={leaving || undefined}>
-    <div className="v3-page-head" data-paper={onPaper || undefined} data-hidden={hidden || undefined} style={{ "--ink-on": ink } as React.CSSProperties}><Head view={view} decks={decks} go={go} /></div>
-    <section className="v3-hero" style={{ "--ink-on": ink, "--bg": slide.accent } as React.CSSProperties}>
-      <HeroTitle slide={slide} ink={ink}><div className="v3-figure" ref={figure}><Picture slide={slide} /></div></HeroTitle>
+    <div className="v3-page-head" data-paper={onPaper || undefined} data-hidden={hidden || undefined}><Head view={view} decks={decks} go={go} search={search} /></div>
+    <section className="v3-hero">
+      <HeroTitle slide={slide} figure={figure} />
       <Down onClick={() => document.getElementById("v3-text")?.scrollIntoView({ behavior: "smooth" })} />
     </section>
     {full ? <Body view={view} decks={decks} go={go} /> : <div className="v3-body v3-body-wait" />}
@@ -74,7 +73,7 @@ export function Reading({ view, decks, go, leaving, late }: { view: View; decks:
 }
 
 /** Վերնագիրը՝ նկարի տակ լիքը, նկարի վրա եզրագիծ. ճիշտ նույն պատկերը, ինչ 3D-ում, որ փոխանցումը չերևա։ */
-function HeroTitle({ slide, ink, children }: { slide: Slide; ink: string; children: ReactNode }) {
+function HeroTitle({ slide, figure }: { slide: Slide; figure: RefObject<HTMLDivElement | null> }) {
   const under = useRef<HTMLCanvasElement>(null);
   const over = useRef<HTMLCanvasElement>(null);
   const [ready, setReady] = useState(false);
@@ -89,22 +88,25 @@ function HeroTitle({ slide, ink, children }: { slide: Slide; ink: string; childr
       const { size } = titleStyle(slide.title, layout);
       const ratio = Math.min(3, window.devicePixelRatio || 1);
       for (const canvas of [under.current, over.current]) {
-        const art = paintTitle(canvas, slide, layout, canvas === over.current, ink, ratio);
+        const art = paintTitle(canvas, slide, layout, canvas === over.current, canvas === over.current ? CREAM : getComputedStyle(document.documentElement).getPropertyValue("--ink").trim(), ratio);
         const place = titlePlace(layout, art.height - art.pad * 2, size);
-        Object.assign(canvas.style, { width: `${art.width}px`, height: `${art.height}px`, left: `${place.left - art.pad}px`, top: `${place.hero - art.pad}px` });
+        // Եզրագիծը նկարի ներսում է, որ թղթի վրա չերևա
+        const inside = canvas === over.current && figure.current ? { x: figure.current.offsetLeft, y: figure.current.offsetTop } : { x: 0, y: 0 };
+        Object.assign(canvas.style, { width: `${art.width}px`, height: `${art.height}px`, left: `${place.left - art.pad - inside.x}px`, top: `${place.hero - art.pad - inside.y}px` });
       }
       setReady(true);
     };
     if (fontsReady()) paint(); else void pictureFonts().then(paint);
     const observer = new ResizeObserver(() => { if (width && width !== document.documentElement.clientWidth) paint(); });
     observer.observe(hero);
-    return () => observer.disconnect();
-  }, [slide, ink]);
+    const theme = new MutationObserver(paint);
+    theme.observe(document.documentElement, { attributeFilter: ["data-theme"] });
+    return () => { observer.disconnect(); theme.disconnect(); };
+  }, [slide, figure]);
   return <>
     <canvas className="v3-hero-art" ref={under} aria-hidden="true" />
-    <div className="v3-hero-title"><h1 className="v3-title" data-ghost={ready || undefined} data-many={slide.title.length > 24 || undefined} style={{ "--long": longest(slide.title), "--title": ink } as React.CSSProperties}>{slide.title}</h1></div>
-    {children}
-    <canvas className="v3-hero-art" ref={over} aria-hidden="true" />
+    <div className="v3-hero-title"><h1 className="v3-title" data-ghost={ready || undefined} data-many={slide.title.length > 24 || undefined} style={{ "--long": Math.max(6, longest(slide.title)) } as React.CSSProperties}>{slide.title}</h1></div>
+    <div className="v3-figure" ref={figure}><Picture slide={slide} /><canvas className="v3-hero-art" ref={over} aria-hidden="true" /></div>
   </>;
 }
 

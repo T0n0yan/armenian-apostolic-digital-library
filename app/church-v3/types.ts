@@ -5,8 +5,6 @@ export type Slide = {
   text: string;
   /** Այս թեմայի իսկական էջը կայքում։ */
   to: string;
-  bg: string;
-  accent: string;
   paint: string;
   letter: string;
   note: string;

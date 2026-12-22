@@ -5,6 +5,8 @@ import { useDeckInput } from "./input";
 import { Back, Edge, Front, Picture, slideOf, Teaser } from "./parts";
 import { arrivalIndex, childView, depth, nextRead, sameScreen, viewPath } from "./path";
 import { pictureFonts } from "./placeholder";
+import { useChurchSearchSheet } from "../components/church-search";
+import { SiteNav } from "../components/site-nav";
 import { Reading } from "./reading";
 import type { Decks, View } from "./types";
 import "./v3.css";
@@ -23,6 +25,7 @@ export function Experience({ decks, route }: { decks: Decks; route: View }) {
   const director = useRef<Director | null>(null);
   const instant = useRef(false);
   const navigate = useNavigate();
+  const search = useChurchSearchSheet();
 
   // Հասցեն փոխվեց (սեղմում, «հետ», «առաջ»)՝ սկսել անցումը նույն կադրում
   if (!sameScreen(route, screen.view)) {
@@ -51,6 +54,9 @@ export function Experience({ decks, route }: { decks: Decks; route: View }) {
       director.current = new Director(host.current, canvas.current, decks, latest.current, motion.matches, (on) => setMode(on ? "gl" : "plain"));
       observer.observe(host.current);
     });
+    // Բաց/մութ ռեժիմը փոխվեց՝ 3D-ի գույներն էլ փոխել
+    const theme = new MutationObserver(() => director.current?.recolor());
+    theme.observe(document.documentElement, { attributeFilter: ["data-theme"] });
     motion.addEventListener?.("change", onMotion);
     window.addEventListener("popstate", onPop, true);
     return () => {
@@ -58,6 +64,7 @@ export function Experience({ decks, route }: { decks: Decks; route: View }) {
       window.removeEventListener("popstate", onPop, true);
       motion.removeEventListener?.("change", onMotion);
       observer.disconnect();
+      theme.disconnect();
       director.current?.destroy();
       director.current = null;
     };
@@ -151,9 +158,12 @@ export function Experience({ decks, route }: { decks: Decks; route: View }) {
           : <Back key={layer.id} view={layer.view} clip={layer.clip} decks={decks} go={go} axis={axis} />)}
       {mode === "plain" && !reading ? <div className="v3-plain" data-kind={view.kind}><Picture key={slideOf(view, decks).id} slide={slideOf(view, decks)} className="v3-figure" /></div> : null}
       <canvas ref={canvas} className="v3-canvas" aria-hidden="true" />
-      {layers.map((layer) => !sideways && layer.clip === "rest" ? (mode === "gl" ? <Edge key={layer.id} clip="rest"><Teaser view={layer.view} decks={decks} go={go} picture={false} /></Edge> : null) : <Front key={layer.id} view={layer.view} clip={layer.clip} decks={decks} go={go} axis={axis} pick={layer.clip === "all" ? pick : undefined} plain={mode !== "gl"} />)}
+      {layers.map((layer) => !sideways && layer.clip === "rest" ? (mode === "gl" ? <Edge key={layer.id} clip="rest"><Teaser view={layer.view} decks={decks} go={go} picture={false} /></Edge> : null) : <Front key={layer.id} view={layer.view} clip={layer.clip} decks={decks} go={go} search={search.open} axis={axis} pick={layer.clip === "all" ? pick : undefined} plain={mode !== "gl"} />)}
+      {from ? <div className="v3-fold" data-fold data-axis={axis} aria-hidden="true" /> : null}
     </div>
-    {reading ? <Reading key={`${view.deck}/${view.index}`} view={view} decks={decks} go={go} leaving={leaving} late={screen.turn > 0} /> : null}
+    {search.sheet}
+    <SiteNav />
+    {reading ? <Reading key={`${view.deck}/${view.index}`} view={view} decks={decks} go={go} search={search.open} leaving={leaving} late={screen.turn > 0} /> : null}
   </main>;
 }
 

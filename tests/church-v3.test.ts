@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { contrast, inkOn } from "../app/church-v3/color";
+import { contrast, CREAM } from "../app/church-v3/color";
 import { buildDecks } from "../app/church-v3/decks.server";
 import { layoutFor } from "../app/church-v3/layout";
 import { EASE, stepSpring } from "../app/church-v3/motion";
@@ -20,11 +20,8 @@ test("v3. ամեն սլայդ ունի իր հասցեն, և հասցեն բաց
   assert.equal(viewFromPath("sacraments/baptism/extra", decks), null);
 });
 
-test("v3. վերնագիրն ու տեքստը ընթեռնելի են բոլոր ֆոների վրա", () => {
-  for (const slide of Object.values(decks).flat()) {
-    assert.ok(contrast(slide.bg, slide.accent) >= 3, `${slide.title}: վերնագիր ${contrast(slide.bg, slide.accent).toFixed(2)}`);
-    for (const bg of [slide.bg, slide.accent]) assert.ok(contrast(bg, inkOn(bg)) >= 4.5, `${slide.title}: տեքստ`);
-  }
+test("v3. վերնագրի եզրագիծը ընթեռնելի է բոլոր նկարների վրա", () => {
+  for (const slide of Object.values(decks).flat()) assert.ok(contrast(slide.paint, CREAM) >= 4.5, `${slide.title}: ${contrast(slide.paint, CREAM).toFixed(2)}`);
 });
 
 test("v3. ներս, հետ, հաջորդը", () => {

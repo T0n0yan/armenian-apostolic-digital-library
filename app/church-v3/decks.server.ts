@@ -1,24 +1,11 @@
 // /church/v3-ի սլայդերը՝ կառուցված մեր 6 բաժնից (app/data/church-sections.ts)։
-// Ամեն սլայդ ունի ֆոն և շեշտ։ Շեշտի գույնը հաջորդ էկրանի ֆոնն է. էկրանի ձախ եզրի գիծը հենց դա է հուշում։
-import type { ChurchSection, ChurchSectionKey } from "../data/church-sections";
+// Ֆոնը և տեքստի գույները կայքինն են (color.ts, readPalette), այստեղ միայն ժամանակավոր նկարի գույնն է։
+import type { ChurchSection } from "../data/church-sections";
 import { churchSectionPath } from "../data/church-sections";
-import { farthest, shiftHue } from "./color";
 import type { Decks, Slide } from "./types";
 
-const PALETTE: Record<ChurchSectionKey, [bg: string, accent: string]> = {
-  sacraments: ["#1d3b63", "#ecc877"],
-  rites: ["#43294f", "#dcc3ea"],
-  liturgy: ["#7f1d2b", "#f3d3a6"],
-  year: ["#1f4f3d", "#cfe2ae"],
-  conduct: ["#9a4226", "#f9dfc2"],
-  know: ["#17474f", "#a9d8d2"],
-};
-
-/** Ժամանակավոր «նկարների» գույները (մանրանկարչության ներկեր), մինչև իսկական նկարները։ */
-const PAINTS = ["#b8392c", "#2f62ad", "#d3952c", "#3e8055", "#96406a", "#2a8a8c", "#c8702f", "#6054a6"];
-
-/** Հարևան սլայդների երանգների թեթև տարբերությունը (աստիճան). բաժնի գույնը պետք է ճանաչելի մնա։ */
-const TURNS = [0, -11, 5, -17, 9, -6, 3, -14];
+/** Ժամանակավոր «նկարների» գույները՝ մեր ոսկեգույնի և մանուշակագույնի շրջանակում, մինչև իսկական նկարները։ */
+export const PAINTS = ["#7d3c56", "#8f5f1c", "#5c326d", "#8a4a2c", "#5f5a2c", "#6b4a3a"];
 
 const letter = (index: number) => String.fromCharCode(0x531 + index);
 
@@ -34,19 +21,15 @@ function pageSlug(to: string, taken: Set<string>) {
 export function buildDecks(sections: ChurchSection[]): Decks {
   const decks: Decks = { "": [] };
   sections.forEach((section, order) => {
-    const [bg, accent] = PALETTE[section.key];
     decks[""].push({
       id: section.key, slug: section.key, title: section.title, text: section.intro, to: churchSectionPath(section.key),
-      bg, accent, paint: farthest(PAINTS, [bg, accent], order), letter: letter(order), note: `${section.items.length} թեմա`,
+      paint: PAINTS[order % PAINTS.length], letter: letter(order), note: `${section.items.length} թեմա`,
     });
     const taken = new Set<string>();
-    decks[section.key] = section.items.map((item, index): Slide => {
-      const tones = [shiftHue(accent, TURNS[index % TURNS.length]), shiftHue(bg, TURNS[index % TURNS.length] * 1.6)] as const;
-      return {
-        id: `${section.key}/${index}`, slug: pageSlug(item.to, taken), title: item.title, text: item.text, to: item.to,
-        bg: tones[0], accent: tones[1], paint: farthest(PAINTS, tones, index + order), letter: letter(index), note: `${index + 1} / ${section.items.length}`,
-      };
-    });
+    decks[section.key] = section.items.map((item, index): Slide => ({
+      id: `${section.key}/${index}`, slug: pageSlug(item.to, taken), title: item.title, text: item.text, to: item.to,
+      paint: PAINTS[(index + order) % PAINTS.length], letter: letter(index), note: `${index + 1} / ${section.items.length}`,
+    }));
   });
   return decks;
 }

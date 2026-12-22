@@ -4,8 +4,18 @@ export const PICTURE = { width: 1200, height: 742 };
 const FONT = '"Noto Serif Armenian", Georgia, serif';
 
 /** Ժամանակավոր «նկար»՝ գույն և մեծ տառ։ Հետո այստեղ կլինի իսկական մանրանկարը։ */
+/** Կլորացված ուղղանկյուն (roundRect-ը հին Safari-ում չկա)։ */
+export function roundBox(pen: CanvasRenderingContext2D, x: number, y: number, width: number, height: number, radius: number) {
+  pen.moveTo(x + radius, y);
+  pen.arcTo(x + width, y, x + width, y + height, radius);
+  pen.arcTo(x + width, y + height, x, y + height, radius);
+  pen.arcTo(x, y + height, x, y, radius);
+  pen.arcTo(x, y, x + width, y, radius);
+  pen.closePath();
+}
+
 /** «Հաջորդը» նկարը՝ արդեն մոխրագույն, թեքված և փոքրացված։ CSS filter-ը և rotate-ը բրաուզերին առաջին անգամ 0.2 վրկ կանգնեցնում էին։ */
-export function paintNext(canvas: HTMLCanvasElement, slide: Slide, pixels: number) {
+export function paintNext(canvas: HTMLCanvasElement, slide: Slide, pixels: number, radius = 0) {
   const flat = paintPicture(document.createElement("canvas"), slide, pixels);
   const [scale, turn] = [0.85, 0.1];
   canvas.width = Math.ceil(scale * (flat.width * Math.cos(turn) + flat.height * Math.sin(turn)));
@@ -15,10 +25,19 @@ export function paintNext(canvas: HTMLCanvasElement, slide: Slide, pixels: numbe
   pen.translate(canvas.width / 2, canvas.height / 2);
   pen.rotate(-turn);
   pen.scale(scale, scale);
+  pen.beginPath();
+  roundBox(pen, -flat.width / 2, -flat.height / 2, flat.width, flat.height, radius);
+  pen.clip();
   pen.drawImage(flat, -flat.width / 2, -flat.height / 2);
   const image = pen.getImageData(0, 0, canvas.width, canvas.height);
   const { data } = image;
-  for (let at = 0; at < data.length; at += 4) data[at] = data[at + 1] = data[at + 2] = data[at] * 0.3 + data[at + 1] * 0.59 + data[at + 2] * 0.11;
+  // Նույն տաք մոխրագույնը, ինչ renderer.ts-ում
+  for (let at = 0; at < data.length; at += 4) {
+    const gray = data[at] * 0.3 + data[at + 1] * 0.59 + data[at + 2] * 0.11;
+    data[at] = gray * 1.1;
+    data[at + 1] = gray;
+    data[at + 2] = gray * 0.86;
+  }
   pen.putImageData(image, 0, 0);
 }
 
@@ -50,7 +69,9 @@ export function paintPicture(canvas: HTMLCanvasElement, slide: Slide, pixels = P
 
   pen.strokeStyle = "rgb(255 246 226 / 55%)";
   pen.lineWidth = 3;
-  pen.strokeRect(34, 34, width - 68, height - 68);
+  pen.beginPath();
+  roundBox(pen, 34, 34, width - 68, height - 68, 24);
+  pen.stroke();
   return canvas;
 }
 
