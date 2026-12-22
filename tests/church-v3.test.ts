@@ -3,7 +3,7 @@ import test from "node:test";
 import { contrast, CREAM } from "../app/church-v3/color";
 import { buildDecks, buildMoments } from "../app/church-v3/decks.server";
 import { layoutFor, LONGEST_WORD } from "../app/church-v3/layout";
-import { EASE, stepSpring } from "../app/church-v3/motion";
+import { EASE, landOn, reveal, stepSpring } from "../app/church-v3/motion";
 import { arrivalIndex, childView, nextRead, parentView, viewFromPath, viewPath } from "../app/church-v3/path";
 import { wheelGate } from "../app/church-v3/wheel";
 import { SITUATIONS } from "../app/data/situations";
@@ -98,4 +98,19 @@ test("v3. «Ի՞նչ անել, երբ…»-ի տողերը տանում են գ�
     assert.ok(steps.length && to.startsWith("/church/"));
     if (inside) assert.deepEqual(viewFromPath(viewPath(inside, decks).replace("/church/v3/", ""), decks), inside);
   }
+});
+
+test("v3. մատով սլայդերը. արագ-արագ քաշելիս ամեն քաշելը մեկ սլայդ է, հետ քաշելը չեղարկում է", () => {
+  const land = (heading: number, grabbed: number, value: number, speed: number) => landOn({ heading, grabbed, value, speed, last: 5 });
+  assert.equal(land(0, 0, 0.3, 0.002), 1);
+  assert.equal(land(1, 0.4, 0.7, 0.002), 2, "երկրորդ քաշելը, երբ առաջինը դեռ չէր հասել");
+  assert.equal(land(2, 1.2, 1.5, 0.003), 3);
+  assert.equal(land(1, 1, 1.6, -0.002), 1, "միտքը փոխեց");
+  assert.equal(land(0, 0, 1.3, 0.002), 1, "մեկ կտրուկ քաշելը մեկ սլայդ է");
+  assert.equal(land(0, 0, 3.1, 0), 3, "երկար քաշեց");
+  assert.equal(land(0, 0, 0.2, 0), 0);
+  assert.equal(land(5, 5, 5.1, 0.004), 5);
+  assert.equal(land(0, 0, -0.1, -0.004), 0);
+  // երկու սլայդի տեքստ երբեք իրար վրա չեն
+  for (let at = 0; at <= 1; at += 0.02) assert.ok(reveal(at) * reveal(1 - at) < 0.001);
 });

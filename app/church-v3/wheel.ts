@@ -3,7 +3,7 @@ const PAUSE = 160;
 /** Մինչև այսքան լռությունը կարող է լինել բրաուզերի ուշացում. այդ դեպքում թուլացող հոսքը նույն շարժումն է։ */
 const LAG = 450;
 /** Քայլից հետո այսքան ժամանակ նոր քայլ չկա՝ ինչ էլ գա։ */
-const HOLD = 480;
+const HOLD = 300;
 
 /**
  * Մեկ շարժում = մեկ սլայդ, որքան էլ կտրուկ լինի։ Trackpad-ը մատը բարձրացնելուց հետո էլ 1–2 վրկ իներցիա է ուղարկում.
@@ -35,7 +35,7 @@ export function wheelGate() {
     if (spent) {
       floor = Math.min(floor, level);
       const again = level > floor * 1.8 + 12;
-      const notches = same >= 4 && since > 850; // սովորական անիվ՝ անընդհատ պտտվող, առանց իներցիայի
+      const notches = same >= 4 && since > 420; // սովորական անիվ՝ անընդհատ պտտվող, առանց իներցիայի
       if (!again && !notches) return 0;
       spent = false;
       sum = 0;

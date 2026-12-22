@@ -1,16 +1,15 @@
-// Փոքր WebGL շարժիչ (առանց three.js-ի)։ Նկարում է ամբողջ շարժվող էկրանը՝ ֆոն, նկարներ, վերնագիր, քարտ, անցման գիծ։
+// Փոքր WebGL շարժիչ (առանց three.js-ի)։ Նկարում է ամբողջ շարժվող էկրանը՝ ֆոն, նկարներ, վերնագիր, քարտ։
 // Բոլոր ծրագրերը (shader) պատրաստվում են բացվելիս. անցման ժամանակ վիդեոքարտը նոր բան չի պատրաստում։
 import type { Art, ArtId } from "./art";
 import type { Layout, Pose } from "./layout";
 
 type Rgb = readonly [number, number, number];
 export type Plane = { id: ArtId; size: { width: number; height: number }; pose: Pose; along: [x: number, y: number]; turn: number; color: number; alpha: number; zoom: number; float: number; lit: number; radius: number };
-/** `shift`՝ որքան է տեքստը սահած իր տուփից դուրս (-1 … 1)։ */
-export type Label = { id: ArtId; left: number; top: number; color: Rgb; shift: number };
-/** Որ մասում նկարել. ամբողջը, ծածկված մասը կամ մնացածը։ */
-export type Clip = "all" | "covered" | "rest";
-export type DrawLayer = { clip: Clip; planesClip?: Clip; under: Label[]; planes: Plane[]; over: Label[] };
-export type Frame = { layers: DrawLayer[]; cover: number; axis: "x" | "y"; pointer: [number, number]; light: number };
+/** `moving`՝ շարժման մեջ է, տեղը կլորացնել պետք չէ (այլապես տառերը կցատկեն կետից կետ)։ */
+export type Label = { id: ArtId; left: number; top: number; color: Rgb; alpha: number; moving: boolean };
+/** Ներքևից վերև. `under`՝ նկարների տակ, `over`՝ միայն նկարների վրա (եզրագիծը), `free`՝ ամեն ինչի վրա։ */
+export type Scene = { under: Label[]; planes: Plane[]; over: Label[]; free: Label[] };
+export type Frame = Scene & { pointer: [number, number]; light: number };
 
 const PLANE_VERTEX = `
 attribute vec2 a;
@@ -60,11 +59,10 @@ const LABEL_FRAGMENT = `
 precision highp float;
 uniform sampler2D uArt;
 uniform vec3 uTint;
-uniform float uShift;
+uniform float uAlpha;
 varying vec2 vUv;
 void main() {
-  float y = vUv.y + uShift;
-  float ink = texture2D(uArt, vec2(vUv.x, y)).a * step(0.0, y) * step(y, 1.0);
+  float ink = texture2D(uArt, vUv).a * uAlpha;
   gl_FragColor = vec4(uTint * ink, ink);
 }`;
 
@@ -148,7 +146,7 @@ export function createRenderer(canvas: HTMLCanvasElement, paint: (id: ArtId) => 
 
   function setup() {
     const first = build(PLANE_VERTEX, PLANE_FRAGMENT, ["uMatrix", "uSize", "uBend", "uColor", "uAlpha", "uZoom", "uShift", "uLight", "uReach", "uPointer", "uRadius"]);
-    const second = build(LABEL_VERTEX, LABEL_FRAGMENT, ["uBox", "uTint", "uShift"]);
+    const second = build(LABEL_VERTEX, LABEL_FRAGMENT, ["uBox", "uTint", "uAlpha"]);
     if (!first || !second) return false;
     planes = first;
     labels = second;
@@ -191,18 +189,6 @@ export function createRenderer(canvas: HTMLCanvasElement, paint: (id: ArtId) => 
     return budget === Infinity ? entry : null;
   }
 
-  /** Նկարելու սահմանը դնել. false՝ նկարելու տեղ չկա։ */
-  function limit(clip: Clip, frame: Frame) {
-    if (clip === "all") { gl.disable(gl.SCISSOR_TEST); return true; }
-    const across = frame.axis === "x" ? canvas.width : canvas.height;
-    const line = Math.round(across * frame.cover);
-    const [from, size] = clip === "covered" ? [0, line] : [line, across - line];
-    if (size <= 0) return false;
-    gl.enable(gl.SCISSOR_TEST);
-    if (frame.axis === "x") gl.scissor(from, 0, size, canvas.height); else gl.scissor(0, from, canvas.width, size);
-    return true;
-  }
-
   /** `onPlanes`՝ միայն նկարների վրա (եզրագիծը), թղթի վրա չի երևում։ */
   function drawLabels(list: Label[], layout: Layout, onPlanes: boolean) {
     if (!list.length) return;
@@ -211,15 +197,16 @@ export function createRenderer(canvas: HTMLCanvasElement, paint: (id: ArtId) => 
     gl.useProgram(labels.program);
     for (const label of list) {
       const entry = artFor(label.id);
-      if (!entry || Math.abs(label.shift) >= 1) continue;
+      if (!entry || label.alpha < 0.004) continue;
       const { width, height, pad } = entry.art;
-      // Ամբողջ կետերի վրա, որ տառերը հստակ մնան
-      const left = Math.round((label.left - pad) * ratio) / ratio;
-      const top = Math.round((label.top - pad) * ratio) / ratio;
+      // Կանգնած տառերը՝ ամբողջ կետերի վրա, որ հստակ մնան
+      const snap = (value: number) => (label.moving ? value : Math.round(value * ratio) / ratio);
+      const left = snap(label.left - pad);
+      const top = snap(label.top - pad);
       gl.bindTexture(gl.TEXTURE_2D, entry.texture);
       gl.uniform4f(labels.at.uBox, (left / layout.width) * 2 - 1, 1 - ((top + height) / layout.height) * 2, (width / layout.width) * 2, (height / layout.height) * 2);
       gl.uniform3f(labels.at.uTint, label.color[0], label.color[1], label.color[2]);
-      gl.uniform1f(labels.at.uShift, label.shift);
+      gl.uniform1f(labels.at.uAlpha, label.alpha);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, (COLUMNS + 1) * 2);
     }
   }
@@ -276,18 +263,16 @@ export function createRenderer(canvas: HTMLCanvasElement, paint: (id: ArtId) => 
       if (gl.isContextLost()) return;
       gl.viewport(0, 0, canvas.width, canvas.height);
       // Դատարկ (թափանցիկ) canvas. տակից երևում է կայքի մագաղաթը կամ մութ ֆոնը
-      gl.disable(gl.SCISSOR_TEST);
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
-      for (const layer of frame.layers) {
-        if (limit(layer.clip, frame)) drawLabels(layer.under, layout, false);
-        if (limit(layer.planesClip ?? layer.clip, frame)) drawPlanes(layer.planes, layout, frame);
-        if (limit(layer.clip, frame)) drawLabels(layer.over, layout, true);
-      }
+      drawLabels(frame.under, layout, false);
+      drawPlanes(frame.planes, layout, frame);
+      drawLabels(frame.over, layout, true);
+      drawLabels(frame.free, layout, false);
     },
   };
 }
 
 export type Renderer = NonNullable<ReturnType<typeof createRenderer>>;
 
-// Ինչ է անում այս ֆայլը. նկարում է v3-ի ամբողջ շարժվող էկրանը մեկ canvas-ի վրա՝ կտրված անցման գծով։
+// Ինչ է անում այս ֆայլը. նկարում է v3-ի ամբողջ շարժվող էկրանը մեկ canvas-ի վրա։

@@ -1,37 +1,39 @@
-// v3-ի «ռեժիսորը». մեկ ժամացույցով շարժում է 3D նկարները և HTML-ի անցման գիծը, որ դրանք երբեք իրարից չշեղվեն։
+// v3-ի «ռեժիսորը». մեկ ժամացույցով շարժում է նկարները, վերնագիրը, տեքստը, քարտը և կետերը, որ դրանք երբեք իրարից չշեղվեն։
 import { paintArt, type ArtId, type ArtKind } from "./art";
 import { CREAM, readPalette, rgb, type Rgb } from "./color";
-import { cardPlace, cardSize, measureLayout, RADIUS, titlePlace, titleStyle, type Layout, type Pose } from "./layout";
-import { bezier, clamp, EASE, mix, smooth, stepSpring, type Spring } from "./motion";
+import { cardPlace, cardSize, measureLayout, RADIUS, textTravel, titlePlace, titleStyle, type Layout, type Pose } from "./layout";
+import { clamp, EASE, landOn, mix, reveal, smooth, stepSpring, type Spring } from "./motion";
 import { depth, sectionIndex } from "./path";
-import { createRenderer, planeCorners, type DrawLayer, type Label, type Plane, type Renderer } from "./renderer";
+import { createRenderer, planeCorners, type Label, type Plane, type Renderer, type Scene } from "./renderer";
 import type { Decks, Slide, View } from "./types";
 
 type Tween = { from: number; to: number; start: number; length: number; ease: (t: number) => number; set: (value: number) => void };
-type Scene = { base: View; over: View | null; axis: "x" | "y" };
-
-/** Ինչ է երևում սլայդերի էկրանում հիմա. վերնագիր և քարտ՝ իրենց փոփոխության ընթացքով։ */
-type Face = { now: number; before: number | null; way: number; since: number; turns: number; fromAngle: number; sides: [number, number] };
-
-const COMING = bezier(0.2, 0.7, 0.2, 1);
-const GOING = bezier(0.5, 0, 0.7, 0.4);
-const CHANGE = 1100;
 const cream = rgb(CREAM);
-const WIPE = 1000;
+/** Էջից էջ. հին տեքստը մարում է, նկարը թռչում է իր նոր տեղը, նոր տեքստը հայտնվում է (v3.css-ում՝ նույն ժամերը)։ */
+const FLY = 900;
+const FADE_OUT = 260;
+const FADE_IN = [340, 480] as const;
 const IDLE_AFTER = 14_000;
 
 export class Director {
   layout: Layout;
   private renderer: Renderer | null = null;
-  private scene: Scene;
+  /** Ինչ է երևում, իսկ անցման պահին՝ նաև որտեղից ենք գալիս։ */
+  private view: View;
+  private from: View | null = null;
   private springs = new Map<string, Spring>();
-  private faces = new Map<string, Face>();
   private slides = new Map<string, Slide>();
-  private edges: { clip: string; outer: HTMLElement; inner: HTMLElement }[] = [];
+  /** HTML-ի մասերը, որոնք գնում են սլայդի հետ (տեքստեր, կետեր)։ */
+  private texts: { node: HTMLElement; index: number; at: number }[] = [];
+  private dots: HTMLElement[] = [];
   private tweens: Tween[] = [];
   private frameId = 0;
   private last = 0;
-  private cover = 0;
+  /** Անցման պահին՝ որքան են երևում հին և նոր էկրանները։ */
+  private gone = 1;
+  private come = 1;
+  /** 0՝ էջը ոլորված էր և նկարը չէր երևում. այն մեղմ հայտնվում է, ոչ թե ցատկում։ */
+  private appear = 1;
   private pose = 0;
   /** Գլխավորի սլայդից բաժնի ցանկ. 0՝ թեք սլայդ, 1՝ նկարը ուղիղ կանգնած ցանկի էջում։ */
   private open = 0;
@@ -51,12 +53,11 @@ export class Director {
   private lightTarget = 0;
   private palette = readPalette();
   private ink = rgb(this.palette.ink);
-  private fold: HTMLElement | null = null;
   private quality = 2;
   private slow = 0;
   private run = 0;
   private cancel: (() => void) | null = null;
-  private dragFrom: number | null = null;
+  private held: { grabbed: number; heading: number } | null = null;
   private dead = false;
   private preparing = 0;
   /** Ընթերցելիս հեռախոսի հասցեի տողը թաքնվում է. այդ պահին չափերը չփոխել, որ էջը չցատկի։ */
@@ -64,9 +65,15 @@ export class Director {
   private arriving: View;
   /** Ցանկ ↔ թեմա նույն բաժնում. նույն նկարը երկու էկրաններինն է։ */
   private shared = false;
+  /** Սլայդ ↔ ցանկ (տես `open`)։ */
+  private glide = false;
+  /** Թեմայի վերջից՝ հաջորդ թեման. նկարն արդեն էկրանին է, միայն ուղղվում է։ */
+  private next = false;
+  /** Անցման ուղղությունը. 1՝ ներս, -1՝ հետ։ */
+  private way = 1;
 
   constructor(private host: HTMLElement, private canvas: HTMLCanvasElement, private decks: Decks, view: View, public still: boolean, private onEngine: (gl: boolean) => void) {
-    this.scene = { base: view, over: null, axis: "x" };
+    this.view = view;
     this.arriving = view;
     for (const slide of Object.values(decks).flat()) this.slides.set(slide.id, slide);
     this.layout = this.measure();
@@ -88,6 +95,7 @@ export class Director {
       this.entering = 0;
       this.tween(0, 1, 1300, EASE.enter, (value) => { this.entering = value; }, 120);
     }
+    this.sync();
     this.paint(performance.now());
     this.wake();
   }
@@ -109,29 +117,11 @@ export class Director {
   private get ratio() { return Math.min(window.devicePixelRatio || 1, this.quality); }
   private measure() { return measureLayout(this.host); }
 
-  private face(deck: string) {
-    let face = this.faces.get(deck);
-    if (!face) {
-      const now = this.spring(deck).target;
-      this.faces.set(deck, face = { now, before: null, way: 1, since: -1e9, turns: 0, fromAngle: 0, sides: [now, now] });
-    }
-    return face;
-  }
-
-  /** Նոր սլայդ. վերնագիրը և քարտը սկսում են փոխվել այնտեղից, որտեղ հիմա են։ */
-  private change(deck: string, index: number) {
-    const face = this.face(deck);
-    if (face.now === index) return;
-    const now = performance.now();
-    const past = now - face.since;
-    const way = Math.sign(index - face.now);
-    const turns = face.turns + way;
-    const sides: [number, number] = [...face.sides];
-    sides[Math.abs(turns) % 2] = index;
-    this.faces.set(deck, {
-      now: index, before: face.now, way, since: now,
-      turns, fromAngle: mix(face.fromAngle, face.turns * Math.PI, EASE.wipe(clamp(past / 1050))), sides,
-    });
+  /** React-ը փոխեց HTML-ը. նորից գտնել տեքստերն ու կետերը և դնել իրենց տեղը։ */
+  sync() {
+    this.texts = [...this.host.querySelectorAll<HTMLElement>("[data-slide]")].map((node) => ({ node, index: Number(node.dataset.slide), at: NaN }));
+    this.dots = [...this.host.querySelectorAll<HTMLElement>("[data-dot]")];
+    this.apply();
   }
 
   resize() {
@@ -150,7 +140,6 @@ export class Director {
     for (const [name, value] of Object.entries(css)) page.style.setProperty(name, `${value}px`);
     page.dataset.upright = String(upright);
     this.renderer?.resize(this.layout, this.ratio);
-    this.cover = this.scene.over ? this.cover : 0;
     this.wake();
   }
 
@@ -163,27 +152,38 @@ export class Director {
     this.wake();
   }
 
-  /** Սլայդը փոխել (զսպանակով)։ */
+  /** Ուր է գնում ժապավենը հիմա։ */
+  heading(deck: string) { return this.spring(deck).target; }
+
+  /** Սլայդը փոխել (զսպանակով, հիմիկվա տեղից ու արագությունից)։ */
   goTo(deck: string, index: number) {
-    this.change(deck, index);
-    this.spring(deck).target = index;
-    this.dragFrom = null;
+    const spring = this.spring(deck);
+    spring.target = index;
+    this.held = null;
+    if (this.still) { spring.value = index; spring.speed = 0; }
     this.touch();
-    if (this.still) this.spring(deck).value = index;
   }
 
+  /** Մատը քաշում է. ժապավենը ճիշտ մատի տակ է, սկսած այնտեղից, որտեղ բռնեցիր (թեկուզ դեռ շարժվում էր)։ */
   drag(deck: string, slides: number) {
     const spring = this.spring(deck);
-    this.dragFrom ??= spring.target;
-    const last = this.decks[deck].length - 1;
-    // Մեկ քաշելով՝ ամենաշատը մեկ սլայդ. դրանից հետո նկարը դիմադրում է
-    const one = clamp(slides, -1, 1);
-    const wanted = this.dragFrom - one - (slides - one) * 0.12;
-    const inside = clamp(wanted, 0, last);
-    spring.target = inside + (wanted - inside) * 0.28;
-    spring.value = mix(spring.value, spring.target, 0.55);
+    this.held ??= { grabbed: spring.value, heading: spring.target };
+    const wanted = this.held.grabbed - slides;
+    const inside = clamp(wanted, 0, this.decks[deck].length - 1);
+    spring.value = spring.target = inside + (wanted - inside) * 0.28;
     spring.speed = 0;
     this.touch();
+  }
+
+  /** Մատը բաց թողեց. շարժումը շարունակվում է նույն արագությամբ։ Վերադարձնում է սլայդը, որին կանգնելու է։ */
+  release(deck: string, speed: number) {
+    const spring = this.spring(deck);
+    const { grabbed, heading } = this.held ?? { grabbed: spring.value, heading: spring.target };
+    const index = landOn({ heading, grabbed, value: spring.value, speed: -speed, last: this.decks[deck].length - 1 });
+    this.goTo(deck, index);
+    // Արագությունը՝ չափի մեջ, որ կտրուկ հրելիս նկարը տեղից առաջ չանցնի
+    if (!this.still) spring.speed = clamp(-speed * 1000, -7, 7);
+    return index;
   }
 
   point(x: number, y: number, on: boolean) {
@@ -196,8 +196,8 @@ export class Director {
 
   /** Ո՞ր նկարի վրա է մատը (սլայդի համարը կամ null)։ */
   hit(x: number, y: number) {
-    if (this.scene.over || !this.renderer) return null;
-    for (const [index, plane] of this.ribbon(this.scene.base).entries()) {
+    if (this.from || !this.renderer) return null;
+    for (const [index, plane] of this.ribbon(this.view).entries()) {
       if (!plane) continue;
       const corners = planeCorners(this.layout, plane);
       const inside = corners.every(([ax, ay], at) => {
@@ -209,30 +209,33 @@ export class Director {
     return null;
   }
 
-  /** Անցում մի էկրանից մյուսը։ Promise-ը ավարտվում է, երբ ամեն ինչ տեղում է։ */
-  transition(from: View, to: View): Promise<boolean> {
+  /** Անցում մի էկրանից մյուսը։ `leave`՝ ինչպես ենք դուրս գալիս թեմայից (experience.tsx)։ Promise-ը ավարտվում է, երբ ամեն ինչ տեղում է։ */
+  transition(from: View, to: View, leave: "next" | "scrolled" | "plain" = "plain"): Promise<boolean> {
     this.cancel?.();
     const run = ++this.run;
     this.tweens = [];
     this.entering = 1;
+    this.held = null;
     this.arriving = to;
-    const goingIn = depth(to) > depth(from);
     const list = [from, to].find((view) => view.kind === "list");
     const home = [from, to].find((view) => view.kind === "deck");
-    // Սլայդ ↔ ցանկ. թերթվող եզր չկա, նույն նկարն ու վերնագիրը սահում են իրենց նոր տեղը
+    // Սլայդ ↔ ցանկ. նույն նկարն ու վերնագիրը սահում են իրենց նոր տեղը
     const glide = Boolean(list && home && sectionIndex(list, this.decks) === home.index);
-    const next = from.kind === "read" && to.kind === "read";
+    const next = leave === "next";
+    const blank = leave === "scrolled";
+    const swift = from.kind === "when" || to.kind === "when";
     const landing = this.spring(to.deck);
     if (from.deck !== to.deck || from.kind === "read") { landing.value = landing.target = to.index; landing.speed = 0; }
     else landing.target = to.index;
-    if (this.face(to.deck).now !== to.index) this.faces.delete(to.deck);
-    this.edges = [...this.host.querySelectorAll<HTMLElement>("[data-edge]")].map((outer) => ({ clip: outer.dataset.edge!, outer, inner: outer.firstElementChild as HTMLElement }));
-    this.fold = this.host.querySelector<HTMLElement>("[data-fold]");
-    const over = goingIn || next ? to : from;
-    this.scene = glide ? { base: home!, over: null, axis: "x" } : { base: next || goingIn ? from : to, over, axis: next ? "y" : "x" };
+    this.view = glide ? home! : to;
+    this.from = glide ? list! : from;
+    this.glide = glide;
     this.shared = Boolean(list && !glide && [from, to].some((view) => view.kind === "read" && view.deck === list.deck));
-    const [a, b] = over === to ? [0, 1] : [1, 0];
-    this.cover = a;
+    this.way = depth(to) < depth(from) ? -1 : 1;
+    this.next = next;
+    this.gone = blank || next ? 0 : 1;
+    this.come = 0;
+    this.appear = blank && this.shared ? 0 : 1;
     this.teaser = next ? 1 : 0;
     this.pose = from.kind === "read" || !this.shared ? 1 : 0;
     this.open = from.kind === "list" ? 1 : 0;
@@ -242,8 +245,10 @@ export class Director {
       const finish = (done: boolean) => {
         this.cancel = null;
         if (done) {
-          this.scene = { base: to, over: null, axis: "x" };
-          this.cover = 0;
+          this.view = to;
+          this.from = null;
+          this.glide = this.next = false;
+          this.gone = this.come = this.appear = 1;
           this.teaser = 0;
           this.pose = to.kind === "read" ? 1 : 0;
           this.open = to.kind === "list" ? 1 : 0;
@@ -254,15 +259,15 @@ export class Director {
         }
         resolve(done);
       };
-      if (this.still) { this.apply(); finish(true); this.wake(); return; }
+      if (this.still) { finish(true); this.apply(); this.wake(); return; }
       this.cancel = () => finish(false);
-      if (glide) this.tween(this.open, 1 - this.open, WIPE, EASE.plane, (value) => { this.open = value; });
-      else this.tween(a, b, WIPE, EASE.wipe, (value) => { this.cover = value; });
-      if (next) this.tween(1, 0, 900, EASE.plane, (value) => { this.teaser = value; }, 100);
-      else if (this.shared) this.tween(this.pose, to.kind === "read" ? 1 : 0, 900, EASE.plane, (value) => { this.pose = value; }, goingIn ? 130 : 60);
-      if (to.kind === "deck" && !glide && from.kind !== "when") {
-        this.entering = 0;
-        this.tween(0, 1, 1150, EASE.enter, (value) => { this.entering = value; }, 240);
+      if (glide) this.tween(this.open, 1 - this.open, FLY, EASE.plane, (value) => { this.open = value; });
+      else {
+        if (this.gone) this.tween(1, 0, FADE_OUT, EASE.fade, (value) => { this.gone = value; });
+        this.tween(0, 1, FADE_IN[1], EASE.fade, (value) => { this.come = value; }, FADE_IN[0] / (swift ? 2 : 1));
+        if (!this.appear) this.tween(0, 1, FADE_OUT, EASE.fade, (value) => { this.appear = value; });
+        if (next) this.tween(1, 0, FLY, EASE.plane, (value) => { this.teaser = value; });
+        else if (this.shared) this.tween(this.pose, to.kind === "read" ? 1 : 0, FLY, EASE.plane, (value) => { this.pose = value; }, this.appear ? 0 : 120);
       }
       const end = Math.max(...this.tweens.map((tween) => tween.start + tween.length)) - performance.now();
       // Ժամաչափ, ոչ թե կադր. եթե ներդիրը թաքնված է, անցումը միևնույն է կավարտվի։
@@ -300,8 +305,8 @@ export class Director {
 
   /** Ոչինչ չի շարժվում (թեթև լողալուց բացի)՝ կարելի է գործ անել։ */
   private get calm() {
-    if (this.scene.over || this.tweens.length || this.dragFrom !== null || performance.now() - this.stepped < 250) return false;
-    return [...this.springs.values()].every((spring) => Math.abs(spring.target - spring.value) < 0.002) && [...this.faces.values()].every((face) => performance.now() - face.since > CHANGE);
+    if (this.from || this.tweens.length || this.held || performance.now() - this.stepped < 250) return false;
+    return [...this.springs.values()].every((spring) => Math.abs(spring.target - spring.value) < 0.002);
   }
 
   destroy() {
@@ -347,11 +352,10 @@ export class Director {
     const awake = !this.still && now - this.touched < IDLE_AFTER;
     this.floating = mix(this.floating, awake ? 1 : 0, 1 - Math.exp(-seconds * 1.6));
     if (awake || this.floating > 0.01) moving = true;
-    for (const face of this.faces.values()) if (now - face.since < CHANGE) moving = true;
 
     this.apply();
     this.paint(now);
-    const resting = !this.scene.over && this.scene.base.kind !== "deck";
+    const resting = !this.from && this.view.kind !== "deck";
     if (moving && !(resting && !this.tweens.length)) this.frameId = requestAnimationFrame(this.tick);
   };
 
@@ -366,77 +370,91 @@ export class Director {
     this.renderer?.resize(this.layout, this.ratio);
   }
 
-  /**
-   * HTML տեքստը կտրել անցման գծով. պատուհանը գնում է մի կողմ, ներսը՝ նույնքան հակառակ։
-   * Միայն transform է, այդ պատճառով բրաուզերը ոչինչ նորից չի նկարում (clip-path-ը ամեն կադր նորից էր նկարում)։
-   */
+  /** Սլայդի HTML-ը (տեքստ, կետեր)՝ ճիշտ նկարի տեղով։ Միայն opacity և transform, ամեն տեքստը մեկ շերտ։ */
   private apply() {
-    if (!this.scene.over) return;
-    const { width, height } = this.layout;
-    const sideways = this.scene.axis === "x";
-    for (const { clip, outer, inner } of this.edges) {
-      const move = sideways ? (clip === "covered" ? this.cover - 1 : this.cover) * width : (clip === "covered" ? 1 - this.cover : -this.cover) * height;
-      const axis = sideways ? "X" : "Y";
-      outer.style.transform = `translate${axis}(${move}px)`;
-      inner.style.transform = `translate${axis}(${-move}px)`;
+    const deck = this.view.kind === "deck" ? this.view : this.from?.kind === "deck" ? this.from : null;
+    if (!deck) return;
+    const { value } = this.spring(deck.deck);
+    const travel = textTravel(this.layout);
+    for (const text of this.texts) {
+      const away = text.index - value;
+      const alpha = reveal(away);
+      const at = alpha ? away : 9; // չերևացող տեքստին ձեռք չտալ
+      if (at === text.at) continue;
+      text.at = at;
+      const { style } = text.node;
+      style.visibility = alpha > 0 ? "visible" : "hidden";
+      style.opacity = alpha === 1 ? "" : alpha.toFixed(3);
+      style.transform = !away || !alpha ? "" : `translateY(${(textShift(away) * travel).toFixed(2)}px)`;
     }
-    if (this.fold) {
-      this.fold.style.transform = sideways ? `translateX(${this.cover * width}px)` : `translateY(${(1 - this.cover) * height}px)`;
-      this.fold.style.opacity = String(clamp(Math.min(this.cover, 1 - this.cover) * 14));
-    }
-    if (!this.renderer) this.host.style.setProperty("--cover", this.cover.toFixed(4));
+    this.dots.forEach((dot, index) => { dot.style.opacity = (0.3 + 0.7 * (1 - smooth(0, 0.9, Math.abs(index - value)))).toFixed(2); });
   }
 
   private paint(now: number) {
     if (!this.renderer) return;
     this.renderer.allow(this.fill || this.calm ? Infinity : 1);
     this.fill = false;
-    const { base, over, axis } = this.scene;
-    const layers: DrawLayer[] = [];
-    if (!over) layers.push(this.layer(base, "all", now));
-    else if (axis === "x") layers.push(this.layer(base, "rest", now), this.layer(over, "covered", now));
-    else {
-      // «Հաջորդը». նոր էջը բարձրանում է ներքևից, նկարը մեկն է երկուսի վրա
-      layers.push({ ...this.layer(over, "covered", now), planesClip: "all" });
-    }
-    this.renderer.draw(this.layout, { layers, cover: this.cover, axis, pointer: this.pointer, light: this.light });
+    this.renderer.draw(this.layout, { ...this.compose(now), pointer: this.pointer, light: this.light });
   }
 
-  private layer(view: View, clip: DrawLayer["clip"], now: number): DrawLayer {
-    if (view.kind === "when") return { clip, under: [], planes: [], over: [] };
+  private compose(now: number): Scene {
+    const { view, from } = this;
+    if (!from || this.glide) return this.part(view, 1, 0, now);
+    const shift = this.way * this.layout.rem;
+    const old = this.part(from, this.gone, (this.gone - 1) * shift * 1.5, now);
+    const fresh = this.part(view, this.come, (1 - this.come) * shift * 1.5, now);
+    let planes = [...old.planes, ...fresh.planes];
+    if (this.next) planes = [this.standing(this.decks[view.deck][view.index], this.layout.flat)];
+    else if (this.shared) {
+      const [read, list] = view.kind === "read" ? [view, from] : [from, view];
+      planes = this.pair(this.decks[read.deck][read.index], this.section(list));
+    }
+    return { under: [...old.under, ...fresh.under], planes, over: [...old.over, ...fresh.over], free: [...old.free, ...fresh.free] };
+  }
+
+  /** Մեկ էկրանի պատկերը. `alpha`՝ որքան է երևում, `shift`՝ վերնագրի շեղումը px-ով (անցման պահին)։ */
+  private part(view: View, alpha: number, shift: number, now: number): Scene {
+    const scene: Scene = { under: [], planes: [], over: [], free: [] };
+    if (view.kind === "when" || alpha < 0.004) return scene;
     if (view.kind === "list") {
       const section = this.section(view);
-      const read = this.shared ? [this.scene.base, this.scene.over].find((item) => item?.kind === "read") : null;
-      const planes = read ? this.pair(this.decks[read.deck][read.index], section) : [this.standing(section, this.layout.stand)];
-      return { clip, under: [this.title("s", section, this.ink, 0, "list")], planes, over: [] };
+      return { ...scene, under: [this.title("s", section, this.ink, "list", alpha, shift)], planes: [this.standing(section, this.layout.stand, alpha)] };
     }
     if (view.kind === "read") {
       const slide = this.decks[view.deck][view.index];
-      const planes = this.shared ? this.pair(slide, this.section(view)) : [this.standing(slide, this.layout.flat)];
-      return { clip, under: [this.title("s", slide, this.ink, 0, "hero")], planes, over: [this.title("o", slide, cream, 0, "hero")] };
+      return { ...scene, under: [this.title("s", slide, this.ink, "hero", alpha, shift)], planes: [this.standing(slide, this.layout.flat, alpha)], over: [this.title("o", slide, cream, "hero", alpha, shift)] };
     }
-    const planes = this.ribbon(view, now).filter((plane): plane is Plane => plane !== null && plane.alpha > 0.01).reverse();
-    const face = this.face(view.deck);
     const deck = this.decks[view.deck];
-    const past = this.still ? 1e9 : now - face.since;
-    const titles = (kind: "s" | "o") => {
-      const color = kind === "s" ? this.ink : cream;
-      const list = [this.title(kind, deck[face.now], color, face.before === null ? 0 : -face.way * (1 - COMING(clamp((past - 160) / 720))))];
-      if (face.before !== null && past < 450) list.push(this.title(kind, deck[face.before], color, face.way * GOING(clamp(past / 450))));
-      return list;
-    };
+    const { value } = this.spring(view.deck);
+    const planes = this.ribbon(view, now).filter((plane): plane is Plane => plane !== null && plane.alpha > 0.01).reverse();
     // Ցանկում ընտրված էր ուրիշ նկար. վերադառնալիս այն հալվում է բաժնի նկարի մեջ
-    const ghost = this.open > 0.7 && this.shown ? planes.find((plane) => plane.id === `p:${deck[face.now].id}`) : null;
+    const ghost = this.open > 0.7 && this.shown ? planes.find((plane) => plane.id === `p:${deck[clamp(Math.round(value), 0, deck.length - 1)].id}`) : null;
     if (ghost) planes.push({ ...ghost, id: `p:${this.shown!}`, alpha: smooth(0.7, 1, this.open) });
-    planes.push(...this.card(view.deck, face, past));
-    return { clip, under: titles("s"), planes, over: titles("o") };
+    planes.push(...this.card(view.deck));
+    const travel = textTravel(this.layout);
+    const titles = (kind: "s" | "o") => deck.flatMap((slide, index) => {
+      const away = index - value;
+      const seen = reveal(away) * alpha;
+      return seen > 0.004 ? [this.title(kind, slide, kind === "s" ? this.ink : cream, "deck", seen, shift + textShift(away) * travel)] : [];
+    });
+    const shown = planes.map((plane) => ({ ...plane, alpha: plane.alpha * alpha, along: [plane.along[0], plane.along[1] - (1 - alpha) * this.layout.gap * 0.12] as [number, number] }));
+    // Հեռախոսում նկարը քաշելիս անցնում է տեքստի տեղով. վերնագիրը միշտ վերևում է, որ կարդացվի
+    if (this.layout.upright && this.open > 0) {
+      // Դեպի ցանկ վերնագիրը նկարի վրայով չի անցնում. մարում է վերևում, հայտնվում նկարի տակ
+      const slide = deck[clamp(Math.round(value), 0, deck.length - 1)];
+      return { ...scene, planes: shown, free: [
+        this.title("s", slide, this.ink, "deck", 1 - smooth(0, 0.3, this.open), 0, 0),
+        this.title("s", slide, this.ink, "list", smooth(0.7, 1, this.open), 0),
+      ] };
+    }
+    return this.layout.upright ? { ...scene, planes: shown, free: titles("s") } : { ...scene, under: titles("s"), planes: shown, over: titles("o") };
   }
 
   /** Մեկ ուղիղ կանգնած նկար (ցանկի կամ թեմայի էջում)։ */
   private standing(slide: { id: string }, pose: Pose, alpha = 1): Plane {
     const shift = pose === this.layout.stand ? { ...pose, y: pose.y + this.scroll } : pose;
     const place = this.teaser ? { ...shift, scale: shift.scale * mix(1, 0.85, this.teaser) } : shift;
-    return { id: `p:${slide.id}`, size: this.layout.plane, lit: 0, radius: RADIUS / shift.scale, pose: place, along: [0, 0], turn: this.teaser * 0.1, color: 1 - this.teaser, alpha, zoom: 1, float: 0 };
+    return { id: `p:${slide.id}`, size: this.layout.plane, lit: 0, radius: RADIUS / shift.scale, pose: place, along: [0, 0], turn: this.teaser * 0.1, color: 1 - this.teaser, alpha: alpha * this.appear, zoom: 1, float: 0 };
   }
 
   /** Ցանկ ↔ թեմա. թեմայի նկարը թռչում է ցանկի նկարի տեղից դեպի մեծ տեղը, ցանկի նկարը հալվում է դրա մեջ։ */
@@ -450,21 +468,23 @@ export class Director {
     return planes;
   }
 
-  private title(kind: "s" | "o", slide: Slide, color: Rgb, shift: number, at: "deck" | "list" | "hero" = "deck"): Label {
+  private title(kind: "s" | "o", slide: Slide, color: Rgb, at: "deck" | "list" | "hero", alpha: number, shift: number, open = this.open): Label {
     const id: ArtId = `${kind}:${slide.id}`;
     const { size } = titleStyle(this.layout);
     const place = titlePlace(this.layout, this.renderer?.tall(id) ?? size, size);
-    return { id, left: place.left, top: at === "deck" ? mix(place.deck, place.list - this.scroll, this.open) : at === "list" ? place.list - this.scroll : place.hero, color, shift: -shift };
+    const top = at === "deck" ? mix(place.deck, place.list - this.scroll, open) : at === "list" ? place.list - this.scroll : place.hero;
+    return { id, left: place.left, top: top + shift, color, alpha, moving: shift !== 0 || this.tweens.length > 0 };
   }
 
-  private card(deck: string, face: Face, past: number): Plane[] {
+  /** Փոքր քարտը պտտվում է սլայդի հետ. մեկ սլայդը կես պտույտ է։ */
+  private card(deck: string): Plane[] {
     const place = cardPlace(this.layout);
     const alpha = 1 - smooth(0, 0.35, this.open);
     if (!place || alpha < 0.01) return [];
-    const angle = mix(face.fromAngle, face.turns * Math.PI, EASE.wipe(clamp(past / 1050)));
-    const side = Math.abs(Math.round(angle / Math.PI)) % 2;
-    const pose: Pose = { x: place.x, y: place.y, z: 0, rx: -(angle - Math.round(angle / Math.PI) * Math.PI), ry: 0, rz: 0, bend: 0, scale: 1 };
-    return [{ id: `c:${this.decks[deck][face.sides[side]].id}`, size: cardSize(this.layout), pose, along: [0, 0], turn: 0, color: 1, alpha, zoom: 1, float: 0, lit: 0, radius: RADIUS }];
+    const { value } = this.spring(deck);
+    const side = clamp(Math.round(value), 0, this.decks[deck].length - 1);
+    const pose: Pose = { x: place.x, y: place.y, z: 0, rx: (side - value) * Math.PI, ry: 0, rz: 0, bend: 0, scale: 1 };
+    return [{ id: `c:${this.decks[deck][side].id}`, size: cardSize(this.layout), pose, along: [0, 0], turn: 0, color: 1, alpha, zoom: 1, float: 0, lit: 0, radius: RADIUS }];
   }
 
   /** Գլխավորի սլայդերի ժապավենը։ */
@@ -502,6 +522,9 @@ export class Director {
     });
   }
 }
+
+/** Տեքստը մի քիչ դանդաղ է սկսում, քան նկարը, որ թեթև լողալիս չդողա։ */
+const textShift = (away: number) => away * smooth(0, 0.2, Math.abs(away));
 
 function blend(a: Pose, b: Pose, t: number): Pose {
   return { x: mix(a.x, b.x, t), y: mix(a.y, b.y, t), z: mix(a.z, b.z, t), rx: mix(a.rx, b.rx, t), ry: mix(a.ry, b.ry, t), rz: mix(a.rz, b.rz, t), bend: mix(a.bend, b.bend, t), scale: mix(a.scale, b.scale, t) };

@@ -16,8 +16,8 @@ import { CREAM } from "./color";
 
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
-/** Ընթերցման էջ. սովորական HTML և սովորական ոլորում, առանց 3D-ի։ */
-export function Reading({ view, decks, go, search, leaving, late, first }: { view: View; first: Topic | null | undefined; decks: Decks; go: Go; search: () => void; leaving: boolean; late: boolean }) {
+/** Ընթերցման էջ. սովորական HTML և սովորական ոլորում, առանց 3D-ի։ `leaving`՝ որտեղ էր ոլորված, երբ դուրս եկան (մարում է այդ տեղում)։ */
+export function Reading({ view, decks, go, search, leaving, late, first }: { view: View; first: Topic | null | undefined; decks: Decks; go: Go; search: () => void; leaving: number | null; late: boolean }) {
   const slide = slideOf(view, decks);
   const figure = useRef<HTMLDivElement>(null);
   const page = useRef<HTMLDivElement>(null);
@@ -68,7 +68,7 @@ export function Reading({ view, decks, go, search, leaving, late, first }: { vie
     return () => { window.removeEventListener("wheel", onWheel); window.clearTimeout(timer); };
   }, [view, decks, go]);
 
-  return <div className="v3-page" ref={page} data-leaving={leaving || undefined}>
+  return <div className="v3-page" ref={page} data-leaving={leaving === null ? undefined : true} style={leaving === null ? undefined : { top: -leaving }}>
     <div className="v3-page-head" data-paper={onPaper || undefined} data-hidden={hidden || undefined}><Head view={view} decks={decks} go={go} search={search} /></div>
     <section className="v3-hero">
       <HeroTitle slide={slide} figure={figure} />

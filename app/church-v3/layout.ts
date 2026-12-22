@@ -82,6 +82,9 @@ export function titlePlace(layout: Layout, tall: number, size: number) {
   };
 }
 
+/** Սլայդը փոխելիս տեքստն այսքան px է գնում նկարի հետ (HTML-ը և 3D վերնագիրը՝ նույնը)։ */
+export const textTravel = ({ upright, rem }: Layout) => rem * (upright ? 5 : 9);
+
 /** Շրջվող փոքր քարտը. ցածր էկրանում տեղ չկա՝ null (cardPlace)։ */
 export function cardSize({ height, upright, rem }: Layout) {
   const width = upright ? rem * 7.8 : Math.min(rem * 13.4, height * 0.3);

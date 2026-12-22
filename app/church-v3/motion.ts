@@ -15,7 +15,7 @@ export function bezier(x1: number, y1: number, x2: number, y2: number) {
 }
 
 export const EASE = {
-  wipe: bezier(0.6, 0, 0.18, 1),
+  fade: bezier(0.3, 0, 0.4, 1),
   plane: bezier(0.4, 0, 0.3, 1),
   enter: bezier(0.16, 0.8, 0.24, 1),
 };
@@ -29,8 +29,26 @@ export const smooth = (low: number, high: number, value: number) => {
 
 export type Spring = { value: number; speed: number; target: number };
 
+/** Որքան է երևում սլայդի տեքստը՝ ըստ նկարի հեռավորության։ Կեսից հետո 0 է, որ երկու տեքստ իրար վրա չլինեն։ */
+export const reveal = (away: number) => 1 - smooth(0.08, 0.48, Math.abs(away));
+
+/**
+ * Մատը բաց թողեցիր. ո՞ր սլայդին կանգնել։ `heading`՝ ուր էր գնում նախորդ շարժումը (արագ-արագ քաշելիս ամեն քաշելը
+ * մեկ սլայդ է, թեկուզ նախորդը դեռ չէր հասել), `grabbed`՝ որտեղ բռնեցիր, `speed`՝ սլայդ/մվրկ։
+ */
+export function landOn({ heading, grabbed, value, speed, last }: { heading: number; grabbed: number; value: number; speed: number; last: number }) {
+  const moved = value - grabbed;
+  let at = Math.round(value + Math.sign(moved) * 0.15);
+  if (Math.abs(speed) > 0.0005) {
+    const way = Math.sign(speed);
+    if (way !== Math.sign(moved)) at = way > 0 ? Math.ceil(value) : Math.floor(value); // հետ քաշեց՝ միտքը փոխեց
+    else at = way > 0 ? Math.max(heading + 1, Math.round(value)) : Math.min(heading - 1, Math.round(value));
+  }
+  return clamp(at, 0, last);
+}
+
 /** Զսպանակ՝ հաստատուն փոքր քայլերով. նույն շարժումն է 60 և 120 Հց էկրաններում։ */
-export function stepSpring(spring: Spring, seconds: number, stiffness = 34, damping = 9.8) {
+export function stepSpring(spring: Spring, seconds: number, stiffness = 88, damping = 17.4) {
   const steps = Math.max(1, Math.ceil(seconds / (1 / 240)));
   const dt = seconds / steps;
   for (let step = 0; step < steps; step++) {

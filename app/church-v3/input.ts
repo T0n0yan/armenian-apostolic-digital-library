@@ -1,10 +1,10 @@
 import { useEffect, useRef, type RefObject } from "react";
 import { wheelGate } from "./wheel";
 
-type Handlers = { step: (by: number) => void; drag: (slides: number) => void; release: (slides: number, speed: number) => void; tap: (x: number, y: number) => void; hover: (x: number, y: number, on: boolean) => void };
+type Handlers = { step: (by: number) => void; drag: (slides: number) => void; release: (speed: number) => void; tap: (x: number, y: number) => void; hover: (x: number, y: number, on: boolean) => void };
 
 /**
- * Մկնիկի անիվ, trackpad, մատ, ստեղնաշար՝ մեկ քայլ = մեկ սլայդ։
+ * Մկնիկի անիվ, trackpad, ստեղնաշար՝ մեկ քայլ = մեկ սլայդ. մատը՝ ժապավենը ճիշտ իր տակ է (director.ts, drag)։
  * Անիվի և trackpad-ի կանոնը՝ wheel.ts։
  */
 export function useDeckInput(area: RefObject<HTMLElement | null>, active: boolean, spacing: () => { axis: "x" | "y" | "both"; size: number }, handlers: Handlers) {
@@ -49,6 +49,12 @@ export function useDeckInput(area: RefObject<HTMLElement | null>, active: boolea
         if (Math.hypot(dx, dy) < 9) return;
         held.axis = axis === "both" ? (Math.abs(dx) > Math.abs(dy) ? "x" : "y") : axis;
         element.setPointerCapture?.(event.pointerId);
+        // Առաջին 9 կետը շարժման մեջ չհաշվել, որ նկարը չցատկի
+        held.x = event.clientX;
+        held.y = event.clientY;
+        held.lastAt = event.timeStamp;
+        live.current.handlers.drag(0);
+        return;
       }
       const moved = (held.axis === "x" ? dx : dy) / size;
       const elapsed = Math.max(1, event.timeStamp - held.lastAt);
@@ -62,7 +68,7 @@ export function useDeckInput(area: RefObject<HTMLElement | null>, active: boolea
       if (held.axis) {
         swiped = event.timeStamp;
         const stale = event.timeStamp - held.lastAt > 90;
-        live.current.handlers.release(held.last, stale ? 0 : held.speed);
+        live.current.handlers.release(stale ? 0 : held.speed);
       }
       held = null;
     };
