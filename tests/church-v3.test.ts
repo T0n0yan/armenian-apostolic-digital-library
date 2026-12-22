@@ -67,6 +67,10 @@ test("v3. մեկ շարժում = մեկ սլայդ, որքան էլ կտրու�
   const cut = swipe(200, 0).filter(([, at]) => at < 700);
   assert.deepEqual(steps([...cut, ...swipe(200, 716)]), [1, 1]);
   assert.deepEqual(steps([...cut, ...swipe(200, 1000, -1)]), [1, -1]);
+  // բրաուզերը ուշանում է. հրումների մի մասը կորում կամ միանում է
+  for (const [from, to] of [[500, 680], [700, 890], [600, 1000]]) assert.deepEqual(steps(swipe(300, 0).filter(([, at]) => at < from || at > to)), [1], `դադար ${from}–${to}`);
+  const merged = swipe(300, 0).reduce<[number, number][]>((all, [delta, at], i) => { if (i % 5 < 3 && all.length) { all[all.length - 1] = [all[all.length - 1][0] + delta, at]; return all; } return [...all, [delta, at]]; }, []);
+  assert.deepEqual(steps(merged), [1]);
   // սովորական մկնիկ. առանձին կտկտոցներ և արագ պտտել
   assert.deepEqual(steps([[100, 0], [100, 700], [100, 1400]]), [1, 1, 1]);
   assert.deepEqual(steps([[120, 0], [120, 40], [120, 80], [120, 120]]), [1]);
