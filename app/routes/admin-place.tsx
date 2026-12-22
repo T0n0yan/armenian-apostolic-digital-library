@@ -185,12 +185,12 @@ function VideoUpload({ placeId, hasVideo }: { placeId: string; hasVideo: boolean
           onChange={(event) => { const file = event.currentTarget.files?.[0]; event.currentTarget.value = ""; if (file) upload(file); }} />
       </label>
       {progress !== null ? <span className="h-1.5 w-full max-w-[220px] overflow-hidden rounded-full bg-subtle"><span className="block h-full bg-[linear-gradient(90deg,#b07d2e,#e2c27e)]" style={{ width: `${Math.round(progress * 100)}%` }} /></span> : null}
-      {error ? <span className="text-[12.5px] text-danger">{error}</span> : null}
+      {error ? <span className="text-[0.7812rem] text-danger">{error}</span> : null}
     </div>
   );
 }
 
-const smallButton = "inline-flex min-h-9 w-fit cursor-pointer items-center gap-1.5 rounded-control border border-edge bg-subtle px-2.5 text-[12.5px] font-semibold text-ink";
+const smallButton = "inline-flex min-h-9 w-fit cursor-pointer items-center gap-1.5 rounded-control border border-edge bg-subtle px-2.5 text-[0.7812rem] font-semibold text-ink";
 const textarea = `${fieldControl} min-h-[110px] resize-y leading-relaxed`;
 
 /** Փոքր կոճակ միայն պատկերակով (անունը՝ aria-label և title)։ */
@@ -214,8 +214,8 @@ function PlacePhotos({ place, busy }: { place: { id: string; photos: string[] };
           <figure key={key} className="m-0 grid content-start gap-1.5">
             <div className="relative">
               <img className="aspect-[4/3] w-full rounded-control object-cover" src={placeMediaUrl(key)} alt="" loading="lazy" />
-              {index === 0 ? <span className="absolute top-1.5 left-1.5 rounded-chip bg-[rgb(17_8_22/72%)] px-1.5 py-0.5 text-[11px] font-semibold text-[#f0d79e]">★ Գլխավոր</span> : null}
-              <span className="absolute right-1.5 bottom-1.5 rounded-chip bg-[rgb(17_8_22/60%)] px-1.5 text-[11px] font-semibold text-white">{index + 1}</span>
+              {index === 0 ? <span className="absolute top-1.5 left-1.5 rounded-chip bg-[rgb(17_8_22/72%)] px-1.5 py-0.5 text-[0.6875rem] font-semibold text-[#f0d79e]">★ Գլխավոր</span> : null}
+              <span className="absolute right-1.5 bottom-1.5 rounded-chip bg-[rgb(17_8_22/60%)] px-1.5 text-[0.6875rem] font-semibold text-white">{index + 1}</span>
             </div>
             <Form method="post" preventScrollReset className="grid grid-cols-3 gap-1">
               <input type="hidden" name="key" value={key} />
@@ -315,8 +315,8 @@ function ClergyField({ initial }: { initial: string }) {
           <input className={fieldControl} value={name} placeholder="Անուն Ազգանուն" maxLength={160} aria-label="Անուն Ազգանուն"
             onChange={(event) => setName(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); add(); } }} />
         </div>
-        {name.trim() ? <span className="px-1 text-[12.5px] text-muted">Կայքում՝ <strong className="text-ink">{clergyName(role, name)}</strong></span> : null}
-        <button type="button" onClick={add} disabled={!name.trim()} className="min-h-10 cursor-pointer rounded-control border border-[rgb(217_181_111/45%)] bg-[rgb(217_181_111/10%)] px-3 text-[13.5px] font-semibold text-gold-bright disabled:cursor-default disabled:opacity-50">+ Ավելացնել ծառայող</button>
+        {name.trim() ? <span className="px-1 text-[0.7812rem] text-muted">Կայքում՝ <strong className="text-ink">{clergyName(role, name)}</strong></span> : null}
+        <button type="button" onClick={add} disabled={!name.trim()} className="min-h-10 cursor-pointer rounded-control border border-[rgb(217_181_111/45%)] bg-[rgb(217_181_111/10%)] px-3 text-[0.8438rem] font-semibold text-gold-bright disabled:cursor-default disabled:opacity-50">+ Ավելացնել ծառայող</button>
       </div>
       <textarea className={textarea} name="clergy" value={clergy} onChange={(event) => setClergy(event.target.value)} rows={3} placeholder={"Թեմի Առաջնորդ՝ Գերաշնորհ Տ. … արք. …\nԾիսակատար քահանա՝ Արժանապատիվ Տ. … քհն. …\nՍարկավագ՝ Բարեշնորհ … սրկ. …"} />
       <span className={fieldHint}>Ձեռքով գրելիս էլ բավական է «Սարկավագ՝ Կարեն Առաքելյան». պահելիս դիմելաձևը կավելանա։</span>
@@ -335,8 +335,8 @@ export default function AdminPlace({ loaderData, actionData }: Route.ComponentPr
       <PageHeader backTo="/admin/places" backLabel="Սրբավայրեր" title={place.name} />
       <div className="mt-4 grid gap-5">
         <div className="flex flex-wrap gap-4">
-          {place.published ? <Link className="w-fit text-[13px] text-gold-bright" to={`/places/${place.id}`}>Բացել կայքում →</Link> : null}
-          <Link className="w-fit text-[13px] text-gold-bright" to={`/admin/places/${place.id}/3d`}>3D մոդել →</Link>
+          {place.published ? <Link className="w-fit text-[0.8125rem] text-gold-bright" to={`/places/${place.id}`}>Բացել կայքում →</Link> : null}
+          <Link className="w-fit text-[0.8125rem] text-gold-bright" to={`/admin/places/${place.id}/3d`}>3D մոդել →</Link>
         </div>
 
         <Form id="place-form" method="post" preventScrollReset className={`${panelSection} grid gap-4`}>
@@ -378,14 +378,14 @@ export default function AdminPlace({ loaderData, actionData }: Route.ComponentPr
             </label>
           )}
           <label className={fieldLabel}>Ուղարկողի անունը (եթե համաձայն է)<input className={fieldControl} name="creditName" defaultValue={place.creditName} /></label>
-          <label className="flex items-center gap-2 text-[14px] text-ink"><input type="checkbox" name="verified" defaultChecked={place.verified} /> Տեղեկությունը ստուգված է հոգևորականների կողմից (առանց սրա կայքում երևում է «⚑ Ճշտել»)</label>
-          <label className="flex items-center gap-2 text-[14px] font-semibold text-ink"><input type="checkbox" name="published" defaultChecked={place.published} /> Ցույց տալ քարտեզում</label>
+          <label className="flex items-center gap-2 text-[0.875rem] text-ink"><input type="checkbox" name="verified" defaultChecked={place.verified} /> Տեղեկությունը ստուգված է հոգևորականների կողմից (առանց սրա կայքում երևում է «⚑ Ճշտել»)</label>
+          <label className="flex items-center gap-2 text-[0.875rem] font-semibold text-ink"><input type="checkbox" name="published" defaultChecked={place.published} /> Ցույց տալ քարտեզում</label>
         </Form>
 
         <section className={`${panelSection} grid gap-3`}>
-          <h2 className="m-0 text-[16px] font-bold text-ink">Լուսանկարներ ({place.photos.length}) և տեսանյութ</h2>
-          <p className="m-0 text-[12.5px] text-muted">Առաջինը գլխավորն է. այն երևում է քարտեզի պատուհանում և որպես կլոր նշան, քանի դեռ գծանկար չկա։ Հերթականությունը փոխվում է ← → սլաքներով։ Նկարները պահվում են միանգամից։</p>
-          {actionData?.error ? <span className="text-[13px] text-danger">{actionData.error}</span> : null}
+          <h2 className="m-0 text-[1rem] font-bold text-ink">Լուսանկարներ ({place.photos.length}) և տեսանյութ</h2>
+          <p className="m-0 text-[0.7812rem] text-muted">Առաջինը գլխավորն է. այն երևում է քարտեզի պատուհանում և որպես կլոր նշան, քանի դեռ գծանկար չկա։ Հերթականությունը փոխվում է ← → սլաքներով։ Նկարները պահվում են միանգամից։</p>
+          {actionData?.error ? <span className="text-[0.8125rem] text-danger">{actionData.error}</span> : null}
           <PlacePhotos place={place} busy={busy} />
           <div className="flex flex-wrap gap-2">
             <ConvertPhotos placeId={place.id} photos={place.photos} />
@@ -402,10 +402,10 @@ export default function AdminPlace({ loaderData, actionData }: Route.ComponentPr
         </section>
 
         <section className={`${panelSection} grid gap-3`}>
-          <h2 className="m-0 text-[16px] font-bold text-ink">Գծանկար քարտեզի համար</h2>
+          <h2 className="m-0 text-[1rem] font-bold text-ink">Գծանկար քարտեզի համար</h2>
           <div className="flex flex-wrap items-center gap-4">
             <span className="grid size-28 place-items-center rounded-button bg-[#efe3c8]">
-              {place.icon ? <img className="size-24 object-contain" src={placeMediaUrl(place.icon)} alt="" /> : <span className="px-2 text-center text-[12px] text-[#7a5a3a]">Դեռ չկա. քարտեզում կերևա կլոր լուսանկարը</span>}
+              {place.icon ? <img className="size-24 object-contain" src={placeMediaUrl(place.icon)} alt="" /> : <span className="px-2 text-center text-[0.75rem] text-[#7a5a3a]">Դեռ չկա. քարտեզում կերևա կլոր լուսանկարը</span>}
             </span>
             <div className="grid gap-2">
               <UploadButton name="icon" intent="icon" accept="image/png,image/webp" label={place.icon ? "Փոխել գծանկարը (PNG)" : "Վերբեռնել գծանկարը (PNG)"} icon={<Upload aria-hidden="true" size={14} />} disabled={busy} />
@@ -413,8 +413,8 @@ export default function AdminPlace({ loaderData, actionData }: Route.ComponentPr
             </div>
           </div>
           <div className="grid gap-2 rounded-button bg-subtle p-3">
-            <p className="m-0 text-[13px] leading-relaxed text-muted">Ինչպես ստանալ գծանկարը. բացեք ChatGPT-ն, կցեք եկեղեցու լավ լուսանկարը (ամբողջ շենքը երևա), տեղադրեք այս տեքստը և ուղարկեք։ Ստացված PNG-ն վերբեռնեք վերևում։ Նույն տեքստով բոլոր եկեղեցիները կստացվեն միատեսակ։</p>
-            <p className="m-0 select-all rounded-control bg-control p-2.5 font-mono text-[12px] leading-relaxed text-ink">{DRAWING_PROMPT}</p>
+            <p className="m-0 text-[0.8125rem] leading-relaxed text-muted">Ինչպես ստանալ գծանկարը. բացեք ChatGPT-ն, կցեք եկեղեցու լավ լուսանկարը (ամբողջ շենքը երևա), տեղադրեք այս տեքստը և ուղարկեք։ Ստացված PNG-ն վերբեռնեք վերևում։ Նույն տեքստով բոլոր եկեղեցիները կստացվեն միատեսակ։</p>
+            <p className="m-0 select-all rounded-control bg-control p-2.5 font-mono text-[0.75rem] leading-relaxed text-ink">{DRAWING_PROMPT}</p>
             <button className={`${smallButton} w-fit`} type="button" onClick={() => navigator.clipboard?.writeText(DRAWING_PROMPT).then(() => setCopied(true), () => undefined)}>
               {copied ? <Check aria-hidden="true" size={14} /> : <Copy aria-hidden="true" size={14} />} {copied ? "Պատճենվեց" : "Պատճենել տեքստը"}
             </button>
@@ -423,8 +423,8 @@ export default function AdminPlace({ loaderData, actionData }: Route.ComponentPr
 
         <div className={`${panelSection} flex flex-wrap items-center gap-3`}>
           <button className={primaryButton} form="place-form" type="submit" name="intent" value="save" disabled={busy}><Check aria-hidden="true" size={16} /> Պահել</button>
-          {saved ? <span className="text-[13px] text-gold-bright">Պահված է ✓</span> : null}
-          {actionData?.error ? <span className="text-[13px] text-danger">{actionData.error}</span> : null}
+          {saved ? <span className="text-[0.8125rem] text-gold-bright">Պահված է ✓</span> : null}
+          {actionData?.error ? <span className="text-[0.8125rem] text-danger">{actionData.error}</span> : null}
           <span className={fieldHint}>Պահում է վերևի տեքստերը։ Նկարները, գծանկարը և տեսանյութը պահվում են միանգամից։</span>
         </div>
 

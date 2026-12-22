@@ -107,8 +107,8 @@ function photoBox(size: { width: number; height: number } | undefined) {
   };
 }
 
-const panel = "paper-panel grid gap-2.5 px-5 py-4 text-[14.5px] leading-[1.75] text-ink";
-const heading = "m-0 font-noto text-[17px] font-semibold text-gold-bright";
+const panel = "paper-panel grid gap-2.5 px-5 py-4 text-[0.9062rem] leading-[1.75] text-ink";
+const heading = "m-0 font-noto text-[1.0625rem] font-semibold text-gold-bright";
 
 /** One church or shrine: its photos, story, clergy, services, video and the way there. */
 export default function PlacePage({ loaderData }: Route.ComponentProps) {
@@ -125,10 +125,10 @@ export default function PlacePage({ loaderData }: Route.ComponentProps) {
       <SiteNav />
       <PageHeader backTo="/places" backLabel="Սրբավայրեր" title={place.name}
         action={<ShareButton pageUrl={`/places/${place.id}`} className="grid size-10 cursor-pointer place-items-center rounded-full border border-edge bg-subtle text-gold-bright transition-colors hover:text-ink" />} />
-      <p className="mt-1 mb-4 text-center text-[13px] text-muted">{PLACE_KINDS[place.kind]}{ACTIVE_LABELS[place.active] ? ` · ${ACTIVE_LABELS[place.active]}` : ""}{place.region ? ` · ${place.region}` : ""}</p>
+      <p className="mt-1 mb-4 text-center text-[0.8125rem] text-muted">{PLACE_KINDS[place.kind]}{ACTIVE_LABELS[place.active] ? ` · ${ACTIVE_LABELS[place.active]}` : ""}{place.region ? ` · ${place.region}` : ""}</p>
       {place.verified ? (
         // Checked by the clergy: a gold seal under the title, instead of the «⚑ Ճշտել» note.
-        <p className="mx-auto -mt-2 mb-4 flex w-fit items-center gap-2 rounded-full border border-[rgb(217_181_111/55%)] bg-[linear-gradient(135deg,rgb(226_194_126/22%),rgb(176_125_46/12%))] py-1.5 pr-3.5 pl-1.5 text-[13px] font-semibold text-gold-bright shadow-[0_6px_18px_rgb(150_100_30/18%)]">
+        <p className="mx-auto -mt-2 mb-4 flex w-fit items-center gap-2 rounded-full border border-[rgb(217_181_111/55%)] bg-[linear-gradient(135deg,rgb(226_194_126/22%),rgb(176_125_46/12%))] py-1.5 pr-3.5 pl-1.5 text-[0.8125rem] font-semibold text-gold-bright shadow-[0_6px_18px_rgb(150_100_30/18%)]">
           <span className="grid size-6 place-items-center rounded-full bg-[linear-gradient(135deg,#e2c27e,#b07d2e)] text-[#2a1708]"><ShieldCheck aria-hidden="true" size={14} strokeWidth={2.4} /></span>
           Հաստատված է հոգևորականի կողմից
         </p>
@@ -143,7 +143,7 @@ export default function PlacePage({ loaderData }: Route.ComponentProps) {
               <button key={key} type="button" onClick={() => setViewing(index)} aria-label={`Բացել նկար ${index + 1}-ը`}
                 className="relative shrink-0 cursor-zoom-in snap-center rounded-card border-0 bg-transparent p-0 [transform:translateZ(0)]">
                 <img {...photoBox(loaderData.photoSizes[key])} src={placeThumbUrl(key, 1200)} alt={index === 0 ? place.name : ""} fetchPriority={index === 0 ? "high" : "auto"} decoding="async" draggable={false} />
-                {index === 0 && place.photos.length > 1 ? <span className="absolute right-2.5 bottom-2.5 rounded-full bg-black/55 px-2.5 py-1 text-[12px] font-semibold text-white">{place.photos.length} նկար</span> : null}
+                {index === 0 && place.photos.length > 1 ? <span className="absolute right-2.5 bottom-2.5 rounded-full bg-black/55 px-2.5 py-1 text-[0.75rem] font-semibold text-white">{place.photos.length} նկար</span> : null}
               </button>
             ))}
             {video ? <video className="block max-h-[min(56svh,440px)] max-w-[min(84vw,560px)] shrink-0 snap-center rounded-card bg-black shadow-card [transform:translateZ(0)]" src={video} controls preload="metadata" playsInline /> : null}
@@ -153,12 +153,12 @@ export default function PlacePage({ loaderData }: Route.ComponentProps) {
         <div className="mx-auto w-full max-w-[420px]"><FillPlaceButton placeId={place.id} /></div>
         {canManage ? (
           // Only the admin sees it: straight to this place's editor.
-          <Link className="mx-auto flex min-h-11 w-full max-w-[420px] items-center justify-center gap-2 rounded-button border border-[rgb(217_181_111/45%)] bg-[rgb(217_181_111/10%)] px-4 text-[14px] font-semibold text-gold-bright no-underline" to={`/admin/places/${place.id}`}>
+          <Link className="mx-auto flex min-h-11 w-full max-w-[420px] items-center justify-center gap-2 rounded-button border border-[rgb(217_181_111/45%)] bg-[rgb(217_181_111/10%)] px-4 text-[0.875rem] font-semibold text-gold-bright no-underline" to={`/admin/places/${place.id}`}>
             <Pencil aria-hidden="true" size={16} /> Խմբագրել (միայն ադմին)
           </Link>
         ) : null}
         {!place.verified ? (
-          <p className="m-0 rounded-button border border-[rgb(217_181_111/35%)] bg-[rgb(217_181_111/10%)] px-4 py-2.5 text-[13px] text-muted">⚑ Ճշտել. տեղեկությունը ուղարկել են մեր ընթերցողները, և այն դեռ ստուգվում է հոգևորականների կողմից։</p>
+          <p className="m-0 rounded-button border border-[rgb(217_181_111/35%)] bg-[rgb(217_181_111/10%)] px-4 py-2.5 text-[0.8125rem] text-muted">⚑ Ճշտել. տեղեկությունը ուղարկել են մեր ընթերցողները, և այն դեռ ստուգվում է հոգևորականների կողմից։</p>
         ) : null}
         {place.description ? <section className={panel}><h2 className={heading}>Պատմություն</h2><RichText text={place.description} /></section> : !placeHasContent(place) ? <PlaceEmptyNote panel={panel} heading={heading} /> : null}
         {place.liturgy || place.services ? (
@@ -183,7 +183,7 @@ export default function PlacePage({ loaderData }: Route.ComponentProps) {
         {!video && !embed && place.videoUrl ? <a className="text-gold-bright" href={place.videoUrl} target="_blank" rel="noreferrer">Դիտել տեսանյութը →</a> : null}
         {loaderData.has3d ? (
           // 3D մոդել (եթե տերը հրապարակել է)՝ ներսից/դրսից, մասերը և «Վառել մոմ»։
-          <Link className="flex min-h-12 items-center justify-center gap-2 rounded-button border border-[rgb(217_181_111/55%)] bg-[rgb(217_181_111/12%)] px-4 text-[14.5px] font-bold text-gold-bright no-underline" to={`/church-3d?place=${place.id}`}>
+          <Link className="flex min-h-12 items-center justify-center gap-2 rounded-button border border-[rgb(217_181_111/55%)] bg-[rgb(217_181_111/12%)] px-4 text-[0.9062rem] font-bold text-gold-bright no-underline" to={`/church-3d?place=${place.id}`}>
             <Box aria-hidden="true" size={18} /> Դիտել 3D-ով՝ ներսից և դրսից
           </Link>
         ) : null}
@@ -191,17 +191,17 @@ export default function PlacePage({ loaderData }: Route.ComponentProps) {
           <h2 className={heading}>Ինչպես հասնել</h2>
           <div className="flex flex-wrap gap-2">
             {directionLinks(place.latitude, place.longitude).map((link) => (
-              <a key={link.href} className="inline-flex min-h-10 items-center gap-1.5 rounded-control border border-edge bg-subtle px-3 text-[13.5px] font-semibold text-gold-bright no-underline" href={link.href} target="_blank" rel="noreferrer">
+              <a key={link.href} className="inline-flex min-h-10 items-center gap-1.5 rounded-control border border-edge bg-subtle px-3 text-[0.8438rem] font-semibold text-gold-bright no-underline" href={link.href} target="_blank" rel="noreferrer">
                 <Navigation aria-hidden="true" size={15} /> {link.label}
               </a>
             ))}
           </div>
           <PlacesMap places={pin} focus={place.id} visited={visited} />
         </section>
-        {place.fromOsm ? <p className="m-0 text-center text-[12px] text-faint">Տեղը և անունը՝ <a className="text-faint underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>-ի մասնակիցներ։</p> : null}
-        {place.creditName.trim() ? <p className="m-0 text-center text-[12.5px] text-faint">Նկարներն ու տեղեկությունը ուղարկեց՝ {place.creditName.trim()}։ Շնորհակալություն 🙏</p> : null}
-        <Link className="mx-auto text-[13.5px] text-gold-bright" to="/places">← Բոլոր սրբավայրերը քարտեզում</Link>
-        <p className="m-0 text-center text-[10px] text-faint opacity-60">Քարտեզ՝ {MAP_ATTRIBUTION}</p>
+        {place.fromOsm ? <p className="m-0 text-center text-[0.75rem] text-faint">Տեղը և անունը՝ <a className="text-faint underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>-ի մասնակիցներ։</p> : null}
+        {place.creditName.trim() ? <p className="m-0 text-center text-[0.7812rem] text-faint">Նկարներն ու տեղեկությունը ուղարկեց՝ {place.creditName.trim()}։ Շնորհակալություն 🙏</p> : null}
+        <Link className="mx-auto text-[0.8438rem] text-gold-bright" to="/places">← Բոլոր սրբավայրերը քարտեզում</Link>
+        <p className="m-0 text-center text-[0.625rem] text-faint opacity-60">Քարտեզ՝ {MAP_ATTRIBUTION}</p>
       </article>
       {viewing !== null ? <PhotoGallery photos={place.photos.map((key) => placeMediaUrl(key))} start={viewing} alt={place.name} onClose={() => setViewing(null)} /> : null}
     </PageShell>

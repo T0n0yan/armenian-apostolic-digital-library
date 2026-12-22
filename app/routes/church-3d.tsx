@@ -44,13 +44,13 @@ const MODES: Array<{ id: Mode; label: string }> = [
   { id: "plan", label: "Հատակագիծ" },
 ];
 
-const segment = (on: boolean) => `min-h-10 flex-1 cursor-pointer rounded-button px-2 text-[13.5px] font-bold ${on ? "bg-[rgb(217_181_111/18%)] text-gold-bright shadow-[inset_0_0_0_1px_rgb(217_181_111/55%)]" : "text-muted"}`;
-const chip = (on: boolean) => `cursor-pointer rounded-full border px-3 py-1.5 text-[13px] font-semibold ${on ? "border-[rgb(217_181_111/60%)] bg-[rgb(217_181_111/18%)] text-gold-bright" : "border-edge bg-subtle text-ink"}`;
+const segment = (on: boolean) => `min-h-10 flex-1 cursor-pointer rounded-button px-2 text-[0.8438rem] font-bold ${on ? "bg-[rgb(217_181_111/18%)] text-gold-bright shadow-[inset_0_0_0_1px_rgb(217_181_111/55%)]" : "text-muted"}`;
+const chip = (on: boolean) => `cursor-pointer rounded-full border px-3 py-1.5 text-[0.8125rem] font-semibold ${on ? "border-[rgb(217_181_111/60%)] bg-[rgb(217_181_111/18%)] text-gold-bright" : "border-edge bg-subtle text-ink"}`;
 const iconButton = "grid size-9 cursor-pointer place-items-center rounded-full border border-edge bg-[var(--sheet-bg)] text-gold-bright";
-const primary = "inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-button bg-[linear-gradient(135deg,#e2c27e,#b07d2e)] px-4 text-[14.5px] font-bold text-[#2a1708]";
-const secondary = "inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-button border border-edge bg-subtle px-3 text-[14px] font-semibold text-ink disabled:cursor-default disabled:opacity-40";
-const heading = "m-0 font-noto text-[17px] font-semibold text-gold-bright";
-const label = "text-[11px] font-bold tracking-[1.2px] text-gold uppercase";
+const primary = "inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-button bg-[linear-gradient(135deg,#e2c27e,#b07d2e)] px-4 text-[0.9062rem] font-bold text-[#2a1708]";
+const secondary = "inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-button border border-edge bg-subtle px-3 text-[0.875rem] font-semibold text-ink disabled:cursor-default disabled:opacity-40";
+const heading = "m-0 font-noto text-[1.0625rem] font-semibold text-gold-bright";
+const label = "text-[0.6875rem] font-bold tracking-[1.2px] text-gold uppercase";
 
 type Candles = { day: string; total: number; slots: number[] };
 
@@ -88,7 +88,7 @@ function ItemViewer({ item }: { item: Item }) {
   return (
     <div className="relative h-60 overflow-hidden rounded-button border border-edge bg-subtle">
       <div ref={ref} className="absolute inset-0" />
-      <p className="pointer-events-none absolute right-0 bottom-1.5 left-0 m-0 text-center text-[11.5px] text-faint">Մատով՝ պտտել</p>
+      <p className="pointer-events-none absolute right-0 bottom-1.5 left-0 m-0 text-center text-[0.7188rem] text-faint">Մատով՝ պտտել</p>
     </div>
   );
 }
@@ -256,7 +256,7 @@ export default function Church3D({ loaderData }: Route.ComponentProps) {
       <SiteNav />
       <PageHeader showSearch={false} backTo={place ? `/places/${place.id}` : "/"} backLabel={place ? place.name : "Գրադարան"} title={place ? place.name : "Եկեղեցու կառուցվածքը"} />
       <div className="mt-4 grid gap-4">
-        {place ? <p className="m-0 text-center text-[12.5px] text-faint">Սխեմատիկ մոդել՝ ըստ եկեղեցու տիպի, ոչ ճշգրիտ պատճեն։</p> : (
+        {place ? <p className="m-0 text-center text-[0.7812rem] text-faint">Սխեմատիկ մոդել՝ ըստ եկեղեցու տիպի, ոչ ճշգրիտ պատճեն։</p> : (
         <div className="grid gap-2">
           <span className={label}>Եկեղեցու տիպը</span>
           <div className="flex flex-wrap gap-2">
@@ -275,12 +275,12 @@ export default function Church3D({ loaderData }: Route.ComponentProps) {
             <div className="absolute inset-0 p-3 pb-14"><ChurchPlan model={model} selected={selected} onPick={(id) => select(id === selected ? null : id)} /></div>
           ) : null}
           {status === "loading" && mode !== "plan" ? (
-            <p className="absolute inset-0 m-0 grid place-items-center text-[14px] text-muted">Բեռնվում է…</p>
+            <p className="absolute inset-0 m-0 grid place-items-center text-[0.875rem] text-muted">Բեռնվում է…</p>
           ) : null}
           {status === "ready" && !step ? (
             <Corner at="top-left">
-              {steps.length ? <button type="button" className={`${canvasPill} cursor-pointer items-center px-2.5 text-[12.5px] font-bold text-gold-bright`} onClick={() => showStep(0)}><Play aria-hidden="true" size={14} /> Պատարագից առաջ</button> : null}
-              {candleSpot ? <button type="button" className={`${canvasPill} cursor-pointer items-center px-2.5 text-[12.5px] font-bold text-gold-bright`} onClick={() => goTo(candleSpot)}><Flame aria-hidden="true" size={14} /> Վառել մոմ</button> : null}
+              {steps.length ? <button type="button" className={`${canvasPill} cursor-pointer items-center px-2.5 text-[0.7812rem] font-bold text-gold-bright`} onClick={() => showStep(0)}><Play aria-hidden="true" size={14} /> Պատարագից առաջ</button> : null}
+              {candleSpot ? <button type="button" className={`${canvasPill} cursor-pointer items-center px-2.5 text-[0.7812rem] font-bold text-gold-bright`} onClick={() => goTo(candleSpot)}><Flame aria-hidden="true" size={14} /> Վառել մոմ</button> : null}
             </Corner>
           ) : null}
           {status === "ready" ? (
@@ -299,23 +299,23 @@ export default function Church3D({ loaderData }: Route.ComponentProps) {
             </Corner>
           ) : null}
           {status === "ready" && (mode === "cutaway" || mode === "outside") && !step ? (
-            <p className="pointer-events-none absolute right-2 bottom-14 left-2 m-0 text-center text-[11.5px] text-faint">{mode === "outside" ? "1 մատ՝ պտտել · 2 մատ՝ մոտեցնել · դռան վրա սեղմել՝ մտնել ներս" : "1 մատ՝ պտտել · 2 մատ՝ մոտեցնել, շարժել"}</p>
+            <p className="pointer-events-none absolute right-2 bottom-14 left-2 m-0 text-center text-[0.7188rem] text-faint">{mode === "outside" ? "1 մատ՝ պտտել · 2 մատ՝ մոտեցնել · դռան վրա սեղմել՝ մտնել ներս" : "1 մատ՝ պտտել · 2 մատ՝ մոտեցնել, շարժել"}</p>
           ) : null}
           {status === "ready" && mode === "walk" && !step && !hintDone ? (
-            <p className="pointer-events-none absolute bottom-14 left-1/2 z-[2] m-0 -translate-x-1/2 rounded-full border border-edge bg-[var(--sheet-bg)] px-3 py-1.5 text-center text-[12.5px] whitespace-nowrap text-ink shadow-[0_1px_4px_rgb(0_0_0/25%)]">Սահեցրու՝ նայելու համար, սեղմիր՝ գնալու</p>
+            <p className="pointer-events-none absolute bottom-14 left-1/2 z-[2] m-0 -translate-x-1/2 rounded-full border border-edge bg-[var(--sheet-bg)] px-3 py-1.5 text-center text-[0.7812rem] whitespace-nowrap text-ink shadow-[0_1px_4px_rgb(0_0_0/25%)]">Սահեցրու՝ նայելու համար, սեղմիր՝ գնալու</p>
           ) : null}
           {candleOpen ? (
             // Մոմավառությունը՝ հենց մոմակալի մոտ (canvas-ի վրա), ոչ էջի ներքևում։
             <div className="absolute top-14 left-1/2 z-[3] grid w-[min(300px,calc(100%-24px))] -translate-x-1/2 gap-2 rounded-card border border-edge bg-[var(--sheet-bg)] px-4 py-3 shadow-[0_4px_16px_rgb(0_0_0/30%)]" aria-live="polite">
               <div className="flex items-center justify-between gap-2">
-                <strong className="text-[14.5px] text-gold-bright">🕯 Վառել մոմ</strong>
+                <strong className="text-[0.9062rem] text-gold-bright">🕯 Վառել մոմ</strong>
                 <button type="button" className={canvasButton} aria-label="Փակել" onClick={() => select(null)}><X aria-hidden="true" size={15} /></button>
               </div>
-              <p className="m-0 text-[13px] leading-[1.55] text-ink">
+              <p className="m-0 text-[0.8125rem] leading-[1.55] text-ink">
                 {candles ? (candles.total ? `Այսօր այստեղ վառվել է ${candles.total} մոմ։` : "Այսօր այստեղ դեռ մոմ չի վառվել։") : "\u00a0"} Մոմը վառվում է մինչև օրվա վերջ, և այն տեսնում են բոլոր այցելուները։
               </p>
               {mine
-                ? <span className="text-[13px] text-gold-bright">Դուք այսօր այստեղ մոմ վառել եք։</span>
+                ? <span className="text-[0.8125rem] text-gold-bright">Դուք այսօր այստեղ մոմ վառել եք։</span>
                 : <button type="button" className={`${primary} min-h-10 disabled:opacity-60`} disabled={!candles || lighting} onClick={lightCandle}><Flame aria-hidden="true" size={16} /> Վառել մոմ</button>}
             </div>
           ) : null}
@@ -326,14 +326,14 @@ export default function Church3D({ loaderData }: Route.ComponentProps) {
                 <span className={label}>Պատարագից առաջ · {tour! + 1}/{steps.length}</span>
                 <button type="button" className={canvasButton} aria-label="Ավարտել" onClick={endTour}><X aria-hidden="true" size={15} /></button>
               </div>
-              <h2 className="m-0 font-noto text-[15.5px] font-semibold text-gold-bright">{step.title}</h2>
-              <p className="m-0 max-h-[5.2em] overflow-y-auto text-[13.5px] leading-[1.55] text-ink">{step.text}</p>
+              <h2 className="m-0 font-noto text-[0.9688rem] font-semibold text-gold-bright">{step.title}</h2>
+              <p className="m-0 max-h-[5.2em] overflow-y-auto text-[0.8438rem] leading-[1.55] text-ink">{step.text}</p>
               <div className="flex items-center justify-between gap-2">
-                <button type="button" className={`${secondary} min-h-9 text-[13px]`} disabled={tour === 0} onClick={() => showStep(tour! - 1)}><ChevronLeft aria-hidden="true" size={16} /> Նախորդ</button>
-                <span className="text-[11px] text-faint">⚑ Ճշտել</span>
+                <button type="button" className={`${secondary} min-h-9 text-[0.8125rem]`} disabled={tour === 0} onClick={() => showStep(tour! - 1)}><ChevronLeft aria-hidden="true" size={16} /> Նախորդ</button>
+                <span className="text-[0.6875rem] text-faint">⚑ Ճշտել</span>
                 {tour! < steps.length - 1
-                  ? <button type="button" className={`${primary} min-h-9 text-[13px]`} onClick={() => showStep(tour! + 1)}>Հաջորդ <ChevronRight aria-hidden="true" size={16} /></button>
-                  : <button type="button" className={`${primary} min-h-9 text-[13px]`} onClick={endTour}>Ավարտել</button>}
+                  ? <button type="button" className={`${primary} min-h-9 text-[0.8125rem]`} onClick={() => showStep(tour! + 1)}>Հաջորդ <ChevronRight aria-hidden="true" size={16} /></button>
+                  : <button type="button" className={`${primary} min-h-9 text-[0.8125rem]`} onClick={endTour}>Ավարտել</button>}
               </div>
             </section>
           ) : null}
@@ -344,13 +344,13 @@ export default function Church3D({ loaderData }: Route.ComponentProps) {
             <div className="flex items-start justify-between gap-3">
               <div className="grid gap-0.5">
                 <h2 className={heading}>{spot.name}</h2>
-                {info.aka ? <span className="text-[13px] text-muted">նաև՝ {info.aka}</span> : null}
+                {info.aka ? <span className="text-[0.8125rem] text-muted">նաև՝ {info.aka}</span> : null}
               </div>
               <button type="button" className={iconButton} aria-label="Փակել" onClick={() => select(null)}><X aria-hidden="true" size={17} /></button>
             </div>
             {spot.item && can3d ? <ItemViewer item={spot.item} /> : null}
-            <p className="m-0 text-[14.5px] leading-[1.7] text-ink">{info.text}</p>
-            {info.check ? <span className="text-[12px] text-faint">⚑ Ճշտել՝ հոգևորականի հետ</span> : null}
+            <p className="m-0 text-[0.9062rem] leading-[1.7] text-ink">{info.text}</p>
+            {info.check ? <span className="text-[0.75rem] text-faint">⚑ Ճշտել՝ հոգևորականի հետ</span> : null}
             {can3d ? (
               <button type="button" className={`${secondary} justify-self-start`} onClick={() => goTo(spot)}><ZoomIn aria-hidden="true" size={17} /> Մոտիկից</button>
             ) : null}

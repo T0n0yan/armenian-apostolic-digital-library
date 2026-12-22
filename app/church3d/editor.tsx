@@ -42,23 +42,23 @@ type Draft = Mutable<ChurchModel>;
 
 const snap = (v: number) => Math.round(v * 10) / 10;
 const clone = <T,>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
-const chip = (on: boolean) => `cursor-pointer rounded-full border px-3 py-1.5 text-[13px] font-semibold ${on ? "border-[rgb(217_181_111/60%)] bg-[rgb(217_181_111/18%)] text-gold-bright" : "border-edge bg-subtle text-ink"}`;
-const small = "inline-flex min-h-9 cursor-pointer items-center justify-center gap-1.5 rounded-control border border-edge bg-subtle px-3 text-[13px] font-semibold text-ink disabled:cursor-default disabled:opacity-40";
-const numField = `${fieldControl} !min-h-9 !px-2 !py-1 text-[13px]`;
-const segment = (on: boolean) => `min-h-8 cursor-pointer rounded-control px-3 text-[12.5px] font-bold ${on ? "bg-[rgb(217_181_111/22%)] text-gold-bright" : "text-muted"}`;
+const chip = (on: boolean) => `cursor-pointer rounded-full border px-3 py-1.5 text-[0.8125rem] font-semibold ${on ? "border-[rgb(217_181_111/60%)] bg-[rgb(217_181_111/18%)] text-gold-bright" : "border-edge bg-subtle text-ink"}`;
+const small = "inline-flex min-h-9 cursor-pointer items-center justify-center gap-1.5 rounded-control border border-edge bg-subtle px-3 text-[0.8125rem] font-semibold text-ink disabled:cursor-default disabled:opacity-40";
+const numField = `${fieldControl} !min-h-9 !px-2 !py-1 text-[0.8125rem]`;
+const segment = (on: boolean) => `min-h-8 cursor-pointer rounded-control px-3 text-[0.7812rem] font-bold ${on ? "bg-[rgb(217_181_111/22%)] text-gold-bright" : "text-muted"}`;
 /** Կպչելու հեռավորությունը (մ). ավելի մոտ՝ կպչում է, ավելի հեռու՝ ազատ է։ */
 const SNAP = 0.35;
 
 function Num({ label, value, onChange, step = 0.1 }: { label: string; value: number | undefined; onChange: (value: number | undefined) => void; step?: number }) {
   return (
-    <label className="grid gap-1 text-[12px] font-semibold text-muted">{label}
+    <label className="grid gap-1 text-[0.75rem] font-semibold text-muted">{label}
       <input className={numField} type="number" inputMode="decimal" step={step} value={value ?? ""}
         onChange={(event) => onChange(event.target.value === "" ? undefined : Number(event.target.value))} />
     </label>
   );
 }
 function Check({ label, value, onChange }: { label: string; value: boolean; onChange: (value: boolean) => void }) {
-  return <label className="flex min-h-9 items-center gap-2 text-[13px]"><input type="checkbox" checked={value} onChange={(event) => onChange(event.target.checked)} /> {label}</label>;
+  return <label className="flex min-h-9 items-center gap-2 text-[0.8125rem]"><input type="checkbox" checked={value} onChange={(event) => onChange(event.target.checked)} /> {label}</label>;
 }
 
 /** Ի՞նչ փոխվեց երկու տարբերակի միջև (հայերեն, «Հետ/Առաջ»-ի հուշման համար)։ */
@@ -133,7 +133,7 @@ function Preview({ model, mode, selected, editing, placing, api, onSelectItem, o
   return (
     <>
       <div ref={host} className="absolute inset-0" />
-      <p className="pointer-events-none absolute right-0 bottom-14 left-0 m-0 text-center text-[11.5px] text-faint">
+      <p className="pointer-events-none absolute right-0 bottom-14 left-0 m-0 text-center text-[0.7188rem] text-faint">
         {placing ? "" : mode !== "cutaway" ? "Դրսի տեսք" : editing ? "Պարագան սեղմեք՝ ընտրելու, քաշեք՝ տեղափոխելու" : "Դիտել. միայն պտտել և մոտեցնել"}
       </p>
     </>
@@ -530,7 +530,7 @@ export function ChurchEditor({ initial, placeId, placeName, saving, errors, onSa
 
   const panel = (title: string, children: ReactNode) => (
     <section className="paper-panel grid gap-3 px-4 py-4">
-      <h3 className="m-0 text-[12px] font-bold tracking-[1.2px] text-gold uppercase">{title}</h3>
+      <h3 className="m-0 text-[0.75rem] font-bold tracking-[1.2px] text-gold uppercase">{title}</h3>
       {children}
     </section>
   );
@@ -550,9 +550,9 @@ export function ChurchEditor({ initial, placeId, placeName, saving, errors, onSa
           {saving ? "Պահվում է…" : dirty ? "Պահել սևագիրը" : "Պահված է"}
         </button>
         <Check label="Օգնական գծեր (կպչում)" value={guidesOn} onChange={setGuidesOn} />
-        <span className="text-[12px] text-faint">Սևագիրը կայքում չի երևում, մինչև տերը չհրապարակի։</span>
+        <span className="text-[0.75rem] text-faint">Սևագիրը կայքում չի երևում, մինչև տերը չհրապարակի։</span>
       </div>
-      {errors.length ? <ul className="m-0 grid gap-1 rounded-button border border-danger/40 bg-danger/5 px-4 py-3 text-[13px] text-danger">{errors.map((e) => <li key={e}>{e}</li>)}</ul> : null}
+      {errors.length ? <ul className="m-0 grid gap-1 rounded-button border border-danger/40 bg-danger/5 px-4 py-3 text-[0.8125rem] text-danger">{errors.map((e) => <li key={e}>{e}</li>)}</ul> : null}
 
       {panel("Սկսել ձևանմուշից", (
         <div className="flex flex-wrap gap-2">
@@ -570,21 +570,21 @@ export function ChurchEditor({ initial, placeId, placeName, saving, errors, onSa
       <div className="paper-card flex gap-1 p-1.5" role="tablist">
         {([["edit", "Խմբագրել"], ["json", "JSON / GPT"]] as const).map(([id, label]) => (
           <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => { setTab(id); if (id === "json") { setJson(JSON.stringify(model, null, 2)); setJsonErrors([]); } }}
-            className={`min-h-10 flex-1 cursor-pointer rounded-button px-2 text-[13.5px] font-bold ${tab === id ? "bg-[rgb(217_181_111/18%)] text-gold-bright shadow-[inset_0_0_0_1px_rgb(217_181_111/55%)]" : "text-muted"}`}>{label}</button>
+            className={`min-h-10 flex-1 cursor-pointer rounded-button px-2 text-[0.8438rem] font-bold ${tab === id ? "bg-[rgb(217_181_111/18%)] text-gold-bright shadow-[inset_0_0_0_1px_rgb(217_181_111/55%)]" : "text-muted"}`}>{label}</button>
         ))}
       </div>
 
       {tab === "json" ? (
         <section className="paper-panel grid gap-3 px-4 py-4">
-          <p className="m-0 text-[13px] leading-[1.6] text-muted">
+          <p className="m-0 text-[0.8125rem] leading-[1.6] text-muted">
             GPT-ով. սեղմեք «Պատճենել GPT-ի հրահանգը», տվեք GPT-ին եկեղեցու նկարների (դրսից, ներսից, հատակագիծ) հետ, պատասխանը տեղադրեք այստեղ և սեղմեք «Կիրառել»։ Արդյունքը մոտավոր կլինի. ճշգրտեք «Խմբագրել» ներդիրում։
           </p>
           <div className="flex flex-wrap gap-2">
             <button type="button" className={small} onClick={() => copy(gptPrompt(BLOCK_TEMPLATES[0], placeName), "prompt")}><Copy aria-hidden="true" size={15} /> {copied === "prompt" ? "Պատճենված է" : "Պատճենել GPT-ի հրահանգը"}</button>
             <button type="button" className={small} onClick={() => copy(JSON.stringify(model, null, 2), "json")}><Copy aria-hidden="true" size={15} /> {copied === "json" ? "Պատճենված է" : "Պատճենել JSON"}</button>
           </div>
-          <textarea className={`${fieldControl} min-h-[320px] font-mono text-[12px] leading-[1.45]`} spellCheck={false} value={json} onChange={(event) => setJson(event.target.value)} />
-          {jsonErrors.length ? <ul className="m-0 grid gap-1 text-[12.5px] text-danger">{jsonErrors.map((e) => <li key={e}>{e}</li>)}</ul> : null}
+          <textarea className={`${fieldControl} min-h-[320px] font-mono text-[0.75rem] leading-[1.45]`} spellCheck={false} value={json} onChange={(event) => setJson(event.target.value)} />
+          {jsonErrors.length ? <ul className="m-0 grid gap-1 text-[0.7812rem] text-danger">{jsonErrors.map((e) => <li key={e}>{e}</li>)}</ul> : null}
           <button type="button" className={`${small} justify-self-start`} onClick={applyJson}>Կիրառել</button>
         </section>
       ) : (
@@ -599,7 +599,7 @@ export function ChurchEditor({ initial, placeId, placeName, saving, errors, onSa
                 </div>
               </Corner>
               <Corner at="top-right">{historyButtons}<FullscreenButton target={planCard} /></Corner>
-              <p className="pointer-events-none absolute right-0 bottom-1.5 left-0 m-0 text-center text-[11.5px] text-faint">
+              <p className="pointer-events-none absolute right-0 bottom-1.5 left-0 m-0 text-center text-[0.7188rem] text-faint">
                 {layer === "inside" ? "Քաշեք կետերը, պարագաները, կամարների ծայրերը" : "Քաշեք դրսի պատերի կետերը, գմբեթը, զանգակատունը"}
               </p>
             </div>
@@ -609,7 +609,7 @@ export function ChurchEditor({ initial, placeId, placeName, saving, errors, onSa
                 onMoveItem={(index, at) => { edit((m) => { m.items[index].at = [at[0], at[1]]; }); setSelection({ type: "item", index }); }}
                 onWallTap={hangIcon} />
               {placing ? (
-                <div className="absolute top-14 left-1/2 z-[3] flex w-max max-w-[calc(100%-24px)] -translate-x-1/2 items-center gap-2 rounded-full border border-edge bg-[var(--sheet-bg)] py-1 pr-1 pl-3 text-[12.5px] font-semibold text-gold-bright shadow-[0_2px_8px_rgb(0_0_0/30%)]" role="status">
+                <div className="absolute top-14 left-1/2 z-[3] flex w-max max-w-[calc(100%-24px)] -translate-x-1/2 items-center gap-2 rounded-full border border-edge bg-[var(--sheet-bg)] py-1 pr-1 pl-3 text-[0.7812rem] font-semibold text-gold-bright shadow-[0_2px_8px_rgb(0_0_0/30%)]" role="status">
                   Սեղմեք պատին, որտեղ կախված է պատկերը
                   <button type="button" className={canvasButton} aria-label="Չեղարկել" title="Չեղարկել" onClick={() => setPlacing(null)}><X aria-hidden="true" size={15} /></button>
                 </div>
@@ -632,7 +632,7 @@ export function ChurchEditor({ initial, placeId, placeName, saving, errors, onSa
                 <button type="button" className={canvasButton} aria-label="Սկզբնական տեսք" title="Սկզբնական տեսք" onClick={() => sceneApi.current?.reset()}><RotateCcw aria-hidden="true" size={16} /></button>
                 <FullscreenButton target={previewCard} />
               </Corner>
-              {toast ? <p className="pointer-events-none absolute top-14 left-1/2 z-[3] m-0 -translate-x-1/2 rounded-full border border-edge bg-[var(--sheet-bg)] px-3 py-1 text-[12.5px] font-semibold text-gold-bright shadow-[0_2px_8px_rgb(0_0_0/30%)]" role="status">{toast}</p> : null}
+              {toast ? <p className="pointer-events-none absolute top-14 left-1/2 z-[3] m-0 -translate-x-1/2 rounded-full border border-edge bg-[var(--sheet-bg)] px-3 py-1 text-[0.7812rem] font-semibold text-gold-bright shadow-[0_2px_8px_rgb(0_0_0/30%)]" role="status">{toast}</p> : null}
             </div>
           </div>
 
@@ -651,7 +651,7 @@ export function ChurchEditor({ initial, placeId, placeName, saving, errors, onSa
             {layer === "inside" ? panel("Պարագաներ", (
               <>
                 <div className="flex flex-wrap items-end gap-2">
-                  <label className="grid flex-1 gap-1 text-[12px] font-semibold text-muted">Ավելացնել
+                  <label className="grid flex-1 gap-1 text-[0.75rem] font-semibold text-muted">Ավելացնել
                     <select className={numField} value={addType} onChange={(event) => setAddType(event.target.value as ItemType)}>
                       {Object.entries(ITEM_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                     </select>
@@ -662,12 +662,12 @@ export function ChurchEditor({ initial, placeId, placeName, saving, errors, onSa
                   <div className="flex flex-wrap items-center gap-2">
                     <input ref={iconFile} type="file" accept="image/*" className="hidden" onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ""; if (file) pickIcon(file, cropTarget.current); }} />
                     <button type="button" className={small} disabled={uploading} onClick={() => { cropTarget.current = null; iconFile.current?.click(); }}><ImagePlus aria-hidden="true" size={15} /> {uploading ? "Վերբեռնվում է…" : "Սրբապատկեր նկարով"}</button>
-                    <span className="text-[12px] text-faint">Ընտրեք նկարը, հետո 3D-ում սեղմեք պատին, որտեղ կախված է։</span>
+                    <span className="text-[0.75rem] text-faint">Ընտրեք նկարը, հետո 3D-ում սեղմեք պատին, որտեղ կախված է։</span>
                   </div>
                 ) : null}
                 {item && selection?.type === "item" ? (
                   <div className="grid gap-3 rounded-button border border-edge p-3">
-                    <strong className="text-[14px] text-gold-bright">{ITEM_LABELS[item.type]}</strong>
+                    <strong className="text-[0.875rem] text-gold-bright">{ITEM_LABELS[item.type]}</strong>
                     <div className="grid grid-cols-3 gap-2">
                       <Num label="x (հս/հվ)" value={item.at[0]} onChange={(v) => edit((m) => { m.items[selection.index].at = [v ?? 0, item.at[1]]; })} />
                       <Num label="z (արլ/արմ)" value={item.at[1]} onChange={(v) => edit((m) => { m.items[selection.index].at = [item.at[0], v ?? 0]; })} />
@@ -676,7 +676,7 @@ export function ChurchEditor({ initial, placeId, placeName, saving, errors, onSa
                       {item.type === "icon" || item.type === "column" ? <Num label="Բարձրություն (չափ)" value={item.h} onChange={(v) => edit((m) => { m.items[selection.index].h = v; })} /> : null}
                       {item.type === "chandelier" ? <Num label="Կախված է (մ)" value={item.top} onChange={(v) => edit((m) => { m.items[selection.index].top = v; })} /> : null}
                     </div>
-                    <label className="grid gap-1 text-[12px] font-semibold text-muted">Անուն (ըստ ցանկության)
+                    <label className="grid gap-1 text-[0.75rem] font-semibold text-muted">Անուն (ըստ ցանկության)
                       <input className={numField} value={item.name ?? ""} onChange={(event) => edit((m) => { m.items[selection.index].name = event.target.value || undefined; })} />
                     </label>
                     <div className="flex flex-wrap gap-2">
@@ -689,9 +689,9 @@ export function ChurchEditor({ initial, placeId, placeName, saving, errors, onSa
                       <button type="button" className={small} onClick={() => { edit((m) => { m.items.push({ ...(clone(item) as Mutable<Item>), at: [item.at[0] + 1, item.at[1]] }); }); setSelection({ type: "item", index: model.items.length }); }}><Copy aria-hidden="true" size={15} /> Կրկնօրինակել</button>
                       <button type="button" className={`${small} !text-danger`} onClick={() => { edit((m) => { m.items.splice(selection.index, 1); }); setSelection(null); }}><Trash2 aria-hidden="true" size={15} /> Ջնջել</button>
                     </div>
-                    <p className="m-0 text-[12px] text-faint">«Պատի մեջ»՝ ամենամոտ պատում բացվում է որմնախորշ (փոս), ու պարագան կանգնում է ներսում։ Չափերը փոխվում են սենյակի «Որմնախորշեր» բաժնում։</p>
+                    <p className="m-0 text-[0.75rem] text-faint">«Պատի մեջ»՝ ամենամոտ պատում բացվում է որմնախորշ (փոս), ու պարագան կանգնում է ներսում։ Չափերը փոխվում են սենյակի «Որմնախորշեր» բաժնում։</p>
                   </div>
-                ) : <p className="m-0 text-[12.5px] text-faint">Սեղմեք պարագային հատակագծում կամ 3D-ում՝ խմբագրելու։ Գիծը ցույց է տալիս, թե ուր է նայում։</p>}
+                ) : <p className="m-0 text-[0.7812rem] text-faint">Սեղմեք պարագային հատակագծում կամ 3D-ում՝ խմբագրելու։ Գիծը ցույց է տալիս, թե ուր է նայում։</p>}
               </>
             )) : null}
 
@@ -699,7 +699,7 @@ export function ChurchEditor({ initial, placeId, placeName, saving, errors, onSa
               <>
                 <div className="grid grid-cols-3 gap-2">
                   <Num label="Պատերի բարձրություն" value={room.height} onChange={(v) => edit((m) => { m.rooms[selection.index].height = v ?? 1; })} />
-                  <label className="grid gap-1 text-[12px] font-semibold text-muted">Առաստաղ
+                  <label className="grid gap-1 text-[0.75rem] font-semibold text-muted">Առաստաղ
                     <select className={numField} value={room.ceiling} onChange={(event) => edit((m) => { m.rooms[selection.index].ceiling = event.target.value as "flat" | "open"; })}>
                       <option value="flat">Հարթ</option><option value="open">Կամարներ/գմբեթ</option>
                     </select>
@@ -724,7 +724,7 @@ export function ChurchEditor({ initial, placeId, placeName, saving, errors, onSa
 
             {layer === "inside" ? panel("Կամարներ", (
               <>
-                <p className="m-0 text-[12px] text-faint">Կամարի ծայրերը քաշվում են հատակագծում։ «Առաստաղի կամար»՝ գլանաձև կամար սենյակի վրա, «Կամար սյուներով»՝ ազատ կանգնած կամար կամ կամարաշար (սյուների թիվը)։</p>
+                <p className="m-0 text-[0.75rem] text-faint">Կամարի ծայրերը քաշվում են հատակագծում։ «Առաստաղի կամար»՝ գլանաձև կամար սենյակի վրա, «Կամար սյուներով»՝ ազատ կանգնած կամար կամ կամարաշար (սյուների թիվը)։</p>
                 <div className="flex flex-wrap gap-2">
                   <button type="button" className={small} onClick={() => { edit((m) => { m.vaults.push({ from: [center[0], center[1] - 3], to: [center[0], center[1] + 3], width: 4, spring: 5 }); }); setSelection({ type: "vault", index: model.vaults.length, end: null }); }}><Plus aria-hidden="true" size={15} /> Առաստաղի կամար</button>
                   <button type="button" className={small} onClick={() => { edit((m) => { m.arcades.push({ from: [center[0] - 2, center[1]], to: [center[0] + 2, center[1]], count: 2, spring: 3, top: 4.8, pillar: 0.6 }); }); setSelection({ type: "arcade", index: model.arcades.length, end: null }); }}><Plus aria-hidden="true" size={15} /> Կամար սյուներով</button>
@@ -765,7 +765,7 @@ export function ChurchEditor({ initial, placeId, placeName, saving, errors, onSa
                     <div className="grid grid-cols-3 gap-2">
                       <Num label="Ներքևից (մ)" value={mass.base} onChange={(v) => edit((m) => { m.masses[selection.index].base = v; })} />
                       <Num label="Պատերի վերև (մ)" value={mass.height} onChange={(v) => edit((m) => { m.masses[selection.index].height = v ?? 0; })} />
-                      <label className="grid gap-1 text-[12px] font-semibold text-muted">Տանիք
+                      <label className="grid gap-1 text-[0.75rem] font-semibold text-muted">Տանիք
                         <select className={numField} value={mass.roof.type} onChange={(event) => edit((m) => {
                           const type = event.target.value;
                           m.masses[selection.index].roof = type === "gable" ? { type: "gable", axis: "z", rise: 3 } : type === "tent" ? { type: "tent", rise: 2 } : { type: "flat" };
@@ -775,7 +775,7 @@ export function ChurchEditor({ initial, placeId, placeName, saving, errors, onSa
                       </label>
                       {mass.roof.type !== "flat" ? <Num label="Տանիքի բարձր." value={mass.roof.rise} onChange={(v) => edit((m) => { (m.masses[selection.index].roof as { rise: number }).rise = v ?? 0; })} /> : null}
                       {mass.roof.type === "gable" ? (
-                        <label className="grid gap-1 text-[12px] font-semibold text-muted">Կատարը
+                        <label className="grid gap-1 text-[0.75rem] font-semibold text-muted">Կատարը
                           <select className={numField} value={mass.roof.axis} onChange={(event) => edit((m) => { (m.masses[selection.index].roof as { axis: "x" | "z" }).axis = event.target.value as "x" | "z"; })}>
                             <option value="z">Արևելք–արևմուտք</option><option value="x">Հյուսիս–հարավ</option>
                           </select>
@@ -786,7 +786,7 @@ export function ChurchEditor({ initial, placeId, placeName, saving, errors, onSa
                       onChange={(outline) => edit((m) => { m.masses[selection.index].outline = outline; })} onVertex={(vertex) => setSelection({ ...selection, vertex })} />
                     <button type="button" className={`${small} justify-self-start !text-danger`} onClick={() => { edit((m) => { m.masses.splice(selection.index, 1); }); setSelection(null); }}><Trash2 aria-hidden="true" size={15} /> Ջնջել ծավալը</button>
                   </div>
-                ) : <p className="m-0 text-[12.5px] text-faint">Ծավալը դրսի պատերն են իրենց տանիքով։ Ընտրեք մեկը կամ սեղմեք հատակագծում։</p>}
+                ) : <p className="m-0 text-[0.7812rem] text-faint">Ծավալը դրսի պատերն են իրենց տանիքով։ Ընտրեք մեկը կամ սեղմեք հատակագծում։</p>}
               </>
             )) : null}
 
@@ -817,14 +817,14 @@ export function ChurchEditor({ initial, placeId, placeName, saving, errors, onSa
           </div>
         </>
       )}
-      <p className="m-0 text-[12px] text-faint">Բեմը և պատշգամբը առայժմ փոխվում են «JSON / GPT» ներդիրում։</p>
+      <p className="m-0 text-[0.75rem] text-faint">Բեմը և պատշգամբը առայժմ փոխվում են «JSON / GPT» ներդիրում։</p>
     </div>
   );
 }
 
 /** Ուրվագծի կետեր. ավելացնել կետ պատի մեջտեղում, ջնջել կետը։ */
 function VertexTools({ outline, vertex, onChange, onVertex }: { outline: readonly Vertex[]; vertex: number | null; onChange: (outline: Mutable<Vertex>[]) => void; onVertex: (vertex: number | null) => void }) {
-  if (vertex === null) return <p className="m-0 text-[12.5px] text-faint">Սեղմեք անկյան կետին՝ պատը ընտրելու (կետ i → i+1 պատը i-րդն է)։</p>;
+  if (vertex === null) return <p className="m-0 text-[0.7812rem] text-faint">Սեղմեք անկյան կետին՝ պատը ընտրելու (կետ i → i+1 պատը i-րդն է)։</p>;
   const copy = () => outline.map((v) => [...v]) as Mutable<Vertex>[];
   return (
     <div className="flex flex-wrap gap-2">
@@ -844,7 +844,7 @@ function ArchRow({ title, active, onSelect, onDelete, children }: { title: strin
   return (
     <div className={`grid gap-2 rounded-control border p-2 ${active ? "border-[rgb(217_181_111/60%)]" : "border-edge"}`}>
       <div className="flex items-center justify-between gap-2">
-        <button type="button" className="cursor-pointer text-[13px] font-bold text-gold-bright" onClick={onSelect}>{title}</button>
+        <button type="button" className="cursor-pointer text-[0.8125rem] font-bold text-gold-bright" onClick={onSelect}>{title}</button>
         <button type="button" className={`${small} !text-danger`} aria-label="Ջնջել" onClick={onDelete}><Trash2 aria-hidden="true" size={15} /></button>
       </div>
       <div className="grid grid-cols-3 gap-2 min-[560px]:grid-cols-5">{children}</div>
@@ -858,12 +858,12 @@ function NichesEditor({ rows, edges, onChange }: { rows: readonly Niche[]; edges
   return (
     <div className="grid gap-2">
       <div className="flex items-center justify-between">
-        <strong className="text-[13px]">Որմնախորշեր (փոս պատի մեջ)</strong>
+        <strong className="text-[0.8125rem]">Որմնախորշեր (փոս պատի մեջ)</strong>
         <button type="button" className={small} onClick={() => onChange([...rows, { edge: 0, at: 1, w: 1.6, h: 2.6, depth: 0.9, arch: true }])}><Plus aria-hidden="true" size={15} /> Ավելացնել</button>
       </div>
       {rows.map((row, i) => (
         <div key={i} className="grid grid-cols-4 gap-2 rounded-control border border-edge p-2 min-[560px]:grid-cols-8">
-          <label className="grid gap-1 text-[12px] font-semibold text-muted">Պատ
+          <label className="grid gap-1 text-[0.75rem] font-semibold text-muted">Պատ
             <select className={numField} value={row.edge} onChange={(event) => set(i, { edge: Number(event.target.value) })}>
               {Array.from({ length: edges }, (_, k) => <option key={k} value={k}>{k}</option>)}
             </select>
@@ -888,12 +888,12 @@ function OpeningsEditor({ title, rows, edges, windows = false, onChange }: { tit
   return (
     <div className="grid gap-2">
       <div className="flex items-center justify-between">
-        <strong className="text-[13px]">{title}</strong>
+        <strong className="text-[0.8125rem]">{title}</strong>
         <button type="button" className={small} onClick={() => onChange([...rows, windows ? { edge: 0, at: 1, y: 3, w: 0.5, h: 1.5, shape: "arch" } : { edge: 0, at: 1, w: 1.2, h: 2.4 }])}><Plus aria-hidden="true" size={15} /> Ավելացնել</button>
       </div>
       {rows.map((row, i) => (
         <div key={i} className="grid grid-cols-4 gap-2 rounded-control border border-edge p-2 min-[560px]:grid-cols-8">
-          <label className="grid gap-1 text-[12px] font-semibold text-muted">Պատ
+          <label className="grid gap-1 text-[0.75rem] font-semibold text-muted">Պատ
             <select className={numField} value={row.edge} onChange={(event) => set(i, { edge: Number(event.target.value) })}>
               {Array.from({ length: edges }, (_, k) => <option key={k} value={k}>{k}</option>)}
             </select>
@@ -904,7 +904,7 @@ function OpeningsEditor({ title, rows, edges, windows = false, onChange }: { tit
           <Num label="Բարձր." value={row.h} onChange={(v) => set(i, { h: v ?? 1 })} />
           {windows ? (
             <>
-              <label className="grid gap-1 text-[12px] font-semibold text-muted">Ձևը
+              <label className="grid gap-1 text-[0.75rem] font-semibold text-muted">Ձևը
                 <select className={numField} value={row.shape ?? "arch"} onChange={(event) => set(i, { shape: event.target.value as OpeningShape })}>
                   {Object.entries(SHAPE_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                 </select>

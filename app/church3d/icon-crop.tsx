@@ -11,9 +11,9 @@ const SHAPES = [
 ] as const;
 const MAX_SIDE = 1200;
 
-const button = "inline-flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-button border border-edge bg-subtle px-3 text-[13.5px] font-semibold text-ink disabled:cursor-default disabled:opacity-40";
-const primary = "inline-flex min-h-10 cursor-pointer items-center justify-center rounded-button bg-[linear-gradient(135deg,#e2c27e,#b07d2e)] px-4 text-[14px] font-bold text-[#2a1708] disabled:opacity-50";
-const chip = (on: boolean) => `cursor-pointer rounded-full border px-3 py-1.5 text-[12.5px] font-semibold ${on ? "border-[rgb(217_181_111/60%)] bg-[rgb(217_181_111/18%)] text-gold-bright" : "border-edge bg-subtle text-ink"}`;
+const button = "inline-flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-button border border-edge bg-subtle px-3 text-[0.8438rem] font-semibold text-ink disabled:cursor-default disabled:opacity-40";
+const primary = "inline-flex min-h-10 cursor-pointer items-center justify-center rounded-button bg-[linear-gradient(135deg,#e2c27e,#b07d2e)] px-4 text-[0.875rem] font-bold text-[#2a1708] disabled:opacity-50";
+const chip = (on: boolean) => `cursor-pointer rounded-full border px-3 py-1.5 text-[0.7812rem] font-semibold ${on ? "border-[rgb(217_181_111/60%)] bg-[rgb(217_181_111/18%)] text-gold-bright" : "border-edge bg-subtle text-ink"}`;
 
 export function IconCrop({ file, onDone, onCancel }: { file: Blob; onDone: (image: Blob, aspect: number) => void; onCancel: () => void }) {
   const [src, setSrc] = useState("");
@@ -114,7 +114,7 @@ export function IconCrop({ file, onDone, onCancel }: { file: Blob; onDone: (imag
     <div className="fixed inset-0 z-[90] grid place-items-center bg-[rgb(0_0_0/55%)] p-4" role="dialog" aria-modal="true" aria-label="Սրբապատկերի նկարը">
       <div className="paper-card grid w-full max-w-[380px] gap-3 p-4">
         <div className="flex items-center justify-between gap-2">
-          <strong className="text-[15px] text-gold-bright">Սրբապատկերի նկարը</strong>
+          <strong className="text-[0.9375rem] text-gold-bright">Սրբապատկերի նկարը</strong>
           <button type="button" className="grid size-9 cursor-pointer place-items-center rounded-full border border-edge text-muted" aria-label="Փակել" onClick={onCancel}><X aria-hidden="true" size={16} /></button>
         </div>
         <div className="flex flex-wrap gap-1.5">
@@ -130,13 +130,13 @@ export function IconCrop({ file, onDone, onCancel }: { file: Blob; onDone: (imag
             {src && natural ? (
               <img src={src} alt="" draggable={false} className="pointer-events-none absolute top-0 left-0 max-w-none origin-top-left"
                 style={{ width: natural.w * scale, height: natural.h * scale, transform: `translate(${pos.x}px, ${pos.y}px)` }} />
-            ) : <p className="m-0 grid h-full place-items-center text-[13px] text-muted">Բեռնվում է…</p>}
+            ) : <p className="m-0 grid h-full place-items-center text-[0.8125rem] text-muted">Բեռնվում է…</p>}
           </div>
         </div>
-        <label className="grid gap-1 text-[12px] font-semibold text-muted">Մոտեցնել
+        <label className="grid gap-1 text-[0.75rem] font-semibold text-muted">Մոտեցնել
           <input type="range" min={1} max={5} step={0.01} value={zoom} onChange={(event) => zoomTo(Number(event.target.value))} />
         </label>
-        <p className="m-0 text-[12px] text-faint">Մատով տեղաշարժեք նկարը շրջանակի մեջ, երկու մատով կամ սահիչով՝ մոտեցրեք։ Շրջանակում երևացողը կլինի սրբապատկերը։</p>
+        <p className="m-0 text-[0.75rem] text-faint">Մատով տեղաշարժեք նկարը շրջանակի մեջ, երկու մատով կամ սահիչով՝ մոտեցրեք։ Շրջանակում երևացողը կլինի սրբապատկերը։</p>
         <div className="flex justify-end gap-2">
           <button type="button" className={button} onClick={onCancel}>Չեղարկել</button>
           <button type="button" className={primary} disabled={!natural || busy} onClick={() => void done()}>{busy ? "Պատրաստվում է…" : "Պատրաստ է"}</button>
