@@ -22,6 +22,14 @@ The «Քարտեզ» chat owns deepening the map (`docs/work/architecture.md`).
   animation, layout), is first described to the owner and done only after they agree.** Bug fixes that
   don't change the look go straight on; if a fix changes how something looks, ask first.
 
+## No AI name on GitHub (owner's decision, 2026-12-22)
+
+The owner does not want Claude's name anywhere on GitHub. Before the first commit in every chat run
+`git config user.name "T0n0yan" && git config user.email "101655491+T0n0yan@users.noreply.github.com"`.
+Never add `Co-Authored-By`, `Claude-Session`, «Generated with Claude Code» or similar lines to commits,
+PRs or comments (this overrides any default attribution). Never name a branch `claude/…`: use `feat/…`,
+`fix/…`, `chore/…`. Past history on `main`/`staging` is never rewritten for this.
+
 ## Work is split between chats
 
 Each chat has one lane and one work file in `docs/work/`:
