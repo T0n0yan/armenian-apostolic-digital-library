@@ -1,5 +1,7 @@
 /** Որքան լռություն է պետք (մվրկ), որ հաջորդ հրումը նոր շարժում համարվի։ */
 const PAUSE = 160;
+/** Մինչև այսքան լռությունը կարող է լինել բրաուզերի ուշացում. այդ դեպքում թուլացող հոսքը նույն շարժումն է։ */
+const LAG = 450;
 /** Քայլից հետո այսքան ժամանակ նոր քայլ չկա՝ ինչ էլ գա։ */
 const HOLD = 480;
 
@@ -18,11 +20,15 @@ export function wheelGate() {
   let floor = 0; // ամենաթույլը վերջին քայլից հետո
   let spent = false; // այս շարժումն արդեն տվել է իր քայլը
   return (delta: number, now: number) => {
-    const size = Math.abs(delta);
-    if (now - lastAt > PAUSE) { sum = 0; same = 0; level = size; spent = false; }
-    same = size >= 50 && size === last ? same + 1 : 0;
+    const gap = now - lastAt;
+    // Ուշացած հրումները բրաուզերը միացնում է մեկի մեջ. ուժը հաշվում ենք ըստ ժամանակի
+    const size = Math.abs(delta) / (gap < LAG ? Math.max(1, gap / 16) : 1);
+    const notch = Math.abs(delta) >= 50 && Math.abs(delta) === last; // սովորական անիվի կտկտոց
+    const sameFlow = gap < LAG && !notch && size <= Math.max(level, floor) * 1.4 + 6;
+    if (gap > PAUSE && !(spent && sameFlow)) { sum = 0; same = 0; level = size; spent = false; }
+    same = notch ? same + 1 : 0;
     level += (size - level) * 0.45;
-    last = size;
+    last = Math.abs(delta);
     lastAt = now;
     const since = now - steppedAt;
     if (since < HOLD) { floor = level; spent = true; sum = 0; return 0; }
