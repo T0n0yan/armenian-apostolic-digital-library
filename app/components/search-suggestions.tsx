@@ -152,7 +152,7 @@ export function SearchSuggestions({ inputRef, onPick, categoryId = "" }: { categ
           id={`${listId}-${index}`}
           role="option"
           aria-selected={index === active}
-          className={`flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-control border-0 bg-transparent px-3 text-left text-[14.5px] text-ink hover:bg-subtle ${index === active ? "bg-subtle" : ""}`}
+          className={`flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-control border-0 bg-transparent px-3 text-left text-[0.9062rem] text-ink hover:bg-subtle ${index === active ? "bg-subtle" : ""}`}
           onMouseDown={(event) => event.preventDefault()}
           onClick={() => pick(term)}
         >

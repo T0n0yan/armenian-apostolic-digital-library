@@ -56,7 +56,7 @@ export async function loader({request}: Route.LoaderArgs) {
 function TodayLine({today}: { today: ReturnType<typeof todayLine> }) {
     const parts = [...today.feasts, today.fast ? "Պահք" : ""].filter(Boolean);
     if (!parts.length) return null;
-    return (<Link className="mx-auto mt-1 flex w-fit max-w-full items-center gap-2 px-3 py-1 text-center text-[13.5px] leading-snug text-ink no-underline" to={`/church/calendar#${today.day}`}>
+    return (<Link className="mx-auto mt-1 flex w-fit max-w-full items-center gap-2 px-3 py-1 text-center text-[0.8438rem] leading-snug text-ink no-underline" to={`/church/calendar#${today.day}`}>
         <span className="text-sm font-semibold tracking-normal text-gold">Այսօր</span>
         <span className="min-w-0">{parts.join(" · ")}</span>
     </Link>);
@@ -81,8 +81,8 @@ const CategoryCard = memo(function CategoryCard({category, index}: { category: C
                 <CategoryIcon categoryId={category.id} categoryName={category.name} size={24}/>
             </span>
             <span className="relative z-1 grid min-w-0 flex-1 gap-0.5">
-                <strong className="font-noto text-[16px] leading-[22px] font-semibold min-[960px]:text-[17px] min-[960px]:leading-[23px]">{category.name}</strong>
-                <span className="text-[12.5px] text-faint">
+                <strong className="font-noto text-[1rem] leading-[1.375rem] font-semibold min-[960px]:text-[1.0625rem] min-[960px]:leading-[1.4375rem]">{category.name}</strong>
+                <span className="text-[0.7812rem] text-faint">
                     {category.materialCount === null
                         ? category.messageCount === null
                             ? "Բացել թեման"
@@ -113,8 +113,8 @@ function SiteSectionCard({to, title, note, icon, index}: { to: string; title: st
                 {icon}
             </span>
             <span className="relative z-1 grid min-w-0 flex-1 gap-0.5">
-                <strong className="font-noto text-[16px] leading-[22px] font-semibold min-[960px]:text-[17px] min-[960px]:leading-[23px]">{title}</strong>
-                <span className="text-[12.5px] text-faint">{note}</span>
+                <strong className="font-noto text-[1rem] leading-[1.375rem] font-semibold min-[960px]:text-[1.0625rem] min-[960px]:leading-[1.4375rem]">{title}</strong>
+                <span className="text-[0.7812rem] text-faint">{note}</span>
             </span>
             <span className="relative z-1 mr-2 text-gold" aria-hidden="true">
                 {isOpening ? <LoaderCircle className="animate-search-spin" size={19} strokeWidth={1.8}/> : <ArrowRight size={18} strokeWidth={1.8}/>}
@@ -152,7 +152,7 @@ function HomeSearch() {
     return (<div><Form className="hero-rise hero-rise-delay-2 relative z-30 mt-3 mb-1 flex min-h-[52px] w-full items-center gap-[10px] search-field pr-[6px] pl-[14px]" action="/search" method="get" role="search" onSubmit={(event) => { event.preventDefault(); go(value); }}>
         <Search aria-hidden="true" size={19} strokeWidth={1.9}/>
         <SearchSuggestions inputRef={inputRef} onPick={go}/>
-        <input ref={inputRef} className="min-w-0 flex-1 border-0 bg-transparent text-[16px] text-ink outline-none placeholder:text-faint" type="search" name="q" placeholder="Փնտրել աղոթք, սաղմոս, սուրբ…" aria-label="Որոնել գրադարանում" autoComplete="off" maxLength={120} enterKeyHint="search"
+        <input ref={inputRef} className="min-w-0 flex-1 border-0 bg-transparent text-[1rem] text-ink outline-none placeholder:text-faint" type="search" name="q" placeholder="Փնտրել աղոթք, սաղմոս, սուրբ…" aria-label="Որոնել գրադարանում" autoComplete="off" maxLength={120} enterKeyHint="search"
             value={value} onChange={(event) => setValue(event.target.value)}/>
         <button className="search-go" type="submit" aria-label="Որոնել">
             <ArrowRight aria-hidden="true" size={18}/>

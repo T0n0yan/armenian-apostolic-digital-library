@@ -45,7 +45,7 @@ export default function AdminTexts({ loaderData, actionData }: Route.ComponentPr
       <SiteNav />
       <PageHeader showSearch={false} backTo="/admin/guides" backLabel="Կարգեր և վարքեր" title="Տեքստերի խմբագրում" />
       <div className="mt-4 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
-        <section className={`${panelSection} grid gap-2 text-[14px] leading-relaxed text-muted`}>
+        <section className={`${panelSection} grid gap-2 text-[0.875rem] leading-relaxed text-muted`}>
           <p className="m-0">Այստեղ փոխվում են «Կարգեր և վարքեր»-ի այն տեքստերը, որոնք ուղեցույցներում չեն. բաժինների անունները, «Ի՞նչ անել, երբ…» իրավիճակները, «Վարք եկեղեցում» թեմաները և 3D սպասքի նկարագրությունները։ Պահպանելուց հետո էջում երևում է անմիջապես։</p>
           <p className="m-0">Ուղեցույցները (խորհուրդներ, ծիսակարգեր, սպասք…)՝ <Link className="text-gold-bright" to="/admin/guides">Կարգեր և վարքեր</Link>, հարցերը՝ <Link className="text-gold-bright" to="/admin/questions">Հարց ու պատասխան</Link>։ Ամեն էջում ձեզ համար կա «✎ Խմբագրել» հղում։</p>
         </section>
@@ -57,7 +57,7 @@ export default function AdminTexts({ loaderData, actionData }: Route.ComponentPr
               {group.items.map((item) => (
                 <li key={item.key}>
                   <Link className={`${panelSection} flex items-center justify-between gap-3 !p-3.5 text-inherit no-underline`} to={`/admin/texts/${encodeURIComponent(item.key)}`}>
-                    <span className="grid gap-0.5"><strong className="text-[15px] leading-snug">{item.title}</strong>{item.edited ? <span className="text-[12px] text-gold-bright">Փոխված է</span> : null}</span>
+                    <span className="grid gap-0.5"><strong className="text-[0.9375rem] leading-snug">{item.title}</strong>{item.edited ? <span className="text-[0.75rem] text-gold-bright">Փոխված է</span> : null}</span>
                     <ChevronRight aria-hidden="true" size={18} className="shrink-0 text-faint" />
                   </Link>
                 </li>
@@ -67,15 +67,15 @@ export default function AdminTexts({ loaderData, actionData }: Route.ComponentPr
         ))}
 
         <section className={`${panelSection} grid gap-3`}>
-          <h2 className="m-0 text-[16px] font-bold">Տեղափոխել այլ կայք (staging → apostolic.am)</h2>
-          <p className="m-0 text-[13.5px] leading-relaxed text-muted">1. Այստեղ (staging-ում) սեղմեք «Ներբեռնել»՝ կստանաք մեկ ֆայլ բոլոր տեքստերով (ուղեցույցներ, հարցեր, ձեր խմբագրումները)։ 2. apostolic.am-ի նույն էջում ընտրեք այդ ֆայլը և սեղմեք «Ներմուծել»։ Նույն անունով տեքստերը կփոխարինվեն, մնացածը կմնան։</p>
+          <h2 className="m-0 text-[1rem] font-bold">Տեղափոխել այլ կայք (staging → apostolic.am)</h2>
+          <p className="m-0 text-[0.8438rem] leading-relaxed text-muted">1. Այստեղ (staging-ում) սեղմեք «Ներբեռնել»՝ կստանաք մեկ ֆայլ բոլոր տեքստերով (ուղեցույցներ, հարցեր, ձեր խմբագրումները)։ 2. apostolic.am-ի նույն էջում ընտրեք այդ ֆայլը և սեղմեք «Ներմուծել»։ Նույն անունով տեքստերը կփոխարինվեն, մնացածը կմնան։</p>
           <a className={`${primaryButton} w-fit`} href="/admin/texts/export" download><Download aria-hidden="true" size={16} />Ներբեռնել բոլոր տեքստերը</a>
           <Form method="post" encType="multipart/form-data" className="grid gap-2">
-            <input className="text-[13.5px]" type="file" name="file" accept="application/json,.json" required />
+            <input className="text-[0.8438rem]" type="file" name="file" accept="application/json,.json" required />
             <button className={`${primaryButton} w-fit`} type="submit" disabled={busy}><Upload aria-hidden="true" size={16} />{busy ? "Ներմուծվում է…" : "Ներմուծել"}</button>
           </Form>
-          {actionData && "imported" in actionData ? <p className="m-0 text-[13.5px] text-success">Ներմուծվեց {actionData.imported} տող։</p> : null}
-          {actionData && "error" in actionData ? <p className="m-0 text-[13.5px] text-danger">{actionData.error}</p> : null}
+          {actionData && "imported" in actionData ? <p className="m-0 text-[0.8438rem] text-success">Ներմուծվեց {actionData.imported} տող։</p> : null}
+          {actionData && "error" in actionData ? <p className="m-0 text-[0.8438rem] text-danger">{actionData.error}</p> : null}
         </section>
       </div>
     </PageShell>

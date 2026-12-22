@@ -157,7 +157,7 @@ export function PlacesMap({ places, focus, visited = new Set<string>(), onToggle
       console.error("places map", error);
       if (!cancelled && container.current) {
         container.current.textContent = "Քարտեզը այս սարքում չի բացվում։ Եկեղեցիների ցանկը՝ ներքևում։";
-        container.current.setAttribute("style", "display:grid;place-items:center;padding:24px;text-align:center;font-size:14px;color:var(--muted, #6b5a52)");
+        container.current.setAttribute("style", "display:grid;place-items:center;padding:24px;text-align:center;font-size:0.875rem;color:var(--muted, #6b5a52)");
       }
     });
     return () => { cancelled = true; observer?.disconnect(); map?.remove(); mapRef.current = null; };

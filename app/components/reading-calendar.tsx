@@ -65,15 +65,15 @@ export function ReadingCalendar({ days, joinedAt }: { days: Record<string, numbe
     <section className="paper-panel grid gap-3 px-4 py-4" aria-label="Ընթերցանության օրացույց">
       <div className="flex items-center justify-between gap-3">
         <div className="grid gap-0.5">
-          <strong className="text-[14.5px] text-ink">{readToday ? "Այսօր կարդացել եք ✓" : "Այսօր դեռ չեք կարդացել"}</strong>
-          <span className="text-[12px] text-muted">{inRange} օր {range === "month" ? "այս ամսում" : range === "all" ? "ընդհանուր" : `վերջին ${range} ամսում`}</span>
+          <strong className="text-[0.9062rem] text-ink">{readToday ? "Այսօր կարդացել եք ✓" : "Այսօր դեռ չեք կարդացել"}</strong>
+          <span className="text-[0.75rem] text-muted">{inRange} օր {range === "month" ? "այս ամսում" : range === "all" ? "ընդհանուր" : `վերջին ${range} ամսում`}</span>
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-[rgb(217_181_111/40%)] bg-[rgb(217_181_111/12%)] px-3 py-1.5 text-[13px] font-bold text-gold-bright" title="Անընդմեջ օրեր">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-[rgb(217_181_111/40%)] bg-[rgb(217_181_111/12%)] px-3 py-1.5 text-[0.8125rem] font-bold text-gold-bright" title="Անընդմեջ օրեր">
           <Flame aria-hidden="true" size={15} /> {streak}
         </span>
       </div>
       {joined ? (
-        <p className="m-0 flex flex-wrap gap-x-3 gap-y-1 rounded-control bg-subtle px-3 py-2 text-[12px] text-muted">
+        <p className="m-0 flex flex-wrap gap-x-3 gap-y-1 rounded-control bg-subtle px-3 py-2 text-[0.75rem] text-muted">
           <span>Գրանցվել եք՝ <strong className="font-semibold text-ink">{joined.getDate()} {MONTHS[joined.getMonth()].toLowerCase()} {joined.getFullYear()}</strong></span>
           <span>Կարդացել եք՝ <strong className="font-semibold text-[rgb(52_130_74)]">{sinceJoined} օր</strong></span>
           <span>Չեք կարդացել՝ <strong className="font-semibold text-ink">{Math.max(0, totalDays - sinceJoined)} օր</strong></span>
@@ -82,7 +82,7 @@ export function ReadingCalendar({ days, joinedAt }: { days: Record<string, numbe
       {ranges.length > 1 ? (
       <div className="grid gap-1 rounded-control bg-subtle p-1" style={{ gridTemplateColumns: `repeat(${ranges.length}, minmax(0, 1fr))` }} role="radiogroup" aria-label="Ժամանակահատված">
         {ranges.map((option) => (
-          <button key={option.value} className={`min-h-8 cursor-pointer rounded-chip border-0 text-[11.5px] font-semibold ${range === option.value ? "chip-on text-gold-bright" : "bg-transparent text-muted"}`} type="button" role="radio" aria-checked={range === option.value} onClick={() => setRange(option.value)}>{option.label}</button>
+          <button key={option.value} className={`min-h-8 cursor-pointer rounded-chip border-0 text-[0.7188rem] font-semibold ${range === option.value ? "chip-on text-gold-bright" : "bg-transparent text-muted"}`} type="button" role="radio" aria-checked={range === option.value} onClick={() => setRange(option.value)}>{option.label}</button>
         ))}
       </div>
       ) : null}
@@ -93,7 +93,7 @@ export function ReadingCalendar({ days, joinedAt }: { days: Record<string, numbe
             <div className="mx-auto grid w-full max-w-[460px] gap-2">
               <div className="flex items-center justify-between">
                 <button className="grid size-8 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-gold-bright" type="button" onClick={() => shift(-1)} aria-label="Նախորդ ամիս"><ChevronLeft aria-hidden="true" size={18} /></button>
-                <strong className="text-[13.5px] text-ink">{MONTHS[month.getMonth()]} {month.getFullYear()}</strong>
+                <strong className="text-[0.8438rem] text-ink">{MONTHS[month.getMonth()]} {month.getFullYear()}</strong>
                 <button className="grid size-8 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-gold-bright disabled:opacity-30" type="button" onClick={() => shift(1)} disabled={isCurrentMonth} aria-label="Հաջորդ ամիս"><ChevronRight aria-hidden="true" size={18} /></button>
               </div>
               <MonthView days={days} month={month} today={today} selected={selected} onSelect={setSelected} />
@@ -104,7 +104,7 @@ export function ReadingCalendar({ days, joinedAt }: { days: Record<string, numbe
       ) : (
         <WeeksView days={days} weeks={weeks} />
       )}
-      <p className="m-0 text-[11.5px] leading-snug text-faint">Օրը նշվում է, երբ նյութի էջում սեղմում եք «Կարդացել եմ», «Լսել եմ» կամ «Դիտել եմ», կամ պատասխանում եք հարցին։ Սեղմեք օրվա վրա՝ տեսնելու, թե ինչ եք կարդացել։</p>
+      <p className="m-0 text-[0.7188rem] leading-snug text-faint">Օրը նշվում է, երբ նյութի էջում սեղմում եք «Կարդացել եմ», «Լսել եմ» կամ «Դիտել եմ», կամ պատասխանում եք հարցին։ Սեղմեք օրվա վրա՝ տեսնելու, թե ինչ եք կարդացել։</p>
     </section>
   );
 }

@@ -6,8 +6,8 @@ export function ReplyQuote({ reply, mine, otherName, onJump }: { reply: ChatRepl
   return (
     <button type="button" className="mb-1.5 block w-full min-w-[120px] cursor-pointer rounded-control border-0 border-l-[3px] border-solid border-[rgb(217_181_111/80%)] bg-[rgb(0_0_0/7%)] px-2 py-1 text-left"
       onClick={(event) => { event.stopPropagation(); onJump(reply.id); }}>
-      <strong className="block truncate text-[12px] text-gold-bright">{mine ? "Դուք" : otherName}</strong>
-      <span className="line-clamp-2 block text-[12.5px] leading-snug text-muted">{replyText(reply)}</span>
+      <strong className="block truncate text-[0.75rem] text-gold-bright">{mine ? "Դուք" : otherName}</strong>
+      <span className="line-clamp-2 block text-[0.7812rem] leading-snug text-muted">{replyText(reply)}</span>
     </button>
   );
 }

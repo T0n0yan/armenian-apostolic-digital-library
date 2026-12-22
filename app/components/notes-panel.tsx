@@ -36,12 +36,12 @@ function NoteCard({ item, onOpen }: { item: Highlight; onOpen: () => void }) {
     <li>
       <button className={`paper-panel grid w-full cursor-pointer gap-1.5 border-l-4 px-4 py-3 text-left text-ink animate-rise-in ${question ? "border-l-[rgb(120_165_230/75%)]" : "border-l-[rgb(226_190_90/85%)]"}`} type="button" onClick={onOpen}>
         <span className="flex items-start gap-2">
-          {item.emoji || question ? <span className="text-[18px] leading-none" aria-hidden="true">{firstEmoji(item.emoji) || "❓"}</span> : null}
-          <span className="prayer-text line-clamp-4 flex-1 text-[15px] leading-[1.65]">«{item.quote}»</span>
+          {item.emoji || question ? <span className="text-[1.125rem] leading-none" aria-hidden="true">{firstEmoji(item.emoji) || "❓"}</span> : null}
+          <span className="prayer-text line-clamp-4 flex-1 text-[0.9375rem] leading-[1.65]">«{item.quote}»</span>
         </span>
-        {item.note ? <span className="line-clamp-2 rounded-control bg-subtle px-2.5 py-1.5 text-[13px] leading-snug text-muted">{question ? "" : "✎ "}{item.note}</span> : null}
-        {question && item.answeredAt && item.answer ? <span className="line-clamp-2 rounded-control bg-[rgb(74_160_96/10%)] px-2.5 py-1.5 text-[13px] leading-snug text-[rgb(52_130_74)]">✓ {item.answer}</span> : null}
-        <span className="flex flex-wrap items-center gap-x-2 text-[11.5px] text-faint">
+        {item.note ? <span className="line-clamp-2 rounded-control bg-subtle px-2.5 py-1.5 text-[0.8125rem] leading-snug text-muted">{question ? "" : "✎ "}{item.note}</span> : null}
+        {question && item.answeredAt && item.answer ? <span className="line-clamp-2 rounded-control bg-[rgb(74_160_96/10%)] px-2.5 py-1.5 text-[0.8125rem] leading-snug text-[rgb(52_130_74)]">✓ {item.answer}</span> : null}
+        <span className="flex flex-wrap items-center gap-x-2 text-[0.7188rem] text-faint">
           <span className="line-clamp-1 font-semibold text-gold-bright">{item.title}</span>
           <span>· {formatNoteDate(item.createdAt)}</span>
         </span>
@@ -76,12 +76,12 @@ function ChurchToggle() {
   return (
     <div className="paper-panel grid gap-1.5 px-4 py-3">
       <button className="flex cursor-pointer items-center justify-between gap-3 border-0 bg-transparent p-0 text-left text-ink" type="button" role="switch" aria-checked={on} onClick={toggle}>
-        <span className="text-[14px] font-semibold">⛪ Հուշել, երբ մոտ եմ եկեղեցուն</span>
+        <span className="text-[0.875rem] font-semibold">⛪ Հուշել, երբ մոտ եմ եկեղեցուն</span>
         <span className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${on ? "bg-[rgb(74_160_96)]" : "bg-[rgb(150_140_150/40%)]"}`} aria-hidden="true">
           <span className={`absolute top-0.5 size-5 rounded-full bg-white shadow transition-[left] ${on ? "left-[22px]" : "left-0.5"}`} />
         </span>
       </button>
-      {message ? <p className="m-0 text-[12px] leading-snug text-faint">{message}</p> : null}
+      {message ? <p className="m-0 text-[0.75rem] leading-snug text-faint">{message}</p> : null}
       {failure ? <LocationHelp failure={failure} onRetry={() => void turnOn()} /> : null}
     </div>
   );
@@ -116,14 +116,14 @@ export function NotesPanel({ highlights, failed }: { highlights: Highlight[]; fa
       <ol className="m-0 grid list-none gap-2 p-0">{list.map((item) => <NoteCard key={item.id} item={item} onOpen={() => setOpen(item)} />)}</ol>
     </section>
   ));
-  const empty = (text: string) => <p className="paper-panel m-0 px-4 py-5 text-center text-[13.5px] leading-relaxed text-muted">{text}</p>;
+  const empty = (text: string) => <p className="paper-panel m-0 px-4 py-5 text-center text-[0.8438rem] leading-relaxed text-muted">{text}</p>;
 
   return (
     <div className="grid gap-4">
-      {failed ? <p className="m-0 text-center text-[13px] text-danger" role="alert">Նշումները չբեռնվեցին. թարմացրեք էջը։</p> : null}
+      {failed ? <p className="m-0 text-center text-[0.8125rem] text-danger" role="alert">Նշումները չբեռնվեցին. թարմացրեք էջը։</p> : null}
       <div className="flex flex-wrap gap-1.5" role="group" aria-label="Նշումների տեսակը">
         {KINDS.map((item) => (
-          <button key={item.id} className={`min-h-9 cursor-pointer rounded-full border px-3.5 text-[13px] font-semibold ${kind === item.id ? "border-[rgb(217_181_111/60%)] bg-[rgb(217_181_111/14%)] text-gold-bright" : "border-edge bg-subtle text-muted"}`}
+          <button key={item.id} className={`min-h-9 cursor-pointer rounded-full border px-3.5 text-[0.8125rem] font-semibold ${kind === item.id ? "border-[rgb(217_181_111/60%)] bg-[rgb(217_181_111/14%)] text-gold-bright" : "border-edge bg-subtle text-muted"}`}
             type="button" aria-pressed={kind === item.id} onClick={() => chooseKind(item.id)}>
             {item.label} <span className="tabular-nums opacity-70">{counts[item.id]}</span>
           </button>
@@ -132,9 +132,9 @@ export function NotesPanel({ highlights, failed }: { highlights: Highlight[]; fa
 
       {emojis.length > 0 ? (
         <div className="flex flex-wrap gap-1.5" aria-label="Ֆիլտր ըստ սմայլիկի">
-          <button className={`min-h-9 cursor-pointer rounded-full border px-3 text-[12.5px] font-semibold ${!emoji ? "border-[rgb(217_181_111/60%)] bg-[rgb(217_181_111/14%)] text-gold-bright" : "border-edge bg-subtle text-muted"}`} type="button" onClick={() => setEmoji("")}>Բոլորը</button>
+          <button className={`min-h-9 cursor-pointer rounded-full border px-3 text-[0.7812rem] font-semibold ${!emoji ? "border-[rgb(217_181_111/60%)] bg-[rgb(217_181_111/14%)] text-gold-bright" : "border-edge bg-subtle text-muted"}`} type="button" onClick={() => setEmoji("")}>Բոլորը</button>
           {emojis.map((item) => (
-            <button key={item} className={`min-h-9 min-w-11 cursor-pointer rounded-full border px-2 text-[17px] ${emoji === item ? "border-[rgb(217_181_111/60%)] bg-[rgb(217_181_111/14%)]" : "border-edge bg-subtle"}`} type="button" aria-pressed={emoji === item} onClick={() => setEmoji(emoji === item ? "" : item)}>{item}</button>
+            <button key={item} className={`min-h-9 min-w-11 cursor-pointer rounded-full border px-2 text-[1.0625rem] ${emoji === item ? "border-[rgb(217_181_111/60%)] bg-[rgb(217_181_111/14%)]" : "border-edge bg-subtle"}`} type="button" aria-pressed={emoji === item} onClick={() => setEmoji(emoji === item ? "" : item)}>{item}</button>
           ))}
         </div>
       ) : null}
@@ -143,8 +143,8 @@ export function NotesPanel({ highlights, failed }: { highlights: Highlight[]; fa
         <>
           <ChurchToggle />
           {shown.length === 0 ? empty("Հարց դեռ չկա։ Կարդալիս սեղմեք անհասկանալի նախադասության վրա և ընտրեք «❓ Հարց». կարող եք դնել հիշեցում՝ հարցնելու հոգևորականին։") : null}
-          {waiting.length ? <><h3 className="m-0 flex items-center gap-2 text-[15px] text-ink"><HelpCircle aria-hidden="true" size={17} className="text-[rgb(90_140_215)]" /> Սպասում են պատասխանի</h3>{groups(waiting)}</> : null}
-          {answered.length ? <><h3 className="m-0 mt-2 text-[15px] text-[rgb(52_130_74)]">✓ Պատասխանված</h3>{groups(answered)}</> : null}
+          {waiting.length ? <><h3 className="m-0 flex items-center gap-2 text-[0.9375rem] text-ink"><HelpCircle aria-hidden="true" size={17} className="text-[rgb(90_140_215)]" /> Սպասում են պատասխանի</h3>{groups(waiting)}</> : null}
+          {answered.length ? <><h3 className="m-0 mt-2 text-[0.9375rem] text-[rgb(52_130_74)]">✓ Պատասխանված</h3>{groups(answered)}</> : null}
         </>
       ) : shown.length === 0 ? (
         empty(kind === "marks"
@@ -153,7 +153,7 @@ export function NotesPanel({ highlights, failed }: { highlights: Highlight[]; fa
       ) : groups(shown)}
 
       {items.length === 0 && kind === "marks" ? (
-        <p className="m-0 flex items-center justify-center gap-1.5 text-center text-[12px] text-faint"><Highlighter aria-hidden="true" size={14} /> Պահված տողերը տեքստում երևում են մեղմ դեղին, հարցերը՝ կապտավուն։</p>
+        <p className="m-0 flex items-center justify-center gap-1.5 text-center text-[0.75rem] text-faint"><Highlighter aria-hidden="true" size={14} /> Պահված տողերը տեքստում երևում են մեղմ դեղին, հարցերը՝ կապտավուն։</p>
       ) : null}
 
       <HighlightSheet item={open} showOpen onClose={() => setOpen(null)}

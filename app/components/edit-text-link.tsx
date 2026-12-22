@@ -6,7 +6,7 @@ export function EditTextLink({ editKey, className = "" }: { editKey: string; cla
   const owner = Boolean((useRouteLoaderData("root") as { showAdminLink?: boolean } | undefined)?.showAdminLink);
   if (!owner) return null;
   return (
-    <Link className={`inline-flex w-fit items-center gap-1 text-[13px] font-semibold text-gold-bright ${className}`} to={`/admin/texts/${encodeURIComponent(editKey)}`}>
+    <Link className={`inline-flex w-fit items-center gap-1 text-[0.8125rem] font-semibold text-gold-bright ${className}`} to={`/admin/texts/${encodeURIComponent(editKey)}`}>
       <Pencil aria-hidden="true" size={13} />Խմբագրել տեքստը
     </Link>
   );

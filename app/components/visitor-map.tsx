@@ -134,7 +134,7 @@ export function VisitorMap({ stats }: { stats: LocationStats }) {
     else map.flyTo({ center: [30, 35], zoom: Math.max(0.4, Math.log2((container.current?.clientWidth ?? 360) / 512) + 0.2), duration: 600 });
   }, [view]);
 
-  const tabClass = (active: boolean) => `inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-control border-0 bg-transparent text-[13px] font-bold ${active ? "chip-on text-gold-bright" : "text-muted"}`;
+  const tabClass = (active: boolean) => `inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-control border-0 bg-transparent text-[0.8125rem] font-bold ${active ? "chip-on text-gold-bright" : "text-muted"}`;
   const regionRows = Object.keys(AM_REGIONS)
     .map((code) => {
       // Քանիսն են տեղորոշումից (ճշգրիտ), մնացածը՝ IP-ով։
@@ -148,7 +148,7 @@ export function VisitorMap({ stats }: { stats: LocationStats }) {
 
   return (
     <div className="grid gap-3">
-      <h3 className="m-0 flex items-center gap-2 text-[14px]"><MapPin aria-hidden="true" size={16} className="text-gold" /> Որտեղից են մտնում</h3>
+      <h3 className="m-0 flex items-center gap-2 text-[0.875rem]"><MapPin aria-hidden="true" size={16} className="text-gold" /> Որտեղից են մտնում</h3>
       <div className="grid grid-cols-2 gap-1.5 rounded-button bg-subtle p-1" role="tablist" aria-label="Քարտեզ">
         <button type="button" role="tab" aria-selected={view === "armenia"} className={tabClass(view === "armenia")} onClick={() => setView("armenia")}><MapPin aria-hidden="true" size={16} /> Հայաստան · {armeniaTotal}</button>
         <button type="button" role="tab" aria-selected={view === "world"} className={tabClass(view === "world")} onClick={() => setView("world")}><Globe2 aria-hidden="true" size={16} /> Աշխարհ · {stats.located}</button>
@@ -156,25 +156,25 @@ export function VisitorMap({ stats }: { stats: LocationStats }) {
       <div className="relative h-[340px] overflow-hidden rounded-card border border-edge bg-subtle min-[620px]:h-[420px]">
         {/* absolute չդնել. maplibre-gl.css-ի `.maplibregl-map{position:relative}`-ը production-ում հաղթում էր, և բարձրությունը 0 էր դառնում։ */}
         <div ref={container} className="h-full w-full" />
-        {!ready && !failed ? <p className="absolute inset-0 m-0 grid place-items-center text-[12.5px] text-faint">Քարտեզը բեռնվում է…</p> : null}
-        {failed ? <p className="absolute inset-0 m-0 grid place-items-center text-[12.5px] text-faint">Քարտեզը չբացվեց. թվերը ներքևում են։</p> : null}
+        {!ready && !failed ? <p className="absolute inset-0 m-0 grid place-items-center text-[0.7812rem] text-faint">Քարտեզը բեռնվում է…</p> : null}
+        {failed ? <p className="absolute inset-0 m-0 grid place-items-center text-[0.7812rem] text-faint">Քարտեզը չբացվեց. թվերը ներքևում են։</p> : null}
       </div>
-      <p className="m-0 min-h-5 text-[12.5px] text-muted" aria-live="polite">
+      <p className="m-0 min-h-5 text-[0.7812rem] text-muted" aria-live="polite">
         {picked ? <><b className="text-ink">{picked.title}</b> · {picked.count} այցելու</> : "Սեղմեք մարզին կամ շրջանին՝ թիվը տեսնելու համար։"}
       </p>
-      <p className="m-0 text-[12px] leading-[18px] text-faint">
+      <p className="m-0 text-[0.75rem] leading-[1.125rem] text-faint">
         Տեղը մոտավոր է (ըստ ինտերնետի, քաղաքի ճշտությամբ)։ Բջջային ինտերնետով մտնողները հաճախ երևում են Երևանում, VPN-ով մտնողները՝ այլ երկրում։ Հաշվվում են սարքերը, որոնք մտել են այս հնարավորությունից հետո։
       </p>
 
       {view === "armenia" ? (
         <div className="grid gap-4 min-[620px]:grid-cols-2">
-          <div className="grid gap-2"><h4 className="m-0 text-[13px] text-muted">Մարզեր</h4><BarList rows={regionRows} empty="Դեռ տվյալ չկա։" /></div>
-          <div className="grid gap-2"><h4 className="m-0 text-[13px] text-muted">Քաղաքներ</h4><BarList rows={armeniaCities} empty="Դեռ տվյալ չկա։" /></div>
+          <div className="grid gap-2"><h4 className="m-0 text-[0.8125rem] text-muted">Մարզեր</h4><BarList rows={regionRows} empty="Դեռ տվյալ չկա։" /></div>
+          <div className="grid gap-2"><h4 className="m-0 text-[0.8125rem] text-muted">Քաղաքներ</h4><BarList rows={armeniaCities} empty="Դեռ տվյալ չկա։" /></div>
         </div>
       ) : (
         <div className="grid gap-4 min-[620px]:grid-cols-2">
-          <div className="grid gap-2"><h4 className="m-0 text-[13px] text-muted">Երկրներ</h4><BarList rows={countries} empty="Դեռ տվյալ չկա։" /></div>
-          <div className="grid gap-2"><h4 className="m-0 text-[13px] text-muted">Քաղաքներ (Հայաստանից դուրս)</h4><BarList rows={worldCities} empty="Դեռ տվյալ չկա։" /></div>
+          <div className="grid gap-2"><h4 className="m-0 text-[0.8125rem] text-muted">Երկրներ</h4><BarList rows={countries} empty="Դեռ տվյալ չկա։" /></div>
+          <div className="grid gap-2"><h4 className="m-0 text-[0.8125rem] text-muted">Քաղաքներ (Հայաստանից դուրս)</h4><BarList rows={worldCities} empty="Դեռ տվյալ չկա։" /></div>
         </div>
       )}
     </div>

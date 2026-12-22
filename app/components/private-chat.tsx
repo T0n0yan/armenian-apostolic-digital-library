@@ -141,21 +141,21 @@ export function PrivateChat({ side, recipient, diagnostics, actionData }: { side
         </div>
       )}
       {notice && (
-        <button type="button" className="relative mx-3 mt-2 cursor-pointer rounded-control border border-edge bg-[color-mix(in_srgb,var(--page-bg)_88%,transparent)] px-3 py-2 text-left text-[13px] text-muted" onClick={() => setNotice("")}>{notice}</button>
+        <button type="button" className="relative mx-3 mt-2 cursor-pointer rounded-control border border-edge bg-[color-mix(in_srgb,var(--page-bg)_88%,transparent)] px-3 py-2 text-left text-[0.8125rem] text-muted" onClick={() => setNotice("")}>{notice}</button>
       )}
 
       <div ref={listRef} onScroll={onScroll} className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-3" onClick={() => setSelected(null)}>
         {ready && !messages.length && !pending.length && (
-          <p className="m-auto mt-10 grid max-w-[300px] justify-items-center gap-2 text-center text-[13px] text-muted">
+          <p className="m-auto mt-10 grid max-w-[300px] justify-items-center gap-2 text-center text-[0.8125rem] text-muted">
             <Lock aria-hidden="true" size={22} className="text-gold" />
             Այս զրույցը տեսնում եք միայն դուք երկուսով։
           </p>
         )}
-        {hasMore && <p className="m-0 py-2 text-center text-[12px] text-faint">…</p>}
+        {hasMore && <p className="m-0 py-2 text-center text-[0.75rem] text-faint">…</p>}
         <div className="grid gap-1" style={{ fontSize: `${settings.font}px` }}>
           {rows.map((row) => {
             if (row.kind === "day") {
-              return <div key={`d-${row.key}`} className="my-2 justify-self-center rounded-full bg-[color-mix(in_srgb,var(--page-bg)_82%,transparent)] px-3 py-1 text-[12px] text-muted">{row.label}</div>;
+              return <div key={`d-${row.key}`} className="my-2 justify-self-center rounded-full bg-[color-mix(in_srgb,var(--page-bg)_82%,transparent)] px-3 py-1 text-[0.75rem] text-muted">{row.label}</div>;
             }
             return (
               <ChatBubble key={row.kind === "pending" ? `p-${row.item.clientId}` : `m-${row.message.id}`} row={row} side={side} other={other} read={read} otherName={otherName}
@@ -163,7 +163,7 @@ export function PrivateChat({ side, recipient, diagnostics, actionData }: { side
             );
           })}
           {typing && (
-            <div className="flex justify-start"><div className="rounded-card rounded-bl-chip border border-edge bg-[color-mix(in_srgb,var(--page-bg)_92%,transparent)] px-3 py-2 text-[13px] text-muted">գրում է…</div></div>
+            <div className="flex justify-start"><div className="rounded-card rounded-bl-chip border border-edge bg-[color-mix(in_srgb,var(--page-bg)_92%,transparent)] px-3 py-2 text-[0.8125rem] text-muted">գրում է…</div></div>
           )}
         </div>
       </div>

@@ -137,7 +137,7 @@ export function PhotoGallery({ photos, start, alt, onClose }: { photos: string[]
         {count > 1 ? (
           <div className="pointer-events-auto flex items-center gap-1 rounded-full border border-white/15 bg-[rgb(17_8_22/72%)] p-1">
             <button className={arrow} type="button" onClick={(event) => { event.stopPropagation(); go(-1); }} aria-label="Նախորդ նկարը"><ChevronLeft aria-hidden="true" size={20} /></button>
-            <span className="min-w-[52px] text-center text-[13.5px] font-semibold text-white tabular-nums" aria-live="polite">{index + 1} / {count}</span>
+            <span className="min-w-[52px] text-center text-[0.8438rem] font-semibold text-white tabular-nums" aria-live="polite">{index + 1} / {count}</span>
             <button className={arrow} type="button" onClick={(event) => { event.stopPropagation(); go(1); }} aria-label="Հաջորդ նկարը"><ChevronRight aria-hidden="true" size={20} /></button>
           </div>
         ) : null}

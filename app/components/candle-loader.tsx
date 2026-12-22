@@ -90,7 +90,7 @@ html[data-intro-skip] .candle-loader{opacity:0;pointer-events:none}
   0%{opacity:0;transform:translateY(.35em) scale(.9);filter:blur(6px);color:#fff6dc;text-shadow:0 0 22px rgb(255 214 140/90%)}
   45%{opacity:1;color:#fff1c8;text-shadow:0 0 18px rgb(255 206 120/75%)}
   100%{opacity:1;transform:none;filter:blur(0);color:#e6c27a;text-shadow:0 0 14px rgb(255 196 110/28%)}}
-.candle-loader__ref{display:block;margin-top:10px;font-family:"Noto Serif Armenian",Georgia,serif;font-size:13px;letter-spacing:.22em;color:#a8874f;opacity:0}
+.candle-loader__ref{display:block;margin-top:10px;font-family:"Noto Serif Armenian",Georgia,serif;font-size:0.8125rem;letter-spacing:.22em;color:#a8874f;opacity:0}
 .candle-loader[data-phase]:not([data-phase="unlit"]) .candle-loader__ref{animation:verse-ref .9s ease both}
 @keyframes verse-ref{from{opacity:0;transform:translateY(4px)}to{opacity:.85;transform:none}}
 @media(prefers-reduced-motion:reduce){.candle-loader__flame,.candle-loader__glow,.candle-loader__light{animation:none}}

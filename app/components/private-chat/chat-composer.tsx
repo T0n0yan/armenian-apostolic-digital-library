@@ -33,15 +33,15 @@ export function ChatComposer({ replying, setReplying, editing, setEditing, side,
         <div className="relative flex shrink-0 items-center gap-2 border-t border-edge bg-[color-mix(in_srgb,var(--page-bg)_86%,transparent)] px-3 py-1.5">
           <CornerUpLeft aria-hidden="true" size={15} className="shrink-0 text-gold-bright" />
           <div className="min-w-0 flex-1 border-l-2 border-[rgb(217_181_111/70%)] pl-2">
-            <strong className="block truncate text-[12.5px] text-gold-bright">{replying.side === side ? "Ձեզ" : otherName}</strong>
-            <span className="block truncate text-[12.5px] text-muted">{replyText(toReply(replying))}</span>
+            <strong className="block truncate text-[0.7812rem] text-gold-bright">{replying.side === side ? "Ձեզ" : otherName}</strong>
+            <span className="block truncate text-[0.7812rem] text-muted">{replyText(toReply(replying))}</span>
           </div>
           <button type="button" className="grid size-8 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-muted" aria-label="Չեղարկել պատասխանը" onClick={() => setReplying(null)}><X aria-hidden="true" size={16} /></button>
         </div>
       )}
 
       {editing && (
-        <div className="relative flex shrink-0 bg-[color-mix(in_srgb,var(--page-bg)_86%,transparent)] items-center gap-2 border-t border-edge px-3 py-1.5 text-[12.5px] text-muted">
+        <div className="relative flex shrink-0 bg-[color-mix(in_srgb,var(--page-bg)_86%,transparent)] items-center gap-2 border-t border-edge px-3 py-1.5 text-[0.7812rem] text-muted">
           <Pencil aria-hidden="true" size={14} className="text-gold-bright" />
           <span className="min-w-0 flex-1 truncate">Փոփոխում եք՝ {editing.body}</span>
           <button type="button" className="grid size-8 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-muted" aria-label="Չեղարկել" onClick={() => { setEditing(null); setText(""); }}><X aria-hidden="true" size={16} /></button>
@@ -52,7 +52,7 @@ export function ChatComposer({ replying, setReplying, editing, setEditing, side,
         <div className="relative flex shrink-0 items-center gap-3 border-t border-edge bg-[color-mix(in_srgb,var(--page-bg)_86%,transparent)] px-3 pb-[calc(env(safe-area-inset-bottom,0px)+8px)] pt-2">
           <button type="button" className={iconButton} aria-label="Չեղարկել" onClick={() => stopRecording(true)}><X aria-hidden="true" size={20} /></button>
           <span className="size-3 animate-pulse rounded-full bg-[#ef4444]" aria-hidden="true" />
-          <span className="flex-1 text-[15px] tabular-nums">{duration((Date.now() - recording.started) / 1000)}</span>
+          <span className="flex-1 text-[0.9375rem] tabular-nums">{duration((Date.now() - recording.started) / 1000)}</span>
           <button type="button" className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-[rgb(217_181_111/85%)] text-[#2a1d10]" aria-label="Ուղարկել ձայնագրությունը" onClick={() => stopRecording(false)}>
             <Square aria-hidden="true" size={16} fill="currentColor" />
           </button>
@@ -67,7 +67,7 @@ export function ChatComposer({ replying, setReplying, editing, setEditing, side,
           )}
           <textarea
             ref={inputRef}
-            className="min-h-[44px] flex-1 resize-none overflow-y-auto rounded-card border border-edge bg-control px-4 py-[10px] text-[16px] leading-[1.4] text-ink outline-none focus:border-[rgb(217_181_111/48%)]"
+            className="min-h-[44px] flex-1 resize-none overflow-y-auto rounded-card border border-edge bg-control px-4 py-[10px] text-[1rem] leading-[1.4] text-ink outline-none focus:border-[rgb(217_181_111/48%)]"
             rows={1}
             value={text}
             maxLength={MESSAGE_MAX}

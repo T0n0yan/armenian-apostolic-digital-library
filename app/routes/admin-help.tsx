@@ -47,7 +47,7 @@ export async function action({ request }: Route.ActionArgs) {
   return { ok: true };
 }
 
-const small = "inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-edge bg-subtle px-3.5 text-[13px] font-bold text-ink";
+const small = "inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-edge bg-subtle px-3.5 text-[0.8125rem] font-bold text-ink";
 const MB = (bytes: number) => `${(bytes / 1_000_000).toFixed(1)} ՄԲ`;
 
 /** Ֆայլը ուղարկվում է որպես հարցման մարմին (XHR՝ որ երևա տոկոսը)։ */
@@ -95,11 +95,11 @@ export default function AdminHelp({ loaderData }: Route.ComponentProps) {
       <PageHeader showSearch={false} backTo="/admin" backLabel="Կառավարում" title="Օգնության տեսանյութեր" />
       <div className="mt-4 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
         <section className={`${panelSection} grid min-w-0 gap-3`}>
-          <p className="m-0 text-[14px] leading-relaxed text-muted">
+          <p className="m-0 text-[0.875rem] leading-relaxed text-muted">
             Վերբեռնված է <strong className="text-ink">{count} / {total}</strong>։ Տեսանյութերը երևում են{" "}
             <Link className="text-gold-bright" to="/ognutyun">«Օգնություն»</Link> էջում։ Ֆայլը՝ MP4, մինչև 95 ՄԲ։
           </p>
-          <p className="m-0 text-[13px] text-muted">Տեսանյութերը բացվում են միայն ընթերցողի ընտրությամբ՝ «Օգնություն» էջից։</p>
+          <p className="m-0 text-[0.8125rem] text-muted">Տեսանյութերը բացվում են միայն ընթերցողի ընտրությամբ՝ «Օգնություն» էջից։</p>
         </section>
 
         <ol className="m-0 grid list-none gap-2.5 p-0">
@@ -109,20 +109,20 @@ export default function AdminHelp({ loaderData }: Route.ComponentProps) {
             return (
               <li key={video.id} className={`${panelSection} grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2.5 !p-3.5`}>
                 <div className="flex items-start gap-3">
-                  <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[radial-gradient(circle_at_35%_30%,#f1d79c,#c99a4b_60%,#a87a32)] text-[14px] font-bold text-[#2a1708]">{video.number}</span>
+                  <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[radial-gradient(circle_at_35%_30%,#f1d79c,#c99a4b_60%,#a87a32)] text-[0.875rem] font-bold text-[#2a1708]">{video.number}</span>
                   <span className="grid min-w-0 flex-1 gap-0.5">
                     {editing === video.id ? (
                       <Form method="post" className="flex gap-1.5" onSubmit={() => setEditing(null)}>
                         <input type="hidden" name="intent" value="rename" />
                         <input type="hidden" name="id" value={video.id} />
-                        <input className="min-h-10 w-0 min-w-0 flex-1 rounded-control border border-[var(--field-border)] bg-control px-2.5 text-[15px] text-ink" name="title" aria-label="Տեսանյութի անունը" defaultValue={video.title} maxLength={HELP_TITLE_MAX} required autoFocus />
+                        <input className="min-h-10 w-0 min-w-0 flex-1 rounded-control border border-[var(--field-border)] bg-control px-2.5 text-[0.9375rem] text-ink" name="title" aria-label="Տեսանյութի անունը" defaultValue={video.title} maxLength={HELP_TITLE_MAX} required autoFocus />
                         <button className={small} type="submit">Պահել</button>
                         <button className={small} type="button" onClick={() => setEditing(null)} aria-label="Չեղարկել"><X aria-hidden="true" size={15} /></button>
                       </Form>
-                    ) : <strong className="font-noto text-[15px] leading-snug">{video.title}</strong>}
+                    ) : <strong className="font-noto text-[0.9375rem] leading-snug">{video.title}</strong>}
                     {file
-                      ? <span className="flex min-w-0 flex-wrap items-center gap-x-1 text-[12.5px] text-[rgb(52_130_74)]"><CircleCheck aria-hidden="true" size={14} className="shrink-0" /> Վերբեռնված՝ {MB(file.size)}, {new Date(file.updatedAt).toLocaleDateString("hy-AM", { day: "numeric", month: "long" })}</span>
-                      : <span className="inline-flex items-center gap-1 text-[12.5px] text-faint"><Clock3 aria-hidden="true" size={14} /> Դեռ չկա</span>}
+                      ? <span className="flex min-w-0 flex-wrap items-center gap-x-1 text-[0.7812rem] text-[rgb(52_130_74)]"><CircleCheck aria-hidden="true" size={14} className="shrink-0" /> Վերբեռնված՝ {MB(file.size)}, {new Date(file.updatedAt).toLocaleDateString("hy-AM", { day: "numeric", month: "long" })}</span>
+                      : <span className="inline-flex items-center gap-1 text-[0.7812rem] text-faint"><Clock3 aria-hidden="true" size={14} /> Դեռ չկա</span>}
                   </span>
                   {/* Կարգը՝ վեր/վար */}
                   <span className="flex shrink-0 flex-col gap-1">
@@ -139,13 +139,13 @@ export default function AdminHelp({ loaderData }: Route.ComponentProps) {
                   </span>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <label className={`inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-[rgb(217_181_111/45%)] bg-[rgb(217_181_111/12%)] px-3.5 text-[13px] font-bold text-gold-bright ${progress !== undefined ? "pointer-events-none opacity-70" : ""}`}>
+                  <label className={`inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-[rgb(217_181_111/45%)] bg-[rgb(217_181_111/12%)] px-3.5 text-[0.8125rem] font-bold text-gold-bright ${progress !== undefined ? "pointer-events-none opacity-70" : ""}`}>
                     {progress !== undefined ? <LoaderCircle aria-hidden="true" size={15} className="animate-search-spin" /> : <Upload aria-hidden="true" size={15} />}
                     {progress !== undefined ? `Վերբեռնվում է… ${progress}%` : file ? "Փոխել" : "Վերբեռնել"}
                     <input className="sr-only" type="file" accept="video/mp4,video/quicktime,video/webm" onChange={(event) => { void choose(video.id, event.target.files?.[0]); event.target.value = ""; }} />
                   </label>
                   {video.url ? (
-                    <button className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-edge bg-subtle px-3.5 text-[13px] font-bold text-ink" type="button" onClick={() => setPreview(ready.findIndex((item) => item.id === video.id))}>
+                    <button className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-edge bg-subtle px-3.5 text-[0.8125rem] font-bold text-ink" type="button" onClick={() => setPreview(ready.findIndex((item) => item.id === video.id))}>
                       <CirclePlay aria-hidden="true" size={15} /> Դիտել
                     </button>
                   ) : null}
@@ -153,7 +153,7 @@ export default function AdminHelp({ loaderData }: Route.ComponentProps) {
                     <Form method="post" onSubmit={(event) => { if (!window.confirm(`Ջնջե՞լ «${video.title}» տեսանյութը (վերնագիրը կմնա)`)) event.preventDefault(); }}>
                       <input type="hidden" name="intent" value="delete" />
                       <input type="hidden" name="id" value={video.id} />
-                      <button className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-[rgb(239_145_136/45%)] bg-transparent px-3.5 text-[13px] font-bold text-danger" type="submit">
+                      <button className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-[rgb(239_145_136/45%)] bg-transparent px-3.5 text-[0.8125rem] font-bold text-danger" type="submit">
                         <Trash2 aria-hidden="true" size={15} /> Ջնջել տեսանյութը
                       </button>
                     </Form>
@@ -165,7 +165,7 @@ export default function AdminHelp({ loaderData }: Route.ComponentProps) {
                     <button className={`${small} text-danger`} type="submit"><X aria-hidden="true" size={15} /> Հանել ցանկից</button>
                   </Form>
                 </div>
-                {errors[video.id] ? <p className="m-0 text-[12.5px] text-danger">{errors[video.id]}</p> : null}
+                {errors[video.id] ? <p className="m-0 text-[0.7812rem] text-danger">{errors[video.id]}</p> : null}
               </li>
             );
           })}
@@ -174,14 +174,14 @@ export default function AdminHelp({ loaderData }: Route.ComponentProps) {
         {/* Նոր վերնագիր. տեսանյութը վերբեռնվում է հետո, ցանկի մեջ */}
         <Form method="post" className={`${panelSection} grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2.5 !p-3.5`} onSubmit={(event) => { const form = event.currentTarget; window.setTimeout(() => form.reset(), 0); }}>
           <input type="hidden" name="intent" value="add" />
-          <strong className="text-[14.5px]">Նոր վերնագիր</strong>
+          <strong className="text-[0.9062rem]">Նոր վերնագիր</strong>
           <div className="flex gap-2">
-            <input className="min-h-11 w-0 min-w-0 flex-1 rounded-control border border-[var(--field-border)] bg-control px-3 text-[15px] text-ink" name="title" aria-label="Նոր տեսանյութի անունը" placeholder="Օր.՝ Ինչպես կիսվել նյութով" maxLength={HELP_TITLE_MAX} required />
-            <button className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-control border border-[rgb(217_181_111/55%)] bg-[linear-gradient(135deg,#e2c27e,#b07d2e)] px-4 text-[14px] font-bold text-[#2a1708]" type="submit">
+            <input className="min-h-11 w-0 min-w-0 flex-1 rounded-control border border-[var(--field-border)] bg-control px-3 text-[0.9375rem] text-ink" name="title" aria-label="Նոր տեսանյութի անունը" placeholder="Օր.՝ Ինչպես կիսվել նյութով" maxLength={HELP_TITLE_MAX} required />
+            <button className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-control border border-[rgb(217_181_111/55%)] bg-[linear-gradient(135deg,#e2c27e,#b07d2e)] px-4 text-[0.875rem] font-bold text-[#2a1708]" type="submit">
               <Plus aria-hidden="true" size={16} /> Ավելացնել
             </button>
           </div>
-          <span className="text-[12.5px] text-muted">Ավելացնելուց հետո ցանկում կհայտնվի «Վերբեռնել» կոճակը։ Կարգը փոխեք ↑ ↓ կոճակներով։</span>
+          <span className="text-[0.7812rem] text-muted">Ավելացնելուց հետո ցանկում կհայտնվի «Վերբեռնել» կոճակը։ Կարգը փոխեք ↑ ↓ կոճակներով։</span>
         </Form>
       </div>
       {preview !== null ? <HelpVideoSheet videos={ready} index={preview} onIndex={setPreview} onClose={() => setPreview(null)} /> : null}
