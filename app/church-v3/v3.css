@@ -62,7 +62,7 @@ html:not([data-tg-fullscreen="true"]) body:has(.v3)::before { bottom: auto; heig
 .v3-down { position: absolute; bottom: max(2.5rem, calc(env(safe-area-inset-bottom) + 1rem)); left: 50%; display: grid; width: 3.5rem; height: 3.5rem; place-items: center; margin-left: -1.75rem; border: 1px solid var(--fab-border); border-radius: 50%; background: var(--fab-bg); color: var(--gold-bright); cursor: pointer; }
 .v3-down svg { width: 1.3rem; height: 1.3rem; }
 
-/* Կանգնած հեռախոս. վերևում նկարների ժապավենը, ներքևում տեքստը՝ ապակու վրա (տեղերը՝ layout.ts, panel. ապակին նկարում է ribbon.ts-ը) */
+/* Կանգնած հեռախոս. վերևում նկարները, ներքևում տեքստը՝ ապակու վրա (տեղերը՝ layout.ts, panel. ապակին նկարում է glass.ts-ը) */
 [data-upright="true"] .v3-copy { top: var(--gy, 50%); left: var(--gx, 12px); width: var(--gw, calc(100% - 24px)); height: var(--gh, 17rem); padding: var(--gp, 20px); }
 [data-upright="true"] .v3-stage:not([data-mode="gl"]) .v3-front .v3-copy { border-radius: 30px; background: var(--sheet-bg); }
 [data-upright="true"] .v3-copy .v3-title { position: static; width: var(--gtw, auto); font-size: var(--gsize, 1.9rem); }
@@ -72,7 +72,7 @@ html:not([data-tg-fullscreen="true"]) body:has(.v3)::before { bottom: auto; heig
 [data-upright="true"] .v3-dots button { width: 1.75rem; height: 1.5rem; }
 [data-upright="true"] .v3-dots i { width: .35rem; height: .85rem; }
 [data-upright="true"] .v3-card { display: none; }
-/* Վերևի կոճակը ժապավենի վրա էլ պիտի կարդացվի */
+/* Վերևի կոճակը նկարի վրա էլ պիտի կարդացվի */
 [data-upright="true"] .v3-front[data-kind="deck"] .v3-head > :first-child { margin-left: -.5rem; padding-inline: .625rem .875rem; border-radius: 999px; background: var(--sheet-bg); }
 @media (max-width: 385px) {
   [data-upright="true"] .v3-open :is(.v3-go, .v3-when) { min-height: 2.75rem; padding-inline: .8rem; font-size: .875rem; }

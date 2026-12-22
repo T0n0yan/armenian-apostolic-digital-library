@@ -1,46 +1,10 @@
-// Հեռախոսի ժապավենն ու տեքստի ապակին՝ WebGL-ով (CSS backdrop-filter-ը շարժման մեջ կտրտվում էր)։
-import type { ArtId } from "./art";
-import { ROWS } from "./band";
+// Հեռախոսի տեքստի ապակին՝ WebGL-ով (CSS backdrop-filter-ը շարժման մեջ կտրտվում էր)։
 import type { Layout } from "./layout";
-import { PICTURE } from "./placeholder";
 
-/** `rows`՝ band.ts-ի տողերը, `x`՝ որքան է շեղված մեջտեղից։ */
-export type Strip = { id: ArtId; rows: Float32Array; size: { width: number; height: number }; x: number; alpha: number };
 /** `tint`՝ ապակու երանգը և խտությունը, `shine`՝ եզրի փայլը։ */
 export type Glass = { alpha: number; tint: [number, number, number, number]; shine: number };
 export type Program = { program: WebGLProgram; at: Record<string, WebGLUniformLocation | null> };
 type Build = (vertex: string, fragment: string, names: string[]) => Program | null;
-
-const STRIP_VERTEX = `
-attribute vec2 a;
-uniform vec2 uView, uSize;
-uniform float uX;
-uniform vec3 uRows[${ROWS + 1}];
-varying vec2 vAt;
-varying float vLight;
-void main() {
-  vec3 row = uRows[int((a.x + 0.5) * ${ROWS}.0 + 0.5)];
-  float w = 1.0 / row.y; // նեղը հեռու է. տառերը ճիշտ հեռանկարով են փոքրանում
-  vAt = vec2(a.y + 0.5, a.x + 0.5);
-  vLight = row.z;
-  gl_Position = vec4((a.y * uSize.x + uX * w) * 2.0 / uView.x, (1.0 - row.x * 2.0 / uView.y) * w, 0.0, w);
-}`;
-
-const STRIP_FRAGMENT = `
-precision highp float;
-varying vec2 vAt;
-varying float vLight;
-uniform sampler2D uArt;
-uniform vec2 uSize, uCrop;
-uniform float uRadius, uAlpha;
-void main() {
-  vec2 e = abs(vAt - 0.5) * uSize - uSize * 0.5 + uRadius;
-  float rim = length(max(e, 0.0)) + min(max(e.x, e.y), 0.0) - uRadius;
-  float pixel = 1.2 * length(vec2(dFdx(rim), dFdy(rim)));
-  float inside = 1.0 - smoothstep(-pixel, 0.0, rim);
-  vec2 uv = (vAt - 0.5) * uCrop + 0.5;
-  gl_FragColor = vec4(texture2D(uArt, vec2(uv.x, 1.0 - uv.y)).rgb * vLight, 1.0) * inside * uAlpha;
-}`;
 
 const FULL_VERTEX = `
 attribute vec2 a;
@@ -91,17 +55,10 @@ void main() {
   gl_FragColor = c * inside * uAlpha;
 }`;
 
-/** `modern`՝ WebGL 2. այնտեղ dFdx-ը միայն նոր գրելաձևով է։ */
-export function createRibbon(gl: WebGLRenderingContext, modern: boolean, build: Build, count: number) {
-  if (!modern && !gl.getExtension("OES_standard_derivatives")) return null;
-  const vertex = modern ? `#version 300 es\n#define attribute in\n#define varying out\n${STRIP_VERTEX}` : STRIP_VERTEX;
-  const fragment = modern ? `#version 300 es\n#define varying in\n#define texture2D texture\nout highp vec4 outColor;\n#define gl_FragColor outColor\n${STRIP_FRAGMENT}` : `#extension GL_OES_standard_derivatives : enable\n${STRIP_FRAGMENT}`;
-  const strip = build(vertex, fragment, ["uView", "uSize", "uX", "uRows", "uCrop", "uRadius", "uAlpha"]);
+export function createGlass(gl: WebGLRenderingContext, build: Build, count: number) {
   const blur = build(FULL_VERTEX, BLUR_FRAGMENT, ["uStep"]);
   const plate = build(FULL_VERTEX, GLASS_FRAGMENT, ["uSharp", "uView", "uBox", "uTint", "uPass", "uShine", "uAlpha"]);
-  if (!strip || !blur || !plate) return null;
-  const more = gl.getExtension("EXT_texture_filter_anisotropic");
-  const sharp = new WeakSet<WebGLTexture>();
+  if (!blur || !plate) return null;
 
   const sheet = () => ({ texture: gl.createTexture(), frame: gl.createFramebuffer(), width: 0, height: 0 });
   type Sheet = ReturnType<typeof sheet>;
@@ -117,33 +74,12 @@ export function createRibbon(gl: WebGLRenderingContext, modern: boolean, build: 
   }
   const fill = () => gl.drawArrays(gl.TRIANGLE_STRIP, 0, count);
 
-  function drawStrips(strips: Strip[], layout: Layout, textureOf: (id: ArtId) => WebGLTexture | null, radius: number) {
-    const { program, at } = strip!;
-    gl.useProgram(program);
-    gl.uniform2f(at.uView, layout.width, layout.height);
-    gl.uniform1f(at.uRadius, radius);
-    for (const { id, rows, size, x, alpha } of strips) {
-      const texture = alpha > 0.003 ? textureOf(id) : null;
-      if (!texture) continue;
-      gl.bindTexture(gl.TEXTURE_2D, texture);
-      if (more && !sharp.has(texture)) { gl.texParameterf(gl.TEXTURE_2D, more.TEXTURE_MAX_ANISOTROPY_EXT, 8); sharp.add(texture); }
-      // Նկարը լցնում է շրջանակը, ավելորդը կտրվում է կողքերից կամ վերևից
-      const shape = (size.height / size.width) / (PICTURE.height / PICTURE.width);
-      gl.uniform2f(at.uCrop, Math.min(1, 1 / shape), Math.min(1, shape));
-      gl.uniform2f(at.uSize, size.width, size.height);
-      gl.uniform1f(at.uX, x);
-      gl.uniform1f(at.uAlpha, alpha);
-      gl.uniform3fv(at.uRows, rows);
-      fill();
-    }
-  }
-
   return {
-    draw(strips: Strip[], glass: Glass | null, layout: Layout, textureOf: (id: ArtId) => WebGLTexture | null, radius: number) {
+    /** `behind`՝ նկարում է այն, ինչ ապակու հետևում է։ */
+    draw(glass: Glass, layout: Layout, behind: () => void) {
+      if (glass.alpha < 0.004) return;
       const { width, height, panel } = layout;
       const canvas = gl.canvas;
-      drawStrips(strips, layout, textureOf, radius);
-      if (!glass || glass.alpha < 0.004) return;
       // Պատճենը էկրանի որակով է (փոքր պատճենից ապակու հետևը դողում էր), բայց նկարում ենք միայն ապակու տակի մասը
       const scale = Math.min(canvas.width / width, 2);
       fit(copy, Math.round((width * scale) / 2) * 2, Math.round((height * scale) / 2) * 2);
@@ -158,7 +94,7 @@ export function createRibbon(gl: WebGLRenderingContext, modern: boolean, build: 
       gl.enable(gl.SCISSOR_TEST);
       open(copy);
       gl.clear(gl.COLOR_BUFFER_BIT);
-      drawStrips(strips, layout, textureOf, radius);
+      behind();
       gl.disable(gl.BLEND);
       gl.useProgram(blur!.program);
       for (const [from, to, x, y] of [[copy, half, 0.8, 0], [half, soft, 0, 0.8]] as const) {
@@ -196,4 +132,4 @@ export function createRibbon(gl: WebGLRenderingContext, modern: boolean, build: 
   };
 }
 
-// Ինչ է անում այս ֆայլը. նկարում է հեռախոսի ժապավենը և դրա վրայի ապակին (հետևը երևում է մի քիչ մշուշված)։
+// Ինչ է անում այս ֆայլը. նկարում է հեռախոսի տեքստի ապակին (հետևի նկարը երևում է մի քիչ մշուշված)։

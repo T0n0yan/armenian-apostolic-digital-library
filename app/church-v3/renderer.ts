@@ -1,16 +1,15 @@
 // Փոքր WebGL շարժիչ (առանց three.js-ի)։ Նկարում է ամբողջ շարժվող էկրանը՝ ֆոն, նկարներ, վերնագիր, քարտ։
 // Բոլոր ծրագրերը (shader) պատրաստվում են բացվելիս. անցման ժամանակ վիդեոքարտը նոր բան չի պատրաստում։
 import type { Art, ArtId } from "./art";
-import { ROWS } from "./band";
-import { RADIUS, type Layout, type Pose } from "./layout";
-import { createRibbon, type Glass, type Program, type Strip } from "./ribbon";
+import { createGlass, type Glass, type Program } from "./glass";
+import type { Layout, Pose } from "./layout";
 
 type Rgb = readonly [number, number, number];
 export type Plane = { id: ArtId; size: { width: number; height: number }; pose: Pose; along: [x: number, y: number]; turn: number; color: number; alpha: number; zoom: number; float: number; lit: number; radius: number };
 /** `moving`՝ շարժման մեջ է, տեղը կլորացնել պետք չէ (այլապես տառերը կցատկեն կետից կետ)։ */
 export type Label = { id: ArtId; left: number; top: number; color: Rgb; alpha: number; moving: boolean };
-/** Ներքևից վերև. `strips` և `glass`՝ հեռախոսի ժապավենն ու ապակին, `under`՝ նկարների տակ, `over`՝ միայն նկարների վրա (եզրագիծը), `free`՝ ամեն ինչի վրա։ */
-export type Scene = { strips: Strip[]; glass: Glass | null; under: Label[]; planes: Plane[]; over: Label[]; free: Label[] };
+/** Ներքևից վերև. `under`՝ նկարների տակ, `glass`՝ հեռախոսի ապակին (նկարների վրա), `over`՝ միայն նկարների վրա (եզրագիծը), `free`՝ ամեն ինչի վրա։ */
+export type Scene = { glass: Glass | null; under: Label[]; planes: Plane[]; over: Label[]; free: Label[] };
 export type Frame = Scene & { pointer: [number, number]; light: number };
 
 const PLANE_VERTEX = `
@@ -116,7 +115,7 @@ export function planeCorners(layout: Layout, plane: Plane): [number, number][] {
   });
 }
 
-const COLUMNS = ROWS; // նույն ցանցով են նկարվում նաև հեռախոսի ժապավենի տողերը
+const COLUMNS = 32;
 type Stored = { texture: WebGLTexture; art: Omit<Art, "image"> };
 
 export function createRenderer(canvas: HTMLCanvasElement, paint: (id: ArtId) => Art | null) {
@@ -127,7 +126,7 @@ export function createRenderer(canvas: HTMLCanvasElement, paint: (id: ArtId) => 
   const mipmaps = typeof WebGL2RenderingContext !== "undefined" && gl instanceof WebGL2RenderingContext;
   let planes: Program;
   let labels: Program;
-  let ribbon: ReturnType<typeof createRibbon> = null;
+  let glass: ReturnType<typeof createGlass> = null;
   let stored = new Map<ArtId, Stored>();
   let ratio = 1;
   let budget = Infinity;
@@ -151,8 +150,8 @@ export function createRenderer(canvas: HTMLCanvasElement, paint: (id: ArtId) => 
     const first = build(PLANE_VERTEX, PLANE_FRAGMENT, ["uMatrix", "uSize", "uBend", "uColor", "uAlpha", "uZoom", "uShift", "uLight", "uReach", "uPointer", "uRadius"]);
     const second = build(LABEL_VERTEX, LABEL_FRAGMENT, ["uBox", "uTint", "uAlpha"]);
     if (!first || !second) return false;
-    ribbon = createRibbon(gl, mipmaps, build, (COLUMNS + 1) * 2);
-    if (!ribbon) return false;
+    glass = createGlass(gl, build, (COLUMNS + 1) * 2);
+    if (!glass) return false;
     planes = first;
     labels = second;
     const strip: number[] = [];
@@ -271,12 +270,12 @@ export function createRenderer(canvas: HTMLCanvasElement, paint: (id: ArtId) => 
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
       drawLabels(frame.under, layout, false);
-      if (frame.strips.length || frame.glass) {
+      drawPlanes(frame.planes, layout, frame);
+      if (frame.glass) {
         gl.disable(gl.STENCIL_TEST);
-        ribbon?.draw(frame.strips, frame.glass, layout, (id) => artFor(id)?.texture ?? null, RADIUS);
+        glass?.draw(frame.glass, layout, () => drawPlanes(frame.planes, layout, frame));
         gl.enable(gl.STENCIL_TEST);
       }
-      drawPlanes(frame.planes, layout, frame);
       drawLabels(frame.over, layout, true);
       drawLabels(frame.free, layout, false);
     },
