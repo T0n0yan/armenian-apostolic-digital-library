@@ -1,13 +1,24 @@
 // v3-ի «ռեժիսորը». մեկ ժամացույցով շարժում է 3D նկարները և HTML-ի անցման գիծը, որ դրանք երբեք իրարից չշեղվեն։
-import { layoutFor, type Layout, type Pose } from "./layout";
-import { clamp, EASE, mix, smooth, stepSpring, type Spring } from "./motion";
+import { paintArt, type ArtId, type ArtKind } from "./art";
+import { inkOn, rgb } from "./color";
+import { cardPlace, cardSize, layoutFor, titlePlace, titleStyle, type Layout, type Pose } from "./layout";
+import { bezier, clamp, EASE, mix, smooth, stepSpring, type Spring } from "./motion";
 import { depth } from "./path";
-import { createRenderer, planeCorners, type DrawLayer, type Plane, type Renderer } from "./renderer";
-import type { Decks, View } from "./types";
+import { createRenderer, planeCorners, type DrawLayer, type Label, type Plane, type Renderer } from "./renderer";
+import type { Decks, Slide, View } from "./types";
 
 type Tween = { from: number; to: number; start: number; length: number; ease: (t: number) => number; set: (value: number) => void };
 type Scene = { base: View; over: View | null; axis: "x" | "y" };
 
+type Rgb = [number, number, number];
+/** Ինչ է երևում սլայդերի էկրանում հիմա. վերնագիր, ֆոն, քարտ՝ իրենց փոփոխության ընթացքով։ */
+type Face = { now: number; before: number | null; way: number; since: number; bg: Rgb; accent: Rgb; fromBg: Rgb; fromAccent: Rgb; turns: number; fromAngle: number; sides: [number, number] };
+
+const COMING = bezier(0.2, 0.7, 0.2, 1);
+const GOING = bezier(0.5, 0, 0.7, 0.4);
+const FADING = bezier(0, 0, 0.58, 1);
+const CHANGE = 1100;
+const fade = (a: Rgb, b: Rgb, t: number) => a.map((part, at) => mix(part, b[at], t)) as Rgb;
 const WIPE = 1000;
 const IDLE_AFTER = 14_000;
 
@@ -16,6 +27,9 @@ export class Director {
   private renderer: Renderer | null = null;
   private scene: Scene;
   private springs = new Map<string, Spring>();
+  private faces = new Map<string, Face>();
+  private slides = new Map<string, Slide>();
+  private edges: { clip: string; outer: HTMLElement; inner: HTMLElement }[] = [];
   private tweens: Tween[] = [];
   private frameId = 0;
   private last = 0;
@@ -25,6 +39,9 @@ export class Director {
   private entering = 1;
   private floating = 1;
   private touched = 0;
+  private stepped = 0;
+  /** Հաջորդ կադրում նկարել ամեն ինչ միանգամից (առաջին կադր, չափի փոփոխություն)։ */
+  private fill = true;
   private pointer: [number, number] = [-9999, -9999];
   private light = 0;
   private lightTarget = 0;
@@ -39,28 +56,36 @@ export class Director {
   frozen = false;
   private arriving: View;
 
-  constructor(private host: HTMLElement, private canvas: HTMLCanvasElement, private decks: Decks, private picture: (id: string, pixels: number) => HTMLCanvasElement | null, view: View, public still: boolean, private onEngine: (gl: boolean) => void) {
+  constructor(private host: HTMLElement, private canvas: HTMLCanvasElement, private decks: Decks, view: View, public still: boolean, private onEngine: (gl: boolean) => void) {
     this.scene = { base: view, over: null, axis: "x" };
     this.arriving = view;
-    this.layout = layoutFor(host.clientWidth, host.clientHeight);
+    for (const slide of Object.values(decks).flat()) this.slides.set(slide.id, slide);
+    this.layout = this.measure();
     this.spring(view.deck).value = this.spring(view.deck).target = view.index;
     this.pose = view.kind === "read" ? 1 : 0;
-    this.renderer = createRenderer(canvas, (id) => this.picture(id, this.layout.plane.width * Math.min(2, window.devicePixelRatio || 1) * 1.1));
+    this.renderer = createRenderer(canvas, (id) => {
+      const slide = this.slides.get(id.slice(2));
+      return slide ? paintArt(id[0] as ArtKind, slide, this.layout, this.ratio) : null;
+    });
     onEngine(Boolean(this.renderer));
     canvas.addEventListener("webglcontextlost", this.onLost);
     canvas.addEventListener("webglcontextrestored", this.onRestored);
     document.addEventListener("visibilitychange", this.wake);
     this.resize();
+    // Առաջին էկրանի բոլոր պատկերները պատրաստել հիմա, մինչև առաջին շարժումը
+    for (const id of this.needs(view.deck, view.index)) this.renderer?.warm(id);
     if (view.kind === "deck" && !still) {
       this.entering = 0;
       this.tween(0, 1, 1300, EASE.enter, (value) => { this.entering = value; }, 120);
     }
+    this.paint(performance.now());
     this.wake();
   }
 
   private onLost = (event: Event) => { event.preventDefault(); this.onEngine(false); };
   private onRestored = () => {
     if (!this.renderer?.setup()) return;
+    this.fill = true;
     this.onEngine(true);
     this.wake();
   };
@@ -71,23 +96,59 @@ export class Director {
     return spring;
   }
 
+  private get ratio() { return Math.min(window.devicePixelRatio || 1, this.quality); }
+  private measure() { return layoutFor(this.host.clientWidth, this.host.clientHeight, parseFloat(getComputedStyle(document.documentElement).fontSize) || 16); }
+
+  private face(deck: string) {
+    let face = this.faces.get(deck);
+    if (!face) {
+      const now = this.spring(deck).target;
+      const [bg, accent] = [rgb(this.decks[deck][now].bg), rgb(this.decks[deck][now].accent)];
+      this.faces.set(deck, face = { now, before: null, way: 1, since: -1e9, bg, accent, fromBg: bg, fromAccent: accent, turns: 0, fromAngle: 0, sides: [now, now] });
+    }
+    return face;
+  }
+
+  /** Նոր սլայդ. վերնագիրը, ֆոնը և քարտը սկսում են փոխվել այնտեղից, որտեղ հիմա են։ */
+  private change(deck: string, index: number) {
+    const face = this.face(deck);
+    if (face.now === index) return;
+    const now = performance.now();
+    const past = now - face.since;
+    const fading = FADING(clamp(past / 650));
+    const slide = this.decks[deck][index];
+    const way = Math.sign(index - face.now);
+    const turns = face.turns + way;
+    const sides: [number, number] = [...face.sides];
+    sides[Math.abs(turns) % 2] = index;
+    this.faces.set(deck, {
+      now: index, before: face.now, way, since: now, bg: rgb(slide.bg), accent: rgb(slide.accent),
+      fromBg: fade(face.fromBg, face.bg, fading), fromAccent: fade(face.fromAccent, face.accent, fading),
+      turns, fromAngle: mix(face.fromAngle, face.turns * Math.PI, EASE.wipe(clamp(past / 1050))), sides,
+    });
+  }
+
   resize() {
     const width = this.host.clientWidth;
     const height = this.host.clientHeight;
     if (!width || !height || (this.frozen && width === this.layout.width)) return;
-    this.layout = layoutFor(width, height);
+    const before = this.layout;
+    this.layout = this.measure();
+    if (before.width !== width || before.height !== height || before.rem !== this.layout.rem) this.renderer?.keep((id) => id[0] === "p" && before.plane.width === this.layout.plane.width);
+    this.fill = true;
     const { plane, flat, bar, top, upright } = this.layout;
     const page = this.host.parentElement ?? this.host;
     const css = { "--w": width, "--h": height, "--pw": plane.width, "--ph": plane.height, "--fy": height / 2 - flat.y, "--bar": bar, "--picture-top": top };
     for (const [name, value] of Object.entries(css)) page.style.setProperty(name, `${value}px`);
     page.dataset.upright = String(upright);
-    this.renderer?.resize(this.layout, Math.min(window.devicePixelRatio || 1, this.quality));
+    this.renderer?.resize(this.layout, this.ratio);
     this.cover = this.scene.over ? this.cover : 0;
     this.wake();
   }
 
   /** Սլայդը փոխել (զսպանակով)։ */
   goTo(deck: string, index: number) {
+    this.change(deck, index);
     this.spring(deck).target = index;
     this.dragFrom = null;
     this.touch();
@@ -109,7 +170,9 @@ export class Director {
   point(x: number, y: number, on: boolean) {
     if (on) this.pointer = [x, y];
     this.lightTarget = on ? 0.09 : 0;
-    this.touch();
+    // Մկնիկի շարժումը չի խանգարում նախապես պատրաստելուն (տես calm)
+    this.touched = performance.now();
+    this.wake();
   }
 
   /** Ո՞ր նկարի վրա է մատը (սլայդի համարը կամ null)։ */
@@ -139,6 +202,8 @@ export class Director {
     const landing = this.spring(to.deck);
     if (from.deck !== to.deck || from.kind === "read") { landing.value = landing.target = to.index; landing.speed = 0; }
     else landing.target = to.index;
+    if (this.face(to.deck).now !== to.index) this.faces.delete(to.deck);
+    this.edges = [...this.host.querySelectorAll<HTMLElement>("[data-edge]")].map((outer) => ({ clip: outer.dataset.edge!, outer, inner: outer.firstElementChild as HTMLElement }));
     const over = goingIn || next ? to : from;
     this.scene = { base: next || goingIn ? from : to, over, axis: next ? "y" : "x" };
     const start = next ? 0 : this.layout.bar / this.layout.width;
@@ -157,7 +222,7 @@ export class Director {
           this.teaser = 0;
           this.pose = to.kind === "read" ? 1 : 0;
           this.entering = 1;
-          this.renderer?.keep((id) => this.decks[to.deck].some((slide) => slide.id === id) || !id.includes("/"));
+          this.renderer?.keep((id) => this.decks[to.deck].some((slide) => slide.id === id.slice(2)) || !id.includes("/"));
         }
         resolve(done);
       };
@@ -179,22 +244,28 @@ export class Director {
     });
   }
 
-  /** Տառատեսակը բեռնվեց՝ նկարները նորից։ */
-  repaint() {
-    this.renderer?.keep(() => false);
-    this.wake();
+  /** Սլայդի և նրա հարևանների բոլոր պատկերները։ */
+  needs(deck: string, index: number, reach = 2): ArtId[] {
+    const order = Array.from({ length: reach * 2 + 1 }, (_, at) => index + (at % 2 ? (at + 1) / 2 : -at / 2));
+    return order.flatMap((at) => this.decks[deck][at]?.id ?? []).flatMap((id): ArtId[] => [`p:${id}`, `s:${id}`, `o:${id}`, `c:${id}`]);
   }
 
   /** Հնարավոր հաջորդ նկարները պատրաստել նախապես, հատ-հատ, երբ էկրանը հանգիստ է (որ բացելիս ցնցում չլինի)։ */
-  prepare(ids: string[]) {
+  prepare(ids: ArtId[]) {
     window.clearTimeout(this.preparing);
+    const queue = ids.filter((id) => !this.renderer?.has(id));
     const next = () => {
-      const id = ids.shift();
-      if (!id || this.dead) return;
-      if (!this.scene.over && !this.tweens.length) this.renderer?.warm(id); else ids.unshift(id);
-      this.preparing = window.setTimeout(next, 90);
+      if (this.dead || !queue.length) return;
+      if (this.calm) this.renderer?.warm(queue.shift()!);
+      this.preparing = window.setTimeout(next, this.calm ? 40 : 160);
     };
-    this.preparing = window.setTimeout(next, 350);
+    this.preparing = window.setTimeout(next, 200);
+  }
+
+  /** Ոչինչ չի շարժվում (թեթև լողալուց բացի)՝ կարելի է գործ անել։ */
+  private get calm() {
+    if (this.scene.over || this.tweens.length || this.dragFrom !== null || performance.now() - this.stepped < 250) return false;
+    return [...this.springs.values()].every((spring) => Math.abs(spring.target - spring.value) < 0.002) && [...this.faces.values()].every((face) => performance.now() - face.since > CHANGE);
   }
 
   destroy() {
@@ -204,10 +275,10 @@ export class Director {
     this.canvas.removeEventListener("webglcontextlost", this.onLost);
     this.canvas.removeEventListener("webglcontextrestored", this.onRestored);
     document.removeEventListener("visibilitychange", this.wake);
-    this.renderer?.destroy();
+    this.renderer?.keep(() => false);
   }
 
-  private touch() { this.touched = performance.now(); this.wake(); }
+  private touch() { this.touched = this.stepped = performance.now(); this.wake(); }
 
   private tween(from: number, to: number, length: number, ease: Tween["ease"], set: Tween["set"], delay = 0) {
     set(from);
@@ -240,6 +311,7 @@ export class Director {
     const awake = !this.still && now - this.touched < IDLE_AFTER;
     this.floating = mix(this.floating, awake ? 1 : 0, 1 - Math.exp(-seconds * 1.6));
     if (awake || this.floating > 0.01) moving = true;
+    for (const face of this.faces.values()) if (now - face.since < CHANGE) moving = true;
 
     this.apply();
     this.paint(now);
@@ -250,28 +322,81 @@ export class Director {
   /** Թույլ սարք. եթե կադրերը ուշանում են, նկարում ենք ավելի քիչ կետով (տեսքը նույնն է)։ */
   private watchSpeed(passed: number) {
     if (passed > 200) return;
-    this.slow = clamp(this.slow + (passed > 24 ? 1 : -0.5), 0, 30);
-    if (this.slow < 14 || this.quality <= 1) return;
+    this.slow = clamp(this.slow + (passed > 24 ? 1 : -0.25), 0, 30);
+    // Չափը փոխել միայն հանգիստ պահին. շարժման մեջ դա ինքը կանգ կտար
+    if (this.slow < 14 || this.quality <= 1 || !this.calm) return;
     this.slow = 0;
-    this.quality = Math.max(1, Math.min(this.quality, window.devicePixelRatio || 1) - 0.5);
-    this.renderer?.resize(this.layout, this.quality);
+    this.quality = Math.max(1, this.ratio - 0.5);
+    this.renderer?.resize(this.layout, this.ratio);
   }
 
-  /** HTML-ի համար՝ նույն թվերը CSS փոփոխականներով։ */
+  /**
+   * HTML տեքստը կտրել անցման գծով. պատուհանը գնում է մի կողմ, ներսը՝ նույնքան հակառակ։
+   * Միայն transform է, այդ պատճառով բրաուզերը ոչինչ նորից չի նկարում (clip-path-ը ամեն կադր նորից էր նկարում)։
+   */
   private apply() {
-    this.host.style.setProperty("--cover", this.cover.toFixed(5));
-    this.host.style.setProperty("--pose", this.pose.toFixed(5));
+    if (!this.scene.over) return;
+    const { width, height } = this.layout;
+    const sideways = this.scene.axis === "x";
+    for (const { clip, outer, inner } of this.edges) {
+      const move = sideways ? (clip === "covered" ? this.cover - 1 : this.cover) * width : (clip === "covered" ? 1 - this.cover : -this.cover) * height;
+      const axis = sideways ? "X" : "Y";
+      outer.style.transform = `translate${axis}(${move}px)`;
+      inner.style.transform = `translate${axis}(${-move}px)`;
+    }
+    if (!this.renderer) this.host.style.setProperty("--cover", this.cover.toFixed(4));
   }
 
   private paint(now: number) {
     if (!this.renderer) return;
+    this.renderer.allow(this.fill || this.calm ? Infinity : 1);
+    this.fill = false;
     const { base, over, axis } = this.scene;
     const layers: DrawLayer[] = [];
-    const planes = (view: View) => this.ribbon(view, now).filter((plane): plane is Plane => Boolean(plane)).reverse();
-    if (!over) layers.push({ planes: planes(base), clip: "all" });
-    else if (axis === "y") layers.push({ planes: planes(over), clip: "all" });
-    else layers.push({ planes: planes(base), clip: "rest" }, { planes: planes(over), clip: "covered" });
+    if (!over) layers.push(this.layer(base, "all", now));
+    else if (axis === "x") layers.push(this.layer(base, "rest", now), this.layer(over, "covered", now));
+    else {
+      // «Հաջորդը». տակը՝ նոր էջի բաց գույնը, ներքևից բարձրանում է մուգը, նկարը մեկն է երկուսի վրա
+      layers.push({ clip: "rest", fill: rgb(this.decks[over.deck][over.index].bg), under: [], planes: [], over: [] }, { ...this.layer(over, "covered", now), planesClip: "all" });
+    }
     this.renderer.draw(this.layout, { layers, cover: this.cover, axis, pointer: this.pointer, light: this.light });
+  }
+
+  private layer(view: View, clip: DrawLayer["clip"], now: number): DrawLayer {
+    const planes = this.ribbon(view, now).filter((plane): plane is Plane => Boolean(plane)).reverse();
+    if (view.kind === "read") {
+      const slide = this.decks[view.deck][view.index];
+      const ink = rgb(inkOn(slide.accent));
+      return { clip, fill: rgb(slide.accent), under: [this.title("s", slide, ink, 0)], planes, over: [this.title("o", slide, ink, 0)] };
+    }
+    const face = this.face(view.deck);
+    const deck = this.decks[view.deck];
+    const past = this.still ? 1e9 : now - face.since;
+    const fading = FADING(clamp(past / 650));
+    const accent = fade(face.fromAccent, face.accent, fading);
+    const titles = (kind: "s" | "o") => {
+      const list = [this.title(kind, deck[face.now], accent, face.before === null ? 0 : -face.way * (1 - COMING(clamp((past - 160) / 720))))];
+      if (face.before !== null && past < 450) list.push(this.title(kind, deck[face.before], accent, face.way * GOING(clamp(past / 450))));
+      return list;
+    };
+    planes.push(...this.card(view.deck, face, past));
+    return { clip, fill: fade(face.fromBg, face.bg, fading), bar: accent, under: titles("s"), planes, over: titles("o") };
+  }
+
+  private title(kind: "s" | "o", slide: Slide, color: Rgb, shift: number): Label {
+    const id: ArtId = `${kind}:${slide.id}`;
+    const { size } = titleStyle(slide.title, this.layout);
+    const place = titlePlace(this.layout, this.renderer?.tall(id) ?? size, size);
+    return { id, left: place.left, top: mix(place.deck, place.hero, this.pose), color, shift: -shift };
+  }
+
+  private card(deck: string, face: Face, past: number): Plane[] {
+    const place = cardPlace(this.layout);
+    if (!place) return [];
+    const angle = mix(face.fromAngle, face.turns * Math.PI, EASE.wipe(clamp(past / 1050)));
+    const side = Math.abs(Math.round(angle / Math.PI)) % 2;
+    const pose: Pose = { x: place.x, y: place.y, z: 0, rx: -(angle - Math.round(angle / Math.PI) * Math.PI), ry: 0, rz: 0, bend: 0, scale: 1 };
+    return [{ id: `c:${this.decks[deck][face.sides[side]].id}`, size: cardSize(this.layout), pose, along: [0, 0], turn: 0, color: 1, alpha: 1, zoom: 1, float: 0, lit: 0 }];
   }
 
   private ribbon(view: View, now = performance.now()): (Plane | null)[] {
@@ -295,7 +420,9 @@ export class Director {
       const gap = layout.gap * (1 + (1 - enter) * 0.5);
       const drift = sway * layout.plane.height * 0.016;
       return {
-        id: slide.id,
+        id: `p:${slide.id}`,
+        size: layout.plane,
+        lit: 1,
         pose: this.teaser ? { ...group, scale: group.scale * mix(1, 0.85, this.teaser) } : group,
         along: layout.upright ? [away * gap, drift] : [0, -away * gap + drift],
         turn: this.teaser * 0.1,

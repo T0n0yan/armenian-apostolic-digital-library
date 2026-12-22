@@ -1,18 +1,29 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router";
-import { Back, Down, Front, Head, Picture, slideOf, Teaser, type Go } from "./parts";
+import { paintTitle } from "./art";
+import { layoutFor, titlePlace, titleStyle } from "./layout";
+import { Down, Head, longest, Picture, slideOf, Teaser, type Go } from "./parts";
+import { fontsReady, pictureFonts } from "./placeholder";
 import { nextRead } from "./path";
-import type { Decks, View } from "./types";
+import type { Decks, Slide, View } from "./types";
 import { inkOn } from "./color";
 
+const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
 /** Ընթերցման էջ. սովորական HTML և սովորական ոլորում, առանց 3D-ի։ */
-export function Reading({ view, decks, go, leaving }: { view: View; decks: Decks; go: Go; leaving: boolean }) {
+export function Reading({ view, decks, go, leaving, late }: { view: View; decks: Decks; go: Go; leaving: boolean; late: boolean }) {
   const slide = slideOf(view, decks);
   const figure = useRef<HTMLDivElement>(null);
-  const body = useRef<HTMLDivElement>(null);
   const page = useRef<HTMLDivElement>(null);
   const [onPaper, setOnPaper] = useState(false);
   const [hidden, setHidden] = useState(false);
+  // Անցումից հետո նախ միայն վերևի էկրանը, տեքստը՝ մի պահ անց, որ անցման վերջը չծանրանա
+  const [full, setFull] = useState(!late);
+  useEffect(() => {
+    if (full) return;
+    const timer = window.setTimeout(() => setFull(true), 120);
+    return () => window.clearTimeout(timer);
+  }, [full]);
 
   // Նկարը ոլորելիս մի քիչ պտտվում և փոքրանում է, վերևի տողը թաքնվում է կարդալիս
   useEffect(() => {
@@ -51,30 +62,69 @@ export function Reading({ view, decks, go, leaving }: { view: View; decks: Decks
     return () => { window.removeEventListener("wheel", onWheel); window.clearTimeout(timer); };
   }, [view, decks, go]);
 
-  const layer = { view, decks, go, clip: "all", axis: "x" } as const;
+  const ink = inkOn(slide.accent);
   return <div className="v3-page" ref={page} data-leaving={leaving || undefined}>
-    <div className="v3-page-head" data-paper={onPaper || undefined} data-hidden={hidden || undefined} style={{ "--ink-on": inkOn(slide.accent) } as React.CSSProperties}><Head view={view} decks={decks} go={go} /></div>
-    <section className="v3-hero">
-      <Back {...layer} />
-      <div className="v3-figure" ref={figure}><Picture slide={slide} /></div>
-      <Front {...layer} />
-      <div className="v3-hero-down" style={{ "--ink-on": inkOn(slide.accent), "--bg": slide.accent } as React.CSSProperties}><Down onClick={() => body.current?.scrollIntoView({ behavior: "smooth" })} /></div>
+    <div className="v3-page-head" data-paper={onPaper || undefined} data-hidden={hidden || undefined} style={{ "--ink-on": ink } as React.CSSProperties}><Head view={view} decks={decks} go={go} /></div>
+    <section className="v3-hero" style={{ "--ink-on": ink, "--bg": slide.accent } as React.CSSProperties}>
+      <HeroTitle slide={slide} ink={ink}><div className="v3-figure" ref={figure}><Picture slide={slide} /></div></HeroTitle>
+      <Down onClick={() => document.getElementById("v3-text")?.scrollIntoView({ behavior: "smooth" })} />
     </section>
+    {full ? <Body view={view} decks={decks} go={go} /> : <div className="v3-body v3-body-wait" />}
+  </div>;
+}
 
-    <article className="v3-body" ref={body}>
+/** Վերնագիրը՝ նկարի տակ լիքը, նկարի վրա եզրագիծ. ճիշտ նույն պատկերը, ինչ 3D-ում, որ փոխանցումը չերևա։ */
+function HeroTitle({ slide, ink, children }: { slide: Slide; ink: string; children: ReactNode }) {
+  const under = useRef<HTMLCanvasElement>(null);
+  const over = useRef<HTMLCanvasElement>(null);
+  const [ready, setReady] = useState(false);
+  useIsomorphicLayoutEffect(() => {
+    const hero = under.current?.parentElement;
+    if (!hero) return;
+    let width = 0;
+    const paint = () => {
+      if (!under.current || !over.current) return;
+      width = document.documentElement.clientWidth;
+      const layout = layoutFor(width, hero.offsetHeight, parseFloat(getComputedStyle(document.documentElement).fontSize) || 16);
+      const { size } = titleStyle(slide.title, layout);
+      const ratio = Math.min(3, window.devicePixelRatio || 1);
+      for (const canvas of [under.current, over.current]) {
+        const art = paintTitle(canvas, slide, layout, canvas === over.current, ink, ratio);
+        const place = titlePlace(layout, art.height - art.pad * 2, size);
+        Object.assign(canvas.style, { width: `${art.width}px`, height: `${art.height}px`, left: `${place.left - art.pad}px`, top: `${place.hero - art.pad}px` });
+      }
+      setReady(true);
+    };
+    if (fontsReady()) paint(); else void pictureFonts().then(paint);
+    const observer = new ResizeObserver(() => { if (width && width !== document.documentElement.clientWidth) paint(); });
+    observer.observe(hero);
+    return () => observer.disconnect();
+  }, [slide, ink]);
+  return <>
+    <canvas className="v3-hero-art" ref={under} aria-hidden="true" />
+    <div className="v3-hero-title"><h1 className="v3-title" data-ghost={ready || undefined} data-many={slide.title.length > 24 || undefined} style={{ "--long": longest(slide.title), "--title": ink } as React.CSSProperties}>{slide.title}</h1></div>
+    {children}
+    <canvas className="v3-hero-art" ref={over} aria-hidden="true" />
+  </>;
+}
+
+function Body({ view, decks, go }: { view: View; decks: Decks; go: Go }) {
+  const slide = slideOf(view, decks);
+  return <>
+    <article className="v3-body" id="v3-text">
       <p className="v3-eyebrow">{decks[""].find((item) => item.slug === view.deck)?.title}</p>
       <h2>{slide.text || slide.title}</h2>
       <div className="v3-columns">
         <div className="v3-sample"><p>Սա կմախքն է. այստեղ կլինի այս թեմայի ամբողջական տեքստը։</p><Lines rows={6} /></div>
         <p className="v3-aside"><Link className="v3-link" to={slide.to}>Բացել այսօրվա էջը</Link></p>
       </div>
-      <div className="v3-wide"><Picture slide={slide} /></div>
+      <div className="v3-wide"><Picture slide={slide} lazy /></div>
       <div className="v3-columns"><h3>Ենթավերնագիր</h3><div className="v3-sample"><Lines rows={7} /></div></div>
-      <div className="v3-pair"><Picture slide={slide} /><Picture slide={slide} /></div>
+      <div className="v3-pair"><Picture slide={slide} /><Picture slide={slide} lazy /></div>
       <div className="v3-columns"><h3>Ենթավերնագիր</h3><div className="v3-sample"><Lines rows={5} /></div></div>
     </article>
     <Teaser view={view} decks={decks} go={go} picture />
-  </div>;
+  </>;
 }
 
 const Lines = ({ rows }: { rows: number }) => <span className="v3-lines" aria-hidden="true">{Array.from({ length: rows }, (_, at) => <i key={at} style={{ width: `${at === rows - 1 ? 46 : 100 - ((at * 7) % 13)}%` }} />)}</span>;

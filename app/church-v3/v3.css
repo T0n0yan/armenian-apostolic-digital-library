@@ -1,12 +1,21 @@
 /* /church/v3. բոլոր չափերը (--w, --h, --pw, --ph, --fy) դնում է director.ts-ը, որ HTML-ն ու 3D-ն համընկնեն */
 .v3 { --side: max(6.25vw, 1.25rem); --top: max(env(safe-area-inset-top, 0px), var(--tg-content-safe-area-inset-top, 0px)); min-height: 100dvh; }
-.v3-stage { position: fixed; inset: 0; z-index: 2; overflow: hidden; touch-action: none; overscroll-behavior: none; -webkit-user-select: none; user-select: none; --cover: 0; --pose: 0; --dy: 0px; }
+.v3-stage { position: fixed; inset: 0; z-index: 2; overflow: hidden; touch-action: none; overscroll-behavior: none; -webkit-user-select: none; user-select: none; --cover: 0; }
 .v3-stage[data-off] { visibility: hidden; pointer-events: none; }
 .v3-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .v3-layer { position: absolute; inset: 0; color: var(--ink-on); }
 .v3-front { pointer-events: none; }
 .v3-front :is(a, button) { pointer-events: auto; }
 .v3-clip { position: absolute; inset: 0; }
+/* Անցման գծով կտրվող տեքստ. շարժվում է միայն transform-ով (director.ts, apply) */
+.v3-edge { position: absolute; inset: 0; overflow: hidden; pointer-events: none; will-change: transform; }
+.v3-edge > .v3-clip { will-change: transform; }
+/* 3D ռեժիմում ֆոնը, վերնագիրը և քարտը շարժիչն է նկարում, HTML վերնագիրը մնում է որոնման և ընթերցող ծրագրերի համար */
+.v3-stage[data-mode="gl"] .v3-title, .v3-title[data-ghost] { color: transparent; -webkit-text-stroke: 0; }
+.v3-stage[data-mode="gl"] .v3-title .v3-move { animation: none; }
+.v3-stage[data-mode="gl"] .v3-teaser-in { background: none; }
+.v3-stage:not([data-mode="gl"]) .v3-canvas { visibility: hidden; }
+.v3-in .v3-move, .v3-out .v3-move { will-change: transform; }
 
 .v3-bg { position: absolute; inset: 0; background: var(--bg); transition: background-color .65s ease-out; }
 .v3-layer[data-clip="covered"] > .v3-bg { transform: scaleX(var(--cover)); transform-origin: 0 50%; transition: none; }
@@ -33,14 +42,13 @@
 .v3-title { margin: 0; zoom: 1 !important; width: 54vw; font-family: var(--font-noto); font-weight: 700; font-size: min(var(--max, 7rem), calc(var(--tw) / var(--long) / .68)); line-height: 1.12; letter-spacing: -.015em; color: var(--title); }
 .v3-title[data-many] { font-size: min(calc(var(--max, 7rem) * .72), calc(var(--tw) / var(--long) / .68)); }
 .v3-outline { color: transparent; -webkit-text-stroke: 1.5px var(--title); }
-.v3-copy .v3-title { position: absolute; bottom: 100%; left: 0; transform: translateY(calc(var(--pose) * var(--dy))); }
+.v3-copy .v3-title { position: absolute; bottom: 100%; left: 0; }
 .v3-mask { display: block; overflow: hidden; padding: .1em .05em .14em; margin: -.1em -.05em -.14em; }
 .v3-move { display: block; }
 .v3-text { margin: 1.5rem 0 0; font-size: 1.1875rem; line-height: 1.6; text-wrap: pretty; }
 .v3-open { margin: 1.1rem 0 0; }
 .v3-open .v3-link { font-size: 1rem; }
 .v3-hero-title { position: absolute; top: var(--fy, 50%); left: var(--side); --tw: 46vw; --max: min(7vw, 13vh, 7.5rem); transform: translateY(-50%); }
-.v3-hero-title .v3-title { transform: translateY(calc((var(--pose, 1) - 1) * var(--dy, 0px))); }
 
 .v3-in .v3-move { animation: v3-come .72s cubic-bezier(.2, .7, .2, 1) backwards; }
 .v3-out .v3-move { animation: v3-go .45s cubic-bezier(.5, 0, .7, .4) forwards; }
@@ -66,7 +74,7 @@
 /* Կետեր */
 .v3-dots { position: absolute; top: 50%; right: calc(var(--side) - 1.125rem); display: flex; flex-direction: column; transform: translateY(-50%); }
 .v3-dots button { display: grid; width: 2.75rem; height: 2.125rem; place-items: center; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
-.v3-dots i { width: .5rem; height: 1rem; border-radius: 1rem; background: currentcolor; opacity: .38; transition: opacity .3s, background-color .3s; }
+.v3-dots i { width: .5rem; height: 1rem; border-radius: 1rem; background: currentcolor; opacity: .38; transition: opacity .3s; }
 .v3-dots [aria-current] i { background: var(--accent); opacity: 1; }
 
 .v3-down { position: absolute; bottom: max(2.5rem, calc(env(safe-area-inset-bottom) + 1rem)); left: 50%; display: grid; width: 3.5rem; height: 3.5rem; place-items: center; margin-left: -1.75rem; border: 0; border-radius: 50%; background: var(--ink-on); color: var(--bg); cursor: pointer; }
@@ -97,10 +105,10 @@
 .v3-page-head a { pointer-events: auto; }
 .v3-page-head[data-paper] { background: linear-gradient(var(--page-bg) 62%, transparent); color: var(--ink); }
 .v3-page-head[data-hidden]:not(:focus-within) { transform: translateY(-100%); opacity: 0; }
-.v3-hero { position: relative; height: var(--h, 100vh); overflow: hidden; }
-.v3-hero .v3-front :is(.v3-head, .v3-down) { visibility: hidden; }
-.v3-hero-down { position: absolute; inset: 0; pointer-events: none; }
-.v3-hero-down button { pointer-events: auto; }
+.v3-hero { position: relative; height: var(--h, 100vh); overflow: hidden; background: var(--bg); color: var(--ink-on); }
+.v3-hero-art { position: absolute; pointer-events: none; }
+.v3-hero .v3-figure { will-change: transform; }
+.v3-body-wait { min-height: 100vh; }
 .v3-figure { position: absolute; top: var(--fy, 50%); left: 50%; width: var(--pw, 46vw); height: var(--ph, 28vw); margin: calc(var(--ph, 28vw) / -2) 0 0 calc(var(--pw, 46vw) / -2); }
 .v3-figure canvas { display: block; width: 100%; height: 100%; }
 .v3-body { max-width: 72rem; margin: 0 auto; padding: 7.5rem max(var(--side), 1.25rem) 8rem; color: var(--ink); }
@@ -134,7 +142,8 @@
 .v3-stage .v3-teaser { position: absolute; inset: 0; }
 .v3-teaser-label { position: absolute; top: max(1rem, calc(var(--fy) - var(--ph) * .5 - 5.2rem)); left: 0; right: 0; text-align: center; font-size: 1rem; font-weight: 600; }
 .v3-teaser-title { position: absolute; top: calc(var(--fy) + var(--ph) * .5 + 1.4rem); left: var(--side); right: var(--side); text-align: center; font-family: var(--font-noto); font-size: clamp(1.6rem, 3.4vw, 2.75rem); font-weight: 700; line-height: 1.25; }
-.v3-figure-next { filter: grayscale(1); transform: rotate(-.1rad) scale(.85); }
+/* Չափը՝ .85 անգամ փոքրացված և .1 ռադիան թեքված նկարի շրջանակը (նկարում է paintNext-ը) */
+.v3-figure-next { width: calc(var(--pw) * .8982); height: calc(var(--ph) * .983); margin: calc(var(--ph) * -.4915) 0 0 calc(var(--pw) * -.4491); }
 .v3-push { position: absolute; inset: auto 0 0; height: 10px; background: var(--accent); transform: scaleX(var(--push, 0)); transform-origin: 0 50%; transition: transform .2s ease-out; }
 
 /* Առանց WebGL-ի. նույն էջը՝ մեկ թեքված նկարով */
