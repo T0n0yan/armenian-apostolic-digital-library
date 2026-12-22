@@ -18,7 +18,7 @@ function useShownOnScrollUp() {
   return shown;
 }
 
-const item = "flex min-h-12 min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-button border-0 bg-transparent px-1 text-[11.5px] leading-tight font-semibold text-muted hover:text-ink";
+const item = "flex min-h-12 min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-button border-0 bg-transparent px-1 text-[0.7188rem] leading-tight font-semibold text-muted hover:text-ink";
 const itemOn = "bg-[rgb(217_181_111/18%)] !text-gold-bright";
 
 type Props = {

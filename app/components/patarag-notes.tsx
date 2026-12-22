@@ -50,8 +50,8 @@ export function PataragNotes({ abc, title }: { abc: string; title: string }) {
 
   return (
     <figure className="m-0 grid min-w-0 gap-1" aria-label={`Նոտաներ. ${title}`}>
-      {status === "loading" ? <p className="m-0 text-[12.5px] text-faint">Նոտաները բեռնվում են…</p> : null}
-      {status === "error" ? <p className="m-0 text-[12.5px] text-faint">Նոտաները չհաջողվեց բեռնել։</p> : null}
+      {status === "loading" ? <p className="m-0 text-[0.7812rem] text-faint">Նոտաները բեռնվում են…</p> : null}
+      {status === "error" ? <p className="m-0 text-[0.7812rem] text-faint">Նոտաները չհաջողվեց բեռնել։</p> : null}
       <div ref={box} className="min-w-0 overflow-hidden text-ink">
         <div ref={paper} className="patarag-notes" />
       </div>

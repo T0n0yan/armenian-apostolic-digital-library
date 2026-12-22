@@ -41,19 +41,19 @@ export function PataragSearch({ open, onClose, rows, landmarks, partOf, onPick }
         <div className="flex items-center gap-2 border-b border-edge p-2.5">
           <label className="flex min-h-12 min-w-0 flex-1 items-center gap-2 rounded-button border border-edge bg-subtle px-3">
             <Search aria-hidden="true" size={18} className="shrink-0 text-gold-bright" />
-            <input ref={input} className="min-w-0 flex-1 border-0 bg-transparent text-[16px] text-ink outline-none placeholder:text-faint" type="search" inputMode="search" enterKeyHint="search"
+            <input ref={input} className="min-w-0 flex-1 border-0 bg-transparent text-[1rem] text-ink outline-none placeholder:text-faint" type="search" inputMode="search" enterKeyHint="search"
               autoComplete="off" autoCorrect="off" spellCheck={false} lang="hy" placeholder="Որոնել. ողջույն, voghjuyn, Хайр мер…" value={query} onChange={(event) => setQuery(event.target.value)}
               onKeyDown={(event) => { if (event.key === "Enter" && hits[0]) onPick({ row: hits[0].row, field: hits[0].field }); }} aria-label="Որոնել" />
             {query ? <button type="button" className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-muted" onClick={() => { setQuery(""); input.current?.focus(); }} aria-label="Մաքրել"><X aria-hidden="true" size={16} /></button> : null}
           </label>
-          <button type="button" className="min-h-11 shrink-0 cursor-pointer rounded-button border-0 bg-transparent px-2 text-[14px] font-semibold text-gold-bright" onClick={onClose}>Փակել</button>
+          <button type="button" className="min-h-11 shrink-0 cursor-pointer rounded-button border-0 bg-transparent px-2 text-[0.875rem] font-semibold text-gold-bright" onClick={onClose}>Փակել</button>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2.5 pb-[calc(var(--tg-inset-bottom,0px)+16px)]">
           {empty ? (
             <div className="grid gap-3 p-1">
-              <p className="m-0 text-[13.5px] leading-snug text-muted">Գրեք ցանկացած բառ՝ հայատառ, լատինատառ կամ ռուսատառ, գրաբար կամ աշխարհաբար ուղղագրությամբ։ Բավական է բառի սկիզբը։</p>
+              <p className="m-0 text-[0.8438rem] leading-snug text-muted">Գրեք ցանկացած բառ՝ հայատառ, լատինատառ կամ ռուսատառ, գրաբար կամ աշխարհաբար ուղղագրությամբ։ Բավական է բառի սկիզբը։</p>
               <div className="flex flex-wrap gap-1.5">
-                {QUICK.map((word) => <button key={word} type="button" className="min-h-9 cursor-pointer rounded-chip border border-edge bg-subtle px-3 text-[13.5px] font-semibold text-ink" onClick={() => setQuery(word)}>{word}</button>)}
+                {QUICK.map((word) => <button key={word} type="button" className="min-h-9 cursor-pointer rounded-chip border border-edge bg-subtle px-3 text-[0.8438rem] font-semibold text-ink" onClick={() => setQuery(word)}>{word}</button>)}
               </div>
             </div>
           ) : hits.length ? (
@@ -64,9 +64,9 @@ export function PataragSearch({ open, onClose, rows, landmarks, partOf, onPick }
                 return (
                   <li key={hit.row}>
                     <button type="button" className="grid w-full cursor-pointer gap-0.5 rounded-button border-0 bg-transparent px-3 py-2.5 text-left hover:bg-subtle focus-visible:bg-subtle" onClick={() => onPick({ row: hit.row, field: hit.field })}>
-                      <span className="text-[12px] font-semibold text-gold">{partOf(hit.row)}{hit.field === "a" ? " · աշխարհաբար" : hit.field === "full" ? " · ամբողջ աղոթքում" : ""}</span>
-                      <span className="font-book text-[15.5px] leading-snug text-ink" lang="hy">
-                        {speaker ? <span className="mr-1.5 font-sans text-[13px] font-semibold text-gold-bright">{speaker}</span> : null}
+                      <span className="text-[0.75rem] font-semibold text-gold">{partOf(hit.row)}{hit.field === "a" ? " · աշխարհաբար" : hit.field === "full" ? " · ամբողջ աղոթքում" : ""}</span>
+                      <span className="font-book text-[0.9688rem] leading-snug text-ink" lang="hy">
+                        {speaker ? <span className="mr-1.5 font-sans text-[0.8125rem] font-semibold text-gold-bright">{speaker}</span> : null}
                         {hit.cutStart ? "… " : ""}
                         {hit.words.map((word, at) => <span key={at}>{at ? " " : ""}{word.hit ? <mark className="rounded-sm bg-[rgb(217_181_111/38%)] px-0.5 text-ink">{word.t}</mark> : word.t}</span>)}
                         {hit.cutEnd ? " …" : ""}
@@ -77,7 +77,7 @@ export function PataragSearch({ open, onClose, rows, landmarks, partOf, onPick }
               })}
             </ol>
           ) : (
-            <p className="m-0 p-2 text-[14px] leading-snug text-muted">Ոչինչ չգտնվեց։ Փորձեք ավելի կարճ՝ միայն բառի սկիզբը, կամ մեկ այլ բառ։</p>
+            <p className="m-0 p-2 text-[0.875rem] leading-snug text-muted">Ոչինչ չգտնվեց։ Փորձեք ավելի կարճ՝ միայն բառի սկիզբը, կամ մեկ այլ բառ։</p>
           )}
         </div>
       </div>
