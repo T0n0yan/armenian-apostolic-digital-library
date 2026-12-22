@@ -2,9 +2,9 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { useNavigate } from "react-router";
 import { Director } from "./director";
 import { useDeckInput } from "./input";
-import { Back, Front, Picture, slideOf, Teaser } from "./parts";
+import { Back, Edge, Front, Picture, slideOf, Teaser } from "./parts";
 import { arrivalIndex, childView, depth, nextRead, sameScreen, viewPath } from "./path";
-import { paintPicture, pictureFonts } from "./placeholder";
+import { pictureFonts } from "./placeholder";
 import { Reading } from "./reading";
 import type { Decks, View } from "./types";
 import "./v3.css";
@@ -15,7 +15,8 @@ type Screen = { view: View; from: View | null; turn: number };
 export function Experience({ decks, route }: { decks: Decks; route: View }) {
   const [screen, setScreen] = useState<Screen>({ view: route, from: null, turn: 0 });
   const [saved, setSaved] = useState<Record<string, number>>({});
-  const [gl, setGl] = useState(true);
+  /** wait՝ մինչև շարժիչը պատրաստ լինի, plain՝ սարքը WebGL չունի։ */
+  const [mode, setMode] = useState<"wait" | "gl" | "plain">("wait");
   const [leaving, setLeaving] = useState(false);
   const host = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -34,40 +35,40 @@ export function Experience({ decks, route }: { decks: Decks; route: View }) {
   const { view, from } = screen;
   const reading = view.kind === "read" && !from;
 
-  useIsomorphicLayoutEffect(() => {
-    if (!host.current || !canvas.current) return;
-    const picture = (id: string, pixels: number) => {
-      const slide = Object.values(decks).flat().find((item) => item.id === id);
-      return slide ? paintPicture(document.createElement("canvas"), slide, pixels) : null;
-    };
+  const latest = useRef(view);
+  useIsomorphicLayoutEffect(() => { latest.current = view; });
+
+  useEffect(() => {
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
-    const made = new Director(host.current, canvas.current, decks, picture, view, motion.matches, setGl);
-    director.current = made;
-    const onMotion = () => { made.still = motion.matches; };
-    motion.addEventListener?.("change", onMotion);
-    const observer = new ResizeObserver(() => made.resize());
-    observer.observe(host.current);
-    void pictureFonts().then(() => { if (director.current === made) made.repaint(); });
+    const observer = new ResizeObserver(() => director.current?.resize());
+    const onMotion = () => { if (director.current) director.current.still = motion.matches; };
     // Հեռախոսի «հետ» շարժումը (swipe) ինքն արդեն անիմացիա ունի. երկրորդը չավելացնել
     const onPop = (event: PopStateEvent) => { instant.current = Boolean((event as PopStateEvent & { hasUAVisualTransition?: boolean }).hasUAVisualTransition); };
+    let live = true;
+    // Վերնագրերը շարժիչն է նկարում, դրա համար տառատեսակը պետք է պատրաստ լինի. մինչ այդ երևում է սովորական HTML-ը
+    void Promise.race([pictureFonts(), new Promise((done) => setTimeout(done, 1500))]).then(() => {
+      if (!live || !host.current || !canvas.current) return;
+      director.current = new Director(host.current, canvas.current, decks, latest.current, motion.matches, (on) => setMode(on ? "gl" : "plain"));
+      observer.observe(host.current);
+    });
+    motion.addEventListener?.("change", onMotion);
     window.addEventListener("popstate", onPop, true);
     return () => {
+      live = false;
       window.removeEventListener("popstate", onPop, true);
       motion.removeEventListener?.("change", onMotion);
       observer.disconnect();
-      made.destroy();
+      director.current?.destroy();
       director.current = null;
     };
-    // Շարժիչը մեկն է ամբողջ v3-ի համար. էկրանների փոփոխությունը գնում է ներքևի effect-ով
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [decks]);
 
   useIsomorphicLayoutEffect(() => {
     const stage = director.current;
-    if (!stage || !screen.from) return;
+    if (!screen.from) return;
+    if (!stage) { setScreen((now) => ({ ...now, from: null })); return; }
     stage.frozen = false;
     stage.resize();
-    alignTitles(host.current);
     const still = stage.still;
     stage.still = still || instant.current;
     instant.current = false;
@@ -87,10 +88,11 @@ export function Experience({ decks, route }: { decks: Decks; route: View }) {
 
   useEffect(() => {
     if (view.kind !== "deck" || from) return;
-    const near = (deck: Decks[string], at: number) => [at, at + 1, at + 2, at - 1, at - 2, at + 3].flatMap((index) => deck[index]?.id ?? []);
-    const inside = view.deck ? near(decks[""], decks[""].findIndex((slide) => slide.slug === view.deck)) : near(decks[decks[""][view.index].slug], 0);
-    director.current?.prepare([...near(decks[view.deck], view.index), ...inside]);
-  }, [decks, view, from]);
+    const stage = director.current;
+    if (!stage) return;
+    const inside = view.deck ? stage.needs("", decks[""].findIndex((slide) => slide.slug === view.deck)) : stage.needs(decks[""][view.index].slug, 0);
+    stage.prepare([...stage.needs(view.deck, view.index), ...inside, ...stage.needs(view.deck, view.index, 8)]);
+  }, [decks, view, from, mode]);
 
   const go = useCallback((to: View) => {
     const path = viewPath(to, decks);
@@ -143,26 +145,16 @@ export function Experience({ decks, route }: { decks: Decks; route: View }) {
     : reading ? [] : [{ id: "all", view, clip: "all" as const }];
 
   return <main className="v3">
-    <div className="v3-stage" ref={host} data-off={reading || undefined}>
-      {layers.map((layer) => sideways ? <Back key={layer.id} view={layer.view} clip={layer.clip} decks={decks} go={go} axis={axis} />
+    <div className="v3-stage" ref={host} data-off={reading || undefined} data-mode={mode}>
+      {mode === "gl" ? null : layers.map((layer) => sideways ? <Back key={layer.id} view={layer.view} clip={layer.clip} decks={decks} go={go} axis={axis} />
         : layer.clip === "rest" ? <Teaser key={layer.id} view={layer.view} decks={decks} go={go} picture={false} />
           : <Back key={layer.id} view={layer.view} clip={layer.clip} decks={decks} go={go} axis={axis} />)}
-      {!gl && !reading ? <div className="v3-plain" data-kind={view.kind}><Picture key={slideOf(view, decks).id} slide={slideOf(view, decks)} className="v3-figure" /></div> : null}
+      {mode === "plain" && !reading ? <div className="v3-plain" data-kind={view.kind}><Picture key={slideOf(view, decks).id} slide={slideOf(view, decks)} className="v3-figure" /></div> : null}
       <canvas ref={canvas} className="v3-canvas" aria-hidden="true" />
-      {layers.map((layer) => !sideways && layer.clip === "rest" ? null : <Front key={layer.id} view={layer.view} clip={layer.clip} decks={decks} go={go} axis={axis} pick={layer.clip === "all" ? pick : undefined} />)}
+      {layers.map((layer) => !sideways && layer.clip === "rest" ? (mode === "gl" ? <Edge key={layer.id} clip="rest"><Teaser view={layer.view} decks={decks} go={go} picture={false} /></Edge> : null) : <Front key={layer.id} view={layer.view} clip={layer.clip} decks={decks} go={go} axis={axis} pick={layer.clip === "all" ? pick : undefined} plain={mode !== "gl"} />)}
     </div>
-    {reading ? <Reading key={`${view.deck}/${view.index}`} view={view} decks={decks} go={go} leaving={leaving} /> : null}
+    {reading ? <Reading key={`${view.deck}/${view.index}`} view={view} decks={decks} go={go} leaving={leaving} late={screen.turn > 0} /> : null}
   </main>;
-}
-
-/** Սլայդի և էջի վերնագրերը տարբեր բարձրության են. չափել տարբերությունը, որ մեկը սահի մյուսի տեղը։ */
-function alignTitles(host: HTMLElement | null) {
-  const hero = host?.querySelector(".v3-hero-title .v3-title");
-  const deck = host?.querySelector(".v3-copy .v3-in .v3-title, .v3-copy .v3-still .v3-title");
-  if (!host) return;
-  host.style.setProperty("--pose", "0.5");
-  host.style.setProperty("--dy", "0px");
-  if (hero && deck) host.style.setProperty("--dy", `${hero.getBoundingClientRect().top - deck.getBoundingClientRect().top}px`);
 }
 
 // Ինչ է անում այս ֆայլը. v3-ի սիրտը. հասցեն դարձնում է էկրան, միացնում է 3D-ն, մուտքագրումը և անցումները։

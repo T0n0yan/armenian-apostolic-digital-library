@@ -4,12 +4,30 @@ export const PICTURE = { width: 1200, height: 742 };
 const FONT = '"Noto Serif Armenian", Georgia, serif';
 
 /** Ժամանակավոր «նկար»՝ գույն և մեծ տառ։ Հետո այստեղ կլինի իսկական մանրանկարը։ */
+/** «Հաջորդը» նկարը՝ արդեն մոխրագույն, թեքված և փոքրացված։ CSS filter-ը և rotate-ը բրաուզերին առաջին անգամ 0.2 վրկ կանգնեցնում էին։ */
+export function paintNext(canvas: HTMLCanvasElement, slide: Slide, pixels: number) {
+  const flat = paintPicture(document.createElement("canvas"), slide, pixels);
+  const [scale, turn] = [0.85, 0.1];
+  canvas.width = Math.ceil(scale * (flat.width * Math.cos(turn) + flat.height * Math.sin(turn)));
+  canvas.height = Math.ceil(scale * (flat.width * Math.sin(turn) + flat.height * Math.cos(turn)));
+  const pen = canvas.getContext("2d", { willReadFrequently: true });
+  if (!pen) return;
+  pen.translate(canvas.width / 2, canvas.height / 2);
+  pen.rotate(-turn);
+  pen.scale(scale, scale);
+  pen.drawImage(flat, -flat.width / 2, -flat.height / 2);
+  const image = pen.getImageData(0, 0, canvas.width, canvas.height);
+  const { data } = image;
+  for (let at = 0; at < data.length; at += 4) data[at] = data[at + 1] = data[at + 2] = data[at] * 0.3 + data[at + 1] * 0.59 + data[at + 2] * 0.11;
+  pen.putImageData(image, 0, 0);
+}
+
 export function paintPicture(canvas: HTMLCanvasElement, slide: Slide, pixels = PICTURE.width) {
   const { width, height } = PICTURE;
   const size = Math.min(1, pixels / width);
   canvas.width = Math.round(width * size);
   canvas.height = Math.round(height * size);
-  const pen = canvas.getContext("2d");
+  const pen = canvas.getContext("2d", { willReadFrequently: true });
   if (!pen) return canvas;
   pen.scale(size, size);
   pen.fillStyle = slide.paint;
@@ -37,9 +55,11 @@ export function paintPicture(canvas: HTMLCanvasElement, slide: Slide, pixels = P
 }
 
 let ready: Promise<unknown> | undefined;
+let loaded = false;
+export const fontsReady = () => loaded;
 /** Տառատեսակը պետք է բեռնված լինի, մինչև canvas-ի վրա գրելը։ */
 export function pictureFonts() {
-  ready ??= Promise.all(["400", "600", "700"].map((weight) => document.fonts?.load(`${weight} 80px "Noto Serif Armenian"`, "Աբգ"))).catch(() => undefined);
+  ready ??= Promise.all(["400", "600", "700"].map((weight) => document.fonts?.load(`${weight} 80px "Noto Serif Armenian"`, "Աբգ"))).catch(() => undefined).then(() => { loaded = true; });
   return ready;
 }
 
