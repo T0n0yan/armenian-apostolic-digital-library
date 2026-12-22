@@ -69,7 +69,7 @@ export default function ChurchGuideDetail({ loaderData }: Route.ComponentProps) 
         <ChurchHero title={block.title}>
           {block.tag ? <span className={`inline-flex w-fit items-center rounded-full px-2.5 py-0.5 text-sm font-semibold ${GUIDE_TAGS[block.tag].className}`}>{GUIDE_TAGS[block.tag].label}</span> : null}
           {editor ? <Link className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-gold-bright" to={`/admin/guides/${guide.slug}`}><Pencil aria-hidden="true" size={13} />Խմբագրել</Link> : null}
-          {block.when ? <span className="flex basis-full items-start justify-center gap-1.5 text-sm leading-snug text-balance text-muted"><CalendarDays aria-hidden="true" size={14} className="mt-0.5 shrink-0 text-gold" />{block.when}</span> : null}
+          {block.when ? <span className="basis-full text-sm leading-snug text-balance text-muted"><CalendarDays aria-hidden="true" size={14} className="mr-1.5 inline-block align-middle text-gold" />{block.when}</span> : null}
         </ChurchHero>
 
         {/* «Ի՞նչ անել, երբ…»՝ այս խորհրդի իրավիճակները (օր. «Երեխա է ծնվել»՝ Մկրտության էջում) */}

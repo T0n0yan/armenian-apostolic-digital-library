@@ -1,8 +1,8 @@
 /* «Կարգեր և վարքեր». էջի գլխավոր քարտը (օր.՝ «Այսօր»)՝ թղթի վրա թեթև ոսկեգույն լույս և ոսկեգույն եզր,
    որ սովորական քարտերից տարբերվի (3 աստիճան. accent-card → paper-card → ցուցակի տող, 2026-12-22)։ */
 .accent-card {
-  background: linear-gradient(135deg, rgb(217 181 111 / 20%), rgb(217 181 111 / 6%) 55%, transparent), var(--card-bg);
-  border: 1px solid rgb(217 181 111 / 42%);
+  background: linear-gradient(135deg, rgb(217 181 111 / 28%), rgb(217 181 111 / 8%) 60%, transparent), var(--card-bg);
+  border: 1px solid rgb(217 181 111 / 50%);
 }
 
 /* Ինչ է անում այս ֆայլը. «Կարգեր և վարքեր»-ի սեփական ոճերը. կանչում է components/church-hub.tsx-ը։ */
