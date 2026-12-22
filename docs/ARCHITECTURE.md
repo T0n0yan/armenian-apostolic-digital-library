@@ -433,6 +433,14 @@ flowchart TD
 (բուն → ճյուղեր → կետեր → սաղարթ), հետո նկարները մեղմ օրորվում են (կետերի տեքստը չի պտտվում)։ Վիճակը՝ `html[data-life-tree]`
 (wait/run/grown), session-ում մեկ անգամ։ Միայն CSS transform/opacity, մուգ թեմայում՝ ոսկեգույն լույս։
 
+**Լիաէկրան 3D սլայդեր** (`/church/v3/*`՝ երրորդ փորձնական տարբերակ, `app/church-v3/`, 2026-12-22). `/church`-ին չի դիպչում, noindex, կապող հղում չկա։
+Երեք էկրան՝ գլխավոր (6 բաժին) → բաժին (`/church/v3/:section`) → ընթերցում (`/church/v3/:section/:page`). բոլորը մեկ route են, որ 3D-ն անցման ժամանակ չընդհատվի։
+- `decks.server.ts`՝ սլայդերը `church-sections.ts`-ից (գույներ, հասցեներ)։ Սլայդի շեշտի գույնը բացվող էջի ֆոնն է։
+- `director.ts`՝ մեկ ժամացույց բոլոր շարժումներին (զսպանակ, անցման գիծ `--cover`, նկարի ուղղվելը `--pose`), կանգնում է հանգստի և ընթերցման ժամանակ, թույլ սարքում իջեցնում է կետայնությունը։
+- `renderer.ts`՝ սեփական փոքր WebGL (առանց three.js-ի)։ WebGL չկա կամ կորավ → `v3-plain` (սովորական թեքված նկար)։ `prefers-reduced-motion` → առանց շարժման։
+- `experience.tsx`՝ հասցե → էկրան → անցում. `input.ts`՝ անիվ, trackpad, մատ, ստեղներ. `reading.tsx`՝ սովորական ոլորվող HTML։
+- Նկարները ժամանակավոր են (`placeholder.ts`), ընթերցման տեքստը՝ նույնպես. հաջորդ քայլը մանրանկարներն են։
+
 **API-ներ** (բրաուզերը կանչում է ֆոնում).
 `/api/search-page`, `/api/search-suggestions`, `/api/search-index`, `/api/content-version`, `/api/reading-log`,
 `/api/reminders`, `/api/calendar`, `/api/push`, `/api/saved-verses`, `/api/poll-vote`, `/api/psalm-timings`, `/api/material-layout`,
