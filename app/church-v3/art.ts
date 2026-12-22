@@ -1,12 +1,12 @@
 // Այն, ինչ 3D շարժիչը ցույց է տալիս՝ պատրաստված որպես պատկեր (նկար, վերնագիր, եզրագիծ, քարտ)։
 // Նկարում ենք պրոցեսորով (willReadFrequently). վիդեոքարտի առաջին պատրաստումը հենց դա էր կանգնեցնում անցումները։
 import { CREAM, type Palette } from "./color";
-import { cardSize, RADIUS, titleStyle, type Layout } from "./layout";
+import { cardSize, pictureUnit, RADIUS, titleStyle, type Layout } from "./layout";
 import { PICTURE, paintPicture, roundBox } from "./placeholder";
 import type { Slide } from "./types";
 
-/** p = նկար, s = լիքը վերնագիր, d = նույնը հեռախոսի ապակու վրա, o = վերնագրի եզրագիծ, c = քարտ։ */
-export type ArtKind = "p" | "s" | "d" | "o" | "c";
+/** p = նկար, s = լիքը վերնագիր, o = վերնագրի եզրագիծ, c = քարտ։ */
+export type ArtKind = "p" | "s" | "o" | "c";
 export type ArtId = `${ArtKind}:${string}`;
 export type Art = { image: HTMLCanvasElement; width: number; height: number; pad: number; mask: boolean };
 
@@ -15,7 +15,7 @@ export const softPen = (canvas: HTMLCanvasElement) => canvas.getContext("2d", { 
 
 export function paintTitle(canvas: HTMLCanvasElement, slide: Slide, layout: Layout, kind: ArtKind, color: string, ratio: number): Art {
   const outline = kind === "o";
-  const { size, width, spacing, lineHeight } = titleStyle(layout, kind === "d");
+  const { size, width, spacing, lineHeight } = titleStyle(layout);
   const pen = softPen(canvas)!;
   const font = `700 ${size}px ${FONT}`;
   pen.font = font;
@@ -79,7 +79,8 @@ function paintCard(canvas: HTMLCanvasElement, slide: Slide, layout: Layout, rati
 export function paintArt(kind: ArtKind, slide: Slide, layout: Layout, ratio: number, palette: Palette): Art {
   const canvas = document.createElement("canvas");
   if (kind === "p") {
-    paintPicture(canvas, slide, layout.plane.width * ratio * 1.1);
+    const unit = Math.max(layout.plane.width / PICTURE.width, pictureUnit(layout));
+    paintPicture(canvas, slide, unit * PICTURE.width * ratio * 1.1, layout.upright ? PICTURE.tall : PICTURE.height);
     return { image: canvas, width: PICTURE.width, height: PICTURE.height, pad: 0, mask: false };
   }
   return kind === "c" ? paintCard(canvas, slide, layout, ratio, palette) : paintTitle(canvas, slide, layout, kind, CREAM, ratio);

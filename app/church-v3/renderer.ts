@@ -1,15 +1,16 @@
 // Փոքր WebGL շարժիչ (առանց three.js-ի)։ Նկարում է ամբողջ շարժվող էկրանը՝ ֆոն, նկարներ, վերնագիր, քարտ։
 // Բոլոր ծրագրերը (shader) պատրաստվում են բացվելիս. անցման ժամանակ վիդեոքարտը նոր բան չի պատրաստում։
 import type { Art, ArtId } from "./art";
-import { createGlass, type Glass, type Program } from "./glass";
 import type { Layout, Pose } from "./layout";
 
 type Rgb = readonly [number, number, number];
-export type Plane = { id: ArtId; size: { width: number; height: number }; pose: Pose; along: [x: number, y: number]; turn: number; color: number; alpha: number; zoom: number; float: number; lit: number; radius: number };
+type Program = { program: WebGLProgram; at: Record<string, WebGLUniformLocation | null> };
+/** `crop`՝ պատկերի որ մասն է երևում լայնությամբ և բարձրությամբ (1՝ ամբողջը)։ */
+export type Plane = { id: ArtId; size: { width: number; height: number }; crop: [number, number]; pose: Pose; along: [x: number, y: number]; turn: number; color: number; alpha: number; zoom: number; float: number; lit: number; radius: number };
 /** `moving`՝ շարժման մեջ է, տեղը կլորացնել պետք չէ (այլապես տառերը կցատկեն կետից կետ)։ */
 export type Label = { id: ArtId; left: number; top: number; color: Rgb; alpha: number; moving: boolean };
-/** Ներքևից վերև. `under`՝ նկարների տակ, `glass`՝ հեռախոսի ապակին (նկարների վրա), `over`՝ միայն նկարների վրա (եզրագիծը), `free`՝ ամեն ինչի վրա։ */
-export type Scene = { glass: Glass | null; under: Label[]; planes: Plane[]; over: Label[]; free: Label[] };
+/** Ներքևից վերև. `under`՝ նկարների տակ, `over`՝ միայն նկարների վրա (եզրագիծը)։ */
+export type Scene = { under: Label[]; planes: Plane[]; over: Label[] };
 export type Frame = Scene & { pointer: [number, number]; light: number };
 
 const PLANE_VERTEX = `
@@ -32,7 +33,7 @@ const PLANE_FRAGMENT = `
 precision highp float;
 uniform sampler2D uArt;
 uniform float uColor, uAlpha, uZoom, uShift, uLight, uReach;
-uniform vec2 uPointer, uSize;
+uniform vec2 uPointer, uSize, uCrop;
 uniform float uRadius;
 varying vec2 vUv;
 void main() {
@@ -41,7 +42,7 @@ void main() {
   float rim = length(max(corner, 0.0)) + min(max(corner.x, corner.y), 0.0) - uRadius;
   float inside = 1.0 - smoothstep(-0.6, 0.6, rim);
   if (inside <= 0.0) discard;
-  vec2 uv = (vUv - 0.5) / uZoom + 0.5 + vec2(0.0, uShift);
+  vec2 uv = (vUv - 0.5) * uCrop / uZoom + 0.5 + vec2(0.0, uShift);
   vec3 c = texture2D(uArt, uv).rgb;
   c = mix(dot(c, vec3(0.3, 0.59, 0.11)) * vec3(1.1, 1.0, 0.86), c, uColor); // տաք, թղթի երանգով մոխրագույն
   c += (1.0 - smoothstep(0.0, uReach, distance(gl_FragCoord.xy, uPointer))) * uLight;
@@ -126,7 +127,6 @@ export function createRenderer(canvas: HTMLCanvasElement, paint: (id: ArtId) => 
   const mipmaps = typeof WebGL2RenderingContext !== "undefined" && gl instanceof WebGL2RenderingContext;
   let planes: Program;
   let labels: Program;
-  let glass: ReturnType<typeof createGlass> = null;
   let stored = new Map<ArtId, Stored>();
   let ratio = 1;
   let budget = Infinity;
@@ -147,11 +147,9 @@ export function createRenderer(canvas: HTMLCanvasElement, paint: (id: ArtId) => 
   }
 
   function setup() {
-    const first = build(PLANE_VERTEX, PLANE_FRAGMENT, ["uMatrix", "uSize", "uBend", "uColor", "uAlpha", "uZoom", "uShift", "uLight", "uReach", "uPointer", "uRadius"]);
+    const first = build(PLANE_VERTEX, PLANE_FRAGMENT, ["uMatrix", "uSize", "uBend", "uColor", "uAlpha", "uZoom", "uShift", "uLight", "uReach", "uPointer", "uRadius", "uCrop"]);
     const second = build(LABEL_VERTEX, LABEL_FRAGMENT, ["uBox", "uTint", "uAlpha"]);
     if (!first || !second) return false;
-    glass = createGlass(gl, build, (COLUMNS + 1) * 2);
-    if (!glass) return false;
     planes = first;
     labels = second;
     const strip: number[] = [];
@@ -230,6 +228,7 @@ export function createRenderer(canvas: HTMLCanvasElement, paint: (id: ArtId) => 
       gl.bindTexture(gl.TEXTURE_2D, entry.texture);
       gl.uniformMatrix4fv(planes.at.uMatrix, false, planeMatrix(layout, plane));
       gl.uniform2f(planes.at.uSize, plane.size.width, plane.size.height);
+      gl.uniform2f(planes.at.uCrop, plane.crop[0], plane.crop[1]);
       gl.uniform1f(planes.at.uRadius, plane.radius);
       gl.uniform1f(planes.at.uBend, plane.pose.bend);
       gl.uniform1f(planes.at.uColor, plane.color);
@@ -271,13 +270,7 @@ export function createRenderer(canvas: HTMLCanvasElement, paint: (id: ArtId) => 
       gl.clear(gl.COLOR_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
       drawLabels(frame.under, layout, false);
       drawPlanes(frame.planes, layout, frame);
-      if (frame.glass) {
-        gl.disable(gl.STENCIL_TEST);
-        glass?.draw(frame.glass, layout, () => drawPlanes(frame.planes, layout, frame));
-        gl.enable(gl.STENCIL_TEST);
-      }
       drawLabels(frame.over, layout, true);
-      drawLabels(frame.free, layout, false);
     },
   };
 }
