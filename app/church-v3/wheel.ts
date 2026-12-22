@@ -1,54 +1,57 @@
-/** Որքան լռություն է պետք (մվրկ), որ հաջորդ հրումը նոր շարժում համարվի։ */
-const PAUSE = 160;
-/** Մինչև այսքան լռությունը կարող է լինել բրաուզերի ուշացում. այդ դեպքում թուլացող հոսքը նույն շարժումն է։ */
-const LAG = 450;
-/** Քայլից հետո այսքան ժամանակ նոր քայլ չկա՝ ինչ էլ գա։ */
-const HOLD = 300;
+/** Մեկ նկարի համար պետք եղած երկարությունը՝ 1 / FRICTION ≈ 435 px սքռոլ։ */
+export const FRICTION = 0.0023;
+/** Քանի՞ վերջին հրում ենք համեմատում նախորդ նույնքանի հետ։ */
+const WINDOW = 10;
+/** Այսքան մվրկ լռությունը շարժման վերջն է։ */
+export const WHEEL_END = 140;
+
+const strength = (list: number[]) => Math.abs(list.reduce((sum, value) => sum + value, 0) / list.length);
 
 /**
- * Մեկ շարժում = մեկ սլայդ, որքան էլ կտրուկ լինի։ Trackpad-ը մատը բարձրացնելուց հետո էլ 1–2 վրկ իներցիա է ուղարկում.
- * այն միայն թուլանում է։ Նոր շարժում է, երբ լռություն եղավ կամ թուլացող հոսքը նորից կտրուկ ուժեղացավ։
- * Վերադարձնում է 1, -1 կամ 0 (քայլ չկա)։
+ * Մատը դեռ քաշո՞ւմ է, թե՞ սա արդեն իներցիան է (trackpad-ը մատը բարձրացնելուց հետո էլ 1–2 վրկ հրումներ է ուղարկում)։
+ * Իներցիան միայն թուլանում է. եթե վերջին 10 հրումը նախորդ 10-ից թույլ է, մատն արդեն վերևում է։
  */
-export function wheelGate() {
-  let steppedAt = -1e9;
-  let lastAt = -1e9;
-  let last = 0;
-  let sum = 0;
-  let same = 0;
-  let level = 0; // հոսքի ուժը հիմա (հարթեցված)
-  let floor = 0; // ամենաթույլը վերջին քայլից հետո
-  let spent = false; // այս շարժումն արդեն տվել է իր քայլը
-  return (delta: number, now: number) => {
-    const gap = now - lastAt;
-    // Ուշացած հրումները բրաուզերը միացնում է մեկի մեջ. ուժը հաշվում ենք ըստ ժամանակի
-    const size = Math.abs(delta) / (gap < LAG ? Math.max(1, gap / 16) : 1);
-    const notch = Math.abs(delta) >= 50 && Math.abs(delta) === last; // սովորական անիվի կտկտոց
-    const sameFlow = gap < LAG && !notch && size <= Math.max(level, floor) * 1.4 + 6;
-    if (gap > PAUSE && !(spent && sameFlow)) { sum = 0; same = 0; level = size; spent = false; }
-    same = notch ? same + 1 : 0;
-    level += (size - level) * 0.45;
-    last = Math.abs(delta);
-    lastAt = now;
-    const since = now - steppedAt;
-    if (since < HOLD) { floor = level; spent = true; sum = 0; return 0; }
-    if (spent) {
-      floor = Math.min(floor, level);
-      const again = level > floor * 1.8 + 12;
-      const notches = same >= 4 && since > 420; // սովորական անիվ՝ անընդհատ պտտվող, առանց իներցիայի
-      if (!again && !notches) return 0;
-      spent = false;
-      sum = 0;
-    }
-    sum += delta;
-    if (Math.abs(sum) < 18) return 0;
-    const way = Math.sign(sum);
-    steppedAt = now;
-    sum = 0;
-    spent = true;
-    floor = level;
-    return way;
+function handReader() {
+  const flows: Record<string, number[]> = { "1": [], "-1": [] };
+  let times: number[] = [];
+  return (force: number, now: number) => {
+    times = [...times, now].slice(-WINDOW * 2);
+    const key = force > 0 ? "1" : "-1";
+    const flow = (flows[key] = [...flows[key], force].slice(-WINDOW * 2));
+    if (flow.length < WINDOW * 2) return true;
+    const dense = times.length === WINDOW * 2 && times[WINDOW * 2 - 2] + 150 > now;
+    if (dense && flow[0] === flow[WINDOW * 2 - 1]) return false;
+    const [before, latest] = [strength(flow.slice(0, WINDOW)), strength(flow.slice(WINDOW))];
+    return before < latest * 1.1 && latest > 3;
   };
 }
 
-// Ինչ է անում այս ֆայլը. անիվի և trackpad-ի հրումները վերածում է քայլերի՝ մեկ շարժումը մեկ սլայդ։
+/**
+ * Սքռոլի կանոնը (ինչպես robin-noguier.com-ում). նկարները գնում են այնքան, որքան քաշում ես։
+ * `pull`՝ որքան է քաշված հիմա (1 = մեկ նկարի չափ), `land`՝ մատը բարձրացավ, այսքան նկար անցնել (null՝ դեռ քաշում է)։
+ */
+export function wheelPull() {
+  const byHand = handReader();
+  let sum = 0;
+  let holding = false;
+  const finish = () => {
+    const land = Math.sign(sum) * Math.round(Math.abs(sum));
+    sum = 0;
+    holding = false;
+    return { pull: 0, land: land || 0 };
+  };
+  return {
+    push(pixels: number, force: number, now: number): { pull: number; land: number | null } {
+      if (byHand(force, now)) {
+        sum += pixels * FRICTION;
+        holding = true;
+        return { pull: sum, land: null };
+      }
+      return holding ? finish() : { pull: 0, land: null };
+    },
+    /** Հրումները դադարեցին։ */
+    end: () => (holding ? finish() : { pull: 0, land: null }),
+  };
+}
+
+// Ինչ է անում այս ֆայլը. անիվի և trackpad-ի հրումներից հասկանում է, թե որքան է քաշված և քանի նկար անցնել։

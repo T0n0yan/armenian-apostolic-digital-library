@@ -17,6 +17,7 @@ export function bezier(x1: number, y1: number, x2: number, y2: number) {
 export const EASE = {
   fade: bezier(0.3, 0, 0.4, 1),
   plane: bezier(0.4, 0, 0.3, 1),
+  flip: bezier(0.6, 0, 0.18, 1),
   enter: bezier(0.16, 0.8, 0.24, 1),
 };
 
@@ -29,26 +30,37 @@ export const smooth = (low: number, high: number, value: number) => {
 
 export type Spring = { value: number; speed: number; target: number };
 
-/** Որքան է երևում սլայդի տեքստը՝ ըստ նկարի հեռավորության։ Կեսից հետո 0 է, որ երկու տեքստ իրար վրա չլինեն։ */
-export const reveal = (away: number) => 1 - smooth(0.08, 0.48, Math.abs(away));
+/** Հեռախոսում տեքստը գնում է նկարի հետ և կես ճանապարհին մարում է։ */
+export const reveal = (away: number) => clamp(1 - Math.abs(away) * 2);
+
+/** Մեկ սլայդի տեքստը դեսկթոփում. `alpha`՝ որքան է երևում, `y`՝ որքան է շեղված (px)։ */
+export type Word = { index: number; way: "in" | "out"; at: number; alpha: number; y: number; end: number };
+const OUT = 320;
+const IN = 850;
+const WAIT = 350;
+
+export function wordAt(word: Word, now: number) {
+  const t = clamp((now - word.at) / (word.way === "in" ? IN : OUT));
+  const part = word.way === "in" ? 1 - (1 - t) ** 3 : t * t;
+  return { alpha: mix(word.alpha, word.way === "in" ? 1 : 0, part), y: mix(word.y, word.end, part), done: t >= 1 };
+}
 
 /**
- * Մատը բաց թողեցիր. ո՞ր սլայդին կանգնել։ `heading`՝ ուր էր գնում նախորդ շարժումը (արագ-արագ քաշելիս ամեն քաշելը
- * մեկ սլայդ է, թեկուզ նախորդը դեռ չէր հասել), `grabbed`՝ որտեղ բռնեցիր, `speed`՝ սլայդ/մվրկ։
+ * Տեքստը փոխվում է մեկ անգամ՝ վերջնական սլայդին. հինը բարձրանում ու մարում է, նորը հայտնվում է մի պահ անց։
+ * Եթե այդ ընթացքում էլի փոխվեց, արանքի տեքստերը չեն երևում։
  */
-export function landOn({ heading, grabbed, value, speed, last }: { heading: number; grabbed: number; value: number; speed: number; last: number }) {
-  const moved = value - grabbed;
-  let at = Math.round(value + Math.sign(moved) * 0.15);
-  if (Math.abs(speed) > 0.0005) {
-    const way = Math.sign(speed);
-    if (way !== Math.sign(moved)) at = way > 0 ? Math.ceil(value) : Math.floor(value); // հետ քաշեց՝ միտքը փոխեց
-    else at = way > 0 ? Math.max(heading + 1, Math.round(value)) : Math.min(heading - 1, Math.round(value));
-  }
-  return clamp(at, 0, last);
+export function changeWords(words: Word[], index: number, from: number, now: number): Word[] {
+  const by = Math.sign(index - from) * (Math.abs(index - from) / 6 + 0.7) * 25;
+  const seen = words.map((word) => ({ word, ...wordAt(word, now) })).filter(({ alpha }) => alpha > 0.004);
+  const back = seen.find(({ word }) => word.index === index);
+  return [
+    ...seen.filter((item) => item !== back).map(({ word, alpha, y }): Word => (word.way === "out" ? word : { index: word.index, way: "out", at: now, alpha, y, end: -by })),
+    back ? { index, way: "in", at: now, alpha: back.alpha, y: back.y, end: 0 } : { index, way: "in", at: now + WAIT, alpha: 0, y: by, end: 0 },
+  ];
 }
 
 /** Զսպանակ՝ հաստատուն փոքր քայլերով. նույն շարժումն է 60 և 120 Հց էկրաններում։ */
-export function stepSpring(spring: Spring, seconds: number, stiffness = 88, damping = 17.4) {
+export function stepSpring(spring: Spring, seconds: number, stiffness = 32, damping = 9.6) {
   const steps = Math.max(1, Math.ceil(seconds / (1 / 240)));
   const dt = seconds / steps;
   for (let step = 0; step < steps; step++) {

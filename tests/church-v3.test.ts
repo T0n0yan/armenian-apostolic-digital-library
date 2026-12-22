@@ -3,9 +3,9 @@ import test from "node:test";
 import { contrast, CREAM } from "../app/church-v3/color";
 import { buildDecks, buildMoments } from "../app/church-v3/decks.server";
 import { layoutFor, LONGEST_WORD } from "../app/church-v3/layout";
-import { EASE, landOn, reveal, stepSpring } from "../app/church-v3/motion";
+import { changeWords, EASE, reveal, stepSpring, wordAt, type Word } from "../app/church-v3/motion";
 import { arrivalIndex, childView, nextRead, parentView, viewFromPath, viewPath } from "../app/church-v3/path";
-import { wheelGate } from "../app/church-v3/wheel";
+import { wheelPull } from "../app/church-v3/wheel";
 import { SITUATIONS } from "../app/data/situations";
 import { CHURCH_SECTIONS } from "../app/data/church-sections";
 
@@ -58,29 +58,53 @@ test("v3. բոլոր վերնագրերը տեղավորվում են նույն
   for (const slide of Object.values(decks).flat()) for (const word of slide.title.split(/\s+/)) assert.ok(word.length <= LONGEST_WORD, word);
 });
 
-/** Mac-ի trackpad. կտրուկ արագացում, հետո երկար թուլացող իներցիա (մի քիչ անհարթ)։ */
-function swipe(peak: number, at: number, way = 1) {
-  const events: [number, number][] = [];
-  for (let i = 0; i < 6; i++) events.push([way * Math.max(2, (peak * (i + 1)) / 6), at + i * 16]);
-  let size = peak;
-  for (let i = 6; size > 1; i++) { size *= 0.965; events.push([way * Math.max(1, Math.round(size * (i % 3 ? 1 : 0.82))), at + i * 16]); }
+/** Trackpad. մատն արագանում է և `ms`-ի ընթացքում քաշում `pixels` (մի քիչ անհարթ, ինչպես իսկական մատը), հետո գալիս է թուլացող իներցիան։ */
+function stroke(pixels: number, ms: number, way = 1, at = 0) {
+  const count = Math.round(ms / 16);
+  const shape = Array.from({ length: count }, (_, i) => 0.6 + (0.8 * i) / count + (i % 2 ? 0.03 : -0.03));
+  const whole = shape.reduce((sum, part) => sum + part, 0);
+  const events = shape.map((part, i): [number, number] => [(way * pixels * part) / whole, at + i * 16]);
+  for (let size = (pixels * shape[count - 1]) / whole, i = count; size > 1; i++) { size *= 0.93; events.push([way * size, at + i * 16]); }
   return events;
 }
-const steps = (events: [number, number][]) => { const gate = wheelGate(); return events.reduce<number[]>((all, [delta, at]) => { const way = gate(delta, at); return way ? [...all, way] : all; }, []); };
+/** Քանի՞ նկար անցավ ամեն կանգառին։ */
+function lands(events: [number, number][]) {
+  const wheel = wheelPull();
+  const all: number[] = [];
+  let last = 0;
+  const note = (land: number | null) => { if (land !== null) all.push(land); };
+  for (const [delta, at] of events) {
+    if (at - last > 140) note(wheel.end().land);
+    note(wheel.push(delta, delta * -3, at).land);
+    last = at;
+  }
+  note(wheel.end().land);
+  return all;
+}
+const total = (events: [number, number][]) => lands(events).reduce((sum, land) => sum + land, 0);
 
-test("v3. մեկ շարժում = մեկ սլայդ, որքան էլ կտրուկ լինի", () => {
-  for (const peak of [12, 40, 120, 300, 700]) assert.deepEqual(steps(swipe(peak, 0)), [1], `ուժը ${peak}`);
-  // երկրորդ շարժումը՝ առաջինի իներցիան դեռ չավարտված
-  const cut = swipe(200, 0).filter(([, at]) => at < 700);
-  assert.deepEqual(steps([...cut, ...swipe(200, 716)]), [1, 1]);
-  assert.deepEqual(steps([...cut, ...swipe(200, 1000, -1)]), [1, -1]);
-  // բրաուզերը ուշանում է. հրումների մի մասը կորում կամ միանում է
-  for (const [from, to] of [[500, 680], [700, 890], [600, 1000]]) assert.deepEqual(steps(swipe(300, 0).filter(([, at]) => at < from || at > to)), [1], `դադար ${from}–${to}`);
-  const merged = swipe(300, 0).reduce<[number, number][]>((all, [delta, at], i) => { if (i % 5 < 3 && all.length) { all[all.length - 1] = [all[all.length - 1][0] + delta, at]; return all; } return [...all, [delta, at]]; }, []);
-  assert.deepEqual(steps(merged), [1]);
-  // սովորական մկնիկ. առանձին կտկտոցներ և արագ պտտել
-  assert.deepEqual(steps([[100, 0], [100, 700], [100, 1400]]), [1, 1, 1]);
-  assert.deepEqual(steps([[120, 0], [120, 40], [120, 80], [120, 120]]), [1]);
+test("v3. սքռոլը չափվում է քաշելու երկարությամբ, ոչ թե շարժումների քանակով", () => {
+  assert.equal(total(stroke(60, 600)), 0, "հազիվ շարժեց՝ մնում է տեղում");
+  assert.equal(total(stroke(430, 600)), 1, "կարճ քաշեց");
+  assert.ok([3, 4].includes(total(stroke(1500, 600))), "երկար քաշեց՝ նույն ժամանակում");
+  assert.equal(total(stroke(1500, 600, -1)), -total(stroke(1500, 600)), "հետ");
+  // նույն երկարությունը՝ դանդաղ թե արագ, գրեթե նույն տեղն է տանում
+  for (const ms of [400, 700, 1200]) assert.ok([2, 3].includes(total(stroke(900, ms))), `${ms} մվրկ`);
+  // երկու առանձին շարժում
+  assert.equal(total([...stroke(430, 400), ...stroke(430, 400, 1, 2500)]), 2);
+});
+
+test("v3. դեսկթոփում տեքստը փոխվում է մեկ անգամ՝ միանգամից վերջնականին", () => {
+  const start: Word[] = [{ index: 0, way: "in", at: -1e9, alpha: 1, y: 0, end: 0 }];
+  const words = changeWords(start, 3, 0, 1000);
+  assert.deepEqual(words.map(({ index, way }) => [index, way]), [[0, "out"], [3, "in"]], "1-ը և 2-ը չեն երևում");
+  assert.equal(wordAt(words[1], 1340).alpha, 0, "նորը սկսում է, երբ հինն արդեն գնացել է");
+  assert.equal(wordAt(words[0], 1320).alpha, 0);
+  assert.equal(wordAt(words[1], 2201).alpha, 1);
+  // կես ճանապարհին հետ եկավ. հին տեքստը շարունակում է իր տեղից, չի թռչում
+  const back = changeWords(words, 0, 3, 1160);
+  assert.equal(back.length, 1);
+  assert.equal(wordAt(back[0], 1160).alpha, wordAt(words[0], 1160).alpha);
 });
 
 test("v3. ցանկի էջում նկարն ու ցանկը տեղավորվում են բոլոր էկրաններում", () => {
@@ -100,17 +124,6 @@ test("v3. «Ի՞նչ անել, երբ…»-ի տողերը տանում են գ�
   }
 });
 
-test("v3. մատով սլայդերը. արագ-արագ քաշելիս ամեն քաշելը մեկ սլայդ է, հետ քաշելը չեղարկում է", () => {
-  const land = (heading: number, grabbed: number, value: number, speed: number) => landOn({ heading, grabbed, value, speed, last: 5 });
-  assert.equal(land(0, 0, 0.3, 0.002), 1);
-  assert.equal(land(1, 0.4, 0.7, 0.002), 2, "երկրորդ քաշելը, երբ առաջինը դեռ չէր հասել");
-  assert.equal(land(2, 1.2, 1.5, 0.003), 3);
-  assert.equal(land(1, 1, 1.6, -0.002), 1, "միտքը փոխեց");
-  assert.equal(land(0, 0, 1.3, 0.002), 1, "մեկ կտրուկ քաշելը մեկ սլայդ է");
-  assert.equal(land(0, 0, 3.1, 0), 3, "երկար քաշեց");
-  assert.equal(land(0, 0, 0.2, 0), 0);
-  assert.equal(land(5, 5, 5.1, 0.004), 5);
-  assert.equal(land(0, 0, -0.1, -0.004), 0);
-  // երկու սլայդի տեքստ երբեք իրար վրա չեն
+test("v3. հեռախոսում երկու սլայդի տեքստ երբեք իրար վրա չեն", () => {
   for (let at = 0; at <= 1; at += 0.02) assert.ok(reveal(at) * reveal(1 - at) < 0.001);
 });

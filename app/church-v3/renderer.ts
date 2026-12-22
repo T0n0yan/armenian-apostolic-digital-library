@@ -4,7 +4,8 @@ import type { Art, ArtId } from "./art";
 import type { Layout, Pose } from "./layout";
 
 type Rgb = readonly [number, number, number];
-export type Plane = { id: ArtId; size: { width: number; height: number }; pose: Pose; along: [x: number, y: number]; turn: number; color: number; alpha: number; zoom: number; float: number; lit: number; radius: number };
+/** `slide`՝ նկարը իր շրջանակի մեջ սահած է կողքի (1 = ամբողջ լայնությամբ), `border`՝ շրջանակի գույնը։ */
+export type Plane = { id: ArtId; size: { width: number; height: number }; pose: Pose; along: [x: number, y: number]; turn: number; color: number; alpha: number; zoom: number; float: number; lit: number; radius: number; slide?: number; border?: Rgb };
 /** `moving`՝ շարժման մեջ է, տեղը կլորացնել պետք չէ (այլապես տառերը կցատկեն կետից կետ)։ */
 export type Label = { id: ArtId; left: number; top: number; color: Rgb; alpha: number; moving: boolean };
 /** Ներքևից վերև. `under`՝ նկարների տակ, `over`՝ միայն նկարների վրա (եզրագիծը), `free`՝ ամեն ինչի վրա։ */
@@ -32,17 +33,21 @@ precision highp float;
 uniform sampler2D uArt;
 uniform float uColor, uAlpha, uZoom, uShift, uLight, uReach;
 uniform vec2 uPointer, uSize;
-uniform float uRadius;
+uniform float uRadius, uSlide, uBorder;
+uniform vec3 uEdge;
 varying vec2 vUv;
 void main() {
   // Կլոր անկյուններ՝ ինչպես կայքի քարտերը
   vec2 corner = abs(vUv - 0.5) * uSize - uSize * 0.5 + uRadius;
-  float inside = 1.0 - smoothstep(-0.6, 0.6, length(max(corner, 0.0)) - uRadius);
+  float rim = length(max(corner, 0.0)) + min(max(corner.x, corner.y), 0.0) - uRadius;
+  float inside = 1.0 - smoothstep(-0.6, 0.6, rim);
   if (inside <= 0.0) discard;
-  vec2 uv = (vUv - 0.5) / uZoom + 0.5 + vec2(0.0, uShift);
+  vec2 uv = (vUv - 0.5) / uZoom + 0.5 + vec2(uSlide, uShift);
+  if (uv.x < -0.002 || uv.x > 1.002) discard;
   vec3 c = texture2D(uArt, uv).rgb;
   c = mix(dot(c, vec3(0.3, 0.59, 0.11)) * vec3(1.1, 1.0, 0.86), c, uColor); // տաք, թղթի երանգով մոխրագույն
   c += (1.0 - smoothstep(0.0, uReach, distance(gl_FragCoord.xy, uPointer))) * uLight;
+  c = mix(c, uEdge, uBorder * smoothstep(-2.1, -0.9, rim));
   gl_FragColor = vec4(c, 1.0) * uAlpha * inside;
 }`;
 
@@ -145,7 +150,7 @@ export function createRenderer(canvas: HTMLCanvasElement, paint: (id: ArtId) => 
   }
 
   function setup() {
-    const first = build(PLANE_VERTEX, PLANE_FRAGMENT, ["uMatrix", "uSize", "uBend", "uColor", "uAlpha", "uZoom", "uShift", "uLight", "uReach", "uPointer", "uRadius"]);
+    const first = build(PLANE_VERTEX, PLANE_FRAGMENT, ["uMatrix", "uSize", "uBend", "uColor", "uAlpha", "uZoom", "uShift", "uLight", "uReach", "uPointer", "uRadius", "uSlide", "uBorder", "uEdge"]);
     const second = build(LABEL_VERTEX, LABEL_FRAGMENT, ["uBox", "uTint", "uAlpha"]);
     if (!first || !second) return false;
     planes = first;
@@ -227,6 +232,9 @@ export function createRenderer(canvas: HTMLCanvasElement, paint: (id: ArtId) => 
       gl.uniformMatrix4fv(planes.at.uMatrix, false, planeMatrix(layout, plane));
       gl.uniform2f(planes.at.uSize, plane.size.width, plane.size.height);
       gl.uniform1f(planes.at.uRadius, plane.radius);
+      gl.uniform1f(planes.at.uSlide, plane.slide ?? 0);
+      gl.uniform1f(planes.at.uBorder, plane.border ? 1 : 0);
+      if (plane.border) gl.uniform3f(planes.at.uEdge, ...plane.border);
       gl.uniform1f(planes.at.uBend, plane.pose.bend);
       gl.uniform1f(planes.at.uColor, plane.color);
       gl.uniform1f(planes.at.uAlpha, plane.alpha);

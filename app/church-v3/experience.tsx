@@ -147,7 +147,7 @@ export function Experience({ decks, moments, topic, route }: { decks: Decks; mom
   const pick = useCallback((index: number) => {
     if (view.kind !== "deck") return;
     const at = Math.min(decks[view.deck].length - 1, Math.max(0, index));
-    director.current?.goTo(view.deck, at);
+    director.current?.goTo(at);
     settle(at);
   }, [decks, view]);
   const settle = (at: number) => {
@@ -156,12 +156,14 @@ export function Experience({ decks, moments, topic, route }: { decks: Decks; mom
   };
 
   useDeckInput(host, view.kind === "deck" && !from, () => {
-    const layout = director.current?.layout;
-    return { axis: layout?.upright ? "both" : "y", size: layout?.gap ?? 300 };
+    const upright = director.current?.layout.upright ?? false;
+    return { axis: upright ? "x" : "both", mouse: upright };
   }, {
-    step: (by) => pick((director.current?.heading(view.deck) ?? view.index) + by),
-    drag: (slides) => director.current?.drag(view.deck, slides),
-    release: (speed) => { if (director.current) settle(director.current.release(view.deck, speed)); },
+    step: (by) => pick((director.current?.at ?? view.index) + by),
+    land: (by) => pick((director.current?.at ?? view.index) + by),
+    pull: (units) => director.current?.scrollBy(units),
+    drag: (pixels) => director.current?.drag(pixels),
+    release: () => { if (director.current) pick(director.current.release()); },
     tap: (x, y) => {
       const at = director.current?.hit(x, y) ?? null;
       if (at === view.index) go(childView(view, decks)); else if (at !== null) pick(at);

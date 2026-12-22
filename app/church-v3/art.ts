@@ -58,9 +58,9 @@ function paintCard(canvas: HTMLCanvasElement, slide: Slide, layout: Layout, rati
   pen.lineWidth = border * 2;
   pen.beginPath();
   roundBox(pen, 0, 0, width, height, RADIUS);
-  pen.stroke();
-  const big = `700 ${height * 0.27}px ${FONT}`;
-  const small = `600 ${Math.max(12.5, height * 0.12)}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+  if (!layout.upright) pen.stroke(); // հեռախոսում շրջանակը կանգնած է, միայն ներսն է սահում (renderer.ts, uEdge)
+  const big = `700 ${height * (layout.upright ? 0.42 : 0.27)}px ${FONT}`;
+  const small = `600 ${Math.max(layout.upright ? 13 : 12.5, height * 0.12)}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
   pen.font = big;
   const first = pen.measureText(slide.letter).width;
   pen.font = small;
