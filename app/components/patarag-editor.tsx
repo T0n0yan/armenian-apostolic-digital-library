@@ -6,10 +6,10 @@ import { fieldControl, fieldHint, fieldLabel } from "./ui-styles";
 import { type BookRow, type Music, SIGNS } from "../utils/patarag-book";
 import { type Change, KIND_LABEL, linesToText, newRow, parasToText, textToLines, textToParas, WHO_CHOICES, type RowKind } from "../utils/patarag-edit";
 
-const tool = "inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-button border border-edge bg-subtle px-2.5 text-[12.5px] font-semibold text-ink disabled:opacity-40";
-const button = "min-h-11 cursor-pointer rounded-button border border-edge bg-subtle px-4 text-[14px] font-semibold text-ink disabled:opacity-50";
-const primary = "min-h-11 cursor-pointer rounded-button border-0 bg-gold px-5 text-[14px] font-semibold text-[#1d1408] disabled:opacity-50";
-const area = `${fieldControl} min-h-32 max-h-[60svh] [field-sizing:content] font-book text-[15px] leading-relaxed`;
+const tool = "inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-button border border-edge bg-subtle px-2.5 text-[0.7812rem] font-semibold text-ink disabled:opacity-40";
+const button = "min-h-11 cursor-pointer rounded-button border border-edge bg-subtle px-4 text-[0.875rem] font-semibold text-ink disabled:opacity-50";
+const primary = "min-h-11 cursor-pointer rounded-button border-0 bg-gold px-5 text-[0.875rem] font-semibold text-[#1d1408] disabled:opacity-50";
+const area = `${fieldControl} min-h-32 max-h-[60svh] [field-sizing:content] font-book text-[0.9375rem] leading-relaxed`;
 
 /** Տողի տակ՝ խմբագրել, տեղափոխել, ավելացնել ներքևում, ջնջել։ */
 export function RowTools({ index, count, onEdit, onMove, onAdd, onDelete }: {
@@ -41,7 +41,7 @@ export function ConfirmSheet({ ask, onClose }: { ask: Ask | null; onClose: () =>
   };
   return (
     <BottomSheet open={ask !== null} onClose={() => { if (!busy) onClose(); }} label={last?.label ?? ""} className="gap-3 p-4">
-      <p className="m-0 text-[14px] text-ink">{last?.text}</p>
+      <p className="m-0 text-[0.875rem] text-ink">{last?.text}</p>
       <div className="flex gap-2">
         <button type="button" className={`${button} flex-1`} onClick={onClose} disabled={busy}>Ոչ</button>
         <button type="button" className={`${button} inline-flex flex-1 items-center justify-center gap-2 text-[#b3261e]`} onClick={() => void go()} disabled={busy} aria-busy={busy}>
@@ -55,7 +55,7 @@ export function ConfirmSheet({ ask, onClose }: { ask: Ask | null; onClose: () =>
 export function KindPicker({ open, onPick, onClose }: { open: boolean; onPick: (kind: RowKind) => void; onClose: () => void }) {
   return (
     <BottomSheet open={open} onClose={onClose} label="Ի՞նչ ավելացնել" className="gap-2 p-4" swipeToClose>
-      <h2 className="m-0 text-[15px] font-semibold text-ink">Ի՞նչ ավելացնել</h2>
+      <h2 className="m-0 text-[0.9375rem] font-semibold text-ink">Ի՞նչ ավելացնել</h2>
       {(Object.keys(KIND_LABEL) as RowKind[]).map((kind) => (
         <button key={kind} type="button" className={`${button} text-left`} onClick={() => onPick(kind)}>{KIND_LABEL[kind]}</button>
       ))}
@@ -150,7 +150,7 @@ export function RowEditor({ initial, music, title, onSave, onClose, onDelete }: 
 
   return (
     <BottomSheet open onClose={onClose} label={title} className="!max-h-[88svh] gap-3 overflow-y-auto p-4">
-      <h2 className="m-0 text-[15px] font-semibold text-ink">{title} · {KIND_LABEL[row.k]}</h2>
+      <h2 className="m-0 text-[0.9375rem] font-semibold text-ink">{title} · {KIND_LABEL[row.k]}</h2>
       {row.k === "say" ? <>
         <Field label="Ով է ասում">
           <select className={fieldControl} value={row.who} onChange={(event) => setRow({ ...row, who: event.target.value as typeof row.who })}>
@@ -184,7 +184,7 @@ export function RowEditor({ initial, music, title, onSave, onClose, onDelete }: 
         {musicId ? <>
           <Field label="Նոտայի անունը"><input className={fieldControl} value={musicEntry.title} onChange={(event) => setMusicEntry({ ...musicEntry, title: event.target.value })} /></Field>
           <Field label="Նոտագրություն (ABC)" hint="Դատարկ՝ «Երգվում է» նշանը կլինի, նոտաները՝ հետո։ Նույն նոտան օգտագործող բոլոր տողերը կփոխվեն։">
-            <textarea className={`${area} font-mono text-[13px]`} value={musicEntry.abc ?? ""} onChange={(event) => setMusicEntry({ ...musicEntry, abc: event.target.value })} spellCheck={false} />
+            <textarea className={`${area} font-mono text-[0.8125rem]`} value={musicEntry.abc ?? ""} onChange={(event) => setMusicEntry({ ...musicEntry, abc: event.target.value })} spellCheck={false} />
           </Field>
         </> : null}
       </> : null}
@@ -207,7 +207,7 @@ export function RowEditor({ initial, music, title, onSave, onClose, onDelete }: 
         <Field label="Բացատրություն"><textarea className={area} value={texts.a} onChange={set("a")} lang="hy" /></Field>
       </> : null}
       {row.only ? (
-        <p className="m-0 text-[13px] text-muted">Այս տողը երևում է միայն {row.only === "short" ? "«Գրքույկ»" : "«Ամբողջական»"} տեսքում։</p>
+        <p className="m-0 text-[0.8125rem] text-muted">Այս տողը երևում է միայն {row.only === "short" ? "«Գրքույկ»" : "«Ամբողջական»"} տեսքում։</p>
       ) : null}
       {row.k === "sign" ? (
         <Field label="Նշան">
@@ -223,13 +223,13 @@ export function RowEditor({ initial, music, title, onSave, onClose, onDelete }: 
         </Field>
         <Field label="Նկարագրություն"><input className={fieldControl} value={row.caption} onChange={(event) => setRow({ ...row, caption: event.target.value })} /></Field>
       </> : null}
-      {row.k === "secret" ? <p className="m-0 text-[13.5px] text-muted">Այս տողը ցույց է տալիս «Քահանան ծածուկ աղոթում է» նշումը։</p> : null}
-      <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-button bg-[rgb(179_38_30/8%)] px-3 text-[14px] font-semibold text-[#b3261e]">
+      {row.k === "secret" ? <p className="m-0 text-[0.8438rem] text-muted">Այս տողը ցույց է տալիս «Քահանան ծածուկ աղոթում է» նշումը։</p> : null}
+      <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-button bg-[rgb(179_38_30/8%)] px-3 text-[0.875rem] font-semibold text-[#b3261e]">
         <input type="checkbox" className="size-5" checked={Boolean(row.check)} onChange={(event) => setRow({ ...row, check: event.target.checked || undefined })} />
         ⚑ Ստուգել (կայքում կարմիրով)
       </label>
       {/* Կապույտ գրքի էջի համարը պահվում է տողում, բայց այլևս ցույց չի տրվում (տիրոջ որոշում, 2026-12-11) */}
-      {busy ? <p className="m-0 text-[13px] text-gold-bright" role="status">{busy}</p> : null}
+      {busy ? <p className="m-0 text-[0.8125rem] text-gold-bright" role="status">{busy}</p> : null}
       <div className="flex gap-2">
         <button type="button" className={primary} onClick={save} disabled={Boolean(busy) || (row.k === "image" && !row.src && !row.file)}>Պահպանել</button>
         <button type="button" className={button} onClick={onClose}>Չեղարկել</button>
@@ -249,10 +249,10 @@ function Changes({ id }: { id: number }) {
   useEffect(() => {
     void fetch(`/patarag-edit?changes=${id}`).then((response) => response.json() as Promise<{ changes: Change[] | null }>).then((data) => setChanges(data.changes ?? [])).catch(() => setChanges([]));
   }, [id]);
-  if (!changes) return <p className="m-0 text-[12.5px] text-muted">Բեռնվում է…</p>;
-  if (!changes.length) return <p className="m-0 text-[12.5px] text-muted">Տեքստը նույնն է, ինչ նախորդում։</p>;
+  if (!changes) return <p className="m-0 text-[0.7812rem] text-muted">Բեռնվում է…</p>;
+  if (!changes.length) return <p className="m-0 text-[0.7812rem] text-muted">Տեքստը նույնն է, ինչ նախորդում։</p>;
   return (
-    <ul className="m-0 grid list-none gap-1 p-0 text-[12.5px] leading-snug">
+    <ul className="m-0 grid list-none gap-1 p-0 text-[0.7812rem] leading-snug">
       {changes.slice(0, 60).map((change, index) => (
         <li key={index} className="flex gap-1.5">
           <b className={CHANGE_MARK[change.kind][1]}>{CHANGE_MARK[change.kind][0]}</b>
@@ -277,11 +277,11 @@ export function HistorySheet({ open, onClose, onRestore, onUndo }: { open: boole
   const when = (at: string) => new Date(at).toLocaleString("hy-AM", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   return (
     <BottomSheet open={open} onClose={onClose} label="Պատմություն" className="!max-h-[85svh] gap-2 overflow-y-auto p-4" swipeToClose>
-      <h2 className="m-0 text-[15px] font-semibold text-ink">Պատմություն</h2>
-      <p className="m-0 text-[12.5px] text-muted">«Ի՞նչ փոխվեց»՝ այդ պահպանման փոփոխությունները։ «Չեղարկել»՝ հետ է բերում միայն այդ փոփոխությունը՝ իր տեղում (օր.՝ ջնջված տողը վերադառնում է), իսկ հետագա փոփոխությունները մնում են։ Չեղարկումն էլ է պահվում պատմության մեջ։</p>
-      {versions === null ? <p className="m-0 text-[13px] text-muted">Բեռնվում է…</p> : null}
+      <h2 className="m-0 text-[0.9375rem] font-semibold text-ink">Պատմություն</h2>
+      <p className="m-0 text-[0.7812rem] text-muted">«Ի՞նչ փոխվեց»՝ այդ պահպանման փոփոխությունները։ «Չեղարկել»՝ հետ է բերում միայն այդ փոփոխությունը՝ իր տեղում (օր.՝ ջնջված տողը վերադառնում է), իսկ հետագա փոփոխությունները մնում են։ Չեղարկումն էլ է պահվում պատմության մեջ։</p>
+      {versions === null ? <p className="m-0 text-[0.8125rem] text-muted">Բեռնվում է…</p> : null}
       {versions?.map((version, index) => (
-        <div key={version.id} className="grid gap-1.5 rounded-button bg-subtle px-3 py-2 text-[13px]">
+        <div key={version.id} className="grid gap-1.5 rounded-button bg-subtle px-3 py-2 text-[0.8125rem]">
           <div className="flex flex-wrap items-center gap-2">
             <span className="min-w-0 flex-1"><b className="text-ink">{version.id}</b> · {when(version.at)}{version.by === "Claude" ? " · Claude" : ""}<span className="block text-muted">{version.note || "փոփոխություն"}</span></span>
             <button type="button" className={tool} onClick={() => setShown(shown === version.id ? null : version.id)} aria-expanded={shown === version.id}>Ի՞նչ փոխվեց</button>
@@ -290,7 +290,7 @@ export function HistorySheet({ open, onClose, onRestore, onUndo }: { open: boole
           {shown === version.id ? <Changes id={version.id} /> : null}
         </div>
       ))}
-      <details className="mt-2 text-[12.5px] text-muted">
+      <details className="mt-2 text-[0.7812rem] text-muted">
         <summary className="cursor-pointer">Բոլոր փոփոխությունները չեղարկել…</summary>
         <p className="my-1">Գիրքը կվերադառնա սկզբնական վիճակին (Claude-ի փոփոխությունները կմնան)։ Ձեր փոփոխությունները չեն ջնջվի. դրանք պատմության մեջ են, և կարող եք վերադարձնել։</p>
         <button type="button" className={`${tool} text-[#b3261e]`} onClick={() => onRestore(0)}>Չեղարկել բոլորը</button>

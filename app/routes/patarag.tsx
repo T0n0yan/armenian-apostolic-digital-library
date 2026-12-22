@@ -56,14 +56,14 @@ const PAPER_CSS = `.patarag-paper{background:#fff}
 [data-check]::before{content:"⚑ Ստուգել";display:block;color:var(--check);font-size:12px;font-weight:600;font-style:normal;margin-bottom:2px}
 @media (prefers-color-scheme:dark){:root:not([data-theme]) .patarag-paper{background:#d9ccb2}
 :root:not([data-theme]) .patarag-paper img{mix-blend-mode:multiply;filter:brightness(.97)}}`;
-const segment = "min-h-11 flex-1 cursor-pointer rounded-button border-0 bg-transparent px-2 text-[13.5px] font-semibold text-muted no-underline grid place-items-center";
+const segment = "min-h-11 flex-1 cursor-pointer rounded-button border-0 bg-transparent px-2 text-[0.8438rem] font-semibold text-muted no-underline grid place-items-center";
 const segmentOn = "bg-[rgb(217_181_111/18%)] text-ink shadow-[inset_0_0_0_1px_rgb(217_181_111/45%)]";
 /** Էջի կլոր կոճակները մենյուի վերևում. եզրագիծ և ստվեր, որ երկու թեմայում էլ երևան տեքստի վրա։ */
 /** Գրքույկի շապիկի լուսանկարը (տերը կուղարկի). null՝ դեռ չկա։ */
 const SOURCE_COVER: { src: string; w: number; h: number } | null = null;
 const roundButton = "grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border border-edge bg-subtle text-ink disabled:opacity-40";
-const rubricText = "text-[13.5px] leading-snug text-muted italic";
-const sheetTitle = "m-0 text-[13px] font-semibold text-gold";
+const rubricText = "text-[0.8438rem] leading-snug text-muted italic";
+const sheetTitle = "m-0 text-[0.8125rem] font-semibold text-gold";
 
 function readPreference<T>(key: string, fallback: T): T {
   try { const value = localStorage.getItem(key); return value ? JSON.parse(value) as T : fallback; } catch { return fallback; }
@@ -148,7 +148,7 @@ function Paragraphs({ paras, look, muted, bold }: { paras: Para[]; look: Look; m
     <div className={`reading-body grid ${muted ? "text-muted" : "text-ink"}`} lang="hy"
       style={{ fontSize: muted ? Math.max(13, look.size - 2) : look.size, lineHeight: look.compact ? 1.45 : look.font === "book" ? 1.75 : 1.6 }}>
       {paras.map((para, index) => "secret" in para
-        ? <div key={index} className="py-0.5 text-[12.5px] text-faint italic">{SECRET_NOTE}</div>
+        ? <div key={index} className="py-0.5 text-[0.7812rem] text-faint italic">{SECRET_NOTE}</div>
         : <div key={index} className={`${family} ${para.b || bold ? "font-semibold" : ""} ${para.gap ? "mt-3" : ""}`}>{para.t}</div>)}
     </div>
   );
@@ -184,7 +184,7 @@ function Row({ row: original, index, mode, view, look, open, notesOpen, continue
   if (row.k === "sign") {
     return (
       <li id={id} data-row={index} {...marks} className="relative scroll-mt-24 px-4 pt-3">
-        <span className="inline-flex items-center gap-1.5 rounded-chip border border-edge bg-subtle px-2 py-0.5 text-[12.5px] font-semibold text-gold-bright">
+        <span className="inline-flex items-center gap-1.5 rounded-chip border border-edge bg-subtle px-2 py-0.5 text-[0.7812rem] font-semibold text-gold-bright">
           <span aria-hidden="true">{row.sign}</span>{SIGNS[row.sign] ?? row.sign}
         </span>
         {edit}{drop}
@@ -193,15 +193,15 @@ function Row({ row: original, index, mode, view, look, open, notesOpen, continue
   }
   // Մանր վերնագիրը կարդալու տեսքում չի երևում. միայն «Որտե՞ղ ենք»-ի և որոնման նշան է
   if (row.k === "h") return <li id={id} data-row={index} aria-hidden="true" className="h-0 scroll-mt-24 list-none overflow-hidden" />;
-  if (row.k === "secret") return <li id={id} data-row={index} {...marks} className="relative scroll-mt-24 px-4 py-1.5 text-[12.5px] text-faint italic">{SECRET_NOTE}{edit}{drop}</li>;
+  if (row.k === "secret") return <li id={id} data-row={index} {...marks} className="relative scroll-mt-24 px-4 py-1.5 text-[0.7812rem] text-faint italic">{SECRET_NOTE}{edit}{drop}</li>;
   if (row.k === "explain") {
     return (
       <li id={id} data-row={index} {...marks} className="relative scroll-mt-24 px-4 py-1.5">
         <details className="group">
-          <summary className="inline-flex min-h-8 cursor-pointer list-none items-center gap-1.5 text-[13px] font-semibold text-muted [&::-webkit-details-marker]:hidden">
+          <summary className="inline-flex min-h-8 cursor-pointer list-none items-center gap-1.5 text-[0.8125rem] font-semibold text-muted [&::-webkit-details-marker]:hidden">
             <Info aria-hidden="true" size={15} />Ի՞նչ է կատարվում
           </summary>
-          <p className="m-0 mt-1 whitespace-pre-line rounded-button bg-subtle px-3 py-2 text-[13.5px] leading-snug text-muted">{row.a}</p>
+          <p className="m-0 mt-1 whitespace-pre-line rounded-button bg-subtle px-3 py-2 text-[0.8438rem] leading-snug text-muted">{row.a}</p>
         </details>
         {edit}{drop}
       </li>
@@ -211,9 +211,9 @@ function Row({ row: original, index, mode, view, look, open, notesOpen, continue
     return (
       <li id={id} data-row={index} {...marks} className="relative scroll-mt-24 px-4 pt-4 pb-1">
         <div className="rounded-button border border-[rgb(217_181_111/55%)] bg-[rgb(217_181_111/10%)] px-3 py-2.5">
-          <p className="m-0 inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-gold-bright"><CalendarDays aria-hidden="true" size={14} />Փոխվում է ըստ օրվա</p>
-          <p className="m-0 mt-0.5 text-[15px] font-semibold text-ink">{row.title}</p>
-          {row.a ? <p className="m-0 mt-1 whitespace-pre-line text-[13.5px] leading-snug text-muted">{row.a}</p> : null}
+          <p className="m-0 inline-flex items-center gap-1.5 text-[0.7812rem] font-semibold text-gold-bright"><CalendarDays aria-hidden="true" size={14} />Փոխվում է ըստ օրվա</p>
+          <p className="m-0 mt-0.5 text-[0.9375rem] font-semibold text-ink">{row.title}</p>
+          {row.a ? <p className="m-0 mt-1 whitespace-pre-line text-[0.8438rem] leading-snug text-muted">{row.a}</p> : null}
         </div>
         {edit}{drop}
       </li>
@@ -272,7 +272,7 @@ function Row({ row: original, index, mode, view, look, open, notesOpen, continue
   // Ծածուկ աղոթքները կայքում չեն (տիրոջ որոշում)
   const textOf = (value: Side) => (short(value)?.paras ?? value.paras).filter((para) => !("secret" in para));
   const more = cut || (whole && original.inc && view === "short") ? (
-    <button type="button" className="inline-flex min-h-8 cursor-pointer items-center gap-1 justify-self-start rounded-full border border-edge bg-subtle px-2.5 text-[12.5px] font-semibold text-muted"
+    <button type="button" className="inline-flex min-h-8 cursor-pointer items-center gap-1 justify-self-start rounded-full border border-edge bg-subtle px-2.5 text-[0.7812rem] font-semibold text-muted"
       aria-expanded={whole} onClick={() => onWhole(index)}>
       <ChevronDown aria-hidden="true" size={13} className={whole ? "rotate-180" : ""} />{whole ? "Կարճ" : "Ամբողջ աղոթքը"}
     </button>
@@ -283,7 +283,7 @@ function Row({ row: original, index, mode, view, look, open, notesOpen, continue
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           {speaker ? <span className={`text-sm font-semibold ${people ? "text-gold-bright" : "text-gold"}`}>{speaker}</span> : null}
           {scan ? (
-            <button type="button" className="inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-full border border-edge bg-subtle px-2.5 text-[12.5px] font-semibold text-gold-bright disabled:cursor-default"
+            <button type="button" className="inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-full border border-edge bg-subtle px-2.5 text-[0.7812rem] font-semibold text-gold-bright disabled:cursor-default"
               disabled={!scan.abc}
               onClick={() => onNotes(index)}
               {...(scan.abc ? { "aria-expanded": notesOpen, "aria-controls": `n-${index}` } : {})}
@@ -602,33 +602,33 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
         editor={canEdit ? { editing, onToggle: () => switchEditing(!editing), onHistory: () => setHistoryOpen(true) } : null} />
       <style>{PAPER_CSS}</style>
       <PageHeader backTo="/" backLabel="Գլխավոր" title={TITLE} onSearch={() => setSheet("search")} />
-      <p className="m-0 px-1 text-center text-[14px] leading-[1.6] text-muted">
+      <p className="m-0 px-1 text-center text-[0.875rem] leading-[1.6] text-muted">
         Սեղմեք տողի վրա՝ {mode === "ashkharhabar" ? "գրաբար բնագիրը" : "աշխարհաբար թարգմանությունը"} տեսնելու համար։ Ժողովրդի պատասխաններն ընդգծված են։
       </p>
 
-      <p className="m-0 mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Նշաններ">
+      <p className="m-0 mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1 text-[0.8125rem] text-muted" aria-label="Նշաններ">
         {Object.entries(SIGNS).slice(0, 3).map(([sign, label]) => <span key={sign}><span className="font-semibold text-gold-bright" aria-hidden="true">{sign}</span> {label}</span>)}
       </p>
 
       <section className="paper-card mt-4 grid gap-2 rounded-card p-4" aria-labelledby="patarag-source">
-        <h2 id="patarag-source" className="m-0 inline-flex items-center gap-1.5 text-[13px] font-semibold text-gold"><BookOpen aria-hidden="true" size={15} />Աղբյուրը</h2>
+        <h2 id="patarag-source" className="m-0 inline-flex items-center gap-1.5 text-[0.8125rem] font-semibold text-gold"><BookOpen aria-hidden="true" size={15} />Աղբյուրը</h2>
         {SOURCE_COVER ? <img className="mx-auto block h-auto w-full max-w-[220px] rounded-button" src={SOURCE_COVER.src} width={SOURCE_COVER.w} height={SOURCE_COVER.h} alt="Գրքույկի շապիկը" loading="lazy" decoding="async" /> : null}
-        <p className="m-0 text-[13.5px] leading-relaxed text-muted">
+        <p className="m-0 text-[0.8438rem] leading-relaxed text-muted">
           Գրաբար տեքստը բառ առ բառ, առանց փոփոխության, թվայնացված է Սուրբ Պատարագի տպագիր գրքույկից։ Աշխարհաբար թարգմանությունը,
           «Ի՞նչ է կատարվում» բացատրությունները, նկարներն ու նոտաները օժանդակ են՝ Պատարագամատույցի մեկ այլ հրատարակությունից։
         </p>
-        <p className="m-0 text-[13.5px] leading-relaxed text-muted">Եկեղեցում մատուցվող Պատարագը որոշ տեղերում կարող է տարբերվել՝ ըստ օրվա, տոնի կամ եկեղեցու սովորության։</p>
+        <p className="m-0 text-[0.8438rem] leading-relaxed text-muted">Եկեղեցում մատուցվող Պատարագը որոշ տեղերում կարող է տարբերվել՝ ըստ օրվա, տոնի կամ եկեղեցու սովորության։</p>
       </section>
 
       {editing ? (
-        <button type="button" className="mt-3 inline-flex min-h-9 cursor-pointer items-center gap-1 self-start rounded-button border border-edge bg-subtle px-3 text-[13px] font-semibold text-ink" onClick={() => setInsertAfter(-1)}><Plus aria-hidden="true" size={14} />Ավելացնել ամենասկզբում</button>
+        <button type="button" className="mt-3 inline-flex min-h-9 cursor-pointer items-center gap-1 self-start rounded-button border border-edge bg-subtle px-3 text-[0.8125rem] font-semibold text-ink" onClick={() => setInsertAfter(-1)}><Plus aria-hidden="true" size={14} />Ավելացնել ամենասկզբում</button>
       ) : null}
 
       {canEdit && saving ? (
-        <div className="paper-sheet fixed right-[84px] bottom-[calc(var(--tg-inset-bottom,0px)+84px)] left-3 z-30 mx-auto w-fit rounded-card px-4 py-2 text-[13px] text-ink shadow-lg" role="status">{saving}</div>
+        <div className="paper-sheet fixed right-[84px] bottom-[calc(var(--tg-inset-bottom,0px)+84px)] left-3 z-30 mx-auto w-fit rounded-card px-4 py-2 text-[0.8125rem] text-ink shadow-lg" role="status">{saving}</div>
       ) : null}
       {resume ? (
-        <div className="paper-sheet fixed right-[84px] bottom-[calc(var(--tg-inset-bottom,0px)+84px)] left-3 z-20 mx-auto flex max-w-[440px] items-center gap-2 rounded-card py-1.5 pr-1.5 pl-4 text-[14px] shadow-lg" role="status">
+        <div className="paper-sheet fixed right-[84px] bottom-[calc(var(--tg-inset-bottom,0px)+84px)] left-3 z-20 mx-auto flex max-w-[440px] items-center gap-2 rounded-card py-1.5 pr-1.5 pl-4 text-[0.875rem] shadow-lg" role="status">
           <span className="min-w-0 flex-1 text-muted">Շարունակե՞լ՝ <span className="text-ink">{sectionTitle(sectionOf(resume.row))}</span></span>
           <button type="button" className={`${segment} ${segmentOn} !flex-none px-4`} onClick={() => goTo(`r-${resume.row}`)}>Շարունակել</button>
           <button type="button" className={`${segment} !flex-none px-3`} onClick={() => setResume(null)} aria-label="Ոչ">✕</button>
@@ -654,8 +654,8 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
                 {quickEdit ? <button type="button" className="absolute top-0 right-0 grid size-8 cursor-pointer place-items-center rounded-full border border-edge bg-subtle text-muted" aria-label="Խմբագրել վերնագիրը" onClick={() => quickEdit(section.headingIndex)}><Pencil aria-hidden="true" size={13} /></button> : null}
                 {quickEdit ? <button type="button" className="absolute top-0 right-9.5 grid size-8 cursor-pointer place-items-center rounded-full border border-edge bg-subtle text-[#b3261e]" aria-label="Ջնջել վերնագիրը" onClick={() => deleteRow(section.headingIndex)}><Trash2 aria-hidden="true" size={13} /></button> : null}
                 {heading.level === 1
-                  ? <h2 className="m-0 font-noto text-[22px] leading-tight font-semibold text-gold-bright">{headingText(heading, mode)}</h2>
-                  : <h3 className={`m-0 font-noto font-semibold text-gold ${heading.level === 2 ? "text-[17px]" : "text-[15px]"}`}>{headingText(heading, mode)}</h3>}
+                  ? <h2 className="m-0 font-noto text-[1.375rem] leading-tight font-semibold text-gold-bright">{headingText(heading, mode)}</h2>
+                  : <h3 className={`m-0 font-noto font-semibold text-gold ${heading.level === 2 ? "text-[1.0625rem]" : "text-[0.9375rem]"}`}>{headingText(heading, mode)}</h3>}
                 {editing ? <ol className="paper-card m-0 mt-1 list-none overflow-hidden rounded-card p-0">{tools(section.headingIndex)}</ol> : null}
               </header>
             ) : null}
@@ -665,15 +665,15 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
                   const { row, index } = item;
                   const hidden = others.includes(item);
                   return [
-                    index === firstChosen ? <li key={`day-${index}`} className="px-4 pt-3 text-[12.5px] font-semibold text-gold-bright">{today.line}</li> : null,
+                    index === firstChosen ? <li key={`day-${index}`} className="px-4 pt-3 text-[0.7812rem] font-semibold text-gold-bright">{today.line}</li> : null,
                     hidden ? null : rowOf(item, index === firstChosen ? undefined : visible[at - 1]?.row),
                     hidden ? null : tools(index),
                     index === lastDay ? (
                       <li key={`days-${index}`} className="px-4 pt-3">
                         <details className="rounded-button border border-edge bg-subtle">
-                          <summary className="cursor-pointer px-3 py-2 text-[13.5px] font-semibold text-gold-bright">Այլ օրերին</summary>
+                          <summary className="cursor-pointer px-3 py-2 text-[0.8438rem] font-semibold text-gold-bright">Այլ օրերին</summary>
                           <ol className="m-0 list-none p-0 pb-2">{others.map((other, place) => rowOf(other, others[place - 1]?.row))}</ol>
-                          <p className="m-0 px-3 pb-2 text-[12px] text-faint">Օրը որոշվում է Զատկի և տոների հաշվարկով։ ⚑ Հարց 13</p>
+                          <p className="m-0 px-3 pb-2 text-[0.75rem] text-faint">Օրը որոշվում է Զատկի և տոների հաշվարկով։ ⚑ Հարց 13</p>
                         </details>
                       </li>
                     ) : null,
@@ -685,22 +685,22 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
         );
       })}
 
-      <p className="mx-auto mt-7 mb-0 max-w-[560px] text-center text-[11.5px] leading-relaxed text-faint">
+      <p className="mx-auto mt-7 mb-0 max-w-[560px] text-center text-[0.7188rem] leading-relaxed text-faint">
         ⚑ Ճշտել. տեքստը ստուգվում է հոգևորականի կողմից։
       </p>
 
       <BottomSheet open={sheet === "contents"} onClose={() => setSheet(null)} label="Որտե՞ղ ենք" className="!max-h-[75svh] gap-3 p-4" swipeToClose>
-        <h2 className="m-0 text-[15px] font-semibold text-ink">Որտե՞ղ ենք</h2>
-        <p className="m-0 -mt-2 text-[12.5px] text-muted">Պատարագի 5 մասը և նրանց պահերը. սեղմեք՝ այնտեղ անցնելու համար։</p>
+        <h2 className="m-0 text-[0.9375rem] font-semibold text-ink">Որտե՞ղ ենք</h2>
+        <p className="m-0 -mt-2 text-[0.7812rem] text-muted">Պատարագի 5 մասը և նրանց պահերը. սեղմեք՝ այնտեղ անցնելու համար։</p>
         <ol className="m-0 grid list-none gap-3 p-0" ref={(list) => { if (list && sheet === "contents") requestAnimationFrame(() => list.querySelector("[aria-current]")?.scrollIntoView({ block: "center" })); }}>
           {groups.map((group, number) => {
             const here = currentMoment === group.row;
             return (
               <li key={group.row} className="grid gap-1">
                 <button type="button" className={`flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-button border-0 px-2 text-left ${here ? "bg-[rgb(217_181_111/18%)]" : "bg-transparent"}`} aria-current={here ? "true" : undefined} onClick={() => goTo(`r-${group.row}`)}>
-                  <span className={`grid size-7 shrink-0 place-items-center rounded-full text-[13px] font-bold ${group.row <= current ? "bg-gold text-white" : "border border-[rgb(217_181_111/60%)] text-gold-bright"}`} aria-hidden="true">{number + 1}</span>
-                  <span className="min-w-0 flex-1 font-noto text-[15.5px] font-semibold text-ink">{headingText(group.title, "ashkharhabar")}</span>
-                  {here ? <span className="shrink-0 rounded-chip bg-gold px-1.5 py-0.5 text-[11px] font-bold text-white">Հիմա</span> : null}
+                  <span className={`grid size-7 shrink-0 place-items-center rounded-full text-[0.8125rem] font-bold ${group.row <= current ? "bg-gold text-white" : "border border-[rgb(217_181_111/60%)] text-gold-bright"}`} aria-hidden="true">{number + 1}</span>
+                  <span className="min-w-0 flex-1 font-noto text-[0.9688rem] font-semibold text-ink">{headingText(group.title, "ashkharhabar")}</span>
+                  {here ? <span className="shrink-0 rounded-chip bg-gold px-1.5 py-0.5 text-[0.6875rem] font-bold text-white">Հիմա</span> : null}
                 </button>
                 {group.moments.length ? (
                   <ol className="m-0 ml-[22px] grid list-none gap-0.5 border-l-2 border-[rgb(217_181_111/35%)] py-0.5 pl-3">
@@ -709,10 +709,10 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
                       const past = moment.row < current && !now;
                       return (
                         <li key={moment.row}>
-                          <button type="button" className={`relative flex min-h-10 w-full cursor-pointer items-center gap-2 rounded-button border-0 px-2 text-left text-[14px] ${now ? "bg-[rgb(217_181_111/18%)] font-semibold text-ink" : past ? "bg-transparent text-muted" : "bg-transparent text-ink"}`} aria-current={now ? "true" : undefined} onClick={() => goTo(`r-${moment.row}`)}>
+                          <button type="button" className={`relative flex min-h-10 w-full cursor-pointer items-center gap-2 rounded-button border-0 px-2 text-left text-[0.875rem] ${now ? "bg-[rgb(217_181_111/18%)] font-semibold text-ink" : past ? "bg-transparent text-muted" : "bg-transparent text-ink"}`} aria-current={now ? "true" : undefined} onClick={() => goTo(`r-${moment.row}`)}>
                             <span className={`absolute -left-[19px] size-2.5 rounded-full ${now ? "bg-gold-bright ring-4 ring-[rgb(217_181_111/30%)]" : past ? "bg-[rgb(217_181_111/70%)]" : "border-2 border-[rgb(217_181_111/60%)] bg-[var(--sheet-bg)]"}`} aria-hidden="true" />
                             <span className="min-w-0 flex-1">{moment.title}</span>
-                            {now ? <span className="shrink-0 rounded-chip bg-gold px-1.5 py-0.5 text-[11px] font-bold text-white">Հիմա</span> : null}
+                            {now ? <span className="shrink-0 rounded-chip bg-gold px-1.5 py-0.5 text-[0.6875rem] font-bold text-white">Հիմա</span> : null}
                           </button>
                         </li>
                       );
@@ -727,7 +727,7 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
       <PataragSearch open={sheet === "search"} onClose={closeSheet} rows={rows} landmarks={landmarks} partOf={partOf} onPick={pick} />
 
       <BottomSheet open={sheet === "look"} onClose={() => setSheet(null)} label="Կարգավորումներ" className="gap-4 p-4" swipeToClose>
-        <h2 className="m-0 text-[15px] font-semibold text-ink">Կարգավորումներ</h2>
+        <h2 className="m-0 text-[0.9375rem] font-semibold text-ink">Կարգավորումներ</h2>
         <section className="grid gap-1.5">
           <h2 className={sheetTitle}>Լեզու</h2>
           <div className="paper-card flex gap-1 rounded-card p-1.5" role="group" aria-label="Լեզու">
@@ -747,13 +747,13 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
           <h2 className={sheetTitle}>Տառի չափ</h2>
           <div className="flex items-center gap-2">
             <button type="button" className={roundButton} onClick={() => resize(-1)} disabled={sizeIndex === 0} aria-label="Փոքրացնել տառը"><Minus aria-hidden="true" size={16} /></button>
-            <span className="min-w-12 text-center text-[14px] font-semibold text-ink" aria-live="polite">{look.size}</span>
+            <span className="min-w-12 text-center text-[0.875rem] font-semibold text-ink" aria-live="polite">{look.size}</span>
             <button type="button" className={roundButton} onClick={() => resize(1)} disabled={sizeIndex === SIZES.length - 1} aria-label="Մեծացնել տառը"><Plus aria-hidden="true" size={16} /></button>
             <button type="button" className={`${segment} ml-auto !flex-none px-4 ${look.compact ? segmentOn : ""}`} aria-pressed={look.compact} onClick={() => setCompact(!look.compact)}>Կոմպակտ</button>
           </div>
         </section>
-        <button type="button" className="flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-button border-0 bg-subtle px-4 text-left text-[14px] text-ink" role="switch" data-wake-switch aria-checked={awakeShown} onClick={() => (awake && !wake.held ? wake.retry() : setAwakeChoice(!awake))}>
-          <span><span className="font-semibold">Էկրանը չմարի</span><span className="block text-[12.5px] text-muted">Պատարագի ընթացքում հեռախոսը չի քնի</span></span>
+        <button type="button" className="flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-button border-0 bg-subtle px-4 text-left text-[0.875rem] text-ink" role="switch" data-wake-switch aria-checked={awakeShown} onClick={() => (awake && !wake.held ? wake.retry() : setAwakeChoice(!awake))}>
+          <span><span className="font-semibold">Էկրանը չմարի</span><span className="block text-[0.7812rem] text-muted">Պատարագի ընթացքում հեռախոսը չի քնի</span></span>
           <span className={`relative h-6 w-10 shrink-0 rounded-full transition-colors ${awakeShown ? "bg-gold" : "bg-[rgb(120_86_40/25%)]"}`} aria-hidden="true">
             <span className={`absolute top-0.5 size-5 rounded-full bg-white shadow transition-[left] ${awakeShown ? "left-[18px]" : "left-0.5"}`} />
           </span>
@@ -765,7 +765,7 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
           <div className="overflow-x-auto rounded-button patarag-paper p-2">
             <img className={`block h-auto ${picture.wide ? "w-full min-w-[640px]" : "w-full"}`} src={picture.src} alt={picture.caption} />
           </div>
-          <p className="m-0 text-center text-[13px] text-muted">{picture.caption}</p>
+          <p className="m-0 text-center text-[0.8125rem] text-muted">{picture.caption}</p>
         </> : null}
       </BottomSheet>
       {canEdit ? <>

@@ -48,13 +48,13 @@ const quickItems = [
 
 
 // Փոքր սալիկ (պատկերակ վերևում, անունը տակը)՝ գլխավոր էջեր և «Այլ»։
-const smallTileClass = "menu-tile flex min-h-[64px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-control px-0.5 text-center text-[11px] leading-tight font-semibold text-muted no-underline outline-none hover:text-ink focus-visible:ring-3 focus-visible:ring-[rgb(217_181_111/34%)]";
+const smallTileClass = "menu-tile flex min-h-[64px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-control px-0.5 text-center text-[0.6875rem] leading-tight font-semibold text-muted no-underline outline-none hover:text-ink focus-visible:ring-3 focus-visible:ring-[rgb(217_181_111/34%)]";
 // Միայն պատկերակով սալիկ (կարգավորումներ, օգնություն, տեղադրել)։
 const iconTileClass = "menu-tile grid min-h-12 cursor-pointer place-items-center rounded-control text-gold no-underline outline-none hover:text-gold-bright focus-visible:ring-3 focus-visible:ring-[rgb(217_181_111/34%)]";
 // Ամբողջ լայնությամբ սալիկ՝ պատկերակ և անուն մեկ տողում (կառավարում, մուտք)։
-const rowTileClass = "menu-tile flex min-h-12 items-center justify-center gap-2 rounded-control px-3 text-[13px] font-semibold no-underline outline-none focus-visible:ring-3 focus-visible:ring-[rgb(217_181_111/34%)]";
+const rowTileClass = "menu-tile flex min-h-12 items-center justify-center gap-2 rounded-control px-3 text-[0.8125rem] font-semibold no-underline outline-none focus-visible:ring-3 focus-visible:ring-[rgb(217_181_111/34%)]";
 // Բաժնի սալիկ մենյուում (2 սյուն)։
-const tileClass = "menu-tile relative flex min-h-[54px] items-center gap-2 rounded-control px-2 py-2 text-[12px] font-semibold text-muted no-underline outline-none hover:text-ink focus-visible:ring-3 focus-visible:ring-[rgb(217_181_111/34%)]";
+const tileClass = "menu-tile relative flex min-h-[54px] items-center gap-2 rounded-control px-2 py-2 text-[0.75rem] font-semibold text-muted no-underline outline-none hover:text-ink focus-visible:ring-3 focus-visible:ring-[rgb(217_181_111/34%)]";
 
 export const SiteNav = memo(function SiteNav({ showAdminLink = false }: SiteNavProps) {
   const rootData = useRouteLoaderData<typeof rootLoader>("root");
@@ -194,10 +194,10 @@ export const SiteNav = memo(function SiteNav({ showAdminLink = false }: SiteNavP
         <div className="menu-panel mb-3 w-[min(360px,calc(100vw-24px))] overflow-hidden rounded-panel p-3" data-open={isOpen || undefined} data-closing={closing || undefined} aria-hidden={!isOpen}>
           <div className="flex items-center justify-between px-2 pt-1 pb-2">
             {view === "settings" ? (
-              <button className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border-0 bg-transparent px-1 text-[13px] font-bold text-gold-bright" type="button" onClick={() => setView("main")}>
+              <button className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border-0 bg-transparent px-1 text-[0.8125rem] font-bold text-gold-bright" type="button" onClick={() => setView("main")}>
                 <ArrowLeft aria-hidden="true" size={17} /> Կարգավորումներ
               </button>
-            ) : <span className="text-[13px] font-bold text-ink">Մենյու</span>}
+            ) : <span className="text-[0.8125rem] font-bold text-ink">Մենյու</span>}
             <button className="grid size-9 cursor-pointer place-items-center rounded-full border-0 bg-subtle text-muted hover:text-ink" type="button" onClick={() => setIsOpen(false)} aria-label="Փակել մենյուն">
               <X aria-hidden="true" size={18} />
             </button>
@@ -220,7 +220,7 @@ export const SiteNav = memo(function SiteNav({ showAdminLink = false }: SiteNavP
                   <button className={`${smallTileClass} relative w-full`} type="button" tabIndex={isOpen ? 0 : -1} onClick={() => { setIsOpen(false); setRemindersOpen(true); }} aria-haspopup="dialog">
                     <BellRing aria-hidden="true" size={19} strokeWidth={1.8} className="text-gold" />
                     <span>Հիշեցումներ</span>
-                    <span className="absolute top-1.5 right-2 grid min-w-[16px] place-items-center rounded-full bg-[linear-gradient(135deg,#e2c27e,#b07d2e)] px-1 text-[10px] font-bold leading-[16px] text-[#2a1708]">{reminderCount}</span>
+                    <span className="absolute top-1.5 right-2 grid min-w-[16px] place-items-center rounded-full bg-[linear-gradient(135deg,#e2c27e,#b07d2e)] px-1 text-[0.625rem] font-bold leading-[1rem] text-[#2a1708]">{reminderCount}</span>
                   </button>
                 </li>
               ) : null}
@@ -228,7 +228,7 @@ export const SiteNav = memo(function SiteNav({ showAdminLink = false }: SiteNavP
 
             {topicItems.length > 0 ? (
               <section className="grid gap-1" aria-labelledby="menu-topics">
-                <h2 className="m-0 px-2 text-[11px] font-bold tracking-[1.2px] text-gold uppercase" id="menu-topics">Բաժիններ</h2>
+                <h2 className="m-0 px-2 text-[0.6875rem] font-bold tracking-[1.2px] text-gold uppercase" id="menu-topics">Բաժիններ</h2>
                 <ul className="m-0 grid list-none grid-cols-2 gap-1.5 p-0">
                   {topicItems.map((topic) => {
                     return (
@@ -237,7 +237,7 @@ export const SiteNav = memo(function SiteNav({ showAdminLink = false }: SiteNavP
                           <span className="grid size-7 shrink-0 place-items-center rounded-full border border-[rgb(217_181_111/38%)] text-gold-bright" data-telegram-emoji-id={topic.iconEmojiId ?? undefined}><CategoryIcon categoryId={topic.id} categoryName={topic.name} aria-hidden="true" size={16} strokeWidth={1.8} /></span>
                           <span className="line-clamp-2 min-w-0 flex-1 leading-tight">{topic.name}</span>
                           {/* A closed Telegram topic only means that just admins post there; readers aren't told. */}
-                          {topic.status === "hidden" ? <span className="absolute top-1 right-2 text-[9px] text-faint">թաքցված</span> : null}
+                          {topic.status === "hidden" ? <span className="absolute top-1 right-2 text-[0.5625rem] text-faint">թաքցված</span> : null}
                         </NavLink>
                       </li>
                     );
@@ -255,7 +255,7 @@ export const SiteNav = memo(function SiteNav({ showAdminLink = false }: SiteNavP
             <section className="grid gap-2 border-t border-edge pt-3" aria-label="Կարգավորումներ և օգնություն">
               {/* Վերնագիրը և նամակների կոճակը մեկ տողում (նամակները՝ միայն երկու կողմին, root-ը ուրիշներին null է տալիս)։ */}
               <div className="flex min-h-7 items-center justify-between">
-                <h2 className="m-0 px-2 text-[11px] font-bold tracking-[1.2px] text-gold uppercase">Կարգավորումներ</h2>
+                <h2 className="m-0 px-2 text-[0.6875rem] font-bold tracking-[1.2px] text-gold uppercase">Կարգավորումներ</h2>
                 {/* Չատը փակ է (PRIVATE_CHAT_OPEN), կոճակը թաքցված է։ */}
                 {rootData?.privateChat && PRIVATE_CHAT_OPEN ? (
                   <NavLink className="relative mr-1 grid size-7 place-items-center rounded-full text-faint no-underline hover:text-gold-bright" to="/namak" aria-label="Նամակներ" title="Նամակներ" tabIndex={isOpen ? 0 : -1} onClick={() => setIsOpen(false)}>
@@ -305,15 +305,15 @@ export const SiteNav = memo(function SiteNav({ showAdminLink = false }: SiteNavP
             ) : null}
             {account && (account.source === "google" || !inMiniApp) ? (
               <div className="grid gap-1.5 border-t border-edge px-2 pt-3">
-                <Form className="flex items-center justify-between gap-3 text-[12.5px] text-muted" method="post" action="/auth/logout" onSubmit={() => { clearPersonalStorage(); setIsOpen(false); }}>
+                <Form className="flex items-center justify-between gap-3 text-[0.7812rem] text-muted" method="post" action="/auth/logout" onSubmit={() => { clearPersonalStorage(); setIsOpen(false); }}>
                   <span className="min-w-0 truncate">{account.name || "Իմ հաշիվը"} <span className="text-faint">· {account.source === "google" ? "Google" : "Telegram"}</span></span>
-                  <button className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-[rgb(205_70_55/45%)] bg-[rgb(205_70_55/10%)] px-3.5 py-1.5 text-[12.5px] font-bold text-[rgb(190_60_45)]" type="submit" tabIndex={isOpen ? 0 : -1}>
+                  <button className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-[rgb(205_70_55/45%)] bg-[rgb(205_70_55/10%)] px-3.5 py-1.5 text-[0.7812rem] font-bold text-[rgb(190_60_45)]" type="submit" tabIndex={isOpen ? 0 : -1}>
                     <LogOut aria-hidden="true" size={15} /> Ելք
                   </button>
                 </Form>
                 <Form method="post" action="/auth/logout" onSubmit={(event) => { if (!window.confirm("Դուրս գալ բոլոր սարքերից (հեռախոս, համակարգիչ, Telegram)։")) event.preventDefault(); else { clearPersonalStorage(); setIsOpen(false); } }}>
                   <input type="hidden" name="scope" value="all" />
-                  <button className="cursor-pointer border-0 bg-transparent p-0 text-[11.5px] text-faint underline underline-offset-2" type="submit" tabIndex={isOpen ? 0 : -1}>Ելք բոլոր սարքերից</button>
+                  <button className="cursor-pointer border-0 bg-transparent p-0 text-[0.7188rem] text-faint underline underline-offset-2" type="submit" tabIndex={isOpen ? 0 : -1}>Ելք բոլոր սարքերից</button>
                 </Form>
               </div>
             ) : null}
