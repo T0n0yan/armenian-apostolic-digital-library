@@ -62,17 +62,15 @@ html:not([data-tg-fullscreen="true"]) body:has(.v3)::before { bottom: auto; heig
 .v3-down { position: absolute; bottom: max(2.5rem, calc(env(safe-area-inset-bottom) + 1rem)); left: 50%; display: grid; width: 3.5rem; height: 3.5rem; place-items: center; margin-left: -1.75rem; border: 1px solid var(--fab-border); border-radius: 50%; background: var(--fab-bg); color: var(--gold-bright); cursor: pointer; }
 .v3-down svg { width: 1.3rem; height: 1.3rem; }
 
-/* Կանգնած հեռախոս. վերնագիրն ու տեքստը վերևում ձախից, նկարը՝ դրանց տակ (նույն թեք ժապավենը, ինչ դեսկթոփում) */
-[data-upright="true"] .v3-dots { top: var(--mid, 60%); right: -.25rem; }
-[data-upright="true"] .v3-dots button { width: 2.25rem; height: 1.75rem; }
-[data-upright="true"] .v3-dots i { width: .4rem; height: .85rem; }
-[data-upright="true"] .v3-copy { top: calc(var(--head-end) + .75rem); right: var(--side); width: auto; max-width: 34rem; }
+/* Կանգնած հեռախոս. կետեր, ուղիղ նկար, տակը՝ վերնագիր, տեքստ, կոճակներ (տեղերը՝ layout.ts, deck) */
+[data-upright="true"] .v3-dots { top: var(--dots, 5rem); right: auto; left: 50%; flex-direction: row; transform: translate(-50%, -.35rem); }
+[data-upright="true"] .v3-dots button { width: 1.75rem; height: 1.75rem; }
+[data-upright="true"] .v3-dots i { width: 1rem; height: .35rem; }
+[data-upright="true"] .v3-copy { top: var(--copy, 50%); right: var(--side); width: auto; max-width: 34rem; }
 [data-upright="true"] .v3-copy .v3-title { position: static; }
-[data-upright="true"] .v3-copy .v3-text { margin-top: .6rem; font-size: 1rem; line-height: 1.5; min-height: 4.5em; }
-[data-upright="true"] .v3-open { margin-top: .8rem; }
-[data-upright="true"] .v3-card { bottom: 1.75rem; width: 7.8rem; }
-[data-upright="true"] .v3-card-face { gap: .45rem; font-size: .8125rem; }
-[data-upright="true"] .v3-card-face b { font-size: 1.4rem; }
+[data-upright="true"] .v3-copy .v3-text { margin-top: .6rem; font-size: 1rem; line-height: 1.5; min-height: 0; }
+[data-upright="true"] .v3-open { margin-top: 1.1rem; }
+[data-upright="true"] .v3-card { display: none; }
 /* Վերնագիրը կիսով նկարի վրա է, կիսով՝ տակը */
 [data-upright="true"] .v3-hero-title .v3-title { margin-top: -.5em; }
 [data-upright="true"] .v3-hero-title { top: calc(var(--fy) + var(--ph) / 2); transform: none; }
@@ -210,7 +208,7 @@ canvas.v3-figure { display: block; }
 /* Առանց WebGL-ի. նույն էջը՝ մեկ թեքված նկարով */
 .v3-plain { position: absolute; inset: 0; perspective: 1100px; }
 .v3-plain[data-kind="deck"] .v3-figure { transform: translate(calc(var(--w) * .17), -4%) rotateY(-24deg) rotateZ(4deg) scale(.86); }
-[data-upright="true"] .v3-plain[data-kind="deck"] .v3-figure { top: var(--mid, 60%); transform: rotateY(-20deg) rotateZ(4deg) scale(.86); }
+[data-upright="true"] .v3-plain[data-kind="deck"] .v3-figure { top: var(--mid, 40%); transform: none; }
 .v3-plain .v3-figure { animation: v3-fade .5s ease-out backwards; }
 @keyframes v3-fade { from { opacity: 0; } }
 

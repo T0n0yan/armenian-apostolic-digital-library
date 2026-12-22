@@ -1,28 +1,37 @@
 import { useEffect, useRef, type RefObject } from "react";
-import { wheelGate } from "./wheel";
+import { WHEEL_END, wheelPull } from "./wheel";
 
-type Handlers = { step: (by: number) => void; drag: (slides: number) => void; release: (speed: number) => void; tap: (x: number, y: number) => void; hover: (x: number, y: number, on: boolean) => void };
+type Handlers = { step: (by: number) => void; pull: (units: number) => void; land: (by: number) => void; drag: (pixels: number) => void; release: () => void; tap: (x: number, y: number) => void; hover: (x: number, y: number, on: boolean) => void };
 
 /**
- * Մկնիկի անիվ, trackpad, ստեղնաշար՝ մեկ քայլ = մեկ սլայդ. մատը՝ ժապավենը ճիշտ իր տակ է (director.ts, drag)։
- * Անիվի և trackpad-ի կանոնը՝ wheel.ts։
+ * Անիվ և trackpad՝ որքան քաշում ես, այնքան նկար (wheel.ts). ստեղներ՝ մեկ-մեկ. մատ՝ կողքի (դեսկթոփում նաև վեր-վար)։
+ * `mouse`՝ կարելի է քաշել նաև մկնիկով (նեղ պատուհանում, որտեղ հեռախոսի տեսքն է)։
  */
-export function useDeckInput(area: RefObject<HTMLElement | null>, active: boolean, spacing: () => { axis: "x" | "y" | "both"; size: number }, handlers: Handlers) {
+export function useDeckInput(area: RefObject<HTMLElement | null>, active: boolean, spacing: () => { axis: "x" | "both"; mouse: boolean }, handlers: Handlers) {
   const live = useRef({ handlers, spacing });
   useEffect(() => { live.current = { handlers, spacing }; });
 
   useEffect(() => {
     const element = area.current;
     if (!element || !active) return;
-    const gate = wheelGate();
+    const wheel = wheelPull();
+    const firefox = navigator.userAgent.includes("Firefox");
+    const windows = navigator.platform.includes("Win");
+    let quiet = 0;
+    const tell = ({ pull, land }: { pull: number; land: number | null }) => {
+      if (land !== null) live.current.handlers.land(land); else if (pull) live.current.handlers.pull(pull);
+    };
 
     const onWheel = (event: WheelEvent) => {
       if (event.ctrlKey) return; // մասշտաբ
       event.preventDefault();
-      const unit = event.deltaMode === 1 ? 32 : event.deltaMode === 2 ? 400 : 1;
-      const delta = (Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX) * unit;
-      const way = gate(delta, event.timeStamp);
-      if (way) live.current.handlers.step(way);
+      const old = event as WheelEvent & { wheelDeltaX?: number; wheelDeltaY?: number };
+      const [delta, raw] = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? [event.deltaY, old.wheelDeltaY] : [event.deltaX, old.wheelDeltaX];
+      if (!delta) return;
+      const pixels = firefox && event.deltaMode === 1 ? delta * 50 : windows && raw ? -raw : delta;
+      tell(wheel.push(pixels, raw ?? delta * -40, event.timeStamp));
+      window.clearTimeout(quiet);
+      quiet = window.setTimeout(() => tell(wheel.end()), WHEEL_END);
     };
 
     const onKey = (event: KeyboardEvent) => {
@@ -33,42 +42,32 @@ export function useDeckInput(area: RefObject<HTMLElement | null>, active: boolea
       live.current.handlers.step(by);
     };
 
-    let held: { id: number; x: number; y: number; at: number; axis: "x" | "y" | null; last: number; lastAt: number; speed: number } | null = null;
+    let held: { id: number; x: number; y: number; at: number; axis: "x" | "y" | null } | null = null;
     let swiped = 0;
     const onDown = (event: PointerEvent) => {
-      if (event.pointerType === "mouse" || !event.isPrimary) return;
-      held = { id: event.pointerId, x: event.clientX, y: event.clientY, at: event.timeStamp, axis: null, last: 0, lastAt: event.timeStamp, speed: 0 };
+      if (event.pointerType === "mouse" && (!live.current.spacing().mouse || event.button)) return;
+      if (!event.isPrimary) return;
+      held = { id: event.pointerId, x: event.clientX, y: event.clientY, at: event.timeStamp, axis: null };
     };
     const onMove = (event: PointerEvent) => {
-      if (event.pointerType === "mouse") { live.current.handlers.hover(event.clientX, event.clientY, true); return; }
+      if (event.pointerType === "mouse" && !held) { live.current.handlers.hover(event.clientX, event.clientY, true); return; }
       if (!held || held.id !== event.pointerId) return;
-      const { axis, size } = live.current.spacing();
+      const { axis } = live.current.spacing();
       const dx = event.clientX - held.x;
       const dy = event.clientY - held.y;
       if (!held.axis) {
-        if (Math.hypot(dx, dy) < 9) return;
-        held.axis = axis === "both" ? (Math.abs(dx) > Math.abs(dy) ? "x" : "y") : axis;
+        if (Math.hypot(dx, dy) < 5) return;
+        held.axis = axis === "both" && Math.abs(dy) > Math.abs(dx) ? "y" : "x";
+        if (axis === "x" && Math.abs(dy) > Math.abs(dx) * 1.2) { held = null; return; }
         element.setPointerCapture?.(event.pointerId);
-        // Առաջին 9 կետը շարժման մեջ չհաշվել, որ նկարը չցատկի
-        held.x = event.clientX;
-        held.y = event.clientY;
-        held.lastAt = event.timeStamp;
-        live.current.handlers.drag(0);
-        return;
       }
-      const moved = (held.axis === "x" ? dx : dy) / size;
-      const elapsed = Math.max(1, event.timeStamp - held.lastAt);
-      held.speed = held.speed * 0.6 + ((moved - held.last) / elapsed) * 0.4;
-      held.last = moved;
-      held.lastAt = event.timeStamp;
-      live.current.handlers.drag(moved);
+      live.current.handlers.drag(held.axis === "x" ? dx : dy);
     };
     const onUp = (event: PointerEvent) => {
       if (!held || held.id !== event.pointerId) return;
       if (held.axis) {
         swiped = event.timeStamp;
-        const stale = event.timeStamp - held.lastAt > 90;
-        live.current.handlers.release(stale ? 0 : held.speed);
+        live.current.handlers.release();
       }
       held = null;
     };
@@ -88,6 +87,7 @@ export function useDeckInput(area: RefObject<HTMLElement | null>, active: boolea
     element.addEventListener("pointerleave", onLeave);
     element.addEventListener("click", onClick, true);
     return () => {
+      window.clearTimeout(quiet);
       element.removeEventListener("wheel", onWheel);
       window.removeEventListener("keydown", onKey);
       element.removeEventListener("pointerdown", onDown);
@@ -100,4 +100,4 @@ export function useDeckInput(area: RefObject<HTMLElement | null>, active: boolea
   }, [area, active]);
 }
 
-// Ինչ է անում այս ֆայլը. անիվը, trackpad-ը, մատը և ստեղները դարձնում է «հաջորդ / նախորդ սլայդ»։
+// Ինչ է անում այս ֆայլը. անիվը, trackpad-ը, մատը և ստեղները հաղորդում է շարժիչին (director.ts)՝ որքան է քաշված և երբ կանգնել։
