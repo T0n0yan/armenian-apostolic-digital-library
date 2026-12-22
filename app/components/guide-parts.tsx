@@ -5,16 +5,17 @@ import { AnswerExtras } from "./answer-extras";
 import { GUIDE_TAGS, type GuideBlock } from "../utils/guides";
 import { findQuote, sentences, stepList } from "../utils/guide-view";
 
-const body = "reading-body m-0 text-[15px] leading-[1.7] text-ink";
+const body = "reading-body m-0 text-body-sm leading-[1.7] text-ink";
 
 /** Պիտակ (Կանոն / Ավանդույթ) և «Երբ»՝ փոքր չիպեր։ */
 export function BlockChips({ block, draft }: { block: GuideBlock; draft?: boolean }) {
   if (!block.tag && !block.when && !draft) return null;
   return (
     <span className="flex flex-wrap items-center gap-1.5">
-      {block.tag ? <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-bold ${GUIDE_TAGS[block.tag].className}`}>{GUIDE_TAGS[block.tag].label}</span> : null}
-      {draft ? <span className="rounded-chip bg-[rgb(178_72_63/12%)] px-2 py-0.5 text-[11px] font-bold text-danger">⚑ Ճշտել</span> : null}
-      {block.when ? <span className="flex basis-full items-start gap-1.5 text-[12.5px] leading-snug text-muted"><CalendarDays aria-hidden="true" size={13} className="mt-px shrink-0 text-gold" />{block.when}</span> : null}
+      {block.tag ? <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-sm font-bold ${GUIDE_TAGS[block.tag].className}`}>{GUIDE_TAGS[block.tag].label}</span> : null}
+      {draft ? <span className="rounded-chip bg-[rgb(178_72_63/12%)] px-2 py-0.5 text-sm font-bold text-danger">⚑ Ճշտել</span> : null}
+      {/* Փակ քարտում «Երբ»-ը մեկ տող է, որ փակ քարտերը նույն բարձրության լինեն (բացվելիս՝ ամբողջը) */}
+      {block.when ? <span className="flex basis-full items-start gap-1.5 text-sm leading-snug text-muted"><CalendarDays aria-hidden="true" size={14} className="mt-0.5 shrink-0 text-gold" /><span className="line-clamp-1 group-open:line-clamp-none">{block.when}</span></span> : null}
     </span>
   );
 }
@@ -27,8 +28,8 @@ function QuoteSentence({ text }: { text: string }) {
     <figure className="m-0 grid gap-2">
       {quote.before ? <p className={body}>{quote.before}</p> : null}
       <blockquote className="reading-body m-0 grid justify-items-center gap-1.5 px-2 py-1 text-center">
-        <span className="font-noto text-[18px] leading-[1.6] text-balance text-ink">«{quote.quote}»</span>
-        <figcaption className="text-[12.5px] font-semibold text-gold-bright">{quote.ref}{quote.after.replace(/^։$/u, "")}</figcaption>
+        <span className="font-noto text-lg leading-[1.6] text-balance text-ink">«{quote.quote}»</span>
+        <figcaption className="text-sm font-semibold text-gold-bright">{quote.ref}{quote.after.replace(/^։$/u, "")}</figcaption>
       </blockquote>
     </figure>
   );
@@ -47,14 +48,14 @@ function paragraphs(lines: string[]) {
 }
 
 /** Փոքր ոսկե շեղանկյուն՝ ցուցակի կետ։ */
-const diamond = <span aria-hidden="true" className="mt-[10px] size-[6px] shrink-0 rotate-45 rounded-[1px] bg-gold" />;
+const diamond = <span aria-hidden="true" className="mt-2.5 size-[6px] shrink-0 rotate-45 rounded-[1px] bg-gold" />;
 
 /** «⚑ Ճշտել» նշանը տեքստում՝ կետ չէ, այլ փոքր պիտակ ցուցակի տակ։ */
 const FLAG = /\s*⚑\s*Ճշտել\.?\s*/gu;
 const hasFlag = (text: string) => /⚑\s*Ճշտել/u.test(text);
 const listItems = (text: string) => sentences(text.replace(FLAG, " ")).filter(Boolean);
 function Flag() {
-  return <span className="w-fit rounded-chip bg-[rgb(178_72_63/12%)] px-2 py-0.5 text-[11px] font-bold text-danger">⚑ Ճշտել</span>;
+  return <span className="w-fit rounded-chip bg-[rgb(178_72_63/12%)] px-2 py-0.5 text-sm font-bold text-danger">⚑ Ճշտել</span>;
 }
 
 /** Ոսկե բարակ շրջանակ, վերնագիրը՝ շրջանակի գծի վրա (legend)։ */
@@ -109,7 +110,7 @@ export function BlockParts({ block, video }: { block: GuideBlock; video?: string
               {steps.map((line, index) => (
                 <li key={index} className="relative flex gap-3 pb-3 last:pb-0">
                   {index < steps.length - 1 ? <span aria-hidden="true" className="absolute top-7 bottom-0 left-[13px] w-px bg-[rgb(176_125_46/30%)]" /> : null}
-                  <span className="grid size-[27px] shrink-0 place-items-center rounded-full bg-[rgb(176_125_46/16%)] text-[13px] font-bold text-gold-bright">{index + 1}</span>
+                  <span className="grid size-[27px] shrink-0 place-items-center rounded-full bg-[rgb(176_125_46/16%)] text-sm font-bold text-gold-bright">{index + 1}</span>
                   <span className={`${body} pt-0.5`}>{line}</span>
                 </li>
               ))}
@@ -140,11 +141,11 @@ export function GuideNav({ prev, next }: { prev: GuideNeighbor; next: GuideNeigh
   if (!prev && !next) return null;
   // Երկուսն էլ կան՝ պիտակները («Նախորդը», «Հաջորդը») նույն գծին են, որ քարտերը սիմետրիկ երևան
   // (առաջ ամեն քարտ իր տեքստը կենտրոնացնում էր առանձին, և երկար վերնագրի դեպքում պիտակները շեղվում էին)։
-  const tile = `paper-card grid min-h-[68px] gap-0.5 rounded-card px-3.5 py-3 text-inherit no-underline ${prev && next ? "content-start" : "content-center justify-items-center text-center"}`;
+  const tile = `paper-card grid min-h-17 gap-0.5 rounded-card px-3.5 py-3 text-inherit no-underline ${prev && next ? "content-start" : "content-center justify-items-center text-center"}`;
   return (
     <nav className={`mt-6 grid gap-2 ${prev && next ? "grid-cols-2" : "mx-auto w-full max-w-[260px]"}`} aria-label="Այլ ուղեցույցներ">
-      {prev ? <Link className={tile} to={prev.path}><span className="flex items-center gap-1 text-[12px] text-muted"><ChevronLeft aria-hidden="true" size={14} />Նախորդը</span><strong className="text-[14.5px] leading-snug font-semibold text-ink">{prev.title}</strong></Link> : null}
-      {next ? <Link className={`${tile} ${prev ? "text-right" : ""}`} to={next.path}><span className={`flex items-center gap-1 ${prev ? "justify-end" : "justify-center"} text-[12px] text-muted`}>Հաջորդը<ChevronRight aria-hidden="true" size={14} /></span><strong className="text-[14.5px] leading-snug font-semibold text-ink">{next.title}</strong></Link> : null}
+      {prev ? <Link className={tile} to={prev.path}><span className="flex items-center gap-1 text-sm text-muted"><ChevronLeft aria-hidden="true" size={14} />Նախորդը</span><strong className="text-sm leading-snug font-semibold text-ink">{prev.title}</strong></Link> : null}
+      {next ? <Link className={`${tile} ${prev ? "text-right" : ""}`} to={next.path}><span className={`flex items-center gap-1 ${prev ? "justify-end" : "justify-center"} text-sm text-muted`}>Հաջորդը<ChevronRight aria-hidden="true" size={14} /></span><strong className="text-sm leading-snug font-semibold text-ink">{next.title}</strong></Link> : null}
     </nav>
   );
 }

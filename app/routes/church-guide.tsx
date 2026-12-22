@@ -3,6 +3,7 @@ import { useFindFlash } from "../utils/find-flash";
 import { ChevronDown, Pencil } from "lucide-react";
 import { useEffect } from "react";
 import { Link, useLocation } from "react-router";
+import { ChurchHero } from "../components/church/church-hero";
 import type { Route } from "./+types/church-guide";
 import { can, getOptionalTelegramAdmin } from "../auth/admin.server";
 import { card, SourceNote } from "../components/etiquette-ui";
@@ -16,7 +17,6 @@ import { SituationSteps } from "../components/church/situation-steps";
 import { getGuide, listGuides } from "../data/guides.server";
 import { BlockChips, BlockParts, GuideNav, Ornament, type GuideNeighbor } from "../components/guide-parts";
 import { countBadge, sectionHeader, sectionTitle } from "../components/ui-styles";
-import divider2 from "../assets/divider2.webp";
 import { ShareButton } from "../components/share-button";
 import { blockLead } from "../utils/guide-view";
 import { onSummaryClick } from "../utils/smooth-details";
@@ -56,7 +56,7 @@ export function meta({ loaderData }: Route.MetaArgs) {
 }
 
 const divider = "border-t border-[rgb(150_110_50/14%)]";
-const share = "inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-semibold text-gold-bright hover:bg-[rgb(217_181_111/12%)]";
+const share = "inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-semibold text-gold-bright hover:bg-[rgb(217_181_111/12%)]";
 
 /** Բացում է բլոկը և սահում դեպի այն (հասցեում՝ #id)։ */
 function jump(id: string) {
@@ -84,11 +84,7 @@ export default function ChurchGuide({ loaderData }: Route.ComponentProps) {
     <PageShell>
       <SiteNav />
       <PageHeader backTo="/church" backLabel={CHURCH_TITLE} title="" />
-      <header className="mt-2 grid justify-items-center gap-2 px-1 text-center">
-        <h1 className="m-0 font-noto text-[30px] leading-[38px] font-semibold tracking-[-0.3px] text-ink min-[560px]:text-[36px] min-[560px]:leading-[44px]">{guide.title}</h1>
-        <img src={divider2} alt="" width={1200} height={126} decoding="async" className="h-[40px] w-full object-contain" />
-        {guide.summary ? <p className="reading-body m-0 max-w-[520px] text-[15px] leading-[1.75] text-ink">{guide.summary}</p> : null}
-      </header>
+      <ChurchHero title={guide.title} intro={guide.summary || undefined} />
 
 
       {/* «Ի՞նչ անել, երբ…»՝ այս էջի իրավիճակները (օր. «Մարդ է մահացել»՝ Թաղման էջում) */}
@@ -100,16 +96,16 @@ export default function ChurchGuide({ loaderData }: Route.ComponentProps) {
           <details key={block.id} id={block.id} data-find-group className={`${card} guide-card group scroll-mt-4`}>
             <summary onClick={onSummaryClick} className="flex cursor-pointer list-none items-start gap-3 px-5 py-4 [&::-webkit-details-marker]:hidden">
               <span className="grid min-w-0 flex-1 gap-1.5">
-                <span className="font-noto text-[19px] leading-snug font-semibold text-ink">{block.title}</span>
+                <span className="font-noto text-lg leading-snug font-semibold text-ink">{block.title}</span>
                 <BlockChips block={block} draft={!checked} />
-                <span className="reading-body line-clamp-2 text-[14px] leading-[1.55] text-muted group-open:hidden" data-closed-only>{blockLead(block)}</span>
+                <span className="reading-body line-clamp-2 text-sm leading-[1.55] text-muted group-open:hidden" data-closed-only>{blockLead(block)}</span>
               </span>
               <ChevronDown className="disclosure-chevron mt-1.5" aria-hidden="true" size={19} />
             </summary>
             <div className="guide-card-body grid gap-4 px-5 pb-4">
               <span aria-hidden="true" className="h-px bg-[linear-gradient(90deg,transparent,rgb(176_125_46/40%),transparent)]" />
               <BlockParts block={block} video={videos[block.id]} />
-              {block.more ? <Link className="w-fit text-[14px] font-semibold text-gold-bright" to={`${path}/${block.id}`}>Մանրամասն →</Link> : null}
+              {block.more ? <Link className="w-fit text-sm font-semibold text-gold-bright" to={`${path}/${block.id}`}>Մանրամասն →</Link> : null}
               <div className="flex justify-center"><ShareButton className={share} pageUrl={`${path}#${block.id}`} label exact /></div>
             </div>
           </details>
@@ -117,7 +113,7 @@ export default function ChurchGuide({ loaderData }: Route.ComponentProps) {
       </div>
 
       {faq.length ? (
-        <section className="mt-9 grid gap-[11px]" aria-labelledby="guide-faq">
+        <section className="mt-9 grid gap-3" aria-labelledby="guide-faq">
           <div className={sectionHeader}>
             <h2 className={sectionTitle} id="guide-faq">Հաճախ հարցնում են</h2>
             <span className={countBadge}>{faq.length}</span>
@@ -125,13 +121,13 @@ export default function ChurchGuide({ loaderData }: Route.ComponentProps) {
           <div className={`${card} overflow-hidden px-1`}>
             {faq.map((item, index) => (
               <details key={item.q} id={`faq-${index}`} data-find-group className={`guide-card group scroll-mt-24 ${index ? divider : ""}`}>
-                <summary onClick={onSummaryClick} className="paper-row flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-3 py-2 text-[15px] font-medium text-ink [&::-webkit-details-marker]:hidden">
+                <summary onClick={onSummaryClick} className="paper-row flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-3 py-2 text-body-sm font-medium text-ink [&::-webkit-details-marker]:hidden">
                   {item.q}
                   <ChevronDown className="disclosure-chevron" aria-hidden="true" size={18} />
                 </summary>
                 <div className="guide-card-body grid gap-2 px-3 pb-3">
-                  <p className="reading-body m-0 text-[14.5px] leading-[1.65] text-ink">{item.a}</p>
-                  <ShareButton className={`${share} justify-self-end text-[12.5px]`} pageUrl={`${path}#faq-${index}`} label exact />
+                  <p className="reading-body m-0 text-sm leading-[1.65] text-ink">{item.a}</p>
+                  <ShareButton className={`${share} justify-self-end text-sm`} pageUrl={`${path}#faq-${index}`} label exact />
                 </div>
               </details>
             ))}
@@ -141,7 +137,7 @@ export default function ChurchGuide({ loaderData }: Route.ComponentProps) {
 
       <GuideNav prev={prev} next={next} />
       <Ornament className="mt-8" />
-      {editor ? <p className="mt-5 mb-0 text-center text-[13px]"><Link className="inline-flex items-center gap-1 font-semibold text-gold-bright" to={`/admin/guides/${guide.slug}`}><Pencil aria-hidden="true" size={13} />Խմբագրել ուղեցույցը</Link></p> : null}
+      {editor ? <p className="mt-5 mb-0 text-center text-sm"><Link className="inline-flex items-center gap-1 font-semibold text-gold-bright" to={`/admin/guides/${guide.slug}`}><Pencil aria-hidden="true" size={13} />Խմբագրել ուղեցույցը</Link></p> : null}
       <SourceNote sources={guide.slug === "sacraments" ? guide.sources : []} />
     </PageShell>
   );

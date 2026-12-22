@@ -5,7 +5,7 @@ import type { QuestionTopic } from "../utils/questions";
 import { etiquetteTopic } from "./etiquette";
 
 export type ChurchSectionKey = "sacraments" | "rites" | "liturgy" | "year" | "conduct" | "know";
-export type ChurchSectionItem = { title: string; text: string; to: string };
+export type ChurchSectionItem = { title: string; text: string; to: string; icon?: string };
 export type ChurchSection = {
   key: ChurchSectionKey;
   title: string;
@@ -60,10 +60,10 @@ export const CHURCH_SECTIONS: ChurchSection[] = [
     icon: "church",
     topics: [],
     items: [
-      { title: "Սուրբ Պատարագ", text: "Պատարագի մասերը և դրանց իմաստը՝ Պատարագամատույցից", to: "/church/liturgy" },
-      { title: "Պատարագամատույց", text: "Պատարագի ամբողջական տեքստը՝ գրաբար և աշխարհաբար", to: "/liturgy" },
-      { title: "Վարքը Պատարագի ընթացքում", text: "Երբ կանգնել և խոնարհվել, ինչպես հաղորդվել", to: "/church/etiquette/liturgy" },
-      { title: "Ժամերգություններ", text: "Օրվա ինը ժամերգությունները՝ գիշերից մինչև քնելը", to: "/church/hours" },
+      { title: "Սուրբ Պատարագ", icon: "wine", text: "Պատարագի մասերը և դրանց իմաստը՝ Պատարագամատույցից", to: "/church/liturgy" },
+      { title: "Պատարագամատույց", icon: "book-open", text: "Պատարագի ամբողջական տեքստը՝ գրաբար և աշխարհաբար", to: "/liturgy" },
+      { title: "Վարքը Պատարագի ընթացքում", icon: "compass", text: "Երբ կանգնել և խոնարհվել, ինչպես հաղորդվել", to: "/church/etiquette/liturgy" },
+      { title: "Ժամերգություններ", icon: "clock", text: "Օրվա ինը ժամերգությունները՝ գիշերից մինչև քնելը", to: "/church/hours" },
     ],
   }),
   section("year", {
@@ -71,9 +71,9 @@ export const CHURCH_SECTIONS: ChurchSection[] = [
     icon: "calendar",
     topics: ["fasting"],
     items: [
-      { title: "Տոնացույց", text: "Տարվա բոլոր տոներն ու պահքի օրերը՝ ըստ ամսաթվի", to: "/church/calendar" },
-      { title: "Տոներ և հիշատակություններ", text: "Հինգ տաղավար տոները, անշարժ և շարժական տոներ, սրբերի հիշատակ", to: "/church/feasts" },
-      { title: "Պահք և ծոմապահություն", text: "Ինչ է պահքը, երբ է, ինչ չենք ուտում, ով կարող է չպահել", to: "/church/fasting" },
+      { title: "Տոնացույց", icon: "calendar", text: "Տարվա բոլոր տոներն ու պահքի օրերը՝ ըստ ամսաթվի", to: "/church/calendar" },
+      { title: "Տոներ և հիշատակություններ", icon: "flower", text: "Հինգ տաղավար տոները, անշարժ և շարժական տոներ, սրբերի հիշատակ", to: "/church/feasts" },
+      { title: "Պահք և ծոմապահություն", icon: "leaf", text: "Ինչ է պահքը, երբ է, ինչ չենք ուտում, ով կարող է չպահել", to: "/church/fasting" },
     ],
   }),
   section("conduct", {
@@ -95,10 +95,10 @@ export const CHURCH_SECTIONS: ChurchSection[] = [
     icon: "book-open",
     topics: ["faith"],
     items: [
-      { title: "Ինչի՞ն ենք հավատում", text: "Հավատո հանգանակը և մեր դավանանքը", to: "/church/creed" },
-      { title: "Եկեղեցու կառուցվածքը", text: "Եկեղեցիների տեսակները, Խորան, բեմ, վարագույր, ատյան, գավիթ", to: "/church/structure" },
-      { title: "Եկեղեցական սպասք", text: "Խաչ, սկիհ, բուրվառ, քշոց, մյուռոն", to: "/church/symbols" },
-      { title: "Հոգևորականների աստիճաններ", text: "Ինը աստիճանը՝ դռնապանից մինչև Կաթողիկոս", to: "/church/clergy" },
+      { title: "Ինչի՞ն ենք հավատում", icon: "scroll", text: "Հավատո հանգանակը և մեր դավանանքը", to: "/church/creed" },
+      { title: "Եկեղեցու կառուցվածքը", icon: "church", text: "Եկեղեցիների տեսակները, Խորան, բեմ, վարագույր, ատյան, գավիթ", to: "/church/structure" },
+      { title: "Եկեղեցական սպասք", icon: "cross", text: "Խաչ, սկիհ, բուրվառ, քշոց, մյուռոն", to: "/church/symbols" },
+      { title: "Հոգևորականների աստիճաններ", icon: "people", text: "Ինը աստիճանը՝ դռնապանից մինչև Կաթողիկոս", to: "/church/clergy" },
     ],
   }),
 ];

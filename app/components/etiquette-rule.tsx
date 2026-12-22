@@ -12,7 +12,7 @@ export function PrayerText({ text }: { text: string }) {
   const body = text.replace(/^«/, "").replace(/»։?$/, "");
   return (
     <div className="prayer-layout reading-body">
-      <p className="layout-paragraph layout-font-book m-0 whitespace-pre-line text-[16.5px] leading-[1.85] text-ink">
+      <p className="layout-paragraph layout-font-book m-0 whitespace-pre-line text-base leading-[1.85] text-ink">
         <span className="ornate-initial">{body.charAt(0)}</span>{body.slice(1)}
       </p>
     </div>
@@ -42,10 +42,10 @@ export function RuleLinks({ topic, ruleId, links, canEdit }: { topic: string; ru
   if (!links.length && !canEdit) return null;
   return (
     <div className="grid min-w-0 gap-1.5">
-      {links.length ? <span className="text-[12px] font-semibold text-muted">Տես նաև</span> : null}
+      {links.length ? <span className="text-sm font-semibold text-muted">Տես նաև</span> : null}
       {links.map((link) => (
         <span key={link.id} className="flex min-w-0 items-center gap-2">
-          <a className="inline-flex min-w-0 items-center gap-1.5 text-[14px] text-gold-bright underline-offset-2 hover:underline" href={link.url} target="_blank" rel="noopener noreferrer">
+          <a className="inline-flex min-w-0 items-center gap-1.5 text-sm text-gold-bright underline-offset-2 hover:underline" href={link.url} target="_blank" rel="noopener noreferrer">
             <ExternalLink aria-hidden="true" size={14} className="shrink-0" /><span className="truncate">{link.title}</span>
           </a>
           {canEdit ? <button type="button" className="grid size-7 shrink-0 place-items-center rounded-full text-muted hover:text-danger" aria-label={`Ջնջել «${link.title}» հղումը`} disabled={busy}
@@ -53,7 +53,7 @@ export function RuleLinks({ topic, ruleId, links, canEdit }: { topic: string; ru
         </span>
       ))}
       {canEdit && !adding ? (
-        <button type="button" className="inline-flex w-fit items-center gap-1 text-[12.5px] font-semibold text-muted hover:text-gold-bright" onClick={() => setAdding(true)}>
+        <button type="button" className="inline-flex w-fit items-center gap-1 text-sm font-semibold text-muted hover:text-gold-bright" onClick={() => setAdding(true)}>
           <Plus aria-hidden="true" size={14} />Ավելացնել հղում
         </button>
       ) : null}
@@ -63,11 +63,11 @@ export function RuleLinks({ topic, ruleId, links, canEdit }: { topic: string; ru
           <input className={fieldControl} name="title" maxLength={120} placeholder="Անուն (օր.՝ տեսանյութ Հաղորդության մասին)" aria-label="Հղման անունը" />
           <span className="flex gap-2">
             <button type="submit" className={primaryButton} disabled={busy}>Պահել</button>
-            <button type="button" className="rounded-button px-3.5 py-2 text-[13.5px] text-muted" onClick={() => { setAdding(false); setError(""); }}>Չեղարկել</button>
+            <button type="button" className="rounded-button px-3.5 py-2 text-sm text-muted" onClick={() => { setAdding(false); setError(""); }}>Չեղարկել</button>
           </span>
         </form>
       ) : null}
-      {error ? <span className="text-[12.5px] text-danger" role="alert">{error}</span> : null}
+      {error ? <span className="text-sm text-danger" role="alert">{error}</span> : null}
     </div>
   );
 }
@@ -80,15 +80,15 @@ export function RuleMore({ rule }: { rule: EtiquetteRule }) {
   if (!rule.more?.length) return null;
   return (
     <details className="group/more rounded-button border border-[rgb(150_110_50/18%)]">
-      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-3.5 py-2 text-[14px] font-semibold text-gold-bright [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-3.5 py-2 text-sm font-semibold text-gold-bright [&::-webkit-details-marker]:hidden">
         Ավելին՝ ծագումը, խորհուրդը, հարցեր
         <ChevronDown className="shrink-0 transition-transform group-open/more:rotate-180" aria-hidden="true" size={16} />
       </summary>
       <div className="grid gap-4 px-3.5 pt-1 pb-3.5">
         {rule.more.map((part) => (
           <section key={part.title} className="grid gap-1.5">
-            <h3 className="m-0 text-[14.5px] font-semibold text-ink">{part.title}</h3>
-            <p className="reading-body m-0 whitespace-pre-line text-[14.5px] leading-[1.7] text-ink">{part.text}</p>
+            <h3 className="m-0 text-sm font-semibold text-ink">{part.title}</h3>
+            <p className="reading-body m-0 whitespace-pre-line text-sm leading-[1.7] text-ink">{part.text}</p>
           </section>
         ))}
       </div>
@@ -106,9 +106,9 @@ export function RuleItem({ rule, first, open, icon, children }: { rule: Etiquett
   }, [open]);
   return (
     <details ref={ref} id={rule.id} className={`group scroll-mt-24 ${first ? "" : divider}`}>
-      <summary onClick={onSummaryClick} className="paper-row flex min-h-[56px] cursor-pointer list-none items-center gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
+      <summary onClick={onSummaryClick} className="paper-row flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
         {icon}
-        <span className="flex-1 text-[15.5px] leading-snug font-semibold text-ink">{rule.title}</span>
+        <span className="flex-1 text-body-sm leading-snug font-semibold text-ink">{rule.title}</span>
         <ChevronDown className="disclosure-chevron" aria-hidden="true" size={18} />
       </summary>
       <div className="grid gap-2.5 px-4 pb-4 pl-[50px]">{children}</div>

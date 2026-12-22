@@ -2,6 +2,7 @@ import { env } from "cloudflare:workers";
 import { ChevronDown } from "lucide-react";
 import { Link, redirect } from "react-router";
 import type { Route } from "./+types/church-when-item";
+import { ChurchHero } from "../components/church/church-hero";
 import { SituationSteps } from "../components/church/situation-steps";
 import { useChurchSearchSheet } from "../components/church-search";
 import { SourceNote } from "../components/etiquette-ui";
@@ -38,13 +39,13 @@ export function meta({ loaderData }: Route.MetaArgs) {
   });
 }
 
-const h2 = "m-0 text-sm font-semibold text-muted";
+const h2 = "m-0 px-1 text-sm font-semibold text-gold";
 
 /** Մեկ իրավիճակ՝ քայլերը (SituationSteps), հետո իր հարցերը և կապված էջերը։ */
 function SituationBlock({ item }: { item: Situation }) {
   return (
     <div className="grid gap-4">
-      <SituationSteps item={item} level={1} />
+      <SituationSteps item={item} standalone />
       {item.faq?.length ? (
         <section className="grid gap-1.5">
           <h2 className={h2}>Հաճախ տրվող հարցեր</h2>
@@ -56,7 +57,7 @@ function SituationBlock({ item }: { item: Situation }) {
                     <span className="min-w-0 flex-1 text-base leading-snug font-semibold text-ink">{faq.q}</span>
                     <ChevronDown className="disclosure-chevron" aria-hidden="true" size={17} />
                   </summary>
-                  <div className="grid gap-2 px-4 pb-3"><TextWithLists className="reading-body text-base leading-[1.6] text-ink" text={faq.a} /></div>
+                  <div className="grid gap-2 px-4 pb-3"><TextWithLists className="reading-body text-base leading-relaxed text-ink" text={faq.a} /></div>
                 </details>
               </li>
             ))}
@@ -84,7 +85,8 @@ export default function ChurchWhenItem({ loaderData }: Route.ComponentProps) {
       <SiteNav />
       <PageHeader backTo="/church" backLabel={CHURCH_TITLE} title="" onSearch={search.open} />
       {search.sheet}
-      <div className="mt-3"><SituationBlock item={item} /></div>
+      <ChurchHero title={item.title} intro={item.short} />
+      <div className="mt-6"><SituationBlock item={item} /></div>
       <SourceNote />
     </PageShell>
   );
