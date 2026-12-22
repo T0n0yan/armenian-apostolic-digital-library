@@ -99,9 +99,17 @@
 [data-upright="true"] .v3-hero-title { top: calc(var(--fy) + var(--ph) / 2); transform: none; }
 
 /* Սլայդ ↔ ցանկ. նկարն ու վերնագիրը սահում են 3D-ով, մնացած տեքստը մարում և հայտնվում է (միայն opacity և transform) */
+/* Ամեն մասը մեկ պարզ շերտ է. ներդրված մարումները և կլոր կտրվածքը առաջին այցին կանգնեցնում էին շարժումը (տես ARCHITECTURE, սահունություն) */
+.v3-front[data-fade] :is(.v3-edge, .v3-clip, .v3-move) { will-change: auto; }
+.v3-front[data-fade] .v3-clip, .v3-front[data-fade] .v3-mask { overflow: visible; }
 .v3-front[data-fade="out"] { animation: v3-leave .28s ease-out forwards; }
-.v3-front[data-fade="in"] { animation: v3-fade .5s ease-out .4s backwards; }
-.v3-front[data-fade="in"] :is(.v3-rows > li, .v3-when-page li) { animation: v3-row .55s cubic-bezier(.2, .7, .2, 1) calc(.38s + var(--at) * .04s) backwards; }
+.v3-front[data-kind="deck"][data-fade="in"], .v3-front[data-fade="in"] > .v3-clip > .v3-head { animation: v3-fade .5s ease-out .4s backwards; }
+.v3-front[data-fade="in"] .v3-shelf .v3-text { animation: v3-fade .45s ease-out .45s backwards; }
+.v3-front[data-fade] .v3-rows { overflow: visible; isolation: auto; border-color: transparent; background: none; box-shadow: none; }
+.v3-front[data-fade] .v3-rows > li { background: var(--card-bg); }
+.v3-front[data-fade] .v3-rows > li:first-child { border-radius: var(--radius-card) var(--radius-card) 0 0; }
+.v3-front[data-fade] .v3-rows > li:last-child { border-radius: 0 0 var(--radius-card) var(--radius-card); }
+.v3-front[data-fade="in"] .v3-rows > li { animation: v3-row .5s cubic-bezier(.2, .7, .2, 1) calc(.36s + var(--at) * .035s) backwards; }
 @keyframes v3-leave { to { opacity: 0; } }
 @keyframes v3-row { from { opacity: 0; transform: translateY(1.6rem); } }
 

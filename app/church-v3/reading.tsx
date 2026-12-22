@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { startTransition, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { ChevronDown } from "lucide-react";
 import { Link } from "react-router";
 import { paintTitle } from "./art";
@@ -27,7 +27,7 @@ export function Reading({ view, decks, go, search, leaving, late, first }: { vie
   const [full, setFull] = useState(!late);
   useEffect(() => {
     if (full) return;
-    const timer = window.setTimeout(() => setFull(true), 120);
+    const timer = window.setTimeout(() => startTransition(() => setFull(true)), 120);
     return () => window.clearTimeout(timer);
   }, [full]);
 
