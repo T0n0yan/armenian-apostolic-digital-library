@@ -172,7 +172,7 @@ export function Experience({ decks, moments, topic, route }: { decks: Decks; mom
     land: (by) => pick((director.current?.at ?? view.index) + by),
     pull: (units) => director.current?.scrollBy(units),
     drag: (pixels) => director.current?.drag(pixels),
-    release: () => { if (director.current) pick(director.current.release()); },
+    release: (speed) => { if (director.current) pick(director.current.release(speed)); },
     tap: (x, y) => {
       const at = director.current?.hit(x, y) ?? null;
       if (at === view.index) go(childView(view, decks)); else if (at !== null) pick(at);
