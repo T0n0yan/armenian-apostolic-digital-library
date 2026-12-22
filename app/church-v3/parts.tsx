@@ -9,11 +9,6 @@ import type { Decks, Slide, View } from "./types";
 
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
-/** Պատուհան, որի եզրը շարժում է director-ը (տես apply)։ */
-export function Edge({ clip, children }: { clip: string; children: ReactNode }) {
-  return clip === "all" ? <div className="v3-clip">{children}</div> : <div className="v3-edge" data-edge={clip}><div className="v3-clip">{children}</div></div>;
-}
-
 export type Go = (view: View) => void;
 
 export const slideOf = (view: View, decks: Decks) => decks[view.deck][view.index];
@@ -53,22 +48,10 @@ export function Picture({ slide, className, lazy, next, on }: { slide: Slide; cl
   return <canvas ref={canvas} className={className} data-on={on || undefined} style={next ? undefined : { background: slide.paint }} aria-hidden="true" />;
 }
 
-/** Տեքստի փոխարինում. հինը բարձրանում է, նորը գալիս է տակից (կամ հակառակը)։ */
-function Swap({ index, children }: { index: number; children: (index: number) => ReactNode }) {
-  const [state, setState] = useState<{ now: number; before: number | null }>({ now: index, before: null });
-  if (state.now !== index) setState({ now: index, before: state.now });
-  useEffect(() => {
-    if (state.before === null) return;
-    const timer = window.setTimeout(() => setState((value) => ({ ...value, before: null })), 900);
-    return () => window.clearTimeout(timer);
-  }, [state]);
-  const [moved, setMoved] = useState(false);
-  if (state.before !== null && !moved) setMoved(true);
-  const down = state.before === null || state.now > state.before;
-  return <div className="v3-swap" data-way={down ? "next" : "back"}>
-    {[state.before, state.now].map((at) => at === null ? null : (
-      <div key={at} className={at === state.now ? (moved ? "v3-in" : "v3-still") : "v3-out"} aria-hidden={at === state.now ? undefined : true}>{children(at)}</div>
-    ))}
+/** Բոլոր սլայդերի տեքստերը մեկ տեղում. որն է երևում և որքան, ամեն կադր որոշում է director-ը (apply)։ */
+function Slides({ index, count, children }: { index: number; count: number; children: (index: number) => ReactNode }) {
+  return <div className="v3-slides">
+    {Array.from({ length: count }, (_, at) => <div key={at} className="v3-slide" data-slide={at} data-now={at === index || undefined} aria-hidden={at === index ? undefined : true}>{children(at)}</div>)}
   </div>;
 }
 
@@ -76,7 +59,7 @@ export function Title({ slide, solid, hero }: { slide: Slide; solid: boolean; he
   // Երկու շերտից իսկական վերնագիրը (h1) վերևինն է. 3D ռեժիմում այն թափանցիկ է, իսկ տառերը նկարում է շարժիչը
   const Tag = solid ? "div" : "h1";
   return <Tag className={`v3-title ${solid ? "v3-solid" : "v3-outline"}`} aria-hidden={solid || undefined} data-hero={hero || undefined}>
-    <span className="v3-mask"><span className="v3-move">{slide.title}</span></span>
+    {slide.title}
   </Tag>;
 }
 
@@ -91,52 +74,48 @@ export function Head({ view, decks, go, search }: { view: View; decks: Decks; go
   </header>;
 }
 
-type LayerProps = { view: View; decks: Decks; go: Go; search?: () => void; clip: "all" | "covered" | "rest"; axis: "x" | "y"; pick?: (index: number) => void; fade?: "in" | "out"; inner?: ReactNode };
+type LayerProps = { view: View; decks: Decks; go: Go; search?: () => void; pick?: (index: number) => void; fade?: "in" | "out" | "gone"; inner?: ReactNode };
 
-/** Նկարների տակի շերտ. լիքը վերնագիր։ Ֆոն չունի. երևում է կայքի մագաղաթը։ */
-export function Back({ view, decks, clip, axis }: LayerProps) {
+/** Նկարների տակի շերտ (միայն առանց 3D-ի). լիքը վերնագիր։ Ֆոն չունի. երևում է կայքի մագաղաթը։ */
+export function Back({ view, decks, fade }: LayerProps) {
   if (view.kind === "list" || view.kind === "when") return null;
-  const slide = slideOf(view, decks);
-  return <div className="v3-layer" data-clip={clip} data-axis={axis} data-kind={view.kind}>
-    <div className="v3-clip">
-      {view.kind === "deck"
-        ? <div className="v3-copy"><Swap index={view.index}>{(at) => <Title slide={decks[view.deck][at]} solid />}</Swap></div>
-        : <div className="v3-hero-title"><Title slide={slide} solid hero /></div>}
-    </div>
+  const deck = decks[view.deck];
+  return <div className="v3-layer" data-kind={view.kind} data-fade={fade}>
+    {view.kind === "deck"
+      ? <div className="v3-copy"><Slides index={view.index} count={deck.length}>{(at) => <Title slide={deck[at]} solid />}</Slides></div>
+      : <div className="v3-hero-title"><Title slide={slideOf(view, decks)} solid hero /></div>}
   </div>;
 }
 
 /** Նկարների վրայի շերտ. վերնագրի եզրագիծ, տեքստ, հղում, կետեր։ */
-export function Front({ view, decks, go, search, clip, axis, pick, plain, fade, inner }: LayerProps & { plain?: boolean }) {
+export function Front({ view, decks, go, search, pick, plain, fade, inner }: LayerProps & { plain?: boolean }) {
+  const head = <Head view={view} decks={decks} go={go} search={search} />;
   if (view.kind === "list" || view.kind === "when") {
     return <div className="v3-layer v3-front" data-kind={view.kind} data-fade={fade} inert>
-      <Edge clip={clip}>
-        <div data-scrolled={viewPath(view, decks)}>{inner}</div>
-        <Head view={view} decks={decks} go={go} search={search} />
-      </Edge>
+      <div data-scrolled={viewPath(view, decks)}>{inner}</div>
+      {head}
     </div>;
   }
   const slide = slideOf(view, decks);
   const deck = decks[view.deck];
-  return <div className="v3-layer v3-front" data-axis={axis} data-kind={view.kind} data-fade={fade} inert={!pick}>
-    <Edge clip={clip}>
-      <Head view={view} decks={decks} go={go} search={search} />
-      {view.kind === "deck" ? <>
-        <div className="v3-copy" aria-live="polite"><Swap index={view.index}>{(at) => <>
+  return <div className="v3-layer v3-front" data-kind={view.kind} data-fade={fade} inert={!pick}>
+    {head}
+    {view.kind === "deck" ? <>
+      <div className="v3-copy" aria-live="polite">
+        <Slides index={view.index} count={deck.length}>{(at) => <>
           <Title slide={deck[at]} solid={false} />
-          <p className="v3-text"><span className="v3-mask"><span className="v3-move">{deck[at].text}</span></span></p>
-        </>}</Swap>
-          <p className="v3-open">
-            <GoLink className="v3-go" to={childView(view, decks)} decks={decks} go={go} aria-label={`Բացել՝ ${slide.title}`}><span>Բացել բաժինը</span><ArrowRight aria-hidden="true" /></GoLink>
-            <GoLink className="pill-link v3-when" to={{ kind: "when", deck: "", index: 0 }} decks={decks} go={go}>Ի՞նչ անել, երբ…</GoLink>
-          </p>
-        </div>
-        {plain ? <Card deck={deck} index={view.index} /> : null}
-        <nav className="v3-dots" aria-label="Սլայդեր">
-          {deck.map((item, at) => <button key={item.id} type="button" onClick={() => pick?.(at)} aria-label={item.title} aria-current={at === view.index ? "true" : undefined}><i /></button>)}
-        </nav>
-      </> : <><div className="v3-hero-title"><Title slide={slide} solid={false} hero /></div><Down /></>}
-    </Edge>
+          <p className="v3-text">{deck[at].text}</p>
+        </>}</Slides>
+        <p className="v3-open">
+          <GoLink className="v3-go" to={childView(view, decks)} decks={decks} go={go} aria-label={`Բացել՝ ${slide.title}`}><span>Բացել բաժինը</span><ArrowRight aria-hidden="true" /></GoLink>
+          <GoLink className="pill-link v3-when" to={{ kind: "when", deck: "", index: 0 }} decks={decks} go={go}>Ի՞նչ անել, երբ…</GoLink>
+        </p>
+      </div>
+      {plain ? <Card deck={deck} index={view.index} /> : null}
+      <nav className="v3-dots" aria-label="Սլայդեր">
+        {deck.map((item, at) => <button key={item.id} type="button" onClick={() => pick?.(at)} aria-label={item.title} aria-current={at === view.index ? "true" : undefined}><i data-dot /></button>)}
+      </nav>
+    </> : <><div className="v3-hero-title"><Title slide={slide} solid={false} hero /></div><Down /></>}
   </div>;
 }
 
@@ -159,11 +138,11 @@ export function Down({ onClick }: { onClick?: () => void }) {
 }
 
 /** Էջի վերջի «Հաջորդը». նկարը թեքված և մոխրագույն է, մինչև բացելը։ */
-export function Teaser({ view, decks, go, picture }: { view: View; decks: Decks; go: Go; picture: boolean }) {
+export function Teaser({ view, decks, go, picture, fade }: { view: View; decks: Decks; go: Go; picture: boolean; fade?: "out" }) {
   const next = nextRead(view, decks);
   const slide = slideOf(next, decks);
   return <GoLink className="v3-teaser" to={next} decks={decks} go={go}>
-    <span className="v3-teaser-in">
+    <span className="v3-teaser-in" data-fade={fade}>
       <span className="v3-teaser-label">Հաջորդը</span>
       {picture ? <Picture slide={slide} className="v3-figure v3-figure-next" lazy next /> : null}
       <span className="v3-teaser-title">{slide.title}</span>
