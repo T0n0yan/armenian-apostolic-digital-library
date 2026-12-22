@@ -1,10 +1,13 @@
-type Rgb = [number, number, number];
+export type Rgb = [number, number, number];
 
-export const rgb = (hex: string): Rgb => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16) / 255) as Rgb;
-const hexOf = (color: number[]) => `#${color.map((part) => Math.round(Math.min(1, Math.max(0, part)) * 255).toString(16).padStart(2, "0")).join("")}`;
+/** #rrggbb կամ rgb(1 2 3) → 0…1։ */
+export function rgb(color: string): Rgb {
+  const parts = color.trim().startsWith("#") ? [1, 3, 5].map((at) => parseInt(color.trim().slice(at, at + 2), 16)) : (color.match(/[\d.]+/g) ?? ["0", "0", "0"]).slice(0, 3).map(Number);
+  return parts.map((part) => part / 255) as Rgb;
+}
 
-export function luminance(hex: string) {
-  const [r, g, b] = rgb(hex).map((part) => (part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4));
+export function luminance(color: string) {
+  const [r, g, b] = rgb(color).map((part) => (part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4));
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
@@ -13,27 +16,15 @@ export function contrast(a: string, b: string) {
   return (high + 0.05) / (low + 0.05);
 }
 
-/** Ընթեռնելի տեքստի գույնը տվյալ ֆոնի վրա։ */
-export const inkOn = (hex: string) => (contrast(hex, "#ffffff") >= contrast(hex, "#1b1510") ? "#ffffff" : "#1b1510");
+/** Նկարի վրայի տեքստը և եզրագիծը. նկարները երկու թեմայում էլ նույնն են, դրա համար սա չի փոխվում։ */
+export const CREAM = "#fff6e2";
 
-/** Գույնի երանգը պտտել աստիճաններով, առանց պայծառությունը փոխելու։ */
-export function shiftHue(hex: string, degrees: number) {
-  const angle = (degrees * Math.PI) / 180;
-  const cos = Math.cos(angle);
-  const sin = Math.sin(angle);
-  const [r, g, b] = rgb(hex);
-  return hexOf([
-    r * (0.213 + cos * 0.787 - sin * 0.213) + g * (0.715 - cos * 0.715 - sin * 0.715) + b * (0.072 - cos * 0.072 + sin * 0.928),
-    r * (0.213 - cos * 0.213 + sin * 0.143) + g * (0.715 + cos * 0.285 + sin * 0.14) + b * (0.072 - cos * 0.072 - sin * 0.283),
-    r * (0.213 - cos * 0.213 - sin * 0.787) + g * (0.715 - cos * 0.715 + sin * 0.715) + b * (0.072 + cos * 0.928 + sin * 0.072),
-  ]);
+/** Կայքի գույները հիմիկվա թեմայով (app.css), որ 3D-ն և HTML-ը նույնը լինեն։ */
+export type Palette = { ink: string; gold: string; sheet: string; edge: string };
+export function readPalette(): Palette {
+  const style = getComputedStyle(document.documentElement);
+  const value = (name: string, spare: string) => style.getPropertyValue(name).trim() || spare;
+  return { ink: value("--ink", "#2e2116"), gold: value("--gold-bright", "#7a5010"), sheet: value("--sheet-bg", "rgb(252 247 234)"), edge: value("--field-border", "rgb(140 100 40 / 30%)") };
 }
 
-/** Ներկերից այն, որն ամենաշատն է տարբերվում ֆոներից. `turn`-ը հարևան սլայդերին տարբեր գույն է տալիս։ */
-export function farthest(paints: string[], from: readonly string[], turn: number) {
-  const away = (paint: string) => Math.min(...from.map((other) => Math.hypot(...rgb(paint).map((part, at) => part - rgb(other)[at]))));
-  const ranked = [...paints].sort((a, b) => away(b) - away(a)).slice(0, 4);
-  return ranked[turn % ranked.length];
-}
-
-// Ինչ է անում այս ֆայլը. v3-ի գույների հաշվարկները (տեքստի գույն ֆոնի վրա, երանգ, տարբերվող ներկ)։
+// Ինչ է անում այս ֆայլը. v3-ի գույները՝ վերցված կայքի թեմայից, և տեքստի ընթեռնելիության հաշվարկը։

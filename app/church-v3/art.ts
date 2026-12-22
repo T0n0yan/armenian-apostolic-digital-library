@@ -1,7 +1,8 @@
 // Այն, ինչ 3D շարժիչը ցույց է տալիս՝ պատրաստված որպես պատկեր (նկար, վերնագիր, եզրագիծ, քարտ)։
 // Նկարում ենք պրոցեսորով (willReadFrequently). վիդեոքարտի առաջին պատրաստումը հենց դա էր կանգնեցնում անցումները։
-import { cardSize, titleStyle, type Layout } from "./layout";
-import { PICTURE, paintPicture } from "./placeholder";
+import { CREAM, type Palette } from "./color";
+import { cardSize, RADIUS, titleStyle, type Layout } from "./layout";
+import { PICTURE, paintPicture, roundBox } from "./placeholder";
 import type { Slide } from "./types";
 
 /** p = նկար, s = լիքը վերնագիր, o = վերնագրի եզրագիծ, c = քարտ։ */
@@ -45,16 +46,19 @@ export function paintTitle(canvas: HTMLCanvasElement, slide: Slide, layout: Layo
   return art;
 }
 
-function paintCard(canvas: HTMLCanvasElement, slide: Slide, layout: Layout, ratio: number): Art {
+function paintCard(canvas: HTMLCanvasElement, slide: Slide, layout: Layout, ratio: number, palette: Palette): Art {
   const { width, height, border } = cardSize(layout);
   canvas.width = Math.round(width * ratio);
   canvas.height = Math.round(height * ratio);
   const pen = softPen(canvas)!;
   pen.scale(ratio, ratio);
-  pen.fillStyle = slide.accent;
+  pen.fillStyle = palette.sheet;
   pen.fillRect(0, 0, width, height);
-  pen.fillStyle = slide.paint;
-  pen.fillRect(border, border, width - border * 2, height - border * 2);
+  pen.strokeStyle = palette.edge;
+  pen.lineWidth = border * 2;
+  pen.beginPath();
+  roundBox(pen, 0, 0, width, height, RADIUS);
+  pen.stroke();
   const big = `700 ${height * 0.27}px ${FONT}`;
   const small = `600 ${Math.max(12.5, height * 0.12)}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
   pen.font = big;
@@ -62,21 +66,22 @@ function paintCard(canvas: HTMLCanvasElement, slide: Slide, layout: Layout, rati
   pen.font = small;
   const gap = width * 0.05;
   const left = (width - first - gap - pen.measureText(slide.note).width) / 2;
-  pen.fillStyle = "#fff6e2";
+  pen.fillStyle = palette.ink;
   pen.textBaseline = "middle";
   pen.fillText(slide.note, left + first + gap, height / 2);
   pen.font = big;
+  pen.fillStyle = palette.gold;
   pen.fillText(slide.letter, left, height / 2);
   return { image: canvas, width, height, pad: 0, mask: false };
 }
 
-export function paintArt(kind: ArtKind, slide: Slide, layout: Layout, ratio: number): Art {
+export function paintArt(kind: ArtKind, slide: Slide, layout: Layout, ratio: number, palette: Palette): Art {
   const canvas = document.createElement("canvas");
   if (kind === "p") {
     paintPicture(canvas, slide, layout.plane.width * ratio * 1.1);
     return { image: canvas, width: PICTURE.width, height: PICTURE.height, pad: 0, mask: false };
   }
-  return kind === "c" ? paintCard(canvas, slide, layout, ratio) : paintTitle(canvas, slide, layout, kind === "o", "#fff", ratio);
+  return kind === "c" ? paintCard(canvas, slide, layout, ratio, palette) : paintTitle(canvas, slide, layout, kind === "o", CREAM, ratio);
 }
 
 // Ինչ է անում այս ֆայլը. պատրաստում է 3D շարժիչի պատկերները՝ նկար, վերնագիր, եզրագիծ, քարտ։

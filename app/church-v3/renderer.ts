@@ -4,18 +4,18 @@ import type { Art, ArtId } from "./art";
 import type { Layout, Pose } from "./layout";
 
 type Rgb = readonly [number, number, number];
-export type Plane = { id: ArtId; size: { width: number; height: number }; pose: Pose; along: [x: number, y: number]; turn: number; color: number; alpha: number; zoom: number; float: number; lit: number };
+export type Plane = { id: ArtId; size: { width: number; height: number }; pose: Pose; along: [x: number, y: number]; turn: number; color: number; alpha: number; zoom: number; float: number; lit: number; radius: number };
 /** `shift`՝ որքան է տեքստը սահած իր տուփից դուրս (-1 … 1)։ */
 export type Label = { id: ArtId; left: number; top: number; color: Rgb; shift: number };
 /** Որ մասում նկարել. ամբողջը, ծածկված մասը կամ մնացածը։ */
 export type Clip = "all" | "covered" | "rest";
-export type DrawLayer = { clip: Clip; planesClip?: Clip; fill: Rgb; bar?: Rgb; under: Label[]; planes: Plane[]; over: Label[] };
+export type DrawLayer = { clip: Clip; planesClip?: Clip; under: Label[]; planes: Plane[]; over: Label[] };
 export type Frame = { layers: DrawLayer[]; cover: number; axis: "x" | "y"; pointer: [number, number]; light: number };
 
 const PLANE_VERTEX = `
 attribute vec2 a;
 uniform mat4 uMatrix;
-uniform vec2 uSize;
+uniform highp vec2 uSize;
 uniform float uBend;
 varying vec2 vUv;
 void main() {
@@ -32,14 +32,19 @@ const PLANE_FRAGMENT = `
 precision highp float;
 uniform sampler2D uArt;
 uniform float uColor, uAlpha, uZoom, uShift, uLight, uReach;
-uniform vec2 uPointer;
+uniform vec2 uPointer, uSize;
+uniform float uRadius;
 varying vec2 vUv;
 void main() {
+  // Կլոր անկյուններ՝ ինչպես կայքի քարտերը
+  vec2 corner = abs(vUv - 0.5) * uSize - uSize * 0.5 + uRadius;
+  float inside = 1.0 - smoothstep(-0.6, 0.6, length(max(corner, 0.0)) - uRadius);
+  if (inside <= 0.0) discard;
   vec2 uv = (vUv - 0.5) / uZoom + 0.5 + vec2(0.0, uShift);
   vec3 c = texture2D(uArt, uv).rgb;
-  c = mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, uColor);
+  c = mix(dot(c, vec3(0.3, 0.59, 0.11)) * vec3(1.1, 1.0, 0.86), c, uColor); // տաք, թղթի երանգով մոխրագույն
   c += (1.0 - smoothstep(0.0, uReach, distance(gl_FragCoord.xy, uPointer))) * uLight;
-  gl_FragColor = vec4(c * uAlpha, uAlpha);
+  gl_FragColor = vec4(c, 1.0) * uAlpha * inside;
 }`;
 
 const LABEL_VERTEX = `
@@ -115,7 +120,7 @@ type Program = { program: WebGLProgram; at: Record<string, WebGLUniformLocation 
 type Stored = { texture: WebGLTexture; art: Omit<Art, "image"> };
 
 export function createRenderer(canvas: HTMLCanvasElement, paint: (id: ArtId) => Art | null) {
-  const options: WebGLContextAttributes = { alpha: false, antialias: true, depth: false, stencil: false, powerPreference: "high-performance" };
+  const options: WebGLContextAttributes = { alpha: true, antialias: true, depth: false, stencil: true, powerPreference: "high-performance" };
   const context = (canvas.getContext("webgl2", options) ?? canvas.getContext("webgl", options)) as WebGLRenderingContext | null;
   if (!context) return null;
   const gl = context;
@@ -142,7 +147,7 @@ export function createRenderer(canvas: HTMLCanvasElement, paint: (id: ArtId) => 
   }
 
   function setup() {
-    const first = build(PLANE_VERTEX, PLANE_FRAGMENT, ["uMatrix", "uSize", "uBend", "uColor", "uAlpha", "uZoom", "uShift", "uLight", "uReach", "uPointer"]);
+    const first = build(PLANE_VERTEX, PLANE_FRAGMENT, ["uMatrix", "uSize", "uBend", "uColor", "uAlpha", "uZoom", "uShift", "uLight", "uReach", "uPointer", "uRadius"]);
     const second = build(LABEL_VERTEX, LABEL_FRAGMENT, ["uBox", "uTint", "uShift"]);
     if (!first || !second) return false;
     planes = first;
@@ -154,6 +159,7 @@ export function createRenderer(canvas: HTMLCanvasElement, paint: (id: ArtId) => 
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     gl.enable(gl.BLEND);
+    gl.enable(gl.STENCIL_TEST);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
     stored = new Map();
@@ -197,8 +203,11 @@ export function createRenderer(canvas: HTMLCanvasElement, paint: (id: ArtId) => 
     return true;
   }
 
-  function drawLabels(list: Label[], layout: Layout) {
+  /** `onPlanes`՝ միայն նկարների վրա (եզրագիծը), թղթի վրա չի երևում։ */
+  function drawLabels(list: Label[], layout: Layout, onPlanes: boolean) {
     if (!list.length) return;
+    gl.stencilFunc(onPlanes ? gl.EQUAL : gl.ALWAYS, 1, 1);
+    gl.stencilOp(gl.KEEP, gl.KEEP, gl.KEEP);
     gl.useProgram(labels.program);
     for (const label of list) {
       const entry = artFor(label.id);
@@ -217,6 +226,8 @@ export function createRenderer(canvas: HTMLCanvasElement, paint: (id: ArtId) => 
 
   function drawPlanes(list: Plane[], layout: Layout, frame: Frame) {
     if (!list.length) return;
+    gl.stencilFunc(gl.ALWAYS, 1, 1);
+    gl.stencilOp(gl.KEEP, gl.KEEP, gl.REPLACE);
     gl.useProgram(planes.program);
     gl.uniform2f(planes.at.uPointer, frame.pointer[0] * ratio, (layout.height - frame.pointer[1]) * ratio);
     gl.uniform1f(planes.at.uReach, Math.max(canvas.width, canvas.height) * 0.4);
@@ -226,6 +237,7 @@ export function createRenderer(canvas: HTMLCanvasElement, paint: (id: ArtId) => 
       gl.bindTexture(gl.TEXTURE_2D, entry.texture);
       gl.uniformMatrix4fv(planes.at.uMatrix, false, planeMatrix(layout, plane));
       gl.uniform2f(planes.at.uSize, plane.size.width, plane.size.height);
+      gl.uniform1f(planes.at.uRadius, plane.radius);
       gl.uniform1f(planes.at.uBend, plane.pose.bend);
       gl.uniform1f(planes.at.uColor, plane.color);
       gl.uniform1f(planes.at.uAlpha, plane.alpha);
@@ -261,24 +273,14 @@ export function createRenderer(canvas: HTMLCanvasElement, paint: (id: ArtId) => 
     draw(layout: Layout, frame: Frame) {
       if (gl.isContextLost()) return;
       gl.viewport(0, 0, canvas.width, canvas.height);
+      // Դատարկ (թափանցիկ) canvas. տակից երևում է կայքի մագաղաթը կամ մութ ֆոնը
+      gl.disable(gl.SCISSOR_TEST);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
       for (const layer of frame.layers) {
-        if (limit(layer.clip, frame)) {
-          gl.clearColor(layer.fill[0], layer.fill[1], layer.fill[2], 1);
-          gl.clear(gl.COLOR_BUFFER_BIT);
-          drawLabels(layer.under, layout);
-        }
+        if (limit(layer.clip, frame)) drawLabels(layer.under, layout, false);
         if (limit(layer.planesClip ?? layer.clip, frame)) drawPlanes(layer.planes, layout, frame);
-        if (limit(layer.clip, frame)) drawLabels(layer.over, layout);
-        if (layer.bar && layout.bar && limit(layer.clip, frame)) {
-          const from = layer.clip === "rest" ? Math.round(canvas.width * frame.cover) : 0;
-          const to = Math.min(Math.round(layout.bar * ratio), layer.clip === "covered" ? Math.round(canvas.width * frame.cover) : canvas.width);
-          if (to > from) {
-            gl.enable(gl.SCISSOR_TEST);
-            gl.scissor(from, 0, to - from, canvas.height);
-            gl.clearColor(layer.bar[0], layer.bar[1], layer.bar[2], 1);
-            gl.clear(gl.COLOR_BUFFER_BIT);
-          }
-        }
+        if (limit(layer.clip, frame)) drawLabels(layer.over, layout, true);
       }
     },
   };

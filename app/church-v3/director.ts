@@ -1,7 +1,7 @@
 // v3-ի «ռեժիսորը». մեկ ժամացույցով շարժում է 3D նկարները և HTML-ի անցման գիծը, որ դրանք երբեք իրարից չշեղվեն։
 import { paintArt, type ArtId, type ArtKind } from "./art";
-import { inkOn, rgb } from "./color";
-import { cardPlace, cardSize, layoutFor, titlePlace, titleStyle, type Layout, type Pose } from "./layout";
+import { CREAM, readPalette, rgb, type Rgb } from "./color";
+import { cardPlace, cardSize, layoutFor, RADIUS, titlePlace, titleStyle, type Layout, type Pose } from "./layout";
 import { bezier, clamp, EASE, mix, smooth, stepSpring, type Spring } from "./motion";
 import { depth } from "./path";
 import { createRenderer, planeCorners, type DrawLayer, type Label, type Plane, type Renderer } from "./renderer";
@@ -10,15 +10,13 @@ import type { Decks, Slide, View } from "./types";
 type Tween = { from: number; to: number; start: number; length: number; ease: (t: number) => number; set: (value: number) => void };
 type Scene = { base: View; over: View | null; axis: "x" | "y" };
 
-type Rgb = [number, number, number];
-/** Ինչ է երևում սլայդերի էկրանում հիմա. վերնագիր, ֆոն, քարտ՝ իրենց փոփոխության ընթացքով։ */
-type Face = { now: number; before: number | null; way: number; since: number; bg: Rgb; accent: Rgb; fromBg: Rgb; fromAccent: Rgb; turns: number; fromAngle: number; sides: [number, number] };
+/** Ինչ է երևում սլայդերի էկրանում հիմա. վերնագիր և քարտ՝ իրենց փոփոխության ընթացքով։ */
+type Face = { now: number; before: number | null; way: number; since: number; turns: number; fromAngle: number; sides: [number, number] };
 
 const COMING = bezier(0.2, 0.7, 0.2, 1);
 const GOING = bezier(0.5, 0, 0.7, 0.4);
-const FADING = bezier(0, 0, 0.58, 1);
 const CHANGE = 1100;
-const fade = (a: Rgb, b: Rgb, t: number) => a.map((part, at) => mix(part, b[at], t)) as Rgb;
+const cream = rgb(CREAM);
 const WIPE = 1000;
 const IDLE_AFTER = 14_000;
 
@@ -45,6 +43,9 @@ export class Director {
   private pointer: [number, number] = [-9999, -9999];
   private light = 0;
   private lightTarget = 0;
+  private palette = readPalette();
+  private ink = rgb(this.palette.ink);
+  private fold: HTMLElement | null = null;
   private quality = 2;
   private slow = 0;
   private run = 0;
@@ -65,7 +66,7 @@ export class Director {
     this.pose = view.kind === "read" ? 1 : 0;
     this.renderer = createRenderer(canvas, (id) => {
       const slide = this.slides.get(id.slice(2));
-      return slide ? paintArt(id[0] as ArtKind, slide, this.layout, this.ratio) : null;
+      return slide ? paintArt(id[0] as ArtKind, slide, this.layout, this.ratio, this.palette) : null;
     });
     onEngine(Boolean(this.renderer));
     canvas.addEventListener("webglcontextlost", this.onLost);
@@ -103,27 +104,23 @@ export class Director {
     let face = this.faces.get(deck);
     if (!face) {
       const now = this.spring(deck).target;
-      const [bg, accent] = [rgb(this.decks[deck][now].bg), rgb(this.decks[deck][now].accent)];
-      this.faces.set(deck, face = { now, before: null, way: 1, since: -1e9, bg, accent, fromBg: bg, fromAccent: accent, turns: 0, fromAngle: 0, sides: [now, now] });
+      this.faces.set(deck, face = { now, before: null, way: 1, since: -1e9, turns: 0, fromAngle: 0, sides: [now, now] });
     }
     return face;
   }
 
-  /** Նոր սլայդ. վերնագիրը, ֆոնը և քարտը սկսում են փոխվել այնտեղից, որտեղ հիմա են։ */
+  /** Նոր սլայդ. վերնագիրը և քարտը սկսում են փոխվել այնտեղից, որտեղ հիմա են։ */
   private change(deck: string, index: number) {
     const face = this.face(deck);
     if (face.now === index) return;
     const now = performance.now();
     const past = now - face.since;
-    const fading = FADING(clamp(past / 650));
-    const slide = this.decks[deck][index];
     const way = Math.sign(index - face.now);
     const turns = face.turns + way;
     const sides: [number, number] = [...face.sides];
     sides[Math.abs(turns) % 2] = index;
     this.faces.set(deck, {
-      now: index, before: face.now, way, since: now, bg: rgb(slide.bg), accent: rgb(slide.accent),
-      fromBg: fade(face.fromBg, face.bg, fading), fromAccent: fade(face.fromAccent, face.accent, fading),
+      now: index, before: face.now, way, since: now,
       turns, fromAngle: mix(face.fromAngle, face.turns * Math.PI, EASE.wipe(clamp(past / 1050))), sides,
     });
   }
@@ -136,13 +133,22 @@ export class Director {
     this.layout = this.measure();
     if (before.width !== width || before.height !== height || before.rem !== this.layout.rem) this.renderer?.keep((id) => id[0] === "p" && before.plane.width === this.layout.plane.width);
     this.fill = true;
-    const { plane, flat, bar, top, upright } = this.layout;
+    const { plane, flat, side, top, upright } = this.layout;
     const page = this.host.parentElement ?? this.host;
-    const css = { "--w": width, "--h": height, "--pw": plane.width, "--ph": plane.height, "--fy": height / 2 - flat.y, "--bar": bar, "--picture-top": top };
+    const css = { "--w": width, "--h": height, "--pw": plane.width, "--ph": plane.height, "--fy": height / 2 - flat.y, "--side": side, "--tw": titleStyle("Ա", this.layout).width, "--picture-top": top };
     for (const [name, value] of Object.entries(css)) page.style.setProperty(name, `${value}px`);
     page.dataset.upright = String(upright);
     this.renderer?.resize(this.layout, this.ratio);
     this.cover = this.scene.over ? this.cover : 0;
+    this.wake();
+  }
+
+  /** Թեման փոխվեց (բաց/մութ). նոր գույներով նկարել։ */
+  recolor() {
+    this.palette = readPalette();
+    this.ink = rgb(this.palette.ink);
+    this.renderer?.keep((id) => id[0] !== "c");
+    this.fill = true;
     this.wake();
   }
 
@@ -204,10 +210,10 @@ export class Director {
     else landing.target = to.index;
     if (this.face(to.deck).now !== to.index) this.faces.delete(to.deck);
     this.edges = [...this.host.querySelectorAll<HTMLElement>("[data-edge]")].map((outer) => ({ clip: outer.dataset.edge!, outer, inner: outer.firstElementChild as HTMLElement }));
+    this.fold = this.host.querySelector<HTMLElement>("[data-fold]");
     const over = goingIn || next ? to : from;
     this.scene = { base: next || goingIn ? from : to, over, axis: next ? "y" : "x" };
-    const start = next ? 0 : this.layout.bar / this.layout.width;
-    const [a, b] = over === to ? [start, 1] : [1, start];
+    const [a, b] = over === to ? [0, 1] : [1, 0];
     this.cover = a;
     this.teaser = next ? 1 : 0;
     this.pose = from.kind === "read" ? 1 : 0;
@@ -344,6 +350,10 @@ export class Director {
       outer.style.transform = `translate${axis}(${move}px)`;
       inner.style.transform = `translate${axis}(${-move}px)`;
     }
+    if (this.fold) {
+      this.fold.style.transform = sideways ? `translateX(${this.cover * width}px)` : `translateY(${(1 - this.cover) * height}px)`;
+      this.fold.style.opacity = String(clamp(Math.min(this.cover, 1 - this.cover) * 14));
+    }
     if (!this.renderer) this.host.style.setProperty("--cover", this.cover.toFixed(4));
   }
 
@@ -356,8 +366,8 @@ export class Director {
     if (!over) layers.push(this.layer(base, "all", now));
     else if (axis === "x") layers.push(this.layer(base, "rest", now), this.layer(over, "covered", now));
     else {
-      // «Հաջորդը». տակը՝ նոր էջի բաց գույնը, ներքևից բարձրանում է մուգը, նկարը մեկն է երկուսի վրա
-      layers.push({ clip: "rest", fill: rgb(this.decks[over.deck][over.index].bg), under: [], planes: [], over: [] }, { ...this.layer(over, "covered", now), planesClip: "all" });
+      // «Հաջորդը». նոր էջը բարձրանում է ներքևից, նկարը մեկն է երկուսի վրա
+      layers.push({ ...this.layer(over, "covered", now), planesClip: "all" });
     }
     this.renderer.draw(this.layout, { layers, cover: this.cover, axis, pointer: this.pointer, light: this.light });
   }
@@ -366,21 +376,19 @@ export class Director {
     const planes = this.ribbon(view, now).filter((plane): plane is Plane => Boolean(plane)).reverse();
     if (view.kind === "read") {
       const slide = this.decks[view.deck][view.index];
-      const ink = rgb(inkOn(slide.accent));
-      return { clip, fill: rgb(slide.accent), under: [this.title("s", slide, ink, 0)], planes, over: [this.title("o", slide, ink, 0)] };
+      return { clip, under: [this.title("s", slide, this.ink, 0)], planes, over: [this.title("o", slide, cream, 0)] };
     }
     const face = this.face(view.deck);
     const deck = this.decks[view.deck];
     const past = this.still ? 1e9 : now - face.since;
-    const fading = FADING(clamp(past / 650));
-    const accent = fade(face.fromAccent, face.accent, fading);
     const titles = (kind: "s" | "o") => {
-      const list = [this.title(kind, deck[face.now], accent, face.before === null ? 0 : -face.way * (1 - COMING(clamp((past - 160) / 720))))];
-      if (face.before !== null && past < 450) list.push(this.title(kind, deck[face.before], accent, face.way * GOING(clamp(past / 450))));
+      const color = kind === "s" ? this.ink : cream;
+      const list = [this.title(kind, deck[face.now], color, face.before === null ? 0 : -face.way * (1 - COMING(clamp((past - 160) / 720))))];
+      if (face.before !== null && past < 450) list.push(this.title(kind, deck[face.before], color, face.way * GOING(clamp(past / 450))));
       return list;
     };
     planes.push(...this.card(view.deck, face, past));
-    return { clip, fill: fade(face.fromBg, face.bg, fading), bar: accent, under: titles("s"), planes, over: titles("o") };
+    return { clip, under: titles("s"), planes, over: titles("o") };
   }
 
   private title(kind: "s" | "o", slide: Slide, color: Rgb, shift: number): Label {
@@ -396,7 +404,7 @@ export class Director {
     const angle = mix(face.fromAngle, face.turns * Math.PI, EASE.wipe(clamp(past / 1050)));
     const side = Math.abs(Math.round(angle / Math.PI)) % 2;
     const pose: Pose = { x: place.x, y: place.y, z: 0, rx: -(angle - Math.round(angle / Math.PI) * Math.PI), ry: 0, rz: 0, bend: 0, scale: 1 };
-    return [{ id: `c:${this.decks[deck][face.sides[side]].id}`, size: cardSize(this.layout), pose, along: [0, 0], turn: 0, color: 1, alpha: 1, zoom: 1, float: 0, lit: 0 }];
+    return [{ id: `c:${this.decks[deck][face.sides[side]].id}`, size: cardSize(this.layout), pose, along: [0, 0], turn: 0, color: 1, alpha: 1, zoom: 1, float: 0, lit: 0, radius: RADIUS }];
   }
 
   private ribbon(view: View, now = performance.now()): (Plane | null)[] {
@@ -423,6 +431,7 @@ export class Director {
         id: `p:${slide.id}`,
         size: layout.plane,
         lit: 1,
+        radius: RADIUS,
         pose: this.teaser ? { ...group, scale: group.scale * mix(1, 0.85, this.teaser) } : group,
         along: layout.upright ? [away * gap, drift] : [0, -away * gap + drift],
         turn: this.teaser * 0.1,
