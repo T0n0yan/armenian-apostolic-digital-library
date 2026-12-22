@@ -11,7 +11,7 @@ import { applyTextEdits, type TextEdits } from "../utils/content-edits";
 import "./vessels.css";
 import type { VesselViewer } from "./viewer";
 
-const share = "inline-flex w-fit items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-semibold text-gold-bright hover:bg-[rgb(217_181_111/12%)]";
+const share = "inline-flex w-fit items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[0.8125rem] font-semibold text-gold-bright hover:bg-[rgb(217_181_111/12%)]";
 const isVessel = (value: string | null): value is VesselId => !!value && VESSEL_GROUPS.some((item) => item.variants.some((variant) => variant.id === value));
 /** Ընտրված առարկան հասցեում (?item=), առանց էջը վերաբեռնելու. այդ հղումով ուղարկվածը բացում է հենց այն։ */
 const remember = (next: VesselId) => {
@@ -80,7 +80,7 @@ export function VesselsGallery({ edits }: { edits?: TextEdits }) {
           <div ref={hostRef} className="absolute inset-0" />
         )}
         {loading ? (
-          <div className="vessel-loading absolute inset-0 z-[1] grid place-content-center justify-items-center gap-3 text-[14px] font-semibold text-[#f3e6cc]" role="status" aria-live="polite">
+          <div className="vessel-loading absolute inset-0 z-[1] grid place-content-center justify-items-center gap-3 text-[0.875rem] font-semibold text-[#f3e6cc]" role="status" aria-live="polite">
             <span className="vessel-spinner" aria-hidden="true" />
             <span>{group.title}՝ բեռնվում է…</span>
           </div>
@@ -103,7 +103,7 @@ export function VesselsGallery({ edits }: { edits?: TextEdits }) {
             </button>
           </div>
         ) : null}
-        <p className="vessel-hint pointer-events-none absolute bottom-3 left-3 m-0 max-w-[55%] text-[11.5px] leading-snug text-[rgb(243_230_204/70%)]">Պտտեք մատով աջ ու ձախ, մեծացնել՝ լիէկրանում</p>
+        <p className="vessel-hint pointer-events-none absolute bottom-3 left-3 m-0 max-w-[55%] text-[0.7188rem] leading-snug text-[rgb(243_230_204/70%)]">Պտտեք մատով աջ ու ձախ, մեծացնել՝ լիէկրանում</p>
       </div>
 
       {/* Մի քանի մոդել ունեցող առարկայի տարբերակները (մասնատուփ, խաչվառ) */}
@@ -121,14 +121,14 @@ export function VesselsGallery({ edits }: { edits?: TextEdits }) {
           <button key={item.key} type="button" role="tab" aria-selected={item.key === groupKey} onClick={() => pick(item.key)}
             className={`paper-card grid w-[106px] shrink-0 cursor-pointer justify-items-center gap-1 rounded-button p-1.5 ${item.key === groupKey ? "chip-on -translate-y-0.5 outline-2 -outline-offset-2 outline-gold/75" : ""}`}>
             <img className="h-[72px] w-full object-contain" src={item.variants[0].thumb} alt="" loading="lazy" decoding="async" />
-            <span className={`line-clamp-2 text-center text-[11.5px] leading-tight font-semibold ${item.key === groupKey ? "text-gold-bright" : "text-ink"}`}>{item.title}</span>
+            <span className={`line-clamp-2 text-center text-[0.7188rem] leading-tight font-semibold ${item.key === groupKey ? "text-gold-bright" : "text-ink"}`}>{item.title}</span>
           </button>
         ))}
       </div>
 
       <div className="paper-panel rounded-card grid gap-1.5 px-4 py-3">
-        <h3 className="m-0 font-noto text-[18px] font-semibold text-ink">{group.title}</h3>
-        <p className="reading-body m-0 text-[14.5px] leading-[1.65] text-ink">{group.text}</p>
+        <h3 className="m-0 font-noto text-[1.125rem] font-semibold text-ink">{group.title}</h3>
+        <p className="reading-body m-0 text-[0.9062rem] leading-[1.65] text-ink">{group.text}</p>
         <ShareButton className={share} pageUrl={`/church/symbols?item=${variant.id}`} label exact />
       </div>
     </section>
