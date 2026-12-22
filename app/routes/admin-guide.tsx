@@ -48,7 +48,7 @@ export async function action({ request, params }: Route.ActionArgs) {
   return { saved: true };
 }
 
-const small = "inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-full border border-edge bg-subtle px-3 text-[12.5px] font-bold text-ink disabled:opacity-40";
+const small = "inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-full border border-edge bg-subtle px-3 text-[0.7812rem] font-bold text-ink disabled:opacity-40";
 const area = `${fieldControl} min-h-[96px] resize-y leading-relaxed`;
 const PART_HINTS: Record<string, string> = { prepare: "Ինչ բերել, ինչպես պատրաստվել", steps: "Ինչ է կատարվում՝ հերթով", prayer: "Աղոթքի կամ արարողության տեքստը", why: "Իմաստը, Սուրբ Գրքի հղում", address: "Օր.՝ Դիմում են՝ «Օրհնեցե՛ք, Տե՛ր հայր»" };
 
@@ -118,7 +118,7 @@ export default function AdminGuide({ loaderData, actionData }: Route.ComponentPr
           {blocks.map((block, index) => (
             <section key={index} className={`${panelSection} grid gap-3`}>
               <div className="flex flex-wrap items-center gap-1.5">
-                <strong className="mr-auto text-[14px] text-muted">{index + 1}</strong>
+                <strong className="mr-auto text-[0.875rem] text-muted">{index + 1}</strong>
                 <button className={small} type="button" disabled={!index} onClick={() => setBlocks((old) => move(old, index, -1))} aria-label="Վեր"><ArrowUp aria-hidden="true" size={14} /></button>
                 <button className={small} type="button" disabled={index === blocks.length - 1} onClick={() => setBlocks((old) => move(old, index, 1))} aria-label="Վար"><ArrowDown aria-hidden="true" size={14} /></button>
                 <button className={small} type="button" onClick={() => { if (confirm("Ջնջե՞լ բլոկը")) setBlocks((old) => old.filter((_, i) => i !== index)); }}><Trash2 aria-hidden="true" size={14} />Ջնջել</button>
@@ -143,7 +143,7 @@ export default function AdminGuide({ loaderData, actionData }: Route.ComponentPr
               <label className={fieldLabel}>Մանրամասն (առանձին էջ)<textarea className={`${area} min-h-40`} value={block.more ?? ""} onChange={(event) => setBlock(index, { more: event.target.value })} /><span className={fieldHint}>«## Վերնագիր»՝ նոր մաս, «? Հարց»՝ նոր հարց (պատասխանը՝ հաջորդ տողերում), «Աղբյուր. …»՝ աղբյուր։ Լրացված լինելու դեպքում բլոկի տակ երևում է «Մանրամասն →»։</span></label>
               <LinksEditor links={block.links ?? []} onChange={(links) => setBlock(index, { links })} />
               {guide.body.blocks.some((saved) => saved.id === block.id) ? (
-                <div className="grid gap-1.5"><span className="text-[13px] font-[720]">Տեսանյութ</span><ChurchAudioUpload id={`gvideo-${guide.slug}--${block.id}`} audio={videos[`gvideo-${guide.slug}--${block.id}`] ?? null} video /></div>
+                <div className="grid gap-1.5"><span className="text-[0.8125rem] font-[720]">Տեսանյութ</span><ChurchAudioUpload id={`gvideo-${guide.slug}--${block.id}`} audio={videos[`gvideo-${guide.slug}--${block.id}`] ?? null} video /></div>
               ) : <p className={fieldHint}>Տեսանյութը՝ պահելուց հետո։</p>}
             </section>
           ))}
@@ -153,7 +153,7 @@ export default function AdminGuide({ loaderData, actionData }: Route.ComponentPr
           {faq.map((item, index) => (
             <section key={index} className={`${panelSection} grid gap-3`}>
               <div className="flex items-center gap-1.5">
-                <strong className="mr-auto text-[14px] text-muted">{index + 1}</strong>
+                <strong className="mr-auto text-[0.875rem] text-muted">{index + 1}</strong>
                 <button className={small} type="button" disabled={!index} onClick={() => setFaq((old) => move(old, index, -1))} aria-label="Վեր"><ArrowUp aria-hidden="true" size={14} /></button>
                 <button className={small} type="button" onClick={() => setFaq((old) => old.filter((_, i) => i !== index))}><Trash2 aria-hidden="true" size={14} />Ջնջել</button>
               </div>
@@ -166,9 +166,9 @@ export default function AdminGuide({ loaderData, actionData }: Route.ComponentPr
 
         <div className="paper-sheet sticky bottom-3 z-10 flex flex-wrap items-center gap-3 rounded-card p-3">
           <button className={primaryButton} type="submit" name="intent" value="save" disabled={busy}>{busy ? "Պահվում է…" : "Պահել"}</button>
-          <Link className="text-[13px] font-semibold text-gold-bright" to={guidePath(guide)}>Դիտել էջը</Link>
-          {actionData && "saved" in actionData ? <span className="text-[13px] text-success">✓ Պահված է</span> : null}
-          {actionData && "error" in actionData ? <span className="text-[13px] text-danger">{actionData.error}</span> : null}
+          <Link className="text-[0.8125rem] font-semibold text-gold-bright" to={guidePath(guide)}>Դիտել էջը</Link>
+          {actionData && "saved" in actionData ? <span className="text-[0.8125rem] text-success">✓ Պահված է</span> : null}
+          {actionData && "error" in actionData ? <span className="text-[0.8125rem] text-danger">{actionData.error}</span> : null}
           <button className={`${small} ml-auto`} type="submit" name="intent" value="delete" formNoValidate onClick={(event) => { if (!confirm(`Ջնջե՞լ «${guide.title}» ուղեցույցը ամբողջությամբ`)) event.preventDefault(); }}><Trash2 aria-hidden="true" size={14} />Ջնջել ուղեցույցը</button>
         </div>
       </Form>

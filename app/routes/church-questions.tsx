@@ -4,6 +4,7 @@ import { onSummaryClick } from "../utils/smooth-details";
 import { ChevronDown, MessageCircleQuestion, Pencil, Search, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useFetcher, useLocation } from "react-router";
+import { ChurchHero } from "../components/church/church-hero";
 import type { Route } from "./+types/church-questions";
 import { can, getOptionalTelegramAdmin } from "../auth/admin.server";
 import { useChurchSearchSheet } from "../components/church-search";
@@ -74,18 +75,18 @@ function AskBox() {
   const sent = fetcher.data?.ok === true;
   return (
     <section className={`${card} mt-6 grid gap-2.5 px-4 py-4`} id="ask">
-      <h2 className="m-0 flex items-center gap-2 font-noto text-[17px] font-semibold text-gold-bright"><MessageCircleQuestion aria-hidden="true" size={19} />Չգտա՞ք․ հարցրեք</h2>
-      {sent ? <p className="m-0 text-[14px] leading-relaxed text-ink">Շնորհակալություն, հարցը ստացանք։ Պատասխանը կավելացնենք այս էջում։</p> : (
+      <h2 className="m-0 flex items-center gap-2 font-noto text-lg font-semibold text-gold-bright"><MessageCircleQuestion aria-hidden="true" size={19} />Չգտա՞ք․ հարցրեք</h2>
+      {sent ? <p className="m-0 text-sm leading-relaxed text-ink">Շնորհակալություն, հարցը ստացանք։ Պատասխանը կավելացնենք այս էջում։</p> : (
         <fetcher.Form method="post" className="grid gap-2.5">
-          <p className="m-0 text-[14px] leading-relaxed text-ink">Գրեք ձեր հարցը։ Պատասխանը կավելացնենք այստեղ, որ օգնի նաև ուրիշներին։ Անունը պետք չէ։</p>
-          <textarea className={`${fieldControl} min-h-[96px] resize-y`} name="question" required minLength={5} maxLength={SUBMISSION_LIMITS.question} placeholder="Ձեր հարցը" aria-label="Ձեր հարցը" />
+          <p className="m-0 text-sm leading-relaxed text-ink">Գրեք ձեր հարցը։ Պատասխանը կավելացնենք այստեղ, որ օգնի նաև ուրիշներին։ Անունը պետք չէ։</p>
+          <textarea className={`${fieldControl} min-h-24 resize-y`} name="question" required minLength={5} maxLength={SUBMISSION_LIMITS.question} placeholder="Ձեր հարցը" aria-label="Ձեր հարցը" />
           <input className={fieldControl} name="contact" maxLength={SUBMISSION_LIMITS.contact} placeholder="Ինչպես պատասխանել ձեզ (կամավոր՝ Telegram կամ էլ. փոստ)" aria-label="Կապ (կամավոր)" />
           <input className="hidden" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
-          {fetcher.data && !fetcher.data.ok ? <p className="m-0 text-[13px] text-danger">{fetcher.data.error}</p> : null}
+          {fetcher.data && !fetcher.data.ok ? <p className="m-0 text-sm text-danger">{fetcher.data.error}</p> : null}
           <button className={`${primaryButton} w-fit`} type="submit" disabled={fetcher.state !== "idle"}>{fetcher.state !== "idle" ? "Ուղարկվում է…" : "Ուղարկել հարցը"}</button>
         </fetcher.Form>
       )}
-      <a className="w-fit text-[13px] font-semibold text-gold-bright" href={ASK_URL} target="_blank" rel="noreferrer">Կամ գրեք Telegram-ով →</a>
+      <a className="w-fit text-sm font-semibold text-gold-bright" href={ASK_URL} target="_blank" rel="noreferrer">Կամ գրեք Telegram-ով →</a>
     </section>
   );
 }
@@ -122,16 +123,14 @@ export default function ChurchQuestions({ loaderData }: Route.ComponentProps) {
       <SiteNav />
       <PageHeader backTo="/church" backLabel={CHURCH_TITLE} title="" showSearch={false} />
       {search.sheet}
-      <header className="mt-2 grid gap-1.5 px-1">
-        <h1 className="m-0 font-noto text-[28px] leading-[36px] font-semibold tracking-[-0.3px] text-ink min-[560px]:text-[34px] min-[560px]:leading-[42px]">{TITLE}</h1>
-        <p className="m-0 text-[14.5px] leading-[1.6] text-muted">Կարճ պատասխաններ հաճախ տրվող հարցերին։</p>
-        {editor ? <Link className="inline-flex w-fit items-center gap-1 text-[13px] font-semibold text-gold-bright" to="/admin/questions"><Pencil aria-hidden="true" size={13} />Խմբագրել</Link> : null}
-      </header>
+      <ChurchHero title={TITLE} intro="Կարճ պատասխաններ հաճախ տրվող հարցերին։">
+        {editor ? <Link className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-gold-bright" to="/admin/questions"><Pencil aria-hidden="true" size={13} />Խմբագրել</Link> : null}
+      </ChurchHero>
 
-      <label className="search-field mt-5 flex min-h-[52px] items-center gap-2.5 pr-2 pl-4">
+      <label className="search-field mt-5 flex min-h-13 items-center gap-2.5 pr-2 pl-4">
         <Search aria-hidden="true" size={18} className="shrink-0 text-muted" />
         <span className="sr-only">Փնտրել հարցերում</span>
-        <input className="min-w-0 flex-1 border-0 bg-transparent text-[16px] text-ink outline-none placeholder:text-faint" type="search" enterKeyHint="search"
+        <input className="min-w-0 flex-1 border-0 bg-transparent text-base text-ink outline-none placeholder:text-faint" type="search" enterKeyHint="search"
           value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Օրինակ՝ կնքահայր, հաղորդություն" />
         {query ? <button type="button" className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-faint hover:text-ink" onClick={() => setQuery("")} aria-label="Մաքրել"><X aria-hidden="true" size={17} /></button> : null}
       </label>
@@ -147,14 +146,14 @@ export default function ChurchQuestions({ loaderData }: Route.ComponentProps) {
           <div className={`${card} overflow-hidden px-1`}>
             {items.map((item, index) => (
               <details key={item.id} id={`q-${item.id}`} className={`group scroll-mt-24 ${index ? divider : ""}`}>
-                <summary onClick={onSummaryClick} className="paper-row flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-3 py-2.5 text-[15px] font-medium text-ink [&::-webkit-details-marker]:hidden">
+                <summary onClick={onSummaryClick} className="paper-row flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-3 py-2.5 text-body-sm font-medium text-ink [&::-webkit-details-marker]:hidden">
                   {item.question}
                   <ChevronDown className="disclosure-chevron" aria-hidden="true" size={18} />
                 </summary>
                 <div className="grid gap-2 px-3 pb-3">
-                  <TextWithLists className="reading-body text-[14.5px] leading-[1.65] text-ink" text={item.answer} />
+                  <TextWithLists className="reading-body text-sm leading-[1.65] text-ink" text={item.answer} />
                   <AnswerExtras links={item.links} video={videos[String(item.id)]} />
-                  {item.status !== "published" ? <span className="w-fit rounded-chip bg-[rgb(178_72_63/12%)] px-2 py-0.5 text-[11.5px] font-bold text-danger">⚑ Ճշտել · Ստուգման մեջ</span> : null}
+                  {item.status !== "published" ? <span className="w-fit rounded-chip bg-[rgb(178_72_63/12%)] px-2 py-0.5 text-sm font-bold text-danger">⚑ Ճշտել · Ստուգման մեջ</span> : null}
                 </div>
               </details>
             ))}
@@ -165,7 +164,7 @@ export default function ChurchQuestions({ loaderData }: Route.ComponentProps) {
       <LinkedQuestions groups={linked} query={query} />
 
       <AskBox />
-      <p className="mx-auto mt-6 mb-0 max-w-[560px] text-center text-[12.5px] leading-relaxed text-muted">Ձեր կոնկրետ դեպքի համար դիմեք ձեր ծխի քահանային։</p>
+      <p className="mx-auto mt-6 mb-0 max-w-[560px] text-center text-sm leading-relaxed text-muted">Ձեր կոնկրետ դեպքի համար դիմեք ձեր ծխի քահանային։</p>
     </PageShell>
   );
 }

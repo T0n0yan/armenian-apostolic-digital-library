@@ -56,11 +56,11 @@ function Segmented<T extends string | number | boolean>({ label, value, options,
 }) {
   return (
     <div className="grid gap-1.5">
-      {label ? <span className="text-[11.5px] font-bold tracking-[0.02em] text-muted">{label}</span> : null}
+      {label ? <span className="text-[0.7188rem] font-bold tracking-[0.02em] text-muted">{label}</span> : null}
       <div className="flex gap-1 rounded-control bg-[rgb(127_127_127/12%)] p-[3px]" role="radiogroup" aria-label={label}>
         {options.map(([option, text]) => (
           <button key={String(option)} type="button" role="radio" aria-checked={option === value}
-            className={`min-h-8 flex-1 cursor-pointer rounded-chip border-0 px-1 text-[12.5px] font-bold transition-colors ${option === value ? "chip-on text-gold-bright" : "bg-transparent text-muted"}`}
+            className={`min-h-8 flex-1 cursor-pointer rounded-chip border-0 px-1 text-[0.7812rem] font-bold transition-colors ${option === value ? "chip-on text-gold-bright" : "bg-transparent text-muted"}`}
             onClick={() => onChange(option)}>{text}</button>
         ))}
       </div>
@@ -72,8 +72,8 @@ function Field({ label, value, children }: { label: string; value?: ReactNode; c
   return (
     <div className="grid gap-1.5">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[11.5px] font-bold tracking-[0.02em] text-muted">{label}</span>
-        {value ? <span className="text-[12px] font-bold text-ink tabular-nums">{value}</span> : null}
+        <span className="text-[0.7188rem] font-bold tracking-[0.02em] text-muted">{label}</span>
+        {value ? <span className="text-[0.75rem] font-bold text-ink tabular-nums">{value}</span> : null}
       </div>
       {children}
     </div>
@@ -446,9 +446,9 @@ export function StoryEditor({ source, onClose, onLink }: { source: StorySource; 
   const disabled = !ready || tooLong || busy;
   // Երկու կոճակը կիսում են լայնությունը (min-w-0), նեղ էկրանին տառը փոքրանում է և տողը կարող է բաժանվել. էկրանից դուրս չեն գալիս։
   const primary = "inline-flex min-h-12 min-w-0 flex-1 basis-0 cursor-pointer items-center justify-center gap-2 rounded-full border-0 bg-[linear-gradient(135deg,#ecd08f,#b9852f)] px-3 py-1.5 text-center text-[clamp(12.5px,3.6vw,14.5px)] leading-tight font-bold text-[#2a1708] shadow-[0_8px_22px_rgb(176_125_46/35%)] disabled:cursor-default disabled:opacity-50";
-  const ghost = "inline-flex min-h-12 shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-edge bg-subtle px-4 text-[13px] font-bold text-ink disabled:cursor-default disabled:opacity-50";
-  const chip = (on: boolean) => `inline-flex min-h-8 cursor-pointer items-center rounded-full border px-3 text-[12px] font-bold ${on ? "border-[#d9b56f] bg-[rgb(217_181_111/20%)] text-ink" : "border-edge bg-transparent text-muted"}`;
-  const tabButton = (on: boolean) => `flex min-h-12 flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-control border-0 text-[11px] font-bold transition-colors ${on ? "bg-[rgb(217_181_111/16%)] text-gold-bright" : "bg-transparent text-muted"}`;
+  const ghost = "inline-flex min-h-12 shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-edge bg-subtle px-4 text-[0.8125rem] font-bold text-ink disabled:cursor-default disabled:opacity-50";
+  const chip = (on: boolean) => `inline-flex min-h-8 cursor-pointer items-center rounded-full border px-3 text-[0.75rem] font-bold ${on ? "border-[#d9b56f] bg-[rgb(217_181_111/20%)] text-ink" : "border-edge bg-transparent text-muted"}`;
+  const tabButton = (on: boolean) => `flex min-h-12 flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-control border-0 text-[0.6875rem] font-bold transition-colors ${on ? "bg-[rgb(217_181_111/16%)] text-gold-bright" : "bg-transparent text-muted"}`;
   const primaryAction = canStory
     ? <button className={primary} type="button" disabled={disabled} onClick={telegramStory}><Send className="shrink-0" size={18} aria-hidden="true" /> {pageCount > 1 ? `Story (${page + 1}/${pageCount})` : "Telegram story"}</button>
     : canShareFiles
@@ -483,10 +483,10 @@ export function StoryEditor({ source, onClose, onLink }: { source: StorySource; 
     <div className="fixed inset-0 z-[95] flex flex-col bg-[var(--page-bg)] pt-[var(--tg-inset-top,0px)] pb-[var(--tg-inset-bottom,0px)]" role="dialog" aria-modal="true" aria-label="Կիսվել նկարով">
       <header className="flex items-center gap-2 px-3 py-2">
         <button className="inline-flex size-10 cursor-pointer items-center justify-center rounded-full border-0 bg-subtle text-ink" type="button" aria-label="Փակել" onClick={onClose}><X size={20} aria-hidden="true" /></button>
-        <strong className="flex-1 text-center font-noto text-[15.5px] text-ink">{editing ? "Ձևավորել" : "Կիսվել նկարով"}</strong>
+        <strong className="flex-1 text-center font-noto text-[0.9688rem] text-ink">{editing ? "Ձևավորել" : "Կիսվել նկարով"}</strong>
         {/* Ձևավորելիս «Պատրաստ է»-ն վերևում է, որ նկարի վրա ոչինչ չծածկի։ */}
         {editing ? (
-          <button className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border-0 bg-[linear-gradient(135deg,#ecd08f,#b9852f)] px-3.5 text-[13px] font-bold text-[#2a1708]" type="button" onClick={() => setEditing(false)}>
+          <button className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border-0 bg-[linear-gradient(135deg,#ecd08f,#b9852f)] px-3.5 text-[0.8125rem] font-bold text-[#2a1708]" type="button" onClick={() => setEditing(false)}>
             <Check size={16} aria-hidden="true" /> Պատրաստ է
           </button>
         ) : (
@@ -508,7 +508,7 @@ export function StoryEditor({ source, onClose, onLink }: { source: StorySource; 
               onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp} />
             {/* «Ձևավորել»-ը նկարի վրա է միայն դիտելիս. ձևավորելիս նկարը ամբողջությամբ ազատ է։ */}
             {editing ? null : (
-              <button className="absolute right-2.5 top-2.5 inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border-0 bg-[rgb(20_12_24/55%)] px-3 text-[12.5px] font-bold text-white shadow-[0_4px_14px_rgb(0_0_0/30%)]"
+              <button className="absolute right-2.5 top-2.5 inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border-0 bg-[rgb(20_12_24/55%)] px-3 text-[0.7812rem] font-bold text-white shadow-[0_4px_14px_rgb(0_0_0/30%)]"
                 type="button" onClick={() => setEditing(true)}>
                 <SlidersHorizontal size={16} aria-hidden="true" /> Ձևավորել
               </button>
@@ -524,7 +524,7 @@ export function StoryEditor({ source, onClose, onLink }: { source: StorySource; 
             ) : null}
           </div>
           </div>
-          {tooLong ? <p className="m-0 max-w-[360px] text-center text-[11.5px] font-semibold leading-snug text-[#c2513f]" role="status">Տեքստը շատ երկար է. «Տեքստ»-ում ընտրեք ավելի քիչ հատված։</p> : null}
+          {tooLong ? <p className="m-0 max-w-[360px] text-center text-[0.7188rem] font-semibold leading-snug text-[#c2513f]" role="status">Տեքստը շատ երկար է. «Տեքստ»-ում ընտրեք ավելի քիչ հատված։</p> : null}
         </div>
 
         {editing ? (
@@ -540,7 +540,7 @@ export function StoryEditor({ source, onClose, onLink }: { source: StorySource; 
                   <div className="-mx-1 flex gap-2 overflow-x-auto px-1 py-1">
                     {STORY_DESIGNS.map((entry) => (
                       <button key={entry.id} type="button" aria-label={entry.label} title={entry.label} aria-pressed={entry.id === design}
-                        className={`grid shrink-0 cursor-pointer justify-items-center gap-1 border-0 bg-transparent p-0 text-[10.5px] font-bold ${entry.id === design ? "text-gold-bright" : "text-muted"}`}
+                        className={`grid shrink-0 cursor-pointer justify-items-center gap-1 border-0 bg-transparent p-0 text-[0.6562rem] font-bold ${entry.id === design ? "text-gold-bright" : "text-muted"}`}
                         onClick={() => setDesign(entry.id)}>
                         <span className={`block h-[92px] w-[52px] rounded-control bg-cover bg-center ring-2 transition ${entry.id === design ? "ring-[#d9b56f]" : "ring-transparent"}`}
                           style={{ backgroundImage: `url(${storyBackground(entry.id, tone).thumb})` }} />
@@ -579,7 +579,7 @@ export function StoryEditor({ source, onClose, onLink }: { source: StorySource; 
                           return (
                             <li key={index}>
                               <button type="button" aria-pressed={on} onClick={() => toggleUnit(index)}
-                                className={`flex w-full cursor-pointer items-start gap-2 rounded-control border-0 p-2 text-left text-[12.5px] leading-snug ${on ? "bg-[rgb(217_181_111/16%)] text-ink" : "bg-transparent text-muted"}`}>
+                                className={`flex w-full cursor-pointer items-start gap-2 rounded-control border-0 p-2 text-left text-[0.7812rem] leading-snug ${on ? "bg-[rgb(217_181_111/16%)] text-ink" : "bg-transparent text-muted"}`}>
                                 <span className={`mt-0.5 grid size-4 shrink-0 place-items-center rounded-chip border ${on ? "border-[#b07d2e] bg-[#d9b56f] text-[#2a1708]" : "border-edge"}`}>{on ? <Check size={12} aria-hidden="true" /> : null}</span>
                                 <span className="line-clamp-2">{unit.text}</span>
                               </button>
@@ -600,7 +600,7 @@ export function StoryEditor({ source, onClose, onLink }: { source: StorySource; 
       </div>
 
       <footer className="flex flex-col gap-2 px-4 pt-2 pb-3">
-        {notice ? <p className="m-0 text-center text-[12.5px] font-semibold text-gold-bright" role="status">{notice}</p> : null}
+        {notice ? <p className="m-0 text-center text-[0.7812rem] font-semibold text-gold-bright" role="status">{notice}</p> : null}
         <div className="mx-auto flex w-full max-w-[520px] gap-2">
           {primaryAction}
           <button className="inline-flex min-h-12 min-w-0 flex-1 basis-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-edge bg-subtle px-3 py-1.5 text-center text-[clamp(12.5px,3.6vw,14px)] leading-tight font-bold text-ink" type="button" onClick={() => { onClose(); onLink(); }}><Link2 className="shrink-0" size={17} aria-hidden="true" /> Կիսվել հղումով</button>

@@ -44,8 +44,8 @@ export function ProvincePlaces({ items }: { items: MapPlace[] }) {
           <Link className="flex items-center gap-3 rounded-control p-2 text-inherit no-underline hover:bg-subtle" to={`/places/${place.id}`}>
             <PlaceThumb place={place} />
             <span className="grid min-w-0 gap-0.5">
-              <strong className="truncate font-noto text-[14px] text-ink">{place.name}</strong>
-              <span className="truncate text-[12px] text-muted">{PLACE_KINDS[place.kind]}{place.region.includes(", ") ? ` · ${place.region.split(", ").slice(1).join(", ")}` : ""}</span>
+              <strong className="truncate font-noto text-[0.875rem] text-ink">{place.name}</strong>
+              <span className="truncate text-[0.75rem] text-muted">{PLACE_KINDS[place.kind]}{place.region.includes(", ") ? ` · ${place.region.split(", ").slice(1).join(", ")}` : ""}</span>
             </span>
           </Link>
         </li>
@@ -75,13 +75,13 @@ export function ProvinceList({ places, open, setOpen }: ProvinceListProps) {
         <details key={province} open={open === province}
           onToggle={(event) => { const isOpen = event.currentTarget.open; setOpen((current) => (isOpen ? province : current === province ? null : current)); }}
           className={row.length === 1 || row.some(([name]) => name === open) ? "col-span-2" : ""}>
-          <summary title={province} className={`paper-card flex h-14 cursor-pointer list-none items-center justify-between gap-2 px-4 text-left text-[14px] font-semibold text-ink [&::-webkit-details-marker]:hidden ${open === province ? "ring-2 ring-[rgb(217_181_111/60%)]" : ""}`}>
+          <summary title={province} className={`paper-card flex h-14 cursor-pointer list-none items-center justify-between gap-2 px-4 text-left text-[0.875rem] font-semibold text-ink [&::-webkit-details-marker]:hidden ${open === province ? "ring-2 ring-[rgb(217_181_111/60%)]" : ""}`}>
             <span className="min-w-0 truncate">{shortProvince(province)}</span>
-            <span className="flex shrink-0 items-center gap-1 text-[12.5px] font-normal text-muted tabular-nums">{items.length} <span className={`inline-block transition-transform ${open === province ? "rotate-90" : ""}`}>›</span></span>
+            <span className="flex shrink-0 items-center gap-1 text-[0.7812rem] font-normal text-muted tabular-nums">{items.length} <span className={`inline-block transition-transform ${open === province ? "rotate-90" : ""}`}>›</span></span>
           </summary>
           <div className="mt-2 grid">
             {open === province ? <ProvincePlaces items={items} /> : (
-              <ul className="paper-card m-0 grid list-none gap-1 p-3 text-[14px] min-[560px]:grid-cols-2">
+              <ul className="paper-card m-0 grid list-none gap-1 p-3 text-[0.875rem] min-[560px]:grid-cols-2">
                 {items.map((place) => <li key={place.id}><a className="block rounded-control px-2 py-1.5 text-ink no-underline hover:bg-subtle" href={`/places/${place.id}`}>{place.name}</a></li>)}
               </ul>
             )}

@@ -98,7 +98,7 @@ function SectionTop({ image, title, backLabel = "Բաժիններ" }: { image: s
   return (
     <div className="mb-[14px] grid gap-[10px] min-[768px]:mb-[18px] min-[768px]:gap-[14px]">
       <span className="relative flex min-h-11 items-center gap-2">
-        <span className="inline-flex min-h-[32px] items-center gap-[7px] text-[13px] font-bold text-gold-bright"><ArrowLeft aria-hidden="true" size={17} strokeWidth={2} />{backLabel}</span>
+        <span className="inline-flex min-h-[32px] items-center gap-[7px] text-[0.8125rem] font-bold text-gold-bright"><ArrowLeft aria-hidden="true" size={17} strokeWidth={2} />{backLabel}</span>
         <SearchCircle />
       </span>
       <div className="grid items-center gap-[10px]">
@@ -106,7 +106,7 @@ function SectionTop({ image, title, backLabel = "Բաժիններ" }: { image: s
           <ArtImage className="block h-full w-full object-cover" src={image} width={1774} height={887} decoding="async" alt="" />
         </div>
         <div className="grid justify-items-center gap-[9px] text-center">
-          <p className="page-skeleton-title m-0 w-full font-noto text-[26px] leading-[32px] font-medium tracking-[-0.4px] text-balance text-ink min-[390px]:text-[28px] min-[390px]:leading-[34px] min-[768px]:text-[34px] min-[768px]:leading-[40px] min-[960px]:text-[40px] min-[960px]:leading-[46px]">{title}</p>
+          <p className="page-skeleton-title m-0 w-full font-noto text-[1.625rem] leading-[2rem] font-medium tracking-[-0.4px] text-balance text-ink min-[390px]:text-[1.75rem] min-[390px]:leading-[2.125rem] min-[768px]:text-[2.125rem] min-[768px]:leading-[2.5rem] min-[960px]:text-[2.5rem] min-[960px]:leading-[2.875rem]">{title}</p>
           <img src={divider2} alt="" width={1200} height={126} decoding="async" className="h-[40px] w-full object-contain" />
         </div>
       </div>
@@ -175,7 +175,7 @@ function SectionBody({ section }: { section: Section }) {
           <ol className="m-0 grid list-none grid-cols-6 gap-1.5 p-0 min-[420px]:grid-cols-7 min-[640px]:grid-cols-10 min-[960px]:grid-cols-12">
             {repeat(60, (index) => (
               <li key={index} className="paper-card grid aspect-square place-items-center rounded-control">
-                <span className="font-noto text-[16px] font-semibold text-gold-bright/45 tabular-nums min-[640px]:text-[18px]">{index + 1}</span>
+                <span className="font-noto text-[1rem] font-semibold text-gold-bright/45 tabular-nums min-[640px]:text-[1.125rem]">{index + 1}</span>
               </li>
             ))}
           </ol>
@@ -236,7 +236,7 @@ function SectionBody({ section }: { section: Section }) {
         <ol className={twoColumns}>
           {repeat(5, (index) => (
             <li key={index} className="paper-card grid grid-cols-[30px_1fr] items-start gap-2.5 px-[16px] py-[14px]">
-              <span className="grid size-[30px] place-items-center rounded-full border border-[rgb(217_181_111/45%)] text-[14px] font-bold text-gold-bright/50">?</span>
+              <span className="grid size-[30px] place-items-center rounded-full border border-[rgb(217_181_111/45%)] text-[0.875rem] font-bold text-gold-bright/50">?</span>
               <span className="grid gap-2 pt-1"><Bone className="h-4 w-full rounded-full" /><Bone className="h-4 w-11/12 rounded-full" /><Bone className="h-4 w-2/5 rounded-full" /><Bone className="mt-1 h-3 w-24 rounded-full" /></span>
             </li>
           ))}
@@ -311,7 +311,7 @@ function PsalmPlayer({ psalm }: { psalm: number | null }) {
       <span className="grid grid-cols-[44px_1fr_44px] items-center">
         <span className={round}><ChevronLeft aria-hidden="true" size={20} /></span>
         <span className="grid justify-items-center gap-1">
-          {psalm ? <span className="font-noto text-[20px] leading-tight font-semibold text-gold-bright">Սաղմոս {psalm}</span> : <Bone className="h-5 w-28 rounded-full" />}
+          {psalm ? <span className="font-noto text-[1.25rem] leading-tight font-semibold text-gold-bright">Սաղմոս {psalm}</span> : <Bone className="h-5 w-28 rounded-full" />}
           <Bone className="h-2.5 w-8 rounded-full" />
         </span>
         <span className={round}><ChevronRight aria-hidden="true" size={20} /></span>
@@ -423,7 +423,7 @@ function Home() {
       <div className="mt-2"><DailyVerseCard /></div>
       <span className="search-field mt-3 mb-1 flex min-h-[52px] w-full items-center gap-[10px] pr-[6px] pl-[14px]">
         <Search aria-hidden="true" size={19} strokeWidth={1.9} />
-        <span className="min-w-0 flex-1 truncate text-[16px] text-faint">Փնտրել աղոթք, սաղմոս, սուրբ…</span>
+        <span className="min-w-0 flex-1 truncate text-[1rem] text-faint">Փնտրել աղոթք, սաղմոս, սուրբ…</span>
         <span className="search-go"><ArrowRight aria-hidden="true" size={18} /></span>
       </span>
       <div className="mt-4 grid gap-3">
@@ -435,7 +435,7 @@ function Home() {
                 {category.id === "places" ? <PlacesIcon size={24} /> : category.id === "etiquette" ? <EtiquetteIcon size={24} /> : <CategoryIcon categoryId={category.id} categoryName={category.name} size={24} />}
               </span>
               <span className="grid min-w-0 flex-1 gap-1.5">
-                <strong className="font-noto text-[16px] leading-[22px] font-semibold min-[960px]:text-[17px] min-[960px]:leading-[23px]">{SECTION_NAMES[category.id] ?? category.name}</strong>
+                <strong className="font-noto text-[1rem] leading-[1.375rem] font-semibold min-[960px]:text-[1.0625rem] min-[960px]:leading-[1.4375rem]">{SECTION_NAMES[category.id] ?? category.name}</strong>
                 <Bone className="h-2.5 w-16 rounded-full" />
               </span>
               <span className="mr-2 text-gold"><ArrowRight size={18} strokeWidth={1.8} /></span>
@@ -498,11 +498,11 @@ function Content({ kind, names, signedIn, searching }: { kind: Kind; names: Reco
           <PageHeader showSearch={false} backTo="/" backLabel={<Bone className="h-3.5 w-32 rounded-full" />} title={`Սաղմոս ${kind.psalm}:${kind.verse}`} />
           <div className="mt-4 grid gap-4">
             <div className="paper-panel grid justify-items-center gap-3 px-5 py-8 shadow-card min-[560px]:px-9 min-[560px]:py-10">
-              <span className="mb-1 text-[13px] font-bold tracking-[0.04em] text-gold">Սաղմոս {kind.psalm}:{kind.verse}</span>
+              <span className="mb-1 text-[0.8125rem] font-bold tracking-[0.04em] text-gold">Սաղմոս {kind.psalm}:{kind.verse}</span>
               <Lines count={3} className="h-5" gap="gap-[16px]" last="w-2/3" center />
             </div>
-            <span className="flex min-h-12 items-center justify-center gap-2 rounded-button bg-[linear-gradient(135deg,#e2c27e,#b07d2e)] px-4 text-[15px] font-bold text-[#2a1708] shadow-card"><BookOpen aria-hidden="true" size={18} /> Կարդալ ամբողջ սաղմոսը</span>
-            <span className="flex items-center justify-between gap-2 text-[13px] font-bold text-gold-bright">
+            <span className="flex min-h-12 items-center justify-center gap-2 rounded-button bg-[linear-gradient(135deg,#e2c27e,#b07d2e)] px-4 text-[0.9375rem] font-bold text-[#2a1708] shadow-card"><BookOpen aria-hidden="true" size={18} /> Կարդալ ամբողջ սաղմոսը</span>
+            <span className="flex items-center justify-between gap-2 text-[0.8125rem] font-bold text-gold-bright">
               <span className={`inline-flex min-h-10 items-center gap-1 rounded-full border border-edge bg-subtle px-3.5 ${kind.verse > 1 ? "" : "invisible"}`}><ChevronLeft aria-hidden="true" size={16} />{kind.verse - 1}</span>
               <span className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-edge bg-subtle px-3.5"><Share2 aria-hidden="true" size={16} />Կիսվել</span>
               <span className="inline-flex min-h-10 items-center gap-1 rounded-full border border-edge bg-subtle px-3.5">{kind.verse + 1}<ChevronRight aria-hidden="true" size={16} /></span>
@@ -515,8 +515,8 @@ function Content({ kind, names, signedIn, searching }: { kind: Kind; names: Reco
         <>
           <PageHeader backTo="/" backLabel="Գրադարան" showSearch={false} title="Որոնում" eyebrow="Ամբողջ գրադարանը" description="Աղոթքներ, սաղմոսներ, սրբերի վարքեր, ընթերցումներ և հարցեր՝ մեկ տեղում։" />
           <div className="paper-panel mt-1 grid gap-3 p-3">
-            <span className="search-field flex min-h-[52px] items-center gap-3 px-3"><Search aria-hidden="true" size={19} />{searching ? <Bone className="h-3.5 w-1/3 rounded-full" /> : <span className="truncate text-[16px] text-faint">Օրինակ՝ առակ, Սուրբ Մարիամ, աղոթք…</span>}</span>
-            <span className="flex min-h-11 items-center gap-2.5 rounded-button border border-edge bg-subtle px-3.5 text-[13px] font-semibold text-gold-bright"><Filter aria-hidden="true" size={16} />Զտել արդյունքները<ChevronDown aria-hidden="true" size={17} className="ml-auto" /></span>
+            <span className="search-field flex min-h-[52px] items-center gap-3 px-3"><Search aria-hidden="true" size={19} />{searching ? <Bone className="h-3.5 w-1/3 rounded-full" /> : <span className="truncate text-[1rem] text-faint">Օրինակ՝ առակ, Սուրբ Մարիամ, աղոթք…</span>}</span>
+            <span className="flex min-h-11 items-center gap-2.5 rounded-button border border-edge bg-subtle px-3.5 text-[0.8125rem] font-semibold text-gold-bright"><Filter aria-hidden="true" size={16} />Զտել արդյունքները<ChevronDown aria-hidden="true" size={17} className="ml-auto" /></span>
           </div>
           {searching ? (
             // Արդյունքների ցանկը՝ ինչպես MaterialListSkeleton-ը։
@@ -532,8 +532,8 @@ function Content({ kind, names, signedIn, searching }: { kind: Kind; names: Reco
           ) : (
             <div className="paper-panel mt-4 grid gap-2 p-5 text-left">
               <Search aria-hidden="true" size={26} strokeWidth={1.6} className="text-gold-bright" />
-              <strong className="font-noto text-[16px] text-ink">Գրիր այն, ինչ փնտրում ես</strong>
-              <span className="text-[13px] text-muted">Կարող ես որոնել նաև բաժնով, ամսաթվով կամ Telegram հղումով։</span>
+              <strong className="font-noto text-[1rem] text-ink">Գրիր այն, ինչ փնտրում ես</strong>
+              <span className="text-[0.8125rem] text-muted">Կարող ես որոնել նաև բաժնով, ամսաթվով կամ Telegram հղումով։</span>
             </div>
           )}
         </>
@@ -557,11 +557,11 @@ function Content({ kind, names, signedIn, searching }: { kind: Kind; names: Reco
       return (
         <>
           <PageHeader showSearch={false} backTo="/" backLabel="Գրադարան" title="Օգնություն" />
-          <p className="mx-auto mt-2 mb-4 max-w-[34rem] text-center text-[14.5px] leading-relaxed text-muted">Կարճ տեսանյութեր՝ ինչպես օգտվել կայքից։ Սեղմեք վերնագրի վրա, և տեսանյութը կբացվի։</p>
+          <p className="mx-auto mt-2 mb-4 max-w-[34rem] text-center text-[0.9062rem] leading-relaxed text-muted">Կարճ տեսանյութեր՝ ինչպես օգտվել կայքից։ Սեղմեք վերնագրի վրա, և տեսանյութը կբացվի։</p>
           <ol className="m-0 grid list-none gap-2.5 p-0 min-[760px]:grid-cols-2">
             {repeat(10, (index) => (
               <li key={index} className="paper-card flex min-h-[60px] items-center gap-3 px-3 py-2.5">
-                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[radial-gradient(circle_at_35%_30%,#f1d79c,#c99a4b_60%,#a87a32)] text-[15px] font-bold text-[#2a1708] tabular-nums">{index + 1}</span>
+                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[radial-gradient(circle_at_35%_30%,#f1d79c,#c99a4b_60%,#a87a32)] text-[0.9375rem] font-bold text-[#2a1708] tabular-nums">{index + 1}</span>
                 <Bone className={`h-4 rounded-full ${index % 3 === 1 ? "w-3/5" : "w-2/5"}`} />
                 <CirclePlay aria-hidden="true" size={24} className="ml-auto shrink-0 text-gold-bright/50" />
               </li>
@@ -573,16 +573,16 @@ function Content({ kind, names, signedIn, searching }: { kind: Kind; names: Reco
       return (
         <>
           <PageHeader backTo="/" backLabel="Գրադարան" title="Սրբավայրեր" />
-          <p className="mx-auto mt-2 mb-4 max-w-[620px] text-center text-[14px] leading-relaxed text-muted">Հայաստանի վանքերն ու եկեղեցիները քարտեզի վրա։ Հպեք եկեղեցուն՝ տեղեկության և ճանապարհի համար։</p>
+          <p className="mx-auto mt-2 mb-4 max-w-[620px] text-center text-[0.875rem] leading-relaxed text-muted">Հայաստանի վանքերն ու եկեղեցիները քարտեզի վրա։ Հպեք եկեղեցուն՝ տեղեկության և ճանապարհի համար։</p>
           <div className="mx-auto mb-3 grid w-full max-w-[560px] gap-2">
             <span className="flex items-stretch gap-2">
               <span className="paper-card grid min-h-[52px] flex-1 place-items-center gap-1 p-1.5"><Bone className="h-4 w-10 rounded-full" /><Bone className="h-2.5 w-28 rounded-full" /></span>
               <span className="paper-card grid w-14 shrink-0 place-items-center text-gold-bright/60"><SlidersHorizontal aria-hidden="true" size={18} /></span>
             </span>
-            <span className="paper-card flex min-h-12 items-center justify-center gap-2 px-4 text-[14px] font-semibold text-gold-bright/70"><LocateFixed aria-hidden="true" size={18} />Իմ մոտակայքում</span>
+            <span className="paper-card flex min-h-12 items-center justify-center gap-2 px-4 text-[0.875rem] font-semibold text-gold-bright/70"><LocateFixed aria-hidden="true" size={18} />Իմ մոտակայքում</span>
           </div>
           <span className="block aspect-[1/0.92] max-h-[min(78svh,720px)] min-h-[320px] w-full p-[14px] min-[860px]:aspect-auto min-[860px]:h-[min(72svh,560px)]"><ArmeniaOutline /></span>
-          <span className="mx-auto mt-4 flex flex-wrap justify-center gap-2 text-[13.5px]">
+          <span className="mx-auto mt-4 flex flex-wrap justify-center gap-2 text-[0.8438rem]">
             <span className="flex items-center gap-2 rounded-button bg-[linear-gradient(135deg,#e2c27e,#b07d2e)] px-4 py-2.5 font-bold text-[#2a1708] opacity-70"><Plus aria-hidden="true" size={16} strokeWidth={2.4} /> Ավելացնել սրբավայր</span>
             <span className="flex items-center gap-2 rounded-button border border-[rgb(217_181_111/35%)] bg-[rgb(217_181_111/10%)] px-4 py-2.5 font-semibold text-gold-bright/70"><Send aria-hidden="true" size={16} /> Բոտի միջոցով</span>
           </span>

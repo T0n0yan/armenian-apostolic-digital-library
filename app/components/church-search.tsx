@@ -151,7 +151,7 @@ export function ChurchSearchSheet({ onClose }: { onClose: () => void }) {
                 {rows.map((row, position) => (
                   <li key={row.key} id={`${listId}-${position}`} role="option" aria-selected={active === position} className={optionClass(position)}>
                     {row.key === "feast" && result.intent?.type === "feast" ? (
-                      <Link className="paper-card flex min-h-[64px] items-center gap-3 rounded-card px-4 py-3 text-inherit no-underline" to={row.href} onClick={() => open(row)}>
+                      <Link className="paper-card flex min-h-16 items-center gap-3 rounded-card px-4 py-3 text-inherit no-underline" to={row.href} onClick={() => open(row)}>
                         <CalendarDays aria-hidden="true" size={22} className="shrink-0 text-gold-bright" />
                         <span className="grid min-w-0 flex-1 gap-0.5">
                           <span className="text-sm font-semibold text-gold">Տոնացույց</span>
@@ -161,10 +161,10 @@ export function ChurchSearchSheet({ onClose }: { onClose: () => void }) {
                         <ChevronRight className="shrink-0 text-gold" aria-hidden="true" size={18} />
                       </Link>
                     ) : row.hit ? (
-                      <Link className={`flex min-h-[64px] items-start gap-3 rounded-card px-4 py-3 text-inherit no-underline ${row.key === "situation" ? "paper-card" : ""}`} to={row.href} onClick={() => open(row)}>
+                      <Link className={`flex min-h-16 items-start gap-3 rounded-card px-4 py-3 text-inherit no-underline ${row.key === "situation" ? "paper-card" : ""}`} to={row.href} onClick={() => open(row)}>
                         <span className="grid min-w-0 flex-1 gap-0.5">
                           <span className="text-sm font-semibold text-gold">{row.hit.doc.section}</span>
-                          <strong className="font-noto text-[1.0625rem] leading-snug font-semibold text-ink"><MarkedAll text={row.hit.doc.title} marks={row.hit.titleMarks} /></strong>
+                          <strong className="font-noto text-base leading-snug font-semibold text-ink"><MarkedAll text={row.hit.doc.title} marks={row.hit.titleMarks} /></strong>
                           {row.hit.snippet ? <span className="line-clamp-2 text-sm leading-snug text-muted"><MarkedAll text={row.hit.snippet} marks={row.hit.snippetMarks} /></span> : null}
                         </span>
                         <ChevronRight className="mt-6 shrink-0 text-faint" aria-hidden="true" size={18} />

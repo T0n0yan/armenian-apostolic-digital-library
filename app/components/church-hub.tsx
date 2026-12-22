@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { situationHref, type Situation } from "../data/situations";
 import { dayMonth, plainDayLabel, weekdayName, type TodayAndNext } from "../utils/church-calendar";
 import { ringIcon } from "./guide-parts";
+import "./church/church.css";
 
 export const SITUATION_ICONS: Record<Situation["icon"], LucideIcon> = {
   baby: Baby, droplets: Droplets, rings: HeartHandshake, candle: Flower2, heart: HandHeart, home: Home, door: DoorOpen,
@@ -10,7 +11,7 @@ export const SITUATION_ICONS: Record<Situation["icon"], LucideIcon> = {
 
 /**
  * «Ի՞նչ անել, երբ…»՝ իրավիճակների քարտեր + վերջում «Ուզում եմ պահք պահել» (→ /church/fasting) և «Հաճախ տրվող հարցեր» (6 + 2 = 8, որ ցանցը լցված լինի).
- * հեռախոսում 2 սյունակ (մեծ տառաչափով՝ 1), լայն էկրանին՝ 4։ Բոլոր քարտերը նույն բարձրության են։
+ * մեկ ցուցակ. հեռախոսում՝ տողեր իրար տակ, լայն էկրանին՝ 2 սյունակ։
  */
 export type SituationItem = Pick<Situation, "id" | "title" | "icon" | "home">;
 export type SituationTile = { key: string; to: string; title: string; Icon: LucideIcon; all: boolean };
@@ -27,14 +28,15 @@ export function situationTiles(items: SituationItem[]): SituationTile[] {
 export function SituationCards({ items }: { items: SituationItem[] }) {
   const tiles = situationTiles(items);
   return (
-    // Container query rem-ով. մեծ տառաչափի դեպքում հեռախոսում 1 սյունակ, որ բառերը չկտրվեն
+    // Մեկ ցուցակ (2026-12-22). հեռախոսում՝ տողեր իրար տակ, որ անունները չկտրվեն, լայն էկրանին՝ 2 սյունակ
     <div className="@container">
-      <ul className="m-0 grid list-none grid-cols-1 gap-2 p-0 @min-[22rem]:auto-rows-fr @min-[22rem]:grid-cols-2 @min-[52rem]:grid-cols-4 @min-[52rem]:gap-3">
+      <ul className="paper-card m-0 grid list-none grid-cols-1 rounded-card p-0 @min-[36rem]:grid-cols-2 [&>li]:border-edge [&>li+li]:border-t @min-[36rem]:[&>li:nth-child(2)]:border-t-0 @min-[36rem]:[&>li:nth-child(odd)]:border-r">
         {tiles.map(({ key, to, title, Icon, all }) => (
           <li key={key} className="grid">
-            <Link className="paper-card flex min-h-16 items-center gap-3 rounded-card px-3.5 py-3 text-inherit no-underline" to={to}>
+            <Link className="paper-row flex min-h-14 items-center gap-3 px-4 py-2.5 text-inherit no-underline" to={to}>
               <span className={`${ringIcon} size-9`} aria-hidden="true"><Icon size={17} strokeWidth={1.7} /></span>
-              <span className={`min-w-0 flex-1 text-left font-noto text-body-sm leading-snug font-semibold [overflow-wrap:break-word] ${all ? "text-gold-bright" : "text-ink"}`}>{title}</span>
+              <span className={`min-w-0 flex-1 font-noto text-base leading-snug font-semibold ${all ? "text-gold-bright" : "text-ink"}`}>{title}</span>
+              <ChevronRight className="row-arrow shrink-0 text-gold" aria-hidden="true" size={17} />
             </Link>
           </li>
         ))}
@@ -54,7 +56,7 @@ export function TodayCard({ today }: { today: TodayAndNext }) {
   const title = today.feasts.join(" · ");
   return (
     <div className="@container">
-    <section className="paper-card grid gap-3 rounded-card p-4 @min-[44rem]:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_auto] @min-[44rem]:items-center @min-[44rem]:gap-x-5 @min-[44rem]:px-5" aria-labelledby="today-title">
+    <section className="paper-card accent-card grid gap-3 rounded-card p-4 @min-[44rem]:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_auto] @min-[44rem]:items-center @min-[44rem]:gap-x-5 @min-[44rem]:px-5" aria-labelledby="today-title">
       <div className="grid justify-items-start gap-1.5">
         <h2 className="m-0 font-noto text-lg leading-snug font-semibold text-ink" id="today-title">
           <span className="block text-sm font-normal text-muted">Այսօր</span>

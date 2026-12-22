@@ -187,7 +187,7 @@ export function ReminderAlarm() {
 
   if (!current) return null;
   const counting = secondsLeft > 0;
-  const action = "min-h-10 cursor-pointer rounded-control border px-3 text-[12.5px] font-bold";
+  const action = "min-h-10 cursor-pointer rounded-control border px-3 text-[0.7812rem] font-bold";
   return (
     <aside
       ref={card}
@@ -200,11 +200,11 @@ export function ReminderAlarm() {
       <div className="grid grid-cols-[48px_1fr_auto] items-center gap-3">
         <span className={`relative grid size-12 place-items-center rounded-full border border-[rgb(217_181_111/45%)] bg-[rgb(217_181_111/12%)] text-gold-bright`} aria-hidden="true">
           <CategoryIcon categoryId="" categoryName={current.categoryName} size={24} />
-          {counting ? <span className="absolute -right-1 -bottom-1 grid size-6 place-items-center rounded-full bg-[linear-gradient(135deg,#e2c27e,#b07d2e)] text-[12px] font-bold text-[#2a1708] tabular-nums">{secondsLeft}</span> : null}
+          {counting ? <span className="absolute -right-1 -bottom-1 grid size-6 place-items-center rounded-full bg-[linear-gradient(135deg,#e2c27e,#b07d2e)] text-[0.75rem] font-bold text-[#2a1708] tabular-nums">{secondsLeft}</span> : null}
         </span>
         <div className="grid min-w-0 gap-0.5">
           <span className="text-sm font-semibold tracking-normal text-gold">{counting ? `Զանգը՝ ${secondsLeft} վայրկյանից` : "Ժամանակն է կարդալու"}</span>
-          <strong className="line-clamp-2 text-[14.5px] leading-snug text-ink">{current.title}</strong>
+          <strong className="line-clamp-2 text-[0.9062rem] leading-snug text-ink">{current.title}</strong>
         </div>
         <button className="grid size-9 cursor-pointer place-items-center self-start rounded-full border-0 bg-transparent text-muted" type="button" onClick={dismiss} aria-label="Փակել"><X aria-hidden="true" size={17} /></button>
       </div>

@@ -71,7 +71,7 @@ export const SectionHeader = memo(function SectionHeader({
     <header className="mb-[14px] grid gap-[10px] min-[768px]:mb-[18px] min-[768px]:gap-[14px]">
       <div className="relative flex min-h-11 items-center gap-2">
         <Link
-          className={`inline-flex min-h-[32px] w-fit items-center gap-[7px] rounded-control text-[13px] font-bold text-gold-bright no-underline transition-colors hover:text-ink ${focusRing}`}
+          className={`inline-flex min-h-[32px] w-fit items-center gap-[7px] rounded-control text-[0.8125rem] font-bold text-gold-bright no-underline transition-colors hover:text-ink ${focusRing}`}
           to={backTo}
         >
           <ArrowLeft aria-hidden="true" size={17} strokeWidth={2} />
@@ -101,7 +101,7 @@ export const SectionHeader = memo(function SectionHeader({
               <Search aria-hidden="true" size={17} strokeWidth={2} className="shrink-0 text-gold-bright" />
               <SearchSuggestions categoryId={searchCategoryId} inputRef={inputRef} onPick={submitImmediately} />
               <input
-                className="min-w-0 flex-1 border-0 bg-transparent text-[16px] text-ink outline-none placeholder:text-faint"
+                className="min-w-0 flex-1 border-0 bg-transparent text-[1rem] text-ink outline-none placeholder:text-faint"
                 onKeyDown={(event) => { if (event.key === "Escape") closeSearch(); }}
                 type="search"
                 name="q"
@@ -158,13 +158,13 @@ export const SectionHeader = memo(function SectionHeader({
         </div>
         {/*min-[768px]:justify-items-start min-[768px]:text-left*/}
         <div className="grid justify-items-center gap-[9px] text-center ">
-          <h1 className="m-0 w-full text-[26px] leading-[32px] font-medium tracking-[-0.4px] text-balance text-ink min-[390px]:text-[28px] min-[390px]:leading-[34px] min-[768px]:text-[34px] min-[768px]:leading-[40px] min-[960px]:text-[40px] min-[960px]:leading-[46px]">
+          <h1 className="m-0 w-full text-[1.625rem] leading-[2rem] font-medium tracking-[-0.4px] text-balance text-ink min-[390px]:text-[1.75rem] min-[390px]:leading-[2.125rem] min-[768px]:text-[2.125rem] min-[768px]:leading-[2.5rem] min-[960px]:text-[2.5rem] min-[960px]:leading-[2.875rem]">
             <PageTitle title={title} />
           </h1>
           {/*<BotanicalDivider />*/}
           <img src={divider2} alt="" width={1200} height={126} decoding="async" className='w-full h-[40px] object-contain'/>
 
-          {description ? <p className="m-0 max-w-[620px] text-[13px] leading-[1.65] text-muted min-[768px]:text-[14px]">{description}</p> : null}
+          {description ? <p className="m-0 max-w-[620px] text-[0.8125rem] leading-[1.65] text-muted min-[768px]:text-[0.875rem]">{description}</p> : null}
 
           {error ? <p id="section-search-error" role="alert" className="m-0 text-sm search-validation-error">{error}</p> : null}
         </div>

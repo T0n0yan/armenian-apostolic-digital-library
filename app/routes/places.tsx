@@ -92,13 +92,13 @@ export default function Places({ loaderData }: Route.ComponentProps) {
         open: searchOpen, onOpen: openSearch, label: "Փնտրել սրբավայրերը",
         field: (<>
           <Search aria-hidden="true" size={17} className="shrink-0 text-gold-bright" />
-          <input ref={searchInput} className="min-w-0 flex-1 border-0 bg-transparent text-[15px] text-ink outline-none placeholder:text-faint" type="search" enterKeyHint="search"
+          <input ref={searchInput} className="min-w-0 flex-1 border-0 bg-transparent text-[0.9375rem] text-ink outline-none placeholder:text-faint" type="search" enterKeyHint="search"
             value={query} onChange={(event) => setQuery(event.target.value)} onKeyDown={(event) => { if (event.key === "Escape") closeSearch(); if (event.key === "Enter") event.currentTarget.blur(); }}
             placeholder="Եկեղեցի, վանք կամ գյուղ" aria-label="Փնտրել սրբավայրերը (կարելի է լատինատառ)" />
           <button type="button" onClick={closeSearch} aria-label="Փակել որոնումը" className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-faint hover:text-ink"><X aria-hidden="true" size={17} /></button>
         </>),
       }} />
-      <p className="mx-auto mt-2 mb-4 max-w-[620px] text-center text-[14px] leading-relaxed text-muted">
+      <p className="mx-auto mt-2 mb-4 max-w-[620px] text-center text-[0.875rem] leading-relaxed text-muted">
         Հայաստանի վանքերն ու եկեղեցիները քարտեզի վրա։ Հպեք եկեղեցուն՝ տեղեկության և ճանապարհի համար։
       </p>
       {places.length ? (
@@ -110,11 +110,11 @@ export default function Places({ loaderData }: Route.ComponentProps) {
       <PlacesMap places={places} visited={visited} onToggleVisit={toggle} only={only} fitKey={[...provinces].sort().join("|") + (searching ? `?${shownKey}` : "")} near={nearView} />
       {/* Adding a place: on the site (any signed-in reader, Google too) or through the bot. */}
       <div className="mx-auto mt-4 flex flex-wrap justify-center gap-2">
-        <Link className="flex items-center gap-2 rounded-button border-0 bg-[linear-gradient(135deg,#e2c27e,#b07d2e)] px-4 py-2.5 text-[13.5px] font-bold text-[#2a1708] no-underline shadow-[0_6px_16px_rgb(150_100_30/22%)]" to="/places/new"
+        <Link className="flex items-center gap-2 rounded-button border-0 bg-[linear-gradient(135deg,#e2c27e,#b07d2e)] px-4 py-2.5 text-[0.8438rem] font-bold text-[#2a1708] no-underline shadow-[0_6px_16px_rgb(150_100_30/22%)]" to="/places/new"
           onClick={(event) => { if (!signedIn) { event.preventDefault(); guard("ավելացնեք նոր սրբավայր", () => navigate("/places/new")); } }}>
           <Plus aria-hidden="true" size={16} strokeWidth={2.4} /> Ավելացնել սրբավայր
         </Link>
-        <a className="flex items-center gap-2 rounded-button border border-[rgb(217_181_111/35%)] bg-[rgb(217_181_111/10%)] px-4 py-2.5 text-[13.5px] font-semibold text-gold-bright no-underline" href="https://t.me/armenian_apostolic_church_bot?start=place" target="_blank" rel="noreferrer"
+        <a className="flex items-center gap-2 rounded-button border border-[rgb(217_181_111/35%)] bg-[rgb(217_181_111/10%)] px-4 py-2.5 text-[0.8438rem] font-semibold text-gold-bright no-underline" href="https://t.me/armenian_apostolic_church_bot?start=place" target="_blank" rel="noreferrer"
           onClick={(event) => { if (!signedIn) { event.preventDefault(); guard("ավելացնեք նոր սրբավայր", () => undefined); } }}>
           <Send aria-hidden="true" size={16} /> Բոտի միջոցով
         </a>
@@ -124,14 +124,14 @@ export default function Places({ loaderData }: Route.ComponentProps) {
       ) : searching ? (
         // What was typed, as one list; the map shows the same places.
         <section className="mt-5 grid gap-2" aria-labelledby="found-title">
-          <h2 className="m-0 px-1 text-[13px] font-semibold text-muted" id="found-title">Գտնվեց՝ {shown.length}</h2>
-          {shown.length ? <ProvincePlaces items={shown} /> : <p className="m-0 rounded-button bg-subtle px-4 py-5 text-center text-[13px] text-muted">«{query.trim()}» անունով սրբավայր դեռ չկա քարտեզում։</p>}
+          <h2 className="m-0 px-1 text-[0.8125rem] font-semibold text-muted" id="found-title">Գտնվեց՝ {shown.length}</h2>
+          {shown.length ? <ProvincePlaces items={shown} /> : <p className="m-0 rounded-button bg-subtle px-4 py-5 text-center text-[0.8125rem] text-muted">«{query.trim()}» անունով սրբավայր դեռ չկա քարտեզում։</p>}
         </section>
       ) : places.length ? (
         <ProvinceList places={filtered} open={open} setOpen={setOpen} />
-      ) : <p className="mt-5 text-center text-[13px] text-faint">Քարտեզը դեռ լրացվում է։</p>}
+      ) : <p className="mt-5 text-center text-[0.8125rem] text-faint">Քարտեզը դեռ լրացվում է։</p>}
       {/* OpenStreetMap's licence asks for its credit: one quiet line at the end of the page. */}
-      <p className="mt-6 mb-0 text-center text-[10px] text-faint opacity-60">Քարտեզ՝ {MAP_ATTRIBUTION}</p>
+      <p className="mt-6 mb-0 text-center text-[0.625rem] text-faint opacity-60">Քարտեզ՝ {MAP_ATTRIBUTION}</p>
     </PageShell>
   );
 }

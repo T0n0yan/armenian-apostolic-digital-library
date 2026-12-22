@@ -94,7 +94,7 @@ function Wheel({ count, value, onChange, label }: { count: number; value: number
         }}
       >
         {Array.from({ length: count }, (_, index) => (
-          <button key={index} className={`block h-[40px] w-full cursor-pointer border-0 bg-transparent font-sans text-[20px] tabular-nums transition-colors ${index === value ? "font-bold text-ink" : "text-faint"}`} type="button" role="option" aria-selected={index === value} onClick={() => onChange(index)}>
+          <button key={index} className={`block h-[40px] w-full cursor-pointer border-0 bg-transparent font-sans text-[1.25rem] tabular-nums transition-colors ${index === value ? "font-bold text-ink" : "text-faint"}`} type="button" role="option" aria-selected={index === value} onClick={() => onChange(index)}>
             {pad(index)}
           </button>
         ))}
@@ -230,8 +230,8 @@ export function ReminderButton({ materialId, title, className, label = false, pa
 
   const close = useCallback(() => setOpen(false), []);
   const Icon = hasReminder ? BellRing : Bell;
-  const primary = "inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-button border-0 bg-[linear-gradient(135deg,#e2c27e,#b07d2e)] text-[14px] font-bold text-[#2a1708] no-underline shadow-[0_8px_20px_rgb(150_100_30/25%)] disabled:opacity-60";
-  const segment = (active: boolean) => `min-h-10 cursor-pointer whitespace-nowrap rounded-control border-0 text-[13px] font-semibold ${active ? "chip-on text-gold-bright" : "bg-transparent text-muted"}`;
+  const primary = "inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-button border-0 bg-[linear-gradient(135deg,#e2c27e,#b07d2e)] text-[0.875rem] font-bold text-[#2a1708] no-underline shadow-[0_8px_20px_rgb(150_100_30/25%)] disabled:opacity-60";
+  const segment = (active: boolean) => `min-h-10 cursor-pointer whitespace-nowrap rounded-control border-0 text-[0.8125rem] font-semibold ${active ? "chip-on text-gold-bright" : "bg-transparent text-muted"}`;
   return (
     <>
       <button className={className} type="button" onClick={openSheet} aria-label={reminder ? `Հիշեցում՝ ${formatWhen(reminder.remindAt)}` : "Հիշեցնել կարդալու մասին"} title="Հիշեցում">
@@ -242,14 +242,14 @@ export function ReminderButton({ materialId, title, className, label = false, pa
         <div className="flex items-start gap-3">
           <span className="grid size-10 shrink-0 place-items-center rounded-full border border-[rgb(217_181_111/40%)] bg-[rgb(217_181_111/12%)] text-gold-bright"><BellRing aria-hidden="true" size={19} /></span>
           <div className="grid min-w-0 flex-1 gap-0.5">
-            <strong className="text-[15px] text-ink">{heading}</strong>
-            <span className="line-clamp-1 text-[12.5px] text-muted">{title}</span>
+            <strong className="text-[0.9375rem] text-ink">{heading}</strong>
+            <span className="line-clamp-1 text-[0.7812rem] text-muted">{title}</span>
           </div>
           <button className="grid size-9 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-muted" type="button" onClick={close} aria-label="Փակել"><X aria-hidden="true" size={17} /></button>
         </div>
 
         {reminder ? (
-          <p className="m-0 rounded-button border border-[rgb(217_181_111/30%)] bg-[rgb(217_181_111/9%)] px-3.5 py-2.5 text-[13px] text-ink">
+          <p className="m-0 rounded-button border border-[rgb(217_181_111/30%)] bg-[rgb(217_181_111/9%)] px-3.5 py-2.5 text-[0.8125rem] text-ink">
             Դրված է՝ <strong>{formatWhen(reminder.remindAt)}</strong>{REPEAT_TEXT[reminder.repeat]}{reminder.channel === "calendar" ? " · 📱 հեռախոսի օրացույցում" : ""}
           </p>
         ) : null}
@@ -271,11 +271,11 @@ export function ReminderButton({ materialId, title, className, label = false, pa
           <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]" role="listbox" aria-label="Օր">
             {days.map((item) => (
               <button key={item.key} className={`grid min-w-[62px] shrink-0 cursor-pointer justify-items-center gap-0.5 rounded-button border px-2 py-2 ${item.key === day ? "border-[rgb(217_181_111/60%)] bg-[rgb(217_181_111/18%)] text-gold-bright" : "border-edge bg-subtle text-ink"}`} type="button" role="option" aria-selected={item.key === day} onClick={() => setDay(item.key)}>
-                <span className="text-[11px] font-semibold opacity-80">{item.top}</span>
-                <span className="text-[13px] font-bold whitespace-nowrap">{item.bottom}</span>
+                <span className="text-[0.6875rem] font-semibold opacity-80">{item.top}</span>
+                <span className="text-[0.8125rem] font-bold whitespace-nowrap">{item.bottom}</span>
               </button>
             ))}
-            <label className={`relative grid min-w-[74px] shrink-0 cursor-pointer place-items-center rounded-button border px-2 text-[12px] font-semibold ${otherDay ? "border-[rgb(217_181_111/60%)] bg-[rgb(217_181_111/18%)] text-gold-bright" : "border-dashed border-edge text-muted"}`}>
+            <label className={`relative grid min-w-[74px] shrink-0 cursor-pointer place-items-center rounded-button border px-2 text-[0.75rem] font-semibold ${otherDay ? "border-[rgb(217_181_111/60%)] bg-[rgb(217_181_111/18%)] text-gold-bright" : "border-dashed border-edge text-muted"}`}>
               {otherDay ? `${Number(day.slice(8))} ${MONTHS[Number(day.slice(5, 7)) - 1]}` : "Այլ օր…"}
               <input ref={otherDayRef} className="absolute inset-0 cursor-pointer opacity-0" type="date" min={dayKey(new Date())} max={dayKey(new Date(Date.now() + 365 * 86_400_000))} value={day}
                 onClick={(event) => { try { event.currentTarget.showPicker(); } catch { /* opens natively */ } }}
@@ -286,19 +286,19 @@ export function ReminderButton({ materialId, title, className, label = false, pa
 
         <div className="flex items-center justify-center gap-2">
           <Wheel count={24} value={hour} onChange={setHour} label="Ժամ" />
-          <span className="text-[22px] font-bold text-muted">:</span>
+          <span className="text-[1.375rem] font-bold text-muted">:</span>
           <Wheel count={60} value={minute} onChange={setMinute} label="Րոպե" />
         </div>
 
         {mode === "date" ? (
           <div className="grid grid-cols-2 gap-1 rounded-button bg-subtle p-1 min-[480px]:grid-cols-4" role="radiogroup" aria-label="Կրկնել">
             {REPEATS.map((option) => (
-              <button key={option.value} className={`${segment(repeat === option.value)} min-h-9 px-2 text-[12.5px]`} type="button" role="radio" aria-checked={repeat === option.value} onClick={() => setRepeat(option.value)}>{option.label}</button>
+              <button key={option.value} className={`${segment(repeat === option.value)} min-h-9 px-2 text-[0.7812rem]`} type="button" role="radio" aria-checked={repeat === option.value} onClick={() => setRepeat(option.value)}>{option.label}</button>
             ))}
           </div>
         ) : null}
 
-        <p className={`m-0 rounded-control px-3 py-2 text-center text-[13px] ${tooSoon ? "bg-[rgb(205_70_55/10%)] text-[#b4472f]" : "bg-subtle text-ink"}`}>
+        <p className={`m-0 rounded-control px-3 py-2 text-center text-[0.8125rem] ${tooSoon ? "bg-[rgb(205_70_55/10%)] text-[#b4472f]" : "bg-subtle text-ink"}`}>
           {tooSoon
             ? "Հիշեցումը պետք է լինի առնվազն 1 րոպե հետո"
             : channel === "calendar"
@@ -312,32 +312,32 @@ export function ReminderButton({ materialId, title, className, label = false, pa
 
         {/* Whether reminders can reach the reader while the library is closed. */}
         {channel === "calendar" ? (
-          <p className="m-0 rounded-control border border-[rgb(217_181_111/30%)] bg-[rgb(217_181_111/8%)] px-3 py-2 text-center text-[12.5px] leading-snug text-ink">
+          <p className="m-0 rounded-control border border-[rgb(217_181_111/30%)] bg-[rgb(217_181_111/8%)] px-3 py-2 text-center text-[0.7812rem] leading-snug text-ink">
             📱 Հիշեցումը կավելանա <strong>Ձեր հեռախոսի ներքին օրացույցում</strong> (Calendar / Օրացույց հավելված) և կհնչի նույնիսկ առանց ինտերնետի։
           </p>
         ) : push === "telegram" ? (
-          <p className="m-0 text-center text-[12px] text-muted">Հիշեցումը կստանաք նաև Telegram-ում՝ բոտի հաղորդագրությամբ։</p>
+          <p className="m-0 text-center text-[0.75rem] text-muted">Հիշեցումը կստանաք նաև Telegram-ում՝ բոտի հաղորդագրությամբ։</p>
         ) : push === "ready" ? (
           granted ? (
-            <p className="m-0 flex items-center justify-center gap-1.5 text-[12.5px] font-semibold text-[rgb(52_130_74)]"><Check aria-hidden="true" size={15} /> Ծանուցումները միացված են</p>
+            <p className="m-0 flex items-center justify-center gap-1.5 text-[0.7812rem] font-semibold text-[rgb(52_130_74)]"><Check aria-hidden="true" size={15} /> Ծանուցումները միացված են</p>
           ) : (
-            <button className="min-h-10 cursor-pointer rounded-control border border-[rgb(217_181_111/40%)] bg-transparent text-[12.5px] font-semibold text-gold-bright" type="button" onClick={turnOnNotifications}>
+            <button className="min-h-10 cursor-pointer rounded-control border border-[rgb(217_181_111/40%)] bg-transparent text-[0.7812rem] font-semibold text-gold-bright" type="button" onClick={turnOnNotifications}>
               Միացնել ծանուցումները, որ հիշեցումը գա նաև կայքը փակ ժամանակ
             </button>
           )
         ) : push === "install-first" ? (
-          <p className="m-0 text-center text-[12px] leading-snug text-muted">Ծանուցումներ ստանալու համար ավելացրեք գրադարանը գլխավոր էկրանին (Share → «Add to Home Screen») և բացեք այնտեղից։</p>
+          <p className="m-0 text-center text-[0.75rem] leading-snug text-muted">Ծանուցումներ ստանալու համար ավելացրեք գրադարանը գլխավոր էկրանին (Share → «Add to Home Screen») և բացեք այնտեղից։</p>
         ) : push === "denied" ? (
-          <p className="m-0 text-center text-[12px] leading-snug text-muted">Ծանուցումներն այս բրաուզերում արգելված են. դրանք կարող եք միացնել բրաուզերի կարգավորումներում։</p>
+          <p className="m-0 text-center text-[0.75rem] leading-snug text-muted">Ծանուցումներն այս բրաուզերում արգելված են. դրանք կարող եք միացնել բրաուզերի կարգավորումներում։</p>
         ) : null}
 
         {loadFailed ? (
-          <p className="m-0 text-center text-[12.5px] text-[#b4472f]" role="alert">
+          <p className="m-0 text-center text-[0.7812rem] text-[#b4472f]" role="alert">
             Չհաջողվեց բեռնել հիշեցումը։{" "}
             <button type="button" className="cursor-pointer border-0 bg-transparent p-0 font-semibold text-gold-bright underline" onClick={() => void openSheet()}>Կրկին փորձել</button>
           </p>
         ) : null}
-        {error ? <p className="m-0 text-center text-[12.5px] text-[#b4472f]" role="alert">{error}</p> : null}
+        {error ? <p className="m-0 text-center text-[0.7812rem] text-[#b4472f]" role="alert">{error}</p> : null}
         <div className="grid gap-2">
           {channel === "calendar" ? (
             // Only the phone's own calendar (an .ics event), not an online calendar.
@@ -351,7 +351,7 @@ export function ReminderButton({ materialId, title, className, label = false, pa
               {reminder ? "Փոխել հիշեցումը" : "Դնել հիշեցում"}
             </button>
           )}
-          {reminder ? <button className="min-h-11 cursor-pointer rounded-button border border-edge bg-transparent text-[13px] font-semibold text-muted" type="button" disabled={busy} onClick={remove}>Չեղարկել հիշեցումը</button> : null}
+          {reminder ? <button className="min-h-11 cursor-pointer rounded-button border border-edge bg-transparent text-[0.8125rem] font-semibold text-muted" type="button" disabled={busy} onClick={remove}>Չեղարկել հիշեցումը</button> : null}
         </div>
       </BottomSheet>
     </>

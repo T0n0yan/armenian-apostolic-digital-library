@@ -40,8 +40,8 @@ export async function loader({ request }: Route.LoaderArgs) {
 function Stat({ value, label }: { value: number; label: string }) {
   return (
     <div className="paper-card grid justify-items-center gap-0.5 px-3 py-3 text-center">
-      <strong className="font-noto text-[28px] leading-tight text-gold-bright tabular-nums">{value}</strong>
-      <span className="text-[12.5px] text-muted">{label}</span>
+      <strong className="font-noto text-[1.75rem] leading-tight text-gold-bright tabular-nums">{value}</strong>
+      <span className="text-[0.7812rem] text-muted">{label}</span>
     </div>
   );
 }
@@ -60,11 +60,11 @@ export default function MyYear({ loaderData }: Route.ComponentProps) {
     <PageShell>
       <SiteNav />
       <PageHeader backTo="/saved" backLabel="Իմ անկյունը" title={period.includes("-") ? "Իմ ամիսը" : "Իմ տարին"} />
-      <p className="mt-1 mb-4 text-center text-[14px] text-muted">{name} · {periodName(period)}</p>
+      <p className="mt-1 mb-4 text-center text-[0.875rem] text-muted">{name} · {periodName(period)}</p>
       {summary ? (
         <div className="grid gap-4">
           <section className={`${panelSection} grid gap-3`}>
-            <h2 className="m-0 text-[16px] font-bold text-ink">🕊 Սուրբ Պատարագ</h2>
+            <h2 className="m-0 text-[1rem] font-bold text-ink">🕊 Սուրբ Պատարագ</h2>
             <div className="grid grid-cols-2 gap-2">
               <Stat value={summary.liturgies} label="անգամ Պատարագի" />
               <Stat value={summary.communions} label="անգամ Հաղորդություն" />
@@ -73,12 +73,12 @@ export default function MyYear({ loaderData }: Route.ComponentProps) {
           <AddLiturgy today={loaderData.today} />
           {loaderData.marks.length ? (
             <section className={`${panelSection} grid gap-2`}>
-              <h2 className="m-0 text-[16px] font-bold text-ink">Նշված Պատարագներ</h2>
+              <h2 className="m-0 text-[1rem] font-bold text-ink">Նշված Պատարագներ</h2>
               {loaderData.marks.map((mark) => <MarkRow key={mark.day} mark={mark} />)}
             </section>
           ) : null}
           <section className={`${panelSection} grid gap-3`}>
-            <h2 className="m-0 text-[16px] font-bold text-ink">📖 Ընթերցանություն</h2>
+            <h2 className="m-0 text-[1rem] font-bold text-ink">📖 Ընթերցանություն</h2>
             <div className="grid grid-cols-2 gap-2 min-[560px]:grid-cols-4">
               <Stat value={summary.read} label="կարդացած" />
               <Stat value={summary.listened} label="լսած" />
@@ -88,7 +88,7 @@ export default function MyYear({ loaderData }: Route.ComponentProps) {
             {summary.sections.length ? (
               <ul className="m-0 grid list-none gap-1.5 p-0">
                 {summary.sections.map((section) => (
-                  <li key={section.name} className="flex items-center justify-between rounded-control bg-subtle px-3 py-2 text-[14px] text-ink">
+                  <li key={section.name} className="flex items-center justify-between rounded-control bg-subtle px-3 py-2 text-[0.875rem] text-ink">
                     <span>{section.name}</span><strong className="tabular-nums text-gold-bright">{section.count}</strong>
                   </li>
                 ))}
@@ -96,7 +96,7 @@ export default function MyYear({ loaderData }: Route.ComponentProps) {
             ) : null}
           </section>
           <section className={`${panelSection} grid gap-3`}>
-            <h2 className="m-0 text-[16px] font-bold text-ink">⛪ Այլ</h2>
+            <h2 className="m-0 text-[1rem] font-bold text-ink">⛪ Այլ</h2>
             <div className="grid grid-cols-3 gap-2">
               <Stat value={summary.places} label="սրբավայր" />
               <Stat value={summary.saved} label="պահված նյութ" />
@@ -105,24 +105,24 @@ export default function MyYear({ loaderData }: Route.ComponentProps) {
           </section>
           {summary.months ? (
             <section className={`${panelSection} grid gap-2`}>
-              <h2 className="m-0 text-[16px] font-bold text-ink">Ամիսներով</h2>
+              <h2 className="m-0 text-[1rem] font-bold text-ink">Ամիսներով</h2>
               {summary.months.map((month) => (
-                <Link key={month.month} to={`/my-year?period=${month.month}`} className="flex items-center justify-between rounded-control bg-subtle px-3 py-2 text-[13.5px] text-ink no-underline">
+                <Link key={month.month} to={`/my-year?period=${month.month}`} className="flex items-center justify-between rounded-control bg-subtle px-3 py-2 text-[0.8438rem] text-ink no-underline">
                   <span>{MONTHS[Number(month.month.slice(5)) - 1]}</span>
                   <span className="text-muted tabular-nums">🕊 {month.liturgies} · 📖 {month.read}</span>
                 </Link>
               ))}
             </section>
-          ) : <Link className="text-center text-[13.5px] text-gold-bright" to={`/my-year?period=${year}`}>← Ամբողջ {year} թվականը</Link>}
+          ) : <Link className="text-center text-[0.8438rem] text-gold-bright" to={`/my-year?period=${year}`}>← Ամբողջ {year} թվականը</Link>}
           <section className={`${panelSection} grid gap-3`}>
-            <label className="flex items-center justify-between gap-3 text-[14px] text-ink">
+            <label className="flex items-center justify-between gap-3 text-[0.875rem] text-ink">
               <span>Կիրակնօրյա հարց («Եղե՞լ եք Պատարագի»)</span>
               <input type="checkbox" checked={promptOn} onChange={() => void toggle()} />
             </label>
-            <a className="inline-flex w-fit items-center gap-2 text-[13.5px] font-semibold text-gold-bright" href={`/api/my-summary?download=${year}`}>
+            <a className="inline-flex w-fit items-center gap-2 text-[0.8438rem] font-semibold text-gold-bright" href={`/api/my-summary?download=${year}`}>
               <Download aria-hidden="true" size={16} /> Ներբեռնել {year} թվականի իմ տվյալները
             </a>
-            <p className="m-0 text-[12px] leading-relaxed text-faint">Ամեն տարի փետրվարի 1-ին նախորդ տարվա օրական գրառումները ջնջվում են, մնում է միայն այս ամփոփումը։ Մինչ այդ կարող եք ներբեռնել ամբողջը։ Ձեր տվյալները տեսնում եք միայն Դուք։</p>
+            <p className="m-0 text-[0.75rem] leading-relaxed text-faint">Ամեն տարի փետրվարի 1-ին նախորդ տարվա օրական գրառումները ջնջվում են, մնում է միայն այս ամփոփումը։ Մինչ այդ կարող եք ներբեռնել ամբողջը։ Ձեր տվյալները տեսնում եք միայն Դուք։</p>
           </section>
         </div>
       ) : null}
@@ -141,7 +141,7 @@ function MarkRow({ mark }: { mark: { day: string; communion: boolean; note: stri
     void revalidator.revalidate();
   };
   return (
-    <div className="flex items-center gap-2 rounded-control bg-subtle px-3 py-2 text-[13.5px] text-ink">
+    <div className="flex items-center gap-2 rounded-control bg-subtle px-3 py-2 text-[0.8438rem] text-ink">
       <span className="min-w-0 flex-1">{shortDate(mark.day)}{mark.note ? ` · ${mark.note}` : ""}{mark.communion ? " · ✝ Հաղորդություն" : ""}</span>
       {canMarkDay(mark.day) ? <button className="grid size-8 cursor-pointer place-items-center rounded-chip border-0 bg-transparent text-faint hover:text-danger" type="button" onClick={() => void remove()} aria-label="Հանել"><Trash2 aria-hidden="true" size={15} /></button> : null}
     </div>
@@ -167,19 +167,19 @@ function AddLiturgy({ today }: { today: string }) {
     if (response?.ok) { setOpen(false); setNote(""); setCommunion(false); void revalidator.revalidate(); }
   };
   if (!open) {
-    return <button className="inline-flex min-h-11 w-fit cursor-pointer items-center gap-2 justify-self-center rounded-button border border-[rgb(217_181_111/45%)] bg-[rgb(217_181_111/10%)] px-4 text-[14px] font-semibold text-gold-bright" type="button" onClick={() => setOpen(true)}><Plus aria-hidden="true" size={16} /> Նշել Պատարագ</button>;
+    return <button className="inline-flex min-h-11 w-fit cursor-pointer items-center gap-2 justify-self-center rounded-button border border-[rgb(217_181_111/45%)] bg-[rgb(217_181_111/10%)] px-4 text-[0.875rem] font-semibold text-gold-bright" type="button" onClick={() => setOpen(true)}><Plus aria-hidden="true" size={16} /> Նշել Պատարագ</button>;
   }
-  const field = "min-h-11 rounded-control border border-edge bg-control px-3 text-[14px] text-ink";
+  const field = "min-h-11 rounded-control border border-edge bg-control px-3 text-[0.875rem] text-ink";
   return (
     <section className={`${panelSection} grid gap-3`}>
-      <h2 className="m-0 text-[16px] font-bold text-ink">Նշել Պատարագ</h2>
-      <p className="m-0 text-[12.5px] text-muted">Տոն, եկեղեցու սրբի հիշատակություն կամ ցանկացած օր՝ այսօր կամ վերջին 30 օրվա ընթացքում։</p>
-      <label className="grid gap-1 text-[13px] font-semibold text-ink">Օրը<input className={field} type="date" value={day} min={min} max={today} onChange={(event) => setDay(event.target.value)} /></label>
-      <label className="grid gap-1 text-[13px] font-semibold text-ink">Առիթը (ոչ պարտադիր)<input className={field} value={note} maxLength={120} onChange={(event) => setNote(event.target.value)} placeholder="Օր.՝ Սուրբ Գրիգոր Նարեկացու տոն" /></label>
-      <label className="flex items-center gap-2 text-[14px] text-ink"><input type="checkbox" checked={communion} onChange={(event) => setCommunion(event.target.checked)} /> Ստացել եմ Սուրբ Հաղորդություն</label>
+      <h2 className="m-0 text-[1rem] font-bold text-ink">Նշել Պատարագ</h2>
+      <p className="m-0 text-[0.7812rem] text-muted">Տոն, եկեղեցու սրբի հիշատակություն կամ ցանկացած օր՝ այսօր կամ վերջին 30 օրվա ընթացքում։</p>
+      <label className="grid gap-1 text-[0.8125rem] font-semibold text-ink">Օրը<input className={field} type="date" value={day} min={min} max={today} onChange={(event) => setDay(event.target.value)} /></label>
+      <label className="grid gap-1 text-[0.8125rem] font-semibold text-ink">Առիթը (ոչ պարտադիր)<input className={field} value={note} maxLength={120} onChange={(event) => setNote(event.target.value)} placeholder="Օր.՝ Սուրբ Գրիգոր Նարեկացու տոն" /></label>
+      <label className="flex items-center gap-2 text-[0.875rem] text-ink"><input type="checkbox" checked={communion} onChange={(event) => setCommunion(event.target.checked)} /> Ստացել եմ Սուրբ Հաղորդություն</label>
       <div className="flex gap-2">
-        <button className="min-h-11 cursor-pointer rounded-button border-0 bg-[linear-gradient(135deg,#e2c27e,#b07d2e)] px-5 text-[14px] font-bold text-[#2a1708] disabled:opacity-60" type="button" disabled={busy || !canMarkDay(day)} onClick={() => void save()}>Պահել</button>
-        <button className="min-h-11 cursor-pointer rounded-button border border-edge bg-transparent px-4 text-[13.5px] text-muted" type="button" onClick={() => setOpen(false)}>Չեղարկել</button>
+        <button className="min-h-11 cursor-pointer rounded-button border-0 bg-[linear-gradient(135deg,#e2c27e,#b07d2e)] px-5 text-[0.875rem] font-bold text-[#2a1708] disabled:opacity-60" type="button" disabled={busy || !canMarkDay(day)} onClick={() => void save()}>Պահել</button>
+        <button className="min-h-11 cursor-pointer rounded-button border border-edge bg-transparent px-4 text-[0.8438rem] text-muted" type="button" onClick={() => setOpen(false)}>Չեղարկել</button>
       </div>
     </section>
   );

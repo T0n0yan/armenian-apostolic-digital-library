@@ -30,8 +30,8 @@ function MissedCard({ item, opening, onOpen }: { item: { materialId: string; ran
       <Link className="relative z-[3] grid min-w-0 grid-cols-[30px_1fr] items-center gap-2.5 rounded-control px-1 py-0.5 text-inherit no-underline hover:bg-subtle active:scale-[.98]" to={materialPath(item.materialId, item.categoryName, { title: item.title })} onClick={onOpen} aria-busy={opening}>
         <ItemIcon categoryName={item.categoryName} busy={opening} />
         <span className="grid min-w-0">
-          <strong className="truncate text-[13px] text-ink">{item.title}</strong>
-          <span className="text-[11.5px] text-muted">{opening ? "Բացվում է…" : formatWhen(item.rangAt)}</span>
+          <strong className="truncate text-[0.8125rem] text-ink">{item.title}</strong>
+          <span className="text-[0.7188rem] text-muted">{opening ? "Բացվում է…" : formatWhen(item.rangAt)}</span>
         </span>
       </Link>
       <span className="relative z-[3] flex items-center gap-1">
@@ -61,7 +61,7 @@ export function ReminderList({ limit, tabIndex, onOpen }: { limit?: number; tabI
   const [cancelling, setCancelling] = useState<string | null>(null);
   const location = useLocation();
   useEffect(() => { setOpening(null); }, [location.pathname]);
-  if (reminders.length === 0) return <p className="m-0 px-2 py-3 text-center text-[12.5px] text-muted">Հիշեցումներ չկան։ Նյութի էջում սեղմեք զանգակը, որ դնեք։</p>;
+  if (reminders.length === 0) return <p className="m-0 px-2 py-3 text-center text-[0.7812rem] text-muted">Հիշեցումներ չկան։ Նյութի էջում սեղմեք զանգակը, որ դնեք։</p>;
   return (
     <ul className="m-0 grid list-none gap-1.5 p-0">
       {(limit ? reminders.slice(0, limit) : reminders).map((reminder) => {
@@ -71,15 +71,15 @@ export function ReminderList({ limit, tabIndex, onOpen }: { limit?: number; tabI
             <span className="grid min-w-0 grid-cols-[30px_1fr] items-center gap-2.5">
               <ItemIcon categoryName={reminder.categoryName} busy={busy} />
               <span className="grid min-w-0">
-                <strong className="truncate text-[13px] text-ink">{reminder.title}</strong>
-                <span className="text-[11.5px] text-muted">{busy ? "Բացվում է…" : formatWhen(reminder.at)}{REPEAT_TEXT[reminder.repeat] ? ` · ${REPEAT_TEXT[reminder.repeat]}` : ""}</span>
+                <strong className="truncate text-[0.8125rem] text-ink">{reminder.title}</strong>
+                <span className="text-[0.7188rem] text-muted">{busy ? "Բացվում է…" : formatWhen(reminder.at)}{REPEAT_TEXT[reminder.repeat] ? ` · ${REPEAT_TEXT[reminder.repeat]}` : ""}</span>
               </span>
             </span>
             <span className="grid grid-cols-2 gap-1.5">
-              <Link className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-control border border-[rgb(217_181_111/40%)] bg-[rgb(217_181_111/12%)] text-[12.5px] font-bold text-gold-bright no-underline active:scale-[.97]" to={materialPath(reminder.materialId, reminder.categoryName, { title: reminder.title })} tabIndex={tabIndex} onClick={() => { setOpening(reminder.materialId); onOpen?.(); }} aria-busy={busy}>
+              <Link className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-control border border-[rgb(217_181_111/40%)] bg-[rgb(217_181_111/12%)] text-[0.7812rem] font-bold text-gold-bright no-underline active:scale-[.97]" to={materialPath(reminder.materialId, reminder.categoryName, { title: reminder.title })} tabIndex={tabIndex} onClick={() => { setOpening(reminder.materialId); onOpen?.(); }} aria-busy={busy}>
                 <BookOpen aria-hidden="true" size={15} /> Կարդալ հիմա
               </Link>
-              <button className="inline-flex min-h-9 cursor-pointer items-center justify-center gap-1.5 rounded-control border border-[rgb(205_70_55/35%)] bg-[rgb(205_70_55/10%)] text-[12.5px] font-bold text-[rgb(190_70_55)] active:scale-[.97] disabled:opacity-60" type="button" tabIndex={tabIndex} disabled={cancelling === reminder.materialId} onClick={() => { setCancelling(reminder.materialId); void cancelReminder(reminder.materialId).finally(() => setCancelling(null)); }}>
+              <button className="inline-flex min-h-9 cursor-pointer items-center justify-center gap-1.5 rounded-control border border-[rgb(205_70_55/35%)] bg-[rgb(205_70_55/10%)] text-[0.7812rem] font-bold text-[rgb(190_70_55)] active:scale-[.97] disabled:opacity-60" type="button" tabIndex={tabIndex} disabled={cancelling === reminder.materialId} onClick={() => { setCancelling(reminder.materialId); void cancelReminder(reminder.materialId).finally(() => setCancelling(null)); }}>
                 {cancelling === reminder.materialId ? <LoaderCircle className="animate-search-spin" aria-hidden="true" size={15} /> : <BellOff aria-hidden="true" size={15} />} Չեղարկել
               </button>
             </span>
@@ -109,8 +109,8 @@ export function ReminderSheet({ open, onClose }: { open: boolean; onClose: () =>
         <span className="flex items-center gap-2.5">
           <span className="grid size-9 place-items-center rounded-full border border-[rgb(217_181_111/38%)] bg-[rgb(217_181_111/10%)] text-gold-bright"><BellRing aria-hidden="true" size={18} strokeWidth={1.9} /></span>
           <span className="grid">
-            <strong className="font-noto text-[16px] leading-tight text-ink">Իմ հիշեցումները</strong>
-            <span className="text-[11.5px] text-muted">{count ? `${count} հիշեցում` : "Դեռ չկան"}</span>
+            <strong className="font-noto text-[1rem] leading-tight text-ink">Իմ հիշեցումները</strong>
+            <span className="text-[0.7188rem] text-muted">{count ? `${count} հիշեցում` : "Դեռ չկան"}</span>
           </span>
         </span>
         <button className="grid size-9 cursor-pointer place-items-center rounded-full border-0 bg-subtle text-muted hover:text-ink" type="button" onClick={onClose} aria-label="Փակել"><X aria-hidden="true" size={18} /></button>
@@ -119,7 +119,7 @@ export function ReminderSheet({ open, onClose }: { open: boolean; onClose: () =>
         <section className="grid gap-1.5">
           <span className="flex items-center justify-between px-1">
             <span className="text-sm font-semibold tracking-normal text-[rgb(205_70_55)]">Ժամանակն է կարդալու</span>
-            {missed.length > 1 && stackOpen ? <button className="cursor-pointer border-0 bg-transparent p-0 text-[11px] font-semibold text-muted" type="button" onClick={() => setStackOpen(false)}>Հավաքել</button> : null}
+            {missed.length > 1 && stackOpen ? <button className="cursor-pointer border-0 bg-transparent p-0 text-[0.6875rem] font-semibold text-muted" type="button" onClick={() => setStackOpen(false)}>Հավաքել</button> : null}
           </span>
           {/* Մի քանի զանգածը դարսվում են ծանուցումների պես. սեղմելով բացվում են։ */}
           <div className={`relative grid gap-1.5 ${missed.length > 1 && !stackOpen ? "pb-3" : ""}`}>
@@ -130,7 +130,7 @@ export function ReminderSheet({ open, onClose }: { open: boolean; onClose: () =>
               <button className="absolute inset-0 z-[1] cursor-pointer border-0 bg-transparent p-0" type="button" onClick={() => setStackOpen(true)} aria-label={`Ցույց տալ բոլոր ${missed.length} հիշեցումները`}>
                 <span className="pointer-events-none absolute inset-x-3 bottom-1.5 -z-10 h-4 rounded-b-button border border-t-0 border-edge bg-subtle" />
                 {missed.length > 2 ? <span className="pointer-events-none absolute inset-x-6 bottom-0 -z-20 h-4 rounded-b-button border border-t-0 border-edge bg-subtle opacity-70" /> : null}
-                <span className="pointer-events-none absolute -top-0.5 right-1 rounded-full bg-[rgb(205_70_55)] px-1.5 text-[10px] font-bold leading-[16px] text-white">+{missed.length - 1}</span>
+                <span className="pointer-events-none absolute -top-0.5 right-1 rounded-full bg-[rgb(205_70_55)] px-1.5 text-[0.625rem] font-bold leading-[1rem] text-white">+{missed.length - 1}</span>
               </button>
             ) : null}
           </div>
@@ -180,7 +180,7 @@ export function ReminderIndicator({ hidden = false, onOpen }: { hidden?: boolean
             title="Հիշեցումներ"
           >
             <BellRing aria-hidden="true" size={20} strokeWidth={1.9} />
-            <span className="absolute -top-1 -right-1 grid min-w-[17px] place-items-center rounded-full bg-[rgb(205_70_55)] px-1 text-[10px] font-bold leading-[17px] text-white">{count}</span>
+            <span className="absolute -top-1 -right-1 grid min-w-[17px] place-items-center rounded-full bg-[rgb(205_70_55)] px-1 text-[0.625rem] font-bold leading-[1.0625rem] text-white">{count}</span>
           </button>
         </div>
   );

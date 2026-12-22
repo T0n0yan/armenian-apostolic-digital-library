@@ -17,7 +17,7 @@ export function SectionRows({ rows }: { rows: SectionRow[] }) {
       <ul className="m-0 grid list-none grid-cols-1 gap-2 p-0 @min-[40rem]:auto-rows-fr @min-[40rem]:grid-cols-2 @min-[40rem]:gap-3">
         {rows.map((row) => (
           <li key={row.key} className="grid">
-            <Link className="paper-card flex min-h-[72px] items-center gap-3 rounded-card px-4 py-3.5 text-inherit no-underline" to={row.to}>
+            <Link className="paper-card flex min-h-18 items-center gap-3 rounded-card px-4 py-3.5 text-inherit no-underline" to={row.to}>
               {row.icon ? <span className={`${ringIcon} size-10`} aria-hidden="true"><ChurchIcon icon={row.icon} size={19} /></span> : null}
               <span className="grid min-w-0 flex-1 gap-0.5">
                 <strong className="font-noto text-base leading-snug font-semibold text-ink">{row.title}</strong>
@@ -39,7 +39,7 @@ export function QuestionRows({ items }: { items: ShortQuestion[] }) {
       {items.map((item, index) => (
         <li key={item.id} className={index ? "border-t border-edge" : ""}>
           <details>
-            <summary onClick={onSummaryClick} className="paper-row flex min-h-[56px] cursor-pointer list-none items-center gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
+            <summary onClick={onSummaryClick} className="paper-row flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
               <span className="min-w-0 flex-1 font-noto text-base leading-snug font-semibold text-ink">{item.question}</span>
               <ChevronDown className="disclosure-chevron" aria-hidden="true" size={18} />
             </summary>
@@ -54,14 +54,6 @@ export function QuestionRows({ items }: { items: ShortQuestion[] }) {
   );
 }
 
-/** Էջի վերջի տողը՝ մեկ անգամ (ոչ թե ամեն պատասխանի տակ)։ */
-export function PriestNote() {
-  return (
-    <p className="mx-auto mt-7 mb-0 max-w-[560px] text-center text-sm leading-relaxed text-muted">
-      Այս բաժինը հիմնված է Հայ Առաքելական Եկեղեցու հոգևորականների գրքերի վրա։ Ձեր կոնկրետ դեպքի համար դիմեք ձեր ծխի քահանային։
-    </p>
-  );
-}
 
-// Ինչ է անում այս ֆայլը. «Կարգեր և վարքեր»-ի ընդհանուր մասերը՝ բաժինների մեծ տողեր, բացվող հարցեր, վերջի նշում.
+// Ինչ է անում այս ֆայլը. «Կարգեր և վարքեր»-ի ընդհանուր մասերը՝ բաժինների մեծ տողեր, բացվող հարցեր, (վերջի նշումը՝ SourceNote, etiquette-ui).
 // օգտագործում են /church (church.tsx) և բաժնի էջը (church-section.tsx)։

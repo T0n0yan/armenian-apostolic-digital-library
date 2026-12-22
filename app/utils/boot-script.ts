@@ -66,7 +66,7 @@ export const BOOT_SCRIPT = `(() => {
     root.dataset.themePreference = preference;
     root.dataset.theme = theme;
     root.style.setProperty("--reading-size", textSize + "px");
-    root.style.setProperty("--ui-scale", String(Math.max(1, textSize / 16)));
+    root.style.setProperty("--ui-scale", String(textSize / 16));
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#100817" : "#f4ead6");
   } catch {}
 })();`;

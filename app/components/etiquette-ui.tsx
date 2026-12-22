@@ -1,10 +1,10 @@
-import { BookOpen, BookText, CalendarDays, Church, CircleHelp, Clock, Compass, Cross, DoorOpen, Shirt, Flame, Flower2, Gift, HandHeart, Home, Leaf, Library, Music, ScrollText, ShieldQuestion, Sparkles, Wine, type LucideIcon } from "lucide-react";
+import { BookOpen, BookText, CalendarDays, Church, CircleHelp, Clock, Compass, Cross, DoorOpen, Shirt, Flame, Flower2, Gift, HandHeart, Home, Leaf, Library, Music, ScrollText, ShieldQuestion, Sparkles, Users, Wine, type LucideIcon } from "lucide-react";
 import { Link } from "react-router";
 import { RULE_KINDS, type RuleKind } from "../data/etiquette";
 
 /** Կանոն / Ավանդույթ / Սնահավատություն պիտակը։ */
 export function KindBadge({ kind }: { kind: RuleKind }) {
-  return <span className={`inline-flex w-fit items-center rounded-full px-2.5 py-0.5 text-[11.5px] font-bold ${RULE_KINDS[kind].className}`}>{RULE_KINDS[kind].label}</span>;
+  return <span className={`inline-flex w-fit items-center rounded-full px-2.5 py-0.5 text-sm font-bold ${RULE_KINDS[kind].className}`}>{RULE_KINDS[kind].label}</span>;
 }
 
 /** Ամեն բաժնի պատկերակը (ճանապարհի կանգառները)։ */
@@ -33,7 +33,7 @@ export const groupTitle = "m-0 px-1 text-sm font-semibold tracking-normal text-g
 /** «Կարգեր և վարքեր»-ի ենթաբաժինների պատկերակները (ուղեցույցի `icon` դաշտը)։ */
 export const CHURCH_ICONS: Record<string, LucideIcon> = {
   church: Church, sparkles: Sparkles, flower: Flower2, wine: Wine, clock: Clock, question: CircleHelp, book: BookText, music: Music,
-  cross: Cross, leaf: Leaf, calendar: CalendarDays, compass: Compass, scroll: ScrollText, hand: HandHeart, "book-open": BookOpen, library: Library,
+  cross: Cross, leaf: Leaf, calendar: CalendarDays, compass: Compass, scroll: ScrollText, hand: HandHeart, "book-open": BookOpen, library: Library, people: Users,
 };
 
 export function ChurchIcon({ icon, size = 20 }: { icon: string; size?: number }) {
@@ -48,12 +48,12 @@ export function SourceText({ text }: { text: string }) {
   return <a className="text-gold-bright underline-offset-2 hover:underline" href={url} target="_blank" rel="noreferrer">{label}</a>;
 }
 
-/** Աղբյուրները ցույց են տրվում միայն Յոթ խորհուրդների էջերում (տիրոջ որոշում, 2026-12-19)։ Էջի ներքևի տողը՝ որտեղից է վերցված, և խորհուրդ դիմել քահանային։ */
+/** «Կարգեր և վարքեր»-ի բոլոր էջերի միակ ներքևի տողը (մեկ տեքստ ամենուր, 2026-12-21)։ Աղբյուրները՝ միայն Յոթ խորհուրդների էջերում (տիրոջ որոշում, 2026-12-19)։ */
 export function SourceNote({ sources = [] }: { sources?: string[] }) {
   return (
-    <footer className="mx-auto mt-7 grid max-w-[560px] gap-1.5 text-center text-[12.5px] leading-relaxed text-muted">
+    <footer className="mx-auto mt-7 grid max-w-[560px] gap-1.5 text-center text-sm leading-relaxed text-muted">
       {sources.length ? <p className="m-0"><span className="font-semibold">Աղբյուր. </span>{sources.map((source, index) => <span key={source}>{index ? "; " : ""}<SourceText text={source} /></span>)}</p> : null}
-      <p className="m-0">Ձեր կոնկրետ դեպքի համար դիմեք ձեր ծխի քահանային։ Հարց ունե՞ք՝ <Link className="text-gold-bright" to="/kap">գրեք մեզ</Link>։</p>
+      <p className="m-0">Տեքստը կազմված է Հայ Առաքելական Եկեղեցու գրքերի հիման վրա։ Դեռ չստուգված տեղերը նշված են «⚑ Ճշտել» նշանով։ Ձեր կոնկրետ դեպքի համար դիմեք ձեր ծխի քահանային։ Հարց ունե՞ք՝ <Link className="text-gold-bright" to="/kap">գրեք մեզ</Link>։</p>
     </footer>
   );
 }

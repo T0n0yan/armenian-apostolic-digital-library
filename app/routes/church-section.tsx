@@ -1,11 +1,12 @@
 import { env } from "cloudflare:workers";
 import { Link, redirect } from "react-router";
+import { ChurchHero } from "../components/church/church-hero";
 import type { Route } from "./+types/church-section";
-import { PriestNote, QuestionRows, SectionRows, sectionH2 } from "../components/church/section-parts";
+import { SourceNote } from "../components/etiquette-ui";
+import { QuestionRows, SectionRows, sectionH2 } from "../components/church/section-parts";
 import { useChurchSearchSheet } from "../components/church-search";
 import { PageHeader, PageShell } from "../components/page-layout";
 import { SiteNav } from "../components/site-nav";
-import divider2 from "../assets/divider2.webp";
 import { CHURCH_TITLE } from "../data/church";
 import { churchSection } from "../data/church-sections";
 import { remember } from "../data/memory-cache.server";
@@ -46,11 +47,7 @@ export default function ChurchSectionPage({ loaderData }: Route.ComponentProps) 
       <SiteNav />
       <PageHeader backTo="/church" backLabel={CHURCH_TITLE} title="" onSearch={search.open} />
       {search.sheet}
-      <header className="mt-2 grid justify-items-center gap-2 px-1 text-center">
-        <h1 className="m-0 font-noto text-[1.875rem] leading-tight font-semibold tracking-[-0.3px] text-ink min-[560px]:text-[2.25rem]">{section.title}</h1>
-        <img src={divider2} alt="" width={1200} height={126} decoding="async" className="h-5 w-full object-contain" />
-        <p className="m-0 max-w-[480px] text-base leading-[1.6] text-muted">{section.intro}</p>
-      </header>
+      <ChurchHero title={section.title} intro={section.intro} />
 
       <div className="mt-6">
         <SectionRows rows={section.items.map((item) => ({ key: item.to, ...item }))} />
@@ -64,7 +61,7 @@ export default function ChurchSectionPage({ loaderData }: Route.ComponentProps) 
         </section>
       ) : null}
 
-      <PriestNote />
+      <SourceNote />
     </PageShell>
   );
 }

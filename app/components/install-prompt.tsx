@@ -128,22 +128,22 @@ export function InstallPrompt() {
       >
         <div className="grid grid-cols-[40px_1fr_auto] items-center gap-3">
           <img className="size-10 object-contain" src={DoveMark} width={40} height={40} alt="" aria-hidden="true" />
-          <strong className="text-[14.5px] leading-tight text-ink">Ավելացրեք գլխավոր էկրանին</strong>
+          <strong className="text-[0.9062rem] leading-tight text-ink">Ավելացրեք գլխավոր էկրանին</strong>
           <button className="grid size-9 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-muted hover:text-ink" type="button" onClick={dismiss} aria-label="Հետո">
             <X aria-hidden="true" size={17} />
           </button>
         </div>
         {mode === "ios" ? (
-          <p className="m-0 text-center text-[13px] text-ink">
+          <p className="m-0 text-center text-[0.8125rem] text-ink">
             Հպեք <Share aria-label="Կիսվել" className="inline size-[15px] align-[-2px] text-gold-bright" /> → «<strong>Add to Home Screen</strong>»
           </p>
         ) : null}
         {hasButton ? (
-          <button className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-control border-0 bg-[linear-gradient(135deg,#e2c27e,#b07d2e)] text-[14px] font-bold text-[#2a1708] shadow-[0_6px_16px_rgb(150_100_30/22%)]" type="button" onClick={install}>
+          <button className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-control border-0 bg-[linear-gradient(135deg,#e2c27e,#b07d2e)] text-[0.875rem] font-bold text-[#2a1708] shadow-[0_6px_16px_rgb(150_100_30/22%)]" type="button" onClick={install}>
             <Plus aria-hidden="true" size={16} /> {mode === "open-safari" ? "Բացել Safari-ում" : "Ավելացնել"}
           </button>
         ) : null}
-        {showHint ? <p className="m-0 text-center text-[13px] text-ink">Հպեք բրաուզերի <strong>⋮</strong> → «<strong>Add to Home screen</strong>»</p> : null}
+        {showHint ? <p className="m-0 text-center text-[0.8125rem] text-ink">Հպեք բրաուզերի <strong>⋮</strong> → «<strong>Add to Home screen</strong>»</p> : null}
       </aside>
       {iphone && phase === "in" ? (
         // Points at Safari's Share button in the bottom bar.

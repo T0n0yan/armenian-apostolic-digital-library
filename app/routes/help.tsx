@@ -37,11 +37,11 @@ export default function Help({ loaderData }: Route.ComponentProps) {
     <PageShell>
       <SiteNav />
       <PageHeader showSearch={false} backTo="/" backLabel="Գրադարան" title="Օգնություն" />
-      <p className="mx-auto mt-2 mb-4 max-w-[34rem] text-center text-[14.5px] leading-relaxed text-muted">
+      <p className="mx-auto mt-2 mb-4 max-w-[34rem] text-center text-[0.9062rem] leading-relaxed text-muted">
         Կարճ տեսանյութեր՝ ինչպես օգտվել կայքից։ Սեղմեք վերնագրի վրա, և տեսանյութը կբացվի։
       </p>
       {canUpload ? (
-        <Link className="mb-3 inline-flex min-h-10 items-center gap-1.5 self-center rounded-full border border-[rgb(217_181_111/40%)] px-4 text-[13px] font-bold text-gold-bright no-underline" to="/admin/help">
+        <Link className="mb-3 inline-flex min-h-10 items-center gap-1.5 self-center rounded-full border border-[rgb(217_181_111/40%)] px-4 text-[0.8125rem] font-bold text-gold-bright no-underline" to="/admin/help">
           <Upload aria-hidden="true" size={15} /> Վերբեռնել տեսանյութեր
         </Link>
       ) : null}
@@ -50,11 +50,11 @@ export default function Help({ loaderData }: Route.ComponentProps) {
           const position = ready.findIndex((item) => item.id === video.id);
           const inner = (
             <>
-              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[radial-gradient(circle_at_35%_30%,#f1d79c,#c99a4b_60%,#a87a32)] text-[15px] font-bold text-[#2a1708] tabular-nums">{video.number}</span>
-              <span className="min-w-0 flex-1 font-noto text-[15.5px] leading-snug text-ink">{video.title}</span>
+              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[radial-gradient(circle_at_35%_30%,#f1d79c,#c99a4b_60%,#a87a32)] text-[0.9375rem] font-bold text-[#2a1708] tabular-nums">{video.number}</span>
+              <span className="min-w-0 flex-1 font-noto text-[0.9688rem] leading-snug text-ink">{video.title}</span>
               {video.url
                 ? <CirclePlay aria-hidden="true" size={24} className="shrink-0 text-gold-bright" />
-                : <span className="inline-flex shrink-0 items-center gap-1 text-[12px] text-faint"><Clock3 aria-hidden="true" size={14} /> Շուտով</span>}
+                : <span className="inline-flex shrink-0 items-center gap-1 text-[0.75rem] text-faint"><Clock3 aria-hidden="true" size={14} /> Շուտով</span>}
             </>
           );
           return (

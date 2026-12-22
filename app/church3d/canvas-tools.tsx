@@ -4,7 +4,7 @@ import { Maximize2, Minimize2 } from "lucide-react";
 
 export const canvasButton = "grid size-9 cursor-pointer place-items-center rounded-full border border-edge bg-[var(--sheet-bg)] text-gold-bright shadow-[0_1px_4px_rgb(0_0_0/25%)] disabled:cursor-default disabled:opacity-40";
 export const canvasPill = "flex gap-1 rounded-button border border-edge bg-[var(--sheet-bg)] p-1 shadow-[0_1px_4px_rgb(0_0_0/25%)]";
-export const canvasSegment = (on: boolean) => `min-h-8 cursor-pointer rounded-[8px] px-2.5 text-[12.5px] font-bold ${on ? "bg-[rgb(217_181_111/18%)] text-gold-bright shadow-[inset_0_0_0_1px_rgb(217_181_111/55%)]" : "text-muted"}`;
+export const canvasSegment = (on: boolean) => `min-h-8 cursor-pointer rounded-[8px] px-2.5 text-[0.7812rem] font-bold ${on ? "bg-[rgb(217_181_111/18%)] text-gold-bright shadow-[inset_0_0_0_1px_rgb(217_181_111/55%)]" : "text-muted"}`;
 
 /** Անկյուն canvas-ի ներսում (կոճակների խումբ)։ */
 export function Corner({ at, children }: { at: "top-left" | "top-right" | "bottom-left" | "bottom-right"; children: ReactNode }) {

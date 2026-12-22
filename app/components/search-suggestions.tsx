@@ -124,7 +124,7 @@ export function SearchSuggestions({ inputRef, onPick, categoryId = "" }: { categ
       {suggestions.map((term, index) => (
         <li key={term} role="option" aria-selected={index === active}>
           <button
-            className={`flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-control border-0 bg-transparent px-3 text-left text-[14.5px] text-ink hover:bg-subtle ${index === active ? "bg-subtle" : ""}`}
+            className={`flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-control border-0 bg-transparent px-3 text-left text-[0.9062rem] text-ink hover:bg-subtle ${index === active ? "bg-subtle" : ""}`}
             type="button"
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => pick(term)}

@@ -17,8 +17,8 @@ export function meta({}: Route.MetaArgs) {
 }
 
 // The same panels and gold headings as «Մեր մասին».
-const panel = "paper-panel grid gap-2.5 px-5 py-4 text-[14.5px] leading-[1.75] text-ink";
-const heading = "m-0 font-noto text-[17px] font-semibold text-gold-bright";
+const panel = "paper-panel grid gap-2.5 px-5 py-4 text-[0.9062rem] leading-[1.75] text-ink";
+const heading = "m-0 font-noto text-[1.0625rem] font-semibold text-gold-bright";
 
 const mail = <a className="text-gold-bright" href={`mailto:${INFO_EMAIL}`}>{INFO_EMAIL}</a>;
 
@@ -159,7 +159,7 @@ export default function Privacy() {
           <h2 className={heading}>Կապ</h2>
           <p className="m-0">Գաղտնիության կամ անձնական տվյալների վերաբերյալ հարցերի համար՝ {mail}</p>
         </section>
-        <p className="m-0 text-center text-[12px] text-faint">Թարմացվել է՝ {UPDATED}</p>
+        <p className="m-0 text-center text-[0.75rem] text-faint">Թարմացվել է՝ {UPDATED}</p>
       </article>
     </PageShell>
   );

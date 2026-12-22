@@ -13,8 +13,8 @@ export function AnswerExtras({ links = [], video }: { links?: GuideLink[]; video
           {links.map((link) => (
             <li key={link.url}>
               {link.url.startsWith("/")
-                ? <Link className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-gold-bright" to={link.url}><Link2 aria-hidden="true" size={14} />{link.title}</Link>
-                : <a className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-gold-bright" href={link.url} target="_blank" rel="noreferrer"><ExternalLink aria-hidden="true" size={14} />{link.title}</a>}
+                ? <Link className="inline-flex items-center gap-1.5 text-sm font-semibold text-gold-bright" to={link.url}><Link2 aria-hidden="true" size={14} />{link.title}</Link>
+                : <a className="inline-flex items-center gap-1.5 text-sm font-semibold text-gold-bright" href={link.url} target="_blank" rel="noreferrer"><ExternalLink aria-hidden="true" size={14} />{link.title}</a>}
             </li>
           ))}
         </ul>
