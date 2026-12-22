@@ -1,6 +1,7 @@
 import type { Slide } from "./types";
 
-export const PICTURE = { width: 1200, height: 742 };
+/** `tall`՝ նույն նկարը հեռախոսի համար. վերևից ու ներքևից ավելի երկար, մեջտեղի մասը հենց պառկած նկարն է։ */
+export const PICTURE = { width: 1200, height: 742, tall: 1240 };
 const FONT = '"Noto Serif Armenian", Georgia, serif';
 
 /** Ժամանակավոր «նկար»՝ գույն և մեծ տառ։ Հետո այստեղ կլինի իսկական մանրանկարը։ */
@@ -41,21 +42,23 @@ export function paintNext(canvas: HTMLCanvasElement, slide: Slide, pixels: numbe
   pen.putImageData(image, 0, 0);
 }
 
-export function paintPicture(canvas: HTMLCanvasElement, slide: Slide, pixels = PICTURE.width) {
+export function paintPicture(canvas: HTMLCanvasElement, slide: Slide, pixels = PICTURE.width, full = PICTURE.height) {
   const { width, height } = PICTURE;
+  const above = (full - height) / 2;
   const size = Math.min(1, pixels / width);
   canvas.width = Math.round(width * size);
-  canvas.height = Math.round(height * size);
+  canvas.height = Math.round(full * size);
   const pen = canvas.getContext("2d", { willReadFrequently: true });
   if (!pen) return canvas;
   pen.scale(size, size);
+  pen.translate(0, above);
   pen.fillStyle = slide.paint;
-  pen.fillRect(0, 0, width, height);
+  pen.fillRect(0, -above, width, full);
   const glow = pen.createRadialGradient(width * 0.68, height * 0.2, 0, width * 0.68, height * 0.2, width * 0.8);
   glow.addColorStop(0, "rgb(255 236 200 / 34%)");
   glow.addColorStop(1, "rgb(20 8 4 / 30%)");
   pen.fillStyle = glow;
-  pen.fillRect(0, 0, width, height);
+  pen.fillRect(0, -above, width, full);
 
   pen.textAlign = "center";
   pen.textBaseline = "middle";

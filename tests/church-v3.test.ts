@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { contrast, CREAM } from "../app/church-v3/color";
 import { buildDecks, buildMoments } from "../app/church-v3/decks.server";
-import { layoutFor, LONGEST_WORD } from "../app/church-v3/layout";
+import { frameOf, layoutFor, LONGEST_WORD, PEEK, phonePose } from "../app/church-v3/layout";
 import { changeWords, EASE, stepSpring, wordAt, type Word } from "../app/church-v3/motion";
 import { arrivalIndex, childView, nextRead, parentView, viewFromPath, viewPath } from "../app/church-v3/path";
 import { planeCorners } from "../app/church-v3/renderer";
@@ -146,15 +146,22 @@ test("v3. «Ի՞նչ անել, երբ…»-ի տողերը տանում են գ�
   }
 });
 
-test("v3. հեռախոսում երևում է 3 նկար՝ կես վերևինը, ամբողջ հիմնականը, հաջորդը ապակու հետևում", () => {
-  for (const [w, h] of [[320, 568], [360, 600], [390, 844], [412, 915], [820, 1180]]) {
+test("v3. հեռախոսում նկարը կանգնած ուղիղ է, տեքստը՝ տակը, ներքևում՝ հաջորդի ծայրը", () => {
+  for (const [w, h] of [[320, 568], [360, 600], [360, 800], [390, 844], [412, 915], [820, 1180]]) {
     const layout = layoutFor(w, h);
-    const { panel, rest, plane } = layout;
-    assert.ok(layout.upright && panel.top + panel.height <= h - 84 && panel.left >= 12, `${w}×${h} ապակին մենյուի կոճակից վերև է`);
-    const heights = (away: number) => planeCorners(layout, { id: "p:x", size: plane, pose: rest, along: [0, -away * layout.apart], turn: 0, color: 1, alpha: 1, zoom: 1, float: 0, lit: 0, radius: 0 }).map(([, y]) => y);
-    const middle = (away: number) => heights(away).reduce((sum, y) => sum + y, 0) / 4;
-    assert.ok(Math.min(...heights(0)) > 0 && middle(0) < panel.top - 40, `${w}×${h} հիմնականը երևում է`);
-    assert.ok(Math.max(...heights(-1)) > 20 && middle(-1) < 90, `${w}×${h} վերևինը կիսով է երևում`);
-    assert.ok(middle(1) > panel.top && middle(1) < panel.top + panel.height, `${w}×${h} հաջորդը ապակու հետևում է`);
+    const name = `${w}×${h}`;
+    const { size, crop } = frameOf(layout, 0);
+    assert.ok(crop.every((part) => part > 0.4 && part <= 1.0001), `${name} նկարի կտրվածքը`);
+    const box = (away: number) => {
+      const corners = planeCorners(layout, { id: "p:x", size, crop, pose: phonePose(layout, away), along: [0, 0], turn: 0, color: 1, alpha: 1, zoom: 1, float: 0, lit: 0, radius: 0 });
+      const [xs, ys] = [corners.map(([x]) => x), corners.map(([, y]) => y)];
+      return { left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys) };
+    };
+    const now = box(0);
+    assert.ok(now.top >= layout.top && now.bottom < layout.words.top && now.left >= 15 && now.right <= w - 15, `${name} նկարը կոճակների և տեքստի արանքում է`);
+    assert.ok(layout.words.top + layout.words.height <= h - 40, `${name} տեքստը հաջորդ նկարի ծայրից վերև է`);
+    assert.ok(Math.abs(box(1).top - (h - PEEK)) < 1, `${name} հաջորդի ծայրը երևում է`);
+    assert.ok(box(-1).bottom < 0, `${name} նախորդը չի երևում`);
+    assert.ok(box(0.5).top > box(-0.5).bottom - h * 0.08, `${name} շարժվելիս նկարները իրար չեն ծածկում`);
   }
 });

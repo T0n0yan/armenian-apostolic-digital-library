@@ -1,7 +1,7 @@
 // v3-ի «ռեժիսորը». մեկ ժամացույցով շարժում է նկարները, վերնագիրը, տեքստը, քարտը և կետերը, որ դրանք երբեք իրարից չշեղվեն։
 import { paintArt, type ArtId, type ArtKind } from "./art";
-import { CREAM, luminance, readPalette, rgb, type Rgb } from "./color";
-import { cardPlace, cardSize, measureLayout, RADIUS, titlePlace, titleStyle, wheelStep, type Layout, type Pose } from "./layout";
+import { CREAM, readPalette, rgb, type Rgb } from "./color";
+import { cardPlace, cardSize, frameOf, measureLayout, phonePose, RADIUS, titlePlace, titleStyle, wheelStep, type Layout, type Pose } from "./layout";
 import { changeWords, clamp, EASE, mix, smooth, stepSpring, wordAt, type Spring, type Word } from "./motion";
 import { depth, sectionIndex } from "./path";
 import { createRenderer, planeCorners, type Label, type Plane, type Renderer, type Scene } from "./renderer";
@@ -142,14 +142,13 @@ export class Director {
     if (!width || !height || (this.frozen && width === this.layout.width)) return;
     const before = this.layout;
     this.layout = this.measure();
-    if (before.width !== width || before.height !== height || before.rem !== this.layout.rem) this.renderer?.keep((id) => id[0] === "p" && before.plane.width === this.layout.plane.width);
+    if (before.width !== width || before.height !== height || before.rem !== this.layout.rem) this.renderer?.keep((id) => id[0] === "p" && before.plane.width === this.layout.plane.width && before.card.width === this.layout.card.width && before.card.height === this.layout.card.height);
     this.fill = true;
-    const { plane, flat, side, top, upright, shelf, panel } = this.layout;
+    const { plane, flat, side, top, upright, shelf, card, words } = this.layout;
     const page = this.host.parentElement ?? this.host;
     const title = titleStyle(this.layout);
-    const glass = titleStyle(this.layout, true);
     const css = { "--w": width, "--h": height, "--pw": plane.width, "--ph": plane.height, "--fy": height / 2 - flat.y, "--side": side, "--tw": title.width, "--size": title.size, "--head-end": top,
-      "--lx": shelf.left, "--ly": shelf.top, "--lw": shelf.width, "--lh": shelf.height, "--lc": shelf.column, "--gx": panel.left, "--gy": panel.top, "--gw": panel.width, "--gh": panel.height, "--gp": panel.pad, "--gtw": glass.width, "--gsize": glass.size, "--mid": height / 2 - this.layout.rest.y };
+      "--lx": shelf.left, "--ly": shelf.top, "--lw": shelf.width, "--lh": shelf.height, "--lc": shelf.column, "--cw": card.width, "--ch": card.height, "--wy": words.top, "--wh": words.height, "--mid": height / 2 - this.layout.rest.y };
     for (const [name, value] of Object.entries(css)) page.style.setProperty(name, `${value}px`);
     page.dataset.upright = String(upright);
     this.renderer?.resize(this.layout, this.ratio);
@@ -234,8 +233,6 @@ export class Director {
   /** Ո՞ր նկարի վրա է մատը (սլայդի համարը կամ null)։ */
   hit(x: number, y: number) {
     if (this.from || !this.renderer) return null;
-    const { upright, panel } = this.layout;
-    if (upright && y > panel.top) return null; // ապակու վրա սեղմելը նկարի վրա սեղմել չէ
     for (const [index, plane] of this.ribbon(this.view).entries()) {
       if (!plane) continue;
       const corners = planeCorners(this.layout, plane);
@@ -324,7 +321,7 @@ export class Director {
     if (view.kind === "when") return [];
     if (view.kind === "deck") {
       const order = Array.from({ length: reach * 2 + 1 }, (_, at) => view.index + (at % 2 ? (at + 1) / 2 : -at / 2));
-      return order.flatMap((at) => this.decks[""][at]?.id ?? []).flatMap((id): ArtId[] => (this.layout.upright ? [`p:${id}`, `d:${id}`, `s:${id}`] : [`p:${id}`, `s:${id}`, `o:${id}`, `c:${id}`]));
+      return order.flatMap((at) => this.decks[""][at]?.id ?? []).flatMap((id): ArtId[] => [`p:${id}`, `s:${id}`, ...(this.layout.upright ? [] : [`o:${id}`, `c:${id}`] as const)]);
     }
     const slide = view.kind === "read" ? this.decks[view.deck][view.index] : this.section(view);
     return [`p:${slide.id}`, `s:${slide.id}`, `o:${slide.id}`];
@@ -419,7 +416,11 @@ export class Director {
   /** Որքան է երևում `index` սլայդի տեքստը և որքան է շեղված. փոխվում է մեկ անգամ՝ միանգամից վերջնականին։ */
   private word(index: number, now: number) {
     const word = this.words.find((item) => item.index === index);
-    return word ? { x: 0, ...wordAt(word, now) } : { alpha: 0, x: 0, y: 0 };
+    if (!word) return { alpha: 0, x: 0, y: 0 };
+    const { alpha, y } = wordAt(word, now);
+    // Հեռախոսում նկարն անցնում է տեքստի տեղով. տեքստը երևում է միայն, երբ իր նկարը գրեթե տեղում է
+    const near = this.layout.upright ? 1 - smooth(0.05, 0.22, Math.abs(index - this.spring("").value)) : 1;
+    return { alpha: alpha * near, x: 0, y };
   }
 
   /** Սլայդի HTML-ը (տեքստ, կետեր)։ Միայն opacity և transform, ամեն տեքստը մեկ շերտ։ */
@@ -458,12 +459,12 @@ export class Director {
       const [read, list] = view.kind === "read" ? [view, from] : [from, view];
       planes = this.pair(this.decks[read.deck][read.index], this.section(list));
     }
-    return { glass: old.glass ?? fresh.glass, under: [...old.under, ...fresh.under], planes, over: [...old.over, ...fresh.over], free: [...old.free, ...fresh.free] };
+    return { under: [...old.under, ...fresh.under], planes, over: [...old.over, ...fresh.over] };
   }
 
   /** Մեկ էկրանի պատկերը. `alpha`՝ որքան է երևում, `shift`՝ վերնագրի շեղումը px-ով (անցման պահին)։ */
   private part(view: View, alpha: number, shift: number, now: number): Scene {
-    const scene: Scene = { glass: null, under: [], planes: [], over: [], free: [] };
+    const scene: Scene = { under: [], planes: [], over: [] };
     if (view.kind === "when" || alpha < 0.004) return scene;
     if (view.kind === "list") {
       const section = this.section(view);
@@ -480,26 +481,19 @@ export class Director {
     const ghost = this.open > 0.7 && this.shown ? planes.find((plane) => plane.id === `p:${deck[clamp(Math.round(value), 0, deck.length - 1)].id}`) : null;
     if (ghost) planes.push({ ...ghost, id: `p:${this.shown!}`, alpha: smooth(0.7, 1, this.open) });
     planes.push(...this.card(now));
-    const titles = (kind: "s" | "d" | "o") => deck.flatMap((slide, index) => {
+    const titles = (kind: "s" | "o") => deck.flatMap((slide, index) => {
       const word = this.word(index, now);
       return word.alpha * alpha > 0.004 ? [this.title(kind, slide, kind === "o" ? cream : this.ink, "deck", word.alpha * alpha, word.x, shift + word.y)] : [];
     });
     const shown = planes.map((plane) => ({ ...plane, alpha: plane.alpha * alpha, along: [plane.along[0], plane.along[1] - (1 - alpha) * this.layout.gap * 0.12] as [number, number] }));
-    if (!this.layout.upright) return { ...scene, under: titles("s"), planes: shown, over: titles("o") };
-    // Հեռախոս. վերնագիրը ապակու վրա է։ Դեպի ցանկ այն նկարի վրայով չի անցնում. մարում է իր տեղում, հայտնվում ցանկի նկարի տակ
-    const night = luminance(this.palette.ink) > 0.5;
-    const enter = view === this.arriving ? this.entering : 1;
-    const leave = 1 - smooth(0, 0.35, this.open);
-    const free = titles("d").map((label) => ({ ...label, alpha: label.alpha * leave }));
-    if (this.open > 0.7) free.push(this.title("s", deck[clamp(Math.round(value), 0, deck.length - 1)], this.ink, "list", smooth(0.7, 1, this.open), 0, 0));
-    return { ...scene, planes: shown, free, glass: { alpha: alpha * smooth(0.1, 0.7, enter) * leave, tint: night ? [0.07, 0.04, 0.1, 0.34] : [0.99, 0.965, 0.91, 0.5], shine: night ? 0.7 : 1 } };
+    return { under: titles("s"), planes: shown, over: this.layout.upright ? [] : titles("o") };
   }
 
   /** Մեկ ուղիղ կանգնած նկար (ցանկի կամ թեմայի էջում)։ */
   private standing(slide: { id: string }, pose: Pose, alpha = 1): Plane {
     const shift = pose === this.layout.stand ? { ...pose, y: pose.y + this.scroll } : pose;
     const place = this.teaser ? { ...shift, scale: shift.scale * mix(1, 0.85, this.teaser) } : shift;
-    return { id: `p:${slide.id}`, size: this.layout.plane, lit: 0, radius: RADIUS / shift.scale, pose: place, along: [0, 0], turn: this.teaser * 0.1, color: 1 - this.teaser, alpha: alpha * this.appear, zoom: 1, float: 0 };
+    return { id: `p:${slide.id}`, ...frameOf(this.layout, 1), lit: 0, radius: RADIUS / shift.scale, pose: place, along: [0, 0], turn: this.teaser * 0.1, color: 1 - this.teaser, alpha: alpha * this.appear, zoom: 1, float: 0 };
   }
 
   /** Ցանկ ↔ թեմա. թեմայի նկարը թռչում է ցանկի նկարի տեղից դեպի մեծ տեղը, ցանկի նկարը հալվում է դրա մեջ։ */
@@ -513,12 +507,12 @@ export class Director {
     return planes;
   }
 
-  private title(kind: "s" | "d" | "o", slide: Slide, color: Rgb, at: "deck" | "list" | "hero", alpha: number, x: number, y: number, open = this.open): Label {
+  private title(kind: "s" | "o", slide: Slide, color: Rgb, at: "deck" | "list" | "hero", alpha: number, x: number, y: number, open = this.open): Label {
     const id: ArtId = `${kind}:${slide.id}`;
-    const { size } = titleStyle(this.layout, kind === "d");
+    const { size } = titleStyle(this.layout);
     const place = titlePlace(this.layout, this.renderer?.tall(id) ?? size, size);
-    const top = at === "deck" ? mix(place.deck, place.list - this.scroll, kind === "d" ? 0 : open) : at === "list" ? place.list - this.scroll : place.hero;
-    return { id, left: (kind === "d" ? place.glass : place.left) + x, top: top + y, color, alpha, moving: x !== 0 || y !== 0 || this.tweens.length > 0 };
+    const top = at === "deck" ? mix(place.deck, place.list - this.scroll, open) : at === "list" ? place.list - this.scroll : place.hero;
+    return { id, left: place.left + x, top: top + y, color, alpha, moving: x !== 0 || y !== 0 || this.tweens.length > 0 };
   }
 
   /** Փոքր քարտը (միայն դեսկթոփում), ամեն սլայդի հետ շրջվում է։ */
@@ -531,38 +525,43 @@ export class Director {
     const half = Math.round(angle / Math.PI);
     const pose: Pose = { x: place.x, y: place.y, z: 0, rx: -(angle - half * Math.PI), ry: 0, rz: 0, bend: 0, scale: 1 };
     const index = this.flip.sides[Math.abs(half) % 2];
-    return [{ id: `c:${deck[index].id}`, size: cardSize(this.layout), pose, along: [0, 0], turn: 0, color: 1, alpha, zoom: 1, float: 0, lit: 0, radius: RADIUS }];
+    return [{ id: `c:${deck[index].id}`, size: cardSize(this.layout), crop: [1, 1], pose, along: [0, 0], turn: 0, color: 1, alpha, zoom: 1, float: 0, lit: 0, radius: RADIUS }];
   }
 
-  /** Գլխավորի սլայդերի ժապավենը։ Հեռախոսում միայն 3 նկար է՝ վերևինը, հիմնականը և ապակու հետևինը։ */
+  /** Գլխավորի սլայդերի ժապավենը։ Հեռախոսում նկարը կանգնած ուղիղ է, ամեն մեկը թեքվում է իր ճանապարհին (layout.ts, phonePose)։ */
   private ribbon(view: View, now = performance.now()): (Plane | null)[] {
     const { layout, open } = this;
+    const { upright } = layout;
     const deck = this.decks[view.deck];
     const spring = this.spring(view.deck);
     // Սկզբնական թռիչքը՝ միայն այն ժապավենին, որը հիմա գալիս է
     const enter = view === this.arriving ? this.entering : 1;
-    const sway = layout.upright ? 0 : Math.sin(now * 0.0011) * this.floating * (1 - open);
-    const from = blend(layout.start, layout.rest, enter);
-    const group = blend(from, { ...layout.stand, y: layout.stand.y + this.scroll }, open);
+    const sway = upright ? 0 : Math.sin(now * 0.0011) * this.floating * (1 - open);
+    const stand = { ...layout.stand, y: layout.stand.y + this.scroll };
+    const group = blend(blend(layout.start, layout.rest, enter), stand, open);
+    const frame = frameOf(layout, open);
     return deck.map((slide, index) => {
-      const away = index - spring.value;
+      // Հեռախոսում առաջին նկարն էլ գալիս է ներքևից, ինչպես հաջորդները
+      const away = index - spring.value + (upright ? 1 - enter : 0);
       const far = Math.abs(away);
-      if (far > (layout.upright ? 1.5 : 2.6)) return null;
+      if (far > (upright ? 1.3 : 2.6)) return null;
       const focus = 1 - smooth(0.12, 0.8, far);
-      // Հեռախոսում հարևանները մի քիչ գունավոր են, որ ապակու հետևում գեղեցիկ երևան
-      const [pale, faint] = layout.upright ? [0.6, 0.72] : [0, 0.5];
-      const gap = layout.apart * (1 + (1 - enter) * 0.5 + open * 0.6);
       const drift = sway * layout.plane.height * 0.016;
+      const gap = layout.plane.height * 1.182 * (1 + (1 - enter) * 0.5 + open * 0.6);
+      // Հեռախոսում ներքևի ծայրը մեղմ է, վերև գնացողը մարում է մինչև վերևի կոճակները
+      const shade = upright ? (away > 0 ? 1 - 0.5 * smooth(0.45, 1, far) : 1 - smooth(0.45, 0.95, far)) : mix(0.5, 1, focus);
+      const own = upright ? phonePose(layout, away) : group;
       return {
         id: `p:${slide.id}`,
-        size: layout.plane,
+        ...frame,
         lit: 1 - open,
         radius: RADIUS / mix(1, layout.stand.scale, open),
-        pose: group,
-        along: [0, -away * gap + drift],
+        // Բաժինը բացելիս հարևանները մնում են իրենց տեղում և մարում են
+        pose: upright ? blend(own, { ...stand, y: stand.y + own.y - layout.rest.y }, open) : own,
+        along: [0, upright ? 0 : -away * gap + drift],
         turn: 0,
-        color: mix(pale, 1, focus),
-        alpha: mix(faint, 1, focus) * smooth(0, 0.35, enter) * mix(1, focus, smooth(0, 0.45, open)) * (layout.upright ? 1 - smooth(1, 1.5, far) : 1),
+        color: upright ? 1 : focus,
+        alpha: shade * smooth(0, 0.35, enter) * mix(1, focus, smooth(0, 0.45, open)),
         zoom: mix(1.09, 1, open) + (1 - focus) * 0.03,
         float: sway * 0.012,
       };
