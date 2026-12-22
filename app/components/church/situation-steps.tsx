@@ -51,16 +51,17 @@ export function SituationSteps({ item, standalone = false }: { item: Situation; 
   const Icon = SITUATION_ICONS[item.icon];
   return (
     <details ref={ref} data-find-group className="paper-card group scroll-mt-4 rounded-card" id={id}>
-      <summary onClick={onSummaryClick} className="flex cursor-pointer list-none items-start gap-3 px-4 py-4 min-[560px]:px-5 [&::-webkit-details-marker]:hidden">
-        <span className={`${ringIcon} size-11`} aria-hidden="true"><Icon size={21} strokeWidth={1.7} /></span>
-        <span className="grid min-w-0 flex-1 gap-1">
-          <h2 className="m-0 font-noto text-lg leading-snug font-semibold text-ink">
+      {/* Վերևի տողում՝ պատկերակ, վերնագիր, սլաք, տակը՝ կարճ պատասխանը ամբողջ լայնությամբ */}
+      <summary onClick={onSummaryClick} className="grid cursor-pointer list-none gap-2 px-4 py-4 min-[560px]:px-5 [&::-webkit-details-marker]:hidden">
+        <span className="flex items-center gap-3">
+          <span className={`${ringIcon} size-11`} aria-hidden="true"><Icon size={21} strokeWidth={1.7} /></span>
+          <h2 className="m-0 min-w-0 flex-1 font-noto text-lg leading-snug font-semibold text-ink">
             {`Ի՞նչ անել, երբ ${item.title.charAt(0).toLocaleLowerCase("hy")}${item.title.slice(1)}`}
           </h2>
-          <span className={text}>{item.short}</span>
-          <span className="text-sm font-semibold text-gold-bright group-open:hidden">Քայլ առ քայլ ({item.steps.length})</span>
+          <ChevronDown className="disclosure-chevron" aria-hidden="true" size={19} />
         </span>
-        <ChevronDown className="disclosure-chevron mt-1" aria-hidden="true" size={19} />
+        <span className={text}>{item.short}</span>
+        <span className="text-sm font-semibold text-gold-bright group-open:hidden">Քայլ առ քայլ ({item.steps.length})</span>
       </summary>
       <div className="px-4 pb-4 min-[560px]:px-5"><StepsBody item={item} Sub="h3" /></div>
     </details>
