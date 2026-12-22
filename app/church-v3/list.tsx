@@ -22,7 +22,7 @@ function ShelfTitle({ slide }: { slide: Slide }) {
       if (!live || !canvas.current) return;
       width = stage.clientWidth;
       const ink = getComputedStyle(document.documentElement).getPropertyValue("--ink").trim();
-      const art = paintTitle(canvas.current, slide, measureLayout(stage), false, ink, Math.min(3, window.devicePixelRatio || 1));
+      const art = paintTitle(canvas.current, slide, measureLayout(stage), "s", ink, Math.min(3, window.devicePixelRatio || 1));
       Object.assign(canvas.current.style, { width: `${art.width}px`, height: `${art.height}px`, left: `${-art.pad}px`, top: `${-art.pad}px` });
       setReady(true);
     };

@@ -5,16 +5,17 @@ import { cardSize, RADIUS, titleStyle, type Layout } from "./layout";
 import { PICTURE, paintPicture, roundBox } from "./placeholder";
 import type { Slide } from "./types";
 
-/** p = նկար, s = լիքը վերնագիր, o = վերնագրի եզրագիծ, c = քարտ։ */
-export type ArtKind = "p" | "s" | "o" | "c";
+/** p = նկար, s = լիքը վերնագիր, d = նույնը հեռախոսի ապակու վրա, o = վերնագրի եզրագիծ, c = քարտ։ */
+export type ArtKind = "p" | "s" | "d" | "o" | "c";
 export type ArtId = `${ArtKind}:${string}`;
 export type Art = { image: HTMLCanvasElement; width: number; height: number; pad: number; mask: boolean };
 
 const FONT = '"Noto Serif Armenian", Georgia, serif';
 export const softPen = (canvas: HTMLCanvasElement) => canvas.getContext("2d", { willReadFrequently: true });
 
-export function paintTitle(canvas: HTMLCanvasElement, slide: Slide, layout: Layout, outline: boolean, color: string, ratio: number): Art {
-  const { size, width, spacing, lineHeight } = titleStyle(layout);
+export function paintTitle(canvas: HTMLCanvasElement, slide: Slide, layout: Layout, kind: ArtKind, color: string, ratio: number): Art {
+  const outline = kind === "o";
+  const { size, width, spacing, lineHeight } = titleStyle(layout, kind === "d");
   const pen = softPen(canvas)!;
   const font = `700 ${size}px ${FONT}`;
   pen.font = font;
@@ -58,9 +59,9 @@ function paintCard(canvas: HTMLCanvasElement, slide: Slide, layout: Layout, rati
   pen.lineWidth = border * 2;
   pen.beginPath();
   roundBox(pen, 0, 0, width, height, RADIUS);
-  if (!layout.upright) pen.stroke(); // հեռախոսում շրջանակը կանգնած է, միայն ներսն է սահում (renderer.ts, uEdge)
-  const big = `700 ${height * (layout.upright ? 0.42 : 0.27)}px ${FONT}`;
-  const small = `600 ${Math.max(layout.upright ? 13 : 12.5, height * 0.12)}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+  pen.stroke();
+  const big = `700 ${height * 0.27}px ${FONT}`;
+  const small = `600 ${Math.max(12.5, height * 0.12)}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
   pen.font = big;
   const first = pen.measureText(slide.letter).width;
   pen.font = small;
@@ -78,10 +79,10 @@ function paintCard(canvas: HTMLCanvasElement, slide: Slide, layout: Layout, rati
 export function paintArt(kind: ArtKind, slide: Slide, layout: Layout, ratio: number, palette: Palette): Art {
   const canvas = document.createElement("canvas");
   if (kind === "p") {
-    paintPicture(canvas, slide, layout.plane.width * ratio * 1.1);
+    paintPicture(canvas, slide, Math.max(layout.plane.width, layout.upright ? (layout.band.card.height * PICTURE.width) / PICTURE.height : 0) * ratio * 1.1);
     return { image: canvas, width: PICTURE.width, height: PICTURE.height, pad: 0, mask: false };
   }
-  return kind === "c" ? paintCard(canvas, slide, layout, ratio, palette) : paintTitle(canvas, slide, layout, kind === "o", CREAM, ratio);
+  return kind === "c" ? paintCard(canvas, slide, layout, ratio, palette) : paintTitle(canvas, slide, layout, kind, CREAM, ratio);
 }
 
 // Ինչ է անում այս ֆայլը. պատրաստում է 3D շարժիչի պատկերները՝ նկար, վերնագիր, եզրագիծ, քարտ։

@@ -6,14 +6,6 @@ export function rgb(color: string): Rgb {
   return parts.map((part) => part / 255) as Rgb;
 }
 
-/** Կիսաթափանցիկ գույնը՝ դրված ֆոնի վրա։ */
-export function over(color: string, ground: string): Rgb {
-  const found = color.match(/\/\s*([\d.]+)(%?)/);
-  const alpha = found ? Number(found[1]) / (found[2] ? 100 : 1) : 1;
-  const [top, base] = [rgb(color), rgb(ground)];
-  return top.map((part, at) => base[at] + (part - base[at]) * alpha) as Rgb;
-}
-
 export function luminance(color: string) {
   const [r, g, b] = rgb(color).map((part) => (part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4));
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;

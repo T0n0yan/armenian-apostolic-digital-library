@@ -142,6 +142,15 @@ export function Experience({ decks, moments, topic, route }: { decks: Decks; mom
     navigate(path);
   }, [decks, navigate, view]);
 
+  // Telegram-ում մատը վեր-վար քաշելը փակում է Mini App-ը. սլայդերի էկրանում դա անջատում ենք, որ ժապավենը շարժվի
+  const deckOpen = view.kind === "deck";
+  useEffect(() => {
+    const app = (window as Window & { Telegram?: { WebApp?: { isVersionAtLeast?: (version: string) => boolean; disableVerticalSwipes?: () => void; enableVerticalSwipes?: () => void } } }).Telegram?.WebApp;
+    if (!deckOpen || !app?.isVersionAtLeast?.("7.7")) return;
+    app.disableVerticalSwipes?.();
+    return () => app.enableVerticalSwipes?.();
+  }, [deckOpen, mode]);
+
   const show = useCallback((id: string | null) => { if (director.current) director.current.shown = id; }, []);
 
   const pick = useCallback((index: number) => {
@@ -157,7 +166,7 @@ export function Experience({ decks, moments, topic, route }: { decks: Decks; mom
 
   useDeckInput(host, view.kind === "deck" && !from, () => {
     const upright = director.current?.layout.upright ?? false;
-    return { axis: upright ? "x" : "both", mouse: upright };
+    return { axis: "both", mouse: upright };
   }, {
     step: (by) => pick((director.current?.at ?? view.index) + by),
     land: (by) => pick((director.current?.at ?? view.index) + by),
