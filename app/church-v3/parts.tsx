@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import { Link } from "react-router";
 import { BackLink, HeaderSearchLink } from "../components/page-layout";
 import { RADIUS } from "./layout";
-import { childView, nextRead, parentView, viewPath } from "./path";
+import { childView, nextRead, parentView, sectionIndex, viewPath } from "./path";
 import { fontsReady, paintNext, paintPicture, pictureFonts } from "./placeholder";
 import type { Decks, Slide, View } from "./types";
 
@@ -30,7 +30,7 @@ export function GoLink({ to, decks, go, children, className, ...rest }: { to: Vi
 }
 
 /** Ժամանակավոր նկարը HTML-ում (ընթերցման էջ, կամ երբ 3D չկա)։ `lazy`՝ միայն երբ մոտենում ես դրան։ */
-export function Picture({ slide, className, lazy, next }: { slide: Slide; className?: string; lazy?: boolean; next?: boolean }) {
+export function Picture({ slide, className, lazy, next, on }: { slide: Slide; className?: string; lazy?: boolean; next?: boolean; on?: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   useIsomorphicLayoutEffect(() => {
     const node = canvas.current;
@@ -50,7 +50,7 @@ export function Picture({ slide, className, lazy, next }: { slide: Slide; classN
     watch.observe(node);
     return () => { live = false; watch.disconnect(); };
   }, [slide, lazy, next]);
-  return <canvas ref={canvas} className={className} style={next ? undefined : { background: slide.paint }} aria-hidden="true" />;
+  return <canvas ref={canvas} className={className} data-on={on || undefined} style={next ? undefined : { background: slide.paint }} aria-hidden="true" />;
 }
 
 /** Տեքստի փոխարինում. հինը բարձրանում է, նորը գալիս է տակից (կամ հակառակը)։ */
@@ -72,7 +72,7 @@ function Swap({ index, children }: { index: number; children: (index: number) =>
   </div>;
 }
 
-function Title({ slide, solid, hero }: { slide: Slide; solid: boolean; hero?: boolean }) {
+export function Title({ slide, solid, hero }: { slide: Slide; solid: boolean; hero?: boolean }) {
   // Երկու շերտից իսկական վերնագիրը (h1) վերևինն է. 3D ռեժիմում այն թափանցիկ է, իսկ տառերը նկարում է շարժիչը
   const Tag = solid ? "div" : "h1";
   return <Tag className={`v3-title ${solid ? "v3-solid" : "v3-outline"}`} aria-hidden={solid || undefined} data-hero={hero || undefined}>
@@ -82,19 +82,20 @@ function Title({ slide, solid, hero }: { slide: Slide; solid: boolean; hero?: bo
 
 /** Վերևի տողը. նույն կոճակները, նույն չափն ու տեղը, ինչ կայքի մյուս էջերում (page-layout.tsx, HeaderBar)։ */
 export function Head({ view, decks, go, search }: { view: View; decks: Decks; go: Go; search?: () => void }) {
-  const back = view.kind === "read" ? decks[""].find((slide) => slide.slug === view.deck)!.title : "Կարգեր և վարքեր";
+  const back = view.kind === "read" ? decks[""][sectionIndex(view, decks)].title : "Կարգեր և վարքեր";
   const look = "inline-flex min-h-11 min-w-0 items-center gap-[7px] rounded-control px-[2px] text-sm font-bold text-gold-bright no-underline transition-colors hover:text-ink";
   const inner = (label: string) => <><ArrowLeft aria-hidden="true" size={17} strokeWidth={2} /><span className="truncate">{label}</span></>;
   return <header className="v3-head">
-    {view.deck ? <GoLink className={look} to={parentView(view)} decks={decks} go={go}>{inner(back)}</GoLink> : <BackLink className={look} to="/">{inner("Գրադարան")}</BackLink>}
+    {view.kind !== "deck" ? <GoLink className={look} to={parentView(view)} decks={decks} go={go}>{inner(back)}</GoLink> : <BackLink className={look} to="/">{inner("Գրադարան")}</BackLink>}
     <HeaderSearchLink onSearch={search} />
   </header>;
 }
 
-type LayerProps = { view: View; decks: Decks; go: Go; search?: () => void; clip: "all" | "covered" | "rest"; axis: "x" | "y"; pick?: (index: number) => void };
+type LayerProps = { view: View; decks: Decks; go: Go; search?: () => void; clip: "all" | "covered" | "rest"; axis: "x" | "y"; pick?: (index: number) => void; fade?: "in" | "out"; inner?: ReactNode };
 
 /** Նկարների տակի շերտ. լիքը վերնագիր։ Ֆոն չունի. երևում է կայքի մագաղաթը։ */
 export function Back({ view, decks, clip, axis }: LayerProps) {
+  if (view.kind === "list" || view.kind === "when") return null;
   const slide = slideOf(view, decks);
   return <div className="v3-layer" data-clip={clip} data-axis={axis} data-kind={view.kind}>
     <div className="v3-clip">
@@ -106,10 +107,18 @@ export function Back({ view, decks, clip, axis }: LayerProps) {
 }
 
 /** Նկարների վրայի շերտ. վերնագրի եզրագիծ, տեքստ, հղում, կետեր։ */
-export function Front({ view, decks, go, search, clip, axis, pick, plain }: LayerProps & { plain?: boolean }) {
+export function Front({ view, decks, go, search, clip, axis, pick, plain, fade, inner }: LayerProps & { plain?: boolean }) {
+  if (view.kind === "list" || view.kind === "when") {
+    return <div className="v3-layer v3-front" data-kind={view.kind} data-fade={fade} inert>
+      <Edge clip={clip}>
+        <div data-scrolled={viewPath(view, decks)}>{inner}</div>
+        <Head view={view} decks={decks} go={go} search={search} />
+      </Edge>
+    </div>;
+  }
   const slide = slideOf(view, decks);
   const deck = decks[view.deck];
-  return <div className="v3-layer v3-front" data-axis={axis} data-kind={view.kind} inert={!pick && clip !== "all"}>
+  return <div className="v3-layer v3-front" data-axis={axis} data-kind={view.kind} data-fade={fade} inert={!pick}>
     <Edge clip={clip}>
       <Head view={view} decks={decks} go={go} search={search} />
       {view.kind === "deck" ? <>
@@ -118,8 +127,8 @@ export function Front({ view, decks, go, search, clip, axis, pick, plain }: Laye
           <p className="v3-text"><span className="v3-mask"><span className="v3-move">{deck[at].text}</span></span></p>
         </>}</Swap>
           <p className="v3-open">
-            <GoLink className="v3-go" to={childView(view, decks)} decks={decks} go={go} aria-label={`Բացել՝ ${slide.title}`}><span>{view.deck ? "Կարդալ" : "Բացել բաժինը"}</span><ArrowRight aria-hidden="true" /></GoLink>
-            {view.deck ? null : <Link className="pill-link v3-when" to="/church/when">Ի՞նչ անել, երբ…</Link>}
+            <GoLink className="v3-go" to={childView(view, decks)} decks={decks} go={go} aria-label={`Բացել՝ ${slide.title}`}><span>Բացել բաժինը</span><ArrowRight aria-hidden="true" /></GoLink>
+            <GoLink className="pill-link v3-when" to={{ kind: "when", deck: "", index: 0 }} decks={decks} go={go}>Ի՞նչ անել, երբ…</GoLink>
           </p>
         </div>
         {plain ? <Card deck={deck} index={view.index} /> : null}

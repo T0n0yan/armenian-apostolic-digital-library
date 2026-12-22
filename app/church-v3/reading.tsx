@@ -1,17 +1,23 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { ChevronDown } from "lucide-react";
 import { Link } from "react-router";
 import { paintTitle } from "./art";
-import { layoutFor, titlePlace, titleStyle } from "./layout";
+import { measureLayout, titlePlace, titleStyle } from "./layout";
 import { Down, Head, Picture, slideOf, Teaser, type Go } from "./parts";
 import { fontsReady, pictureFonts } from "./placeholder";
 import { nextRead } from "./path";
-import type { Decks, Slide, View } from "./types";
+import type { Decks, Slide, Topic, View } from "./types";
+import { useTopic } from "./topic";
+import { SituationSteps } from "../components/church/situation-steps";
+import { SourceNote } from "../components/etiquette-ui";
+import { TextWithLists } from "../components/text-with-lists";
+import { onSummaryClick } from "../utils/smooth-details";
 import { CREAM } from "./color";
 
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 /** Ընթերցման էջ. սովորական HTML և սովորական ոլորում, առանց 3D-ի։ */
-export function Reading({ view, decks, go, search, leaving, late }: { view: View; decks: Decks; go: Go; search: () => void; leaving: boolean; late: boolean }) {
+export function Reading({ view, decks, go, search, leaving, late, first }: { view: View; first: Topic | null | undefined; decks: Decks; go: Go; search: () => void; leaving: boolean; late: boolean }) {
   const slide = slideOf(view, decks);
   const figure = useRef<HTMLDivElement>(null);
   const page = useRef<HTMLDivElement>(null);
@@ -68,7 +74,7 @@ export function Reading({ view, decks, go, search, leaving, late }: { view: View
       <HeroTitle slide={slide} figure={figure} />
       <Down onClick={() => document.getElementById("v3-text")?.scrollIntoView({ behavior: "smooth" })} />
     </section>
-    {full ? <Body view={view} decks={decks} go={go} /> : <div className="v3-body v3-body-wait" />}
+    {full ? <Body view={view} decks={decks} go={go} first={first} /> : <div className="v3-body v3-body-wait" />}
   </div>;
 }
 
@@ -80,25 +86,28 @@ function HeroTitle({ slide, figure }: { slide: Slide; figure: RefObject<HTMLDivE
   useIsomorphicLayoutEffect(() => {
     const hero = under.current?.parentElement;
     if (!hero) return;
-    let width = 0;
+    let place = "";
+    // Նկարի տեղը կարող է փոխվել նաև առանց լայնության (ուղիղ հղումով բացելիս չափերը գալիս են մի պահ անց)
+    const spot = () => `${document.documentElement.clientWidth}/${figure.current?.offsetLeft}/${figure.current?.offsetTop}/${figure.current?.offsetWidth}`;
     const paint = () => {
       if (!under.current || !over.current) return;
-      width = document.documentElement.clientWidth;
-      const layout = layoutFor(width, hero.offsetHeight, parseFloat(getComputedStyle(document.documentElement).fontSize) || 16);
+      place = spot();
+      const layout = measureLayout(document.querySelector<HTMLElement>(".v3-stage")!, hero.offsetHeight);
       const { size } = titleStyle(layout);
       const ratio = Math.min(3, window.devicePixelRatio || 1);
       for (const canvas of [under.current, over.current]) {
         const art = paintTitle(canvas, slide, layout, canvas === over.current, canvas === over.current ? CREAM : getComputedStyle(document.documentElement).getPropertyValue("--ink").trim(), ratio);
-        const place = titlePlace(layout, art.height - art.pad * 2, size);
+        const corner = titlePlace(layout, art.height - art.pad * 2, size);
         // Եզրագիծը նկարի ներսում է, որ թղթի վրա չերևա
         const inside = canvas === over.current && figure.current ? { x: figure.current.offsetLeft, y: figure.current.offsetTop } : { x: 0, y: 0 };
-        Object.assign(canvas.style, { width: `${art.width}px`, height: `${art.height}px`, left: `${place.left - art.pad - inside.x}px`, top: `${place.hero - art.pad - inside.y}px` });
+        Object.assign(canvas.style, { width: `${art.width}px`, height: `${art.height}px`, left: `${corner.left - art.pad - inside.x}px`, top: `${corner.hero - art.pad - inside.y}px` });
       }
       setReady(true);
     };
     if (fontsReady()) paint(); else void pictureFonts().then(paint);
-    const observer = new ResizeObserver(() => { if (width && width !== document.documentElement.clientWidth) paint(); });
+    const observer = new ResizeObserver(() => { if (place && place !== spot()) paint(); });
     observer.observe(hero);
+    if (figure.current) observer.observe(figure.current);
     const theme = new MutationObserver(paint);
     theme.observe(document.documentElement, { attributeFilter: ["data-theme"] });
     return () => { observer.disconnect(); theme.disconnect(); };
@@ -110,8 +119,40 @@ function HeroTitle({ slide, figure }: { slide: Slide; figure: RefObject<HTMLDivE
   </>;
 }
 
-function Body({ view, decks, go }: { view: View; decks: Decks; go: Go }) {
+/** Թեմայի իսկական տեքստը. սկզբում՝ «Ի՞նչ անել», հետո բացատրությունը, վերջում հարցերը։ */
+function TopicText({ topic }: { topic: Topic }) {
+  const { more } = topic;
+  const prose = "reading-body text-ink";
+  return <div className="v3-topic">
+    {topic.when ? <p className="v3-topic-when">{topic.when}</p> : null}
+    {topic.situations.map((item) => <SituationSteps key={item.id} item={item} />)}
+    {more.sections.map((section, index) => <section key={index}>
+      {section.title ? <h3>{section.title}</h3> : null}
+      <TextWithLists className={prose} text={section.text} />
+    </section>)}
+    {more.faq.length ? <section>
+      <h3>Հարցեր և առարկություններ</h3>
+      <div className="v3-faq">{more.faq.map((item) => <details key={item.q} className="group">
+        <summary onClick={onSummaryClick}><span>{item.q}</span><ChevronDown className="disclosure-chevron" aria-hidden="true" size={18} /></summary>
+        <div><TextWithLists className={prose} text={item.a} /></div>
+      </details>)}</div>
+    </section> : null}
+    <SourceNote sources={more.sources} />
+  </div>;
+}
+
+function Body({ view, decks, go, first }: { view: View; decks: Decks; go: Go; first: Topic | null | undefined }) {
   const slide = slideOf(view, decks);
+  const topic = useTopic(slide, first);
+  if (topic !== null) return <>
+    <article className="v3-body" id="v3-text">
+      <p className="v3-eyebrow">{decks[""].find((item) => item.slug === view.deck)?.title}</p>
+      <h2>{slide.text || slide.title}</h2>
+      {topic === "error" ? <p className="v3-topic">Տեքստը չբացվեց։ Ստուգեք կապը կամ <Link className="v3-link text-gold-bright" to={slide.to}>բացեք այսօրվա էջը</Link>։</p>
+        : topic ? <TopicText topic={topic} /> : <div className="v3-topic" aria-busy="true"><Lines rows={9} /></div>}
+    </article>
+    <Teaser view={view} decks={decks} go={go} picture />
+  </>;
   return <>
     <article className="v3-body" id="v3-text">
       <p className="v3-eyebrow">{decks[""].find((item) => item.slug === view.deck)?.title}</p>
@@ -131,4 +172,4 @@ function Body({ view, decks, go }: { view: View; decks: Decks; go: Go }) {
 
 const Lines = ({ rows }: { rows: number }) => <span className="v3-lines" aria-hidden="true">{Array.from({ length: rows }, (_, at) => <i key={at} style={{ width: `${at === rows - 1 ? 46 : 100 - ((at * 7) % 13)}%` }} />)}</span>;
 
-// Ինչ է անում այս ֆայլը. v3-ի ընթերցման էջը (առայժմ՝ կմախք, տեքստի և նկարների տեղերով)։
+// Ինչ է անում այս ֆայլը. v3-ի ընթերցման էջը (7 խորհուրդներինը՝ իսկական տեքստով, մյուսները՝ առայժմ կմախք)։

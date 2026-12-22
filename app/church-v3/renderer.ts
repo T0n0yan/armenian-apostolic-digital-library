@@ -234,6 +234,8 @@ export function createRenderer(canvas: HTMLCanvasElement, paint: (id: ArtId) => 
     for (const plane of list) {
       const entry = plane.alpha > 0.003 ? artFor(plane.id) : null;
       if (!entry) continue;
+      // Գրեթե թափանցիկ նկարի վրա վերնագիրը մնում է լիքը, ոչ թե եզրագիծ
+      gl.stencilOp(gl.KEEP, gl.KEEP, plane.alpha < 0.3 ? gl.KEEP : gl.REPLACE);
       gl.bindTexture(gl.TEXTURE_2D, entry.texture);
       gl.uniformMatrix4fv(planes.at.uMatrix, false, planeMatrix(layout, plane));
       gl.uniform2f(planes.at.uSize, plane.size.width, plane.size.height);

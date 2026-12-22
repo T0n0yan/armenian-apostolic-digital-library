@@ -7,26 +7,30 @@ export function viewFromPath(rest: string | undefined, decks: Decks): View | nul
   const [section, page, extra] = (rest ?? "").split("/").filter(Boolean);
   if (extra) return null;
   if (!section) return { kind: "deck", deck: "", index: 0 };
+  if (section === "when") return page ? null : { kind: "when", deck: "", index: 0 };
   if (!decks[""].some((slide) => slide.slug === section)) return null;
-  if (!page) return { kind: "deck", deck: section, index: 0 };
+  if (!page) return { kind: "list", deck: section, index: 0 };
   const index = decks[section].findIndex((slide) => slide.slug === page);
   return index < 0 ? null : { kind: "read", deck: section, index };
 }
 
 export function viewPath(view: View, decks: Decks) {
+  if (view.kind === "when") return `${V3_ROOT}/when`;
   if (!view.deck) return V3_ROOT;
-  return view.kind === "deck" ? `${V3_ROOT}/${view.deck}` : `${V3_ROOT}/${view.deck}/${decks[view.deck][view.index].slug}`;
+  return view.kind === "list" ? `${V3_ROOT}/${view.deck}` : `${V3_ROOT}/${view.deck}/${decks[view.deck][view.index].slug}`;
 }
 
-export const depth = (view: View) => (view.kind === "read" ? 2 : view.deck ? 1 : 0);
-export const sameScreen = (a: View, b: View) => a.kind === b.kind && a.deck === b.deck && (a.kind === "deck" || a.index === b.index);
+export const depth = (view: View) => ({ deck: 0, list: 1, when: 1, read: 2 })[view.kind];
+export const sameScreen = (a: View, b: View) => a.kind === b.kind && a.deck === b.deck && (a.kind !== "read" || a.index === b.index);
 
-/** Ինչ է բացվում, երբ սեղմում ես սլայդը. բաժինը կամ ընթերցման էջը։ */
+/** Ինչ է բացվում, երբ սեղմում ես սլայդը՝ բաժնի ցանկը։ */
 export const childView = (view: View, decks: Decks): View =>
-  view.deck ? { kind: "read", deck: view.deck, index: view.index } : { kind: "deck", deck: decks[""][view.index].slug, index: 0 };
+  ({ kind: "list", deck: decks[""][view.index].slug, index: 0 });
+
+export const sectionIndex = (view: View, decks: Decks) => Math.max(0, decks[""].findIndex((slide) => slide.slug === view.deck));
 
 export const parentView = (view: View): View =>
-  view.kind === "read" ? { kind: "deck", deck: view.deck, index: view.index } : { kind: "deck", deck: "", index: 0 };
+  view.kind === "read" ? { kind: "list", deck: view.deck, index: view.index } : { kind: "deck", deck: "", index: 0 };
 
 /** Հաջորդ էջը. բաժնի վերջինից հետո՝ հաջորդ բաժնի առաջինը։ */
 export function nextRead(view: View, decks: Decks): View {
