@@ -46,18 +46,18 @@ export default function Contact() {
         {emails.map(({ address, title, note, Icon }) => (
           <a key={address} className={row} href={`mailto:${address}`} onClick={() => copy(address)}>
             <span className={icon}><Icon aria-hidden="true" size={19} /></span>
-            <span className="grid"><strong className="text-[14.5px] text-ink">{title}</strong><span className="text-[12.5px] text-muted">{copied === address ? <span className="inline-flex items-center gap-1 text-gold-bright"><Check aria-hidden="true" size={13} /> Հասցեն պատճենվեց</span> : <>{address} · {note}</>}</span></span>
+            <span className="grid"><strong className="text-[0.9062rem] text-ink">{title}</strong><span className="text-[0.7812rem] text-muted">{copied === address ? <span className="inline-flex items-center gap-1 text-gold-bright"><Check aria-hidden="true" size={13} /> Հասցեն պատճենվեց</span> : <>{address} · {note}</>}</span></span>
           </a>
         ))}
         <a className={row} href="https://t.me/armenian_apostolic_church_bot" target="_blank" rel="noreferrer">
           <span className={icon}><Bot aria-hidden="true" size={19} /></span>
-          <span className="grid"><strong className="text-[14.5px] text-ink">Telegram բոտ</strong><span className="text-[12.5px] text-muted">@armenian_apostolic_church_bot · գրեք /help</span></span>
+          <span className="grid"><strong className="text-[0.9062rem] text-ink">Telegram բոտ</strong><span className="text-[0.7812rem] text-muted">@armenian_apostolic_church_bot · գրեք /help</span></span>
         </a>
         <a className={row} href="https://t.me/armenian_apostolic_church" target="_blank" rel="noreferrer">
           <span className={icon}><MessagesSquare aria-hidden="true" size={19} /></span>
-          <span className="grid"><strong className="text-[14.5px] text-ink">Telegram խումբ</strong><span className="text-[12.5px] text-muted">Հայ Առաքելական Սուրբ Եկեղեցի</span></span>
+          <span className="grid"><strong className="text-[0.9062rem] text-ink">Telegram խումբ</strong><span className="text-[0.7812rem] text-muted">Հայ Առաքելական Սուրբ Եկեղեցի</span></span>
         </a>
-        <p className="m-0 mt-2 px-1 text-[12.5px] leading-snug text-muted">
+        <p className="m-0 mt-2 px-1 text-[0.7812rem] leading-snug text-muted">
           Նյութում սխալ նկատելիս գրեք {SUPPORT_EMAIL} հասցեին՝ նյութի հղումով և նշելով, թե ինչն է սխալ. կուղղենք որքան հնարավոր է շուտ։
         </p>
       </div>

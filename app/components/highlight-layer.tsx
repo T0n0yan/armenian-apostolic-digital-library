@@ -472,7 +472,7 @@ export function HighlightLayer() {
   const single = spans.length === 1;
   const storyKind = typeof document !== "undefined" && spans.length ? highlightRoot()?.dataset.storyKind : undefined;
   const icon = "grid size-10 shrink-0 cursor-pointer place-items-center rounded-button border-0 bg-subtle text-ink disabled:opacity-50";
-  const main = "inline-flex min-h-10 min-w-0 flex-1 cursor-pointer items-center justify-center gap-1 rounded-button border-0 px-1.5 text-[13px] font-bold disabled:cursor-default disabled:opacity-50";
+  const main = "inline-flex min-h-10 min-w-0 flex-1 cursor-pointer items-center justify-center gap-1 rounded-button border-0 px-1.5 text-[0.8125rem] font-bold disabled:cursor-default disabled:opacity-50";
 
   if (typeof document === "undefined") return null;
   return (
@@ -482,7 +482,7 @@ export function HighlightLayer() {
           className="highlight-dot absolute z-[2040] grid cursor-pointer place-items-center rounded-full border border-[rgb(217_181_111/70%)] bg-[linear-gradient(135deg,#e2c27e,#b07d2e)] p-0 text-[#2a1708] shadow-[0_8px_22px_rgb(120_80_20/35%)]"
           style={{ top: place.dotTop, left: place.dotLeft, width: DOT, height: DOT }} aria-label={`Ընտրված է ${spans.length} նախադասություն. բացել՝ պահելու համար`}>
           <Highlighter aria-hidden="true" size={18} strokeWidth={2} />
-          {spans.length > 1 ? <span className="absolute -top-1.5 -right-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-[var(--page-bg)] px-1 text-[11px] font-bold text-gold-bright shadow-card">{spans.length}</span> : null}
+          {spans.length > 1 ? <span className="absolute -top-1.5 -right-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-[var(--page-bg)] px-1 text-[0.6875rem] font-bold text-gold-bright shadow-card">{spans.length}</span> : null}
         </button>,
         document.body,
       ) : null}
@@ -494,7 +494,7 @@ export function HighlightLayer() {
               style={{ left: place.arrow - 7, ...(place.above ? { bottom: -7, borderRightWidth: 1, borderBottomWidth: 1 } : { top: -7, borderLeftWidth: 1, borderTopWidth: 1 }) }} />
             <div className="relative grid gap-1.5 rounded-card border border-[rgb(217_181_111/55%)] paper-sheet p-1.5 shadow-[0_16px_40px_rgb(40_20_10/26%)] select-none" role="toolbar" aria-label="Նշել ընտրվածը"
               onMouseDown={(event) => event.preventDefault()}>
-              {tooLong ? <p className="m-0 px-1 text-center text-[11.5px] text-muted">Շատ երկար է. ընտրեք ավելի կարճ (մինչև {QUOTE_MAX} նշան)։</p> : null}
+              {tooLong ? <p className="m-0 px-1 text-center text-[0.7188rem] text-muted">Շատ երկար է. ընտրեք ավելի կարճ (մինչև {QUOTE_MAX} նշան)։</p> : null}
               <div className="flex items-center gap-1">
                 <button className={`${main} bg-[linear-gradient(135deg,#e2c27e,#b07d2e)] text-[#2a1708] shadow-[inset_0_1px_0_rgb(255_255_255/45%)]`} type="button" disabled={tooLong || busy} onClick={() => void save("mark")}><Highlighter aria-hidden="true" size={17} /> Պահել</button>
                 {canGlossary && single ? <button className={icon} type="button" onClick={() => {
@@ -507,7 +507,7 @@ export function HighlightLayer() {
                 {single && psalm?.audio ? <button className={`${icon} bg-[linear-gradient(135deg,#e2c27e,#b07d2e)] text-[#2a1708]`} type="button" onClick={listen} aria-label="Լսել այստեղից" title="Լսել այստեղից"><Play aria-hidden="true" size={17} /></button> : null}
                 <button className={`${icon} bg-transparent text-muted`} type="button" onClick={clearSpans} aria-label="Փակել" title="Փակել"><X aria-hidden="true" size={18} /></button>
               </div>
-              {spans.length > 1 ? <p className="m-0 text-center text-[11px] text-faint">Ընտրված է {spans.length} նախադասություն · {length} նշան</p> : null}
+              {spans.length > 1 ? <p className="m-0 text-center text-[0.6875rem] text-faint">Ընտրված է {spans.length} նախադասություն · {length} նշան</p> : null}
             </div>
           </div>
         </div>,
@@ -517,10 +517,10 @@ export function HighlightLayer() {
       {toast && !spans.length && !open ? createPortal(
         // Հուշումները վերևից են գալիս, որ չծածկեն էջի ներքևի կոճակները (Կիսվել, Պահել)։
         <div className="pointer-events-none fixed inset-x-0 top-[calc(var(--tg-inset-top,0px)+12px)] z-[2040] flex justify-center px-3" role="status" data-highlight-bar>
-          <div className="highlight-toast pointer-events-auto flex max-w-[440px] items-center gap-2 rounded-full border border-[rgb(217_181_111/45%)] paper-sheet py-1.5 pr-1.5 pl-4 text-[13px] text-ink shadow-[0_14px_36px_rgb(40_20_10/24%)]">
+          <div className="highlight-toast pointer-events-auto flex max-w-[440px] items-center gap-2 rounded-full border border-[rgb(217_181_111/45%)] paper-sheet py-1.5 pr-1.5 pl-4 text-[0.8125rem] text-ink shadow-[0_14px_36px_rgb(40_20_10/24%)]">
             <span className="py-1.5">{toast.text}</span>
             {toast.item ? (
-              <button className="inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1 rounded-full border-0 bg-[rgb(217_181_111/16%)] px-3 text-[12.5px] font-bold text-gold-bright" type="button"
+              <button className="inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1 rounded-full border-0 bg-[rgb(217_181_111/16%)] px-3 text-[0.7812rem] font-bold text-gold-bright" type="button"
                 onClick={() => { setOpen(toast.item ?? null); setToast(null); }}><PencilLine aria-hidden="true" size={14} /> Նշում</button>
             ) : null}
           </div>

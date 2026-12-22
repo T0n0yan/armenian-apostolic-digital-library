@@ -135,8 +135,8 @@ export function ContinueCard({ section, className = "" }: { section: string; cla
         aria-label={watch ? `Բացել՝ ${place.title}` : `Ցույց տալ ցանկում՝ ${place.title}`}>
         <span className="grid size-10 shrink-0 place-items-center rounded-full border border-[rgb(217_181_111/40%)] bg-[rgb(217_181_111/12%)] text-gold-bright"><Icon aria-hidden="true" size={18} /></span>
         <span className="grid min-w-0 flex-1 gap-0.5">
-          <span className="line-clamp-1 text-[11.5px] text-muted">{label} · {timeAgo(place.at)}</span>
-          <strong className="line-clamp-1 text-[15px]">{place.title}</strong>
+          <span className="line-clamp-1 text-[0.7188rem] text-muted">{label} · {timeAgo(place.at)}</span>
+          <strong className="line-clamp-1 text-[0.9375rem]">{place.title}</strong>
           <span className="mt-0.5 h-1 w-full overflow-hidden rounded-full bg-[rgb(217_181_111/18%)]" aria-hidden="true">
             <span className="block h-full rounded-full bg-[linear-gradient(90deg,#e2c27e,#b07d2e)]" style={{ width: `${Math.max(6, Math.round(place.progress * 100))}%` }} />
           </span>

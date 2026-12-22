@@ -33,11 +33,11 @@ export function DayEntries({ day, today, count }: { day: string; today: string |
   }, [day, count]);
   return (
     <div className="grid content-start gap-2 rounded-button bg-subtle p-3">
-      <strong className="px-1 text-[13px] text-ink">{dayTitle(day, today)}</strong>
+      <strong className="px-1 text-[0.8125rem] text-ink">{dayTitle(day, today)}</strong>
       {entries === null ? (
-        <span className="flex items-center gap-2 px-1 py-2 text-[12.5px] text-muted"><LoaderCircle className="animate-search-spin" aria-hidden="true" size={15} /> Բեռնվում է…</span>
+        <span className="flex items-center gap-2 px-1 py-2 text-[0.7812rem] text-muted"><LoaderCircle className="animate-search-spin" aria-hidden="true" size={15} /> Բեռնվում է…</span>
       ) : entries.length === 0 ? (
-        <span className="px-1 py-1 text-[12.5px] leading-snug text-muted">Այս օրը նշված նյութ չկա։ Նյութի էջում սեղմեք «Կարդացել եմ», «Լսել եմ» կամ «Դիտել եմ»։</span>
+        <span className="px-1 py-1 text-[0.7812rem] leading-snug text-muted">Այս օրը նշված նյութ չկա։ Նյութի էջում սեղմեք «Կարդացել եմ», «Լսել եմ» կամ «Դիտել եմ»։</span>
       ) : (
         <ul className="m-0 grid list-none gap-1 p-0">
           {entries.map((entry) => {
@@ -47,8 +47,8 @@ export function DayEntries({ day, today, count }: { day: string; today: string |
                 <Link className="grid grid-cols-[30px_1fr] items-center gap-2.5 rounded-control px-1.5 py-1.5 text-inherit no-underline hover:bg-surface-strong" to={materialPath(entry.materialId, entry.categoryName, { title: entry.title })}>
                   <span className="grid size-[30px] place-items-center rounded-full bg-[rgb(217_181_111/14%)] text-gold-bright"><Icon aria-hidden="true" size={15} /></span>
                   <span className="grid min-w-0">
-                    <span className="text-[11px] font-semibold text-muted">{verb}{entry.categoryName ? ` · ${entry.categoryName}` : ""}</span>
-                    <strong className="truncate text-[13px] text-ink">{entry.title}</strong>
+                    <span className="text-[0.6875rem] font-semibold text-muted">{verb}{entry.categoryName ? ` · ${entry.categoryName}` : ""}</span>
+                    <strong className="truncate text-[0.8125rem] text-ink">{entry.title}</strong>
                   </span>
                 </Link>
               </li>

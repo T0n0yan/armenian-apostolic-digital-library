@@ -19,7 +19,7 @@ const toggleIn = (set: Set<string>, value: string, update: (next: Set<string>) =
 
 const chip = (active: boolean, label: string, onClick: () => void) => (
   <button key={label} type="button" aria-pressed={active} onClick={onClick}
-    className={`inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-[12.5px] font-semibold transition-colors ${active ? "border-[rgb(217_181_111/70%)] bg-[rgb(217_181_111/18%)] text-gold-bright" : "border-edge bg-subtle text-muted"}`}>
+    className={`inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-[0.7812rem] font-semibold transition-colors ${active ? "border-[rgb(217_181_111/70%)] bg-[rgb(217_181_111/18%)] text-gold-bright" : "border-edge bg-subtle text-muted"}`}>
     <span className={`grid size-4 place-items-center rounded-chip border ${active ? "border-gold-bright bg-gold-bright text-[#2a1708]" : "border-current"}`}>{active ? <Check aria-hidden="true" size={11} strokeWidth={3} /> : null}</span>
     {label}
   </button>
@@ -43,8 +43,8 @@ export function FilterBar({ signedIn, visited, show, setShow, filtered, shownCou
   const segment = (value: PlacesShown, count: number, label: string, color: string) => (
     <button type="button" aria-pressed={show === value} onClick={() => setShow(value)}
       className={`grid min-w-0 flex-1 cursor-pointer place-items-center gap-0 rounded-button border-0 px-1 py-1.5 transition-colors ${show === value ? "bg-[rgb(217_181_111/18%)] shadow-[inset_0_0_0_1px_rgb(217_181_111/55%)]" : "bg-transparent"}`}>
-      <strong className={`font-noto text-[17px] leading-tight ${color}`}>{count}</strong>
-      <span className="truncate text-[11px] leading-tight text-muted">{label}</span>
+      <strong className={`font-noto text-[1.0625rem] leading-tight ${color}`}>{count}</strong>
+      <span className="truncate text-[0.6875rem] leading-tight text-muted">{label}</span>
     </button>
   );
   return (
@@ -54,8 +54,8 @@ export function FilterBar({ signedIn, visited, show, setShow, filtered, shownCou
           {/* Մուտք չգործածը տեսնում է միայն ընդհանուր թիվը. մեկ «ընտրված» կոճակը իմաստ չունի։ */}
           {signedIn ? segment("all", filtered.length, "բոլորը", "text-gold-bright") : (
             <div className="grid min-w-0 flex-1 place-items-center gap-0 px-1 py-1.5">
-              <strong className="font-noto text-[17px] leading-tight text-gold-bright">{filtered.length}</strong>
-              <span className="truncate text-[11px] leading-tight text-muted">սրբավայր քարտեզում</span>
+              <strong className="font-noto text-[1.0625rem] leading-tight text-gold-bright">{filtered.length}</strong>
+              <span className="truncate text-[0.6875rem] leading-tight text-muted">սրբավայր քարտեզում</span>
             </div>
           )}
           {/* «Եղել եմ» is a signed-in reader's own: guests see only the total. */}
@@ -65,25 +65,25 @@ export function FilterBar({ signedIn, visited, show, setShow, filtered, shownCou
         <button type="button" aria-expanded={filtersOpen} aria-label="Ֆիլտր" onClick={() => setFiltersOpen(!filtersOpen)}
           className={`paper-card relative grid w-14 shrink-0 cursor-pointer place-items-center text-gold-bright ${filtersOpen ? "shadow-[inset_0_0_0_1px_rgb(217_181_111/55%)]" : ""}`}>
           <SlidersHorizontal aria-hidden="true" size={19} />
-          {filterCount ? <span className="absolute -top-1.5 -right-1.5 grid size-5 place-items-center rounded-full bg-gold-bright text-[11px] font-bold text-[#2a1708]">{filterCount}</span> : null}
+          {filterCount ? <span className="absolute -top-1.5 -right-1.5 grid size-5 place-items-center rounded-full bg-gold-bright text-[0.6875rem] font-bold text-[#2a1708]">{filterCount}</span> : null}
         </button>
       </div>
       {/* Opens over the map (the page doesn't move), fading and sliding in and out. */}
       <div className="places-filters absolute rounded-card top-full right-0 left-0 mt-2 grid gap-3 p-3.5" data-open={filtersOpen} aria-hidden={!filtersOpen} inert={!filtersOpen}>
           <div className="grid gap-2">
-            <span className="text-[12px] font-semibold text-faint">Մարզ</span>
+            <span className="text-[0.75rem] font-semibold text-faint">Մարզ</span>
             <div className="flex flex-wrap gap-1.5">{allProvinces.map((name) => chip(provinces.has(name), name, () => toggleIn(provinces, name, setProvinces)))}</div>
           </div>
           {allKinds.length > 1 ? (
             <div className="grid gap-2">
-              <span className="text-[12px] font-semibold text-faint">Տեսակ</span>
+              <span className="text-[0.75rem] font-semibold text-faint">Տեսակ</span>
               <div className="flex flex-wrap gap-1.5">{allKinds.map((kind) => chip(kinds.has(kind), PLACE_KINDS[kind], () => toggleIn(kinds, kind, setKinds)))}</div>
             </div>
           ) : null}
-          <div className="flex items-center justify-between gap-2 text-[12.5px] text-muted">
+          <div className="flex items-center justify-between gap-2 text-[0.7812rem] text-muted">
             <span>Ցույց է տրված՝ {shownCount} / {total}</span>
-            {filterCount ? <button type="button" className="cursor-pointer border-0 bg-transparent text-[12.5px] font-semibold text-gold-bright underline" onClick={() => { setProvinces(new Set()); setKinds(new Set()); }}>Մաքրել</button> : <span />}
-            <button type="button" className="inline-flex min-h-8 cursor-pointer items-center rounded-full border-0 bg-[linear-gradient(135deg,#e2c27e,#b07d2e)] px-3.5 text-[12.5px] font-bold text-[#2a1708]" onClick={() => setFiltersOpen(false)}>Պատրաստ է</button>
+            {filterCount ? <button type="button" className="cursor-pointer border-0 bg-transparent text-[0.7812rem] font-semibold text-gold-bright underline" onClick={() => { setProvinces(new Set()); setKinds(new Set()); }}>Մաքրել</button> : <span />}
+            <button type="button" className="inline-flex min-h-8 cursor-pointer items-center rounded-full border-0 bg-[linear-gradient(135deg,#e2c27e,#b07d2e)] px-3.5 text-[0.7812rem] font-bold text-[#2a1708]" onClick={() => setFiltersOpen(false)}>Պատրաստ է</button>
           </div>
         </div>
     </div>

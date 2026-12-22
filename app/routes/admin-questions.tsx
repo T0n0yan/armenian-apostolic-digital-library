@@ -47,7 +47,7 @@ export async function action({ request }: Route.ActionArgs) {
   return { ok: true };
 }
 
-const small = "inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-full border border-edge bg-subtle px-3 text-[12.5px] font-bold text-ink";
+const small = "inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-full border border-edge bg-subtle px-3 text-[0.7812rem] font-bold text-ink";
 const area = `${fieldControl} min-h-[96px] resize-y leading-relaxed`;
 
 function QuestionForm({ item, prefill = "", video, onDone }: { item?: GuideQuestion; prefill?: string; video?: { url: string; size: number } | null; onDone?: () => void }) {
@@ -79,7 +79,7 @@ function QuestionForm({ item, prefill = "", video, onDone }: { item?: GuideQuest
         {item ? <button className={small} type="submit" name="intent" value="delete" formNoValidate onClick={(event) => { if (!confirm("Ջնջե՞լ հարցը")) event.preventDefault(); }}><Trash2 aria-hidden="true" size={14} />Ջնջել</button> : null}
       </div>
     </Form>
-    {item ? <div className="grid gap-1.5"><span className="text-[13px] font-[720]">Տեսանյութ պատասխանի համար</span><ChurchAudioUpload id={`qvideo-${item.id}`} audio={video ?? null} video /></div> : <p className="m-0 text-[12.5px] text-muted">Տեսանյութը՝ պահելուց հետո։</p>}
+    {item ? <div className="grid gap-1.5"><span className="text-[0.8125rem] font-[720]">Տեսանյութ պատասխանի համար</span><ChurchAudioUpload id={`qvideo-${item.id}`} audio={video ?? null} video /></div> : <p className="m-0 text-[0.7812rem] text-muted">Տեսանյութը՝ պահելուց հետո։</p>}
     </div>
   );
 }
@@ -92,35 +92,35 @@ export default function AdminQuestions({ loaderData, actionData }: Route.Compone
       <SiteNav />
       <PageHeader showSearch={false} backTo="/admin/guides" backLabel="Կարգեր և վարքեր" title="Հարց ու պատասխան" />
       <div className="mt-4 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
-        <p className="m-0 px-1 text-[14px] text-muted">Էջը՝ <Link className="text-gold-bright" to="/church/questions">/church/questions</Link>։ «Սևագիր»-ը ընթերցողը չի տեսնում։</p>
-        {actionData && "error" in actionData ? <p className="m-0 text-[13px] text-danger">{actionData.error}</p> : null}
+        <p className="m-0 px-1 text-[0.875rem] text-muted">Էջը՝ <Link className="text-gold-bright" to="/church/questions">/church/questions</Link>։ «Սևագիր»-ը ընթերցողը չի տեսնում։</p>
+        {actionData && "error" in actionData ? <p className="m-0 text-[0.8125rem] text-danger">{actionData.error}</p> : null}
 
         <section className={`${panelSection} grid gap-2`}>
-          <h2 className="m-0 text-[16px] font-bold">Ինչ էին փնտրում ու չգտան (90 օր)</h2>
-          <p className="m-0 text-[13px] text-muted">Անանուն. պահվում է միայն բառը և օրը։ «Կարգեր» — /church-ի որոնում, «Գրադարան» — կայքի որոնում։</p>
+          <h2 className="m-0 text-[1rem] font-bold">Ինչ էին փնտրում ու չգտան (90 օր)</h2>
+          <p className="m-0 text-[0.8125rem] text-muted">Անանուն. պահվում է միայն բառը և օրը։ «Կարգեր» — /church-ի որոնում, «Գրադարան» — կայքի որոնում։</p>
           {loaderData.misses.length ? (
             <ul className="m-0 grid list-none gap-1.5 p-0">
               {loaderData.misses.map((miss) => (
-                <li key={`${miss.query}-${miss.source}`} className="flex flex-wrap items-center gap-2 border-t border-edge pt-1.5 text-[14px]">
+                <li key={`${miss.query}-${miss.source}`} className="flex flex-wrap items-center gap-2 border-t border-edge pt-1.5 text-[0.875rem]">
                   <strong className="min-w-0 flex-1 break-words">{miss.query}</strong>
-                  <span className="text-[12px] text-muted">{miss.source === "church" ? "Կարգեր" : "Գրադարան"} · {miss.total} անգամ · {miss.last}</span>
+                  <span className="text-[0.75rem] text-muted">{miss.source === "church" ? "Կարգեր" : "Գրադարան"} · {miss.total} անգամ · {miss.last}</span>
                   <button className={small} type="button" onClick={() => setPrefill(miss.query)}><Plus aria-hidden="true" size={13} />Հարց</button>
                   <Form method="post"><input type="hidden" name="query" value={miss.query} /><button className={small} type="submit" name="intent" value="forget" aria-label="Հեռացնել ցուցակից"><Trash2 aria-hidden="true" size={13} /></button></Form>
                 </li>
               ))}
             </ul>
-          ) : <p className="m-0 text-[14px]">Դեռ ոչինչ։</p>}
+          ) : <p className="m-0 text-[0.875rem]">Դեռ ոչինչ։</p>}
         </section>
 
         <section className={`${panelSection} grid gap-2`}>
-          <h2 className="m-0 text-[16px] font-bold">Ընթերցողների հարցերը ({loaderData.submissions.filter((item) => item.status === "new").length} նոր)</h2>
-          <p className="m-0 text-[13px] text-muted">Գրված են /church/questions էջի ձևով։ Կապը՝ միայն եթե մարդը ինքը գրել է։ Պահվում են 1 տարի։</p>
+          <h2 className="m-0 text-[1rem] font-bold">Ընթերցողների հարցերը ({loaderData.submissions.filter((item) => item.status === "new").length} նոր)</h2>
+          <p className="m-0 text-[0.8125rem] text-muted">Գրված են /church/questions էջի ձևով։ Կապը՝ միայն եթե մարդը ինքը գրել է։ Պահվում են 1 տարի։</p>
           {loaderData.submissions.length ? (
             <ul className="m-0 grid list-none gap-1.5 p-0">
               {loaderData.submissions.map((item) => (
-                <li key={item.id} className={`grid gap-1 border-t border-edge pt-1.5 text-[14px] ${item.status === "done" ? "opacity-60" : ""}`}>
+                <li key={item.id} className={`grid gap-1 border-t border-edge pt-1.5 text-[0.875rem] ${item.status === "done" ? "opacity-60" : ""}`}>
                   <span className="whitespace-pre-line break-words">{item.question}</span>
-                  <span className="text-[12px] text-muted">{item.createdAt.slice(0, 10)}{item.contact ? ` · կապ՝ ${item.contact}` : ""}{item.status === "done" ? " · արված" : ""}</span>
+                  <span className="text-[0.75rem] text-muted">{item.createdAt.slice(0, 10)}{item.contact ? ` · կապ՝ ${item.contact}` : ""}{item.status === "done" ? " · արված" : ""}</span>
                   <Form method="post" className="flex flex-wrap gap-1.5">
                     <input type="hidden" name="id" value={item.id} />
                     <button className={small} type="button" onClick={() => setPrefill(item.question.slice(0, 300))}><Plus aria-hidden="true" size={13} />Դարձնել հարց</button>
@@ -130,7 +130,7 @@ export default function AdminQuestions({ loaderData, actionData }: Route.Compone
                 </li>
               ))}
             </ul>
-          ) : <p className="m-0 text-[14px]">Դեռ ոչինչ։</p>}
+          ) : <p className="m-0 text-[0.875rem]">Դեռ ոչինչ։</p>}
         </section>
 
         <h2 className="m-0 px-1 text-sm font-semibold tracking-normal text-gold">Նոր հարց</h2>
@@ -141,8 +141,8 @@ export default function AdminQuestions({ loaderData, actionData }: Route.Compone
           ? <QuestionForm key={item.id} item={item} video={loaderData.videos[`qvideo-${item.id}`]} onDone={() => setEditing(null)} />
           : (
             <button key={item.id} type="button" className={`${panelSection} grid cursor-pointer gap-0.5 !p-3.5 text-left text-inherit`} onClick={() => setEditing(item.id)}>
-              <strong className="text-[15px]">{item.question}</strong>
-              <span className="text-[12.5px] text-muted">{QUESTION_TOPICS[item.topic]} · {GUIDE_STATUSES[item.status]}</span>
+              <strong className="text-[0.9375rem]">{item.question}</strong>
+              <span className="text-[0.7812rem] text-muted">{QUESTION_TOPICS[item.topic]} · {GUIDE_STATUSES[item.status]}</span>
             </button>
           ))}
       </div>

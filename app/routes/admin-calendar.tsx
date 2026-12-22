@@ -39,7 +39,7 @@ export async function action({ request }: Route.ActionArgs) {
   return { ok: true };
 }
 
-const small = "inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-full border border-edge bg-subtle px-3 text-[12.5px] font-bold text-ink";
+const small = "inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-full border border-edge bg-subtle px-3 text-[0.7812rem] font-bold text-ink";
 
 /** Տոնացույցի ուղղումներ. հաշվարկվածը թաքցնել, նորը ավելացնել (սրբերի տոներ, տարբերություններ)։ */
 export default function AdminCalendar({ loaderData, actionData }: Route.ComponentProps) {
@@ -51,15 +51,15 @@ export default function AdminCalendar({ loaderData, actionData }: Route.Componen
       <SiteNav />
       <PageHeader showSearch={false} backTo="/admin/guides" backLabel="Կարգեր և վարքեր" title={`Տոնացույց ${year}`} />
       <div className="mt-4 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
-        <p className="m-0 px-1 text-[14px] leading-relaxed text-muted">
+        <p className="m-0 px-1 text-[0.875rem] leading-relaxed text-muted">
           Տոները հաշվարկվում են Զատկից։ Համեմատեք Մայր Աթոռի {year} թ. տոնացույցի հետ՝ սխալը թաքցրեք, պակասը ավելացրեք։
           Էջը՝ <Link className="text-gold-bright" to={`/church/calendar?year=${year}`}>/church/calendar</Link> ·{" "}
           <Link className="text-gold-bright" to={`?year=${year - 1}`}>{year - 1}</Link> · <Link className="text-gold-bright" to={`?year=${year + 1}`}>{year + 1}</Link>
         </p>
-        {actionData && "error" in actionData ? <p className="m-0 text-[13px] text-danger">{actionData.error}</p> : null}
+        {actionData && "error" in actionData ? <p className="m-0 text-[0.8125rem] text-danger">{actionData.error}</p> : null}
 
         <Form method="post" className={`${panelSection} grid gap-3`}>
-          <h2 className="m-0 text-[16px] font-bold">Ավելացնել օր</h2>
+          <h2 className="m-0 text-[1rem] font-bold">Ավելացնել օր</h2>
           <div className="grid gap-3 min-[560px]:grid-cols-[160px_minmax(0,1fr)_170px]">
             <label className={fieldLabel}>Օր<input className={fieldControl} name="day" type="date" min={`${year}-01-01`} max={`${year}-12-31`} required /></label>
             <label className={fieldLabel}>Վերնագիր<input className={fieldControl} name="title" required maxLength={200} placeholder="Սուրբ Ներսես Շնորհալի" /></label>
@@ -70,17 +70,17 @@ export default function AdminCalendar({ loaderData, actionData }: Route.Componen
             </label>
           </div>
           <button className={`${primaryButton} w-fit`} type="submit" name="intent" value="add" disabled={busy}><Plus aria-hidden="true" size={16} />Ավելացնել</button>
-          <p className="m-0 text-[12.5px] text-muted">«Պահք» տեսակով օրը դառնում է պահքի օր, իսկ «Թաքցնել»-ը պահքի տողի վրա՝ հանում է պահքը այդ օրը։</p>
+          <p className="m-0 text-[0.7812rem] text-muted">«Պահք» տեսակով օրը դառնում է պահքի օր, իսկ «Թաքցնել»-ը պահքի տողի վրա՝ հանում է պահքը այդ օրը։</p>
         </Form>
 
         {overrides.length ? (
           <section className={`${panelSection} grid gap-1.5`}>
-            <h2 className="m-0 text-[16px] font-bold">Ձեռքով ուղղումներ</h2>
+            <h2 className="m-0 text-[1rem] font-bold">Ձեռքով ուղղումներ</h2>
             {overrides.map((item) => (
-              <Form key={item.id} method="post" className="flex flex-wrap items-center gap-2 border-t border-edge pt-1.5 text-[14px]">
+              <Form key={item.id} method="post" className="flex flex-wrap items-center gap-2 border-t border-edge pt-1.5 text-[0.875rem]">
                 <input type="hidden" name="id" value={item.id} />
                 <span className="w-[110px] text-muted">{dayMonth(item.day)}</span>
-                <span className="min-w-0 flex-1">{item.hide ? <s>{item.title}</s> : item.title} <span className="text-[12px] text-muted">· {item.hide ? "թաքցված" : CALENDAR_KINDS[item.kind].label}</span></span>
+                <span className="min-w-0 flex-1">{item.hide ? <s>{item.title}</s> : item.title} <span className="text-[0.75rem] text-muted">· {item.hide ? "թաքցված" : CALENDAR_KINDS[item.kind].label}</span></span>
                 <button className={small} type="submit" name="intent" value="delete"><Trash2 aria-hidden="true" size={13} />Հանել</button>
               </Form>
             ))}
@@ -88,9 +88,9 @@ export default function AdminCalendar({ loaderData, actionData }: Route.Componen
         ) : null}
 
         <section className={`${panelSection} grid gap-1.5`}>
-          <h2 className="m-0 text-[16px] font-bold">Հաշվարկված տոներ</h2>
+          <h2 className="m-0 text-[1rem] font-bold">Հաշվարկված տոներ</h2>
           {computed.map((entry) => (
-            <Form key={`${entry.day}-${entry.title}`} method="post" className="flex flex-wrap items-center gap-2 border-t border-edge pt-1.5 text-[14px]">
+            <Form key={`${entry.day}-${entry.title}`} method="post" className="flex flex-wrap items-center gap-2 border-t border-edge pt-1.5 text-[0.875rem]">
               <input type="hidden" name="day" value={entry.day} />
               <input type="hidden" name="title" value={entry.title} />
               <input type="hidden" name="kind" value={entry.kind} />

@@ -101,7 +101,7 @@ export function meta({ loaderData }: Route.MetaArgs) {
   });
 }
 
-const actionTile = "action-tile flex min-h-[64px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-button px-1 text-[11.5px] font-bold no-underline transition-[transform,translate,scale,background,box-shadow] duration-150 active:scale-[.96] disabled:opacity-60";
+const actionTile = "action-tile flex min-h-[64px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-button px-1 text-[0.7188rem] font-bold no-underline transition-[transform,translate,scale,background,box-shadow] duration-150 active:scale-[.96] disabled:opacity-60";
 
 export default function MaterialPage({ loaderData }: Route.ComponentProps) {
   const { material } = loaderData;
@@ -200,8 +200,8 @@ export default function MaterialPage({ loaderData }: Route.ComponentProps) {
       <article className={`mt-3 grid gap-4 transition-opacity duration-200 min-[560px]:mt-4 ${psalmSwitching ? "opacity-50" : ""} ${readingClass}`} aria-busy={psalmSwitching || undefined} data-highlight-material={material.id} data-highlight-title={material.title} data-highlight-path={loaderData.canonicalPath} data-section-name={material.categoryName} data-story-kind={isPrayer ? "prayer" : isPsalm ? "psalm" : undefined} data-story-title={storyTitle}>
         {isPrayer && loaderData.canLayout ? (
           <div className="flex flex-wrap items-center justify-end gap-2">
-            {loaderData.layoutStale ? <span className="inline-flex items-center gap-1.5 text-[12px] text-muted"><TriangleAlert className="text-gold" size={15} aria-hidden="true" /> Telegram-ում տեքստը փոխվել է</span> : null}
-            <button className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-control border border-edge bg-subtle px-3 text-[12px] font-bold text-gold-bright" type="button" onClick={() => setLayoutOpen(true)}>
+            {loaderData.layoutStale ? <span className="inline-flex items-center gap-1.5 text-[0.75rem] text-muted"><TriangleAlert className="text-gold" size={15} aria-hidden="true" /> Telegram-ում տեքստը փոխվել է</span> : null}
+            <button className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-control border border-edge bg-subtle px-3 text-[0.75rem] font-bold text-gold-bright" type="button" onClick={() => setLayoutOpen(true)}>
               <Paintbrush size={15} aria-hidden="true" /> Ձևավորել
             </button>
           </div>
@@ -229,7 +229,7 @@ export default function MaterialPage({ loaderData }: Route.ComponentProps) {
         {material.tags.length > 0 ? (
           <ul className="m-0 flex list-none flex-wrap gap-2 p-0" aria-label="Պիտակներ">
             {material.tags.map((tag) => (
-              <li className="inline-flex items-center gap-1 rounded-full border border-edge bg-subtle px-2.5 py-1 text-[11px] text-muted" key={tag}>
+              <li className="inline-flex items-center gap-1 rounded-full border border-edge bg-subtle px-2.5 py-1 text-[0.6875rem] text-muted" key={tag}>
                 <Tag aria-hidden="true" size={12} /> {tag}
               </li>
             ))}

@@ -48,7 +48,7 @@ export async function action({ request }: Route.ActionArgs) {
   return { ok: true };
 }
 
-const small = "inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-full border border-edge bg-subtle px-3 text-[12.5px] font-bold text-ink";
+const small = "inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-full border border-edge bg-subtle px-3 text-[0.7812rem] font-bold text-ink";
 const area = `${fieldControl} min-h-[96px] resize-y leading-relaxed`;
 
 function HymnForm({ hymn, audio, onDone }: { hymn?: Hymn; audio?: { url: string; size: number } | null; onDone?: () => void }) {
@@ -89,7 +89,7 @@ function HymnForm({ hymn, audio, onDone }: { hymn?: Hymn; audio?: { url: string;
           {onDone ? <button className={small} type="button" onClick={onDone}>Փակել</button> : null}
         </div>
       </Form>
-      {hymn ? <><h3 className="m-0 text-[14px] font-bold">Ձայնագրություն</h3><ChurchAudioUpload id={`hymn-${hymn.id}`} audio={audio ?? null} /></> : <p className="m-0 text-[12.5px] text-muted">Ձայնագրությունը՝ պահելուց հետո։</p>}
+      {hymn ? <><h3 className="m-0 text-[0.875rem] font-bold">Ձայնագրություն</h3><ChurchAudioUpload id={`hymn-${hymn.id}`} audio={audio ?? null} /></> : <p className="m-0 text-[0.7812rem] text-muted">Ձայնագրությունը՝ պահելուց հետո։</p>}
     </div>
   );
 }
@@ -102,8 +102,8 @@ export default function AdminHymns({ loaderData, actionData }: Route.ComponentPr
       <SiteNav />
       <PageHeader showSearch={false} backTo="/admin/guides" backLabel="Կարգեր և վարքեր" title="Շարականներ" />
       <div className="mt-4 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
-        <p className="m-0 px-1 text-[14px] text-muted">Էջը՝ <Link className="text-gold-bright" to="/church/hymnal">/church/hymnal</Link>։ «Ժամ»-ը կապում է շարականը Ժամերգությունների էջի հետ։</p>
-        {actionData && "error" in actionData ? <p className="m-0 text-[13px] text-danger">{actionData.error}</p> : null}
+        <p className="m-0 px-1 text-[0.875rem] text-muted">Էջը՝ <Link className="text-gold-bright" to="/church/hymnal">/church/hymnal</Link>։ «Ժամ»-ը կապում է շարականը Ժամերգությունների էջի հետ։</p>
+        {actionData && "error" in actionData ? <p className="m-0 text-[0.8125rem] text-danger">{actionData.error}</p> : null}
         <h2 className="m-0 px-1 text-sm font-semibold tracking-normal text-gold">Նոր շարական</h2>
         <HymnForm key={`new-${loaderData.hymns.length}`} />
         <h2 className="m-0 px-1 text-sm font-semibold tracking-normal text-gold">Շարականներ ({loaderData.hymns.length})</h2>
@@ -111,8 +111,8 @@ export default function AdminHymns({ loaderData, actionData }: Route.ComponentPr
           ? <HymnForm key={hymn.id} hymn={hymn} audio={loaderData.audio[`hymn-${hymn.id}`]} onDone={() => setEditing(null)} />
           : (
             <button key={hymn.id} type="button" className={`${panelSection} grid cursor-pointer gap-0.5 !p-3.5 text-left text-inherit`} onClick={() => setEditing(hymn.id)}>
-              <strong className="text-[15px]">{hymn.title}</strong>
-              <span className="text-[12.5px] text-muted">{[hymn.feast, hymn.hour ? HOURS[hymn.hour] : "", hymn.mode, GUIDE_STATUSES[hymn.status], loaderData.audio[`hymn-${hymn.id}`] ? "▶ ձայնագրություն" : ""].filter(Boolean).join(" · ")}</span>
+              <strong className="text-[0.9375rem]">{hymn.title}</strong>
+              <span className="text-[0.7812rem] text-muted">{[hymn.feast, hymn.hour ? HOURS[hymn.hour] : "", hymn.mode, GUIDE_STATUSES[hymn.status], loaderData.audio[`hymn-${hymn.id}`] ? "▶ ձայնագրություն" : ""].filter(Boolean).join(" · ")}</span>
             </button>
           ))}
       </div>

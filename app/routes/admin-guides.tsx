@@ -41,7 +41,7 @@ export default function AdminGuides({ loaderData, actionData }: Route.ComponentP
       <PageHeader showSearch={false} backTo="/admin" backLabel="Կառավարում" title="Կարգեր և վարքեր" />
       <div className="mt-4 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
         <section className={`${panelSection} grid gap-2`}>
-          <p className="m-0 text-[14px] leading-relaxed text-muted">
+          <p className="m-0 text-[0.875rem] leading-relaxed text-muted">
             Ամեն ուղեցույց՝ «Սևագիր» (միայն դուք եք տեսնում), «Ստուգման մեջ» (երևում է ⚑ նշումով) կամ «Ստուգված է» (քահանան ստուգել է)։
             Էջը՝ <Link className="text-gold-bright" to="/church">/church</Link>։ Բաժինների անունները, «Ի՞նչ անել, երբ…» և «Վարք եկեղեցում» տեքստերը՝ <Link className="text-gold-bright" to="/admin/texts">Տեքստերի խմբագրում</Link> (այնտեղ է նաև staging-ից apostolic.am տեղափոխելը)։
           </p>
@@ -52,7 +52,7 @@ export default function AdminGuides({ loaderData, actionData }: Route.ComponentP
             {GUIDE_TOOLS.map((tool) => (
               <li key={tool.to}>
                 <Link className={`${panelSection} flex items-center justify-between gap-3 !p-4 text-inherit no-underline`} to={tool.to}>
-                  <span className="grid gap-0.5"><strong className="text-[15.5px]">{tool.title}</strong><span className="text-[12.5px] text-muted">{tool.note}</span></span>
+                  <span className="grid gap-0.5"><strong className="text-[0.9688rem]">{tool.title}</strong><span className="text-[0.7812rem] text-muted">{tool.note}</span></span>
                   <ChevronRight aria-hidden="true" size={18} className="shrink-0 text-faint" />
                 </Link>
               </li>
@@ -66,8 +66,8 @@ export default function AdminGuides({ loaderData, actionData }: Route.ComponentP
               <Link className={`${panelSection} flex items-center gap-3 !p-3.5 text-inherit no-underline`} to={`/admin/guides/${guide.slug}`}>
                 <span className="grid size-10 shrink-0 place-items-center rounded-control bg-[rgb(176_125_46/14%)] text-gold-bright"><ChurchIcon icon={guide.icon} /></span>
                 <span className="grid min-w-0 flex-1 gap-0.5">
-                  <strong className="text-[15.5px] leading-snug">{guide.title}</strong>
-                  <span className="text-[12.5px] text-muted">{GUIDE_SECTIONS[guide.section]} · {guidePath(guide)} · {guide.kind === "link" ? "հղում" : `${guide.body.blocks.length} բլոկ`} · {GUIDE_STATUSES[guide.status]}</span>
+                  <strong className="text-[0.9688rem] leading-snug">{guide.title}</strong>
+                  <span className="text-[0.7812rem] text-muted">{GUIDE_SECTIONS[guide.section]} · {guidePath(guide)} · {guide.kind === "link" ? "հղում" : `${guide.body.blocks.length} բլոկ`} · {GUIDE_STATUSES[guide.status]}</span>
                 </span>
                 <ChevronRight aria-hidden="true" size={18} className="shrink-0 text-faint" />
               </Link>
@@ -76,10 +76,10 @@ export default function AdminGuides({ loaderData, actionData }: Route.ComponentP
         </ol>
 
         <Form method="post" className={`${panelSection} grid gap-3`}>
-          <h2 className="m-0 text-[16px] font-bold">Նոր ուղեցույց</h2>
+          <h2 className="m-0 text-[1rem] font-bold">Նոր ուղեցույց</h2>
           <input className={fieldControl} name="title" placeholder="Վերնագիր" required maxLength={160} />
           <input className={fieldControl} name="slug" placeholder="Հասցե՝ լատինատառ (օր.՝ baptism)" required pattern="[a-z0-9\-]{2,40}" />
-          {actionData?.error ? <p className="m-0 text-[13px] text-danger">{actionData.error}</p> : null}
+          {actionData?.error ? <p className="m-0 text-[0.8125rem] text-danger">{actionData.error}</p> : null}
           <button className={`${primaryButton} w-fit`} type="submit"><Plus aria-hidden="true" size={16} />Ստեղծել սևագիր</button>
         </Form>
       </div>

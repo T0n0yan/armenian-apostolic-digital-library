@@ -398,9 +398,9 @@ function SearchHelp({ query, asked, didYouMean, similar, hrefFor }: {
 }) {
   const words = similar.filter((word) => word !== query && word !== didYouMean);
   if (!didYouMean && !words.length) return null;
-  const chip = "inline-flex min-h-8 items-center rounded-full border border-[rgb(217_181_111/38%)] bg-[rgb(217_181_111/10%)] px-3 text-[13px] font-semibold text-gold-bright no-underline hover:bg-[rgb(217_181_111/18%)]";
+  const chip = "inline-flex min-h-8 items-center rounded-full border border-[rgb(217_181_111/38%)] bg-[rgb(217_181_111/10%)] px-3 text-[0.8125rem] font-semibold text-gold-bright no-underline hover:bg-[rgb(217_181_111/18%)]";
   return (
-    <div className="mx-1 mt-3 grid gap-2 text-[13px] leading-snug text-muted" role="status">
+    <div className="mx-1 mt-3 grid gap-2 text-[0.8125rem] leading-snug text-muted" role="status">
       {/* Ուղղված բառը արդեն դաշտում է (տիրոջ որոշում, 2026-11-25)՝ առանձին հուշում պետք չէ։ */}
       {asked ? null : didYouMean ? (
         <p className="m-0 flex flex-wrap items-center gap-2">Գուցե նկատի ունեիք՝ <Link className={chip} to={hrefFor(didYouMean)}>{didYouMean}</Link></p>
@@ -499,7 +499,7 @@ const SearchForm = memo(function SearchForm({
             filters.dateTo
         )}
       >
-        <summary onClick={onSummaryClick} className="paper-row flex min-h-[46px] cursor-pointer list-none items-center gap-2 px-3.5 text-[13px] font-[720] text-muted">
+        <summary onClick={onSummaryClick} className="paper-row flex min-h-[46px] cursor-pointer list-none items-center gap-2 px-3.5 text-[0.8125rem] font-[720] text-muted">
           <Filter aria-hidden="true" size={17} strokeWidth={1.9} />
           Զտել արդյունքները
           <ChevronDown
@@ -510,7 +510,7 @@ const SearchForm = memo(function SearchForm({
         </summary>
         <div className="grid gap-3 px-3 pt-1 pb-3">
           <label className="grid gap-1.5">
-            <span className="px-1 text-[13px] font-bold text-ink">Բաժին</span>
+            <span className="px-1 text-[0.8125rem] font-bold text-ink">Բաժին</span>
             <select
               className={`${fieldControl} pr-[42px]`}
               name="category"
@@ -528,7 +528,7 @@ const SearchForm = memo(function SearchForm({
             </select>
           </label>
           <div className="grid gap-1.5">
-            <span className="px-1 text-[13px] font-bold text-ink">Ամսաթիվ</span>
+            <span className="px-1 text-[0.8125rem] font-bold text-ink">Ամսաթիվ</span>
             {/* Side by side; a tap anywhere on a field opens its calendar. */}
             <div className="grid grid-cols-2 gap-2">
               {([["from", "Սկսած", filters.dateFrom], ["to", "Մինչև", filters.dateTo]] as const).map(([name, label, value]) => (
@@ -538,7 +538,7 @@ const SearchForm = memo(function SearchForm({
           </div>
         </div>
         <div className="flex items-center gap-3.5 px-3 pb-3">
-          <Link className="inline-flex items-center gap-1.5 text-[12px] font-[720] text-gold-bright no-underline" to="/search">
+          <Link className="inline-flex items-center gap-1.5 text-[0.75rem] font-[720] text-gold-bright no-underline" to="/search">
             <RotateCcw aria-hidden="true" size={15} /> Մաքրել
           </Link>
         </div>
@@ -555,8 +555,8 @@ function DateField({ name, label, value, onChange }: { name: string; label: stri
   const shown = current ? `${Number(current.slice(8))} ${DATE_MONTHS[Number(current.slice(5, 7)) - 1]} ${current.slice(0, 4)}` : "Ընտրել";
   return (
     <label className="relative grid cursor-pointer gap-0.5 rounded-button border border-edge bg-control px-3 py-1.5">
-      <span className="text-[11px] font-semibold text-muted">{label}</span>
-      <span className={`text-[14px] ${current ? "text-ink" : "text-faint"}`}>{shown}</span>
+      <span className="text-[0.6875rem] font-semibold text-muted">{label}</span>
+      <span className={`text-[0.875rem] ${current ? "text-ink" : "text-faint"}`}>{shown}</span>
       <input
         className="absolute inset-0 cursor-pointer opacity-0"
         type="date"
@@ -759,7 +759,7 @@ export default function Search({ loaderData }: Route.ComponentProps) {
         ) : null}
         {/* Found on the phone among the titles: the texts are one tap (and one request) away. */}
         {loaderData.titlesOnly && !isRefreshing ? (
-          <Link className="inline-flex min-h-11 items-center justify-center gap-2 rounded-button border border-[rgb(217_181_111/40%)] bg-[rgb(217_181_111/8%)] px-4 text-[13px] font-bold text-gold-bright no-underline" to={`${getPageHref(filters)}&text=1`}>
+          <Link className="inline-flex min-h-11 items-center justify-center gap-2 rounded-button border border-[rgb(217_181_111/40%)] bg-[rgb(217_181_111/8%)] px-4 text-[0.8125rem] font-bold text-gold-bright no-underline" to={`${getPageHref(filters)}&text=1`}>
             <SearchIcon aria-hidden="true" size={16} /> Փնտրել նաև տեքստերում
           </Link>
         ) : null}
@@ -778,7 +778,7 @@ export default function Search({ loaderData }: Route.ComponentProps) {
             <p>Փորձիր ավելի կարճ բառ կամ հանիր զտիչներից մեկը։</p>
             {filters.categoryId && filters.query ? (
               <Link
-                className="mt-1 inline-flex min-h-11 items-center justify-center gap-2 rounded-control border border-[rgb(217_181_111/34%)] bg-[linear-gradient(135deg,#e2c27e,#b07d2e)] px-4 py-2.5 text-[13px] font-[760] text-[#2a1708] no-underline shadow-float active:scale-[.985]"
+                className="mt-1 inline-flex min-h-11 items-center justify-center gap-2 rounded-control border border-[rgb(217_181_111/34%)] bg-[linear-gradient(135deg,#e2c27e,#b07d2e)] px-4 py-2.5 text-[0.8125rem] font-[760] text-[#2a1708] no-underline shadow-float active:scale-[.985]"
                 to={getPageHref({ ...filters, categoryId: "" })}
               >
                 Փորձել բոլոր բաժիններում <ArrowRight aria-hidden="true" size={16} />
@@ -791,7 +791,7 @@ export default function Search({ loaderData }: Route.ComponentProps) {
               <section className="grid gap-2.5" aria-label="Որոնման արդյունքներ">
                 {/* Միայն երբ ամեն արդյունք մոտավոր է (տառասխալով). բառի սկիզբը կամ լատինատառը ճիշտ համընկնում են։ */}
                 {filters.query && telegramResults.every((item) => item.scoreCategory === "fuzzy") ? (
-                  <p className="m-0 rounded-button border border-[rgb(217_181_111/30%)] bg-[rgb(217_181_111/8%)] px-3.5 py-2.5 text-[13px] leading-snug text-ink">
+                  <p className="m-0 rounded-button border border-[rgb(217_181_111/30%)] bg-[rgb(217_181_111/8%)] px-3.5 py-2.5 text-[0.8125rem] leading-snug text-ink">
                     «<strong>{filters.query}</strong>» բառով ճշգրիտ համընկնում չգտնվեց։ Ահա ամենամոտ արդյունքները։
                   </p>
                 ) : null}
@@ -871,15 +871,15 @@ function NoteMatches({ query }: { query: string }) {
         {found.highlights.map((item) => (
           <li key={item.id}>
             <Link className={`paper-card grid gap-1 border-l-4 px-3.5 py-2.5 text-inherit no-underline ${item.kind === "question" ? "border-l-[rgb(120_165_230/75%)]" : "border-l-[rgb(226_190_90/85%)]"}`} to={`${item.path}?hl=${encodeURIComponent(item.id)}`}>
-              <span className="line-clamp-2 text-[14px] leading-snug text-ink">{firstEmoji(item.emoji) || (item.kind === "question" ? "❓" : "")} «<Found text={item.quote} query={query} />»</span>
-              {item.note ? <span className="line-clamp-1 text-[12.5px] text-muted">✎ <Found text={item.note} query={query} /></span> : null}
-              {item.answer && matchAround(item.answer, query) ? <span className="line-clamp-1 text-[12.5px] text-[rgb(52_130_74)]">✓ <Found text={item.answer} query={query} /></span> : null}
-              <span className="truncate text-[11.5px] font-semibold text-gold-bright"><Found text={item.title} query={query} /></span>
+              <span className="line-clamp-2 text-[0.875rem] leading-snug text-ink">{firstEmoji(item.emoji) || (item.kind === "question" ? "❓" : "")} «<Found text={item.quote} query={query} />»</span>
+              {item.note ? <span className="line-clamp-1 text-[0.7812rem] text-muted">✎ <Found text={item.note} query={query} /></span> : null}
+              {item.answer && matchAround(item.answer, query) ? <span className="line-clamp-1 text-[0.7812rem] text-[rgb(52_130_74)]">✓ <Found text={item.answer} query={query} /></span> : null}
+              <span className="truncate text-[0.7188rem] font-semibold text-gold-bright"><Found text={item.title} query={query} /></span>
             </Link>
           </li>
         ))}
       </ul>
-      {found.total > found.highlights.length ? <Link className="w-fit text-[13px] font-semibold text-gold-bright" to="/saved?tab=notes">Բոլոր նշումները →</Link> : null}
+      {found.total > found.highlights.length ? <Link className="w-fit text-[0.8125rem] font-semibold text-gold-bright" to="/saved?tab=notes">Բոլոր նշումները →</Link> : null}
     </section>
   );
 }
@@ -901,14 +901,14 @@ function EtiquetteMatches({ query }: { query: string }) {
         {hits.map((hit) => (
           <li key={hit.href}>
             <Link className="paper-card grid gap-0.5 px-3.5 py-2.5 text-inherit no-underline" to={hit.href} onClick={() => rememberHit(hit)}>
-              <span className="text-[11.5px] font-semibold text-gold-bright">{hit.topic}</span>
-              <strong className="font-noto text-[14px] leading-snug text-ink"><Marked text={hit.title} mark={hit.titleMark} /></strong>
-              <span className="line-clamp-2 text-[12.5px] text-muted"><Marked text={hit.text} mark={hit.textMark} /></span>
+              <span className="text-[0.7188rem] font-semibold text-gold-bright">{hit.topic}</span>
+              <strong className="font-noto text-[0.875rem] leading-snug text-ink"><Marked text={hit.title} mark={hit.titleMark} /></strong>
+              <span className="line-clamp-2 text-[0.7812rem] text-muted"><Marked text={hit.text} mark={hit.textMark} /></span>
             </Link>
           </li>
         ))}
       </ul>
-      <Link className="w-fit text-[13px] font-semibold text-gold-bright" to={`/church?q=${encodeURIComponent(query)}`}>Բոլորը «Կարգեր և վարքեր» բաժնում →</Link>
+      <Link className="w-fit text-[0.8125rem] font-semibold text-gold-bright" to={`/church?q=${encodeURIComponent(query)}`}>Բոլորը «Կարգեր և վարքեր» բաժնում →</Link>
     </section>
   );
 }
@@ -938,15 +938,15 @@ function PlaceMatches({ query }: { query: string }) {
                 {place.icon ? <img className="size-10 object-contain" src={placeThumbUrl(place.icon)} alt="" loading="lazy" decoding="async" /> : place.cover ? <img className="size-full object-cover" src={placeThumbUrl(place.cover)} alt="" loading="lazy" decoding="async" /> : <MapPin aria-hidden="true" size={18} className="text-[#a06d22]" />}
               </span>
               <span className="grid min-w-0 gap-0.5">
-                <strong className="truncate font-noto text-[14px] text-ink">{place.name}</strong>
-                <span className="truncate text-[12px] text-muted">{PLACE_KINDS[place.kind]}{place.region ? ` · ${place.region}` : ""}</span>
+                <strong className="truncate font-noto text-[0.875rem] text-ink">{place.name}</strong>
+                <span className="truncate text-[0.75rem] text-muted">{PLACE_KINDS[place.kind]}{place.region ? ` · ${place.region}` : ""}</span>
               </span>
             </Link>
           </li>
         ))}
       </ul>
       {found.total > found.places.length ? (
-        <Link className="w-fit text-[13px] font-semibold text-gold-bright" to={`/places?q=${encodeURIComponent(query)}`}>Բոլոր {found.total}-ը քարտեզում →</Link>
+        <Link className="w-fit text-[0.8125rem] font-semibold text-gold-bright" to={`/places?q=${encodeURIComponent(query)}`}>Բոլոր {found.total}-ը քարտեզում →</Link>
       ) : null}
     </section>
   );

@@ -14,7 +14,7 @@ export function MonthView({ days, month, today, selected, onSelect }: { days: Re
   const count = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
   return (
     <div className="grid grid-cols-7 gap-1.5 text-center">
-      {WEEKDAYS.map((name) => <span key={name} className="text-[10.5px] font-semibold text-faint">{name}</span>)}
+      {WEEKDAYS.map((name) => <span key={name} className="text-[0.6562rem] font-semibold text-faint">{name}</span>)}
       {Array.from({ length: lead }, (_, index) => <span key={`lead-${index}`} />)}
       {Array.from({ length: count }, (_, index) => {
         const key = localDay(new Date(month.getFullYear(), month.getMonth(), index + 1));
@@ -22,7 +22,7 @@ export function MonthView({ days, month, today, selected, onSelect }: { days: Re
         const future = today !== null && key > today;
         return (
           <button key={key} type="button" disabled={future} onClick={() => onSelect(key)} aria-pressed={key === selected}
-            className={`grid aspect-square cursor-pointer place-items-center rounded-control border-0 p-0 text-[12.5px] font-semibold tabular-nums transition-transform active:scale-95 disabled:cursor-default min-[860px]:text-[13.5px] ${future ? "bg-transparent text-faint/50" : read ? `${level(read)} text-[#2a1708]` : "bg-[rgb(160_130_90/10%)] text-muted"} ${key === selected ? "ring-2 ring-gold ring-offset-2 ring-offset-[var(--page-bg)]" : key === today ? "ring-1 ring-gold/70" : ""}`}
+            className={`grid aspect-square cursor-pointer place-items-center rounded-control border-0 p-0 text-[0.7812rem] font-semibold tabular-nums transition-transform active:scale-95 disabled:cursor-default min-[860px]:text-[0.8438rem] ${future ? "bg-transparent text-faint/50" : read ? `${level(read)} text-[#2a1708]` : "bg-[rgb(160_130_90/10%)] text-muted"} ${key === selected ? "ring-2 ring-gold ring-offset-2 ring-offset-[var(--page-bg)]" : key === today ? "ring-1 ring-gold/70" : ""}`}
             title={read ? `${read} նյութ` : undefined}>
             {index + 1}
           </button>

@@ -68,7 +68,7 @@ export default function AdminText({ loaderData, actionData }: Route.ComponentPro
       <SiteNav />
       <PageHeader showSearch={false} backTo="/admin/texts" backLabel="Տեքստեր" title={title} />
       <Form method="post" key={`${key}-${fields.map((field) => field.value).join("").length}`} className="mt-4 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
-        <section className={`${panelSection} grid gap-1.5 text-[13.5px] text-muted`}>
+        <section className={`${panelSection} grid gap-1.5 text-[0.8438rem] text-muted`}>
           <span>{group}</span>
           <Link className="inline-flex w-fit items-center gap-1 font-semibold text-gold-bright" to={page}><ExternalLink aria-hidden="true" size={14} />Բացել էջը</Link>
           <span>Տողը ջնջելու համար դատարկեք դաշտը։ Նոր տող ավելացնելու համար գրեք ցուցակի վերջին՝ «նոր տող» դաշտում։</span>
@@ -85,8 +85,8 @@ export default function AdminText({ loaderData, actionData }: Route.ComponentPro
         </section>
         <div className="flex flex-wrap items-center gap-3">
           <button className={primaryButton} type="submit" disabled={busy}><Save aria-hidden="true" size={16} />{busy ? "Պահպանվում է…" : "Պահպանել"}</button>
-          {edited ? <button className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border border-edge bg-subtle px-4 text-[13.5px] font-semibold text-ink" type="submit" name="intent" value="reset" formNoValidate><RotateCcw aria-hidden="true" size={15} />Վերադարձնել սկզբնականը</button> : null}
-          {actionData?.saved ? <span className="text-[13.5px] text-success">{actionData.reset ? "Վերադարձվեց սկզբնականին։" : "Պահպանվեց. էջում արդեն երևում է։"}</span> : null}
+          {edited ? <button className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border border-edge bg-subtle px-4 text-[0.8438rem] font-semibold text-ink" type="submit" name="intent" value="reset" formNoValidate><RotateCcw aria-hidden="true" size={15} />Վերադարձնել սկզբնականը</button> : null}
+          {actionData?.saved ? <span className="text-[0.8438rem] text-success">{actionData.reset ? "Վերադարձվեց սկզբնականին։" : "Պահպանվեց. էջում արդեն երևում է։"}</span> : null}
         </div>
       </Form>
     </PageShell>
