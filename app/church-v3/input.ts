@@ -1,10 +1,11 @@
 import { useEffect, useRef, type RefObject } from "react";
+import { wheelGate } from "./wheel";
 
 type Handlers = { step: (by: number) => void; drag: (slides: number) => void; release: (slides: number, speed: number) => void; tap: (x: number, y: number) => void; hover: (x: number, y: number, on: boolean) => void };
 
 /**
  * Մկնիկի անիվ, trackpad, մատ, ստեղնաշար՝ մեկ քայլ = մեկ սլայդ։
- * Trackpad-ի իներցիան երկար է ուղարկում փոքր հրումներ. դրանք նոր քայլ չեն համարվում։
+ * Անիվի և trackpad-ի կանոնը՝ wheel.ts։
  */
 export function useDeckInput(area: RefObject<HTMLElement | null>, active: boolean, spacing: () => { axis: "x" | "y" | "both"; size: number }, handlers: Handlers) {
   const live = useRef({ handlers, spacing });
@@ -13,29 +14,15 @@ export function useDeckInput(area: RefObject<HTMLElement | null>, active: boolea
   useEffect(() => {
     const element = area.current;
     if (!element || !active) return;
-    let lockedUntil = 0;
-    let previous = 0;
-    let previousAt = 0;
-    let sum = 0;
+    const gate = wheelGate();
 
     const onWheel = (event: WheelEvent) => {
       if (event.ctrlKey) return; // մասշտաբ
       event.preventDefault();
       const unit = event.deltaMode === 1 ? 32 : event.deltaMode === 2 ? 400 : 1;
       const delta = (Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX) * unit;
-      const now = event.timeStamp;
-      const paused = now - previousAt > 160;
-      const fresh = paused || Math.abs(delta) > Math.abs(previous) * 1.6 + 12;
-      previous = delta;
-      previousAt = now;
-      if (paused) sum = 0;
-      if (now < lockedUntil && !(fresh && now > lockedUntil - 350)) return;
-      if (now >= lockedUntil && !fresh && sum === 0 && Math.abs(delta) < 6) return;
-      sum += delta;
-      if (Math.abs(sum) < 18) return;
-      live.current.handlers.step(Math.sign(sum));
-      sum = 0;
-      lockedUntil = now + 780;
+      const way = gate(delta, event.timeStamp);
+      if (way) live.current.handlers.step(way);
     };
 
     const onKey = (event: KeyboardEvent) => {

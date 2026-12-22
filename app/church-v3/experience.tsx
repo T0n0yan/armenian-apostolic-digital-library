@@ -131,7 +131,7 @@ export function Experience({ decks, route }: { decks: Decks; route: View }) {
   }, {
     step: (by) => pick(view.index + by),
     drag: (slides) => director.current?.drag(view.deck, slides),
-    release: (slides, speed) => pick(view.index - (Math.abs(speed) > 0.0009 ? Math.sign(speed) : Math.round(slides))),
+    release: (slides, speed) => pick(view.index - (Math.abs(speed) > 0.0009 ? Math.sign(speed) : Math.min(1, Math.max(-1, Math.round(slides))))),
     tap: (x, y) => {
       const at = director.current?.hit(x, y) ?? null;
       if (at === view.index) go(childView(view, decks)); else if (at !== null) pick(at);

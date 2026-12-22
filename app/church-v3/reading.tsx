@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { Link } from "react-router";
 import { paintTitle } from "./art";
-import { layoutFor, longest, titlePlace, titleStyle } from "./layout";
+import { layoutFor, titlePlace, titleStyle } from "./layout";
 import { Down, Head, Picture, slideOf, Teaser, type Go } from "./parts";
 import { fontsReady, pictureFonts } from "./placeholder";
 import { nextRead } from "./path";
@@ -85,7 +85,7 @@ function HeroTitle({ slide, figure }: { slide: Slide; figure: RefObject<HTMLDivE
       if (!under.current || !over.current) return;
       width = document.documentElement.clientWidth;
       const layout = layoutFor(width, hero.offsetHeight, parseFloat(getComputedStyle(document.documentElement).fontSize) || 16);
-      const { size } = titleStyle(slide.title, layout);
+      const { size } = titleStyle(layout);
       const ratio = Math.min(3, window.devicePixelRatio || 1);
       for (const canvas of [under.current, over.current]) {
         const art = paintTitle(canvas, slide, layout, canvas === over.current, canvas === over.current ? CREAM : getComputedStyle(document.documentElement).getPropertyValue("--ink").trim(), ratio);
@@ -105,7 +105,7 @@ function HeroTitle({ slide, figure }: { slide: Slide; figure: RefObject<HTMLDivE
   }, [slide, figure]);
   return <>
     <canvas className="v3-hero-art" ref={under} aria-hidden="true" />
-    <div className="v3-hero-title"><h1 className="v3-title" data-ghost={ready || undefined} data-many={slide.title.length > 24 || undefined} style={{ "--long": Math.max(6, longest(slide.title)) } as React.CSSProperties}>{slide.title}</h1></div>
+    <div className="v3-hero-title"><h1 className="v3-title" data-ghost={ready || undefined}>{slide.title}</h1></div>
     <div className="v3-figure" ref={figure}><Picture slide={slide} /><canvas className="v3-hero-art" ref={over} aria-hidden="true" /></div>
   </>;
 }

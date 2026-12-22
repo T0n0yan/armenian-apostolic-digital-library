@@ -2,9 +2,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { contrast, CREAM } from "../app/church-v3/color";
 import { buildDecks } from "../app/church-v3/decks.server";
-import { layoutFor } from "../app/church-v3/layout";
+import { layoutFor, LONGEST_WORD } from "../app/church-v3/layout";
 import { EASE, stepSpring } from "../app/church-v3/motion";
 import { arrivalIndex, childView, nextRead, parentView, viewFromPath, viewPath } from "../app/church-v3/path";
+import { wheelGate } from "../app/church-v3/wheel";
 import { CHURCH_SECTIONS } from "../app/data/church-sections";
 
 const decks = buildDecks(CHURCH_SECTIONS);
@@ -44,4 +45,29 @@ test("v3. զսպանակը հասնում է տեղ, կորերը 0-ից 1 են,
     const { plane } = layoutFor(w, h);
     assert.ok(plane.width < w && plane.height < h * 0.7, `${w}×${h}`);
   }
+});
+
+test("v3. բոլոր վերնագրերը տեղավորվում են նույն տառաչափով", () => {
+  for (const slide of Object.values(decks).flat()) for (const word of slide.title.split(/\s+/)) assert.ok(word.length <= LONGEST_WORD, word);
+});
+
+/** Mac-ի trackpad. կտրուկ արագացում, հետո երկար թուլացող իներցիա (մի քիչ անհարթ)։ */
+function swipe(peak: number, at: number, way = 1) {
+  const events: [number, number][] = [];
+  for (let i = 0; i < 6; i++) events.push([way * Math.max(2, (peak * (i + 1)) / 6), at + i * 16]);
+  let size = peak;
+  for (let i = 6; size > 1; i++) { size *= 0.965; events.push([way * Math.max(1, Math.round(size * (i % 3 ? 1 : 0.82))), at + i * 16]); }
+  return events;
+}
+const steps = (events: [number, number][]) => { const gate = wheelGate(); return events.reduce<number[]>((all, [delta, at]) => { const way = gate(delta, at); return way ? [...all, way] : all; }, []); };
+
+test("v3. մեկ շարժում = մեկ սլայդ, որքան էլ կտրուկ լինի", () => {
+  for (const peak of [12, 40, 120, 300, 700]) assert.deepEqual(steps(swipe(peak, 0)), [1], `ուժը ${peak}`);
+  // երկրորդ շարժումը՝ առաջինի իներցիան դեռ չավարտված
+  const cut = swipe(200, 0).filter(([, at]) => at < 700);
+  assert.deepEqual(steps([...cut, ...swipe(200, 716)]), [1, 1]);
+  assert.deepEqual(steps([...cut, ...swipe(200, 1000, -1)]), [1, -1]);
+  // սովորական մկնիկ. առանձին կտկտոցներ և արագ պտտել
+  assert.deepEqual(steps([[100, 0], [100, 700], [100, 1400]]), [1, 1, 1]);
+  assert.deepEqual(steps([[120, 0], [120, 40], [120, 80], [120, 120]]), [1]);
 });

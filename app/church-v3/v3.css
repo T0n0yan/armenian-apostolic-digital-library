@@ -37,12 +37,11 @@
 .v3 :is(a, button):focus-visible { outline: 3px solid currentcolor; outline-offset: 3px; border-radius: 4px; }
 
 /* Վերնագիր և տեքստ */
-.v3-copy { position: absolute; top: 45%; left: var(--side); width: min(34vw, 26rem); --max: min(5.8vw, 11vh, 84px); }
+.v3-copy { position: absolute; top: 45%; left: var(--side); width: min(34vw, 26rem); }
 .v3-swap { display: grid; }
 .v3-swap > * { grid-area: 1 / 1; position: relative; }
 /* zoom: 1՝ «վերնագրի չափ» կարգավորումը միայն h1-ն է փոխում, իսկ մեր 2 շերտը պետք է նույնը լինեն */
-.v3-title { margin: 0; zoom: 1 !important; width: var(--tw, 40vw); font-family: var(--font-noto); font-weight: 700; font-size: min(var(--max, 7rem), calc(var(--tw) / var(--long) / .66)); line-height: 1.12; letter-spacing: -.015em; color: var(--title); }
-.v3-title[data-many] { font-size: min(calc(var(--max, 7rem) * .72), calc(var(--tw) / var(--long) / .66)); }
+.v3-title { margin: 0; zoom: 1 !important; width: var(--tw, 40vw); font-family: var(--font-noto); font-weight: 700; font-size: var(--size, 2rem); line-height: 1.12; letter-spacing: -.015em; color: var(--title); }
 .v3-solid { visibility: hidden; }
 .v3-copy .v3-title { position: absolute; bottom: 100%; left: 0; }
 .v3-mask { display: block; overflow: hidden; padding: .1em .05em .14em; margin: -.1em -.05em -.14em; }
@@ -53,7 +52,7 @@
 .v3-go { display: inline-flex; min-height: 2.875rem; align-items: center; gap: .5rem; padding: 0 1.15rem; border-radius: var(--radius-button); background: linear-gradient(135deg, #e2c27e, #b07d2e); color: #2a1708; font-size: .9375rem; font-weight: 700; text-decoration: none; white-space: nowrap; }
 .v3-go svg { width: 1.1rem; height: 1.1rem; transition: transform .2s ease-in-out; }
 .v3-when { background: var(--card-bg); min-height: 2.875rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
-.v3-hero-title { position: absolute; top: var(--fy, 50%); left: var(--side); --max: min(5.8vw, 11vh, 84px); transform: translateY(-50%); }
+.v3-hero-title { position: absolute; top: var(--fy, 50%); left: var(--side); transform: translateY(-50%); }
 
 .v3-in .v3-move { animation: v3-come .72s cubic-bezier(.2, .7, .2, 1) backwards; }
 .v3-out .v3-move { animation: v3-go .45s cubic-bezier(.5, 0, .7, .4) forwards; }
@@ -88,7 +87,7 @@
 [data-upright="true"] .v3-dots { top: calc(var(--picture-top) - 2.1rem); right: auto; left: 50%; flex-direction: row; transform: translateX(-50%); }
 [data-upright="true"] .v3-dots button { width: 2.125rem; height: 2rem; }
 [data-upright="true"] .v3-dots i { width: 1.1rem; height: .4rem; }
-[data-upright="true"] .v3-copy { top: calc(var(--picture-top) + var(--ph) + 3.4rem); right: var(--side); width: auto; --max: min(11.5vw, 7.5vh, 64px); }
+[data-upright="true"] .v3-copy { top: calc(var(--picture-top) + var(--ph) + 3.4rem); right: var(--side); width: auto; }
 [data-upright="true"] .v3-copy .v3-title { position: static; }
 [data-upright="true"] .v3-text { margin-top: .7rem; font-size: 1rem; line-height: 1.5; min-height: 4.5em; }
 [data-upright="true"] .v3-open { margin-top: .9rem; }
@@ -97,7 +96,7 @@
 [data-upright="true"] .v3-card-face b { font-size: 1.4rem; }
 /* Վերնագիրը կիսով նկարի վրա է, կիսով՝ տակը */
 [data-upright="true"] .v3-hero-title .v3-title { margin-top: -.5em; }
-[data-upright="true"] .v3-hero-title { top: calc(var(--fy) + var(--ph) / 2); transform: none; --max: min(11.5vw, 7.5vh, 64px); }
+[data-upright="true"] .v3-hero-title { top: calc(var(--fy) + var(--ph) / 2); transform: none; }
 
 /* Ընթերցման էջ */
 .v3-page { position: relative; overflow-x: clip; transition: opacity .2s ease-out; }

@@ -31,7 +31,7 @@ const ratio = PICTURE.height / PICTURE.width;
 /** Բոլոր չափերը CSS px-ով են. 3D խորքը 0 կետում 1 միավորը = 1px, այդ պատճառով HTML-ն ու 3D-ն ճիշտ համընկնում են։ */
 export function layoutFor(width: number, height: number, rem = 16): Layout {
   const upright = width < 768 ? height > width * 1.05 : width / height < 0.95;
-  const planeWidth = upright ? Math.min(width * 0.86, (height * (height < 600 ? 0.27 : 0.4)) / ratio, 640) : Math.min(width * 0.46, (height * (height < 520 ? 0.52 : 0.62)) / ratio);
+  const planeWidth = upright ? Math.min(width * 0.81, (height * (height < 600 ? 0.27 : 0.4)) / ratio, 640) : Math.min(width * 0.46, (height * (height < 520 ? 0.52 : 0.62)) / ratio);
   const plane = { width: planeWidth, height: planeWidth * ratio };
   const top = clamp(height * 0.16, 88, 180);
   const flat: Pose = { x: 0, y: upright ? height * 0.06 : 0, z: 0, rx: 0, ry: 0, rz: 0, bend: 0, scale: 1 };
@@ -41,17 +41,16 @@ export function layoutFor(width: number, height: number, rem = 16): Layout {
   const start: Pose = upright
     ? { ...rest, x: width * 0.5, z: -height * 0.35, ry: -1.1, scale: 0.9 }
     : { ...rest, y: -height * 0.85, z: -height * 0.3, rx: -0.95, ry: -0.35, scale: 0.9 };
-  return { width, height, upright, rem, plane, gap: upright ? plane.width * 1.07 : plane.height * 1.182, side: sideOf(width), top, rest, start, flat };
+  return { width, height, upright, rem, plane, gap: upright ? plane.width * 1.055 : plane.height * 1.182, side: sideOf(width), top, rest, start, flat };
 }
 
-/** Ամենաերկար անկոտրելի հատվածը։ Կարճ վերնագիրը («7 խորհուրդներ») մնում է մեկ տողում։ */
-export const longest = (title: string) => (title.length <= 14 ? title.length : Math.max(...title.split(/\s+/).map((word) => word.length), 6));
+/** Վերնագրերի ամենաերկար բառը (տառ). տառաչափը սրանից է, որ բոլոր վերնագրերը նույն չափի լինեն։ Թեստը ստուգում է։ */
+export const LONGEST_WORD = 17;
 
 /** Վերնագրի տառաչափը և տողի լայնությունը. ձախ եզրից մինչև նկար։ HTML վերնագիրն էլ սրանից է վերցնում (director, resize)։ */
-export function titleStyle(title: string, { width, height, upright, side, plane, rest }: Layout) {
+export function titleStyle({ width, height, upright, side, plane, rest }: Layout) {
   const room = upright ? width - side * 2 : width / 2 + rest.x - plane.width * 0.32 - side;
-  const most = (upright ? Math.min(width * 0.115, height * 0.075, 64) : Math.min(width * 0.058, height * 0.11, 84)) * (title.length > 24 ? 0.72 : 1);
-  const size = Math.min(most, room / Math.max(6, longest(title)) / 0.66);
+  const size = Math.min(upright ? 40 : 60, height * 0.085, room / LONGEST_WORD / 0.64);
   return { size, width: room, spacing: size * -0.015, lineHeight: size * 1.12 };
 }
 
