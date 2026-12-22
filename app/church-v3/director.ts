@@ -135,7 +135,8 @@ export class Director {
     this.fill = true;
     const { plane, flat, side, top, upright } = this.layout;
     const page = this.host.parentElement ?? this.host;
-    const css = { "--w": width, "--h": height, "--pw": plane.width, "--ph": plane.height, "--fy": height / 2 - flat.y, "--side": side, "--tw": titleStyle("Ա", this.layout).width, "--picture-top": top };
+    const title = titleStyle(this.layout);
+    const css = { "--w": width, "--h": height, "--pw": plane.width, "--ph": plane.height, "--fy": height / 2 - flat.y, "--side": side, "--tw": title.width, "--size": title.size, "--picture-top": top };
     for (const [name, value] of Object.entries(css)) page.style.setProperty(name, `${value}px`);
     page.dataset.upright = String(upright);
     this.renderer?.resize(this.layout, this.ratio);
@@ -165,7 +166,9 @@ export class Director {
     const spring = this.spring(deck);
     this.dragFrom ??= spring.target;
     const last = this.decks[deck].length - 1;
-    const wanted = this.dragFrom - slides;
+    // Մեկ քաշելով՝ ամենաշատը մեկ սլայդ. դրանից հետո նկարը դիմադրում է
+    const one = clamp(slides, -1, 1);
+    const wanted = this.dragFrom - one - (slides - one) * 0.12;
     const inside = clamp(wanted, 0, last);
     spring.target = inside + (wanted - inside) * 0.28;
     spring.value = mix(spring.value, spring.target, 0.55);
@@ -393,7 +396,7 @@ export class Director {
 
   private title(kind: "s" | "o", slide: Slide, color: Rgb, shift: number): Label {
     const id: ArtId = `${kind}:${slide.id}`;
-    const { size } = titleStyle(slide.title, this.layout);
+    const { size } = titleStyle(this.layout);
     const place = titlePlace(this.layout, this.renderer?.tall(id) ?? size, size);
     return { id, left: place.left, top: mix(place.deck, place.hero, this.pose), color, shift: -shift };
   }

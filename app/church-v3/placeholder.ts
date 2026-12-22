@@ -66,12 +66,6 @@ export function paintPicture(canvas: HTMLCanvasElement, slide: Slide, pixels = P
   pen.font = `400 30px ${FONT}`;
   pen.fillStyle = "rgb(255 246 226 / 78%)";
   pen.fillText("նկարի տեղը", width / 2, height * 0.88);
-
-  pen.strokeStyle = "rgb(255 246 226 / 55%)";
-  pen.lineWidth = 3;
-  pen.beginPath();
-  roundBox(pen, 34, 34, width - 68, height - 68, 24);
-  pen.stroke();
   return canvas;
 }
 

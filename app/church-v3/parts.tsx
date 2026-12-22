@@ -2,7 +2,7 @@ import { ArrowDown, ArrowLeft, ArrowRight } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { Link } from "react-router";
 import { BackLink, HeaderSearchLink } from "../components/page-layout";
-import { longest, RADIUS } from "./layout";
+import { RADIUS } from "./layout";
 import { childView, nextRead, parentView, viewPath } from "./path";
 import { fontsReady, paintNext, paintPicture, pictureFonts } from "./placeholder";
 import type { Decks, Slide, View } from "./types";
@@ -75,7 +75,7 @@ function Swap({ index, children }: { index: number; children: (index: number) =>
 function Title({ slide, solid, hero }: { slide: Slide; solid: boolean; hero?: boolean }) {
   // Երկու շերտից իսկական վերնագիրը (h1) վերևինն է. 3D ռեժիմում այն թափանցիկ է, իսկ տառերը նկարում է շարժիչը
   const Tag = solid ? "div" : "h1";
-  return <Tag className={`v3-title ${solid ? "v3-solid" : "v3-outline"}`} aria-hidden={solid || undefined} data-hero={hero || undefined} data-many={slide.title.length > 24 || undefined} style={css({ "--long": Math.max(6, longest(slide.title)) })}>
+  return <Tag className={`v3-title ${solid ? "v3-solid" : "v3-outline"}`} aria-hidden={solid || undefined} data-hero={hero || undefined}>
     <span className="v3-mask"><span className="v3-move">{slide.title}</span></span>
   </Tag>;
 }
