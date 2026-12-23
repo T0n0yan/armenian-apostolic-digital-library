@@ -53,8 +53,8 @@ export function VesselsGallery({ edits }: { edits?: TextEdits }) {
     if (!target) return;
     const owner = VESSEL_GROUPS.find((item) => item.key === target || item.variants.some((variant) => variant.id === target));
     if (owner) setGroupKey(owner.key);
-    // Նույն առարկան է՝ «Բեռնվում է» չդնել (դիտիչը չի վերաբեռնվի, և նշանը կմնար անվերջ)
-    setId((current) => { if (current !== target) setLoading(true); return target; });
+    // «Բեռնվում է»-ն դնում է դիտիչի effect-ը, երբ առարկան իսկապես փոխվում է
+    setId(target);
     cardRef.current?.scrollIntoView({ block: "center" });
   }, [hash, search, key]);
 
