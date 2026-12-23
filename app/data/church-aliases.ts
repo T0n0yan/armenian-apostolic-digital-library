@@ -99,7 +99,7 @@ export const CHURCH_ALIASES: Record<string, SearchWords> = {
   "/church/clergy#catholicos": { aliases: ["կաթողիկոս", "վեհափառ", "katoxikos"] },
   "/church/clergy#titles": { aliases: ["վարդապետ", "հայր սուրբ", "vardapet"] },
   "/church/clergy#deacon": { aliases: ["սարկավագ", "sarkavag"] },
-  "/church/symbols": { aliases: ["եկեղեցական սպասք", "սպասք", "իրեր եկեղեցում"] },
+  "/church/symbols": { aliases: ["եկեղեցական սպասք", "սպասք", "իրեր եկեղեցում", "սուրբ գեղարդ", "գեղարդ", "աստվածամուխ գեղարդ", "տապանակ", "խնկաման"] },
   "/church/symbols#censer": { aliases: ["բուրվառ", "խունկ", "burvar", "xunk"] },
   "/church/symbols#icon": { aliases: ["սրբապատկեր", "իկոնա", "նկար"] },
   "/church/symbols#cross": { aliases: ["խաչ", "xach"] },
