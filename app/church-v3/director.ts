@@ -6,6 +6,7 @@ import { clamp, EASE, mix, stepSpring } from "./motion";
 import { CHANGE, Moves } from "./moves";
 import { PageParts, placeCss } from "./page-parts";
 import { isPlain, sectionIndex } from "./path";
+import { onPicture } from "./pictures";
 import { createRenderer } from "./renderer";
 import { compose } from "./scene";
 import { runTransition, type Leaving } from "./transition";
@@ -23,6 +24,7 @@ export class Director extends Moves {
   /** Հաջորդ կադրում նկարել ամեն ինչ միանգամից (առաջին կադր, չափի փոփոխություն)։ */
   private fill = true;
   private preparing = 0;
+  private unwatch: () => void;
   dead = false;
   /** Ընթերցելիս հեռախոսի հասցեի տողը թաքնվում է. այդ պահին չափերը չփոխել, որ էջը չցատկի։ */
   frozen = false;
@@ -37,6 +39,7 @@ export class Director extends Moves {
       const slide = this.slides.get(id.slice(2));
       return slide ? paintArt(id[0] as ArtKind, slide, this.layout, this.sharp.ratio, this.palette) : null;
     });
+    this.unwatch = onPicture((slug) => this.arrived(slug));
     onEngine(Boolean(this.renderer));
     canvas.addEventListener("webglcontextlost", this.onLost);
     canvas.addEventListener("webglcontextrestored", this.onRestored);
@@ -88,6 +91,14 @@ export class Director extends Moves {
     this.wake();
   }
 
+  /** Բաժնի նկարը բեռնվեց. դատարկ քարտի տեղը նկարել այն։ */
+  private arrived(slug: string) {
+    if (!this.renderer?.has(`p:${slug}`)) return;
+    this.renderer.keep((id) => id !== `p:${slug}`);
+    this.fill = true;
+    this.wake();
+  }
+
   /** Անցում մի էկրանից մյուսը (transition.ts)։ */
   transition(from: View, to: View, leaving: Leaving): Promise<boolean> {
     this.pulling = false;
@@ -100,7 +111,7 @@ export class Director extends Moves {
     if (isPlain(view)) return [];
     const order = Array.from({ length: reach * 2 + 1 }, (_, at) => view.index + (at % 2 ? (at + 1) / 2 : -at / 2));
     const slides = view.kind === "deck" ? order.flatMap((at) => this.decks[""][at] ?? []) : [view.kind === "read" ? this.decks[view.deck][view.index] : this.decks[""][sectionIndex(view, this.decks)]];
-    return slides.flatMap(({ id }): ArtId[] => [`p:${id}`, `s:${id}`]);
+    return slides.flatMap(({ id }): ArtId[] => (view.kind === "read" ? [`s:${id}`] : [`p:${id}`, `s:${id}`])); // թեմայի էջում նկար չկա
   }
 
   /** Հնարավոր հաջորդ նկարները պատրաստել նախապես, հատ-հատ, երբ էկրանը հանգիստ է (որ բացելիս ցնցում չլինի)։ */
@@ -125,6 +136,7 @@ export class Director extends Moves {
   destroy() {
     window.clearTimeout(this.preparing);
     this.dead = true;
+    this.unwatch();
     cancelAnimationFrame(this.frameId);
     this.canvas.removeEventListener("webglcontextlost", this.onLost);
     this.canvas.removeEventListener("webglcontextrestored", this.onRestored);

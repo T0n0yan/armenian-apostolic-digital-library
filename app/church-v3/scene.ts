@@ -36,16 +36,12 @@ function part(state: StageState, tall: Tall, view: View, alpha: number, shift: n
   if (view.kind !== "deck") {
     const list = view.kind === "list";
     const slide = list ? state.section(view) : state.decks[view.deck][view.index];
-    // Թեմայի էջում նկար չկա. ցանկի նկարը մարում է իր տեղում (մկնիկի տակի թեմայինը, եթե այն էր երևում)
-    const picture = { id: (view !== state.arriving && state.shown) || slide.id };
-    return { glass: [], planes: list ? [standing(state, picture, alpha)] : [], titles: [title(state, tall, slide, view.kind, alpha, shift)] };
+    // Թեմայի էջում նկար չկա. ցանկի նկարը մարում է իր տեղում
+    return { glass: [], planes: list ? [standing(state, slide, alpha)] : [], titles: [title(state, tall, slide, view.kind, alpha, shift)] };
   }
   const deck = state.decks[view.deck];
   const { value } = state.spring(view.deck);
   const planes = ribbon(state, view, now).filter((plane): plane is Plane => plane !== null && plane.alpha > 0.01).reverse();
-  // Ցանկում ընտրված էր ուրիշ նկար. վերադառնալիս այն հալվում է բաժնի նկարի մեջ
-  const ghost = open > 0.7 && state.shown ? planes.find((plane) => plane.id === `p:${deck[clamp(Math.round(value), 0, deck.length - 1)].id}`) : null;
-  if (ghost) planes.push({ ...ghost, id: `p:${state.shown!}`, alpha: smooth(0.7, 1, open) });
   const titles = deck.flatMap((slide, index) => {
     const word = wordOf(state, index, now);
     return word.alpha * alpha > 0.004 ? [title(state, tall, slide, "deck", word.alpha * alpha, shift + word.y)] : [];

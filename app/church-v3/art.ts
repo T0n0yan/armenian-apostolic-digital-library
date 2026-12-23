@@ -1,8 +1,8 @@
 // Այն, ինչ 3D շարժիչը ցույց է տալիս՝ պատրաստված որպես պատկեր (նկար և վերնագիր)։
 // Նկարում ենք պրոցեսորով (willReadFrequently). վիդեոքարտի առաջին պատրաստումը հենց դա էր կանգնեցնում անցումները։
 import type { Palette } from "./color";
-import { pictureUnit, titleStyle, type Layout } from "./layout";
-import { PICTURE, paintPicture } from "./placeholder";
+import { PICTURE, pictureUnit, titleStyle, type Layout } from "./layout";
+import { paintPicture } from "./placeholder";
 import type { Slide } from "./types";
 
 /** p = նկար, s = վերնագիր։ */
