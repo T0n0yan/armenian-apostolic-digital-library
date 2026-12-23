@@ -71,16 +71,16 @@ function useReading(ids: string[], aside: { current: HTMLElement | null }) {
 export function SectionCard({ section, on }: { section: Section; on?: boolean }) {
   const { id, title, tag, when, share, rows, body } = section;
   return <section id={id} className="v3-item paper-card" data-on={on || undefined} data-rows={rows || undefined} data-find-group>
-    <header><h3>{title}</h3>{share ? <ShareButton className="v3-item-share" pageUrl={share} exact /> : null}</header>
+    <header><h2>{title}</h2>{share ? <ShareButton className="v3-item-share" pageUrl={share} exact /> : null}</header>
     {tag ? <p className="v3-item-tag" data-canon={tag.canon || undefined}>{tag.label}</p> : null}
     {when ? <p className="v3-item-when"><CalendarDays aria-hidden="true" size={15} />{when}</p> : null}
     <div className="v3-item-body">{body}</div>
   </section>;
 }
 
-/** Երկու սյունակ. ձախում կպած մոդելը և ցանկը (հեռախոսում՝ վերևում), աջում՝ քարտերը։ `aside`՝ ինչ դնել ձախում, երբ էջը մեկ մաս ունի։ */
-export function Columns({ sections, numbered, stage: Stage, top, before, after, aside }: {
-  sections: Section[]; numbered?: boolean; stage?: ComponentType<StageProps> | null; top?: ReactNode; before?: ReactNode; after?: ReactNode; aside?: ReactNode;
+/** Երկու սյունակ. ձախում կպած մոդելը և ցանկը (հեռախոսում՝ վերևում), աջում՝ քարտերը։ Մեկ մասով էջում ձախ սյունակ չկա, քարտը ամբողջ լայնքով է։ */
+export function Columns({ sections, numbered, stage: Stage, top, before, after }: {
+  sections: Section[]; numbered?: boolean; stage?: ComponentType<StageProps> | null; top?: ReactNode; before?: ReactNode; after?: ReactNode;
 }) {
   const side = useRef<HTMLElement>(null);
   const ranked = sections.some((section) => section.number);
@@ -113,7 +113,7 @@ export function Columns({ sections, numbered, stage: Stage, top, before, after, 
       <nav className="v3-toc paper-card" aria-label="Էջի մասերը" ref={strip}>
         {sections.map(({ id, name, number }, index) => <a key={id} href={`#${id}`} aria-current={id === now || undefined} onClick={(event) => click(event, id)}>{numbered ? <i aria-hidden="true">{ranked ? number : index + 1}</i> : null}<span>{name}</span></a>)}
       </nav>
-    </div></aside> : aside ? <aside className="v3-aside v3-aside-art"><div>{aside}</div></aside> : null}
+    </div></aside> : null}
     <div className="v3-items">
       {before}
       {sections.map((section) => <SectionCard key={section.id} section={section} on={many && section.id === now} />)}

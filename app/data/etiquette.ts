@@ -4,7 +4,6 @@
 import { ETIQUETTE_TOPICS_A } from "./etiquette-topics-a";
 import { ETIQUETTE_TOPICS_B } from "./etiquette-topics-b";
 import { ETIQUETTE_TOPICS_C } from "./etiquette-topics-c";
-import { ETIQUETTE_TOPICS_D } from "./etiquette-topics-d";
 import type { EtiquetteTopic } from "./etiquette-types";
 
 export { RULE_KINDS, type EtiquetteRule, type EtiquetteTopic, type RuleKind } from "./etiquette-types";
@@ -17,7 +16,6 @@ export const ETIQUETTE_TOPICS: EtiquetteTopic[] = [
   ...ETIQUETTE_TOPICS_A,
   ...ETIQUETTE_TOPICS_B,
   ...ETIQUETTE_TOPICS_C,
-  ...ETIQUETTE_TOPICS_D,
 ];
 
 

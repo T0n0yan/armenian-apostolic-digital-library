@@ -1,5 +1,4 @@
 import type { Situation } from "../data/situations";
-import type { EtiquetteLink } from "../data/etiquette-links.server";
 import type { EtiquetteTopic } from "../data/etiquette-types";
 import type { LinkedGroup } from "../data/linked-questions.server";
 import type { CalendarEntry, FastPeriod, TodayAndNext } from "../utils/church-calendar";
@@ -38,14 +37,17 @@ export type Ask = { id: string; q: string; a: string; to?: string };
 /** Բաժնի ցանկի տակի մասերը։ */
 export type Extras = { today: TodayAndNext; asks: Record<string, Ask[]> };
 
+/** Իրավիճակը էջի համար. ներքին նշումները (`check` և որոնման բառերը) չեն մտնում. դրանք միայն տիրոջն են (/admin/texts)։ */
+export type OpenSituation = Omit<Situation, "check" | "aliases" | "questions" | "reviewed">;
+
 /** Ընթերցման էջի պարունակությունը. ամեն տեսակ ունի իր տեսքը (topics.tsx, calendar.tsx, asks.tsx)։ */
 export type GuideTopic = {
   kind: "guide"; slug: string; about: string; summary: string; draft: boolean; single: boolean;
-  blocks: GuideBlock[]; faq: GuideFaq[]; sources: string[]; videos: Record<string, string>; situations: Situation[]; edits: Record<string, Record<string, string>>;
+  blocks: GuideBlock[]; faq: GuideFaq[]; videos: Record<string, string>; situations: OpenSituation[]; edits: Record<string, Record<string, string>>;
 };
-export type DetailTopic = { kind: "detail"; slug: string; about: string; draft: boolean; block: GuideBlock; more: GuideMore; situations: Situation[] };
-export type RulesTopic = { kind: "rules"; about: string; topic: EtiquetteTopic; links: EtiquetteLink[] };
-export type SituationTopic = { kind: "situation"; about: string; item: Situation };
+export type DetailTopic = { kind: "detail"; slug: string; about: string; draft: boolean; block: GuideBlock; more: GuideMore; situations: OpenSituation[] };
+export type RulesTopic = { kind: "rules"; about: string; topic: Omit<EtiquetteTopic, "sources"> };
+export type SituationTopic = { kind: "situation"; about: string; item: OpenSituation };
 export type CalendarTopic = { kind: "calendar"; about: string; year: number; today: { day: string; fast: string | null }; feasts: CalendarEntry[]; nextStart: CalendarEntry[]; periods: FastPeriod[] };
 export type AsksTopic = {
   kind: "asks"; about: string; videos: Record<string, string>; linked: LinkedGroup[];

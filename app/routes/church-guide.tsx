@@ -19,6 +19,7 @@ import { BlockChips, BlockParts, GuideNav, Ornament, type GuideNeighbor } from "
 import { countBadge, sectionHeader, sectionTitle } from "../components/ui-styles";
 import { ShareButton } from "../components/share-button";
 import { blockLead } from "../utils/guide-view";
+import { hashId } from "../utils/hash-id";
 import { onSummaryClick } from "../utils/smooth-details";
 import { listChurchAudio } from "../data/liturgy-text.server";
 import { guidePath, isGuideSlug, type Guide } from "../utils/guides";
@@ -71,7 +72,7 @@ function jump(id: string) {
 export default function ChurchGuide({ loaderData }: Route.ComponentProps) {
   const { guide, editor, videos, prev, next, textEdits } = loaderData;
   const location = useLocation();
-  const hash = decodeURIComponent(location.hash.slice(1));
+  const hash = hashId(location.hash);
   // Որոնումից եկած՝ գտնված բառը մի պահ վառվում է և մարում (utils/find-flash.ts)
   useFindFlash(location.pathname, "main");
   const checked = guide.status === "published";

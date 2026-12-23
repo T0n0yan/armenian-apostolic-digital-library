@@ -2,22 +2,24 @@ import { listOverrides } from "../data/calendar.server";
 import { CHURCH_SECTIONS } from "../data/church-sections";
 import { loadTextEdits } from "../data/content-edits.server";
 import { etiquetteTopic, POPULAR_QUESTIONS } from "../data/etiquette";
-import { listEtiquetteLinks } from "../data/etiquette-links.server";
 import { getGuide, listGuides } from "../data/guides.server";
 import { listLinkedQuestions } from "../data/linked-questions.server";
 import { listChurchAudio } from "../data/liturgy-text.server";
 import { remember } from "../data/memory-cache.server";
 import { listQuestions } from "../data/questions.server";
-import { SITUATIONS } from "../data/situations";
+import { SITUATIONS, type Situation } from "../data/situations";
 import { fastPeriods, getTodayAndNext, todayLine, yearFeasts } from "../utils/church-calendar";
 import { applyTextEdit, applyTextEdits } from "../utils/content-edits";
 import { parseGuideMore } from "../utils/guide-more";
-import { isGuideSlug, type Guide } from "../utils/guides";
+import { isGuideSlug, type Guide, type GuideBlock } from "../utils/guides";
 import { yerevanDay } from "../utils/liturgy";
 import { buildDecks, buildMoments, pageAddress } from "./decks.server";
-import type { Ask, CalendarTopic, Extras, Topic } from "./types";
+import type { Ask, CalendarTopic, Extras, OpenSituation, Topic } from "./types";
 
 const clean = (text: string) => text.replace(/\s*⚑\s*Ճշտել\.?/g, "").trim();
+/** Բաժնում արտաքին հղում չկա (տիրոջ որոշում, 2026-12-23). մնում են միայն մեր կայքի էջերը։ */
+const ownLinks = <T extends { links?: GuideBlock["links"] }>(item: T): T => ({ ...item, links: item.links?.filter((link) => link.url.startsWith("/")) });
+const open = ({ check: _check, aliases: _aliases, questions: _questions, reviewed: _reviewed, ...item }: Situation): OpenSituation => item;
 const files = async (db: D1Database, prefix: string) => {
   const media = await listChurchAudio(db, prefix).catch(() => new Map<string, { url: string }>());
   return Object.fromEntries([...media].map(([id, file]) => [id.slice(prefix.length), file.url]));
@@ -70,10 +72,12 @@ async function calendar(db: D1Database, asked: number): Promise<CalendarTopic> {
 
 /** Մեկ էջի պարունակությունը՝ հասցեով։ Սևագիրը կամ չեղած էջը՝ null։ */
 export async function loadTopic(db: D1Database, address: string): Promise<Topic | null> {
-  const { pathname: path, searchParams } = new URL(address, "https://library.invalid");
+  const url = URL.parse(address, "https://library.invalid");
+  if (!url) return null;
+  const { pathname: path, searchParams } = url;
   if (path === "/church/calendar") return calendar(db, Number(searchParams.get("year")));
   if (path === "/church/questions") {
-    const questions = await listQuestions(db);
+    const questions = (await listQuestions(db)).map(ownLinks);
     const [videos, linked] = await Promise.all([files(db, "qvideo-"), listLinkedQuestions(db, questions.map((item) => item.question)).catch(() => [])]);
     // Խմբերը՝ 6 բաժնով (նույնը, ինչ բաժինների էջերում)
     const groups = CHURCH_SECTIONS.filter((section) => section.topics.length).map(({ key, title, topics }) => ({ key, title, topics }));
@@ -81,15 +85,14 @@ export async function loadTopic(db: D1Database, address: string): Promise<Topic 
   }
   const [, section, page] = path.match(/^\/church\/([\w-]+)(?:\/([\w-]+))?$/) ?? [];
   if (!section) return null;
-  const situations = async () => applyTextEdits(SITUATIONS, await loadTextEdits(db, "situation:"), "situation:", (item) => item.id);
+  const situations = async () => applyTextEdits(SITUATIONS, await loadTextEdits(db, "situation:"), "situation:", (item) => item.id).map(open);
 
   if (section === "etiquette") {
     const topic = page ? etiquetteTopic(page) : null;
     if (topic && topic.status !== "soon") {
       const key = `etiquette:${topic.slug}`;
-      const [links, edits] = await Promise.all([listEtiquetteLinks(db, topic.slug).catch(() => []), loadTextEdits(db, key)]);
-      const edited = applyTextEdit(topic, edits[key]);
-      return { kind: "rules", about: edited.summary ?? edited.description, topic: edited, links };
+      const { sources: _sources, ...edited } = applyTextEdit(topic, (await loadTextEdits(db, key))[key]);
+      return { kind: "rules", about: edited.summary ?? edited.description, topic: { ...edited, rules: edited.rules.map(({ sources: _own, ...rule }) => rule) } };
     }
     const item = (await situations()).find((one) => one.home && pageAddress(one.home) === path);
     return item ? { kind: "situation", about: item.short, item } : null;
@@ -100,13 +103,14 @@ export async function loadTopic(db: D1Database, address: string): Promise<Topic 
   if (guide?.kind !== "guide" || guide.status === "draft") return null;
   const draft = guide.status !== "published";
   const here = (await situations()).filter((item) => item.home?.startsWith(`${path}#`));
-  const block = page ? guide.body.blocks.find((item) => item.id === page) : undefined;
+  const blocks = guide.body.blocks.map(ownLinks);
+  const block = page ? blocks.find((item) => item.id === page) : undefined;
   if (page && !block) return null;
   if (block?.more) return { kind: "detail", slug: guide.slug, about: block.text.split("\n")[0].slice(0, 200), draft, block, more: parseGuideMore(block.more), situations: here };
   const mine = block ? (await situations()).filter((item) => item.id === block.id) : here;
   return {
     kind: "guide", slug: guide.slug, about: block ? block.text.split("\n")[0].slice(0, 200) : guide.summary || guide.description, summary: block ? "" : guide.summary,
-    draft, single: Boolean(block), blocks: block ? [block] : guide.body.blocks, faq: block ? [] : guide.body.faq, sources: [],
+    draft, single: Boolean(block), blocks: block ? [block] : blocks, faq: block ? [] : guide.body.faq,
     videos: await files(db, `gvideo-${guide.slug}--`), situations: mine, edits: guide.slug === "symbols" ? await loadTextEdits(db, "vessel:") : {},
   };
 }

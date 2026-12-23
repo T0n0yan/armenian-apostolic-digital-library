@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 
 import { foldedMatches } from "../../shared/telegram-search";
+import { hashId } from "./hash-id";
 
 /**
  * Found in a search, then opened: the words searched for light up on the opened page for a few
@@ -78,7 +79,7 @@ function flash(path: string, selector: string): (() => void) | undefined {
   {
     const saved = readRemembered(path);
     // Եթե հասցեն ցույց է տալիս կոնկրետ մաս (#…), բառը փնտրվում է հենց այնտեղ
-    const hash = decodeURIComponent(window.location.hash.slice(1));
+    const hash = hashId(window.location.hash);
     const target = hash ? document.getElementById(hash) : null;
     const root = target ?? document.querySelector(selector);
     if (!saved?.query.trim() || !root) return;

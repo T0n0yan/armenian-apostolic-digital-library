@@ -9,17 +9,14 @@ import { slideOf } from "../church-v3/parts";
 import { newAddress, viewFromPath } from "../church-v3/path";
 import type { Decks } from "../church-v3/types";
 import { CHURCH_SUBTITLE, CHURCH_TITLE } from "../data/church";
-import { notifyClergyQuestion } from "../data/clergy-questions-notify.server";
 import { churchSection } from "../data/church-sections";
-import { emailTeam } from "../data/email.server";
 import { getGuide } from "../data/guides.server";
-import { addSubmission } from "../data/questions.server";
+import { receiveQuestion } from "../data/reader-question.server";
 import { SITUATIONS } from "../data/situations";
 import { moveFind } from "../utils/find-flash";
 import { newGuideBlockId } from "../utils/guide-old-ids";
 import { isGuideSlug } from "../utils/guides";
-import { rateKey, tooMany, withinRateLimit, type RateLimiter } from "../utils/rate-limit";
-import { breadcrumbJsonLd, seoMeta } from "../utils/seo";
+import { breadcrumbJsonLd, cutAtWord, pageTitle, seoMeta } from "../utils/seo";
 
 const missing = () => new Response("Not Found", { status: 404 });
 
@@ -59,21 +56,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 }
 
 /** Ընթերցողի հարցը (/church/questions)՝ ադմինին. անանուն, կապը՝ կամավոր։ */
-export async function action({ request }: Route.ActionArgs) {
-  if (request.headers.get("origin") && new URL(request.url).origin !== request.headers.get("origin")) return { ok: false, error: "Սխալ հարցում։" };
-  if (!(await withinRateLimit((env as { WRITE_RATE_LIMIT?: RateLimiter }).WRITE_RATE_LIMIT, rateKey(request, "ask")))) throw tooMany();
-  const form = await request.formData();
-  const question = String(form.get("question") ?? "").trim();
-  // Թակարդ բոտերի համար (մարդը այս դաշտը չի տեսնում)
-  if (form.get("website")) return { ok: true };
-  if (question.length < 5) return { ok: false, error: "Գրեք հարցը մի քանի բառով։" };
-  const contact = String(form.get("contact") ?? "");
-  await addSubmission(env.DB, question, contact);
-  // Ծանուցում թիմին՝ Telegram («Հարցեր հոգևորականին» թեմա) և email (questions@), որ հարցը չմնա միայն /admin/questions-ում
-  const note = `❓ Նոր հարց կայքից (/church/questions)\n\n${question.slice(0, 1500)}${contact.trim() ? `\n\nԿապ՝ ${contact.trim().slice(0, 120)}` : ""}\n\nՊատասխանել՝ /admin/questions`;
-  await Promise.all([notifyClergyQuestion(note).catch(() => false), emailTeam("Նոր հարց հոգևորականին", note, contact).catch(() => false)]);
-  return { ok: true };
-}
+export const action = ({ request }: Route.ActionArgs) => receiveQuestion(request);
 
 type VesselCard = { title: string; description: string; path: string; image: string };
 /** 3D առարկայի հղման քարտը (?item=burvar). սպասքի բաժինը կարող է դեռ չլինել այս ճյուղում, դրա համար՝ glob։ */
@@ -87,25 +70,27 @@ export function meta({ loaderData, location }: Route.MetaArgs) {
   const path = location.pathname.replace(/(.)\/+$/u, "$1");
   const home = [{ name: "Գլխավոր", path: "/" }, { name: CHURCH_TITLE, path: "/church" }];
   const page = (title: string, description: string, trail: { name: string; path: string }[], more: object[] = []) =>
-    seoMeta({ title: `${title} — Apostolic.am`, description, path, jsonLd: [breadcrumbJsonLd([...home, ...trail]), ...more] });
+    seoMeta({ title: pageTitle(title, CHURCH_TITLE), description: cutAtWord(description), path, jsonLd: [breadcrumbJsonLd([...home, ...trail]), ...more] });
   if (view.kind === "deck") return seoMeta({ title: `${CHURCH_TITLE} — Apostolic.am`, description: `${CHURCH_SUBTITLE}՝ պարզ և կարճ։`, path });
-  if (view.kind === "asks") return page(`Հաճախ տրվող հարցեր. ${CHURCH_TITLE}`, topic?.value?.about ?? "Կարճ պատասխաններ հաճախ տրվող հարցերին։", [{ name: "Հաճախ տրվող հարցեր", path }]);
+  if (view.kind === "asks") return page("Հաճախ տրվող հարցեր", topic?.value?.about ?? "Կարճ պատասխաններ հաճախ տրվող հարցերին։", [{ name: "Հաճախ տրվող հարցեր", path }]);
   if (view.kind === "when") {
     const item = moments.find((one) => one.id === view.item);
-    return item ? page(`${item.title} — ${CHURCH_TITLE}`, item.short, [{ name: item.title, path }])
-      : page(`Ի՞նչ անել, երբ… — ${CHURCH_TITLE}`, "Երեխա է ծնվել, ամուսնություն, մահ, խոստովանություն, տնօրհնեք, առաջին անգամ եկեղեցում՝ ինչ անել քայլ առ քայլ։", [{ name: "Ի՞նչ անել, երբ…", path }]);
+    return item ? page(item.title, item.short, [{ name: item.title, path }])
+      : page("Ի՞նչ անել, երբ…", "Երեխա է ծնվել, ամուսնություն, մահ, խոստովանություն, տնօրհնեք, առաջին անգամ եկեղեցում՝ ինչ անել քայլ առ քայլ։", [{ name: "Ի՞նչ անել, երբ…", path }]);
   }
   const section = decks[""].find((slide) => slide.slug === view.deck)!;
-  if (view.kind === "list") return page(`${section.title}. ${CHURCH_TITLE}`, section.text, [{ name: section.title, path }]);
+  if (view.kind === "list") return page(section.title, section.text, [{ name: section.title, path }]);
   const vessel = vesselCard(path, location.search, loaderData.origin);
-  if (vessel) return seoMeta({ ...vessel, origin: loaderData.origin, title: `${vessel.title}. ${CHURCH_TITLE} — Apostolic.am`, canonicalPath: path, jsonLd: [breadcrumbJsonLd([...home, { name: section.title, path: section.to }, { name: vessel.title, path: vessel.path }])] });
+  if (vessel) return seoMeta({ ...vessel, origin: loaderData.origin, title: pageTitle(vessel.title, CHURCH_TITLE), canonicalPath: path, jsonLd: [breadcrumbJsonLd([...home, { name: section.title, path: section.to }, { name: vessel.title, path: vessel.path }])] });
   const slide = slideOf(view, decks);
   const value = topic?.path.split("?")[0] === path ? topic.value : null;
   // Հարց ու պատասխանը՝ որոնողական համակարգերի համար (օր.՝ «գունավոր մոմեր»)
   const faq = value?.kind === "rules" ? value.topic.faq ?? [] : [];
   const questions = faq.length ? [{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map((item) => ({ "@type": "Question", name: item.q, acceptedAnswer: { "@type": "Answer", text: item.a } })) }] : [];
-  const year = value?.kind === "calendar" ? ` ${value.year}` : "";
-  return page(`${slide.title}${year}. ${section.title}`, value?.about ?? slide.text, [{ name: section.title, path: section.to }, { name: slide.title, path }], questions);
+  // Տարին փոխելիս էջը սերվերին չի դիմում. տարին հասցեից է, ոչ թե առաջին բեռնվածից
+  const chosen = Number(new URLSearchParams(location.search).get("year"));
+  const year = value?.kind === "calendar" ? ` ${chosen >= 2000 && chosen <= 2100 ? chosen : value.year}` : "";
+  return page(`${slide.title}${year}`, value?.about ?? slide.text, [{ name: section.title, path: section.to }, { name: slide.title, path }], questions);
 }
 
 /** Բրաուզերում արդեն եղած սլայդերը. դրանցով որոշվում է՝ նոր հասցեն մե՞րն է։ */

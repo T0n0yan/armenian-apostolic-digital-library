@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { useLocation } from "react-router";
+import { hashId } from "../utils/hash-id";
 import type { Extras, Topic } from "./types";
 
 /** Այն էջի տեքստը, որը եկել է սերվերից հասցեի հետ միասին (ուղիղ հղումով բացելիս)։ */
@@ -45,7 +46,7 @@ export function useAnchor(ready: boolean) {
   useEffect(() => {
     if (!ready || !hash) return;
     const timer = window.setTimeout(() => {
-      const target = document.getElementById(decodeURIComponent(hash.slice(1)));
+      const target = document.getElementById(hashId(hash));
       if (!target) return;
       const fold = target.closest("details");
       if (fold) fold.open = true;
