@@ -4,17 +4,18 @@ import { lazy, Suspense, type ComponentType } from "react";
 import { Link, useRouteLoaderData } from "react-router";
 import { SituationSteps } from "../components/church/situation-steps";
 import { EditTextLink } from "../components/edit-text-link";
-import { kindText, PrayerText, RuleItem, RuleLinks, RuleMore } from "../components/etiquette-rule";
+import { kindText, PrayerText, RuleItem, RuleMore } from "../components/etiquette-rule";
 import { BlockParts } from "../components/guide-parts";
 import { TextWithLists } from "../components/text-with-lists";
 import { RULE_KINDS } from "../data/etiquette-types";
 import { GUIDE_TAGS, type GuideBlock } from "../utils/guides";
-import { parseGuideMore } from "../utils/guide-more";
+import { parseGuideMore, tidyTitle } from "../utils/guide-more";
 import type { TextEdits } from "../utils/content-edits";
 import { onSummaryClick } from "../utils/smooth-details";
 import { CalendarText } from "./calendar";
-import { ChurchStage, Columns, type Section } from "./columns";
-import { Picture } from "./parts";
+import { Columns, type Section } from "./columns";
+import { detailParts } from "./detail-parts";
+import { hasStructureStage, Structure } from "./structure";
 import type { DetailTopic, GuideTopic, RulesTopic, SituationTopic, Slide, Topic } from "./types";
 
 const prose = "reading-body text-ink";
@@ -38,11 +39,11 @@ export function Folds({ items, id }: { items: { q: string; a: string }[]; id?: s
   </details>)}</div>;
 }
 
-/** Եկեղեցու մասերի կարճ անունները՝ ցանկում և 3D մոդելի վրա։ */
+/** Եկեղեցու մասերի կարճ անունները՝ շարքում և 3D մոդելի վրա։ */
 const SHORT: Record<string, string> = { types: "Տեսակները", altar: "Ավագ խորան", bema: "Բեմ", curtain: "Վարագույր", dask: "Դաս", atyan: "Ատյան", nave: "Նավ", sacristy: "Ավանդատուն", font: "Ավազան", dome: "Գմբեթ", narthex: "Գավիթ", belfry: "Զանգակատուն" };
 const DRAFT = "⚑ Ճշտել";
 /** «9. Կաթողիկոս» → «Կաթողիկոս» (համարը ցանկում է)։ */
-const bare = (title: string) => title.replace(/^\d+\.\s*/u, "");
+const bare = (title: string) => tidyTitle(title.replace(/^\d+\.\s*/u, ""));
 const text = (value: string) => <TextWithLists className={prose} text={value} />;
 const asks = (items: { q: string; a: string }[], id: string, title = "Հաճախ հարցնում են"): Section[] => items.length ? [{ id, title, name: "Հարցեր", rows: true, body: <Folds items={items} id="faq" /> }] : [];
 
@@ -54,15 +55,17 @@ function blockSection(block: GuideBlock, path: string, draft: boolean, video?: s
     tag: draft ? { label: DRAFT, canon: false } : block.tag ? { label: GUIDE_TAGS[block.tag].label, canon: block.tag === "canon" } : undefined,
     body: <>
       <BlockParts block={block} video={video} />
-      {more?.sections.map((section, index) => <div key={index}>{section.title ? <h4>{section.title}</h4> : null}{text(section.text)}</div>)}
+      {more?.sections.map((section, index) => <div key={index}>{section.title ? <h3 className="v3-sub">{tidyTitle(section.title)}</h3> : null}{text(section.text)}</div>)}
       {more?.faq.length ? <Folds items={more.faq} /> : null}
     </>,
   };
 }
 
+const blank = (block: GuideBlock): GuideBlock => ({ ...block, text: "", prepare: "", steps: "", prayer: "", why: "", address: "", links: undefined });
+
 /** Մեկ կարգի էջ (օր.՝ «Տնօրհնեք»). նրա պատրաստությունը, ընթացքը, աղոթքը՝ առանձին քարտերով։ */
 function pieces(block: GuideBlock, draft: boolean, video?: string): Section[] {
-  const empty = { ...block, text: "", prepare: "", steps: "", prayer: "", why: "", address: "", links: undefined };
+  const empty = blank(block);
   const more = block.more ? parseGuideMore(block.more) : null;
   const main = blockSection({ ...empty, text: block.text, why: block.why, address: block.address, links: block.links }, "", draft, video);
   const part = (id: string, title: string, own: Partial<GuideBlock>): Section[] => Object.values(own)[0] ? [{ id, title, name: title, body: <BlockParts block={{ ...empty, ...own }} bare /> }] : [];
@@ -71,7 +74,7 @@ function pieces(block: GuideBlock, draft: boolean, video?: string): Section[] {
     ...part("prepare", "Ինչպե՞ս պատրաստվել", { prepare: block.prepare }),
     ...part("steps", "Ընթացքը", { steps: block.steps }),
     ...part("prayer", "Աղոթքը", { prayer: block.prayer }),
-    ...(more?.sections ?? []).map((section, index) => ({ id: `more-${index}`, title: section.title || "Մանրամասն", name: section.title || "Մանրամասն", body: text(section.text) })),
+    ...(more?.sections ?? []).map((section, index) => ({ id: `more-${index}`, title: tidyTitle(section.title) || "Մանրամասն", name: tidyTitle(section.title) || "Մանրամասն", body: text(section.text) })),
     ...asks(more?.faq ?? [], "questions", "Հարցեր"),
   ];
 }
@@ -93,26 +96,25 @@ function GuideText({ topic, slide }: { topic: GuideTopic; slide: Slide }) {
   const church = slug === "structure" && !single;
   const parts = single && blocks[0] ? pieces(blocks[0], draft, videos[blocks[0].id]) : blocks.map((block) => blockSection(block, slide.to, draft, videos[block.id]));
   const sections = [...parts.map((part) => church ? { ...part, name: SHORT[part.id] ?? part.name } : part), ...asks(topic.faq, "faq")];
-  return <Columns sections={sections} numbered={!single} stage={church ? ChurchStage : null} aside={<Picture slide={slide} />} after={edit}
+  if (church && hasStructureStage) return <Structure sections={sections} typesText={blocks.find((block) => block.id === "types")?.text ?? ""} lead={<Lead value={topic.summary} />} after={edit} />;
+  return <Columns sections={sections} numbered={!single} after={edit}
     before={<><Lead value={topic.summary} />{topic.situations.map((item) => <SituationSteps key={item.id} item={item} />)}</>} />;
 }
 
-/** Խորհուրդ. իրավիճակի քայլերը, տեքստի մասերը, ներքևում «Մանրամասն»-ը (պատրաստություն, ընթացք, ինչու), հարցերը (տիրոջ որոշում, 2026-12-23)։ */
+/** Խորհուրդ կամ կարգ. իրավիճակի քայլերը, տեքստի մասերը (ամեն բան՝ մեկ անգամ, detail-parts.ts), հարցերը։ */
 function DetailText({ topic: { block, more, situations, draft, slug } }: { topic: DetailTopic }) {
-  const practice = blockSection(block, "", draft);
+  const empty = blank(block);
+  const { tag, when } = blockSection(empty, "", draft);
+  const parts = detailParts(block, more).map((part, index): Section => ({
+    id: part.id, title: part.title, name: part.title, ...(index ? {} : { tag, when }),
+    body: "own" in part ? <BlockParts block={{ ...empty, ...part.own }} bare /> : text(part.text),
+  }));
   return <Columns after={<EditLink to={`/admin/guides/${slug}`} label="Խմբագրել ուղեցույցը" />} before={situations.map((item) => <SituationSteps key={item.id} item={item} />)}
-    sections={[
-      ...more.sections.map((section, index) => ({ id: `part-${index}`, title: section.title || "Մանրամասն", name: section.title || "Մանրամասն", body: text(section.text) })),
-      { ...practice, title: "Մանրամասն", name: "Մանրամասն", share: undefined },
-      ...asks(more.faq, "detail-faq", "Հարցեր և առարկություններ"),
-    ]} />;
+    sections={[...parts, ...asks(more.faq, "detail-faq", "Հարցեր և առարկություններ")]} />;
 }
 
 /** «Վարք եկեղեցում»-ի թեմա. ինչ անել (✓), ինչը ճիշտ չէ (✕), հարցեր։ */
-function RulesText({ topic: { topic, links } }: { topic: RulesTopic }) {
-  const rights = (useRouteLoaderData("root") as { adminPermissions?: string[] } | undefined)?.adminPermissions;
-  const canEdit = Boolean(rights?.includes("layout"));
-  const linksFor = (id: string) => links.filter((link) => link.ruleId === id);
+function RulesText({ topic: { topic } }: { topic: RulesTopic }) {
   const [rules, myths] = [topic.rules.filter((rule) => rule.kind !== "superstition"), topic.rules.filter((rule) => rule.kind === "superstition")];
   const plain = `${prose} m-0 whitespace-pre-line`;
   const list: Section[] = [];
@@ -121,13 +123,11 @@ function RulesText({ topic: { topic, links } }: { topic: RulesTopic }) {
     {rule.style === "prayer" ? <PrayerText text={rule.what} /> : <p className={plain}>{rule.what}</p>}
     {rule.why ? <p className={`${plain} rounded-button bg-[rgb(217_181_111/12%)] px-3.5 py-2.5`}><span className="font-semibold text-gold-bright">Ինչու. </span>{rule.why}</p> : null}
     <RuleMore rule={rule} />
-    <RuleLinks topic={topic.slug} ruleId={rule.id} links={linksFor(rule.id)} canEdit={canEdit} />
     <span className={`text-sm font-semibold ${kindText[rule.kind]}`}>{RULE_KINDS[rule.kind].label}՝ {RULE_KINDS[rule.kind].hint}</span>
   </RuleItem>) });
   if (myths.length) list.push({ id: "myths", title: "Ճիշտ չէ, թեև ասում են", name: "Ճիշտ չէ", rows: true, body: myths.map((rule, index) => <RuleItem key={rule.id} rule={rule} first={index === 0} open={false}
     icon={<span className="grid size-[22px] shrink-0 place-items-center rounded-full bg-[rgb(178_72_63/13%)] text-danger" aria-hidden="true"><X size={12} strokeWidth={3} /></span>}>
     <p className={plain}><span className="font-semibold text-success">Իրականում. </span>{rule.what}</p>
-    <RuleLinks topic={topic.slug} ruleId={rule.id} links={linksFor(rule.id)} canEdit={canEdit} />
   </RuleItem>) });
   return <Columns sections={[...list, ...asks(topic.faq ?? [], "questions")]} before={<Lead value={topic.summary ?? ""} />} after={<EditTextLink editKey={`etiquette:${topic.slug}`} />} />;
 }

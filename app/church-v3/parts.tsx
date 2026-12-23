@@ -74,7 +74,7 @@ const ignore = () => {};
 export function Front({ view, decks, go, search, pick, names, fade, inner }: FrontProps) {
   const head = <Head view={view} decks={decks} go={go} search={search} />;
   if (view.kind !== "deck") return <div className="v3-layer v3-front" data-kind={view.kind} data-fade={fade} inert>
-    {view.kind === "read" ? <ReadHead slide={slideOf(view, decks)} /> : <div data-scrolled={isPlain(view) || view.kind === "list" ? viewPath(view, decks) : undefined}>{inner}</div>}
+    {view.kind === "read" ? (fade === "in" ? null : <ReadHead slide={slideOf(view, decks)} />) : <div data-scrolled={isPlain(view) || view.kind === "list" ? viewPath(view, decks) : undefined}>{inner}</div>}
     {head}
   </div>;
   const deck = decks[view.deck];
@@ -83,10 +83,13 @@ export function Front({ view, decks, go, search, pick, names, fade, inner }: Fro
     <div className="v3-copy">
       {/* Բոլոր տեքստերը մեկ տեղում են. որն է երևում և որքան, ամեն կադր որոշում է director-ը (page-parts.ts) */}
       <div className="v3-slides" aria-live="polite">
-        {deck.map((slide, at) => <div key={slide.id} className="v3-slide" data-slide={at} data-now={at === view.index || undefined} aria-hidden={at === view.index ? undefined : true}>
-          <h1 className="v3-title">{slide.title}</h1>
-          <p className="v3-text">{slide.text}</p>
-        </div>)}
+        {deck.map((slide, at) => {
+          const Title = at === view.index ? "h1" : "p"; // էջում մեկ h1՝ երևացող սլայդինը
+          return <div key={slide.id} className="v3-slide" data-slide={at} data-now={at === view.index || undefined} aria-hidden={at === view.index ? undefined : true}>
+            <Title className="v3-title">{slide.title}</Title>
+            <p className="v3-text">{slide.text}</p>
+          </div>;
+        })}
       </div>
       <p className="v3-open">
         <GoLink className="v3-go" to={childView(view, decks)} decks={decks} go={go} aria-label={`Բացել՝ ${slideOf(view, decks).title}`}><span>Բացել բաժինը</span><ArrowRight aria-hidden="true" /></GoLink>

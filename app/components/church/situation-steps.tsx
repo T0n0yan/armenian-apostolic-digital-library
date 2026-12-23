@@ -1,6 +1,7 @@
 import { ChevronDown } from "lucide-react";
 import { useEffect, useRef } from "react";
-import type { Situation } from "../../data/situations";
+import type { OpenSituation } from "../../church-v3/types";
+import { hashId } from "../../utils/hash-id";
 import { onSummaryClick } from "../../utils/smooth-details";
 import { SITUATION_ICONS } from "../church-hub";
 import { ringIcon } from "../guide-parts";
@@ -10,7 +11,7 @@ const sub = "m-0 text-sm font-semibold text-gold";
 const text = "reading-body m-0 text-base leading-relaxed text-ink";
 
 /** Քայլեր, ինչ նախապատրաստել, ում դիմել և (թեմայի էջում) հարցերը (մեկ տեղում՝ app/data/situations.ts)։ */
-function StepsBody({ item, Sub, withFaq = false }: { item: Situation; Sub: "h2" | "h3"; withFaq?: boolean }) {
+function StepsBody({ item, Sub, withFaq = false }: { item: OpenSituation; Sub: "h2" | "h3"; withFaq?: boolean }) {
   return (
     <div className="grid gap-4">
       <section className="grid gap-1.5">
@@ -51,11 +52,11 @@ function StepsBody({ item, Sub, withFaq = false }: { item: Situation; Sub: "h2" 
  * քայլերը բացվում են սեղմելիս (2026-12-22, որ էջի բուն բովանդակությունը վերևում լինի)։
  * #when-<id> հասցեով եկածը միանգամից բաց է։ Իրավիճակի առանձին էջում (`standalone`)՝ միշտ բաց։
  */
-export function SituationSteps({ item, standalone = false }: { item: Situation; standalone?: boolean }) {
+export function SituationSteps({ item, standalone = false }: { item: OpenSituation; standalone?: boolean }) {
   const ref = useRef<HTMLDetailsElement>(null);
   const id = `when-${item.id}`;
   useEffect(() => {
-    if (ref.current && decodeURIComponent(window.location.hash.slice(1)) === id) ref.current.open = true;
+    if (ref.current && hashId(window.location.hash) === id) ref.current.open = true;
   }, [id]);
   if (standalone) {
     return <article data-find-group className="paper-card rounded-card p-4 min-[560px]:px-5" id={id}><StepsBody item={item} Sub="h2" /></article>;

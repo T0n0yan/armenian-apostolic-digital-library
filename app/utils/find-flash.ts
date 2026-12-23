@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 
 import { foldedMatches } from "../../shared/telegram-search";
+import { hashId } from "./hash-id";
 
 /**
  * Found in a search, then opened: the words searched for light up on the opened page for a few
@@ -78,7 +79,7 @@ function flash(path: string, selector: string): (() => void) | undefined {
   {
     const saved = readRemembered(path);
     // Եթե հասցեն ցույց է տալիս կոնկրետ մաս (#…), բառը փնտրվում է հենց այնտեղ
-    const hash = decodeURIComponent(window.location.hash.slice(1));
+    const hash = hashId(window.location.hash);
     const target = hash ? document.getElementById(hash) : null;
     const root = target ?? document.querySelector(selector);
     if (!saved?.query.trim() || !root) return;
@@ -99,6 +100,8 @@ function flash(path: string, selector: string): (() => void) | undefined {
     // Փակ քարտի ներսում գտնված բառը չի երևա. քարտը բացվում է
     const closed = ranges[0].startContainer.parentElement?.closest("details:not([open])");
     if (closed instanceof HTMLDetailsElement) closed.open = true;
+    // Թաքնված մասում (church-v3/structure.tsx)՝ էջն ինքն է այն ցույց տալիս
+    ranges[0].startContainer.parentElement?.closest("[hidden]")?.dispatchEvent(new Event("beforematch", { bubbles: true }));
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const first = ranges[0].getBoundingClientRect();
     window.scrollTo({ top: Math.max(0, window.scrollY + first.top - window.innerHeight / 2), behavior: reduced ? "auto" : "smooth" });

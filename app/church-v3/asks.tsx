@@ -19,12 +19,17 @@ import "./when.css";
 
 /** «Չգտա՞ք․ հարցրեք»՝ ձևը կայքում (հարցը գնում է ադմինին) կամ Telegram բոտը։ */
 function AskBox() {
-  const fetcher = useFetcher<{ ok: boolean; error?: string }>();
+  /** Ամեն ուղարկվածից հետո՝ նոր ձև. մարդը կարող է մի քանի հարց գրել իրար հետևից։ */
+  const [turn, setTurn] = useState(0);
+  const fetcher = useFetcher<{ ok: boolean; error?: string }>({ key: `ask-${turn}` });
   const sent = fetcher.data?.ok === true;
   return <section className="paper-panel mt-10 grid gap-2.5 rounded-card px-4 py-4" id="ask">
     <h2 className="flex items-center gap-2 font-noto text-lg font-semibold text-gold-bright"><MessageCircleQuestion aria-hidden="true" size={19} />Չգտա՞ք․ հարցրեք</h2>
-    {sent ? <p className="m-0 text-sm leading-relaxed text-ink">Շնորհակալություն, հարցը ստացանք։ Պատասխանը կավելացնենք այս էջում։</p> : <fetcher.Form method="post" action="/church/questions" className="grid gap-2.5">
-      <p className="m-0 text-sm leading-relaxed text-ink">Գրեք ձեր հարցը։ Պատասխանը կավելացնենք այստեղ, որ օգնի նաև ուրիշներին։ Անունը պետք չէ։</p>
+    {sent ? <div className="grid justify-items-start gap-2.5" role="status">
+      <p className="m-0 text-sm leading-relaxed text-ink">Շնորհակալություն, հարցը ստացանք։ Պատասխանը կավելացնենք այս էջում։</p>
+      <button className="pill-link cursor-pointer" type="button" onClick={() => setTurn(turn + 1)}>Գրել ևս մեկ հարց</button>
+    </div> : <fetcher.Form method="post" action="/church/questions" className="grid gap-2.5">
+      <p className="m-0 text-sm leading-relaxed text-ink">Գրեք ձեր հարցը։ Եթե մի քանիսն են, ուղարկեք հերթով։ Պատասխանը կավելացնենք այստեղ, որ օգնի նաև ուրիշներին։ Անունը պետք չէ։</p>
       <textarea className={`${fieldControl} min-h-24 resize-y`} name="question" required minLength={5} maxLength={SUBMISSION_LIMITS.question} placeholder="Ձեր հարցը" aria-label="Ձեր հարցը" />
       <input className={fieldControl} name="contact" maxLength={SUBMISSION_LIMITS.contact} placeholder="Ինչպես պատասխանել ձեզ (կամավոր՝ Telegram կամ էլ. փոստ)" aria-label="Կապ (կամավոր)" />
       <input className="hidden" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />

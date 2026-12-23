@@ -1,49 +1,12 @@
-import { Baby, ChevronRight, DoorOpen, Droplets, Flower2, HandHeart, HeartHandshake, Home, Leaf, MessageCircleQuestion, type LucideIcon } from "lucide-react";
+import { Baby, ChevronRight, DoorOpen, Droplets, Flower2, HandHeart, HeartHandshake, Home, Leaf, type LucideIcon } from "lucide-react";
 import { Link } from "react-router";
-import { situationHref, type Situation } from "../data/situations";
+import type { Situation } from "../data/situations";
 import { dayMonth, plainDayLabel, weekdayName, type TodayAndNext } from "../utils/church-calendar";
-import { ringIcon } from "./guide-parts";
 import "./church/church.css";
 
 export const SITUATION_ICONS: Record<Situation["icon"], LucideIcon> = {
   baby: Baby, droplets: Droplets, rings: HeartHandshake, candle: Flower2, heart: HandHeart, home: Home, door: DoorOpen,
 };
-
-/**
- * «Ի՞նչ անել, երբ…»՝ իրավիճակների քարտեր + վերջում «Ուզում եմ պահք պահել» (→ /church/fasting) և «Հաճախ տրվող հարցեր» (6 + 2 = 8, որ ցանցը լցված լինի).
- * մեկ ցուցակ. հեռախոսում՝ տողեր իրար տակ, լայն էկրանին՝ 2 սյունակ։
- */
-export type SituationItem = Pick<Situation, "id" | "title" | "icon" | "home">;
-export type SituationTile = { key: string; to: string; title: string; Icon: LucideIcon; all: boolean };
-
-/** 8 կետերը (քարտերի և մագաղաթի համար նույնը)։ */
-export function situationTiles(items: SituationItem[]): SituationTile[] {
-  return [
-    ...items.map((item) => ({ key: item.id, to: situationHref(item), title: item.title, Icon: SITUATION_ICONS[item.icon], all: false })),
-    { key: "fasting", to: "/church/fasting", title: "Ուզում եմ պահք պահել", Icon: Leaf, all: false },
-    { key: "questions", to: "/church/questions", title: "Հաճախ տրվող հարցեր", Icon: MessageCircleQuestion, all: true },
-  ];
-}
-
-export function SituationCards({ items }: { items: SituationItem[] }) {
-  const tiles = situationTiles(items);
-  return (
-    // Մեկ ցուցակ (2026-12-22). հեռախոսում՝ տողեր իրար տակ, որ անունները չկտրվեն, լայն էկրանին՝ 2 սյունակ
-    <div className="@container">
-      <ul className="paper-card m-0 grid list-none grid-cols-1 rounded-card p-0 @min-[36rem]:grid-cols-2 [&>li]:border-edge [&>li+li]:border-t @min-[36rem]:[&>li:nth-child(2)]:border-t-0 @min-[36rem]:[&>li:nth-child(odd)]:border-r">
-        {tiles.map(({ key, to, title, Icon, all }) => (
-          <li key={key} className="grid">
-            <Link className="paper-row flex min-h-14 items-center gap-3 px-4 py-2.5 text-inherit no-underline" to={to}>
-              <span className={`${ringIcon} size-9`} aria-hidden="true"><Icon size={17} strokeWidth={1.7} /></span>
-              <span className={`min-w-0 flex-1 font-noto text-base leading-snug font-semibold ${all ? "text-gold-bright" : "text-ink"}`}>{title}</span>
-              <ChevronRight className="row-arrow shrink-0 text-gold" aria-hidden="true" size={17} />
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
 
 const whenLabel = (days: number) => (days === 0 ? "այսօր" : days === 1 ? "վաղը" : `${days} օրից`);
 const fastLabel = (fast: string) => (fast === "Չորեքշաբթի" || fast === "Ուրբաթ" ? "Պահքի օր" : fast);
@@ -89,4 +52,4 @@ export function TodayCard({ today }: { today: TodayAndNext }) {
   );
 }
 
-// Ինչ է անում այս ֆայլը. /church էջի «Ի՞նչ անել, երբ…» քարտերը և «Այսօր» քարտը. կանչում են church-v3/list.tsx-ը և church-home.tsx-ը։
+// Ինչ է անում այս ֆայլը. «Այսօր» քարտը և իրավիճակների պատկերակները. կանչում են church-v3/list.tsx-ը և situation-steps.tsx-ը։

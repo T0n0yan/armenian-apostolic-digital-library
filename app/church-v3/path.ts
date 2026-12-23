@@ -1,3 +1,4 @@
+import { hashId } from "../utils/hash-id";
 import type { Decks, View } from "./types";
 
 export const CHURCH_ROOT = "/church";
@@ -6,7 +7,7 @@ const HOME: View = { kind: "deck", deck: "", index: 0 };
 /** Հին #-ով հասցեն (օր.՝ /church/rites#matagh) → նոր էջի հասցեն, եթե այդ մասն արդեն առանձին էջ է։ */
 export function newAddress(pathname: string, hash: string, decks: Decks) {
   if (!hash) return null;
-  const old = `${pathname}${decodeURIComponent(hash)}`;
+  const old = `${pathname}#${hashId(hash)}`;
   if (old === "/church/rites#burial") return "/church/remembrance";
   for (const { slug } of decks[""]) for (const slide of decks[slug]) if (slide.alias === old) return slide.to;
   return null;

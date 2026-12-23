@@ -2,6 +2,9 @@ import type { GuideFaq } from "./guides";
 
 export type GuideMore = { sections: { title: string; text: string }[]; faq: GuideFaq[]; sources: string[] };
 
+/** Վերնագրի վերջի կետը պետք չէ («Ի՞նչ են ասում Եկեղեցու հայրերը․»). բազմակետը մնում է։ */
+export const tidyTitle = (title: string) => title.trim().replace(/(?<![.․…])[.․։:]$/u, "").trim();
+
 /**
  * «Մանրամասն» տեքստը՝ մասերի բաժանված. «## Վերնագիր» տողը նոր մաս է, «? Հարց» տողը՝ նոր հարց
  * (պատասխանը՝ հաջորդ տողերը), «Աղբյուր. …» տողը՝ աղբյուր։ Առաջին վերնագրից առաջ եկած տեքստը՝ մաս առանց վերնագրի։

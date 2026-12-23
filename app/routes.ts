@@ -33,7 +33,6 @@ export default [
   route("api/psalm-timings", "routes/psalm-timings.ts"),
   route("api/psalm-audio/:number", "routes/psalm-audio-api.ts"),
   route("api/material-layout", "routes/material-layout-api.ts"),
-  route("api/etiquette-links", "routes/etiquette-links-api.ts"),
   route("api/church-search", "routes/church-search-api.ts"),
   route("api/church-v3-topic", "routes/church-v3-topic.ts"),
   route("api/church-index", "routes/church-index-api.ts"),
@@ -98,8 +97,6 @@ export default [
   route("admin/hymns", "routes/admin-hymns.tsx"),
   route("admin/church-audio/:id", "routes/admin-church-audio.ts"),
   // «Կարգեր և վարքեր» (app/data/church.ts, app/data/etiquette.ts)
-  route("church/v1", "routes/church-v1.tsx"), // փորձնական տարբերակ՝ մագաղաթով
-  route("church/v2", "routes/church-v2.tsx"), // փորձնական տարբերակ՝ կենաց ծառով
   route("church/v3/*", "routes/church-v3-old.ts"), // նոր դիզայնի փորձնական հասցեները՝ հիմնականին
   route("church/preview/:section", "routes/church-guide.tsx"), // սևագիր ուղեցույց՝ խմբագրի համար, պարզ էջով
   route("church-media/:file", "routes/church-media.ts"),

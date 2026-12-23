@@ -4,6 +4,7 @@ import { useChurchSearchSheet } from "../components/church-search";
 import { usePreloadChurchIndex } from "../components/church/search-hooks";
 import { SiteNav } from "../components/site-nav";
 import { AsksContent } from "./asks";
+import { useTitleFocus } from "./focus";
 import { FloatingHead, Head } from "./head";
 import { useDeckInput } from "./input";
 import { ListContent } from "./list";
@@ -41,6 +42,8 @@ export function Experience({ decks, moments, extras, topic, route }: { decks: De
   const { mode, director } = useStage({ decks, screen, settled, host, canvas });
   /** Հանգիստ էջ (ցանկ, թեմա, «Ի՞նչ անել»)՝ սովորական HTML, 3D-ն կանգնած է։ */
   const page = view.kind !== "deck" && !from;
+
+  useTitleFocus(!from && view.kind !== "read", screen.turn); // թեմայի էջը՝ reading.tsx
 
   const go = useCallback((to: View) => { void navigate(viewPath(to, decks)); }, [decks, navigate]);
   const show = useCallback((id: string | null) => { if (director.current) director.current.shown = id; }, [director]);

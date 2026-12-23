@@ -75,7 +75,6 @@
 - **`app/routes/client-error.ts`** — API. բրաուզերում եղած սխալների անանուն հաղորդումը։ Հասցե՝ `/api/client-error`։
 - **`app/routes/contact.tsx`** — «Կապ» էջը (էլ. հասցեներ, Telegram)։ Հասցե՝ `/kap`։
 - **`app/routes/content-version.ts`** — API. բովանդակության տարբերակը. հեռախոսը սրանով է իմանում, որ նոր նյութ կա։ Հասցե՝ `/api/content-version`։
-- **`app/routes/etiquette-links-api.ts`** — API. «Վարք եկեղեցում» կանոններին կցված հղումները (ադմին)։ Հասցե՝ `/api/etiquette-links`։
 - **`app/routes/etiquette-redirect.ts`** — Հին հասցեները (/etiquette) տանում է նոր տեղը։ Հասցե՝ `/etiquette`, `/etiquette/:topic`։
 - **`app/routes/glossary-api.ts`** — API. բառարանը բոլոր էջերի համար։ Հասցե՝ `/api/glossary`։
 - **`app/routes/help-media.ts`** — Օգնության տեսանյութերը R2-ից։ Հասցե՝ `/help-media/:file`։
@@ -209,7 +208,11 @@
 - **`app/data/private-letter.server.ts`** — Անձնական չատի երկրորդ կողմի կարգավորումը։ Օգտագործում են (2)՝ `data/private-chat.server.ts`, `routes/private-chat.tsx`. Աղյուսակներ՝ `account_links`, `app_users`, `site_settings`։
 - **`app/data/psalm-neighbors.server.ts`** — Նախորդ և հաջորդ սաղմոսը, սաղմոսը համարով գտնելը։ Օգտագործում են (2)՝ `data/material-page.server.ts`, `routes/psalm-audio-api.ts`. Աղյուսակներ՝ `library_materials`, `library_media`, `library_topics`, `material_attachments`։
 - **`app/data/publishers.server.ts`** — Telegram-ի հեղինակները, ադմինները, sync-ի վիճակը ադմինի էջի համար։ Օգտագործում են (1)՝ `routes/admin.tsx`. Աղյուսակներ՝ `admin_access`, `app_users`, `library_materials`, `library_post_authors`, `library_publishers`, `library_sources`, `library_sync_failures`, `library_sync_runs`։
-- **`app/data/questions.server.ts`** — «Հարց ու պատասխան»-ը բազայից և չգտնված որոնումները։ Օգտագործում են (6)՝ `church-v3/content.server.ts`, `data/church-index.server.ts`, `routes/admin-questions.tsx`, `routes/church-index-api.ts` և ևս 2. Աղյուսակներ՝ `guide_questions`, `question_submissions`, `search_misses`։
+- **`app/data/questions.server.ts`** — «Հարց ու պատասխան»-ը բազայից և չգտնված որոնումները։ Օգտագործում են (6)՝ `data/church-index.server.ts`, `routes/admin-questions.tsx`, `routes/church-index-api.ts`, `routes/church-questions.tsx` և ևս 2. Աղյուսակներ՝ `guide_questions`, `question_submissions`, `search_misses`։
+- **`app/data/reader-question.server.ts`** — Ընդունում է ընթերցողի հարցը, ստուգում, պահում, տեղեկացնում թիմին։
+- **`app/data/search-misses.server.ts`** — «Փնտրեցին ու չգտան» բառերը կեսգիշերին գրում է բազա (կանոնները՝ `app/utils/search-misses.ts`)։
+- **`app/church-v3/structure.tsx`** — «Եկեղեցու կառուցվածքը» էջը սպասքի սկզբունքով։
+- **`workers/app/church-pages.ts`** — Cloudflare-ի պահոցում «Կարգեր և վարքեր»-ի որ էջերը պահել։
 - **`app/data/reading-log.server.ts`** — «Կարդացել եմ / Լսել եմ» նշումները բազայում։ Օգտագործում են (4)՝ `data/material-page.server.ts`, `routes/poll-vote.ts`, `routes/reading-log.ts`, `routes/saved.tsx`. Աղյուսակներ՝ `library_materials`, `library_topics`, `reading_log`։
 - **`app/data/registered-notify.server.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (3)՝ `routes/auth-google-callback.ts`, `routes/auth-telegram.tsx`, `routes/telegram-session.ts`. Աղյուսակներ՝ `app_users`։
 - **`app/data/reminders.server.ts`** — Հիշեցումները բազայում և ուղարկելու ժամերը։ Օգտագործում են (2)՝ `routes/reminders.ts`, `workers/clock.ts`. Թեստ՝ `tests/reminders.test.ts`։
@@ -748,14 +751,6 @@
 - **`scripts/make-story-backgrounds.py`** — «Նկարով կիսվել»-ի ֆոները։
 - **`scripts/og-cards.ts`** — Նկարում է հղման նախադիտման քարտերը և դնում R2 (og-cards աշխատանք)։
 - **`scripts/optimize-videos.ts`** — Տեսանյութերի և ձայնագրությունների ավտոմատ սեղմում sync-ից հետո։ Աղյուսակներ՝ `church_audio`, `library_media`, `material_attachments`, `places`, `site_settings`, `video_optimizations`։
-- **`scripts/parchment3d/model/paper.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `scripts/parchment3d/model/scroll.ts`, `scripts/parchment3d/sprites-page.ts`։
-- **`scripts/parchment3d/model/ribbon.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `scripts/parchment3d/model/scroll.ts`։
-- **`scripts/parchment3d/model/scroll.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `scripts/parchment3d/sprites-page.ts`։
-- **`scripts/parchment3d/model/texture.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (3)՝ `scripts/parchment3d/model/paper.ts`, `scripts/parchment3d/model/scroll.ts`, `scripts/parchment3d/sprites-page.ts`։
-- **`scripts/parchment3d/render-sprites.mjs`** — ⚠ Բացատրություն դեռ չկա։
-- **`scripts/parchment3d/roller-gen.mjs`** — ⚠ Բացատրություն դեռ չկա։
-- **`scripts/parchment3d/seal.sculta`** — ⚠ Բացատրություն դեռ չկա։
-- **`scripts/parchment3d/sprites-page.ts`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/prepare-speech.mjs`** — Ձայնագրությունից խոսքի տարբերակ (բնօրինակը չի փոխում)։
 - **`scripts/qa-ui-fixture.py`** — Փորձնական տվյալներ էկրանի ստուգման համար։
 - **`scripts/qa-ui-smoke.mjs`** — Էկրանի հիմնական մասերի ավտոմատ ստուգում բրաուզերում։

@@ -148,12 +148,12 @@ export function measureLayout(stage: HTMLElement, height = stage.clientHeight) {
 /** Վերնագրերի ամենաերկար բառը (տառ). տառաչափը սրանից է, որ բոլոր վերնագրերը նույն չափի լինեն։ Թեստը ստուգում է։ */
 export const LONGEST_WORD = 17;
 
-/** Վերնագրի տառաչափը և տողի լայնությունը. ձախ եզրից մինչև նկար։ HTML վերնագիրն էլ սրանից է վերցնում (director, resize)։ */
-export function titleStyle({ width, height, upright, side, wide, plane, rem, hero, rest, words }: Layout) {
+/** Վերնագրի տառաչափը և տողի լայնությունը. ձախ եզրից մինչև նկար, իսկ թեմայի էջում (`page`, նկար չկա)՝ ամբողջ սյունակը։ HTML վերնագիրն էլ սրանից է վերցնում (director, resize)։ */
+export function titleStyle({ width, height, upright, side, wide, plane, rem, hero, rest, words }: Layout, page = false) {
   // Նույն վերնագիրը պիտի տեղավորվի և՛ սլայդում, և՛ ընթերցման էջում (նկարից ձախ)
   const room = upright ? words.width : Math.min(width / 2 + rest.x - plane.width * 0.32 - side, hero.left - rem * 2 - wide);
   const size = Math.min(titleCap(width, upright), height * 0.085, room / LONGEST_WORD / 0.64);
-  return { size, width: room, spacing: size * -0.015, lineHeight: size * 1.12 };
+  return { size, width: page ? width - wide * 2 : room, spacing: size * -0.015, lineHeight: size * 1.12 };
 }
 
 /** Վերնագրի վերևի ձախ անկյունը սլայդում և մյուս էջերում (`tall`՝ վերնագրի բարձրությունը)։ */

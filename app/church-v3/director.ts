@@ -12,6 +12,8 @@ import { runTransition, type Leaving } from "./transition";
 import type { Decks, View } from "./types";
 
 const IDLE_AFTER = 14_000;
+/** Մուտքի շարժումը՝ մեկ անգամ. բաժին վերադառնալիս նկարը միանգամից իր տեղում է։ */
+let entered = false;
 
 export class Director extends Moves {
   private sharp = new Sharpness();
@@ -42,10 +44,11 @@ export class Director extends Moves {
     this.resize();
     // Առաջին էկրանի բոլոր պատկերները պատրաստել հիմա, մինչև առաջին շարժումը
     for (const id of this.needs(view)) this.renderer?.warm(id);
-    if (view.kind === "deck" && !still) {
+    if (view.kind === "deck" && !still && !entered) {
       this.entering = 0;
       this.tweens.add(0, 1, 1300, EASE.enter, (value) => { this.entering = value; }, 120);
     }
+    entered = true;
     this.sync();
     this.paint(performance.now());
     this.wake();

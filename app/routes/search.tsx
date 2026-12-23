@@ -63,7 +63,7 @@ import { loadSearchIndex, rootSearchState, searchTitles, translateQuery } from "
 import { normalizeTelegramSearchText } from "../../shared/telegram-search";
 import { useChurchSearch } from "../components/church/search-hooks";
 import { Marked, rememberHit } from "../components/church/search-marks";
-import { recordMiss } from "../data/questions.server";
+import { recordMiss } from "../data/search-misses.server";
 import { buildSearchVocabulary, correctSearchQuery, type SearchCorrection, type SearchVocabulary } from "../../shared/search-correction";
 import { searchVocabulary } from "../data/search-correction.server";
 import { PLACE_KINDS, placeThumbUrl, type PlaceKind } from "../utils/places";
@@ -295,7 +295,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 
   const analyticsSecret = searchAnalyticsSecret(env);
   // «Ինչ էին փնտրում ու չգտան» (անանուն, միայն բառը)՝ ադմինում /admin/questions։
-  if (hasSearchQuery && scope === "library" && !categoryId && total === 0) await recordMiss(env.DB, resolvedQuery.normalized, "library").catch(() => null);
+  if (hasSearchQuery && scope === "library" && !categoryId && total === 0) await recordMiss(resolvedQuery.normalized, "library");
   if (hasSearchQuery && scope === "library" && analyticsSecret) {
     await recordSearchAggregate(
       env.DB,

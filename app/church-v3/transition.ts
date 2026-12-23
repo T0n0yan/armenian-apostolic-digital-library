@@ -55,7 +55,8 @@ export function runTransition(stage: Director, from: View, to: View, { scrolled 
     if (glide) tweens.add(stage.open, 1 - stage.open, FLY, EASE.plane, (value) => { stage.open = value; });
     else {
       if (stage.gone) tweens.add(1, 0, FADE_OUT, EASE.fade, (value) => { stage.gone = value; });
-      tweens.add(0, 1, FADE_IN[1], EASE.fade, (value) => { stage.come = value; }, FADE_IN[0] / (swift ? 2 : 1));
+      // Թեմայի վերնագիրը և տեքստը երևում են միասին, սովորական էջում (reading.tsx), 3D-ում վերնագիր չկա
+      if (to.kind !== "read") tweens.add(0, 1, FADE_IN[1], EASE.fade, (value) => { stage.come = value; }, FADE_IN[0] / (swift ? 2 : 1));
     }
     // Ժամաչափ, ոչ թե կադր. եթե ներդիրը թաքնված է, անցումը միևնույնն է կավարտվի։
     window.setTimeout(() => { if (!over && !stage.dead) { tweens.clear(); finish(true); stage.wake(); } }, tweens.left + 30);

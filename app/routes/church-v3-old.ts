@@ -8,7 +8,7 @@ export async function loader({ params }: Route.LoaderArgs) {
   const [section, page] = (params["*"] ?? "").split("/").filter(Boolean);
   if (!section || section === "when") throw redirect(section ? "/church/when" : "/church", 301);
   const { decks } = await loadFrame(env.DB);
-  const topic = decks[section]?.find((slide) => slide.to.split("/").pop() === page && !slide.out);
+  const topic = (Object.hasOwn(decks, section) ? decks[section] : []).find((slide) => slide.to.split("/").pop() === page && !slide.out);
   throw redirect(topic?.to ?? decks[""].find((slide) => slide.slug === section)?.to ?? "/church", 301);
 }
 

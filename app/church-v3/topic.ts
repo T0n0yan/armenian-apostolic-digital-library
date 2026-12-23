@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { useLocation } from "react-router";
+import { hashId } from "../utils/hash-id";
 import type { Extras, Topic } from "./types";
 
 /** Այն էջի տեքստը, որը եկել է սերվերից հասցեի հետ միասին (ուղիղ հղումով բացելիս)։ */
@@ -45,10 +46,12 @@ export function useAnchor(ready: boolean) {
   useEffect(() => {
     if (!ready || !hash) return;
     const timer = window.setTimeout(() => {
-      const target = document.getElementById(decodeURIComponent(hash.slice(1)));
+      const target = document.getElementById(hashId(hash));
       if (!target) return;
       const fold = target.closest("details");
       if (fold) fold.open = true;
+      const show = target.closest(".v3-structure"); // կառուցվածքի էջում մասը բացվում է տեղում, 3D-ի տակ
+      if (show) { show.scrollIntoView({ block: "start" }); return; }
       target.scrollIntoView({ block: fold && fold.offsetHeight < window.innerHeight * 0.7 ? "center" : "start" });
     }, 60);
     return () => window.clearTimeout(timer);

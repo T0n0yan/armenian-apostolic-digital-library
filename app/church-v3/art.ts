@@ -14,7 +14,7 @@ const FONT = '"Noto Serif Armenian", Georgia, serif';
 export const softPen = (canvas: HTMLCanvasElement) => canvas.getContext("2d", { willReadFrequently: true });
 
 export function paintTitle(canvas: HTMLCanvasElement, slide: Slide, layout: Layout, color: string, ratio: number): Art {
-  const { size, width, spacing, lineHeight } = titleStyle(layout);
+  const { size, width, spacing, lineHeight } = titleStyle(layout, slide.id.includes("/")); // «բաժին/համար»՝ թեմայի էջ
   const pen = softPen(canvas)!;
   const font = `700 ${size}px ${FONT}`;
   pen.font = font;

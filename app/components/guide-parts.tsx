@@ -62,7 +62,7 @@ function Flag() {
 function Frame({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="grid min-w-0 gap-1.5 rounded-button bg-[rgb(217_181_111/16%)] px-4 pt-3 pb-3.5">
-      <h4 className="m-0! text-sm! font-bold text-gold-bright!">{title}</h4>
+      <h3 className="m-0 text-sm font-bold text-gold-bright">{title}</h3>
       {children}
     </section>
   );

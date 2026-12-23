@@ -1,7 +1,7 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { Link } from "react-router";
-import { SourceText } from "../components/etiquette-ui";
+import { sourceName, sourceNote } from "../components/etiquette-ui";
 import { ShareButton } from "../components/share-button";
 import { GoLink, slideOf, type Go } from "./parts";
 import { nextRead, prevRead } from "./path";
@@ -39,7 +39,7 @@ export function Ending({ view, decks, go, sources, flagged, share }: { view: Vie
       <span className="v3-push" ref={line} aria-hidden="true" />
     </div>
     <div className="v3-end-note">
-      <p>{sources.length ? <>Աղբյուր. {sources.map((source, index) => <span key={source}>{index ? "; " : ""}<SourceText text={source} /></span>)}։ </> : null}Տեքստը՝ Հայ Առաքելական Եկեղեցու գրքերի հիման վրա։ {flagged ? "Դեռ չստուգված տեղերը նշված են «⚑ Ճշտել» նշանով։ " : ""}Ձեր դեպքի համար դիմեք ձեր ծխի քահանային։</p>
+      <p>{sources.length ? `Աղբյուր. ${sources.map(sourceName).join("; ")}։ ` : ""}{sourceNote(flagged)}</p>
       <span>{share ? <ShareButton className="v3-end-act" pageUrl={share} label exact /> : null}<Link className="v3-end-act" to="/kap">Գրեք մեզ</Link></span>
     </div>
   </nav>;
