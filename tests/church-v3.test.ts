@@ -146,7 +146,7 @@ test("v3. «Ի՞նչ անել, երբ…»-ի տողերը տանում են գ�
   }
 });
 
-test("v3. հեռախոսում նկարը կանգնած ուղիղ է, տեքստը՝ տակը, ներքևում՝ հաջորդի ծայրը", () => {
+test("v3. հեռախոսում թեք նկարը և տեքստը իրար չեն ծածկում, հարևանները երևում են", () => {
   for (const [w, h] of [[320, 568], [360, 600], [360, 800], [390, 844], [412, 915], [820, 1180]]) {
     const layout = layoutFor(w, h);
     const name = `${w}×${h}`;
@@ -158,10 +158,10 @@ test("v3. հեռախոսում նկարը կանգնած ուղիղ է, տեքս
       return { left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys) };
     };
     const now = box(0);
-    assert.ok(now.top >= layout.top && now.bottom < layout.words.top && now.left >= 15 && now.right <= w - 15, `${name} նկարը կոճակների և տեքստի արանքում է`);
-    assert.ok(layout.words.top + layout.words.height <= h - 40, `${name} տեքստը հաջորդ նկարի ծայրից վերև է`);
-    assert.ok(Math.abs(box(1).top - (h - PEEK)) < 1, `${name} հաջորդի ծայրը երևում է`);
-    assert.ok(box(-1).bottom < 0, `${name} նախորդը չի երևում`);
-    assert.ok(box(0.5).top > box(-0.5).bottom - h * 0.08, `${name} շարժվելիս նկարները իրար չեն ծածկում`);
+    assert.ok(now.top >= layout.top && now.bottom < layout.words.top && now.left >= 4 && now.right <= w - 4, `${name} նկարը կոճակների և տեքստի արանքում է`);
+    const end = layout.words.top + layout.words.height;
+    assert.ok(end <= h - 40 && box(1).top > end && box(1).top < h - PEEK / 2, `${name} հաջորդը երևում է տեքստից ներքև`);
+    assert.ok(box(-1).bottom > 20 && box(-1).bottom < now.top + 16, `${name} նախորդը երևում է վերևում`);
+    for (const at of [-1, -0.5, -0.2]) assert.ok(box(at + 1).top > box(at).bottom - 16, `${name} շարժվելիս նկարները իրար չեն ծածկում`);
   }
 });

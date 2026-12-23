@@ -5,7 +5,7 @@ export type Pose = { x: number; y: number; z: number; rx: number; ry: number; rz
 export type Layout = {
   width: number;
   height: number;
-  /** Հեռախոս (կանգնած). մեկ մեծ կանգնած նկար, տակը տեքստը։ */
+  /** Հեռախոս (կանգնած). հիմնական թեք նկարը, տակը տեքստը։ */
   upright: boolean;
   /** 1rem-ը px-ով (ընթերցողի տառաչափից է կախված)։ */
   rem: number;
@@ -37,9 +37,11 @@ export const sideOf = (width: number) => (width < 560 ? 16 : width < 960 ? 30 : 
 
 const ratio = PICTURE.height / PICTURE.width;
 
-/** Հեռախոսում նկարը կանգնած ուղիղ է, իսկ ճանապարհի մեջտեղում թեքվում ու կորանում է՝ ինչպես դեսկթոփում (`back`՝ որքան է հեռանում)։ */
-const SWING = { rx: -0.42, ry: -0.56, rz: -0.24, bend: 0.055, back: 0.12 };
-/** Հաջորդ նկարի ծայրը, որ երևում է էկրանի ներքևում (px)։ */
+/** Հեռախոսի նկարների թեքությունը՝ դեսկթոփինի մոտ կեսը։ Միշտ նույնն է՝ և՛ կանգնած, և՛ շարժվելիս (տիրոջ որոշում)։ */
+const TILT = { rx: -0.34, ry: -0.44, rz: -0.2, bend: 0.045 };
+/** Թեքված նկարի բարձրությունն էկրանին՝ իր լայնության համեմատ։ */
+const TALL = 0.68;
+/** Հաջորդ նկարի ծայրը, որ երևում է էկրանի ներքևում՝ առնվազն (px)։ */
 export const PEEK = 24;
 
 /** Բոլոր չափերը CSS px-ով են. 3D խորքը 0 կետում 1 միավորը = 1px, այդ պատճառով HTML-ն ու 3D-ն ճիշտ համընկնում են։ */
@@ -56,14 +58,18 @@ export function layoutFor(width: number, height: number, rem = 16, head = 17, fo
   const floor = height - (foot - 84);
   // Մեծ տառաչափի դեպքում տեքստը մեկ տող ավելի է
   const wordsHeight = rem * ((small ? 12.5 : 14) + (rem > 16 && width < rem * 21 ? 1.5 : 0));
-  const words = { top: floor - (width < rem * 24.3 ? 80 : 42) - wordsHeight, height: wordsHeight };
   const cardTop = top + rem * 0.6;
-  const free = Math.max(120, words.top - rem * (small ? 0.7 : 1.1) - cardTop);
-  const cardWidth = upright ? Math.min(width - side * 2, free / 0.7, 760) : plane.width;
-  const cardHeight = upright ? Math.min(free, cardWidth * 1.45) : plane.height;
-  const middle = cardTop + free / 2;
-  const card = { width: cardWidth, height: cardHeight, up: middle + cardHeight / 2 + 40, down: floor - PEEK - middle + cardHeight / 2 };
-  const rest: Pose = upright ? { ...flat, y: height / 2 - middle } : { ...tilt, x: width * 0.21, y: 0 };
+  const lowest = floor - (width < rem * 24.3 ? 80 : 42) - wordsHeight;
+  const free = Math.max(120, lowest - rem * (small ? 0.7 : 1.1) - cardTop);
+  const cardWidth = upright ? Math.min(width - side * 2, (free * 0.88) / TALL, 760) : plane.width;
+  const seen = cardWidth * TALL;
+  // Ազատ մնացած տեղը կիսում են նախորդ նկարը (վերևում) և հաջորդը (ներքևում)
+  const above = (free - seen) * 0.45;
+  const spare = free - seen - above;
+  const middle = cardTop + above + seen / 2;
+  const words = { top: lowest - spare, height: wordsHeight };
+  const card = { width: cardWidth, height: upright ? cardWidth * ratio : plane.height, up: seen + rem, down: floor - PEEK - spare + seen / 2 - middle };
+  const rest: Pose = upright ? { ...flat, ...TILT, x: cardWidth * -0.02, y: height / 2 - middle } : { ...tilt, x: width * 0.21, y: 0 };
   const start: Pose = upright ? rest : { ...rest, y: rest.y - height * 0.85, z: -height * 0.3, rx: -0.95, ry: -0.35, scale: 0.9 };
   const room = upright ? width - side * 2 : width / 2 + rest.x - plane.width * 0.32 - side;
   const wide = Math.min(room, (height * (upright ? 0.31 : 0.4)) / ratio);
@@ -73,13 +79,10 @@ export function layoutFor(width: number, height: number, rem = 16, head = 17, fo
   return { width, height, upright, rem, plane, gap: upright ? width : plane.height * 1.182, card, side, top, words, shelf, rest, start, stand, flat };
 }
 
-/** Հեռախոսի նկարի դիրքը. `away`՝ քանի նկար է հեռու հիմնականից (0՝ ուղիղ կանգնած, 1՝ ներքևում սպասում է, -1՝ վերևում արդեն չի երևում)։ */
-export function phonePose({ rest, card, height }: Layout, away: number): Pose {
-  const far = Math.abs(away);
-  // Աստիճանը՝ որ կանգնելուց առաջ վերջին փոքր թեքությունը չերկարի
-  const swing = Math.sin(Math.PI * clamp(far)) ** 1.5;
-  const y = away > 0 ? -card.down * far * (0.7 + 0.3 * far) : card.up * far * (0.3 + 0.7 * far);
-  return { ...rest, y: rest.y + y, z: -height * SWING.back * swing, rx: SWING.rx * swing, ry: SWING.ry * swing, rz: SWING.rz * swing, bend: SWING.bend * swing };
+/** Հեռախոսի նկարի դիրքը. `away`՝ քանի նկար է հեռու հիմնականից (1՝ ներքևում է, տեքստից հետո, -1՝ վերևում)։ Արագությունը հիմնականի տեղում նույնն է երկու կողմից։ */
+export function phonePose({ rest, card }: Layout, away: number): Pose {
+  const { up, down } = card;
+  return { ...rest, y: rest.y - (away > 0 ? up * away + (down - up) * away * away : up * away) };
 }
 
 /** Սլայդերի նկարի 1 միավորը (PICTURE-ի չափով) քանի px է։ */
