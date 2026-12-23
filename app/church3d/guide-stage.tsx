@@ -1,0 +1,88 @@
+// Եկեղեցու փոքր 3D մոդելը «Եկեղեցու կառուցվածքը» էջի կողքին. սեղմած մասին տեսախցիկը մի քիչ մոտենում է։
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ScanSearch } from "lucide-react";
+import { canvasButton, FullscreenButton } from "./canvas-tools";
+import { computeHotspots, defaultView, type Hotspot } from "./model";
+import type { ChurchScene } from "./scene";
+import { TEMPLATES } from "./templates";
+import "./guide-stage.css";
+
+type Props = { parts: { id: string; name: string }[]; part: string; closer: boolean; onPick: (id: string) => void; onWhole: () => void };
+type Look = "cutaway" | "outside";
+
+/** Ուղեցույցի մասը → կետը մոդելի վրա։ Չունեցողները («Տեսակները», «Խաչքար») ցույց են տալիս ամբողջ եկեղեցին դրսից։ */
+const SPOT: Record<string, string> = { altar: "khoran", bema: "bem", curtain: "varaguyr", dask: "das", atyan: "atyan", sacristy: "avandatun", font: "avazan", dome: "gmbet", narthex: "gavit", belfry: "zangakatun" };
+/** Որքան մոտենալ (մետր). մեծ մասերին՝ հեռվից, որ ամբողջը երևա։ */
+const NEAR: Record<string, number> = { altar: 19, dome: 22, narthex: 23, belfry: 20, sacristy: 18, curtain: 15 };
+
+export function GuideStage({ parts, part, closer, onPick, onWhole }: Props) {
+  const root = useRef<HTMLDivElement>(null);
+  const host = useRef<HTMLDivElement>(null);
+  const scene = useRef<ChurchScene | null>(null);
+  const [ready, setReady] = useState<"wait" | "on" | "none">("wait");
+  const [look, setLook] = useState<Look>("cutaway");
+  const { id: church } = TEMPLATES[0];
+  const spots = useMemo(() => {
+    const all = computeHotspots(TEMPLATES[0]);
+    return parts.flatMap(({ id, name }): Hotspot[] => {
+      const spot = all.find((item) => item.id === SPOT[id]);
+      return spot ? [{ ...spot, id, name, near: undefined, item: undefined }] : [];
+    });
+    // Մասերը նույն էջում չեն փոխվում
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [church]);
+  const latest = useRef(onPick);
+  useEffect(() => { latest.current = onPick; }, [onPick]);
+
+  useEffect(() => {
+    let live = true;
+    void import("./scene").then(({ createChurchScene, webglAvailable }) => {
+      if (!live || !host.current) return;
+      if (!webglAvailable()) { setReady("none"); return; }
+      scene.current = createChurchScene(host.current, { model: TEMPLATES[0], spots, calm: true, view: { mode: "cutaway", ...defaultView(TEMPLATES[0], "cutaway") }, onPick: (id) => latest.current(id) });
+      setReady("on");
+    }).catch(() => { if (live) setReady("none"); });
+    return () => { live = false; scene.current?.dispose(); scene.current = null; };
+  }, [spots]);
+
+  // Որ մասն են կարդում. կետը վառվում է, անունը երևում է, իսկ սեղմածին տեսախցիկը մոտենում է
+  useEffect(() => {
+    if (ready !== "on") return;
+    const timer = window.setTimeout(() => {
+      const spot = spots.find((item) => item.id === part);
+      const next: Look = spot ? (spot.view === "outside" ? "outside" : "cutaway") : closer ? "outside" : look;
+      const whole = defaultView(TEMPLATES[0], next);
+      scene.current?.select(part);
+      setLook(next);
+      if (!spot || !closer) { scene.current?.fly(next, whole.eye, whole.look); return; }
+      const [x, y, z] = spot.at;
+      const [dx, dy, dz] = [whole.eye[0] - x, whole.eye[1] - y, whole.eye[2] - z];
+      const near = (NEAR[part] ?? 13) / Math.hypot(dx, dy, dz);
+      scene.current?.fly(next, [x + dx * near, y + dy * near, z + dz * near], spot.at);
+    }, 120);
+    return () => window.clearTimeout(timer);
+    // `look`-ը միայն կարդում ենք. «Դրսից / Ներսից» կոճակն ինքն է տեսարանը փոխում
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [part, closer, ready, spots]);
+
+  const turn = (next: Look) => {
+    setLook(next);
+    onWhole();
+    const { eye, look: at } = defaultView(TEMPLATES[0], next);
+    scene.current?.fly(next, eye, at);
+  };
+  const free = useCallback((on: boolean) => scene.current?.setFree(on), []);
+  return <div className="guide-stage" ref={root} data-ready={ready}>
+    <div className="guide-stage-host" ref={host} role="img" aria-label="Եկեղեցու 3D մոդելը" />
+    {ready === "none" ? <p>Այս սարքը 3D մոդելը չի կարող ցույց տալ։</p> : null}
+    <div className="guide-stage-look" role="group" aria-label="Տեսք">
+      {(["outside", "cutaway"] as const).map((item) => <button key={item} type="button" aria-pressed={look === item} onClick={() => turn(item)}>{item === "outside" ? "Դրսից" : "Ներսից"}</button>)}
+    </div>
+    <div className="guide-stage-tools">
+      {closer ? <button type="button" className={canvasButton} onClick={onWhole} aria-label="Ցույց տալ ամբողջ եկեղեցին" title="Ցույց տալ ամբողջ եկեղեցին"><ScanSearch aria-hidden="true" size={17} /></button> : null}
+      <FullscreenButton target={root} onChange={free} />
+    </div>
+  </div>;
+}
+
+// Ինչ է անում այս ֆայլը. կանչում է app/church-v3/columns.tsx-ը (feat/church-design), երբ այս ճյուղը միացված է։
