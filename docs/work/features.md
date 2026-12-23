@@ -5,7 +5,7 @@
 Կանոն. ամեն ինչ նախ staging, production միայն տիրոջ խոսքով (CLAUDE.md)։ **Հիմա պռոդ ոչինչ չի գնում** (տիրոջ որոշում, 12-14)։
 Հերթականությունը (տիրոջ որոշում). Կարգեր և վարքեր → Սպասք → Պատարագամատույց → 3D եկեղեցիներ։
 
-- **Կարգերի նոր դիզայն** — `feat/church-design` (Կարգերի ճյուղի վրա), միայն staging։ Գաղափարներ → տիրոջ «այո» → քայլ առ քայլ։
+- **Կարգերի նոր դիզայն** — `feat/church-design` (Կարգերի ճյուղի վրա), staging `/church`։ Բոլոր էջերը ինտեգրված են (2026-12-23), սպասում է տիրոջ պատասխաններին։ Պռոդ՝ միայն տիրոջ խոսքով
 - **Կարգեր և վարքեր (վերամշակում)** — `feat/spiritual-guide`, միայն staging։ Աուդիտ (նկարներ), հետո քայլ առ քայլ տիրոջ հետ։
   2026-12-22. քայլ 1՝ միասնական տեսք (ChurchHero, 3 աստիճանի քարտեր, ծալված քայլեր, տառաչափ) staging-ում է։ Քայլ 2՝ «հետաքրքիր» դիզայն (տիրոջ հետ)։
 
@@ -65,6 +65,7 @@ Main-ից, միայն իր ֆայլերով + `claude/epic-dirac-eps7ml`-ի «ս
 - 2026-12-10 — Սաղմոսները իրար հետևից. 3 վրկ օղակ կոճակի շուրջը և «Հաջորդը՝ Սաղմոս N · Չեղարկել», ներքևի գոտում էլ, նույն նվագարկիչով (iPhone, կողպված էկրան), ⏮ ⏭ կողպված էկրանին։ Ճյուղ `feat/psalm-autoplay` → staging և production ([#255](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/255), [#257](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/257))։
 
 ## Կարևոր մյուսների համար
+- 2026-12-23 — Կարգեր և վարքեր. հին էջերի ֆայլերը (`church.tsx`, `church-section.tsx`, `church-guide-detail.tsx`, `church-calendar.tsx`, `church-questions.tsx`, `church-when*.tsx`, `etiquette*.tsx`) staging-ում այլևս չկան, նրանց տեղը `routes/church-v3.tsx` + `app/church-v3/` է։ Հասցեները նույնն են։ Բաժինը շարունակել `feat/church-design`-ից, ոչ թե `feat/spiritual-guide`-ից։
 - 2026-12-22 — «Տառաչափ» կարգավորումը (12–22px) staging-ում փոխում է ամբողջ կայքը, նաև 16-ից ներքև (`uiScale`, `feat/spiritual-guide`)։ Կոդում **px տառաչափ չգրել** (`text-[15px]`, `leading-[24px]`, CSS `font-size: 13px`). միայն սանդղակ կամ rem, այլապես տեքստը չի հետևի կարգավորմանը։ Px-ը rem դարձված է Կարգերի, Սպասքի, Պատարագամատույցի և 3D եկեղեցիների ճյուղերում։
 - 2026-12-21. Telegram-ը staging-ի բոտի token-ը մերժում է («Unauthorized»). staging-ից ոչ մի բոտի նամակ չի գնում (նաև գրանցման)։ Նոր token՝ Cloudflare-ում (Ինտեգրացիաներ)։ Արտաքին հղումների պահակի նամակը՝ `notifyOwner` (`telegram.server.ts`)։
 - 2026-12-21. Հեռախոսը (`public/sw.js`) նյութերի էջերը պահում է, մինչև `/api/offline-changes`-ը ասի, որ փոխվել են. Worker-ի պատասխանները կրում են `X-Content-Version`/`X-Build`։ Նոր հանրային էջի բաժին ավելացնելիս տես `keptUntilChanged` (`docs/ARCHITECTURE.md`, «Հեռախոսի քեշ»)։
