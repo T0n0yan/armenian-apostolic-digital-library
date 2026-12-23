@@ -1,6 +1,6 @@
 // v3-ի «ռեժիսորը». մեկ ժամացույցով շարժում է նկարները, վերնագիրը, տեքստը, քարտը և կետերը, որ դրանք երբեք իրարից չշեղվեն։
 import { paintArt, type ArtId, type ArtKind } from "./art";
-import { CREAM, readPalette, rgb, type Rgb } from "./color";
+import { CREAM, luminance, readPalette, rgb, type Rgb } from "./color";
 import { cardPlace, cardSize, frameOf, measureLayout, phonePose, RADIUS, titlePlace, titleStyle, wheelStep, type Layout, type Pose } from "./layout";
 import { changeWords, clamp, EASE, mix, smooth, stepSpring, wordAt, type Spring, type Word } from "./motion";
 import { depth, sectionIndex } from "./path";
@@ -144,11 +144,11 @@ export class Director {
     this.layout = this.measure();
     if (before.width !== width || before.height !== height || before.rem !== this.layout.rem) this.renderer?.keep((id) => id[0] === "p" && before.plane.width === this.layout.plane.width && before.card.width === this.layout.card.width && before.card.height === this.layout.card.height);
     this.fill = true;
-    const { plane, flat, side, top, upright, shelf, card, words } = this.layout;
+    const { plane, flat, side, top, upright, shelf, card, words, panel } = this.layout;
     const page = this.host.parentElement ?? this.host;
     const title = titleStyle(this.layout);
     const css = { "--w": width, "--h": height, "--pw": plane.width, "--ph": plane.height, "--fy": height / 2 - flat.y, "--side": side, "--tw": title.width, "--size": title.size, "--head-end": top,
-      "--lx": shelf.left, "--ly": shelf.top, "--lw": shelf.width, "--lh": shelf.height, "--lc": shelf.column, "--cw": card.width, "--ch": card.height, "--wy": words.top, "--wh": words.height, "--mid": height / 2 - this.layout.rest.y };
+      "--lx": shelf.left, "--ly": shelf.top, "--lw": shelf.width, "--lh": shelf.height, "--lc": shelf.column, "--cw": card.width, "--ch": card.height, "--wx": words.left, "--wy": words.top, "--ww": words.width, "--wh": words.height, "--wp": words.left - panel.left, "--mid": height / 2 - this.layout.rest.y };
     for (const [name, value] of Object.entries(css)) page.style.setProperty(name, `${value}px`);
     page.dataset.upright = String(upright);
     this.renderer?.resize(this.layout, this.ratio);
@@ -233,6 +233,8 @@ export class Director {
   /** Ո՞ր նկարի վրա է մատը (սլայդի համարը կամ null)։ */
   hit(x: number, y: number) {
     if (this.from || !this.renderer) return null;
+    const { upright, panel } = this.layout;
+    if (upright && y > panel.top && y < panel.top + panel.height) return null; // ապակու վրա սեղմելը նկարի վրա սեղմել չէ
     for (const [index, plane] of this.ribbon(this.view).entries()) {
       if (!plane) continue;
       const corners = planeCorners(this.layout, plane);
@@ -416,11 +418,7 @@ export class Director {
   /** Որքան է երևում `index` սլայդի տեքստը և որքան է շեղված. փոխվում է մեկ անգամ՝ միանգամից վերջնականին։ */
   private word(index: number, now: number) {
     const word = this.words.find((item) => item.index === index);
-    if (!word) return { alpha: 0, x: 0, y: 0 };
-    const { alpha, y } = wordAt(word, now);
-    // Հեռախոսում նկարն անցնում է տեքստի տեղով. տեքստը երևում է միայն, երբ իր նկարը գրեթե տեղում է
-    const near = this.layout.upright ? 1 - smooth(0.05, 0.22, Math.abs(index - this.spring("").value)) : 1;
-    return { alpha: alpha * near, x: 0, y };
+    return word ? { x: 0, ...wordAt(word, now) } : { alpha: 0, x: 0, y: 0 };
   }
 
   /** Սլայդի HTML-ը (տեքստ, կետեր)։ Միայն opacity և transform, ամեն տեքստը մեկ շերտ։ */
@@ -459,12 +457,12 @@ export class Director {
       const [read, list] = view.kind === "read" ? [view, from] : [from, view];
       planes = this.pair(this.decks[read.deck][read.index], this.section(list));
     }
-    return { under: [...old.under, ...fresh.under], planes, over: [...old.over, ...fresh.over] };
+    return { glass: old.glass ?? fresh.glass, under: [...old.under, ...fresh.under], planes, over: [...old.over, ...fresh.over], free: [...old.free, ...fresh.free] };
   }
 
   /** Մեկ էկրանի պատկերը. `alpha`՝ որքան է երևում, `shift`՝ վերնագրի շեղումը px-ով (անցման պահին)։ */
   private part(view: View, alpha: number, shift: number, now: number): Scene {
-    const scene: Scene = { under: [], planes: [], over: [] };
+    const scene: Scene = { glass: null, under: [], planes: [], over: [], free: [] };
     if (view.kind === "when" || alpha < 0.004) return scene;
     if (view.kind === "list") {
       const section = this.section(view);
@@ -486,7 +484,12 @@ export class Director {
       return word.alpha * alpha > 0.004 ? [this.title(kind, slide, kind === "o" ? cream : this.ink, "deck", word.alpha * alpha, word.x, shift + word.y)] : [];
     });
     const shown = planes.map((plane) => ({ ...plane, alpha: plane.alpha * alpha, along: [plane.along[0], plane.along[1] - (1 - alpha) * this.layout.gap * 0.12] as [number, number] }));
-    return { under: titles("s"), planes: shown, over: this.layout.upright ? [] : titles("o") };
+    if (!this.layout.upright) return { ...scene, under: titles("s"), planes: shown, over: titles("o") };
+    // Հեռախոս. վերնագիրը ապակու վրա է. բաժինը բացելիս ապակին մարում է, վերնագիրը նկարի հետ գնում է ցանկի տեղը
+    const night = luminance(this.palette.ink) > 0.5;
+    const enter = view === this.arriving ? this.entering : 1;
+    const seen = alpha * smooth(0.1, 0.7, enter) * (1 - smooth(0, 0.35, this.open));
+    return { ...scene, planes: shown, free: titles("s"), glass: { alpha: seen, tint: night ? [0.07, 0.04, 0.1, 0.34] : [0.99, 0.965, 0.91, 0.5], shine: night ? 0.7 : 1 } };
   }
 
   /** Մեկ ուղիղ կանգնած նկար (ցանկի կամ թեմայի էջում)։ */
@@ -512,7 +515,7 @@ export class Director {
     const { size } = titleStyle(this.layout);
     const place = titlePlace(this.layout, this.renderer?.tall(id) ?? size, size);
     const top = at === "deck" ? mix(place.deck, place.list - this.scroll, open) : at === "list" ? place.list - this.scroll : place.hero;
-    return { id, left: place.left + x, top: top + y, color, alpha, moving: x !== 0 || y !== 0 || this.tweens.length > 0 };
+    return { id, left: (at === "deck" ? mix(place.deckLeft, place.left, open) : place.left) + x, top: top + y, color, alpha, moving: x !== 0 || y !== 0 || this.tweens.length > 0 };
   }
 
   /** Փոքր քարտը (միայն դեսկթոփում), ամեն սլայդի հետ շրջվում է։ */
