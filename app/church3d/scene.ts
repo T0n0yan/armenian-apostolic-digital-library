@@ -8,7 +8,7 @@ import {
 } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { buildChurch, createMaterials } from "./build";
-import { candleSlot, computeHotspots, defaultView, edgesOf, insidePolygon, modelBounds, pointOnEdge, polygonOf, type ChurchModel, type Item, type Person, type Pt, type Role, type TourStep, type V3 } from "./model";
+import { candleSlot, computeHotspots, defaultView, edgesOf, insidePolygon, modelBounds, pointOnEdge, polygonOf, type ChurchModel, type Hotspot, type Item, type Person, type Pt, type Role, type TourStep, type V3 } from "./model";
 
 /** «walk»՝ ներսում քայլել (աչքի բարձրությունից), «cutaway»՝ վերևից (առանց տանիքի), «outside»՝ դրսից։ */
 export type ViewMode = "walk" | "cutaway" | "outside";
@@ -28,6 +28,10 @@ export type ChurchScene = {
   select(id: string | null): void;
   showTour(step: TourStep | null): void;
   reset(): void;
+  /** Սահուն տեղափոխել տեսախցիկը (ուղեցույցի էջում՝ մոտենալ սեղմած մասին և հետ գնալ)։ */
+  fly(mode: ViewMode, eye: V3, look: V3): void;
+  /** Ուղեցույցի էջում՝ թույլատրել մոտեցնելը և ազատ պտտելը (ամբողջ էկրանում)։ */
+  setFree(on: boolean): void;
   /** «Ներսից» ռեժիմում՝ մոտենալ կետին (մասի կամ պարագայի. պարագային՝ դիմացից)։ */
   approach(at: V3, item?: Item): void;
   dispose(): void;
@@ -156,6 +160,10 @@ export function createChurchScene(host: HTMLElement, options: {
   view?: { mode: ViewMode; eye: V3; look: V3 };
   /** Տեսարանը ինքն է փոխել ռեժիմը (օր.՝ դրսից դռան վրա սեղմելով մտավ ներս)։ */
   onModeChange?: (mode: ViewMode) => void;
+  /** Միայն այս կետերը (այլապես՝ եկեղեցու բոլոր կետերը)։ */
+  spots?: Hotspot[];
+  /** Տեսարանը տեքստի կողքին է. անիվը և մատի վեր-վար շարժումը ոլորում են էջը, մինչև setFree(true)։ */
+  calm?: boolean;
   /** Առաջին անգամ քայլել/նայել է (հուշումը թաքցնելու համար)։ */
   onWalkStart?: () => void;
 }): ChurchScene {
@@ -236,6 +244,11 @@ export function createChurchScene(host: HTMLElement, options: {
   controls.touches = { ONE: TOUCH.ROTATE, TWO: TOUCH.DOLLY_PAN };
   controls.mouseButtons = { LEFT: MOUSE.ROTATE, MIDDLE: MOUSE.DOLLY, RIGHT: MOUSE.PAN };
   const area = modelBounds(model);
+  const setFree = (on: boolean) => {
+    controls.enableZoom = controls.enablePan = on;
+    renderer.domElement.style.touchAction = overlay.style.touchAction = on ? "none" : "pan-y";
+    for (const { button } of dots) button.style.touchAction = overlay.style.touchAction;
+  };
   const clampTarget = () => {
     const t = controls.target;
     const margin = 4;
@@ -251,7 +264,7 @@ export function createChurchScene(host: HTMLElement, options: {
   // Խմբագրիչում կետերը չենք ցույց տալիս՝ որ պարագաները սեղմելիս չխանգարեն։
   if (options.edit) overlay.hidden = true;
   host.appendChild(overlay);
-  const dots = computeHotspots(model).map((spot) => {
+  const dots = (options.spots ?? computeHotspots(model)).map((spot) => {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "church3d-dot";
@@ -301,7 +314,7 @@ export function createChurchScene(host: HTMLElement, options: {
   window.addEventListener("pointercancel", onDotEnd);
   // Անիվը/թաչփեդի «pinch»-ը կետի վրա՝ նույնպես մոդելին (Chrome-ում pinch = ctrl+wheel), Safari-ի gesture-ը՝ արգելված։
   const onWheel = (event: WheelEvent) => {
-    if (event.target === canvas) return;
+    if (event.target === canvas || !controls.enableZoom) return;
     event.preventDefault();
     canvas.dispatchEvent(new WheelEvent("wheel", { deltaX: event.deltaX, deltaY: event.deltaY, deltaMode: event.deltaMode, ctrlKey: event.ctrlKey, clientX: event.clientX, clientY: event.clientY, bubbles: true, cancelable: true }));
   };
@@ -359,6 +372,30 @@ export function createChurchScene(host: HTMLElement, options: {
     controls.update();
     requestRender();
   }
+
+  // Սահուն թռիչք (ուղեցույցի էջում). մատով դիպչելիս կանգնում է
+  let flight = 0;
+  const stopFlight = () => { cancelAnimationFrame(flight); flight = 0; };
+  function fly(next: ViewMode, eye: V3, look: V3) {
+    stopFlight();
+    const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+    const change = next !== mode;
+    if (change) applyMode(next);
+    if (still || change) { focus(eye, look); return; }
+    const [from, to] = [camera.position.clone(), new Vector3(...eye)];
+    const [aimFrom, aimTo] = [controls.target.clone(), new Vector3(...look)];
+    const begin = performance.now();
+    const step = (now: number) => {
+      const t = Math.min(1, Math.max(0, (now - begin) / 900));
+      const ease = t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2;
+      camera.position.lerpVectors(from, to, ease);
+      controls.target.lerpVectors(aimFrom, aimTo, ease);
+      requestRender();
+      flight = t < 1 ? requestAnimationFrame(step) : 0;
+    };
+    flight = requestAnimationFrame(step);
+  }
+  host.addEventListener("pointerdown", stopFlight, { capture: true });
 
   // Բոցերի թրթռոց (տիրոջ թույլտվությամբ, 2026-11-26)՝ ~12 կադր/վրկ, միայն երբ 3D-ն էկրանին է, էջը բաց է,
   // ներսի տեսքն է, և հեռախոսում «քիչ շարժում» միացված չէ։ Մնացած ժամանակ ոչինչ չի նկարվում։
@@ -802,8 +839,11 @@ export function createChurchScene(host: HTMLElement, options: {
     home(start);
   }
   resize();
+  if (options.calm) setFree(false);
 
   return {
+    fly,
+    setFree,
     setMode(next) {
       if (next === mode) return;
       applyMode(next);
@@ -843,6 +883,8 @@ export function createChurchScene(host: HTMLElement, options: {
     dispose() {
       cancelAnimationFrame(frame);
       cancelAnimationFrame(anim);
+      stopFlight();
+      host.removeEventListener("pointerdown", stopFlight, { capture: true });
       window.clearTimeout(tick);
       canvas.removeEventListener("pointerdown", walkDown);
       canvas.removeEventListener("pointermove", walkMove);
