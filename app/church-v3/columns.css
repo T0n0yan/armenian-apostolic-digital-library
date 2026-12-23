@@ -25,6 +25,8 @@
 .v3-toc { position: relative; display: flex; gap: .4rem; overflow-x: auto; padding: .55rem; overscroll-behavior-x: contain; scrollbar-width: none; }
 .v3-toc::-webkit-scrollbar { display: none; }
 .v3-toc a { display: flex; min-height: 2.75rem; flex: none; align-items: center; gap: .6rem; padding: .2rem .85rem; border: 1px solid var(--edge); border-radius: 999px; color: var(--ink); font-size: .9375rem; font-weight: 600; line-height: 1.25; text-decoration: none; transition: background-color .2s, color .2s; }
+/* Ստեղնաշարի շրջանակը՝ տողի ներսում, որ քարտի եզրից դուրս չգա */
+.v3 .v3-toc a:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: -2px; border-radius: var(--radius-control); }
 .v3-toc a[aria-current] { border-color: transparent; background: linear-gradient(135deg, #e2c27e, #b07d2e); color: #2a1708; }
 .v3-toc i { display: none; }
 .v3-model { position: relative; overflow: hidden; height: 15.5rem; border-bottom: 1px solid var(--edge) !important; transition: height .3s ease-out; }
