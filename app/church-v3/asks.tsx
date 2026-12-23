@@ -14,6 +14,7 @@ import { onSummaryClick } from "../utils/smooth-details";
 import { useAnchor, useTopic } from "./topic";
 import { EditLink } from "./topics";
 import type { AsksTopic } from "./types";
+import "./when.css";
 
 /** «Չգտա՞ք․ հարցրեք»՝ ձևը կայքում (հարցը գնում է ադմինին) կամ Telegram բոտը։ */
 function AskBox() {

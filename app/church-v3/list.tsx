@@ -1,49 +1,18 @@
 import { ChevronDown, ChevronRight } from "lucide-react";
-import { useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useContext, useState } from "react";
 import { Link } from "react-router";
 import { TodayCard } from "../components/church-hub";
 import { EditTextLink } from "../components/edit-text-link";
 import { SourceNote } from "../components/etiquette-ui";
 import { TextWithLists } from "../components/text-with-lists";
 import { onSummaryClick } from "../utils/smooth-details";
-import { paintTitle } from "./art";
-import { measureLayout } from "./layout";
-import { GoLink, Picture, type Go } from "./parts";
+import { GoLink, Hero, Picture, type Go } from "./parts";
 import { sectionIndex, viewPath } from "./path";
 import { useFindFlash } from "../utils/find-flash";
-import { fontsReady, pictureFonts } from "./placeholder";
 import { Shared, useAnchor } from "./topic";
 import { EditLink } from "./topics";
 import type { Ask, Decks, Slide, View } from "./types";
-
-const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
-
-/** Վերնագիրը՝ նույն պատկերով, ինչ 3D-ում, որ փոխանցումը չերևա. իսկական h1-ը տակն է։ */
-function ShelfTitle({ slide }: { slide: Slide }) {
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const [ready, setReady] = useState(false);
-  useIsomorphicLayoutEffect(() => {
-    const stage = document.querySelector<HTMLElement>(".v3-stage");
-    if (!stage) return;
-    let width = 0;
-    let live = true;
-    const paint = () => {
-      if (!live || !canvas.current) return;
-      width = stage.clientWidth;
-      const ink = getComputedStyle(document.documentElement).getPropertyValue("--ink").trim();
-      const art = paintTitle(canvas.current, slide, measureLayout(stage), "s", ink, Math.min(3, window.devicePixelRatio || 1));
-      Object.assign(canvas.current.style, { width: `${art.width}px`, height: `${art.height}px`, left: `${-art.pad}px`, top: `${-art.pad}px` });
-      setReady(true);
-    };
-    if (fontsReady()) paint(); else void pictureFonts().then(paint);
-    const observer = new ResizeObserver(() => { if (width && width !== stage.clientWidth) paint(); });
-    observer.observe(stage);
-    const theme = new MutationObserver(paint);
-    theme.observe(document.documentElement, { attributeFilter: ["data-theme"] });
-    return () => { live = false; observer.disconnect(); theme.disconnect(); };
-  }, [slide]);
-  return <div className="v3-shelf-title"><canvas ref={canvas} aria-hidden="true" /><h1 className="v3-title" data-ghost={ready || undefined}>{slide.title}</h1></div>;
-}
+import "./list.css";
 
 const RowInner = ({ topic }: { topic: Slide }) => <>
   <b aria-hidden="true">{topic.letter}</b>
@@ -77,15 +46,8 @@ export function ListContent({ view, decks, go, live, onShow }: { view: View; dec
     setSeen((old) => ({ ids: old.ids.includes(index) ? old.ids : [...old.ids, index], now: index }));
     onShow(topics[index].id);
   };
-  return <div className="v3-list">
-    <div className="v3-shelf">
-      <div className="v3-shelf-figure">
-        <Picture slide={section} />
-        {seen.ids.map((index) => <Picture key={index} slide={topics[index]} className="v3-shelf-other" on={index === seen.now} />)}
-      </div>
-      <ShelfTitle slide={section} />
-      <p className="v3-text">{section.text}</p>
-    </div>
+  return <div className="v3-list" data-pick={seen.now !== null || undefined}>
+    <Hero slide={section} over={seen.ids.map((index) => <Picture key={index} slide={topics[index]} on={index === seen.now} />)} />
     <div className="v3-contents">
     {view.deck === "year" && shared ? <TodayCard today={shared.extras.today} /> : null}
     <ol className="v3-rows paper-card">

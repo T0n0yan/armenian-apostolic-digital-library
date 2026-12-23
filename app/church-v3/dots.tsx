@@ -1,15 +1,19 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import type { Slide } from "./types";
+import "./dots.css";
 
 /** Մատն այսքան պահելուց բացվում են անունները (մվրկ), սրանից շուտ շարժվեց՝ սովորական սքրոլ է։ */
 const HOLD = 170;
 /** input.ts-ի նույն սահմանը (px). կա՛մ սլայդն է քաշվում, կա՛մ անունն է ընտրվում, երկուսը միասին՝ երբեք։ */
 const STILL = 5;
 
+/** Հեռախոսի տեսքն է (layout.ts, upright)։ */
+const upright = (node: HTMLElement) => node.closest<HTMLElement>("[data-upright]")?.dataset.upright === "true";
+
 type Props = { deck: Slide[]; index: number; pick?: (index: number) => void; open: boolean; onOpen: (open: boolean) => void };
 
 /**
- * Սլայդերի կետերը։ Դեսկթոփում կետը սեղմում ես ու գնում։ Հեռախոսում կետերը միայն ցույց են տալիս.
+ * Սլայդերի կետերը։ Դեսկթոփում մկնիկը կետերին մոտեցնելիս բացվում են բաժինների անունները։ Հեռախոսում կետերը միայն ցույց են տալիս.
  * կպնելուց բացվում են բաժինների անունները, սահեցնում ես ու բաց թողնում ուզածիդ վրա։
  */
 export function Dots({ deck, index, pick, open, onOpen }: Props) {
@@ -42,7 +46,7 @@ export function Dots({ deck, index, pick, open, onOpen }: Props) {
     };
     const onDown = (event: PointerEvent) => {
       const target = event.target as HTMLElement;
-      if (!event.isPrimary || event.button || node.closest<HTMLElement>("[data-upright]")?.dataset.upright !== "true") return;
+      if (!event.isPrimary || event.button || !upright(node)) return;
       const inside = names.contains(target);
       const part = inside ? names : target.closest<HTMLElement>(".v3-dots");
       if (!part) return;
@@ -100,16 +104,26 @@ export function Dots({ deck, index, pick, open, onOpen }: Props) {
     return () => window.removeEventListener("keydown", onKey);
   }, [open, onOpen]);
 
-  const chosen = aim ?? index;
+  // Դեսկթոփ. մկնիկը կետերի վրա բացում է անունները, հեռանալիս՝ փակում (մի փոքր ուշացումով, որ չթարթի)
+  const wait = useRef(0);
+  useEffect(() => () => window.clearTimeout(wait.current), []);
+  const hover = (on: boolean) => (event: ReactPointerEvent<HTMLElement>) => {
+    if (event.pointerType !== "mouse" || upright(event.currentTarget)) return;
+    window.clearTimeout(wait.current);
+    if (!on) setAim(null);
+    if (on !== open) wait.current = window.setTimeout(() => live.current.onOpen(on), on ? 60 : 180);
+  };
+
+  const chosen = aim !== null && aim >= 0 ? aim : index;
   return <div className="v3-dial" ref={dial}>
     {open ? <button className="v3-shade" type="button" aria-label="Փակել բաժինների ցանկը" onClick={() => onOpen(false)} /> : null}
-    <nav className="v3-dots" aria-label="Սլայդեր" data-dial onClick={(event) => { if (event.currentTarget.closest<HTMLElement>("[data-upright]")?.dataset.upright === "true") onOpen(true); }}>
+    <nav className="v3-dots" aria-label="Սլայդեր" data-dial onPointerEnter={hover(true)} onPointerLeave={hover(false)} onClick={(event) => { if (upright(event.currentTarget)) onOpen(true); }}>
       {deck.map((item, at) => <button key={item.id} type="button" onClick={(event) => { event.stopPropagation(); pick?.(at); }} aria-label={item.title} aria-current={at === index ? "true" : undefined}><i data-dot /></button>)}
     </nav>
-    <div className="v3-names" ref={list} data-names data-dial role="group" aria-label="Բաժիններ" inert={!open}>
-      {deck.map((item, at) => <button key={item.id} type="button" onClick={() => { onOpen(false); pick?.(at); }} aria-current={at === index ? "true" : undefined} data-aim={at === chosen || undefined}><span>{item.title}</span><i /></button>)}
+    <div className="v3-names" ref={list} data-names data-dial role="group" aria-label="Բաժիններ" inert={!open} onPointerEnter={hover(true)} onPointerLeave={hover(false)}>
+      {deck.map((item, at) => <button key={item.id} type="button" onPointerEnter={(event) => { if (event.pointerType === "mouse") setAim(at); }} onClick={(event) => { if (upright(event.currentTarget)) onOpen(false); pick?.(at); }} aria-current={at === index ? "true" : undefined} data-aim={at === chosen || undefined}><span>{item.title}</span><i /></button>)}
     </div>
   </div>;
 }
 
-// Ինչ է անում այս ֆայլը. սլայդերի կետերը, հեռախոսում՝ «պահիր ու սահեցրու» անունների պատուհանով (դրա ապակին նկարում է glass.ts-ը)։
+// Ինչ է անում այս ֆայլը. սլայդերի կետերը և բաժինների անունների պատուհանը (հեռախոսում՝ «պահիր ու սահեցրու») (դրա ապակին նկարում է glass.ts-ը)։

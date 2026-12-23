@@ -1,14 +1,10 @@
 // «Կարգեր և վարքեր»-ի սլայդերը՝ կառուցված մեր 6 բաժնից (app/data/church-sections.ts)։
-// Ֆոնը և տեքստի գույները կայքինն են (color.ts, readPalette), այստեղ միայն ժամանակավոր նկարի գույնն է։
 import type { ChurchSection, ChurchSectionItem } from "../data/church-sections";
 import { churchSectionPath } from "../data/church-sections";
 import { inSituationList, situationHref, type Situation } from "../data/situations";
 import type { Guide } from "../utils/guides";
 import { newAddress, viewFromPath } from "./path";
 import type { Decks, Moment, Slide } from "./types";
-
-/** Ժամանակավոր «նկարների» գույները՝ մեր ոսկեգույնի և մանուշակագույնի շրջանակում, մինչև իսկական նկարները։ */
-export const PAINTS = ["#7d3c56", "#8f5f1c", "#5c326d", "#8a4a2c", "#5f5a2c", "#6b4a3a"];
 
 const letter = (index: number) => String.fromCharCode(0x531 + index);
 
@@ -36,13 +32,13 @@ export function buildDecks(sections: ChurchSection[], guides: Guide[] = []): Dec
     const items = [...section.items, ...restOfHome(section, guides)];
     decks[""].push({
       id: section.key, slug: section.key, title: section.title, text: section.intro, to: churchSectionPath(section.key),
-      paint: PAINTS[order % PAINTS.length], letter: letter(order), note: `${items.length} թեմա`,
+      letter: letter(order),
     });
     decks[section.key] = items.map((item, index): Slide => ({
       id: `${section.key}/${index}`, slug: "", title: item.title, text: item.text, to: pageAddress(item.to),
       ...(item.to.includes("#") ? { alias: item.to } : section.home && item.to.startsWith(`${section.home}/`) ? { alias: item.to.replace(/\/([^/]+)$/, "#$1") } : {}),
       ...(item.to.startsWith("/church/") ? {} : { out: true as const }),
-      paint: PAINTS[(index + order) % PAINTS.length], letter: letter(index), note: `${index + 1} / ${items.length}`,
+      letter: letter(index),
     }));
   });
   return decks;
@@ -61,4 +57,4 @@ export function buildMoments(situations: Situation[], decks: Decks): Moment[] {
   });
 }
 
-// Ինչ է անում այս ֆայլը. 6 բաժնից և նրանց թեմաներից սարքում է նոր դիզայնի սլայդերը (հասցեներ, ժամանակավոր նկարի գույն)։
+// Ինչ է անում այս ֆայլը. 6 բաժնից և նրանց թեմաներից սարքում է նոր դիզայնի սլայդերը (հասցեներ, տեքստեր)։
