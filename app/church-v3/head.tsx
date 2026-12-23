@@ -33,7 +33,7 @@ export function FloatingHead(props: Props & { title: string }) {
     const update = () => {
       queued = 0;
       const y = window.scrollY;
-      if (y < 160) setOn(false);
+      if (y < 160 || "jump" in document.documentElement.dataset) setOn(false);
       else if (Math.abs(y - before) > 6) setOn(y < before);
       if (Math.abs(y - before) > 6) before = y;
     };
