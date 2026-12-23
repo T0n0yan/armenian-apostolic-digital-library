@@ -13,8 +13,9 @@ import { parseGuideMore, tidyTitle } from "../utils/guide-more";
 import type { TextEdits } from "../utils/content-edits";
 import { onSummaryClick } from "../utils/smooth-details";
 import { CalendarText } from "./calendar";
-import { ChurchStage, Columns, type Section } from "./columns";
+import { Columns, type Section } from "./columns";
 import { detailParts } from "./detail-parts";
+import { hasStructureStage, Structure } from "./structure";
 import type { DetailTopic, GuideTopic, RulesTopic, SituationTopic, Slide, Topic } from "./types";
 
 const prose = "reading-body text-ink";
@@ -38,7 +39,7 @@ export function Folds({ items, id }: { items: { q: string; a: string }[]; id?: s
   </details>)}</div>;
 }
 
-/** Եկեղեցու մասերի կարճ անունները՝ ցանկում և 3D մոդելի վրա։ */
+/** Եկեղեցու մասերի կարճ անունները՝ շարքում և 3D մոդելի վրա։ */
 const SHORT: Record<string, string> = { types: "Տեսակները", altar: "Ավագ խորան", bema: "Բեմ", curtain: "Վարագույր", dask: "Դաս", atyan: "Ատյան", nave: "Նավ", sacristy: "Ավանդատուն", font: "Ավազան", dome: "Գմբեթ", narthex: "Գավիթ", belfry: "Զանգակատուն" };
 const DRAFT = "⚑ Ճշտել";
 /** «9. Կաթողիկոս» → «Կաթողիկոս» (համարը ցանկում է)։ */
@@ -95,7 +96,8 @@ function GuideText({ topic, slide }: { topic: GuideTopic; slide: Slide }) {
   const church = slug === "structure" && !single;
   const parts = single && blocks[0] ? pieces(blocks[0], draft, videos[blocks[0].id]) : blocks.map((block) => blockSection(block, slide.to, draft, videos[block.id]));
   const sections = [...parts.map((part) => church ? { ...part, name: SHORT[part.id] ?? part.name } : part), ...asks(topic.faq, "faq")];
-  return <Columns sections={sections} numbered={!single} stage={church ? ChurchStage : null} after={edit}
+  if (church && hasStructureStage) return <Structure sections={sections} typesText={blocks.find((block) => block.id === "types")?.text ?? ""} lead={<Lead value={topic.summary} />} after={edit} />;
+  return <Columns sections={sections} numbered={!single} after={edit}
     before={<><Lead value={topic.summary} />{topic.situations.map((item) => <SituationSteps key={item.id} item={item} />)}</>} />;
 }
 

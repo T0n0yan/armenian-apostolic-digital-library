@@ -1,4 +1,4 @@
-/* Թեմայի էջը. ձախում կպած սյունակը (մոդել, մասերի ցանկ), աջում՝ քարտերը։ Մինչև 960px՝ մեկ սյունակ, ձախինը վերևում */
+/* Թեմայի էջը. ձախում կպած սյունակը (մասերի ցանկ), աջում՝ քարտերը։ Մինչև 960px՝ մեկ սյունակ, ձախինը վերևում */
 .v3-columns { display: grid; gap: .75rem; align-items: start; }
 .v3-items { display: grid; min-width: 0; gap: .75rem; }
 .v3-item { min-width: 0; padding: 1.05rem 1.1rem 1.25rem; border-radius: var(--radius-card); transition: border-color .25s; }
@@ -24,7 +24,7 @@
 /* Մասերի ցանկը հեռախոսում՝ մեկ տող, որը մատով տանում են կողք */
 .v3-aside { position: sticky; top: calc(var(--top) + .5rem); z-index: 5; min-width: 0; pointer-events: none; transition: top .28s ease-out; }
 .v3-aside > div { overflow: hidden; border: 1px solid var(--edge); border-radius: var(--radius-card); background: var(--sheet-bg); box-shadow: 0 8px 26px rgb(20 8 24 / 12%); pointer-events: auto; }
-.v3-aside :is(.v3-model, .v3-toc) { border: 0; border-radius: 0; background: none; box-shadow: none; }
+.v3-aside .v3-toc { border: 0; border-radius: 0; background: none; box-shadow: none; }
 .v3-toc { position: relative; display: flex; gap: .4rem; overflow-x: auto; padding: .55rem; overscroll-behavior-x: contain; scrollbar-width: none; }
 .v3-toc::-webkit-scrollbar { display: none; }
 .v3-toc a { display: flex; min-height: 2.75rem; flex: none; align-items: center; gap: .6rem; padding: .2rem .85rem; border: 1px solid var(--edge); border-radius: 999px; color: var(--ink); font-size: .9375rem; font-weight: 600; line-height: 1.25; text-decoration: none; transition: background-color .2s, color .2s; }
@@ -32,11 +32,7 @@
 .v3 .v3-toc a:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: -2px; border-radius: var(--radius-control); }
 .v3-toc a[aria-current] { border-color: transparent; background: linear-gradient(135deg, #e2c27e, #b07d2e); color: #2a1708; }
 .v3-toc i { display: none; }
-.v3-model { position: relative; overflow: hidden; height: 15.5rem; border-bottom: 1px solid var(--edge) !important; transition: height .3s ease-out; }
-/* Կպած ժամանակ մոդելը մի քիչ ցածր է։ Սյունակի տեղը էջում չի փոխվում, որ տեքստը չցատկի (columns.tsx-ը դնում է data-stuck) */
-@media (max-width: 959.98px) { [data-stage] > .v3-aside { height: 19.5rem; } .v3-aside[data-stuck] .v3-model { height: 11.5rem; } }
 .v3-page { --jump: calc(var(--top) + 5.25rem); }
-.v3-columns[data-stage] { --jump: calc(var(--top) + 17rem); }
 .v3-item, .v3-columns [id] { scroll-margin-top: var(--jump); }
 .v3-float[data-on] ~ .v3-body .v3-aside { top: calc(var(--top) + 4.5rem); }
 
@@ -48,15 +44,15 @@
   .v3-item[data-rows] > :is(header, p), .v3-item[data-rows] .v3-rule > * { padding-inline: 1.5rem; }
   .v3-aside { top: 1.5rem; }
   .v3-aside > div { display: grid; overflow: visible; gap: .75rem; border: 0; border-radius: 0; background: none; box-shadow: none; }
-  .v3-aside :is(.v3-model, .v3-toc) { border: 1px solid var(--card-edge) !important; border-radius: var(--radius-card); background: var(--card-bg); }
-  .v3-aside .v3-model { overflow: hidden; height: min(23.5rem, 46vh); }
+  .v3-aside .v3-toc { border: 1px solid var(--card-edge) !important; border-radius: var(--radius-card); background: var(--card-bg); }
   .v3-toc { display: grid; max-height: calc(100vh - 3rem); align-content: start; gap: .1rem; overflow: hidden auto; padding: .5rem; overscroll-behavior: auto; }
   .v3-toc a { min-height: 2.6rem; padding: .3rem .75rem; border: 0; border-radius: var(--radius-control); font-weight: 500; }
   .v3-toc a:hover { background: rgb(176 125 46 / 8%); }
   .v3-toc a[aria-current] { background: rgb(217 181 111 / 26%); color: var(--gold-bright); font-weight: 700; }
   .v3-toc i { display: block; min-width: 1.2rem; color: var(--gold); font-size: .875rem; font-style: normal; font-weight: 700; }
-  .v3-columns[data-stage] .v3-toc { max-height: calc(100vh - min(23.5rem, 46vh) - 3.75rem); grid-template-columns: 1fr 1fr; gap: .1rem .25rem; }
-  .v3-page, .v3-columns[data-stage] { --jump: 1.5rem; }
+  .v3-page { --jump: 1.5rem; }
   .v3-float[data-on] ~ .v3-body .v3-aside { top: 5rem; }
 }
 @media (min-width: 1180px) { .v3-columns:has(> .v3-aside) { grid-template-columns: 27rem minmax(0, 1fr); } }
+
+/* Ինչ է անում այս ֆայլը. columns.tsx-ի ոճերը։ */
