@@ -1,4 +1,4 @@
-/* /church. բոլոր չափերը (--w, --h, --pw, --ph, --fy) դնում է director.ts-ը, որ HTML-ն ու 3D-ն համընկնեն */
+/* /church. բոլոր չափերը (--w … --fh) դնում է page-parts.ts-ը, որ HTML-ն ու 3D-ն համընկնեն */
 /* Ֆոն չկա. երևում է կայքի մագաղաթը (body), մութ ռեժիմում՝ մութ ֆոնը։ --side՝ կայքի սյունակի ձախ եզրը (layout.ts, sideOf) */
 /* Ֆոնը մեկն է բոլոր էջերի համար և կպած է էկրանին. առաջ ձգվում էր էջի երկարությամբ, ու ամեն էջ ուրիշ երանգ ուներ */
 body:has(.v3) { background: none; }
@@ -64,7 +64,7 @@ html:not([data-tg-fullscreen="true"]) body:has(.v3)::before { bottom: auto; heig
 .v3-hero > :last-child { grid-area: 1 / 1; min-width: 0; padding-top: .25rem; }
 .v3-hero .v3-text { min-height: 0; margin-top: .75rem; }
 [data-upright="true"] .v3-hero { grid-template-columns: minmax(0, 1fr); gap: 0; }
-[data-upright="true"] .v3-hero-art { grid-area: 1 / 1; width: var(--hw); }
+[data-upright="true"] .v3-hero-art { grid-area: 1 / 1; width: var(--hw); justify-self: center; }
 [data-upright="true"] .v3-hero > :last-child { grid-area: 2 / 1; padding-top: 1.25rem; }
 .v3-stage[data-mode="gl"] .v3-hero-art { visibility: hidden; }
 

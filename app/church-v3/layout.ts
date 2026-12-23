@@ -43,6 +43,9 @@ export const RADIUS = 22;
 /** Կայքի էջերի սյունակը (PageShell «content», 940px). այստեղից սկսվում է հետ կոճակը բոլոր էջերում։ */
 export const sideOf = (width: number) => (width < 560 ? 16 : width < 960 ? 30 : width / 2 - 428);
 
+/** Դեսկթոփի նկարի ամենամեծ լայնությունը. լայն էկրանում էլ տեքստն ու նկարը մնում են կայքի սյունակում, մեջտեղում (px)։ */
+const WIDEST = 660;
+
 const ratio = PICTURE.height / PICTURE.width;
 
 /** Հեռախոսի նկարների թեքությունը՝ դեսկթոփինի մոտ կեսը։ Միշտ նույնն է՝ և՛ կանգնած, և՛ շարժվելիս (տիրոջ որոշում)։ */
@@ -60,7 +63,7 @@ export function layoutFor(width: number, height: number, rem = 16, head = 17, fo
   const upright = width < 768 ? height > width * 1.05 : width / height < 0.95;
   const side = sideOf(width);
   const top = head + rem * 2.75;
-  const planeWidth = upright ? Math.min(width - side * 2, (height * 0.42) / ratio, 760) : Math.min(width * 0.46, (height * (height < 520 ? 0.52 : 0.62)) / ratio);
+  const planeWidth = upright ? Math.min(width - side * 2, (height * 0.42) / ratio, 760) : Math.min(width * 0.46, (height * (height < 520 ? 0.52 : 0.62)) / ratio, WIDEST);
   const plane = { width: planeWidth, height: planeWidth * ratio };
   const still = { z: 0, rx: 0, ry: 0, rz: 0, bend: 0 };
   const tilt = { z: -height * 0.07, rx: -0.556, ry: -0.84, rz: -0.393, bend: 0.045, scale: 1.073 };
@@ -95,11 +98,11 @@ export function layoutFor(width: number, height: number, rem = 16, head = 17, fo
   const wideRow = Math.min(44, (height - 32) / 6);
   const names = !upright ? { left: width - rem * 21.5, top: height / 2 - wideRow * 3 - 8, width: rem * 21, height: wideRow * 6 + 16, row: wideRow } : { left: panel.left + glassWidth - namesWidth, top: clamp(dots - namesHeight / 2, top + 8, lowest - 12 - namesHeight), width: namesWidth, height: namesHeight, row };
   const card = { width: cardWidth, height: upright ? cardWidth * ratio : plane.height, up: seen + air, down: panel.top + glassHeight - rem * TUCK + seen / 2 - middle };
-  const rest: Pose = upright ? { ...still, ...TILT, scale: 1, x: cardWidth * -0.02, y: height / 2 - middle } : { ...tilt, x: width * 0.21, y: 0 };
+  const rest: Pose = upright ? { ...still, ...TILT, scale: 1, x: cardWidth * -0.02, y: height / 2 - middle } : { ...tilt, x: Math.min(width * 0.21, WIDEST * 0.435), y: 0 };
   const start: Pose = upright ? rest : { ...rest, y: rest.y - height * 0.85, z: -height * 0.3, rx: -0.95, ry: -0.35, scale: 0.9 };
   const heroWidth = Math.min(...(upright ? [width - side * 2, (height * 0.31) / ratio] : [rem * 18, (width - side * 2) * 0.36, (height * 0.4) / ratio]));
   const heroTop = top + rem * (upright ? 0.75 : 1.5);
-  const hero = { left: upright ? side : width - side - heroWidth, top: heroTop, width: heroWidth, height: heroWidth * ratio, title: heroTop + (upright ? heroWidth * ratio + rem * 1.25 : rem * 0.25) };
+  const hero = { left: upright ? (width - heroWidth) / 2 : width - side - heroWidth, top: heroTop, width: heroWidth, height: heroWidth * ratio, title: heroTop + (upright ? heroWidth * ratio + rem * 1.25 : rem * 0.25) };
   const stand: Pose = { ...still, x: hero.left + heroWidth / 2 - width / 2, y: height / 2 - hero.top - hero.height / 2, scale: heroWidth / plane.width };
   const low = height <= 520; // նույն սահմանը, ինչ v3.css-ում
   const line = Math.min(titleCap(width, false), height * 0.085) * 1.12;
