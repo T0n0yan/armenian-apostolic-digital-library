@@ -45,9 +45,9 @@ export function PataragSearch({ open, onClose, rows, landmarks, partOf, onPick }
       {/* Փոքր պատուհան՝ պարունակության չափով, բայց ոչ ավելի, քան ստեղնաշարից վերև մնացած տեղը */}
       <div ref={panel} className="paper-sheet flex max-h-[min(84dvh,calc(var(--visible,100dvh)-var(--tg-inset-top,0px)-20px))] w-full max-w-[680px] flex-col overflow-hidden rounded-panel border transition duration-200 ease-out starting:-translate-y-2 starting:opacity-0">
         <div className="flex items-center gap-2 border-b border-edge p-2.5">
-          <label className="flex min-h-12 min-w-0 flex-1 items-center gap-2 rounded-button border border-edge bg-subtle px-3 focus-within:border-gold has-[input:focus-visible]:outline-none">
+          <label className="flex min-h-12 min-w-0 flex-1 items-center gap-2 rounded-button border border-edge bg-subtle px-3 focus-within:border-gold has-[input:focus-visible]:outline-none!">
             <Search aria-hidden="true" size={18} className="shrink-0 text-gold-bright" />
-            <input ref={input} className="min-w-0 flex-1 border-0 bg-transparent text-[1rem] text-ink outline-none focus-visible:outline-none placeholder:text-faint" type="search" inputMode="search" enterKeyHint="search"
+            <input ref={input} className="min-w-0 flex-1 border-0 bg-transparent text-[1rem] text-ink focus-visible:outline-none! placeholder:text-faint" type="search" inputMode="search" enterKeyHint="search"
               autoComplete="off" autoCorrect="off" spellCheck={false} lang="hy" placeholder="Որոնել. ողջույն, voghjuyn, Хайр мер…" value={query} onChange={(event) => setQuery(event.target.value)}
               onKeyDown={(event) => { if (event.key === "Enter" && hits[0]) onPick({ row: hits[0].row, field: hits[0].field }); }} aria-label="Որոնել" />
             {query ? <button type="button" className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-muted" onClick={() => { setQuery(""); input.current?.focus(); }} aria-label="Մաքրել"><X aria-hidden="true" size={16} /></button> : null}
