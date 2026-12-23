@@ -2,6 +2,7 @@ import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigation } from "react-router";
 
 import { isPsalmPagePath } from "../utils/material-path";
+import { useRevisit, useWarmRoutes } from "../utils/revisit";
 
 /**
  * A thin gold bar at the top while a page is loading, so a tap always shows that something is
@@ -17,6 +18,8 @@ export function NavigationProgress() {
   const navigation = useNavigation();
   const location = useLocation();
   const busy = navigation.state !== "idle";
+  useRevisit();
+  useWarmRoutes();
   const [progress, setProgress] = useState(0);
   const [visible, setVisible] = useState(false);
   // Only a move to another page (not a search on the same one, not sending a form) gets the outline.
