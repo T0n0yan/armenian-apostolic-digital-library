@@ -115,8 +115,9 @@ d['sapor'] = {'tex': '/vessels/sapor.webp', 'w': crop.width, 'h': crop.height, '
   'parts': [[[round(y - Y0, 1), round(rl, 1), round(cx - X0, 1), round(rr, 1)] for y, rl, cx, rr in arr]],
   'flats': [], 'open': True,
   # բերանի ձևը (տես viewer.ts, shapeJugLip). եզրի բարձրությունները՝ չափված նկարի վերևի եզրագծից
-  'lip': {'top': 92, 'neck': 237, 'neckR': 178, 'rim': [150, 90, 108], 'spout': 80, 'plain': 165, 'bead': 7}, 'handleTubes': [[[int(x - X0), int(y - Y0), round(float(r), 1)] for x, y, r in t] for t in tubes],
-  'handleSkin': [[int(x - X0), int(y - Y0)] for x, y in skin],
-  'handleBalls': [[int(x - X0), int(y - Y0), round(float(r), 1), int(u - X0)] for x, y, r, u in balls]}
+  'lip': {'top': 92, 'neck': 237, 'neckR': 178, 'rim': [150, 90, 108], 'spout': 80, 'plain': 165, 'bead': 7}, 
+  # կանթը՝ ձեռքով նրբացված (տերը 2026-12-23. նկարի հաստությամբ տգեղ էր)
+  'handleTubes': [[[409, 134, 19], [392, 100, 19.5], [354, 66, 21], [304, 45, 23], [240, 44, 24.5], [178, 66, 26], [127, 111, 26.5], [94, 172, 27], [79, 244, 27], [83, 322, 26.5], [105, 402, 25.5], [139, 478, 24], [177, 548, 23], [212, 612, 21.5], [241, 668, 20], [263, 716, 19], [282, 752, 19], [302, 776, 19]]],
+  'handleBalls': [[405, 136, 24], [292, 766, 27]]}
 json.dump(d, open(JS, 'w'), separators=(',', ':'))
 print('ok axis', ax, 'rows', len(arr), crop.size)

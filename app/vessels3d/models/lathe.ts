@@ -53,16 +53,12 @@ export async function buildLathe(bench: Bench, data: Lathe, tone: "silver" | "go
     root.add(new Mesh(geometry, photoMaterial(texture, { bumpScale: 0.8, envMapIntensity: 0.5 })));
   }
   if (data.handleTubes?.length) {
-    const handleMaterial = photoMaterial(texture, { bumpScale: 0.6, envMapIntensity: 0.55 });
+    // Մաքուր արծաթ, ոչ թե լուսանկարից. նկարի լույսն ու ստվերը բարակ կանթի վրա ալիքներ էին դառնում
+    const handleMaterial = new MeshStandardMaterial({ color: 0xb8b6af, metalness: 0.6, roughness: 0.38, envMapIntensity: 0.85 });
+    disposables.push(handleMaterial);
     const pieces = [
-      ...data.handleTubes.map((points) => tubeGeometry(points, data.axis, data.w, data.h, scale, bottom, 28, data.handleSkin)),
-      ...(data.handleBalls ?? []).map(([x, y, r, from = x]) => {
-        const ball = new SphereGeometry(r * scale, 32, 20);
-        ball.translate((x - data.axis) * scale, (bottom - y) * scale, 0);
-        const p = ball.attributes.position as BufferAttribute, uv = ball.attributes.uv as BufferAttribute;
-        for (let i = 0; i < p.count; i++) uv.setXY(i, (from + (p.getX(i) / scale + data.axis - x) * 0.78) / data.w, 1 - (y + (bottom - p.getY(i) / scale - y) * 0.78) / data.h);
-        return ball;
-      }),
+      ...data.handleTubes.map((points) => tubeGeometry(points, data.axis, scale, bottom)),
+      ...(data.handleBalls ?? []).map(([x, y, r]) => new SphereGeometry(r * scale, 32, 20).translate((x - data.axis) * scale, (bottom - y) * scale, 0)),
     ];
     for (const geometry of pieces) { disposables.push(geometry); root.add(new Mesh(geometry, handleMaterial)); }
   }

@@ -29,8 +29,8 @@ const remember = (next: VesselId) => {
 export function VesselsGallery({ edits }: { edits?: TextEdits }) {
   // Տիրոջ խմբագրումները (/admin/texts, «vessel:<key>»)
   const groups = useMemo(() => applyTextEdits(VESSEL_GROUPS, edits, "vessel:", (item) => item.key), [edits]);
-  const [groupKey, setGroupKey] = useState<VesselId>("burvar");
-  const [id, setId] = useState<VesselId>("burvar");
+  const [groupKey, setGroupKey] = useState<VesselId>(ALL[0].key);
+  const [id, setId] = useState<VesselId>(ALL[0].id);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const [spin, setSpin] = useState(true);
