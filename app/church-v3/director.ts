@@ -514,9 +514,10 @@ export class Director {
     const enter = view === this.arriving ? this.entering : 1;
     const seen = alpha * smooth(0.1, 0.7, enter) * (1 - smooth(0, 0.35, this.open));
     const shine = night ? 0.7 : 1;
-    const glass: Scene["glass"] = [{ box: this.layout.panel, alpha: seen, tint: night ? [0.07, 0.04, 0.1, 0.34] : [0.99, 0.965, 0.91, 0.5], shine }];
-    // Անունների ապակին ավելի խիտ է. հետևում վառ նկարն է, իսկ անունները պիտի հեշտ կարդացվեն
-    if (this.sheet > 0.004) glass.push({ box: this.layout.names, alpha: seen * this.sheet, tint: night ? [0.09, 0.045, 0.13, 0.66] : [0.98, 0.93, 0.83, 0.66], shine });
+    // Տեքստի և անունների ապակին նույնն է. նույն երանգ, նույն խտություն
+    const plate = { tint: (night ? [0.08, 0.045, 0.115, 0.5] : [0.985, 0.955, 0.89, 0.58]) as [number, number, number, number], shine };
+    const glass: Scene["glass"] = [{ box: this.layout.panel, alpha: seen, ...plate }];
+    if (this.sheet > 0.004) glass.push({ box: this.layout.names, alpha: seen * this.sheet, ...plate });
     return { ...scene, planes: shown, free: titles("s"), glass };
   }
 
