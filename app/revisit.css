@@ -1,6 +1,7 @@
 /* Արդեն տեսած էջը (html[data-revisit]) վերադառնալիս միանգամից է երևում, առաջին բացման շարժումները չեն կրկնվում։ */
 :root[data-revisit] .hero-rise,
-:root[data-revisit] li.animate-rise-in { animation: none; }
+:root[data-revisit] li.animate-rise-in,
+:root[data-revisit] .ti .ti-stroke { animation: none; }
 :root[data-revisit] .reveal-img { transition: none; }
 
 /* Ինչ է անում այս ֆայլը. app/utils/revisit.ts-ի դրած նշանով անջատում է կրկնվող շարժումները։ */
