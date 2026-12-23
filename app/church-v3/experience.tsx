@@ -30,6 +30,8 @@ export function Experience({ decks, moments, topic, route }: { decks: Decks; mom
   const [saved, setSaved] = useState<Record<string, number>>({});
   /** wait՝ մինչև շարժիչը պատրաստ լինի, plain՝ սարքը WebGL չունի։ */
   const [mode, setMode] = useState<"wait" | "gl" | "plain">("wait");
+  /** Հեռախոսում կետերից բացվող բաժինների անունները (dots.tsx)։ */
+  const [names, setNames] = useState(false);
   const host = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const director = useRef<Director | null>(null);
@@ -44,6 +46,7 @@ export function Experience({ decks, moments, topic, route }: { decks: Decks; mom
     const view = { ...route, index: arrivalIndex(screen.view, route, saved, decks) };
     setScreen({ view, from: screen.view, turn: screen.turn + 1, leave: leaveKind(screen.view, route, decks), at: window.scrollY });
     setSaved({ ...saved, [view.deck]: view.index });
+    setNames(false);
   }
 
   const { view, from, leave } = screen;
@@ -153,6 +156,14 @@ export function Experience({ decks, moments, topic, route }: { decks: Decks; mom
 
   const show = useCallback((id: string | null) => { if (director.current) director.current.shown = id; }, []);
 
+  const openNames = useCallback((on: boolean) => {
+    if (!director.current) return;
+    director.current.names(on);
+    setNames(on);
+  }, []);
+  /** Սլայդը շարժեցին. պատուհանը փակել։ */
+  const closeNames = () => { if (names) openNames(false); };
+
   const pick = useCallback((index: number) => {
     if (view.kind !== "deck") return;
     const at = Math.min(decks[view.deck].length - 1, Math.max(0, index));
@@ -168,10 +179,10 @@ export function Experience({ decks, moments, topic, route }: { decks: Decks; mom
     const upright = director.current?.layout.upright ?? false;
     return { axis: "both", mouse: upright };
   }, {
-    step: (by) => pick((director.current?.at ?? view.index) + by),
+    step: (by) => { closeNames(); pick((director.current?.at ?? view.index) + by); },
     land: (by) => pick((director.current?.at ?? view.index) + by),
-    pull: (units) => director.current?.scrollBy(units),
-    drag: (pixels) => director.current?.drag(pixels),
+    pull: (units) => { closeNames(); director.current?.scrollBy(units); },
+    drag: (pixels) => { closeNames(); director.current?.drag(pixels); },
     release: (speed) => { if (director.current) pick(director.current.release(speed)); },
     tap: (x, y) => {
       const at = director.current?.hit(x, y) ?? null;
@@ -202,7 +213,7 @@ export function Experience({ decks, moments, topic, route }: { decks: Decks; mom
       {mode === "plain" && (view.kind === "deck" || (from && view.kind === "read")) ? <div className="v3-plain" data-kind={view.kind}><Picture key={slideOf(view, decks).id} slide={slideOf(view, decks)} className="v3-figure" /></div> : null}
       <canvas ref={canvas} className="v3-canvas" aria-hidden="true" />
       {from && forward ? <Teaser view={from} decks={decks} go={go} picture={false} fade="out" /> : null}
-      {layers.map((layer) => <Front key={layer.id} view={layer.view} decks={decks} go={go} search={search.open} pick={layer.id === "all" ? pick : undefined} fade={layer.fade} inner={inside(layer.view)} plain={mode !== "gl"} />)}
+      {layers.map((layer) => <Front key={layer.id} view={layer.view} decks={decks} go={go} search={search.open} pick={layer.id === "all" ? pick : undefined} names={layer.id === "all" ? { open: names, set: openNames } : undefined} fade={layer.fade} inner={inside(layer.view)} plain={mode !== "gl"} />)}
     </div>
     {search.sheet}
     <SiteNav />

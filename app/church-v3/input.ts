@@ -78,7 +78,7 @@ export function useDeckInput(area: RefObject<HTMLElement | null>, active: boolea
     };
     const onClick = (event: MouseEvent) => {
       if (event.timeStamp - swiped < 350) { event.preventDefault(); event.stopPropagation(); return; }
-      if ((event.target as HTMLElement).closest("a, button")) return;
+      if ((event.target as HTMLElement).closest("a, button, [data-dial]")) return;
       live.current.handlers.tap(event.clientX, event.clientY);
     };
     const onLeave = () => live.current.handlers.hover(0, 0, false);

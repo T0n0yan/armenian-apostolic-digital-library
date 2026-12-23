@@ -1,8 +1,8 @@
-// Հեռախոսի տեքստի ապակին՝ WebGL-ով (CSS backdrop-filter-ը շարժման մեջ կտրտվում էր)։
+// Հեռախոսի ապակիները (տեքստինը և բաժինների անուններինը)՝ WebGL-ով (CSS backdrop-filter-ը շարժման մեջ կտրտվում էր)։
 import type { Layout } from "./layout";
 
-/** `tint`՝ ապակու երանգը և խտությունը, `shine`՝ եզրի փայլը։ */
-export type Glass = { alpha: number; tint: [number, number, number, number]; shine: number };
+/** `box`՝ տեղը էկրանին (px), `tint`՝ ապակու երանգը և խտությունը, `shine`՝ եզրի փայլը։ */
+export type Glass = { box: { left: number; top: number; width: number; height: number }; alpha: number; tint: [number, number, number, number]; shine: number };
 export type Program = { program: WebGLProgram; at: Record<string, WebGLUniformLocation | null> };
 type Build = (vertex: string, fragment: string, names: string[]) => Program | null;
 
@@ -78,7 +78,8 @@ export function createGlass(gl: WebGLRenderingContext, build: Build, count: numb
     /** `behind`՝ նկարում է այն, ինչ ապակու հետևում է։ */
     draw(glass: Glass, layout: Layout, behind: () => void) {
       if (glass.alpha < 0.004) return;
-      const { width, height, panel } = layout;
+      const { width, height } = layout;
+      const panel = glass.box;
       const canvas = gl.canvas;
       // Պատճենը էկրանի որակով է (փոքր պատճենից ապակու հետևը դողում էր), բայց նկարում ենք միայն ապակու տակի մասը
       const scale = Math.min(canvas.width / width, 2);
@@ -132,4 +133,4 @@ export function createGlass(gl: WebGLRenderingContext, build: Build, count: numb
   };
 }
 
-// Ինչ է անում այս ֆայլը. նկարում է հեռախոսի տեքստի ապակին (հետևի նկարը երևում է մի քիչ մշուշված)։
+// Ինչ է անում այս ֆայլը. նկարում է հեռախոսի ապակիները (հետևի նկարը երևում է մի քիչ մշուշված)։

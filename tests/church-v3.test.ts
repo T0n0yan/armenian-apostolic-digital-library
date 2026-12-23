@@ -165,3 +165,14 @@ test("v3. հեռախոսում ապակին թեք նկարը չի ծածկու�
     for (const at of [-1, -0.5, -0.2]) assert.ok(box(at + 1).top > box(at).bottom - 16, `${name} շարժվելիս նկարները իրար չեն ծածկում`);
   }
 });
+
+test("v3. հեռախոսում բաժինների անունները բացվում են տեքստի և վերևի կոճակների արանքում, մատի չափի տողերով", () => {
+  for (const [w, h, rem] of [[320, 568, 16], [360, 600, 16], [360, 780, 20], [390, 664, 16], [412, 804, 14], [430, 932, 16], [820, 1180, 16]]) {
+    const { names, dots, panel, top } = layoutFor(w, h, rem);
+    const name = `${w}×${h}, տառը ${rem}`;
+    assert.ok(names.top >= top && names.top + names.height <= panel.top - 11, `${name} պատուհանը տեքստը չի փակում`);
+    assert.ok(names.left >= 0 && names.left + names.width <= w - 9, `${name} եզրերը`);
+    assert.ok(names.row >= 28, `${name} տողը ${names.row.toFixed(0)} px է`);
+    assert.ok(dots + rem * 4.5 < panel.top, `${name} կետերը ապակուն չեն հասնում`);
+  }
+});

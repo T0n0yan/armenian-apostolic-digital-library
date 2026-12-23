@@ -9,8 +9,8 @@ type Rgb = readonly [number, number, number];
 export type Plane = { id: ArtId; size: { width: number; height: number }; crop: [number, number]; pose: Pose; along: [x: number, y: number]; turn: number; color: number; alpha: number; zoom: number; float: number; lit: number; radius: number };
 /** `moving`՝ շարժման մեջ է, տեղը կլորացնել պետք չէ (այլապես տառերը կցատկեն կետից կետ)։ */
 export type Label = { id: ArtId; left: number; top: number; color: Rgb; alpha: number; moving: boolean };
-/** Ներքևից վերև. `under`՝ նկարների տակ, `glass`՝ հեռախոսի ապակին (նկարների վրա), `over`՝ միայն նկարների վրա (եզրագիծը), `free`՝ ամեն ինչի վրա։ */
-export type Scene = { glass: Glass | null; under: Label[]; planes: Plane[]; over: Label[]; free: Label[] };
+/** Ներքևից վերև. `under`՝ նկարների տակ, `glass`՝ հեռախոսի ապակիները (նկարների վրա), `over`՝ միայն նկարների վրա (եզրագիծը), `free`՝ ամեն ինչի վրա։ */
+export type Scene = { glass: Glass[]; under: Label[]; planes: Plane[]; over: Label[]; free: Label[] };
 export type Frame = Scene & { pointer: [number, number]; light: number };
 
 const PLANE_VERTEX = `
@@ -273,9 +273,9 @@ export function createRenderer(canvas: HTMLCanvasElement, paint: (id: ArtId) => 
       gl.clear(gl.COLOR_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
       drawLabels(frame.under, layout, false);
       drawPlanes(frame.planes, layout, frame);
-      if (frame.glass) {
+      if (frame.glass.length) {
         gl.disable(gl.STENCIL_TEST);
-        glass?.draw(frame.glass, layout, () => drawPlanes(frame.planes, layout, frame));
+        for (const plate of frame.glass) glass?.draw(plate, layout, () => drawPlanes(frame.planes, layout, frame));
         gl.enable(gl.STENCIL_TEST);
       }
       drawLabels(frame.over, layout, true);

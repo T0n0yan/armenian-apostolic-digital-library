@@ -31,6 +31,10 @@ export class Director {
   /** HTML-ի մասերը, որոնք գնում են սլայդի հետ (տեքստեր, կետեր)։ */
   private texts: { node: HTMLElement; index: number; look: string }[] = [];
   private dots: HTMLElement[] = [];
+  /** Բաժինների անունների պատուհանը (dots.tsx). `sheet`՝ որքան է բացված (0-1). ապակին, անունները և կետերը մեկ ժամացույցով են։ */
+  private list: { names: HTMLElement; dots: HTMLElement } | null = null;
+  private sheet = 0;
+  private sheetTween: Tween | null = null;
   private tweens: Tween[] = [];
   private frameId = 0;
   private last = 0;
@@ -133,6 +137,8 @@ export class Director {
   sync() {
     this.texts = [...this.host.querySelectorAll<HTMLElement>("[data-slide]")].map((node) => ({ node, index: Number(node.dataset.slide), look: "?" }));
     this.dots = [...this.host.querySelectorAll<HTMLElement>("[data-dot]")];
+    const [names, dots] = [".v3-names", ".v3-dots"].map((name) => this.host.querySelector<HTMLElement>(name));
+    this.list = names && dots ? { names, dots } : null;
     this.apply();
   }
 
@@ -144,11 +150,11 @@ export class Director {
     this.layout = this.measure();
     if (before.width !== width || before.height !== height || before.rem !== this.layout.rem) this.renderer?.keep((id) => id[0] === "p" && before.plane.width === this.layout.plane.width && before.card.width === this.layout.card.width && before.card.height === this.layout.card.height);
     this.fill = true;
-    const { plane, flat, side, top, upright, shelf, card, words, panel } = this.layout;
+    const { plane, flat, side, top, upright, shelf, card, words, panel, dots, names } = this.layout;
     const page = this.host.parentElement ?? this.host;
     const title = titleStyle(this.layout);
     const css = { "--w": width, "--h": height, "--pw": plane.width, "--ph": plane.height, "--fy": height / 2 - flat.y, "--side": side, "--tw": title.width, "--size": title.size, "--head-end": top,
-      "--lx": shelf.left, "--ly": shelf.top, "--lw": shelf.width, "--lh": shelf.height, "--lc": shelf.column, "--cw": card.width, "--ch": card.height, "--wx": words.left, "--wy": words.top, "--ww": words.width, "--wh": words.height, "--wp": words.left - panel.left, "--mid": height / 2 - this.layout.rest.y };
+      "--lx": shelf.left, "--ly": shelf.top, "--lw": shelf.width, "--lh": shelf.height, "--lc": shelf.column, "--cw": card.width, "--ch": card.height, "--wx": words.left, "--wy": words.top, "--ww": words.width, "--wh": words.height, "--wp": words.left - panel.left, "--mid": height / 2 - this.layout.rest.y, "--dots": dots, "--nx": names.left, "--ny": names.top, "--nw": names.width, "--nh": names.height };
     for (const [name, value] of Object.entries(css)) page.style.setProperty(name, `${value}px`);
     page.dataset.upright = String(upright);
     this.renderer?.resize(this.layout, this.ratio);
@@ -219,6 +225,18 @@ export class Director {
     return clamp(near === this.index && Math.abs(speed) > FLICK ? near - Math.sign(speed) : near, 0, this.decks[""].length - 1);
   }
 
+  /** Բացել կամ փակել բաժինների անունները։ */
+  names(on: boolean) {
+    const to = on ? 1 : 0;
+    this.tweens = this.tweens.filter((tween) => tween !== this.sheetTween);
+    if (this.still) this.sheet = to;
+    else {
+      this.tween(this.sheet, to, on ? 220 : 160, EASE.fade, (value) => { this.sheet = value; });
+      this.sheetTween = this.tweens[this.tweens.length - 1];
+    }
+    this.touch();
+  }
+
   /** Քարտի անկյունը հիմա։ */
   private angle(now: number) { return mix(this.flip.from, this.flip.turns * Math.PI, EASE.flip(clamp((now - this.flip.at) / FLIP))); }
 
@@ -252,6 +270,7 @@ export class Director {
     this.cancel?.();
     const run = ++this.run;
     this.tweens = [];
+    this.sheet = 0;
     this.entering = 1;
     this.pulling = false;
     this.arriving = to;
@@ -436,6 +455,11 @@ export class Director {
     }
     const { value } = this.spring("");
     this.dots.forEach((dot, index) => { dot.style.opacity = (0.3 + 0.7 * clamp(1 - Math.abs(index - value))).toFixed(2); });
+    if (!this.list) return;
+    const { names, dots } = this.list;
+    names.style.visibility = this.sheet > 0.004 ? "visible" : "";
+    names.style.opacity = this.sheet > 0.004 ? this.sheet.toFixed(3) : "";
+    dots.style.opacity = this.sheet > 0.004 ? (1 - this.sheet).toFixed(3) : "";
   }
 
   private paint(now: number) {
@@ -457,12 +481,12 @@ export class Director {
       const [read, list] = view.kind === "read" ? [view, from] : [from, view];
       planes = this.pair(this.decks[read.deck][read.index], this.section(list));
     }
-    return { glass: old.glass ?? fresh.glass, under: [...old.under, ...fresh.under], planes, over: [...old.over, ...fresh.over], free: [...old.free, ...fresh.free] };
+    return { glass: [...old.glass, ...fresh.glass], under: [...old.under, ...fresh.under], planes, over: [...old.over, ...fresh.over], free: [...old.free, ...fresh.free] };
   }
 
   /** Մեկ էկրանի պատկերը. `alpha`՝ որքան է երևում, `shift`՝ վերնագրի շեղումը px-ով (անցման պահին)։ */
   private part(view: View, alpha: number, shift: number, now: number): Scene {
-    const scene: Scene = { glass: null, under: [], planes: [], over: [], free: [] };
+    const scene: Scene = { glass: [], under: [], planes: [], over: [], free: [] };
     if (view.kind === "when" || alpha < 0.004) return scene;
     if (view.kind === "list") {
       const section = this.section(view);
@@ -489,7 +513,11 @@ export class Director {
     const night = luminance(this.palette.ink) > 0.5;
     const enter = view === this.arriving ? this.entering : 1;
     const seen = alpha * smooth(0.1, 0.7, enter) * (1 - smooth(0, 0.35, this.open));
-    return { ...scene, planes: shown, free: titles("s"), glass: { alpha: seen, tint: night ? [0.07, 0.04, 0.1, 0.34] : [0.99, 0.965, 0.91, 0.5], shine: night ? 0.7 : 1 } };
+    const shine = night ? 0.7 : 1;
+    const glass: Scene["glass"] = [{ box: this.layout.panel, alpha: seen, tint: night ? [0.07, 0.04, 0.1, 0.34] : [0.99, 0.965, 0.91, 0.5], shine }];
+    // Անունների ապակին ավելի խիտ է. հետևում վառ նկարն է, իսկ անունները պիտի հեշտ կարդացվեն
+    if (this.sheet > 0.004) glass.push({ box: this.layout.names, alpha: seen * this.sheet, tint: night ? [0.09, 0.045, 0.13, 0.66] : [0.98, 0.93, 0.83, 0.66], shine });
+    return { ...scene, planes: shown, free: titles("s"), glass };
   }
 
   /** Մեկ ուղիղ կանգնած նկար (ցանկի կամ թեմայի էջում)։ */
