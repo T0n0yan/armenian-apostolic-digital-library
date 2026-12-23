@@ -1,5 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { Director } from "./director";
+import { measureLayout } from "./layout";
+import { placeCss } from "./page-parts";
 import { isPlain, sectionIndex, viewPath } from "./path";
 import { slideOf } from "./parts";
 import { onTheme } from "./color";
@@ -24,6 +26,8 @@ export function useStage({ decks, screen, settled, host, canvas }: { decks: Deck
   const path = viewPath(view, decks);
   const latest = useRef({ view, settled });
   useIsomorphicLayoutEffect(() => { latest.current = { view, settled }; });
+  // Տեքստի տեղը հաշվել անմիջապես, տառատեսակին ու 3D-ին չսպասելով. առաջ տեքստը նախ վերևում էր երևում, հետո ցատկում էր ներքև
+  useIsomorphicLayoutEffect(() => { if (host.current?.clientWidth) placeCss(host.current.parentElement ?? host.current, measureLayout(host.current)); }, [host]);
 
   useEffect(() => {
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
