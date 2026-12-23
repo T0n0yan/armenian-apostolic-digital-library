@@ -1,3 +1,4 @@
+import { hideQuestions } from "../app/utils/patarag-questions";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
@@ -51,3 +52,20 @@ test("Պատարագ. 5 գլխավոր մաս, նկարը՝ պահի սկզբո�
   assert.match(JSON.stringify(after("Ողջոյն")), /տուք միմեանց/u);
   assert.match(JSON.stringify(after("Սուրբ Հաղորդություն")), /Երկիւղի եւ հաւատով/u);
 });
+
+test("Պատարագի որոնում. «ծնկել», «կանգնել», «նստել» գտնում են նշանները", () => {
+  for (const [word, sign] of [["ծնկել", "↘"], ["նստել", "↓"], ["cnkel", "↘"]]) {
+    const [hit] = searchBook(index, word);
+    const row = saved.rows[hit.row];
+    assert.ok(row.k === "sign" && row.sign.includes(sign), word);
+  }
+  assert.ok(searchBook(index, "կանգնել").length > 10);
+});
+
+test("Պատարագ. ընթերցողին քահանայի հարցերի համարները չեն երևում", () => {
+  const shown = JSON.stringify(hideQuestions(saved.rows));
+  assert.doesNotMatch(shown, /⚑ (Հարց|սևագիր|«Րենական)/u);
+  assert.match(shown, /սովորաբար ասում է նա։"/u);
+});
+
+// Ինչ է անում այս ֆայլը. ստուգում է Պատարագամատույցի որոնումը, մասերը և որ ներքին նշումները ընթերցողին չեն երևում։

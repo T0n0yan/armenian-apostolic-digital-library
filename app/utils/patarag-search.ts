@@ -1,7 +1,7 @@
 // Պատարագամատույցի որոնում՝ ամբողջությամբ բրաուզերում (առանց սերվերի, ակնթարթային)։
 // Հասկանում է հայատառ (գրաբար և աշխարհաբար ուղղագրությամբ), լատինատառ (voghjuyn, qahana, xaxaxutyun),
 // ռուսատառ (аветаран), բառի սկիզբը և փոքր տառասխալները։
-import { type BookRow, type Landmark, type Para, WHO_LABEL } from "./patarag-book";
+import { type BookRow, type Landmark, type Para, SIGNS, WHO_LABEL } from "./patarag-book";
 
 /** Որ դաշտում է գտնվել. g՝ ցույց տրվող գրաբարը, full՝ աղոթքի ամբողջը (կայքում միայն սկիզբն է), a՝ աշխարհաբարը։ */
 export type SearchField = "g" | "full" | "a" | "title";
@@ -124,7 +124,7 @@ export function buildSearchIndex(rows: BookRow[], landmarks: Landmark[]): Entry[
       }
       add(index, "a", "say", paraText(row.a?.paras));
     } else if (row.k === "rubric") { add(index, "g", "note", row.g?.join(" ")); add(index, "a", "note", row.a?.join(" ")); }
-    else if (row.k === "explain") add(index, "a", "note", row.a);
+    else if (row.k === "explain" || row.k === "sign") add(index, row.k === "sign" ? "title" : "a", row.k === "sign" ? "moment" : "note", row.k === "sign" ? SIGNS[row.sign] : row.a);
     else if (row.k === "vary") add(index, "title", "note", `${row.title} ${row.a}`);
     else if (row.k === "image") add(index, "title", "note", row.caption);
   });
@@ -199,3 +199,5 @@ export function speakerOf(row: BookRow) {
   if (row.k !== "say" || row.who === "cont") return "";
   return row.bk?.l ?? (row.bk?.w ? WHO_LABEL.grabar[row.bk.w] : undefined) ?? row.g?.label ?? WHO_LABEL.grabar[row.who] ?? "";
 }
+
+// Ինչ է անում այս ֆայլը. Պատարագամատույցի որոնումը բրաուզերում (տեքստ, վերնագրեր, կանգնել/նստել/ծնկել նշանները). կանչում է components/patarag-search.tsx-ը։

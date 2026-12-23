@@ -51,7 +51,7 @@ export async function handle(request: Request, env: Env, context: ExecutionConte
         || isLibraryPath(page)
         || page === "/places" || page.startsWith("/places/")
         || isChurchPage(page)
-        || ["/mer-masin", "/kap", "/privacy"].includes(page)
+        || ["/mer-masin", "/kap", "/privacy", "/liturgy"].includes(page)
         || url.pathname.startsWith("/api/categories/")
         || url.pathname === "/api/search-page"
         || url.pathname === "/api/places-search"

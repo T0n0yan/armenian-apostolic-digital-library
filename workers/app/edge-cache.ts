@@ -1,5 +1,6 @@
 import { contentVersion } from "../../app/data/content-version.server";
 import { CHURCH_JSON, CHURCH_ROUTE } from "./church-pages";
+import { editorEnabled } from "../../app/data/patarag-book.server";
 import { CONTENT_VERSION_KEY } from "../../app/data/site-refresh.server";
 
 /**
@@ -13,6 +14,8 @@ const PUBLIC_DATA_ROUTES = new Set(["routes/home", "section", "routes/category",
 export function isPublicRouteData(url: URL) {
   if (!url.pathname.endsWith(".data")) return false;
   const routes = url.searchParams.get("_routes");
+  // Պատարագամատույցը ընթերցողին նույնն է. միայն որտեղ խմբագրիչը միացված է (staging), տերը այլ տարբերակ է տեսնում
+  if (routes === "routes/patarag") return !editorEnabled();
   return Boolean(routes) && routes!.split(",").every((id) => PUBLIC_DATA_ROUTES.has(id) || id === CHURCH_ROUTE);
 }
 
