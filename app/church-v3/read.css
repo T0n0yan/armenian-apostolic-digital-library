@@ -43,6 +43,14 @@ ul.v3-ol { list-style: disc; }
 .v3-end-note p { margin: 0; }
 .v3-end-note > span { display: flex; gap: 1.25rem; }
 .v3-end-act { display: inline-flex; min-height: 2.75rem; align-items: center; gap: .4rem; padding: 0; border: 0; background: none; color: var(--gold-bright); font-size: .875rem; font-weight: 700; text-decoration: none; white-space: nowrap; }
+/* Հեռախոսում սլաքը փոքր պիտակի կողքին է, որ երկար անունը («Հոգևորականների…») սլաքին չկպչի */
+@media (max-width: 559px) {
+  .v3-end-links > a { position: relative; align-items: flex-start; }
+  .v3-end-links > a > svg { position: absolute; top: 1.05rem; left: 1rem; }
+  .v3-end-links > a + a > svg { right: 1rem; left: auto; }
+  .v3-end-links small { padding-left: 1.6rem; }
+  .v3-end-links > a + a small { padding: 0 1.6rem 0 0; }
+}
 @media (min-width: 960px) {
   .v3-end-links > a { gap: 1rem; padding: 1.15rem 1.5rem; }
   .v3-end-links strong { font-size: 1.1875rem; }
