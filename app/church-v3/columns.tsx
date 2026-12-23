@@ -49,7 +49,7 @@ function useReading(ids: string[], aside: { current: HTMLElement | null }) {
       setNow(end && window.scrollY > 40 ? list[list.length - 1] : seen[seen.length - 1] ?? list[0]);
     };
     const onScroll = () => { queued ||= requestAnimationFrame(update); };
-    const free = () => { held.current = false; };
+    const free = () => { held.current = false; delete document.documentElement.dataset.jump; };
     const hands = ["wheel", "touchmove", "keydown"] as const;
     update();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -58,9 +58,11 @@ function useReading(ids: string[], aside: { current: HTMLElement | null }) {
       cancelAnimationFrame(queued);
       window.removeEventListener("scroll", onScroll);
       for (const name of hands) window.removeEventListener(name, free);
+      delete document.documentElement.dataset.jump;
     };
   }, [key, aside]);
-  const hold = useCallback((id: string) => { held.current = true; setNow(id); }, []);
+  // `data-jump`՝ էջն ինքն է գնում սեղմած մասին. լողացող վերևի տողը այդ պահին չի երևում (head.tsx)
+  const hold = useCallback((id: string) => { held.current = true; document.documentElement.dataset.jump = ""; setNow(id); }, []);
   return { now, hold, stuck };
 }
 
