@@ -41,7 +41,7 @@ export const VESSEL_GROUPS: VesselGroup[] = [
   { key: "nshkhar", title: "Նշխար", text: "Կլոր, անթթխմոր (բաղարջ) հաց՝ ընտիր ցորենի ալյուրից և միայն ջրով, առանց աղի և խմորիչի։ Պատարագի ժամանակ սրբագործվում և դառնում է Քրիստոսի Մարմինը. հավատացյալները հաղորդվում են գինու մեջ թաթախված նշխարով։ Մեկ հացը Եկեղեցու միության նշանն է (Ա Կորնթ. 10.17), իսկ անթթխմորը՝ հավատի մաքրության։ Վրան դրոշմվում է խաչ կամ Խաչելություն։",
     variants: [
       { id: "nshkhar", label: "Խաչով", thumb: "/vessels/thumbs/nshkhar.webp" },
-      { id: "nshkhar-khachelutyun", label: "Խաչելությամբ", thumb: "/vessels/thumbs/nshkhar-khachelutyun.webp" },
+      { id: "nshkhar-khachelutyun", label: "Խաչելությամբ", thumb: "/vessels/thumbs/nshkhar-khachelutyun.webp?v=2" },
     ] },
   { key: "grakal", title: "Գրակալ", text: "Գրքերի պատվանդան, որի վրա արարողությունների ժամանակ դրվում և կարդացվում են Ավետարանը, Ժամագիրքը, Ճաշոցը և Շարակնոցը։",
     variants: [{ id: "grakal", label: "Գրակալ", thumb: "/vessels/thumbs/grakal.webp" }] },

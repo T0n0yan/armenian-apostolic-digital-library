@@ -13,7 +13,8 @@ export type Banner = { tex: string; back: string; box: number[]; pole: number[];
 export type Paten = { tex: string; bottom: string; top: number[][]; under: number[][] };
 /** Օրհնության խաչ. թիթեղի եզրագիծը (պիքսելներով), բռնակը՝ պտտման մարմին, thick՝ թիթեղի հաստությունը։ */
 export type Cross = { tex: string; relief: string; w: number; h: number; axis: number; plateBottom: number; outline: number[][]; holes: number[][][]; parts: Rows[]; thick: number };
-export type Bread = { tex: string; back: string; relief: string; backRelief: string; w: number; h: number; outline: number[][] };
+/** Նշխար. lift՝ ռելիեֆի բարձրությունը (լայնության մասով), եթե սովորականից տարբեր է։ */
+export type Bread = { tex: string; back: string; relief: string; backRelief: string; w: number; h: number; outline: number[][]; lift?: number };
 /** Առջևի այն անկյունը, որտեղ նկարը ճշգրիտ է (ռադիան)։ */
 export const FRONT = (68 * Math.PI) / 180;
 /** Խաչվառի փայտը կտորից այսքան ետ է։ */
