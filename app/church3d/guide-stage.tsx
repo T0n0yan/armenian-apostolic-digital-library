@@ -13,7 +13,7 @@ type Look = "cutaway" | "outside";
 /** Ուղեցույցի մասը → կետը մոդելի վրա։ Չունեցողները («Տեսակները», «Խաչքար») ցույց են տալիս ամբողջ եկեղեցին դրսից։ */
 const SPOT: Record<string, string> = { altar: "khoran", bema: "bem", curtain: "varaguyr", dask: "das", atyan: "atyan", sacristy: "avandatun", font: "avazan", dome: "gmbet", narthex: "gavit", belfry: "zangakatun" };
 /** Որքան ցածր նայել կետից (մետր), որ մասն ինքը լինի մեջտեղում։ */
-const LOWER: Record<string, number> = { altar: 3.5, dome: 4 };
+const LOWER: Record<string, number> = { altar: 1.8, dome: 2.2 };
 /** Պատի հետևում գտնվողներին մոտենում ենք դիմացից, ոչ թե ընդհանուր տեսքի կողմից։ */
 const FRONT = new Set(["font"]);
 /** Որքան մոտենալ (մետր). մեծ մասերին՝ հեռվից, որ ամբողջը երևա։ */
