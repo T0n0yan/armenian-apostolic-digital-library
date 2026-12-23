@@ -76,6 +76,8 @@ export async function buildVessel(bench: Bench, id: VesselId) {
     case "kshots": case "chachanch": return (await import("./disk")).buildDisk(bench, id);
     case "nshkhar": case "nshkhar-khachelutyun": return (await import("./bread")).buildBread(bench, id);
     case "maghzma": return (await import("./paten")).buildPaten(bench);
+    case "tapanak": return (await import("./incense-boat")).buildIncenseBoat(bench);
+    case "geghard": return (await import("./lance")).buildLance(bench);
     case "khach": return (await import("./cross")).buildCross(bench);
     default: return (await import("./banner")).buildBanner(bench, ASSETS[id] as Banner);
   }

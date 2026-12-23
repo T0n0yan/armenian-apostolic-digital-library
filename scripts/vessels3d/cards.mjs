@@ -1,7 +1,8 @@
 // Սպասքի կիսվելու քարտերը (հղման նախադիտումը). public/og/vessels/<id>.jpg, 1200×630.
 // Առարկան՝ հենց կայքի 3D դիտիչից, ձախում՝ անունը։ Մոդելը փոխելուց հետո նորից աշխատեցնել.
 //   node scripts/vessels3d/cards.mjs http://localhost:5189 [id …]
-import { mkdirSync } from "node:fs";
+// THUMB=1՝ նաև ցանկի փոքր նկարը (public/vessels/thumbs/<id>.webp)։
+import { mkdirSync, writeFileSync } from "node:fs";
 import { chromium } from "playwright";
 
 const [site = "http://localhost:5173", ...only] = process.argv.slice(2);
@@ -28,7 +29,7 @@ const card = ({ title, note, shot }) => `<style>
   .site { position: absolute; left: 86px; bottom: 62px; font-size: 24px; color: rgb(243 230 204 / 75%); }
   .shot { position: absolute; right: 78px; top: 58px; width: 480px; height: 514px; object-fit: contain; object-position: center; filter: drop-shadow(0 18px 26px rgb(0 0 0 / 45%)); }
 </style><div class="card"><div class="frame"></div>
-  <div class="text"><i>Եկեղեցական սպասք</i><b>${title}</b>${note ? `<span>${note}</span>` : ""}<u></u></div>
+  <div class="text"><i>Սրբություններ և սպասք</i><b>${title}</b>${note ? `<span>${note}</span>` : ""}<u></u></div>
   <div class="site">Apostolic.am</div><img class="shot" src="${shot}" alt=""></div>`;
 
 /** Թափանցիկ եզրերը կտրել, որ առարկան քարտում մեծ լինի։ */
@@ -59,6 +60,15 @@ async function draw(id) {
   const style = await page.addStyleTag({ content: ALONE });
   await page.waitForTimeout(900);
   const shot = await trim(page, await page.screenshot({ omitBackground: true }));
+  if (process.env.THUMB) {
+    const small = await page.evaluate(async (source) => {
+      const image = new Image(); image.src = source; await image.decode();
+      const k = 180 / Math.max(image.width, image.height), canvas = Object.assign(document.createElement("canvas"), { width: Math.round(image.width * k), height: Math.round(image.height * k) });
+      const context = canvas.getContext("2d"); context.imageSmoothingQuality = "high"; context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL("image/webp", 0.9);
+    }, shot);
+    writeFileSync(`public/vessels/thumbs/${id}.webp`, Buffer.from(small.split(",")[1], "base64"));
+  }
   await style.evaluate((node) => node.remove());
   await page.setViewportSize({ width: 1200, height: 630 });
   await page.evaluate((html) => { document.body.innerHTML = html; }, card({ title, note, shot }));
@@ -69,7 +79,7 @@ async function draw(id) {
   console.log(id, title, note);
 }
 
-const ids = only.length ? only : ["burvar", "khach", "skih2", "masnatup2", "masnatup3", "aghavni", "maghzma", "kshots", "chachanch", "ashtanak", "khnkaman", "sapor", "nshkhar", "nshkhar-khachelutyun", "grakal",
+const ids = only.length ? only : ["burvar", "geghard", "khach", "skih2", "masnatup2", "masnatup3", "aghavni", "maghzma", "kshots", "chachanch", "ashtanak", "khnkaman", "tapanak", "sapor", "nshkhar", "nshkhar-khachelutyun", "grakal",
   "khachvar-khachelutyun", "khachvar-astvatsatsin", "khachvar-narekatsi"];
 // Երեքական միասին, որ համակարգիչը չծանրաբեռնվի
 const queue = [...ids];

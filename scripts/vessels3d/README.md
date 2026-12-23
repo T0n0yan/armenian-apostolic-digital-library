@@ -38,6 +38,8 @@ cd .. && .venv/bin/python -I scripts/vessels3d/build_assets.py work design/vesse
 Մասնատուփ «Գառն Աստծո»՝ `work/`-ից. `depth.py masnatup3-top 868`, հետո `python3 -I ../scripts/vessels3d/masnatup3.py ../design/vessels/sources ../public/vessels`։
 Նշխար Խաչելությամբ՝ `work/`-ից, `nshkhar.py`-ից հետո. `nshkhar2.py rect ../design/vessels/sources x x`, `depth.py nshkhar2-r 980 .` (նաև `nshkhar2-t0…t3 910 .`), `nshkhar2.py build ../design/vessels/sources ../public/vessels ../app/vessels3d/assets.json`։
 Գրակալ՝ `work/`-ից. `grakal.py rect …`, `depth.py grakal-board-r 728 .` (նաև `grakal-foot-r 1000 .`, `grakal-shelf-r 112 .`), `grakal.py build ../design/vessels/sources ../public/vessels ../app/vessels3d/grakal.json`։
+Սուրբ Գեղարդ՝ `geghard.py ../design/vessels/sources/geghard-sheet.jpg . ../public/vessels`, հետո `sculta eval --strict --scene --out ../public/vessels/geghard.glb geghard.sculta` (`npm i sculta-3d`)։
+Տապանակ՝ `tapanak.py ../public/vessels` (նկարները՝ `design/vessels/sources/tapanak-*.webp`, զարդերի կետերը հենց սցենարում են)։
 Եթե huggingface.co-ն փակ է, նույն մոդելը (Depth Anything V2 base, ONNX) կա GitHub-ում՝ `fabio-sim/Depth-Anything-ONNX`, v2.0.0։
 
 Խաչվառներ (նոր, 2026-12-16)՝ առանց դիմակների (ֆոնը մուգ, միագույն). `python3 -I scripts/vessels3d/khachvar2.py design/vessels/sources public/vessels app/vessels3d/assets.json` (numpy, scipy, pillow, opencv)։

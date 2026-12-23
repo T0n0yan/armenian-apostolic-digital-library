@@ -21,7 +21,7 @@ export const EDIT_GROUPS: EditGroup[] = [
     items: ETIQUETTE_TOPICS.filter((topic) => topic.status !== "soon").map((topic) => ({ id: topic.slug, title: topic.title, value: topic, page: `/church/etiquette/${topic.slug}` })),
   },
   {
-    prefix: "vessel:", title: "Եկեղեցական սպասք (3D քարտերը)",
+    prefix: "vessel:", title: "Սրբություններ և սպասք (3D քարտերը)",
     items: VESSEL_GROUPS.map((item) => ({ id: item.key, title: item.title, value: item, page: "/church/symbols" })),
   },
 ];

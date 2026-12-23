@@ -1,4 +1,4 @@
-// «Եկեղեցական սպասք՝ 3D». ցուցափեղկ «Խորհրդանիշներ և եկեղեցական առարկաներ» էջում (`/church/symbols`)։
+// «Սրբություններ և սպասք՝ 3D». ցուցափեղկ «Խորհրդանիշներ և եկեղեցական առարկաներ» էջում (`/church/symbols`)։
 // three.js-ը բեռնվում է միայն այստեղ (dynamic import), որ մնացած էջերը չծանրանան։
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "react-router";
@@ -14,7 +14,7 @@ import type { VesselViewer } from "./viewer";
 
 const share = "inline-flex w-fit items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[0.8125rem] font-semibold text-gold-bright hover:bg-[rgb(217_181_111/12%)]";
 /** Կափարիչով առարկաներ, որոնք բացվում են փակ վիճակում (բուրվառինը՝ բաց է)։ */
-const LID_CLOSED: VesselId[] = ["aghavni", "masnatup2", "masnatup3"];
+const LID_CLOSED: VesselId[] = ["aghavni", "masnatup2", "masnatup3", "tapanak"];
 const isVessel = (value: string | null): value is VesselId => !!value && VESSEL_GROUPS.some((item) => item.variants.some((variant) => variant.id === value));
 /** Բոլոր առարկաներն իրենց տարբերակներով, իրար հետևից (լիէկրանի նախորդ / հաջորդ)։ */
 const ALL = VESSEL_GROUPS.flatMap((item) => item.variants.map((variant) => ({ key: item.key, id: variant.id })));
@@ -79,7 +79,7 @@ export function VesselsGallery({ edits }: { edits?: TextEdits }) {
 
   return (
     <section className="mt-6 grid gap-2" aria-labelledby="vessels-3d">
-      <h2 className={groupTitle} id="vessels-3d">Եկեղեցական սպասք՝ 3D</h2>
+      <h2 className={groupTitle} id="vessels-3d">Սրբություններ և սպասք՝ 3D</h2>
       <div ref={cardRef} className="vessel-stage paper-card relative h-[min(50svh,440px)] min-h-[300px] min-[560px]:h-[min(68svh,600px)] min-[560px]:min-h-[360px] overflow-hidden">
         {failed ? (
           <img className="absolute inset-0 m-auto max-h-[90%] max-w-[90%] object-contain" src={variant.thumb} alt={group.title} />
@@ -143,5 +143,5 @@ export function VesselsGallery({ edits }: { edits?: TextEdits }) {
   );
 }
 
-// Ինչ է անում այս ֆայլը. «Եկեղեցական սպասք՝ 3D» ցուցափեղկը (/church/symbols)՝ 3D դիտիչ, առարկաների ցանկ, տարբերակներ, նկարագրություն,
+// Ինչ է անում այս ֆայլը. «Սրբություններ և սպասք՝ 3D» ցուցափեղկը (/church/symbols)՝ 3D դիտիչ, առարկաների ցանկ, տարբերակներ, նկարագրություն,
 // ընտրվածի հղումը (?item=) և «Կիսվել» կոճակը։ Կանչում է church-guide.tsx-ը։
