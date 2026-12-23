@@ -7,6 +7,8 @@ import "./columns.css";
 export type Section = {
   id: string;
   title: string;
+  /** Իսկական համարը (օր.՝ հոգևոր աստիճանը). երբ կա, ցանկում հերթական համարի փոխարեն այն է։ */
+  number?: string;
   /** Կարճ անունը ցանկում և մոդելի վրա։ */
   name: string;
   tag?: { label: string; canon: boolean };
@@ -81,6 +83,7 @@ export function Columns({ sections, numbered, stage: Stage, top, before, after, 
   sections: Section[]; numbered?: boolean; stage?: ComponentType<StageProps> | null; top?: ReactNode; before?: ReactNode; after?: ReactNode; aside?: ReactNode;
 }) {
   const side = useRef<HTMLElement>(null);
+  const ranked = sections.some((section) => section.number);
   const strip = useRef<HTMLElement>(null);
   const [closer, setCloser] = useState(false);
   const { now, hold, stuck } = useReading(sections.map((section) => section.id), side);
@@ -108,7 +111,7 @@ export function Columns({ sections, numbered, stage: Stage, top, before, after, 
       {top}
       {Stage ? <div className="v3-model paper-card"><Suspense fallback={null}><Stage parts={sections} part={now} closer={closer} onPick={open} onWhole={whole} /></Suspense></div> : null}
       <nav className="v3-toc paper-card" aria-label="Էջի մասերը" ref={strip}>
-        {sections.map(({ id, name }, index) => <a key={id} href={`#${id}`} aria-current={id === now || undefined} onClick={(event) => click(event, id)}>{numbered ? <i aria-hidden="true">{index + 1}</i> : null}<span>{name}</span></a>)}
+        {sections.map(({ id, name, number }, index) => <a key={id} href={`#${id}`} aria-current={id === now || undefined} onClick={(event) => click(event, id)}>{numbered ? <i aria-hidden="true">{ranked ? number : index + 1}</i> : null}<span>{name}</span></a>)}
       </nav>
     </div></aside> : aside ? <aside className="v3-aside v3-aside-art"><div>{aside}</div></aside> : null}
     <div className="v3-items">
