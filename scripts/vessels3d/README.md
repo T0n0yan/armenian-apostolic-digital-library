@@ -36,7 +36,7 @@ cd .. && .venv/bin/python -I scripts/vessels3d/build_assets.py work design/vesse
 (նկարները՝ masnatup2-front/back/bottom/top.jpg = 19/20/21/22)։
 
 Մասնատուփ «Գառն Աստծո»՝ `work/`-ից. `depth.py masnatup3-top 868`, հետո `python3 -I ../scripts/vessels3d/masnatup3.py ../design/vessels/sources ../public/vessels`։
-Նշխար Խաչելությամբ՝ `nshkhar.py`-ից հետո. `python3 -I scripts/vessels3d/nshkhar2.py design/vessels/sources public/vessels app/vessels3d/assets.json app/assets/og-fonts/NotoSerifArmenian-SemiBold.ttf`։
+Նշխար Խաչելությամբ՝ `work/`-ից, `nshkhar.py`-ից հետո. `nshkhar2.py rect ../design/vessels/sources x x`, `depth.py nshkhar2-r 980 .` (նաև `nshkhar2-t0…t3 910 .`), `nshkhar2.py build ../design/vessels/sources ../public/vessels ../app/vessels3d/assets.json`։
 Գրակալ՝ `work/`-ից. `grakal.py rect …`, `depth.py grakal-board-r 728 .` (նաև `grakal-foot-r 1000 .`, `grakal-shelf-r 112 .`), `grakal.py build ../design/vessels/sources ../public/vessels ../app/vessels3d/grakal.json`։
 Եթե huggingface.co-ն փակ է, նույն մոդելը (Depth Anything V2 base, ONNX) կա GitHub-ում՝ `fabio-sim/Depth-Anything-ONNX`, v2.0.0։
 

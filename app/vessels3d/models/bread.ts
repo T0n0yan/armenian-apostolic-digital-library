@@ -5,7 +5,7 @@ import { readGray } from "./pieces";
 import { type Bread, HEIGHT } from "./types";
 
 /**
- * Հաղորդության հաց (նշխար). խաչովի առջևը և հետևը (անցքերով)՝ իրական լուսանկարից, Խաչելությամբ առջևը՝ քանդակված (nshkhar2.py),
+ * Հաղորդության հաց (նշխար). խաչովի առջևը և հետևը (անցքերով)՝ իրական լուսանկարից, Խաչելությամբ առջևը՝ լուսանկարից հանված ռելիեֆով (nshkhar2.py),
  * ռելիեֆը՝ գագաթների տեղաշարժով, եզրը՝ նկարի եզրագծից, թեթև կորությամբ (ինչպես կողքի նկարներում)։
  */
 export async function buildBread(bench: Bench, id: "nshkhar" | "nshkhar-khachelutyun") {
@@ -14,7 +14,7 @@ export async function buildBread(bench: Bench, id: "nshkhar" | "nshkhar-khachelu
   const [front, back, rf, rb] = await Promise.all([loadTexture(data.tex), loadTexture(data.back), readGray(data.relief), readGray(data.backRelief)]);
   const scale = 1.8 / data.w;
   const width = data.w * scale, height = data.h * scale;
-  const thick = width * 0.06, relief = width * 0.03, holes = width * 0.012;
+  const thick = width * 0.06, relief = width * (data.lift ?? 0.03), holes = width * 0.012;
   const sample = (img: { data: Uint8ClampedArray; w: number; h: number }, u: number, v: number) => {
     const x = Math.min(img.w - 1, Math.max(0, Math.round(u * (img.w - 1))));
     const y = Math.min(img.h - 1, Math.max(0, Math.round((1 - v) * (img.h - 1))));
@@ -23,7 +23,7 @@ export async function buildBread(bench: Bench, id: "nshkhar" | "nshkhar-khachelu
   // Թեթև կորություն (կողքի նկարներում հացը մի քիչ ծռված է) և գմբեթ մեջտեղում։
   const bend = (x: number) => -0.05 * width * (x / (width / 2)) ** 2;
   const dome = (x: number, y: number) => Math.max(0, 1 - (x / (width / 2)) ** 2 - (y / (height / 2)) ** 2) * width * 0.012;
-  const seg = 220, segY = Math.round((seg * data.h) / data.w);
+  const seg = data.lift ? 360 : 220, segY = Math.round((seg * data.h) / data.w);
   const surface = (side: 1 | -1) => {
     const g = new PlaneGeometry(width, height, seg, segY);
     const p = g.attributes.position as BufferAttribute, uv = g.attributes.uv as BufferAttribute;
@@ -64,7 +64,7 @@ export async function buildBread(bench: Bench, id: "nshkhar" | "nshkhar-khachelu
         const len = Math.hypot(nx, ny) || 1; nx /= len; ny /= len;
         if (nx * P.x + ny * P.y < 0) { nx = -nx; ny = -ny; }
         // ծայրերում (առջև/հետև) եզրը մի քիչ մտնում է մակերեսի տակ, որ արանքի գիծ չերևա
-        const tuck = Math.abs(Math.sin(ang)) > 0.99 ? 0.985 : 1;
+        const tuck = Math.abs(Math.sin(ang)) > 0.99 ? (data.lift ? 0.96 : 0.985) : 1;
         const out = bulge * Math.cos(ang);
         const q = (k * (n + 1) + i) * 3;
         pos[q] = P.x * tuck + nx * out; pos[q + 1] = P.y * tuck + ny * out; pos[q + 2] = mid + half * Math.sin(ang) * (tuck < 1 ? 0.96 : 1) + bend(P.x);
