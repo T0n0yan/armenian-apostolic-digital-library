@@ -10,14 +10,17 @@ import "./guide-stage.css";
 type Props = { parts: { id: string; name: string }[]; part: string; closer: boolean; onPick: (id: string) => void; onWhole: () => void };
 type Look = "cutaway" | "outside";
 
-/** Ուղեցույցի մասը → կետը մոդելի վրա։ Չունեցողները («Տեսակները», «Խաչքար») ցույց են տալիս ամբողջ եկեղեցին դրսից։ */
-const SPOT: Record<string, string> = { altar: "khoran", bema: "bem", curtain: "varaguyr", dask: "das", atyan: "atyan", sacristy: "avandatun", font: "avazan", dome: "gmbet", narthex: "gavit", belfry: "zangakatun" };
+/**
+ * Ուղեցույցի մասը → կետը մոդելի վրա։ Չունեցողը («Տեսակները») ցույց է տալիս ամբողջ եկեղեցին դրսից։
+ * Երկու կետ ունեցողը (գմբեթ) նշված է և՛ դրսից, և՛ ներսից. ցանկից սեղմելիս բացվում է առաջինը։
+ */
+const SPOT: Record<string, string[]> = { altar: ["khoran"], bema: ["bem"], curtain: ["varaguyr"], dask: ["das"], atyan: ["atyan"], nave: ["nav"], sacristy: ["avandatun"], font: ["avazan"], dome: ["gmbet-durs", "gmbet"], narthex: ["gavit"], belfry: ["zangakatun"] };
 /** Որքան ցածր նայել կետից (մետր), որ մասն ինքը լինի մեջտեղում։ */
 const LOWER: Record<string, number> = { altar: 1.8, dome: 2.2 };
 /** Պատի հետևում գտնվողներին մոտենում ենք դիմացից, ոչ թե ընդհանուր տեսքի կողմից։ */
 const FRONT = new Set(["font"]);
 /** Որքան մոտենալ (մետր). մեծ մասերին՝ հեռվից, որ ամբողջը երևա։ */
-const NEAR: Record<string, number> = { altar: 19, dome: 22, narthex: 23, belfry: 20, sacristy: 18, curtain: 15, font: 6.5 };
+const NEAR: Record<string, number> = { altar: 19, dome: 24, nave: 17, narthex: 23, belfry: 20, sacristy: 18, curtain: 15, font: 6.5 };
 
 export function GuideStage({ parts, part, closer, onPick, onWhole }: Props) {
   const root = useRef<HTMLDivElement>(null);
@@ -28,15 +31,15 @@ export function GuideStage({ parts, part, closer, onPick, onWhole }: Props) {
   const { id: church } = TEMPLATES[0];
   const spots = useMemo(() => {
     const all = computeHotspots(TEMPLATES[0]);
-    return parts.flatMap(({ id, name }): Hotspot[] => {
-      const spot = all.find((item) => item.id === SPOT[id]);
-      return spot ? [{ ...spot, id, name, near: undefined, item: undefined }] : [];
-    });
+    return parts.flatMap(({ id, name }): Hotspot[] =>
+      (SPOT[id] ?? []).flatMap((kind) => all.filter((item) => item.id === kind)).map((spot) => ({ ...spot, id, name, near: undefined, item: undefined })));
     // Մասերը նույն էջում չեն փոխվում
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [church]);
+  /** Մոդելի վրա սեղմածը ցույց ենք տալիս այն տեսքից, որում մարդն արդեն է (գմբեթը՝ և՛ դրսից, և՛ ներսից)։ */
+  const stay = useRef<Look | null>(null);
   const latest = useRef(onPick);
-  useEffect(() => { latest.current = onPick; }, [onPick]);
+  useEffect(() => { latest.current = (id) => { stay.current = look; onPick(id); }; }, [onPick, look]);
 
   useEffect(() => {
     let live = true;
@@ -53,8 +56,10 @@ export function GuideStage({ parts, part, closer, onPick, onWhole }: Props) {
   useEffect(() => {
     if (ready !== "on") return;
     const timer = window.setTimeout(() => {
-      const spot = spots.find((item) => item.id === part);
-      const next: Look = spot ? (spot.view === "outside" ? "outside" : "cutaway") : closer ? "outside" : look;
+      const mine = spots.filter((item) => item.id === part), kept = stay.current;
+      const spot = mine.find((item) => (item.view === "outside" ? "outside" : "cutaway") === kept) ?? mine[0];
+      stay.current = null;
+      const next: Look = !closer && kept ? kept : spot ? (spot.view === "outside" ? "outside" : "cutaway") : closer ? "outside" : look;
       const whole = defaultView(TEMPLATES[0], next);
       scene.current?.select(part);
       setLook(next);
@@ -70,9 +75,11 @@ export function GuideStage({ parts, part, closer, onPick, onWhole }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [part, closer, ready, spots]);
 
+  /** Հեռանալ մասից՝ մնալով նույն տեսքում (կամ անցնելով ընտրածին)։ */
+  const back = (next: Look) => { if (closer) stay.current = next; onWhole(); };
   const turn = (next: Look) => {
     setLook(next);
-    onWhole();
+    back(next);
     const { eye, look: at } = defaultView(TEMPLATES[0], next);
     scene.current?.fly(next, eye, at);
   };
@@ -84,7 +91,7 @@ export function GuideStage({ parts, part, closer, onPick, onWhole }: Props) {
       {(["outside", "cutaway"] as const).map((item) => <button key={item} type="button" aria-pressed={look === item} onClick={() => turn(item)}>{item === "outside" ? "Դրսից" : "Ներսից"}</button>)}
     </div>
     <div className="guide-stage-tools">
-      {closer ? <button type="button" className={canvasButton} onClick={onWhole} aria-label="Ցույց տալ ամբողջ եկեղեցին" title="Ցույց տալ ամբողջ եկեղեցին"><ScanSearch aria-hidden="true" size={17} /></button> : null}
+      {closer ? <button type="button" className={canvasButton} onClick={() => back(look)} aria-label="Ցույց տալ ամբողջ եկեղեցին" title="Ցույց տալ ամբողջ եկեղեցին"><ScanSearch aria-hidden="true" size={17} /></button> : null}
       <FullscreenButton target={root} onChange={free} />
     </div>
   </div>;
