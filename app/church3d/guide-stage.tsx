@@ -12,8 +12,12 @@ type Look = "cutaway" | "outside";
 
 /** Ուղեցույցի մասը → կետը մոդելի վրա։ Չունեցողները («Տեսակները», «Խաչքար») ցույց են տալիս ամբողջ եկեղեցին դրսից։ */
 const SPOT: Record<string, string> = { altar: "khoran", bema: "bem", curtain: "varaguyr", dask: "das", atyan: "atyan", sacristy: "avandatun", font: "avazan", dome: "gmbet", narthex: "gavit", belfry: "zangakatun" };
+/** Որքան ցածր նայել կետից (մետր), որ մասն ինքը լինի մեջտեղում։ */
+const LOWER: Record<string, number> = { altar: 3.5, dome: 4 };
+/** Պատի հետևում գտնվողներին մոտենում ենք դիմացից, ոչ թե ընդհանուր տեսքի կողմից։ */
+const FRONT = new Set(["font"]);
 /** Որքան մոտենալ (մետր). մեծ մասերին՝ հեռվից, որ ամբողջը երևա։ */
-const NEAR: Record<string, number> = { altar: 19, dome: 22, narthex: 23, belfry: 20, sacristy: 18, curtain: 15 };
+const NEAR: Record<string, number> = { altar: 19, dome: 22, narthex: 23, belfry: 20, sacristy: 18, curtain: 15, font: 6.5 };
 
 export function GuideStage({ parts, part, closer, onPick, onWhole }: Props) {
   const root = useRef<HTMLDivElement>(null);
@@ -55,10 +59,11 @@ export function GuideStage({ parts, part, closer, onPick, onWhole }: Props) {
       scene.current?.select(part);
       setLook(next);
       if (!spot || !closer) { scene.current?.fly(next, whole.eye, whole.look); return; }
-      const [x, y, z] = spot.at;
-      const [dx, dy, dz] = [whole.eye[0] - x, whole.eye[1] - y, whole.eye[2] - z];
+      const [x, y, z] = [spot.at[0], spot.at[1] - (LOWER[part] ?? 0), spot.at[2]];
+      const from = FRONT.has(part) ? spot.eye : whole.eye;
+      const [dx, dy, dz] = [from[0] - x, from[1] - y, from[2] - z];
       const near = (NEAR[part] ?? 13) / Math.hypot(dx, dy, dz);
-      scene.current?.fly(next, [x + dx * near, y + dy * near, z + dz * near], spot.at);
+      scene.current?.fly(next, [x + dx * near, y + dy * near, z + dz * near], [x, y, z]);
     }, 120);
     return () => window.clearTimeout(timer);
     // `look`-ը միայն կարդում ենք. «Դրսից / Ներսից» կոճակն ինքն է տեսարանը փոխում
