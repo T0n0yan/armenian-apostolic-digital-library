@@ -28,6 +28,7 @@
 6. ⚑ Պսակի արգելված օրերը. տերը ճշտում է քահանայի հետ (3 աղբյուր տարբեր են, տես `situations.ts`-ի `check`)։ Պատասխանից հետո՝ մեկ տեքստ ՀՏՀ q-28-ում, «when» ուղեցույցում և Պսակ էջում։
 
 ### Եկեղեցական սպասք 3D (staging, `feat/church-vessels`)
+2026-12-23. ավելացվեց մասնատուփ «Գառն Աստծո», նշխար Խաչելությամբ և գրակալ։ ⚑ Տերը նայում է նշխարի դրոշմի մանրամասները։
 0. **Թույլ հեռախոսներ** (տիրոջ խնդրանք, 2026-12-19). merge անել `feat/device-3d`, `graphicsTier()`-ով՝ off → նկարները (3D չբեռնել), lite → ցածր որակ/առանց ծխի (տեսքը՝ տիրոջ «այո»-ից հետո), `webglcontextlost` → նկարներ + `lowerGraphicsTier("off")`։
 Ստեղծված է `feat/spiritual-guide`-ի վրա (ցուցադրվում է /church/symbols-ում)։ Մեջը՝ `app/vessels3d/`, `public/vessels/`, `scripts/vessels3d/`,
 `design/vessels/` (բնօրինակ լուսանկարներ), `app/church3d/canvas-tools.tsx`, three.js։ Հին 5 ճյուղը (`feat/church-vessels-3d`,

@@ -13,6 +13,8 @@ import "./vessels.css";
 import type { VesselViewer } from "./viewer";
 
 const share = "inline-flex w-fit items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[0.8125rem] font-semibold text-gold-bright hover:bg-[rgb(217_181_111/12%)]";
+/** Կափարիչով առարկաներ, որոնք բացվում են փակ վիճակում (բուրվառինը՝ բաց է)։ */
+const LID_CLOSED: VesselId[] = ["aghavni", "masnatup2", "masnatup3"];
 const isVessel = (value: string | null): value is VesselId => !!value && VESSEL_GROUPS.some((item) => item.variants.some((variant) => variant.id === value));
 /** Բոլոր առարկաներն իրենց տարբերակներով, իրար հետևից (լիէկրանի նախորդ / հաջորդ)։ */
 const ALL = VESSEL_GROUPS.flatMap((item) => item.variants.map((variant) => ({ key: item.key, id: variant.id })));
@@ -60,7 +62,7 @@ export function VesselsGallery({ edits }: { edits?: TextEdits }) {
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true); setSpin(true); setLidOpen(id !== "aghavni" && id !== "masnatup2");
+    setLoading(true); setSpin(true); setLidOpen(!LID_CLOSED.includes(id));
     import("./viewer")
       // Երկու կադր սպասել, որ «Բեռնվում է»-ն նկարվի մինչև ծանր կառուցումը (աղունիկը մի քանի վայրկյան է կառուցվում)։
       .then((mod) => new Promise<typeof mod>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(mod)))))
@@ -96,7 +98,7 @@ export function VesselsGallery({ edits }: { edits?: TextEdits }) {
         </Corner>
         {!failed ? (
           <div className="vessel-bottom absolute right-2 bottom-2 z-[2] flex flex-wrap items-center gap-1.5">
-            {id === "burvar" || id === "aghavni" || id === "masnatup2" ? (
+            {id === "burvar" || LID_CLOSED.includes(id) ? (
               <button type="button" className={canvasButton} aria-label={lidOpen ? "Փակել կափարիչը" : "Բացել կափարիչը"} title={lidOpen ? "Փակել կափարիչը" : "Բացել կափարիչը"} onClick={toggleLid}>
                 <DoorOpen aria-hidden="true" size={16} />
               </button>
@@ -112,7 +114,7 @@ export function VesselsGallery({ edits }: { edits?: TextEdits }) {
         <p className="vessel-hint pointer-events-none absolute bottom-3 left-3 m-0 max-w-[55%] text-[0.7188rem] leading-snug text-[rgb(243_230_204/70%)]">Պտտեք մատով աջ ու ձախ, մեծացնել՝ լիէկրանում</p>
       </div>
 
-      {/* Մի քանի մոդել ունեցող առարկայի տարբերակները (մասնատուփ, խաչվառ) */}
+      {/* Մի քանի մոդել ունեցող առարկայի տարբերակները (մասնատուփ, նշխար, խաչվառ) */}
       {group.variants.length > 1 ? (
         <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={`${group.title}՝ տարբերակներ`}>
           {group.variants.map((item) => (
