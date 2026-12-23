@@ -2,6 +2,7 @@ import { ArrowDown, ArrowLeft, ArrowRight } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { Link } from "react-router";
 import { BackLink, HeaderSearchLink } from "../components/page-layout";
+import { Dots } from "./dots";
 import { RADIUS } from "./layout";
 import { childView, nextRead, parentView, sectionIndex, viewPath } from "./path";
 import { fontsReady, paintNext, paintPicture, pictureFonts } from "./placeholder";
@@ -74,7 +75,7 @@ export function Head({ view, decks, go, search }: { view: View; decks: Decks; go
   </header>;
 }
 
-type LayerProps = { view: View; decks: Decks; go: Go; search?: () => void; pick?: (index: number) => void; fade?: "in" | "out" | "gone"; inner?: ReactNode };
+type LayerProps = { view: View; decks: Decks; go: Go; search?: () => void; pick?: (index: number) => void; names?: { open: boolean; set: (open: boolean) => void }; fade?: "in" | "out" | "gone"; inner?: ReactNode };
 
 /** Նկարների տակի շերտ (միայն առանց 3D-ի). լիքը վերնագիր։ Ֆոն չունի. երևում է կայքի մագաղաթը։ */
 export function Back({ view, decks, fade }: LayerProps) {
@@ -87,8 +88,10 @@ export function Back({ view, decks, fade }: LayerProps) {
   </div>;
 }
 
+const ignore = () => {};
+
 /** Նկարների վրայի շերտ. վերնագրի եզրագիծ, տեքստ, հղում, կետեր։ */
-export function Front({ view, decks, go, search, pick, plain, fade, inner }: LayerProps & { plain?: boolean }) {
+export function Front({ view, decks, go, search, pick, names, plain, fade, inner }: LayerProps & { plain?: boolean }) {
   const head = <Head view={view} decks={decks} go={go} search={search} />;
   if (view.kind === "list" || view.kind === "when") {
     return <div className="v3-layer v3-front" data-kind={view.kind} data-fade={fade} inert>
@@ -112,9 +115,7 @@ export function Front({ view, decks, go, search, pick, plain, fade, inner }: Lay
         </p>
       </div>
       {plain ? <Card deck={deck} index={view.index} /> : null}
-      <nav className="v3-dots" aria-label="Սլայդեր">
-        {deck.map((item, at) => <button key={item.id} type="button" onClick={() => pick?.(at)} aria-label={item.title} aria-current={at === view.index ? "true" : undefined}><i data-dot /></button>)}
-      </nav>
+      <Dots deck={deck} index={view.index} pick={pick} open={names?.open ?? false} onOpen={names?.set ?? ignore} />
     </> : <><div className="v3-hero-title"><Title slide={slide} solid={false} hero /></div><Down /></>}
   </div>;
 }

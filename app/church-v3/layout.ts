@@ -22,6 +22,9 @@ export type Layout = {
   words: { left: number; top: number; width: number; height: number };
   /** Տեքստի տակի ապակին (glass.ts), `pad`՝ ներսի լուսանցքը։ */
   panel: { left: number; top: number; width: number; height: number; pad: number };
+  /** Հեռախոսի կետերի մեջտեղը (y) և բաժինների անունների պատուհանը (dots.tsx), `row`՝ մեկ անվան բարձրությունը։ */
+  dots: number;
+  names: { left: number; top: number; width: number; height: number; row: number };
   /** Բաժնի ցանկի էջում՝ նկարի տեղը և ցանկի սյունակի սկիզբը։ */
   shelf: { left: number; top: number; width: number; height: number; column: number; title: number };
   rest: Pose;
@@ -46,6 +49,9 @@ const TALL = 0.68;
 /** Հաջորդ նկարի վերևը ապակու հետևում է՝ միայն կոճակների տողի տակ, որ տեքստին չխանգարի (rem)։ */
 const TUCK = 4.5;
 
+/** Վերնագրի ամենամեծ չափը. հեռախոսում փոքր է, պլանշետում՝ մեծ (px)։ */
+const titleCap = (width: number, upright: boolean) => (!upright ? 60 : width < 560 ? 26 : 40);
+
 /** Բոլոր չափերը CSS px-ով են. 3D խորքը 0 կետում 1 միավորը = 1px, այդ պատճառով HTML-ն ու 3D-ն ճիշտ համընկնում են։ */
 export function layoutFor(width: number, height: number, rem = 16, head = 17, foot = 86): Layout {
   const upright = width < 768 ? height > width * 1.05 : width / height < 0.95;
@@ -59,11 +65,13 @@ export function layoutFor(width: number, height: number, rem = 16, head = 17, fo
   const small = height < 672; // նույն սահմանը, ինչ v3.css-ում
   // Նեղ էկրանում կամ մեծ տառաչափի դեպքում տեքստը մեկ տող ավելի է
   const longer = width < rem * 21 ? (rem > 16 ? 1.75 : 0) : width < rem * 25 ? 1.25 : 0;
-  // Փոքր տառաչափի դեպքում վերնագիրը չի փոքրանում (այն էկրանի լայնությունից է), դրա տեղը ավելացնում ենք
-  const wordsHeight = rem * ((small ? 11.75 : 13.25) + longer) + Math.max(0, 16 - rem) * 5;
-  const cardTop = top + rem * 0.6;
   const pad = small ? 14 : 18;
   const glassWidth = Math.min(width - 20, rem * 40);
+  // Հեռախոսի վերնագիրը փոքր է (titleCap). երկու տողից ազատված տեղը նկարինն է
+  const saved = Math.max(0, Math.min(40, (glassWidth - pad * 2) / LONGEST_WORD / 0.64) - titleCap(width, true)) * 2.24;
+  // Փոքր տառաչափի դեպքում վերնագիրը չի փոքրանում (այն էկրանի լայնությունից է), դրա տեղը ավելացնում ենք
+  const wordsHeight = rem * ((small ? 11.75 : 13.25) + longer) + Math.max(0, 16 - rem) * 5 - saved;
+  const cardTop = top + rem * 0.6;
   const glassHeight = wordsHeight + pad * 2;
   const lowest = height - foot - glassHeight;
   const free = Math.max(120, lowest - 12 - cardTop);
@@ -74,6 +82,13 @@ export function layoutFor(width: number, height: number, rem = 16, head = 17, fo
   const middle = lowest - air - seen / 2;
   const panel = { left: (width - glassWidth) / 2, top: lowest, width: glassWidth, height: glassHeight, pad };
   const words = { left: panel.left + pad, top: panel.top + pad, width: glassWidth - pad * 2, height: wordsHeight };
+  // Կետերը նկարի մեջտեղից երկու կետ ներքև են, որտեղ թեք նկարի կողքը ազատ է, բայց ապակուն չեն հասնում
+  const dots = Math.min(middle + rem * 3, lowest - rem * 5);
+  // Անունների պատուհանը կետերի մոտ է՝ վերևի կոճակների և տեքստի ապակու արանքում
+  const row = Math.min(Math.max(44, rem * 2.5), (lowest - 12 - top - 8 - 16) / 6);
+  const namesWidth = Math.min(glassWidth, rem * 20.5);
+  const namesHeight = row * 6 + 16;
+  const names = { left: panel.left + glassWidth - namesWidth, top: clamp(dots - namesHeight / 2, top + 8, lowest - 12 - namesHeight), width: namesWidth, height: namesHeight, row };
   const card = { width: cardWidth, height: upright ? cardWidth * ratio : plane.height, up: seen + air, down: panel.top + glassHeight - rem * TUCK + seen / 2 - middle };
   const rest: Pose = upright ? { ...flat, ...TILT, x: cardWidth * -0.02, y: height / 2 - middle } : { ...tilt, x: width * 0.21, y: 0 };
   const start: Pose = upright ? rest : { ...rest, y: rest.y - height * 0.85, z: -height * 0.3, rx: -0.95, ry: -0.35, scale: 0.9 };
@@ -82,7 +97,7 @@ export function layoutFor(width: number, height: number, rem = 16, head = 17, fo
   const shelfTop = top + (upright ? rem * 0.75 : rem * 1.5);
   const shelf = { left: side, top: shelfTop, width: wide, height: wide * ratio, column: upright ? side : side + room + rem * (width < 960 ? 1.5 : 3), title: shelfTop + wide * ratio + rem * 1.25 };
   const stand: Pose = { ...flat, x: shelf.left + shelf.width / 2 - width / 2, y: height / 2 - shelf.top - shelf.height / 2, scale: shelf.width / plane.width };
-  return { width, height, upright, rem, plane, gap: upright ? width : plane.height * 1.182, card, side, top, words, panel, shelf, rest, start, stand, flat };
+  return { width, height, upright, rem, plane, gap: upright ? width : plane.height * 1.182, card, side, top, words, panel, dots, names, shelf, rest, start, stand, flat };
 }
 
 /** Հեռախոսի նկարի դիրքը. `away`՝ քանի նկար է հեռու հիմնականից (1՝ ներքևում է, ապակու տակից դուրս եկած, -1՝ վերևում)։ Արագությունը հիմնականի տեղում նույնն է երկու կողմից։ */
@@ -115,7 +130,7 @@ export const LONGEST_WORD = 17;
 /** Վերնագրի տառաչափը և տողի լայնությունը. ձախ եզրից մինչև նկար։ HTML վերնագիրն էլ սրանից է վերցնում (director, resize)։ */
 export function titleStyle({ width, height, upright, side, plane, rest, words }: Layout) {
   const room = upright ? words.width : width / 2 + rest.x - plane.width * 0.32 - side;
-  const size = Math.min(upright ? 40 : 60, height * 0.085, room / LONGEST_WORD / 0.64);
+  const size = Math.min(titleCap(width, upright), height * 0.085, room / LONGEST_WORD / 0.64);
   return { size, width: room, spacing: size * -0.015, lineHeight: size * 1.12 };
 }
 
