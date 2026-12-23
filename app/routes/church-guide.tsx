@@ -41,7 +41,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   const at = group.findIndex((item) => item.slug === guide.slug);
   const near = (item?: Guide): GuideNeighbor => item ? { title: item.title, path: guidePath(item) } : null;
   const textEdits = await loadTextEdits(env.DB, "situation:", "vessel:");
-  return { textEdits, guide, editor, videos, prev: at > 0 ? near(group[at - 1]) : null, next: at >= 0 ? near(group[at + 1]) : null };
+  return { origin: new URL(request.url).origin, textEdits, guide, editor, videos, prev: at > 0 ? near(group[at - 1]) : null, next: at >= 0 ? near(group[at + 1]) : null };
 }
 
 export function meta({ loaderData, location }: Route.MetaArgs) {
@@ -49,13 +49,14 @@ export function meta({ loaderData, location }: Route.MetaArgs) {
   if (!guide) return [{ title: `${CHURCH_TITLE} — Apostolic.am` }];
   const path = `/church/${guide.slug}`;
   // Կոնկրետ 3D առարկայի հղումը՝ իր անունով և իր քարտով
-  const vessel = guide.slug === "symbols" ? vesselCard(location.search) : null;
+  const vessel = guide.slug === "symbols" ? vesselCard(location.search, loaderData.origin) : null;
   const tags = seoMeta({
     title: `${vessel?.title ?? guide.title}. ${CHURCH_TITLE} — Apostolic.am`,
     description: vessel?.description ?? (guide.summary || guide.description),
     path: vessel?.path ?? path,
     canonicalPath: path,
     image: vessel?.image,
+    origin: loaderData.origin,
     jsonLd: [breadcrumbJsonLd([{ name: "Գլխավոր", path: "/" }, { name: CHURCH_TITLE, path: "/church" }, { name: guide.title, path }])],
   });
   return guide.status === "draft" ? [...tags, ...NOINDEX] : tags;
