@@ -1,7 +1,6 @@
-/* «Եկեղեցու կառուցվածքը» էջի փոքր մոդելը (guide-stage.tsx) */
+/* «Եկեղեցու կառուցվածքը» էջի 3D պատուհանը (guide-stage.tsx, types-stage.tsx) */
 .guide-stage { position: absolute; inset: 0; overflow: hidden; }
-/* Հեռախոսում քարտը կարդալիս ցածրանում է, մոդելը մնում է նույն չափի՝ մեջտեղում (որ ամեն կադր նորից չնկարվի) */
-.guide-stage-host { position: absolute; top: 50%; left: 0; width: 100%; height: 15.5rem; transform: translateY(-50%); opacity: 0; transition: opacity .35s ease-out; }
+.guide-stage-host { position: absolute; inset: 0; opacity: 0; transition: opacity .35s ease-out; }
 .guide-stage[data-ready="on"] .guide-stage-host { opacity: 1; }
 .guide-stage > p { position: absolute; inset: 0; display: grid; margin: 0; place-items: center; padding: 1rem 1rem 3.5rem; color: var(--muted); text-align: center; }
 .guide-stage-look { position: absolute; bottom: .6rem; left: .6rem; display: flex; gap: .2rem; padding: .2rem; border: 1px solid var(--edge); border-radius: var(--radius-control); background: var(--sheet-bg); box-shadow: 0 2px 8px rgb(60 40 20 / 14%); }
@@ -14,6 +13,9 @@
 .guide-stage .church3d-dot[aria-pressed="true"] { z-index: 2; border-color: #fff; box-shadow: 0 0 0 6px rgb(176 125 46 / 30%); }
 .guide-stage .church3d-dot > span { bottom: calc(100% + 10px); padding: .3rem .8rem; border-radius: 999px; background: #2b1a0c; color: #fff6e2; font-size: .875rem; }
 .guide-stage:is(:fullscreen, .church3d-full) { background: var(--sheet-bg); }
-.guide-stage:is(:fullscreen, .church3d-full) .guide-stage-host { top: 0; height: 100%; transform: none; }
-.v3-aside:has(.church3d-full) { z-index: 90; }
-@media (min-width: 960px) { .guide-stage-host { top: 0; height: 100%; transform: none; } }
+/* Եկեղեցու անունը՝ վերևի անկյունում */
+.guide-stage > p.guide-stage-name { inset: .75rem auto auto .9rem; display: grid; padding: 0; place-items: start; text-align: left; pointer-events: none; }
+.guide-stage-name b { color: var(--ink); font-family: var(--font-noto); font-size: 1.125rem; }
+.guide-stage-name span { font-size: .8125rem; }
+
+/* Ինչ է անում այս ֆայլը. 3D պատուհանի կոճակները, կետերը, եկեղեցու անունը. ներմուծում են guide-stage.tsx-ը և types-stage.tsx-ը։ */

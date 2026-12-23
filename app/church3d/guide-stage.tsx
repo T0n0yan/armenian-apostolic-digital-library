@@ -1,13 +1,14 @@
-// Եկեղեցու փոքր 3D մոդելը «Եկեղեցու կառուցվածքը» էջի կողքին. սեղմած մասին տեսախցիկը մի քիչ մոտենում է։
+// Եկեղեցու 3D մոդելը «Եկեղեցու կառուցվածքը» էջում. սեղմած մասին տեսախցիկը մի քիչ մոտենում է։
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ScanSearch } from "lucide-react";
 import { canvasButton, FullscreenButton } from "./canvas-tools";
 import { computeHotspots, defaultView, type Hotspot } from "./model";
 import type { ChurchScene } from "./scene";
 import { TEMPLATES } from "./templates";
+import { TypesStage } from "./types-stage";
 import "./guide-stage.css";
 
-type Props = { parts: { id: string; name: string }[]; part: string; closer: boolean; onPick: (id: string) => void; onWhole: () => void };
+type Props = { parts: { id: string; name: string }[]; part: string; closer: boolean; /** Իրական եկեղեցին, երբ կարդում են «Տեսակները»։ */ church?: string | null; onPick: (id: string) => void; onWhole: () => void };
 type Look = "cutaway" | "outside";
 
 /**
@@ -22,7 +23,20 @@ const FRONT = new Set(["font"]);
 /** Որքան մոտենալ (մետր). մեծ մասերին՝ հեռվից, որ ամբողջը երևա։ */
 const NEAR: Record<string, number> = { altar: 19, dome: 24, nave: 17, narthex: 23, belfry: 20, sacristy: 18, curtain: 15, font: 6.5 };
 
-export function GuideStage({ parts, part, closer, onPick, onWhole }: Props) {
+/** «Տեսակները»՝ իրական եկեղեցիներ, մյուս մասերը՝ նշված կետերով ընդհանուր մոդելը։ Մեկ անգամ բացվածը մնում է, որ հետ գալիս չբեռնվի։ */
+export function GuideStage(props: Props) {
+  const types = Boolean(props.church);
+  const opened = useRef({ types, parts: !types });
+  if (types) opened.current.types = true; else opened.current.parts = true;
+  const last = useRef(props.church ?? "");
+  if (props.church) last.current = props.church;
+  return <>
+    {opened.current.types ? <div hidden={!types}><TypesStage church={last.current} /></div> : null}
+    {opened.current.parts ? <div hidden={types}><PartsStage {...props} /></div> : null}
+  </>;
+}
+
+function PartsStage({ parts, part, closer, onPick, onWhole }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null);
   const scene = useRef<ChurchScene | null>(null);
@@ -97,4 +111,4 @@ export function GuideStage({ parts, part, closer, onPick, onWhole }: Props) {
   </div>;
 }
 
-// Ինչ է անում այս ֆայլը. կանչում է app/church-v3/columns.tsx-ը (feat/church-design), երբ այս ճյուղը միացված է։
+// Ինչ է անում այս ֆայլը. «Եկեղեցու կառուցվածքը» էջի 3D պատուհանը. կանչում է app/church-v3/structure.tsx-ը (feat/church-design), երբ այս ճյուղը միացված է։

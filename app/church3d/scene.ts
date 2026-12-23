@@ -11,6 +11,7 @@ import { buildChurch, createMaterials } from "./build";
 import { candleSlot, computeHotspots, defaultView, edgesOf, insidePolygon, modelBounds, pointOnEdge, polygonOf, type ChurchModel, type Hotspot, type Item, type Person, type Pt, type Role, type TourStep, type V3 } from "./model";
 
 /** «walk»՝ ներսում քայլել (աչքի բարձրությունից), «cutaway»՝ վերևից (առանց տանիքի), «outside»՝ դրսից։ */
+export { webglAvailable } from "./webgl";
 export type ViewMode = "walk" | "cutaway" | "outside";
 
 export type ChurchScene = {
@@ -37,14 +38,6 @@ export type ChurchScene = {
   dispose(): void;
 };
 
-export function webglAvailable() {
-  try {
-    const canvas = document.createElement("canvas");
-    return Boolean(canvas.getContext("webgl2") ?? canvas.getContext("webgl"));
-  } catch {
-    return false;
-  }
-}
 
 const ROBE = "#1e1b1f";
 const VESTED = "#b8862f";
