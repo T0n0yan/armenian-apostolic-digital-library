@@ -10,4 +10,15 @@
 .church3d-full .vessel-bottom, :fullscreen .vessel-bottom { bottom: calc(env(safe-area-inset-bottom, 0px) + 88px); }
 .church3d-full .vessel-hint, :fullscreen .vessel-hint { display: none; }
 
+/* Լիէկրանի նախորդ / հաջորդը, անունն ու համարը. սովորական չափում չկան (այնտեղ ցանկը հենց տակն է)։ */
+.vessel-nav { display: none; }
+.church3d-full .vessel-nav, :fullscreen .vessel-nav { display: contents; }
+.vessel-step { position: absolute; top: 50%; z-index: 2; width: 48px; height: 48px; margin-top: -24px; }
+.vessel-step[data-side="left"] { left: max(12px, env(safe-area-inset-left, 0px)); }
+.vessel-step[data-side="right"] { right: max(12px, env(safe-area-inset-right, 0px)); }
+.vessel-name { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 14px); left: 60px; right: 60px; z-index: 2; margin: 0; display: grid; justify-items: center; gap: 2px; text-align: center; color: #f3e6cc; pointer-events: none; }
+.vessel-name b { font: 600 1.125rem/1.3 var(--font-noto, serif); }
+.vessel-name span { font-size: 0.8125rem; opacity: 0.85; }
+.vessel-name small { font-size: 0.75rem; font-variant-numeric: tabular-nums; opacity: 0.65; }
+
 /* Ինչ է անում այս ֆայլը. 3D սպասքի ցուցափեղկի ոճերը (ֆոն, բեռնում, լիէկրան). ներմուծում է gallery.tsx-ը։ */

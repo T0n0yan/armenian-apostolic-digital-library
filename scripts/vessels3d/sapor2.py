@@ -78,14 +78,21 @@ cut = next(i for i, p in enumerate(path) if p[0] < curl[1] and p[1] > curl[0] - 
 path = [p for p in path[:cut] if p[0] < drop[1] - drop[2]]
 r = float(np.median([dist[p] for p in path]))
 main = [[drop[0], drop[1], r]] + [[p[1], p[0], r] for p in path[::6]] + [[curl[0], curl[1] - curl[2] * 0.9, r], [curl[0], curl[1], r]]
-# Միացումներ մարմնին. վերևում՝ աղեղից դեպի շուրթի եզրը, ներքևում՝ դեպի ուսը (որ արանք չմնա)
-lipx = ax - arr[2, 1]
-topi = min(range(len(main)), key=lambda i: abs(main[i][0] - (curl[0] - 60)) + (0 if main[i][1] < curl[1] - 30 else 1e9))
-low = min(main, key=lambda q: abs(q[1] - (drop[1] - 90)))
-# վերևի կարճ կամուրջը՝ բռնակի գալարից (գնդիկից վեր) հորիզոնական դեպի շուրթի եզրը (բերանի եզրը այնտեղ y≈90 է)
-bx, by = curl[0] - 23, curl[1] - 70
-tubes = [main, [[bx, by, 22], [bx + 38, by, 19], [lipx - 1, by - 2, 16]],
-         [low, [low[0] + r * 1.6, low[1] - 10, r * 0.8]]]
+# Բռնակը անմիջապես կպնում է մարմնին (տիրոջ որոշումը, 2026-12-23. արանքում ոչ մի կտոր). վերևի աղեղը սահուն մոտեցվում է
+# շուրթի եզրին, ներքևը մնում է իր տեղում (այնտեղ արդեն կպած է)։
+SHIFT = 33
+arc = np.array(main, float)
+turn = int(np.argmin(arc[:, 1]))  # աղեղի գագաթը. դրանից հետո՝ կլոր իջնել մինչև գնդիկը
+arc = np.vstack([arc[:turn + 1], [[curl[0] - 13, curl[1] - 79, r], [curl[0] - 2, curl[1] - 48, r], [curl[0], curl[1], r]]])
+arc[1:-1, :2] = ndi.gaussian_filter1d(arc[:, :2], 1.6, axis=0, mode='nearest')[1:-1]
+# մակերեսը՝ նկարի բռնակի նույն տեղից (չշարժված), իսկ վերևի իջվածքը՝ աղեղի մաքուր մասից
+skin = arc[:, :2].copy(); n = len(arc) - turn
+skin[turn:] = skin[[max(2, turn - 1 - i * 3) for i in range(n)]]
+skin[:18] = skin[[36 - i for i in range(18)]]  # ներքևի ծայրն էլ (նկարում այնտեղ բռնակը նեղանում է, ֆոնն էր երևում)
+k = np.clip((arc[0, 1] - 80 - arc[:, 1]) / (arc[0, 1] - 80 - curl[1]), 0, 1); k[turn:] = 1
+arc[:, 0] += SHIFT * k * k * (3 - 2 * k)
+main = arc.tolist(); curl = [curl[0] + SHIFT, curl[1], curl[2], curl[0]]; drop.append(drop[0])
+tubes = [main]
 balls = [drop, curl]
 tube = main
 print('handle', len(tube), 'from', tube[0], 'to', tube[-1], 'skeleton', len(pts), 'ends', len(ends))
@@ -109,6 +116,7 @@ d['sapor'] = {'tex': '/vessels/sapor.webp', 'w': crop.width, 'h': crop.height, '
   'flats': [], 'open': True,
   # բերանի ձևը (տես viewer.ts, shapeJugLip). եզրի բարձրությունները՝ չափված նկարի վերևի եզրագծից
   'lip': {'top': 92, 'neck': 237, 'neckR': 178, 'rim': [150, 90, 108], 'spout': 80, 'plain': 165, 'bead': 7}, 'handleTubes': [[[int(x - X0), int(y - Y0), round(float(r), 1)] for x, y, r in t] for t in tubes],
-  'handleBalls': [[int(x - X0), int(y - Y0), round(float(r), 1)] for x, y, r in balls]}
+  'handleSkin': [[int(x - X0), int(y - Y0)] for x, y in skin],
+  'handleBalls': [[int(x - X0), int(y - Y0), round(float(r), 1), int(u - X0)] for x, y, r, u in balls]}
 json.dump(d, open(JS, 'w'), separators=(',', ':'))
 print('ok axis', ax, 'rows', len(arr), crop.size)
