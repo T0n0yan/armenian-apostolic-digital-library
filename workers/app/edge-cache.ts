@@ -1,4 +1,5 @@
 import { contentVersion } from "../../app/data/content-version.server";
+import { editorEnabled } from "../../app/data/patarag-book.server";
 import { CONTENT_VERSION_KEY } from "../../app/data/site-refresh.server";
 
 /**
@@ -12,6 +13,8 @@ const PUBLIC_DATA_ROUTES = new Set(["routes/home", "section", "routes/category",
 export function isPublicRouteData(url: URL) {
   if (!url.pathname.endsWith(".data")) return false;
   const routes = url.searchParams.get("_routes");
+  // Պատարագամատույցը ընթերցողին նույնն է. միայն որտեղ խմբագրիչը միացված է (staging), տերը այլ տարբերակ է տեսնում
+  if (routes === "routes/patarag") return !editorEnabled();
   return Boolean(routes) && routes!.split(",").every((id) => PUBLIC_DATA_ROUTES.has(id));
 }
 
@@ -76,9 +79,20 @@ export function store(cache: Cache, cacheKey: Request, url: URL, request: Reques
 /** What the reader's browser gets: its own short lifetime, without the edge's bookkeeping. */
 export function forClient(response: Response) {
   const copy = new Response(response.body, response);
+  // Երբ է պատրաստվել էջը (սերվերի ժամով). հեռախոսը դրանով է համեմատում՝ փոխվե՞լ է արդյոք հետո։
+  const madeAt = copy.headers.get(STORED_AT);
+  if (madeAt) copy.headers.set("X-Made-At", madeAt);
   copy.headers.delete(STORED_AT);
   copy.headers.delete(STORED_VERSION);
   if (!copy.headers.get("Cache-Control")?.includes("immutable")) copy.headers.set("Cache-Control", "public, max-age=30");
+  return copy;
+}
+
+/** Բովանդակության և build-ի տարբերակները. service worker-ը դրանցով է իմանում, որ պահված էջերը հնացել են։ */
+export function withVersions(response: Response, version: string, build: string) {
+  const copy = new Response(response.body, response);
+  copy.headers.set("X-Content-Version", version);
+  copy.headers.set("X-Build", build);
   return copy;
 }
 

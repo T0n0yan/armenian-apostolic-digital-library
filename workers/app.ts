@@ -30,6 +30,8 @@ export default {
     if (controller.cron === SUNDAY_CRON) {
       const clock = (env as unknown as ClockEnv).CLOCK;
       if (clock) context.waitUntil(clock.get(clock.idFromName("sunday")).startSunday().catch((error: unknown) => console.error("sunday clock", error)));
+      // Շաբաթը մեկ՝ արտաքին հղումների ստուգում (app/data/link-guard.server.ts)։
+      if (clock) context.waitUntil(clock.get(clock.idFromName("links")).startLinkCheck().catch((error: unknown) => console.error("link check", error)));
       return;
     }
     // Once a night: posts deleted in Telegram send no update, so a full sync takes them down;
@@ -66,6 +68,8 @@ export default {
     }), env);
     // Only the real address is indexed; staging and old addresses stay out of search results.
     // Վերահղմանը (www → apostolic.am) noindex չենք դնում. 301-ը բավական է, իսկ noindex-ը շփոթեցնում էր Search Console-ին։
+    // /admin/links-ի «Նայել»-ը ցույց է տալիս արտաքին կայքը iframe-ում (միայն տիրոջ էջ, sandbox-ով)։
+    if (chatPath === "/admin/links") response.headers.set("Content-Security-Policy", (response.headers.get("Content-Security-Policy") ?? "").replace(/frame-src [^;]*/u, "frame-src https:"));
     const isRedirect = response.status >= 300 && response.status < 400;
     if (new URL(request.url).hostname !== "apostolic.am" && !isRedirect) response.headers.set("X-Robots-Tag", "noindex, nofollow");
     return response;

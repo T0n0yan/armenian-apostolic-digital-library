@@ -7,7 +7,7 @@ import { resolveContentCategoryId, type ContentCategoryId } from "../../shared/t
 
 export const SITE_URL = "https://apostolic.am";
 export const SITE_NAME = "Apostolic.am";
-export const SITE_IMAGE = `${SITE_URL}/og-image.png?v=3`;
+export const SITE_IMAGE = `${SITE_URL}/og-image.png?v=4`;
 const ALTERNATE_NAMES = ["Apostolic", "apostolic.am", "Հոգևոր ժառանգություն", "Armenian Apostolic Church Library"];
 
 const SECTION_IMAGES: Record<ContentCategoryId, string> = {
