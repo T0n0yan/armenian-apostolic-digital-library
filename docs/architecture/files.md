@@ -1,6 +1,6 @@
 ## Ֆայլերի ցուցակ
 
-Կայքի բոլոր 1000 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
+Կայքի բոլոր 1001 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
 
 > Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 234։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
 
@@ -419,14 +419,14 @@
 - **`app/utils/og-card-layout.ts`** — Հղման նախադիտման քարտի դասավորությունը։ Օգտագործում են (3)՝ `data/og-cards.server.ts`, `routes/og-cards-list.ts`, `scripts/og-cards.ts`. Թեստ՝ `tests/og-daily-card.test.ts`։
 - **`app/utils/outside-close.ts`** — Պատուհանը փակվում է դրսում սեղմելիս կամ Escape-ով։ Օգտագործում են (2)՝ `components/install-prompt.tsx`, `components/reminder-alarm.tsx`։
 - **`app/utils/paschal-season.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `data/guides.server.ts`, `data/situations-more.ts`. Թեստ՝ `tests/paschal-season.test.ts`։
-- **`app/utils/patarag-book.ts`** — Պատարագամատույցի գրքի տիպերը։ Օգտագործում են (12)՝ `components/patarag-editor.tsx`, `components/patarag-notes.tsx`, `components/patarag-search.tsx`, `data/patarag-book.server.ts` և ևս 8. Թեստ՝ `tests/patarag-book.test.ts`, `tests/patarag-grqouyk.test.ts`, `tests/patarag-search.test.ts`։
-- **`app/utils/patarag-day.ts`** — Երեքսրբեանի տարբերակը ըստ օրվա (Զատիկ և տոներ՝ հաշվարկով), ժամանակավոր՝ մինչև Տոնացույցը։ Օգտագործում են (4)՝ `routes/patarag.tsx`, `utils/patarag-book.ts`, `utils/patarag-edit.ts`, `utils/patarag-patches.ts`. Թեստ՝ `tests/patarag-book.test.ts`։
+- **`app/utils/patarag-book.ts`** — Պատարագամատույցի գրքի տիպերը։ Օգտագործում են (12)՝ `components/patarag-editor.tsx`, `components/patarag-notes.tsx`, `components/patarag-search.tsx`, `data/patarag-book.server.ts` և ևս 8. Թեստ՝ `tests/patarag-book.test.ts`, `tests/patarag-grqouyk.test.ts`, `tests/patarag-owner.test.ts` և ևս 1։
+- **`app/utils/patarag-day.ts`** — Երեքսրբեանի տարբերակը ըստ օրվա (Զատիկ և տոներ՝ հաշվարկով), ժամանակավոր՝ մինչև Տոնացույցը։ Օգտագործում են (4)՝ `routes/patarag.tsx`, `utils/patarag-book.ts`, `utils/patarag-edit.ts`, `utils/patarag-patches.ts`. Թեստ՝ `tests/patarag-book.test.ts`, `tests/patarag-owner.test.ts`։
 - **`app/utils/patarag-edit.ts`** — Պատարագամատույցի խմբագրիչի օգնականները (ստուգում, տեքստ ↔ պարբերություններ)։ Օգտագործում են (3)՝ `components/patarag-editor.tsx`, `data/patarag-book.server.ts`, `routes/patarag.tsx`. Թեստ՝ `tests/patarag-book.test.ts`, `tests/patarag-grqouyk.test.ts`։
 - **`app/utils/patarag-grqouyk-text.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `utils/patarag-grqouyk.ts`։
 - **`app/utils/patarag-grqouyk.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (3)՝ `utils/patarag-grqouyk-text.ts`, `utils/patarag-patch-kit.ts`, `utils/patarag-patches.ts`. Թեստ՝ `tests/patarag-grqouyk.test.ts`։
 - **`app/utils/patarag-patch-kit.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `utils/patarag-patches-priest.ts`, `utils/patarag-patches.ts`։
 - **`app/utils/patarag-patches-priest.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `utils/patarag-patches.ts`։
-- **`app/utils/patarag-patches.ts`** — Claude-ի փոփոխությունները Պատարագամատույցում՝ տիրոջ խմբագրածի վրա, մեկ անգամ։ Օգտագործում են (1)՝ `data/patarag-book.server.ts`. Թեստ՝ `tests/patarag-book.test.ts`, `tests/patarag-grqouyk.test.ts`, `tests/patarag-search.test.ts`։
+- **`app/utils/patarag-patches.ts`** — Claude-ի փոփոխությունները Պատարագամատույցում՝ տիրոջ խմբագրածի վրա, մեկ անգամ։ Օգտագործում են (1)՝ `data/patarag-book.server.ts`. Թեստ՝ `tests/patarag-book.test.ts`, `tests/patarag-grqouyk.test.ts`, `tests/patarag-owner.test.ts` և ևս 1։
 - **`app/utils/patarag-questions.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `routes/patarag.tsx`. Թեստ՝ `tests/patarag-search.test.ts`։
 - **`app/utils/patarag-search.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `components/patarag-search.tsx`. Թեստ՝ `tests/patarag-search.test.ts`։
 - **`app/utils/personal-data.ts`** — Էջի անձնական մասը բեռնելը և պահելը։ Օգտագործում են (3)՝ `root.tsx`, `routes/category.tsx`, `routes/material.tsx`։
@@ -947,7 +947,7 @@
 - **`migrations/0129_structure_parts.sql`** — Բազայի փոփոխություն («structure parts»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Լցնում/ուղղում է՝ `guides`։
 - **`migrations/0130_clergy_from_catholicos.sql`** — Բազայի փոփոխություն («clergy from catholicos»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Լցնում/ուղղում է՝ `guides`։
 
-### Թեստեր (tests) · 98
+### Թեստեր (tests) · 99
 
 - **`tests/account-links.test.ts`** — Ստուգում է `data/account-links.server.ts`-ը։
 - **`tests/async-lifecycle.test.ts`** — Ստուգում է `shared/async-lifecycle.ts`-ը։
@@ -1004,6 +1004,7 @@
 - **`tests/paschal-season.test.ts`** — Ստուգում է `utils/paschal-season.ts`-ը։
 - **`tests/patarag-book.test.ts`** — Ստուգում է `utils/patarag-book.ts`, `utils/patarag-day.ts`, `utils/patarag-edit.ts` և ևս 1-ը։
 - **`tests/patarag-grqouyk.test.ts`** — Ստուգում է `utils/patarag-book.ts`, `utils/patarag-edit.ts`, `utils/patarag-grqouyk.ts` և ևս 1-ը։
+- **`tests/patarag-owner.test.ts`** — Ստուգում է `utils/patarag-book.ts`, `utils/patarag-day.ts`, `utils/patarag-patches.ts`-ը։
 - **`tests/patarag-search.test.ts`** — Ստուգում է `utils/patarag-book.ts`, `utils/patarag-patches.ts`, `utils/patarag-questions.ts` և ևս 1-ը։
 - **`tests/phone-cache.test.ts`** — Ավտոմատ ստուգում։
 - **`tests/place-intake.test.ts`** — Ստուգում է `data/place-intake.server.ts`, `data/retention.server.ts`, `utils/place-answers.ts` և ևս 2-ը։
