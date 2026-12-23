@@ -8,25 +8,16 @@ import { FloatingHead, Head } from "./head";
 import { useDeckInput } from "./input";
 import { ListContent } from "./list";
 import { Front, Picture, slideOf } from "./parts";
-import { arrivalIndex, childView, isPlain, nextRead, sameScreen, sectionIndex, viewPath } from "./path";
+import { arrivalIndex, childView, isPlain, sameScreen, sectionIndex, viewPath } from "./path";
 import { Reading } from "./reading";
 import { FirstTopic, Shared, type First } from "./topic";
-import type { Leaving } from "./transition";
 import type { Decks, Extras, Moment, View } from "./types";
 import { useStage, type Screen } from "./use-stage";
 import { WhenContent } from "./when";
 import "./v3.css";
 
-/** Ինչպես ենք դուրս գալիս էջից. ոլորված էր, և երևու՞մ էր «Հաջորդը»-ի նկարը, որը պիտի մեծանա։ */
-function leaving(from: View, to: View, decks: Decks): Leaving {
-  if (from.kind !== "read") return { scrolled: false, box: null };
-  const next = to.kind === "read" && sameScreen(to, nextRead(from, decks)) ? document.querySelector(".v3-next canvas")?.getBoundingClientRect() : null;
-  const seen = next && next.bottom > 0 && next.top < window.innerHeight;
-  return { scrolled: window.scrollY >= 8, box: seen ? { left: next.left, top: next.top, width: next.width, height: next.height } : null };
-}
-
 export function Experience({ decks, moments, extras, topic, route }: { decks: Decks; moments: Moment[]; extras: Extras; topic: First; route: View }) {
-  const [screen, setScreen] = useState<Screen>({ view: route, from: null, turn: 0, leave: { scrolled: false, box: null }, at: 0 });
+  const [screen, setScreen] = useState<Screen>({ view: route, from: null, turn: 0, leave: { scrolled: false }, at: 0 });
   const [saved, setSaved] = useState<Record<string, number>>({});
   /** Կետերից բացվող բաժինների անունները (dots.tsx)։ */
   const [names, setNames] = useState(false);
@@ -40,7 +31,7 @@ export function Experience({ decks, moments, extras, topic, route }: { decks: De
   // Հասցեն փոխվեց (սեղմում, «հետ», «առաջ»)՝ սկսել անցումը նույն կադրում
   if (!sameScreen(route, screen.view)) {
     const view = { ...route, index: arrivalIndex(screen.view, route, saved, decks) };
-    setScreen({ view, from: screen.view, turn: screen.turn + 1, leave: leaving(screen.view, route, decks), at: window.scrollY });
+    setScreen({ view, from: screen.view, turn: screen.turn + 1, leave: { scrolled: screen.view.kind === "read" && window.scrollY >= 8 }, at: window.scrollY });
     setSaved({ ...saved, [view.deck]: view.index });
     setNames(false);
   }

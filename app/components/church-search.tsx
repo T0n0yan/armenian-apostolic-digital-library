@@ -1,10 +1,11 @@
 import { Search, X } from "lucide-react";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router";
 import { loadChurchIndex, readUrlQuery, writeUrlQuery } from "./church/search-hooks";
 import { useSearchResults } from "./church/search-results";
 import { useScrollLock } from "../utils/scroll-lock";
+import { useVisibleHeight } from "../utils/visible-height";
 
 export function useChurchSearchSheet() {
   const [open, setOpen] = useState(false);
@@ -21,6 +22,7 @@ function ChurchSearchSheet({ onClose }: { onClose: () => void }) {
   const panel = useRef<HTMLDivElement>(null);
   const id = useId();
   useScrollLock(true);
+  useVisibleHeight(panel);
 
   // Հասցեն՝ դադարից հետո, մաքրելիս և փակելիս՝ միանգամից
   useEffect(() => {
@@ -31,8 +33,8 @@ function ChurchSearchSheet({ onClose }: { onClose: () => void }) {
   const pick = (value: string) => { setQuery(value); input.current?.focus(); };
   const { field, list } = useSearchResults(query, pick, close);
 
-  // Focus-ը մնում է պատուհանում (Tab), փակվելիս վերադառնում է 🔍 կոճակին
-  useEffect(() => {
+  // Focus-ը միանգամից դաշտում է (նույն հպումի մեջ, այլապես iPhone-ը ստեղնաշարը չի բացում), մնում է պատուհանում (Tab), փակվելիս վերադառնում է 🔍 կոճակին
+  useLayoutEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
     input.current?.focus({ preventScroll: true });
     const onKey = (event: KeyboardEvent) => {
@@ -50,10 +52,10 @@ function ChurchSearchSheet({ onClose }: { onClose: () => void }) {
 
   if (typeof document === "undefined") return null;
   return createPortal(
-    <div className="fixed inset-0 z-[90] flex justify-center min-[720px]:items-start min-[720px]:p-6 min-[720px]:pt-[8vh]" role="dialog" aria-modal="true" aria-label="Որոնում «Կարգեր և վարքեր»-ում">
-      <button type="button" className="absolute inset-0 hidden cursor-default border-0 bg-[rgb(20_10_24/40%)] p-0 min-[720px]:block" aria-label="Փակել" tabIndex={-1} onClick={close} />
-      <div ref={panel} className="paper-sheet relative flex h-full w-full flex-col overflow-hidden min-[720px]:h-auto min-[720px]:max-h-[84vh] min-[720px]:max-w-[680px] min-[720px]:rounded-panel min-[720px]:border">
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-edge p-3 pt-[calc(var(--tg-inset-top,0px)+12px)] pb-1 min-[720px]:pt-3">
+    <div className="fixed inset-0 z-[90] flex items-start justify-center p-2.5 pt-[calc(var(--tg-inset-top,0px)+10px)] min-[720px]:p-6 min-[720px]:pt-[8vh]" role="dialog" aria-modal="true" aria-label="Որոնում «Կարգեր և վարքեր»-ում">
+      <button type="button" className="absolute inset-0 cursor-default border-0 bg-[rgb(20_10_24/40%)] p-0" aria-label="Փակել" tabIndex={-1} onClick={close} />
+      <div ref={panel} className="paper-sheet search-popup relative flex w-full max-w-[680px] flex-col overflow-hidden rounded-panel border">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-edge p-3 pb-1">
           <form role="search" className="search-field flex min-h-12 min-w-0 flex-1 items-center gap-2.5 pr-1.5 pl-4" onSubmit={(event) => event.preventDefault()}>
             <Search aria-hidden="true" size={18} className="shrink-0 text-muted" />
             <label className="sr-only" htmlFor={`${id}-input`}>Փնտրել կարգերում և վարքերում</label>
@@ -70,7 +72,7 @@ function ChurchSearchSheet({ onClose }: { onClose: () => void }) {
           </p>
         </div>
 
-        <div className="grid min-h-0 flex-1 content-start gap-3 overflow-y-auto overscroll-contain p-3 pb-[calc(var(--tg-inset-bottom,0px)+16px)]" aria-live="polite">
+        <div className="grid min-h-0 flex-1 content-start gap-3 overflow-y-auto overscroll-contain p-3" aria-live="polite">
           {list}
         </div>
       </div>

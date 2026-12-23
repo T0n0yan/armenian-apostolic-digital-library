@@ -60,6 +60,17 @@ export function nextRead(view: View, decks: Decks): View {
   return view;
 }
 
+/** Նախորդ էջը. բաժնի առաջինից առաջ՝ նախորդ բաժնի վերջինը։ */
+export function prevRead(view: View, decks: Decks): View {
+  const [order, count] = [sectionIndex(view, decks), decks[""].length];
+  for (let turn = 0; turn <= count; turn++) {
+    const deck = decks[""][(order - turn + count * 2) % count].slug;
+    const index = decks[deck].reduce((found, slide, at) => (!slide.out && (turn > 0 || at < view.index) ? at : found), -1);
+    if (index >= 0) return { kind: "read", deck, index };
+  }
+  return view;
+}
+
 /** Ո՞ր սլայդի վրա կանգնել, երբ վերադառնում ես. այն, որից դուրս ես եկել։ */
 export function arrivalIndex(from: View, to: View, saved: Record<string, number>, decks: Decks) {
   if (to.kind === "read") return to.index;

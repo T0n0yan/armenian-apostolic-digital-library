@@ -1,8 +1,10 @@
 /* «Ի՞նչ անել, երբ…». միայն տառ և ոսկե գիծ */
-.v3-when-page { padding: calc(var(--head-end, 5rem) + 1.25rem) var(--side) 8rem; }
+.v3-when-page { padding: calc(var(--head-end, 5rem) + 1.25rem) var(--wide) 8rem; }
 .v3-when-page h1 { margin: 0; color: var(--gold-bright); font-family: var(--font-noto); font-size: var(--size, 1.75rem); font-weight: 700; line-height: 1.15; letter-spacing: -.015em; }
-.v3-when-page ul { margin: 1.25rem 0 0; padding: 0; list-style: none; }
-.v3-when-page ul > li { border-bottom: 1px solid var(--edge); }
+.v3-when-page > ul { overflow: hidden; margin: 1.25rem 0 0; padding: 0; border-radius: var(--radius-card); list-style: none; }
+.v3-when-page > ul > li { padding-inline: 1.1rem; }
+.v3-when-page > ul > li + li { border-top: 1px solid var(--edge); }
+@media (min-width: 960px) { .v3-when-page > ul > li { padding-inline: 1.5rem; } .v3-answer > * { max-width: 46rem; } }
 .v3-when-page h2 { margin: 0; font: inherit; }
 .v3-when-page h2 button { display: flex; width: 100%; min-height: 3.5rem; align-items: center; justify-content: space-between; gap: 1rem; padding: .7rem 0; border: 0; background: none; color: var(--ink); font-family: var(--font-noto); font-size: clamp(1.125rem, 1rem + .5vw, 1.375rem); font-weight: 600; line-height: 1.3; text-align: left; cursor: pointer; transition: opacity .25s; }
 .v3-when-page h2 svg { flex: none; width: 1.35rem; height: 1.35rem; color: var(--gold); transition: transform .25s ease-in-out; }
@@ -29,8 +31,7 @@
 
 /* «Հաճախ տրվող հարցեր» */
 .v3-asks-wait { min-height: 100vh; }
-.v3-asks .v3-asks-part { margin-top: 2.25rem; }
-.v3-asks .v3-asks-part h2 { margin: 0 0 .5rem; color: var(--gold-bright); font-family: var(--font-noto); font-size: 1.25rem; font-weight: 700; }
+.v3-asks .v3-columns { margin-top: 1rem; }
 .v3-asks #all-questions { font-family: var(--font-noto); font-size: 1.25rem; font-weight: 700; line-height: 1.3; }
 .v3-asks .v3-faq details > div { line-height: 1.7; }
 .v3-faq > details { border-top: 1px solid var(--edge); }

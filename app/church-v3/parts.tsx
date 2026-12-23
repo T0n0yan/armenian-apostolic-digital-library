@@ -51,7 +51,12 @@ export function Picture({ slide, className = "", lazy, on }: { slide: Slide; cla
   return <canvas ref={canvas} className={`v3-picture ${className}`} data-on={on || undefined} aria-hidden="true" />;
 }
 
-/** Ցանկի և ընթերցման էջերի սկիզբը. վերնագիր, մեկ տող բացատրություն, կողքին (հեռախոսում՝ վերևում) նկարը։ `over`՝ նկարի վրայի ուրիշ նկարներ։ */
+/** Թեմայի էջի սկիզբը. վերնագիր և մեկ տող բացատրություն, առանց նկարի։ */
+export function ReadHead({ slide }: { slide: Slide }) {
+  return <section className="v3-read-head"><PaintedTitle slide={slide} />{slide.text ? <p className="v3-text">{slide.text}</p> : null}</section>;
+}
+
+/** Բաժնի ցանկի սկիզբը. վերնագիր, մեկ տող բացատրություն, կողքին (հեռախոսում՝ վերևում) նկարը։ `over`՝ նկարի վրայի ուրիշ նկարներ։ */
 export function Hero({ slide, over }: { slide: Slide; over?: ReactNode }) {
   return <section className="v3-hero">
     <div className="v3-hero-art"><Picture slide={slide} />{over}</div>
@@ -69,7 +74,7 @@ const ignore = () => {};
 export function Front({ view, decks, go, search, pick, names, fade, inner }: FrontProps) {
   const head = <Head view={view} decks={decks} go={go} search={search} />;
   if (view.kind !== "deck") return <div className="v3-layer v3-front" data-kind={view.kind} data-fade={fade} inert>
-    {view.kind === "read" ? <Hero slide={slideOf(view, decks)} /> : <div data-scrolled={isPlain(view) || view.kind === "list" ? viewPath(view, decks) : undefined}>{inner}</div>}
+    {view.kind === "read" ? <ReadHead slide={slideOf(view, decks)} /> : <div data-scrolled={isPlain(view) || view.kind === "list" ? viewPath(view, decks) : undefined}>{inner}</div>}
     {head}
   </div>;
   const deck = decks[view.deck];

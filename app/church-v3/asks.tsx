@@ -12,6 +12,7 @@ import { ASK_URL, SUBMISSION_LIMITS } from "../utils/questions";
 import { useFindFlash } from "../utils/find-flash";
 import { onSummaryClick } from "../utils/smooth-details";
 import { useAnchor, useTopic } from "./topic";
+import { Columns, type Section } from "./columns";
 import { EditLink } from "./topics";
 import type { AsksTopic } from "./types";
 import "./when.css";
@@ -57,21 +58,21 @@ function Questions({ topic, openSearch }: { topic: AsksTopic; openSearch: (query
     {typed && !shown.length ? <div className="mt-5 grid gap-2">
       <p className="m-0 text-base text-ink">Այս հարցերում «{query.trim()}» չգտանք։</p>
       <button type="button" className="search-field min-h-11 w-fit cursor-pointer rounded-full px-4 text-base font-semibold text-gold-bright" onClick={() => openSearch(query.trim())}>Փնտրել ամբողջ բաժնում</button>
-    </div> : parts.map(({ key, title, items }) => <section key={key} className="v3-asks-part" aria-labelledby={`topic-${key}`}>
-      <h2 id={`topic-${key}`}>{title}</h2>
-      <div className="v3-faq">{items.map((item) => <details key={item.id} id={`q-${item.id}`} data-find-group className="group">
-        <summary onClick={onSummaryClick}><span>{item.question}</span><ChevronDown className="disclosure-chevron" aria-hidden="true" size={18} /></summary>
-        <div>
-          <TextWithLists className="reading-body text-ink" text={item.answer} />
-          <AnswerExtras links={item.links} video={videos[String(item.id)]} />
-          {item.status !== "published" ? <span className="w-fit rounded-chip bg-[rgb(178_72_63/12%)] px-2 py-0.5 text-sm font-bold text-danger">⚑ Ճշտել · Ստուգման մեջ</span> : null}
-        </div>
-      </details>)}</div>
-    </section>)}
-    <LinkedQuestions groups={linked} query={query} />
-    <AskBox />
-    <EditLink to="/admin/questions" />
-    <p className="mt-6 mb-0 text-sm leading-relaxed text-muted">Ձեր կոնկրետ դեպքի համար դիմեք ձեր ծխի քահանային։</p>
+    </div> : null}
+    <Columns sections={typed && !shown.length ? [] : parts.map(({ key, title, items }): Section => ({ id: `topic-${key}`, title, name: title, rows: true, body: <div className="v3-faq">{items.map((item) => <details key={item.id} id={`q-${item.id}`} data-find-group className="group">
+      <summary onClick={onSummaryClick}><span>{item.question}</span><ChevronDown className="disclosure-chevron" aria-hidden="true" size={18} /></summary>
+      <div>
+        <TextWithLists className="reading-body text-ink" text={item.answer} />
+        <AnswerExtras links={item.links} video={videos[String(item.id)]} />
+        {item.status !== "published" ? <span className="w-fit rounded-chip bg-[rgb(178_72_63/12%)] px-2 py-0.5 text-sm font-bold text-danger">⚑ Ճշտել · Ստուգման մեջ</span> : null}
+      </div>
+    </details>)}</div> }))}
+      after={<>
+        <LinkedQuestions groups={linked} query={query} />
+        <AskBox />
+        <EditLink to="/admin/questions" />
+        <p className="m-0 text-sm leading-relaxed text-muted">Ձեր կոնկրետ դեպքի համար դիմեք ձեր ծխի քահանային։</p>
+      </>} />
   </>;
 }
 

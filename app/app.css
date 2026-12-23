@@ -364,10 +364,12 @@
   box-shadow: 0 1px 2px rgb(40 20 40 / 6%);
   transition: border-color 160ms ease, box-shadow 160ms ease;
 }
-/* Դաշտի ներսում ուղղանկյուն շրջանակ չկա. focus-ը՝ ամբողջ կլորացված դաշտի վրա, կայքի միասնական ոճով */
+/* Գրելիս դաշտի եզրը միայն ոսկեգույն է դառնում. դրսի հաստ շրջանակ չկա (տիրոջ որոշում, 2026-12-23) */
 .search-field input:focus-visible { outline: none; }
-.search-field:has(input:focus-visible) { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
-.search-field:focus-within, .search-field.is-open { border-color: rgb(217 181 111 / 55%); box-shadow: 0 0 0 3px rgb(217 181 111 / 14%); }
+.search-field:focus-within, .search-field.is-open { border-color: var(--gold); }
+/* Որոնման պատուհանը (popup)՝ իր պարունակության չափով, բայց ոչ ավելի, քան ստեղնաշարից վերև մնացած տեղը (utils/visible-height.ts)։ */
+.search-popup { max-height: min(84dvh, calc(var(--visible, 100dvh) - var(--tg-inset-top, 0px) - 20px)); animation: search-popup .18s ease-out; }
+@keyframes search-popup { from { opacity: 0; transform: translateY(-8px); } }
 .search-go {
   display: grid; place-items: center; flex-shrink: 0; width: 40px; height: 40px; padding: 0;
   border: 0; border-radius: 999px; cursor: pointer;

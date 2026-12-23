@@ -26,13 +26,7 @@ export function compose(state: StageState, tall: Tall, now: number): Scene {
   const shift = state.way * layout.rem * 1.5;
   const old = part(state, tall, from, state.gone, (state.gone - 1) * shift, now);
   const fresh = part(state, tall, view, state.come, (1 - state.come) * shift, now);
-  let planes = [...old.planes, ...fresh.planes];
-  if (state.small) planes = [standing(state, state.decks[view.deck][view.index], 1, blend(layout.stand, state.small, state.rise))];
-  else if (state.shared) {
-    const [read, list] = view.kind === "read" ? [view, from] : [from, view];
-    planes = pair(state, state.decks[read.deck][read.index], state.section(list));
-  }
-  return { planes, glass: [...old.glass, ...fresh.glass], titles: [...old.titles, ...fresh.titles] };
+  return { planes: [...old.planes, ...fresh.planes], glass: [...old.glass, ...fresh.glass], titles: [...old.titles, ...fresh.titles] };
 }
 
 /** Մեկ էկրանի պատկերը. `alpha`՝ որքան է երևում, `shift`՝ վերնագրի շեղումը px-ով (անցման պահին)։ */
@@ -42,7 +36,9 @@ function part(state: StageState, tall: Tall, view: View, alpha: number, shift: n
   if (view.kind !== "deck") {
     const list = view.kind === "list";
     const slide = list ? state.section(view) : state.decks[view.deck][view.index];
-    return { glass: [], planes: [standing(state, slide, alpha, inPlace(state, list ? 1 : 0))], titles: [title(state, tall, slide, view.kind, alpha, shift)] };
+    // Թեմայի էջում նկար չկա. ցանկի նկարը մարում է իր տեղում (մկնիկի տակի թեմայինը, եթե այն էր երևում)
+    const picture = { id: (view !== state.arriving && state.shown) || slide.id };
+    return { glass: [], planes: list ? [standing(state, picture, alpha)] : [], titles: [title(state, tall, slide, view.kind, alpha, shift)] };
   }
   const deck = state.decks[view.deck];
   const { value } = state.spring(view.deck);
@@ -67,29 +63,20 @@ function plates({ layout, palette: { night }, arriving, entering, open, sheet }:
   return glass;
 }
 
-/** Նկարի տեղը ցանկում և թեմայում նույնն է. տարբերությունը միայն այն է, թե որքան էր ոլորված ցանկը։ */
-const inPlace = ({ layout: { stand }, scroll }: StageState, list: number): Pose => ({ ...stand, y: stand.y + scroll * list });
+/** Նկարի տեղը ցանկի էջում՝ ըստ ոլորման։ */
+const inPlace = ({ layout: { stand }, scroll }: StageState): Pose => ({ ...stand, y: stand.y + scroll });
 
-/** Մեկ ուղիղ կանգնած նկար (ցանկի կամ թեմայի էջում)։ */
-function standing(state: StageState, slide: { id: string }, alpha: number, place: Pose): Plane {
-  return { id: `p:${slide.id}`, ...frameOf(state.layout, 1), lit: 0, radius: RADIUS / place.scale, pose: place, along: [0, 0], turn: 0, color: 1, alpha: alpha * state.appear, zoom: 1, float: 0 };
-}
-
-/** Ցանկ ↔ թեմա. ցանկի նկարը հալվում է թեմայի նկարի մեջ։ */
-function pair(state: StageState, slide: Slide, section: Slide): Plane[] {
-  const pose = inPlace(state, 1 - state.pose);
-  const old = state.shown ?? section.id;
-  const fade = 1 - smooth(0, 0.4, state.pose);
-  // Քարտերը թափանցիկ են. մեկը մարում է, մյուսը հայտնվում, որ մեջտեղում երկու տառ իրար վրա չերևա
-  if (old === slide.id || fade < 0.01) return [standing(state, slide, 1, pose)];
-  return [standing(state, slide, 1 - fade, pose), standing(state, { id: old }, fade, pose)];
+/** Ցանկի էջի ուղիղ կանգնած նկարը։ */
+function standing(state: StageState, slide: { id: string }, alpha: number): Plane {
+  const pose = inPlace(state);
+  return { id: `p:${slide.id}`, ...frameOf(state.layout, 1), lit: 0, radius: RADIUS / pose.scale, pose, along: [0, 0], turn: 0, color: 1, alpha, zoom: 1, float: 0 };
 }
 
 function title(state: StageState, tall: Tall, slide: Slide, at: View["kind"], alpha: number, y: number): Label {
   const id: ArtId = `s:${slide.id}`;
   const { layout, open, scroll } = state;
   const place = titlePlace(layout, tall(id) ?? titleStyle(layout).size);
-  const top = at === "deck" ? mix(place.deck, place.page - scroll, open) : place.page - (at === "list" ? scroll : 0);
+  const top = at === "deck" ? mix(place.deck, place.page - scroll, open) : at === "list" ? place.page - scroll : place.read;
   return { id, left: at === "deck" ? mix(place.deckLeft, place.left, open) : place.left, top: top + y, color: state.ink, alpha, moving: y !== 0 || state.busy };
 }
 
@@ -101,7 +88,7 @@ export function ribbon(state: StageState, view: View, now = performance.now()): 
   // Սկզբնական թռիչքը՝ միայն այն ժապավենին, որը հիմա գալիս է
   const enter = view === state.arriving ? state.entering : 1;
   const sway = upright ? 0 : Math.sin(now * 0.0011) * state.floating * (1 - open);
-  const stand = inPlace(state, 1);
+  const stand = inPlace(state);
   const group = blend(blend(layout.start, layout.rest, enter), stand, open);
   const frame = frameOf(layout, open);
   return state.decks[view.deck].map((slide, index) => {

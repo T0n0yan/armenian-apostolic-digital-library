@@ -45,7 +45,7 @@ export function WhenContent({ view, moments, decks, go }: { view: View; moments:
   }, [view.item, hash, key, moments]);
   return <div className="v3-when-page" data-open={open ? true : undefined}>
     <h1>Ի՞նչ անել, երբ…</h1>
-    <ul>
+    <ul className="paper-card">
       {moments.map((item, index) => {
         const on = item.id === open;
         return <li key={item.id} data-when={item.id} data-on={on || undefined} style={{ "--at": index } as React.CSSProperties}>

@@ -4,9 +4,11 @@
 body:has(.v3) { background: none; }
 .v3::before { content: ""; position: fixed; inset: 0 0 auto; z-index: -2; height: 100lvh; background: var(--body-background); pointer-events: none; }
 html:not([data-tg-fullscreen="true"]) body:has(.v3)::before { bottom: auto; height: 100lvh; }
-.v3 { --side: 16px; --top: var(--tg-inset-top, env(safe-area-inset-top, 0px)); --head: 17px; --title: var(--ink); min-height: 100dvh; color: var(--ink); }
+.v3 { --side: 16px; --wide: var(--side); --top: var(--tg-inset-top, env(safe-area-inset-top, 0px)); --head: 17px; --title: var(--ink); min-height: 100dvh; color: var(--ink); }
 @media (min-width: 560px) { .v3 { --side: 30px; --head: 44px; } }
 @media (min-width: 960px) { .v3 { --side: calc(50vw - 428px); --head: 50px; } }
+@media (min-width: 960px) { .v3 { --wide: 30px; } }
+@media (min-width: 1180px) { .v3 { --wide: calc(50vw - 560px); } }
 @media (min-width: 1440px) { .v3 { --head: 60px; } }
 @media (max-height: 520px) { .v3 { --head: 8px; } }
 .v3-stage { position: fixed; inset: 0; z-index: 2; overflow: hidden; touch-action: none; overscroll-behavior: none; -webkit-user-select: none; user-select: none; scroll-padding: calc(var(--top) + var(--head)) 0 calc(2 * (var(--tg-inset-bottom, 0px) + 12px) + 62px); }
@@ -24,6 +26,7 @@ html:not([data-tg-fullscreen="true"]) body:has(.v3)::before { bottom: auto; heig
 .v3-stage:not([data-mode="gl"]) .v3-canvas { visibility: hidden; }
 /* Վերևի տող */
 .v3-head { position: absolute; inset: calc(var(--top) + var(--head)) var(--side) auto; display: flex; min-height: 2.75rem; align-items: center; gap: .5rem; }
+.v3-head:not([data-kind="deck"]) { right: var(--wide); left: var(--wide); }
 /* Սլայդերում որոնման դաշտը տեքստի տակ է, վերևի կոճակը երևում է միայն ցածր էկրանում */
 .v3-head[data-kind="deck"] > span { display: none; }
 @media (hover: hover) { .v3-go:hover svg { transform: translateX(4px); } }
@@ -53,7 +56,7 @@ html:not([data-tg-fullscreen="true"]) body:has(.v3)::before { bottom: auto; heig
 .v3-picture { display: block; box-sizing: border-box; border: 1.5px solid color-mix(in srgb, var(--gold-bright) 42%, transparent); border-radius: var(--radius-card); object-fit: cover; }
 
 /* Ցանկի և ընթերցման էջերի սկիզբը. վերնագիրը, նկարը և վերևի տողը նույն սյունակում են՝ էկրանի մեջտեղում */
-.v3-hero { display: grid; grid-template-columns: minmax(0, 1fr) var(--hw, 18rem); align-items: start; gap: 2rem; padding: var(--hy, 8rem) var(--side) 0; }
+.v3-hero { display: grid; grid-template-columns: minmax(0, 1fr) var(--hw, 18rem); align-items: start; gap: 2rem; padding: var(--hy, 8rem) var(--wide) 0; }
 .v3-hero-art { position: relative; grid-area: 1 / 2; width: 100%; height: var(--hh, 11rem); }
 .v3-hero-art > .v3-picture { position: absolute; inset: 0; width: 100%; height: 100%; }
 .v3-hero-art > .v3-picture + .v3-picture { opacity: 0; transition: opacity .3s ease-out; }
@@ -67,9 +70,9 @@ html:not([data-tg-fullscreen="true"]) body:has(.v3)::before { bottom: auto; heig
 [data-upright="true"] .v3-hero > :last-child { grid-area: 2 / 1; padding-top: 1.25rem; }
 .v3-stage[data-mode="gl"] .v3-hero-art { visibility: hidden; }
 /* Մինչև page-parts.ts-ը դնի ճշգրիտ չափերը՝ նույն հաշվարկը CSS-ով (layout.ts, hero), որ էջը բացվելիս չցատկի */
-.v3:not([data-upright]) { --hw: min(18rem, (100vw - 2 * var(--side)) * .36, 64.7dvh); --hh: calc(var(--hw) * .6183); --hy: calc(var(--top) + var(--head) + 4.25rem); }
+.v3:not([data-upright]) { --hw: min(18rem, (100vw - 2 * var(--wide)) * .36, 64.7dvh); --hh: calc(var(--hw) * .6183); --hy: calc(var(--top) + var(--head) + 4.25rem); }
 @media (max-width: 767.98px) and (max-aspect-ratio: 20/21), (min-width: 768px) and (max-aspect-ratio: 19/20) {
-  .v3:not([data-upright]) { --hw: min(100vw - 2 * var(--side), 50.13dvh); --hy: calc(var(--top) + var(--head) + 3.5rem); --tw: calc(min(100vw - 20px, 40rem) - 36px); --size: 2.125rem; }
+  .v3:not([data-upright]) { --hw: min(100vw - 2 * var(--wide), 50.13dvh); --hy: calc(var(--top) + var(--head) + 3.5rem); --tw: calc(min(100vw - 20px, 40rem) - 36px); --size: 2.125rem; }
   .v3:not([data-upright]) .v3-hero { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .v3:not([data-upright]) .v3-hero-art { grid-area: 1 / 1; width: var(--hw); justify-self: center; }
   .v3:not([data-upright]) .v3-hero > :last-child { grid-area: 2 / 1; padding-top: 1.25rem; }
@@ -77,9 +80,9 @@ html:not([data-tg-fullscreen="true"]) body:has(.v3)::before { bottom: auto; heig
 @media (max-width: 559.98px) and (max-aspect-ratio: 20/21) { .v3:not([data-upright]) { --size: 1.5rem; } }
 
 /* Լողացող կարճ տողը երկար էջերում */
-.v3-float { position: fixed; top: calc(var(--top) + .625rem); right: calc(var(--side) - .875rem); left: calc(var(--side) - .875rem); z-index: 30; border: 1px solid var(--edge); border-radius: 999px; background: var(--sheet-bg); box-shadow: 0 8px 26px rgb(20 8 24 / 16%); opacity: 0; visibility: hidden; transform: translateY(-4.5rem); transition: transform .28s ease-out, opacity .2s, visibility 0s .28s; }
+.v3-float { position: fixed; top: calc(var(--top) + .625rem); right: calc(var(--wide) - .875rem); left: calc(var(--wide) - .875rem); z-index: 30; border: 1px solid var(--edge); border-radius: 999px; background: var(--sheet-bg); box-shadow: 0 8px 26px rgb(20 8 24 / 16%); opacity: 0; visibility: hidden; transform: translateY(-4.5rem); transition: transform .28s ease-out, opacity .2s, visibility 0s .28s; }
 .v3-float[data-on] { opacity: 1; visibility: visible; transform: none; transition: transform .28s ease-out, opacity .2s; }
-.v3-float .v3-head { position: relative; inset: auto; min-height: 3.25rem; padding: 0 .5rem 0 .875rem; }
+.v3-float .v3-head.v3-head { position: relative; inset: auto; min-height: 3.25rem; padding: 0 .5rem 0 .875rem; }
 .v3-float .v3-back { flex: 1 1 0; }
 .v3-float .v3-head > span { flex: 1 1 0; justify-content: flex-end; margin: 0; }
 .v3-head-title { overflow: hidden; flex: 0 1 auto; color: var(--ink); font-family: var(--font-noto); font-size: 1rem; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
@@ -116,16 +119,13 @@ html:not([data-tg-fullscreen="true"]) body:has(.v3)::before { bottom: auto; heig
 [data-fade="out"] > .v3-head { visibility: hidden; }
 [data-fade="in"] > .v3-head > :first-child { animation: v3-fade .35s ease-out backwards; }
 [data-fade="in"] :is(.v3-copy, .v3-find-button, .v3-dots) { animation: v3-fade .36s ease-out .18s backwards; }
-[data-fade="in"] :is(.v3-hero .v3-text, .v3-when-page h1) { animation: v3-fade .36s ease-out .2s backwards; }
+[data-fade="in"] :is(.v3-hero .v3-text, .v3-read-head .v3-text, .v3-when-page h1) { animation: v3-fade .36s ease-out .2s backwards; }
 /* Հեռախոսում վերնագիրը իջնում է նկարի հետ. տեքստը սպասում է, մինչև այն անցնի */
-[data-upright="true"] [data-fade="in"] .v3-hero .v3-text { animation: v3-fade .3s ease-out .4s backwards; }
+[data-upright="true"] [data-fade="in"] :is(.v3-hero, .v3-read-head) .v3-text { animation: v3-fade .3s ease-out .4s backwards; }
 [data-swift] [data-fade="in"] :is(.v3-copy, .v3-find-button, .v3-dots, .v3-when-page h1) { animation-delay: .09s; }
 [data-fade="in"] .v3-when-page > ul > li { animation: v3-row .5s cubic-bezier(.2, .7, .2, 1) calc(.09s + var(--at) * .035s) backwards; }
-.v3-front[data-fade] .v3-rows { overflow: visible; isolation: auto; border-color: transparent; background: none; box-shadow: none; }
-.v3-front[data-fade] .v3-rows > li { background: var(--card-bg); }
-.v3-front[data-fade] .v3-rows > li:first-child { border-radius: var(--radius-card) var(--radius-card) 0 0; }
-.v3-front[data-fade] .v3-rows > li:last-child { border-radius: 0 0 var(--radius-card) var(--radius-card); }
-.v3-front[data-fade="in"] .v3-rows > li { animation: v3-row .42s cubic-bezier(.2, .7, .2, 1) calc(.2s + var(--at) * .025s) backwards; }
+/* Ցանկը հայտնվում է մեկ ամբողջ քարտով. տողերը առանձին չեն շարժվում, որ անկյունները միշտ նույնը լինեն */
+.v3-front[data-fade="in"] .v3-rows { animation: v3-row .42s cubic-bezier(.2, .7, .2, 1) .2s backwards; }
 @keyframes v3-leave { to { opacity: 0; } }
 @keyframes v3-row { from { opacity: 0; transform: translateY(1.6rem); } }
 

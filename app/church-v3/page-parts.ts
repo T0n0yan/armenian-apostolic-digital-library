@@ -45,9 +45,9 @@ export class PageParts {
 
 /** Չափերը CSS-ին, որ HTML-ն ու 3D-ն ճիշտ համընկնեն։ */
 export function placeCss(page: HTMLElement, layout: Layout) {
-  const { width, side, top, upright, hero, card, words, panel, dots, names, find, anchor, rest, height } = layout;
+  const { width, side, wide, read, top, upright, hero, card, words, panel, dots, names, find, anchor, rest, height } = layout;
   const title = titleStyle(layout);
-  const css = { "--w": width, "--side": side, "--tw": title.width, "--size": title.size, "--head-end": top, "--anchor": anchor,
+  const css = { "--w": width, "--side": side, "--wide": wide, "--ry": read, "--tw": title.width, "--size": title.size, "--head-end": top, "--anchor": anchor,
     "--hy": hero.top, "--hw": hero.width, "--hh": hero.height,
     "--cw": card.width, "--ch": card.height, "--wx": words.left, "--wy": words.top, "--ww": words.width, "--wh": words.height, "--wp": words.left - panel.left, "--mid": height / 2 - rest.y,
     "--dots": dots, "--nx": names.left, "--ny": names.top, "--nw": names.width, "--nh": names.height, "--fx": find.left, "--fy": find.top, "--fw": find.width, "--fh": find.height };

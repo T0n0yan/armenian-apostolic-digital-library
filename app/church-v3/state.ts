@@ -1,5 +1,5 @@
 import { readPalette, rgb, type Palette, type Rgb } from "./color";
-import type { Layout, Pose } from "./layout";
+import type { Layout } from "./layout";
 import type { Spring, Word } from "./motion";
 import { sectionIndex } from "./path";
 import type { Decks, Slide, View } from "./types";
@@ -20,23 +20,14 @@ export class StageState {
   /** Անցման պահին՝ որքան են երևում հին և նոր էկրանները։ */
   gone = 1;
   come = 1;
-  /** 0՝ էջը ոլորված էր և նկարը չէր երևում. այն մեղմ հայտնվում է, ոչ թե ցատկում։ */
-  appear = 1;
-  /** Ցանկ ↔ թեմա. 0՝ նկարը ցանկի իր տեղում է, 1՝ ընթերցման էջի։ */
-  pose = 0;
   /** Գլխավորի սլայդից բաժնի ցանկ. 0՝ թեք սլայդ, 1՝ նկարը ուղիղ կանգնած ցանկի էջում։ */
   open = 0;
   /** Ցանկի էջի ոլորումը. նկարը պիտի թռչի հենց այնտեղից, որտեղ երևում է։ */
   scroll = 0;
   /** Ցանկում մկնիկի տակի թեման (նրա նկարն է երևում), չկա՝ բաժնինը։ */
   shown: string | null = null;
-  /** «Հաջորդը»-ի փոքր նկարի տեղը էկրանին. այնտեղից է այն մեծանում (`rise`՝ 1-ից 0)։ */
-  small: Pose | null = null;
-  rise = 0;
   entering = 1;
   floating = 1;
-  /** Ցանկ ↔ թեմա նույն բաժնում. նույն նկարը երկու էկրաններինն է։ */
-  shared = false;
   /** Սլայդ ↔ ցանկ (տես `open`)։ */
   glide = false;
   /** Անցման ուղղությունը. 1՝ ներս, -1՝ հետ։ */
@@ -53,7 +44,6 @@ export class StageState {
     this.view = this.arriving = view;
     this.layout = layout;
     for (const slide of Object.values(decks).flat()) this.slides.set(slide.id, slide);
-    this.pose = view.kind === "read" ? 1 : 0;
     this.open = view.kind === "list" ? 1 : 0;
   }
 
@@ -74,11 +64,9 @@ export class StageState {
   /** Անցումն ավարտվեց. կանգնել `to` էկրանի վրա։ */
   settle(to: View) {
     this.view = to;
-    this.from = this.shown = this.small = null;
-    this.glide = this.shared = false;
-    this.gone = this.come = this.appear = this.entering = 1;
-    this.rise = 0;
-    this.pose = to.kind === "read" ? 1 : 0;
+    this.from = this.shown = null;
+    this.glide = false;
+    this.gone = this.come = this.entering = 1;
     this.open = to.kind === "list" ? 1 : 0;
   }
 }
