@@ -1,7 +1,7 @@
 # Նշխար՝ Խաչելությամբ (nshkhar-khachelutyun)։ Ռելիեֆը և եզրագիծը հանված են տիրոջ ուղարկած նկարից (nshkhar2-stamp.jpg, ինտերնետից, հեղինակը հայտնի չէ).
 # կայք գնում է միայն ձևը, ոչ թե լուսանկարը. գույնն ու լույսը հաշվարկվում են այստեղ։ Պետք է numpy, scipy, pillow, opencv։
 # Աշխատել work/-ից՝ երկու քայլով. 1) «rect»՝ ուղղում է նկարը, կտրում 4 կտոր (nshkhar2-r.jpg, nshkhar2-t0…3.jpg), 2) depth.py-ով խորություն՝
-# nshkhar2-r 980, nshkhar2-t0…3 910, 3) «build»՝ <sources> <public/vessels> <assets.json>
+# nshkhar2-r 980, nshkhar2-t0…3 910, 3) «build»՝ <sources> <public/vessels> <assets.json>, 4) «color»՝ նույն փաստարկներով, build-ից հետո մեկ անգամ
 import json, sys, cv2, numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage as ndi
@@ -14,6 +14,14 @@ if STEP == 'rect':
     cv2.imwrite('nshkhar2-r.jpg', o, [1, 96])
     for i, (x, y) in enumerate(CORNERS): cv2.imwrite(f'nshkhar2-t{i}.jpg', o[y:y + TILE, x:x + TILE], [1, 96])
     sys.exit()
+if STEP == 'color':  # Խաչով նշխարի գույնը (տիրոջ որոշում, 2026-12-23). նույն միջինն ու ցրվածքը Lab-ով, մասնակի թափանցիկ եզրերն էլ
+    def lab_of(n):
+        a = np.asarray(Image.open(f'{OUT}/{n}.webp').convert('RGBA')); return a, cv2.cvtColor(a[..., :3].astype(np.float32) / 255, cv2.COLOR_RGB2LAB)
+    (a, L), (b, M) = lab_of('nshkhar-khachelutyun'), lab_of('nshkhar'); p, q = L[a[..., 3] > 250], M[b[..., 3] > 250]
+    L = (L - p.mean(0)) / p.std(0) * q.std(0) * np.float32([1.05, .8, .8]) + q.mean(0) + np.float32([4, 0, 0]); L[..., 1:] = np.maximum(L[..., 1:], q.mean(0)[1:] * .9)  # ստվերները՝ տաք, ոչ մոխրագույն
+    img = Image.fromarray(np.dstack([(np.clip(cv2.cvtColor(L.astype(np.float32), cv2.COLOR_LAB2RGB), 0, 1) * 255).astype(np.uint8), a[..., 3]]))
+    img.save(f'{OUT}/nshkhar-khachelutyun.webp', quality=86, method=6); img.thumbnail((180, 180), Image.LANCZOS); img.save(f'{OUT}/thumbs/nshkhar-khachelutyun.webp', quality=82)
+    data = json.load(open(JS)); d = data['nshkhar-khachelutyun']; d['tex'] = d['tex'].split('?')[0] + '?v=3'; json.dump(data, open(JS, 'w'), separators=(',', ':')); sys.exit()
 G = ndi.gaussian_filter
 def depth(n): return cv2.imread(f'depthnshkhar2-{n}.png', -1).astype(np.float32) / 65535
 photo = cv2.imread('nshkhar2-r.jpg'); lab = cv2.cvtColor(photo, cv2.COLOR_BGR2LAB).astype(np.float32)
