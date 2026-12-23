@@ -90,20 +90,12 @@ export default [
   route("admin/hymns", "routes/admin-hymns.tsx"),
   route("admin/church-audio/:id", "routes/admin-church-audio.ts"),
   // «Կարգեր և վարքեր» (app/data/church.ts, app/data/etiquette.ts)
-  route("church", "routes/church.tsx"),
   route("church/v1", "routes/church-v1.tsx"), // փորձնական տարբերակ՝ մագաղաթով
   route("church/v2", "routes/church-v2.tsx"), // փորձնական տարբերակ՝ կենաց ծառով
-  route("church/v3/*", "routes/church-v3.tsx"), // փորձնական տարբերակ՝ լիաէկրան 3D սլայդեր (app/church-v3)
-  route("church/etiquette", "routes/etiquette.tsx"),
-  route("church/questions", "routes/church-questions.tsx"),
-  route("church/calendar", "routes/church-calendar.tsx"),
+  route("church/v3/*", "routes/church-v3-old.ts"), // նոր դիզայնի փորձնական հասցեները՝ հիմնականին
+  route("church/preview/:section", "routes/church-guide.tsx"), // սևագիր ուղեցույց՝ խմբագրի համար, պարզ էջով
   route("church-media/:file", "routes/church-media.ts"),
-  route("church/etiquette/:topic", "routes/etiquette-topic.tsx"),
-  route("church/when", "routes/church-when.tsx"),
-  route("church/when/:id", "routes/church-when-item.tsx"),
-  route("church/section/:key", "routes/church-section.tsx"),
-  route("church/:section", "routes/church-guide.tsx"),
-  route("church/:section/:block", "routes/church-guide-detail.tsx"),
+  route("church/:section?/:page?", "routes/church-v3.tsx"), // բաժինը և նրա բոլոր էջերը (app/church-v3). "church/*"-ին հաղթում էր :section/:item/:verse-ը
   // Հին հասցեները՝ 301
   route("etiquette", "routes/etiquette-redirect.ts", { id: "etiquette-old" }),
   route("etiquette/:topic", "routes/etiquette-redirect.ts", { id: "etiquette-topic-old" }),

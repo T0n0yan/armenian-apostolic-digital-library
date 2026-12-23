@@ -20,4 +20,4 @@ export async function emailTeam(subject: string, text: string, replyTo?: string)
   return response.ok;
 }
 
-// Ինչ է անում այս ֆայլը. թիմին email է ուղարկում Resend-ով. կանչում է church-questions.tsx-ը (հարց հոգևորականին)։
+// Ինչ է անում այս ֆայլը. թիմին email է ուղարկում Resend-ով. կանչում է church-v3.tsx-ը (հարց հոգևորականին)։

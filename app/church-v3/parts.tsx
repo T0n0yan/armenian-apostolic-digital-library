@@ -1,10 +1,12 @@
 import { ArrowDown, ArrowLeft, ArrowRight } from "lucide-react";
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import { useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { Link } from "react-router";
 import { BackLink, HeaderSearchLink } from "../components/page-layout";
 import { Dots } from "./dots";
 import { RADIUS } from "./layout";
-import { childView, nextRead, parentView, sectionIndex, viewPath } from "./path";
+import { childView, isPlain, nextRead, parentView, sectionIndex, viewPath } from "./path";
+import { Shared } from "./topic";
+import { dayMonth } from "../utils/church-calendar";
 import { fontsReady, paintNext, paintPicture, pictureFonts } from "./placeholder";
 import type { Decks, Slide, View } from "./types";
 
@@ -71,15 +73,24 @@ export function Head({ view, decks, go, search }: { view: View; decks: Decks; go
   const inner = (label: string) => <><ArrowLeft aria-hidden="true" size={17} strokeWidth={2} /><span className="truncate">{label}</span></>;
   return <header className="v3-head">
     {view.kind !== "deck" ? <GoLink className={look} to={parentView(view)} decks={decks} go={go}>{inner(back)}</GoLink> : <BackLink className={look} to="/">{inner("Գրադարան")}</BackLink>}
+    {view.kind === "deck" ? <Today /> : null}
     <HeaderSearchLink onSearch={search} />
   </header>;
+}
+
+/** Այսօրվա տոնը կամ պահքը՝ մեկ տողով գլխավոր էջի վերևում. տանում է օրացույցի այդ օրը։ */
+function Today() {
+  const today = useContext(Shared)?.extras.today;
+  if (!today) return null;
+  const name = today.feasts[0] ?? (today.fast ? (/^(Չորեքշաբթի|Ուրբաթ)$/u.test(today.fast) ? "պահքի օր" : today.fast) : "");
+  return <Link className="v3-today" to={`/church/calendar#${today.day}`}><span>{name ? `Այսօր՝ ${name}` : `Այսօր՝ ${dayMonth(today.day)}`}</span></Link>;
 }
 
 type LayerProps = { view: View; decks: Decks; go: Go; search?: () => void; pick?: (index: number) => void; names?: { open: boolean; set: (open: boolean) => void }; fade?: "in" | "out" | "gone"; inner?: ReactNode };
 
 /** Նկարների տակի շերտ (միայն առանց 3D-ի). լիքը վերնագիր։ Ֆոն չունի. երևում է կայքի մագաղաթը։ */
 export function Back({ view, decks, fade }: LayerProps) {
-  if (view.kind === "list" || view.kind === "when") return null;
+  if (view.kind === "list" || isPlain(view)) return null;
   const deck = decks[view.deck];
   return <div className="v3-layer" data-kind={view.kind} data-fade={fade}>
     {view.kind === "deck"
@@ -93,7 +104,7 @@ const ignore = () => {};
 /** Նկարների վրայի շերտ. վերնագրի եզրագիծ, տեքստ, հղում, կետեր։ */
 export function Front({ view, decks, go, search, pick, names, plain, fade, inner }: LayerProps & { plain?: boolean }) {
   const head = <Head view={view} decks={decks} go={go} search={search} />;
-  if (view.kind === "list" || view.kind === "when") {
+  if (view.kind === "list" || isPlain(view)) {
     return <div className="v3-layer v3-front" data-kind={view.kind} data-fade={fade} inert>
       <div data-scrolled={viewPath(view, decks)}>{inner}</div>
       {head}

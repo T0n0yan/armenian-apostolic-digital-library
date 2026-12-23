@@ -1,6 +1,6 @@
 // «Կարգեր և վարքեր»-ի գլխավոր էջի մարմինը։ /church-ը ցույց է տալիս սովորական քարտեր, /church/v1-ը՝ մագաղաթ, /church/v2-ը՝ կենաց ծառ։
 import { Link } from "react-router";
-import type { loader } from "../../routes/church";
+import type { loader } from "../../routes/church-v1";
 import { SituationCards, TodayCard } from "../church-hub";
 import { ChurchHero } from "./church-hero";
 import { LifeTree } from "./life-tree";
@@ -50,4 +50,4 @@ export function ChurchHome({ data, situations }: Props) {
   );
 }
 
-// Ինչ է անում այս ֆայլը. «Կարգեր և վարքեր»-ի գլխավոր էջի մարմինը. կանչում են routes/church.tsx-ը (քարտեր) և routes/church-v1.tsx-ը (մագաղաթ) և routes/church-v2.tsx-ը (կենաց ծառ)։
+// Ինչ է անում այս ֆայլը. «Կարգեր և վարքեր»-ի գլխավոր էջի մարմինը. հին տեսքն է, կանչում են միայն փորձնական routes/church-v1.tsx-ը (մագաղաթ) և routes/church-v2.tsx-ը (կենաց ծառ)։

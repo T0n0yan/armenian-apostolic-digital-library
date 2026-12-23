@@ -40,6 +40,12 @@ function readRemembered(path: string) {
   } catch { return null; }
 }
 
+/** Փնտրված բառը հիշվել է հին հասցեով, իսկ էջը հիմա ուրիշ հասցեով է բացվում (app/church-v3/path.ts, newAddress)։ */
+export function moveFind(from: string, to: string) {
+  const saved = readRemembered(from);
+  if (saved) try { sessionStorage.setItem(KEY, JSON.stringify({ ...saved, path: to })); } catch { /* private mode */ }
+}
+
 /** Whether this page was opened from a search that lights its words up (the flash replaces the old block highlight). */
 export function hasRememberedFind(path: string) {
   return typeof window !== "undefined" && readRemembered(path) !== null;

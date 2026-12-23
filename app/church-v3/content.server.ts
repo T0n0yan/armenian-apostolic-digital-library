@@ -1,0 +1,114 @@
+import { listOverrides } from "../data/calendar.server";
+import { CHURCH_SECTIONS } from "../data/church-sections";
+import { loadTextEdits } from "../data/content-edits.server";
+import { etiquetteTopic, POPULAR_QUESTIONS } from "../data/etiquette";
+import { listEtiquetteLinks } from "../data/etiquette-links.server";
+import { getGuide, listGuides } from "../data/guides.server";
+import { listLinkedQuestions } from "../data/linked-questions.server";
+import { listChurchAudio } from "../data/liturgy-text.server";
+import { remember } from "../data/memory-cache.server";
+import { listQuestions } from "../data/questions.server";
+import { SITUATIONS } from "../data/situations";
+import { fastPeriods, getTodayAndNext, todayLine, yearFeasts } from "../utils/church-calendar";
+import { applyTextEdit, applyTextEdits } from "../utils/content-edits";
+import { parseGuideMore } from "../utils/guide-more";
+import { isGuideSlug, type Guide } from "../utils/guides";
+import { yerevanDay } from "../utils/liturgy";
+import { buildDecks, buildMoments, pageAddress } from "./decks.server";
+import type { Ask, CalendarTopic, Extras, Topic } from "./types";
+
+const clean = (text: string) => text.replace(/\s*⚑\s*Ճշտել\.?/g, "").trim();
+const files = async (db: D1Database, prefix: string) => {
+  const media = await listChurchAudio(db, prefix).catch(() => new Map<string, { url: string }>());
+  return Object.fromEntries([...media].map(([id, file]) => [id.slice(prefix.length), file.url]));
+};
+
+/** Այն, ինչ պետք է բոլոր էկրաններին. սլայդերը, «Ի՞նչ անել, երբ…»-ը, այսօրը, բաժինների հարցերը։ */
+export async function loadFrame(db: D1Database) {
+  const day = yerevanDay();
+  const [edits, guides, questions, ...overrides] = await Promise.all([
+    loadTextEdits(db, "section:", "situation:"),
+    remember(db, "church-guides", 60_000, () => listGuides(db)).catch(() => [] as Guide[]),
+    remember(db, "church-questions", 60_000, () => listQuestions(db)).catch(() => []),
+    // Այս և հաջորդ տարվա ուղղումները՝ նույնը, ինչ օրացույցն է ցույց տալիս («Հաջորդը»-ն էլ համընկնում է)
+    ...[0, 1].map((shift) => Number(day.slice(0, 4)) + shift).map((year) => remember(db, `calendar-${year}`, 600_000, () => listOverrides(db, year)).catch(() => [])),
+  ]);
+  const sections = applyTextEdits(CHURCH_SECTIONS, edits, "section:", (item) => item.key);
+  const decks = buildDecks(sections, guides);
+  const asks: Extras["asks"] = {};
+  for (const section of sections) {
+    const home = guides.find((guide) => guide.kind === "guide" && section.home === `/church/${guide.slug}`);
+    asks[section.key] = [
+      ...(home?.body.faq ?? []).map((item, index): Ask => ({ id: `faq-${index}`, q: item.q, a: item.a })),
+      ...(section.key === "conduct" ? popular() : []),
+      ...section.topics.flatMap((topic) => questions.filter((item) => item.topic === topic)).map((item): Ask => ({ id: `ask-${item.id}`, q: item.question, a: clean(item.answer), to: `/church/questions#q-${item.id}` })),
+    ];
+  }
+  const extras: Extras = { today: getTodayAndNext(day, overrides.flat()), asks };
+  return { decks, extras, moments: buildMoments(applyTextEdits(SITUATIONS, edits, "situation:", (item) => item.id), decks) };
+}
+
+/** «Վարք եկեղեցում»-ի հաճախ տրվող հարցերը. պատասխանը կանոնի տեքստն է։ */
+const popular = (): Ask[] => POPULAR_QUESTIONS.flatMap(([q, slug, id]) => {
+  const rule = etiquetteTopic(slug)?.rules.find((item) => item.id === id);
+  return rule ? [{ id: `rule-${id}`, q, a: rule.what, to: `/church/etiquette/${slug}#${id}` }] : [];
+});
+
+async function calendar(db: D1Database, asked: number): Promise<CalendarTopic> {
+  const today = yerevanDay();
+  const year = Number.isInteger(asked) && asked >= 2000 && asked <= 2100 ? asked : Number(today.slice(0, 4));
+  const overrides = await listOverrides(db, year);
+  const feasts = yearFeasts(year, overrides);
+  // Տարվա վերջում (դեկտեմբեր կամ այլևս տոն չկա)՝ հաջորդ տարվա հունվարն ու փետրվարը էլ
+  const current = today.startsWith(`${year}-`);
+  const nextStart = current && (today.slice(5, 7) === "12" || !feasts.some((entry) => entry.day > today))
+    ? yearFeasts(year + 1, await listOverrides(db, year + 1).catch(() => [])).filter((entry) => entry.day.slice(5, 7) <= "02")
+    : [];
+  const { day, fast } = todayLine(today, current ? overrides : []);
+  return { kind: "calendar", about: "Հայ Առաքելական Եկեղեցու տոները և պահքի օրերը՝ ամիս առ ամիս, Զատկից հաշվարկված։", year, today: { day, fast }, feasts, nextStart, periods: fastPeriods(year) };
+}
+
+/** Մեկ էջի պարունակությունը՝ հասցեով։ Սևագիրը կամ չեղած էջը՝ null։ */
+export async function loadTopic(db: D1Database, address: string): Promise<Topic | null> {
+  const { pathname: path, searchParams } = new URL(address, "https://library.invalid");
+  if (path === "/church/calendar") return calendar(db, Number(searchParams.get("year")));
+  if (path === "/church/questions") {
+    const questions = await listQuestions(db);
+    const [videos, linked] = await Promise.all([files(db, "qvideo-"), listLinkedQuestions(db, questions.map((item) => item.question)).catch(() => [])]);
+    // Խմբերը՝ 6 բաժնով (նույնը, ինչ բաժինների էջերում)
+    const groups = CHURCH_SECTIONS.filter((section) => section.topics.length).map(({ key, title, topics }) => ({ key, title, topics }));
+    return { kind: "asks", about: "Կարճ պատասխաններ հավատքի, խորհուրդների, Պատարագի, պահքի և ննջեցյալների մասին հաճախ տրվող հարցերին։", questions, videos, groups, linked };
+  }
+  const [, section, page] = path.match(/^\/church\/([\w-]+)(?:\/([\w-]+))?$/) ?? [];
+  if (!section) return null;
+  const situations = async () => applyTextEdits(SITUATIONS, await loadTextEdits(db, "situation:"), "situation:", (item) => item.id);
+
+  if (section === "etiquette") {
+    const topic = page ? etiquetteTopic(page) : null;
+    if (topic && topic.status !== "soon") {
+      const key = `etiquette:${topic.slug}`;
+      const [links, edits] = await Promise.all([listEtiquetteLinks(db, topic.slug).catch(() => []), loadTextEdits(db, key)]);
+      const edited = applyTextEdit(topic, edits[key]);
+      return { kind: "rules", about: edited.summary ?? edited.description, topic: edited, links };
+    }
+    const item = (await situations()).find((one) => one.home && pageAddress(one.home) === path);
+    return item ? { kind: "situation", about: item.short, item } : null;
+  }
+
+  if (!isGuideSlug(section)) return null;
+  const guide = await getGuide(db, section);
+  if (guide?.kind !== "guide" || guide.status === "draft") return null;
+  const draft = guide.status !== "published";
+  const here = (await situations()).filter((item) => item.home?.startsWith(`${path}#`));
+  const block = page ? guide.body.blocks.find((item) => item.id === page) : undefined;
+  if (page && !block) return null;
+  if (block?.more) return { kind: "detail", slug: guide.slug, about: block.text.split("\n")[0].slice(0, 200), draft, block, more: parseGuideMore(block.more), situations: here };
+  const mine = block ? (await situations()).filter((item) => item.id === block.id) : here;
+  return {
+    kind: "guide", slug: guide.slug, about: block ? block.text.split("\n")[0].slice(0, 200) : guide.summary || guide.description, summary: block ? "" : guide.summary,
+    draft, single: Boolean(block), blocks: block ? [block] : guide.body.blocks, faq: block ? [] : guide.body.faq, sources: [],
+    videos: await files(db, `gvideo-${guide.slug}--`), situations: mine, edits: guide.slug === "symbols" ? await loadTextEdits(db, "vessel:") : {},
+  };
+}
+
+// Ինչ է անում այս ֆայլը. «Կարգեր և վարքեր»-ի նոր դիզայնի համար բազայից բերում է ընդհանուր մասերը (loadFrame) և մեկ էջի տեքստը (loadTopic)։

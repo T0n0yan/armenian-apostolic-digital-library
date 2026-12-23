@@ -1,13 +1,24 @@
 import type { Situation } from "../data/situations";
+import type { EtiquetteLink } from "../data/etiquette-links.server";
+import type { EtiquetteTopic } from "../data/etiquette-types";
+import type { LinkedGroup } from "../data/linked-questions.server";
+import type { CalendarEntry, FastPeriod, TodayAndNext } from "../utils/church-calendar";
 import type { GuideMore } from "../utils/guide-more";
+import type { GuideBlock, GuideFaq } from "../utils/guides";
+import type { QuestionTopic } from "../utils/questions";
 
 export type Slide = {
   id: string;
+  /** Միայն բաժիններինը՝ բանալին (sacraments, rites…)։ */
   slug: string;
   title: string;
   text: string;
-  /** Այս թեմայի իսկական էջը կայքում։ */
+  /** Էջի հասցեն։ */
   to: string;
+  /** Հին հասցեն (#-ով), որը պիտի բացի այս էջը։ */
+  alias?: string;
+  /** Էջը այս դիզայնից դուրս է (Պատարագամատույցը). սովորական հղում։ */
+  out?: true;
   paint: string;
   letter: string;
   note: string;
@@ -16,13 +27,32 @@ export type Slide = {
 /** "" = գլխավոր (6 բաժին), մնացածը՝ բաժնի բանալիով։ */
 export type Decks = Record<string, Slide[]>;
 
-/** deck՝ սլայդերը (միայն գլխավորը), list՝ բաժնի ցանկը, read՝ մեկ թեմա, when՝ «Ի՞նչ անել, երբ…»։ */
-export type View = { kind: "deck" | "list" | "read" | "when"; deck: string; index: number };
+/** deck՝ սլայդերը (միայն գլխավորը), list՝ բաժնի ցանկը, read՝ մեկ թեմա, when՝ «Ի՞նչ անել, երբ…», asks՝ «Հաճախ տրվող հարցեր»։ */
+export type View = { kind: "deck" | "list" | "read" | "when" | "asks"; deck: string; index: number; /** when. որ տողն է բաց */ item?: string };
 
-/** «Ի՞նչ անել, երբ…»-ի մեկ տող. `inside`՝ v3-ի էջը, եթե թեման արդեն այստեղ է։ */
-export type Moment = { id: string; title: string; short: string; steps: string[]; to: string; inside: View | null };
+/** «Ի՞նչ անել, երբ…»-ի մեկ տող. `inside`՝ թեմայի էջը, եթե այս դիզայնում է։ */
+export type Moment = Pick<Situation, "id" | "title" | "short" | "steps" | "prepare" | "whom" | "faq" | "related"> & { to: string; inside: View | null };
 
-/** Թեմայի իսկական տեքստը (guides աղյուսակից)։ */
-export type Topic = { when: string | null; text: string; more: GuideMore; situations: Situation[] };
+/** Մեկ հարց. `to`՝ որտեղ է ամբողջը։ */
+export type Ask = { id: string; q: string; a: string; to?: string };
 
-// Ինչ է անում այս ֆայլը. v3-ի ընդհանուր տիպերը։
+/** Բաժնի ցանկի տակի մասերը։ */
+export type Extras = { today: TodayAndNext; asks: Record<string, Ask[]> };
+
+/** Ընթերցման էջի պարունակությունը. ամեն տեսակ ունի իր տեսքը (topics.tsx, calendar.tsx, asks.tsx)։ */
+export type GuideTopic = {
+  kind: "guide"; slug: string; about: string; summary: string; draft: boolean; single: boolean;
+  blocks: GuideBlock[]; faq: GuideFaq[]; sources: string[]; videos: Record<string, string>; situations: Situation[]; edits: Record<string, Record<string, string>>;
+};
+export type DetailTopic = { kind: "detail"; slug: string; about: string; draft: boolean; block: GuideBlock; more: GuideMore; situations: Situation[] };
+export type RulesTopic = { kind: "rules"; about: string; topic: EtiquetteTopic; links: EtiquetteLink[] };
+export type SituationTopic = { kind: "situation"; about: string; item: Situation };
+export type CalendarTopic = { kind: "calendar"; about: string; year: number; today: { day: string; fast: string | null }; feasts: CalendarEntry[]; nextStart: CalendarEntry[]; periods: FastPeriod[] };
+export type AsksTopic = {
+  kind: "asks"; about: string; videos: Record<string, string>; linked: LinkedGroup[];
+  groups: { key: string; title: string; topics: QuestionTopic[] }[];
+  questions: { id: number; topic: QuestionTopic; question: string; answer: string; status: string; links?: GuideBlock["links"] }[];
+};
+export type Topic = GuideTopic | DetailTopic | RulesTopic | SituationTopic | CalendarTopic | AsksTopic;
+
+// Ինչ է անում այս ֆայլը. «Կարգեր և վարքեր»-ի նոր դիզայնի ընդհանուր տիպերը։

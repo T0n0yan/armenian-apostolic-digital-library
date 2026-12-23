@@ -56,4 +56,4 @@ export function QuestionRows({ items }: { items: ShortQuestion[] }) {
 
 
 // Ինչ է անում այս ֆայլը. «Կարգեր և վարքեր»-ի ընդհանուր մասերը՝ բաժինների մեծ տողեր, բացվող հարցեր, (վերջի նշումը՝ SourceNote, etiquette-ui).
-// օգտագործում են /church (church.tsx) և բաժնի էջը (church-section.tsx)։
+// օգտագործում է church-home.tsx-ը։

@@ -3,7 +3,7 @@ import { paintArt, type ArtId, type ArtKind } from "./art";
 import { CREAM, luminance, readPalette, rgb, type Rgb } from "./color";
 import { cardPlace, cardSize, frameOf, measureLayout, phonePose, RADIUS, titlePlace, titleStyle, wheelStep, type Layout, type Pose } from "./layout";
 import { changeWords, clamp, EASE, mix, smooth, stepSpring, wordAt, type Spring, type Word } from "./motion";
-import { depth, sectionIndex } from "./path";
+import { depth, sectionIndex, isPlain } from "./path";
 import { createRenderer, planeCorners, type Label, type Plane, type Renderer, type Scene } from "./renderer";
 import type { Decks, Slide, View } from "./types";
 
@@ -282,7 +282,7 @@ export class Director {
     const glide = Boolean(list && home && sectionIndex(list, this.decks) === home.index);
     const next = leave === "next";
     const blank = leave === "scrolled";
-    const swift = from.kind === "when" || to.kind === "when";
+    const swift = isPlain(from) || isPlain(to);
     const landing = this.spring(to.deck);
     if (from.deck !== to.deck || from.kind === "read") { landing.value = landing.target = to.index; landing.speed = 0; }
     else landing.target = to.index;
@@ -339,7 +339,7 @@ export class Director {
 
   /** Էկրանի բոլոր պատկերները (սլայդերինը՝ հարևաններով)։ */
   needs(view: View, reach = 2): ArtId[] {
-    if (view.kind === "when") return [];
+    if (isPlain(view)) return [];
     if (view.kind === "deck") {
       const order = Array.from({ length: reach * 2 + 1 }, (_, at) => view.index + (at % 2 ? (at + 1) / 2 : -at / 2));
       return order.flatMap((at) => this.decks[""][at]?.id ?? []).flatMap((id): ArtId[] => [`p:${id}`, `s:${id}`, ...(this.layout.upright ? [] : [`o:${id}`, `c:${id}`] as const)]);
@@ -487,7 +487,7 @@ export class Director {
   /** Մեկ էկրանի պատկերը. `alpha`՝ որքան է երևում, `shift`՝ վերնագրի շեղումը px-ով (անցման պահին)։ */
   private part(view: View, alpha: number, shift: number, now: number): Scene {
     const scene: Scene = { glass: [], under: [], planes: [], over: [], free: [] };
-    if (view.kind === "when" || alpha < 0.004) return scene;
+    if (isPlain(view) || alpha < 0.004) return scene;
     if (view.kind === "list") {
       const section = this.section(view);
       return { ...scene, under: [this.title("s", section, this.ink, "list", alpha, 0, shift)], planes: [this.standing(section, this.layout.stand, alpha)] };
