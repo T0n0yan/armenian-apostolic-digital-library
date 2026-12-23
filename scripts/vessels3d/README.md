@@ -36,4 +36,6 @@ cd .. && .venv/bin/python -I scripts/vessels3d/build_assets.py work design/vesse
 (նկարները՝ masnatup2-front/back/bottom/top.jpg = 19/20/21/22)։
 
 Խաչվառներ (նոր, 2026-12-16)՝ առանց դիմակների (ֆոնը մուգ, միագույն). `python3 -I scripts/vessels3d/khachvar2.py design/vessels/sources public/vessels app/vessels3d/assets.json` (numpy, scipy, pillow, opencv)։
+Դրանից հետո՝ միշտ `khachvar_clean.py` նույն երեք արգումենտով. հանում է լեզվակի տակի փայտի կտորը, Նարեկացու եզրաթելի վրա ծոպի հետքը և կառուցում է հետևի երեսը։
+Կիսվելու քարտերը (`public/og/vessels`)՝ մոդելը փոխելուց հետո. `node scripts/vessels3d/cards.mjs http://localhost:<port> [id …]`, հետո `app/vessels3d/share.ts`-ում նկարի `?v=`-ը մեկով ավելացնել։
 Փարչ (նոր)՝ `python3 -I scripts/vessels3d/sapor2.py design/vessels/sources public/vessels app/vessels3d/assets.json` (+ scikit-image)։

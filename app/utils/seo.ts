@@ -111,7 +111,7 @@ export function seoMeta({ title, description, path, canonicalPath = path, image,
     { property: "og:url", content: url },
     { property: "og:image", content: picture },
     // The drawn cards (/og/card/…) are 1200×630 JPEGs; saying so lets WhatsApp show them large.
-    ...(picture.includes("/og/card/") ? [
+    ...(/\/og\/(?:card|vessels)\//u.test(picture) ? [
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
       { property: "og:image:type", content: "image/jpeg" },

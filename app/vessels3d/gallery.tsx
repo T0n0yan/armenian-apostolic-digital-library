@@ -8,11 +8,14 @@ import { groupTitle } from "../components/etiquette-ui";
 import { ShareButton } from "../components/share-button";
 import { BLOCK_VESSEL, VESSEL_GROUPS, type VesselId } from "./items";
 import { applyTextEdits, type TextEdits } from "../utils/content-edits";
+import { StageNav } from "./stage-nav";
 import "./vessels.css";
 import type { VesselViewer } from "./viewer";
 
 const share = "inline-flex w-fit items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[0.8125rem] font-semibold text-gold-bright hover:bg-[rgb(217_181_111/12%)]";
 const isVessel = (value: string | null): value is VesselId => !!value && VESSEL_GROUPS.some((item) => item.variants.some((variant) => variant.id === value));
+/** Բոլոր առարկաներն իրենց տարբերակներով, իրար հետևից (լիէկրանի նախորդ / հաջորդ)։ */
+const ALL = VESSEL_GROUPS.flatMap((item) => item.variants.map((variant) => ({ key: item.key, id: variant.id })));
 /** Ընտրված առարկան հասցեում (?item=), առանց էջը վերաբեռնելու. այդ հղումով ուղարկվածը բացում է հենց այն։ */
 const remember = (next: VesselId) => {
   const url = new URL(window.location.href);
@@ -38,6 +41,8 @@ export function VesselsGallery({ edits }: { edits?: TextEdits }) {
   // «Բեռնվում է»-ն միանգամից (սեղմելու պահին), որ մարդը տեսնի՝ ինչ-որ բան է կատարվում։
   const show = (next: VesselId) => { remember(next); if (next !== id) { setLoading(true); setId(next); } };
   const pick = (key: VesselId) => { setGroupKey(key); show(key); };
+  const at = Math.max(0, ALL.findIndex((item) => item.id === id));
+  const step = (by: -1 | 1) => { const next = ALL[(at + by + ALL.length) % ALL.length]; setGroupKey(next.key); show(next.id); };
 
   // Հղումից եկած առարկան (/church/symbols?item=burvar, հին՝ #censer)՝ բացում է այն և բեմը բերում էկրան
   // (նաև երբ մարդը արդեն այս էջում է և որոնումից ընտրում է մեկ այլ առարկա)
@@ -85,6 +90,7 @@ export function VesselsGallery({ edits }: { edits?: TextEdits }) {
             <span>{group.title}՝ բեռնվում է…</span>
           </div>
         ) : null}
+        <StageNav target={cardRef} title={group.title} note={group.variants.length > 1 ? variant.label : undefined} at={at} count={ALL.length} onStep={step} />
         <Corner at="top-right">
           <FullscreenButton target={cardRef} />
         </Corner>

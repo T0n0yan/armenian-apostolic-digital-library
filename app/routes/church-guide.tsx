@@ -24,6 +24,7 @@ import { listChurchAudio } from "../data/liturgy-text.server";
 import { guidePath, isGuideSlug, type Guide } from "../utils/guides";
 import { breadcrumbJsonLd, NOINDEX, seoMeta } from "../utils/seo";
 import { VesselsGallery } from "../vessels3d/gallery";
+import { vesselCard } from "../vessels3d/share";
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   const guide = isGuideSlug(params.section) ? await getGuide(env.DB, params.section) : null;
@@ -43,14 +44,18 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   return { textEdits, guide, editor, videos, prev: at > 0 ? near(group[at - 1]) : null, next: at >= 0 ? near(group[at + 1]) : null };
 }
 
-export function meta({ loaderData }: Route.MetaArgs) {
+export function meta({ loaderData, location }: Route.MetaArgs) {
   const guide = loaderData?.guide;
   if (!guide) return [{ title: `${CHURCH_TITLE} — Apostolic.am` }];
   const path = `/church/${guide.slug}`;
+  // Կոնկրետ 3D առարկայի հղումը՝ իր անունով և իր քարտով
+  const vessel = guide.slug === "symbols" ? vesselCard(location.search) : null;
   const tags = seoMeta({
-    title: `${guide.title}. ${CHURCH_TITLE} — Apostolic.am`,
-    description: guide.summary || guide.description,
-    path,
+    title: `${vessel?.title ?? guide.title}. ${CHURCH_TITLE} — Apostolic.am`,
+    description: vessel?.description ?? (guide.summary || guide.description),
+    path: vessel?.path ?? path,
+    canonicalPath: path,
+    image: vessel?.image,
     jsonLd: [breadcrumbJsonLd([{ name: "Գլխավոր", path: "/" }, { name: CHURCH_TITLE, path: "/church" }, { name: guide.title, path }])],
   });
   return guide.status === "draft" ? [...tags, ...NOINDEX] : tags;

@@ -20,7 +20,7 @@ type Rows = number[][];
 // Փարչի բերան (y-երը՝ նկարի պիքսելներով). top..neck՝ շուրթի գոտի, rim՝ եզրի բարձրությունը [կողքերում, բռնակի կողմում, ծորակում],
 // spout՝ ծորակի դուրս գալը եզրին, plain՝ նկարի մաքուր (առանց գծերի) հատվածի վերևը, bead՝ գլորված եզրի շառավիղը։
 type JugLip = { top: number; neck: number; neckR: number; rim: number[]; spout: number; plain: number; bead: number };
-type Lathe = { tile?: string; tex: string; w: number; h: number; axis: number; parts: Rows[]; flats: number[][]; handle?: number[][]; handleThick?: number; handleTubes?: number[][][]; handleBalls?: number[][]; lip?: JugLip; wrap?: Wrap; open?: boolean; openParts?: number[]; hollowParts?: number[]; cutout?: boolean; mirror?: number[][]; bell?: number[]; inside?: "gold"; bottom?: string; facets?: number[]; candle?: Rows; flame?: number[]; wick?: number[]; socket?: number[]; dish?: Rows };
+type Lathe = { tile?: string; tex: string; w: number; h: number; axis: number; parts: Rows[]; flats: number[][]; handle?: number[][]; handleThick?: number; handleTubes?: number[][][]; handleSkin?: number[][]; handleBalls?: number[][]; lip?: JugLip; wrap?: Wrap; open?: boolean; openParts?: number[]; hollowParts?: number[]; cutout?: boolean; mirror?: number[][]; bell?: number[]; inside?: "gold"; bottom?: string; facets?: number[]; candle?: Rows; flame?: number[]; wick?: number[]; socket?: number[]; dish?: Rows };
 type Disk = { tex: string; relief: string; standTex?: string; bellTex?: string; bells?: number[][]; w: number; h: number; axis: number; diskBottom: number; parts: Rows[] };
 // Խաչվառ (տես buildBanner). box՝ կտորի կտրվածքը նկարում, pole՝ [x, r, վերև], rod՝ [y, r, ծայր0, ծայր1], cap՝ [[y, r]], rope՝ [[գլխիկ], [ձող]]։
 type Banner = { tex: string; back: string; box: number[]; pole: number[]; cap: number[][]; rope: number[][]; rod: number[]; knob: "ball" | "cap"; ball: number;
@@ -176,12 +176,14 @@ function latheGeometry(rows: Rows, axis: number, w: number, h: number, scale: nu
 // Կլոր խողովակ (փարչի բռնակ). [x, y, r] կետերը նկարից են, խողովակը՝ նկարի հարթությունում (z = 0)։
 // Մակերեսը՝ նույն լուսանկարը, առջևից ուղիղ նախագծված (բռնակի լույսն ու ստվերը նկարից են)։
 // uvAt՝ [x, y]. կարճ միացումների մակերեսը վերցնել բռնակի այդ կետից (նրանց տեղում նկարում ֆոն է, բաց ու տափակ էր երևում)։
-function tubeGeometry(points: number[][], axis: number, w: number, h: number, scale: number, base: number, radial = 28, uvAt?: number[]) {
+function tubeGeometry(points: number[][], axis: number, w: number, h: number, scale: number, base: number, radial = 28, skin?: number[][]) {
   const curve = new CatmullRomCurve3(points.map(([x, y]) => new Vector3((x - axis) * scale, (base - y) * scale, 0)));
+  // skin՝ նկարի որ տեղից վերցնել մակերեսը (երբ բռնակը նկարի իր տեղից շարժված է). եզրերից մի քիչ ներս, որ եզրագիծը չերևա
+  const from = skin && new CatmullRomCurve3(skin.map(([x, y]) => new Vector3(x, y, 0)));
   const n = Math.max(24, points.length * 6), ring = radial + 1;
   const pos = new Float32Array((n + 1) * ring * 3), uv = new Float32Array((n + 1) * ring * 2), index: number[] = [];
   for (let i = 0; i <= n; i++) {
-    const t = i / n, p = curve.getPoint(t), tan = curve.getTangent(t);
+    const t = i / n, p = curve.getPoint(t), tan = curve.getTangent(t), at = from?.getPoint(t);
     // շառավիղը՝ հարևան կետերի միջև գծային
     const f = t * (points.length - 1), k = Math.min(points.length - 2, Math.floor(f));
     const r = (points[k][2] + (points[k + 1][2] - points[k][2]) * (f - k)) * scale;
@@ -190,7 +192,7 @@ function tubeGeometry(points: number[][], axis: number, w: number, h: number, sc
       const a = (j / radial) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a);
       const x = p.x + nx * r * c, y = p.y + ny * r * c, z = r * s, q = (i * ring + j) * 3, u = (i * ring + j) * 2;
       pos[q] = x; pos[q + 1] = y; pos[q + 2] = z;
-      if (uvAt) { uv[u] = (uvAt[0] + points[0][2] * 0.8 * c) / w; uv[u + 1] = 1 - (uvAt[1] + points[0][2] * 0.5 * s) / h; }
+      if (at) { const e = (r / scale) * 0.74 * c; uv[u] = (at.x + nx * e) / w; uv[u + 1] = 1 - (at.y - ny * e) / h; }
       else { uv[u] = (x / scale + axis) / w; uv[u + 1] = 1 - (base - y / scale) / h; }
       if (i < n && j < radial) { const a0 = i * ring + j, b = a0 + ring; index.push(a0, a0 + 1, b, b, a0 + 1, b + 1); }
     }
@@ -423,13 +425,12 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
     if (data.handleTubes?.length) {
       const handleMaterial = photoMaterial(texture, { bumpScale: 0.6, envMapIntensity: 0.55 });
       const pieces = [
-        // առաջինը՝ բռնակը, մյուսները՝ կարճ միացումներ (մակերեսը՝ բռնակի գագաթից)
-        ...data.handleTubes.map((points, i) => tubeGeometry(points, data.axis, data.w, data.h, scale, bottom, 28, i ? data.handleTubes![0][Math.floor(data.handleTubes![0].length * 0.45)] : undefined)),
-        ...(data.handleBalls ?? []).map(([x, y, r]) => {
+        ...data.handleTubes.map((points) => tubeGeometry(points, data.axis, data.w, data.h, scale, bottom, 28, data.handleSkin)),
+        ...(data.handleBalls ?? []).map(([x, y, r, from = x]) => {
           const ball = new SphereGeometry(r * scale, 32, 20);
           ball.translate((x - data.axis) * scale, (bottom - y) * scale, 0);
           const p = ball.attributes.position as BufferAttribute, uv = ball.attributes.uv as BufferAttribute;
-          for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) / scale + data.axis) / data.w, 1 - (bottom - p.getY(i) / scale) / data.h);
+          for (let i = 0; i < p.count; i++) uv.setXY(i, (from + (p.getX(i) / scale + data.axis - x) * 0.78) / data.w, 1 - (y + (bottom - p.getY(i) / scale - y) * 0.78) / data.h);
           return ball;
         }),
       ];
