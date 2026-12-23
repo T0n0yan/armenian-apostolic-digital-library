@@ -59,6 +59,15 @@ export function OfflineBar() {
     return () => { active = false; };
   }, [offline, location.pathname]);
 
+  // Service worker-ը առանց ինտերնետի երբեք չբացված էջի փոխարեն բերում է գլխավոր էջը (/?offline=1)։
+  useEffect(() => {
+    if (!new URLSearchParams(window.location.search).has("offline")) return;
+    window.history.replaceState(window.history.state, "", "/");
+    setNotice(true);
+    // Առանց cleanup-ի. StrictMode-ի երկրորդ գործարկումը այլևս ?offline չի տեսնում, ու նշումը կմնար։
+    window.setTimeout(() => setNotice(false), 4000);
+  }, []);
+
   useEffect(() => {
     if (!offline) return;
     const onClick = (event: MouseEvent) => {
@@ -76,7 +85,8 @@ export function OfflineBar() {
     return () => document.removeEventListener("click", onClick, true);
   }, [offline, kept]);
 
-  if (!offline) return null;
+  // Նշումը երևում է նաև, երբ հեռախոսը կարծում է, թե ցանց կա (Wi-Fi առանց ինտերնետի)։
+  if (!offline && !notice) return null;
   return (
     <div className="pointer-events-none fixed inset-x-0 top-[calc(var(--tg-inset-top,0px)+8px)] z-[2050] flex justify-center px-3" role="status">
       <div className="inline-flex max-w-md items-center gap-2 rounded-full border border-[rgb(217_181_111/45%)] bg-[var(--nav-surface)] px-3.5 py-1.5 font-sans text-[12.5px] font-semibold text-ink shadow-[0_6px_18px_rgb(20_8_24/22%)]">

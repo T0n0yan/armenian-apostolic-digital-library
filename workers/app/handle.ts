@@ -1,7 +1,7 @@
 import { isLibraryPath } from "../../app/utils/material-path";
 import { requestHandler } from "./request-handler";
 import { serveMedia } from "./media";
-import { buildVersion, edgeContentVersion, forClient, FRESH_MS, hasCredentials, isPublicRouteData, KEEP_MS, refreshing, SHARED_JSON, store, STORED_AT, STORED_VERSION, timed, yerevanDay } from "./edge-cache";
+import { buildVersion, edgeContentVersion, forClient, FRESH_MS, hasCredentials, isPublicRouteData, KEEP_MS, refreshing, SHARED_JSON, store, STORED_AT, STORED_VERSION, timed, withVersions, yerevanDay } from "./edge-cache";
 
 export async function handle(request: Request, env: Env, context: ExecutionContext): Promise<Response> {
   const started = Date.now();
@@ -48,8 +48,15 @@ export async function handle(request: Request, env: Env, context: ExecutionConte
         || url.pathname === "/api/places-search"
         || url.pathname === "/api/search-index"
         || url.pathname === "/api/search-suggestions");
-    if (!cacheable) return timed(await requestHandler(request), "bypass", started);
     const cache = (caches as CacheStorage & { default: Cache }).default;
+    if (!cacheable) {
+      const response = await requestHandler(request);
+      // Մուտք գործածի էջը (HTML) cache չի արվում, բայց տարբերակներն էլի ասում է հեռախոսին։
+      const isDocument = request.method === "GET" && (request.headers.get("accept") ?? "").includes("text/html");
+      if (!isDocument) return timed(response, "bypass", started);
+      const versions = await Promise.all([edgeContentVersion(cache, context, (env as unknown as { DB: D1Database }).DB), buildVersion()]).catch(() => null);
+      return timed(versions ? withVersions(response, ...versions) : response, "bypass", started);
+    }
     // Cache by URL only, so a cookie never splits or leaks into the shared entry. The key carries
     // the library's content version (a new or changed post, or an admin's «Թարմացնել հիմա»), so a
     // change makes every page fresh at once, while unchanged pages can be kept long.
@@ -58,11 +65,12 @@ export async function handle(request: Request, env: Env, context: ExecutionConte
     // «miss», և ամեն քաղաքում առաջին ընթերցողը 1–2 վ սպասում էր։ Հիմա նա ստանում է պատրաստի էջը,
     // իսկ նորը պատրաստվում է հետևում։ Ադմինի «Թարմացնել հիմա»-ն (epoch) դեռ միանգամից թարմացնում է։
     const version = await edgeContentVersion(cache, context, (env as unknown as { DB: D1Database }).DB);
+    const build = await buildVersion();
     // Pages that show "today" (the day's verse, saint, readings) change at midnight in Yerevan.
     keyUrl.searchParams.set("__day", yerevanDay());
     // Ամեն deploy-ի JS/CSS ֆայլերը նոր անուններ ունեն, իսկ հինները այլևս չկան. նախորդ build-ի
     // պատրաստ էջը (հին ֆայլերի հղումներով) նոր build-ից հետո չի տրվում։
-    keyUrl.searchParams.set("__build", await buildVersion());
+    keyUrl.searchParams.set("__build", build);
     const cacheKey = new Request(keyUrl.toString(), { method: "GET" });
     // Only the library's own pages, which the content version covers, may be shown from an older
     // copy while a fresh one is made; places and other pages stay at most five minutes old.
@@ -74,7 +82,7 @@ export async function handle(request: Request, env: Env, context: ExecutionConte
       const sameVersion = storedVersion === version;
       // epoch-ը (տարբերակի առաջին մասը) փոխվում է միայն ադմինի «Թարմացնել հիմա»-ով. այդ դեպքում հինը չի տրվում։
       const sameEpoch = storedVersion.split(".")[0] === version.split(".")[0];
-      if (sameVersion && age <= FRESH_MS) return timed(forClient(cached), "hit", started);
+      if (sameVersion && age <= FRESH_MS) return timed(withVersions(forClient(cached), version, build), "hit", started);
       if (keepStale && sameEpoch && age <= KEEP_MS) {
         // Stale-while-revalidate: the reader gets the page at once, a fresh copy is made behind it.
         if (!refreshing.has(cacheKey.url)) {
@@ -84,11 +92,11 @@ export async function handle(request: Request, env: Env, context: ExecutionConte
             .catch((error: unknown) => console.error("cache refresh failed", url.pathname, error))
             .finally(() => refreshing.delete(cacheKey.url)));
         }
-        return timed(forClient(cached), "stale", started);
+        return timed(withVersions(forClient(cached), version, build), "stale", started);
       }
     }
     const response = await requestHandler(request);
-    return timed(store(cache, cacheKey, url, request, response, context, version), "miss", started);
+    return timed(withVersions(store(cache, cacheKey, url, request, response, context, version), version, build), "miss", started);
   }
 }
 
