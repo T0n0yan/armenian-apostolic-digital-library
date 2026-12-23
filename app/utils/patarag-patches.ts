@@ -5,6 +5,7 @@ import { type BookRow, computeLandmarks, type Music, type PataragBook, type Side
 import { mainParts, Missing, moveOrhnea, type Patch, regrqouyk, movePictures, REFRAIN_A, REFRAIN_G, stanzas, take, text } from "./patarag-patch-kit";
 import type { DayKey } from "./patarag-day";
 import { applyGrqouyk, applyGrqouykOnly, applyGrqouykText, clearGrqouyk } from "./patarag-grqouyk";
+import { ASHKHARHABAR_PATCHES } from "./patarag-patches-ashkharhabar";
 import { PRIEST_PATCHES } from "./patarag-patches-priest";
 export type { Patch } from "./patarag-patch-kit";
 
@@ -166,6 +167,7 @@ export const PATCHES: Patch[] = [
     note: "Claude. Ժամամուտից հետո «Օրհնեա՛, տէր»-ի թարգմանությունը՝ իր տողի տակ (նախորդ տողի տակ էր)",
     apply: moveOrhnea,
   },
+  ...ASHKHARHABAR_PATCHES,
 ];
 
 /** Կիրառում է դեռ չկիրառված փոփոխությունները. changed՝ եթե ինչ-որ բան կիրառվեց։ */
