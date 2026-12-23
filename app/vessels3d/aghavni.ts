@@ -17,6 +17,8 @@ type Ctx = {
   shadow: (radius: number) => Mesh;
 };
 
+/** Ծանր քայլերի արանքում էջին շունչ տալ, որ «Բեռնվում է»-ն պտտվի և կոճակները պատասխանեն։ */
+const pause = () => new Promise<void>((done) => setTimeout(done, 0));
 const TAU = Math.PI * 2;
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 const smooth = (a: number, b: number, x: number) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -35,18 +37,19 @@ const BODY: Ell[] = [
 ];
 const SPHERE = { y: 41.5, r: 9.5 };
 
-function ellDist(x: number, y: number, z: number, e: Ell) {
-  const dx = x - e.c[0], dy = y - e.c[1], dz = z - e.c[2];
-  const c = Math.cos(e.tilt), s = Math.sin(e.tilt);
-  const lx = dx * c + dy * s, ly = -dx * s + dy * c;
-  const [a, b, cc] = e.r;
-  const k0 = Math.hypot(lx / a, ly / b, dz / cc), k1 = Math.hypot(lx / (a * a), ly / (b * b), dz / (cc * cc));
-  return k1 === 0 ? -Math.min(a, b, cc) : (k0 * (k0 - 1)) / k1;
+/** Էլիպսոիդների հաստատունները՝ մեկ անգամ (sdf-ը կանչվում է հարյուր հազարավոր անգամ, այս տեղն է որոշում բացվելու արագությունը)։ */
+const FIXED = BODY.map(({ c, r: [a, b, d], tilt }) => ({ x: c[0], y: c[1], z: c[2], cos: Math.cos(tilt), sin: Math.sin(tilt), a, b, d, aa: a * a, bb: b * b, dd: d * d, min: Math.min(a, b, d) }));
+function ellDist(x: number, y: number, z: number, e: (typeof FIXED)[number]) {
+  const dx = x - e.x, dy = y - e.y, dz = z - e.z;
+  const lx = dx * e.cos + dy * e.sin, ly = -dx * e.sin + dy * e.cos;
+  const p = lx / e.a, q = ly / e.b, r = dz / e.d, u = lx / e.aa, v = ly / e.bb, w = dz / e.dd;
+  const k0 = Math.sqrt(p * p + q * q + r * r), k1 = Math.sqrt(u * u + v * v + w * w);
+  return k1 === 0 ? -e.min : (k0 * (k0 - 1)) / k1;
 }
 function sdf(x: number, y: number, z: number) {
-  let d = ellDist(x, y, z, BODY[0]);
-  for (let i = 1; i < BODY.length; i++) {
-    const b = ellDist(x, y, z, BODY[i]), k = 3.2, h = Math.max(k - Math.abs(d - b), 0) / k;
+  let d = ellDist(x, y, z, FIXED[0]);
+  for (let i = 1; i < FIXED.length; i++) {
+    const b = ellDist(x, y, z, FIXED[i]), k = 3.2, h = Math.max(k - Math.abs(d - b), 0) / k;
     d = Math.min(d, b) - h * h * k * 0.25;
   }
   return d;
@@ -64,7 +67,8 @@ const bodyZ = (x: number, y: number) => rayToSurface(x, y, 0, 0, 0, 1);
 /** Մակերեսի բարձրությունը (x, z) կետում՝ վերևից։ */
 function surfaceY(x: number, z: number) {
   let y = 110;
-  while (y > 40 && sdf(x, y, z) > 0) y -= 0.25;
+  // որքան հեռու է մակերեսը, այնքան մեծ քայլ (0.25-ի պատիկ, որ արդյունքը նույնը լինի)
+  for (let d = sdf(x, y, z); y > 40 && d > 0; d = sdf(x, y, z)) y = Math.max(40, y - 0.25 * Math.max(1, Math.floor(d * 1.2)));
   let lo = y, hi = y + 0.25;
   for (let i = 0; i < 10; i++) { const m = (lo + hi) / 2; if (sdf(x, m, z) < 0) lo = m; else hi = m; }
   return lo;
@@ -211,7 +215,9 @@ function hammered(size = 256) {
   return paint(size, size, (u, v) => {
     let h = 0.5;
     for (const [x, y, r, k] of dots) {
-      const dx = Math.abs(u - x), dy = Math.abs(v - y), d = Math.hypot(Math.min(dx, 1 - dx), Math.min(dy, 1 - dy));
+      let dx = Math.abs(u - x), dy = Math.abs(v - y);
+      if ((dx = Math.min(dx, 1 - dx)) >= r || (dy = Math.min(dy, 1 - dy)) >= r) continue;
+      const d = Math.sqrt(dx * dx + dy * dy);
       if (d < r) h -= 0.05 * (1 - d / r) * (0.4 + k);
     }
     return [h, 0.86 + 0.14 * h];
@@ -391,10 +397,15 @@ export async function buildChrismDove(ctx: Ctx) {
   const polished = own(patinated(ham, 0.4, { roughness: 0.6, envMapIntensity: 1.05 }));
   const satin = own(patinated(ham, 0.8, { roughness: 1, envMapIntensity: 0.9 }));
   const dark = own(new MeshStandardMaterial({ color: 0x2e2d2c, metalness: 0.9, roughness: 0.6, envMapIntensity: 0.35, side: DoubleSide }));
+  await pause();
   const scales = paint(512, 512, (u, v) => scaleAt(u * 4, v * 4));
+  await pause();
   const quill = paint(256, 1024, (u, v) => quillAt(u * 2 - 1, v));
+  await pause();
   const band = paint(2048, 192, bandAt);
+  await pause();
   const fili = paint(2048, 288, filigreeAt, true);
+  await pause();
   const leafTex = paint(256, 512, (u, v) => leafAt(u * 2 - 1, v));
   for (const t of [scales, quill, band, fili, leafTex]) { own(t.map); own(t.bumpMap); own(t.aoRough); }
   const plumage = own(patinated(scales, 3.2));
@@ -406,6 +417,8 @@ export async function buildChrismDove(ctx: Ctx) {
   const garnet = own(new MeshStandardMaterial({ color: 0x6e0f12, metalness: 0.2, roughness: 0.12, envMapIntensity: 1.4 }));
   const oil = own(new MeshStandardMaterial({ color: 0x7a4a0c, metalness: 0.2, roughness: 0.04, envMapIntensity: 1.6 }));
   const eyeMat = own(new MeshStandardMaterial({ color: 0x2c2925, metalness: 0.8, roughness: 0.15, envMapIntensity: 1.3 }));
+
+  await pause();
 
   // ---------- Հիմք ----------
   const base = new Group();
@@ -560,6 +573,7 @@ export async function buildChrismDove(ctx: Ctx) {
     lid.quaternion.copy(q); lid.scale.set(1.3, 0.92, 1);
   }
 
+  await pause();
   // ---------- Թևեր ----------
   // Թևը կողքից (x, y) դասավորություն է, որը «հագցվում» է մարմնի վրա. z = մարմնի կողը + շերտ + հետևում բացվածք։
   // Թևը սահուն կոր մակերես է. նախ «թիկնոցի» պես հարթ գրկում է մարմինը (առանց մարմնի փոսիկների),
@@ -624,6 +638,7 @@ export async function buildChrismDove(ctx: Ctx) {
     });
   }
 
+  await pause();
   // ---------- Պոչ ----------
   const tail = new Group();
   model.add(tail);
@@ -669,6 +684,7 @@ export async function buildChrismDove(ctx: Ctx) {
     }
   }
 
+  await pause();
   // ---------- Ոտքեր ----------
   // Հաստ, թեթև ծալված, թեփուկավոր ոտքեր (ազդրերը՝ փետրավոր, մարմնի մեջ), մատները հանգույցներով փաթաթում են գնդի կորը,
   // ճանկերը կեռ են և մտնում են գնդի մեջ։
