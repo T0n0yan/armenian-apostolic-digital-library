@@ -5,7 +5,7 @@ export type Pose = { x: number; y: number; z: number; rx: number; ry: number; rz
 export type Layout = {
   width: number;
   height: number;
-  /** Հեռախոս (կանգնած). հիմնական թեք նկարը, տակը տեքստը։ */
+  /** Հեռախոս (կանգնած). հիմնական թեք նկարը, տակը տեքստը՝ ապակու վրա։ */
   upright: boolean;
   /** 1rem-ը px-ով (ընթերցողի տառաչափից է կախված)։ */
   rem: number;
@@ -19,7 +19,9 @@ export type Layout = {
   /** Վերևի տողի (հետ, որոնում) ներքևի եզրը։ */
   top: number;
   /** Հեռախոսի սլայդի տեքստը՝ վերնագրից մինչև կոճակների ներքևը։ */
-  words: { top: number; height: number };
+  words: { left: number; top: number; width: number; height: number };
+  /** Տեքստի տակի ապակին (glass.ts), `pad`՝ ներսի լուսանցքը։ */
+  panel: { left: number; top: number; width: number; height: number; pad: number };
   /** Բաժնի ցանկի էջում՝ նկարի տեղը և ցանկի սյունակի սկիզբը։ */
   shelf: { left: number; top: number; width: number; height: number; column: number; title: number };
   rest: Pose;
@@ -41,8 +43,8 @@ const ratio = PICTURE.height / PICTURE.width;
 const TILT = { rx: -0.34, ry: -0.44, rz: -0.2, bend: 0.045 };
 /** Թեքված նկարի բարձրությունն էկրանին՝ իր լայնության համեմատ։ */
 const TALL = 0.68;
-/** Հաջորդ նկարի ծայրը, որ երևում է էկրանի ներքևում՝ առնվազն (px)։ */
-export const PEEK = 24;
+/** Հաջորդ նկարի վերևը ապակու հետևում է՝ միայն կոճակների տողի տակ, որ տեքստին չխանգարի (rem)։ */
+const TUCK = 4.5;
 
 /** Բոլոր չափերը CSS px-ով են. 3D խորքը 0 կետում 1 միավորը = 1px, այդ պատճառով HTML-ն ու 3D-ն ճիշտ համընկնում են։ */
 export function layoutFor(width: number, height: number, rem = 16, head = 17, foot = 84): Layout {
@@ -53,22 +55,26 @@ export function layoutFor(width: number, height: number, rem = 16, head = 17, fo
   const plane = { width: planeWidth, height: planeWidth * ratio };
   const flat: Pose = { x: 0, y: upright ? height * 0.06 : 0, z: 0, rx: 0, ry: 0, rz: 0, bend: 0, scale: 1 };
   const tilt = { z: -height * 0.07, rx: -0.556, ry: -0.84, rz: -0.393, bend: 0.045, scale: 1.073 };
-  // Հեռախոս. ներքևից վերև՝ հաջորդ նկարի ծայրը, կոճակները, տեքստը, մնացածը նկարինն է։ Նեղ էկրանում կոճակները մենյուի կոճակից վերև են, լայնում՝ կողքին
+  // Հեռախոս. ապակին մենյուի կոճակից վերև է, դրա տակից երևում է հաջորդ նկարը, մնացած տեղը հիմնականինն է
   const small = height < 672; // նույն սահմանը, ինչ v3.css-ում
-  const floor = height - (foot - 84);
-  // Մեծ տառաչափի դեպքում տեքստը մեկ տող ավելի է
-  const wordsHeight = rem * ((small ? 12.5 : 14) + (rem > 16 && width < rem * 21 ? 1.5 : 0));
+  // Նեղ էկրանում կամ մեծ տառաչափի դեպքում տեքստը մեկ տող ավելի է
+  const longer = width < rem * 21 ? (rem > 16 ? 1.75 : 0) : width < rem * 25 ? 1.25 : 0;
+  const wordsHeight = rem * ((small ? 11.75 : 13.25) + longer);
   const cardTop = top + rem * 0.6;
-  const lowest = floor - (width < rem * 24.3 ? 80 : 42) - wordsHeight;
-  const free = Math.max(120, lowest - rem * (small ? 0.7 : 1.1) - cardTop);
-  const cardWidth = upright ? Math.min(width - side * 2, (free * 0.88) / TALL, 760) : plane.width;
+  const pad = small ? 14 : 18;
+  const glassWidth = Math.min(width - 20, rem * 40);
+  const glassHeight = wordsHeight + pad * 2;
+  const lowest = height - foot - glassHeight;
+  const free = Math.max(120, lowest - 8 - cardTop);
+  const cardWidth = upright ? Math.min(width - side * 2, (free * 0.9) / TALL, 760) : plane.width;
   const seen = cardWidth * TALL;
   // Ազատ մնացած տեղը կիսում են նախորդ նկարը (վերևում) և հաջորդը (ներքևում)
-  const above = (free - seen) * 0.45;
+  const above = (free - seen) * 0.5;
   const spare = free - seen - above;
   const middle = cardTop + above + seen / 2;
-  const words = { top: lowest - spare, height: wordsHeight };
-  const card = { width: cardWidth, height: upright ? cardWidth * ratio : plane.height, up: seen + rem, down: floor - PEEK - spare + seen / 2 - middle };
+  const panel = { left: (width - glassWidth) / 2, top: lowest - spare, width: glassWidth, height: glassHeight, pad };
+  const words = { left: panel.left + pad, top: panel.top + pad, width: glassWidth - pad * 2, height: wordsHeight };
+  const card = { width: cardWidth, height: upright ? cardWidth * ratio : plane.height, up: seen + rem, down: panel.top + glassHeight - rem * TUCK + seen / 2 - middle };
   const rest: Pose = upright ? { ...flat, ...TILT, x: cardWidth * -0.02, y: height / 2 - middle } : { ...tilt, x: width * 0.21, y: 0 };
   const start: Pose = upright ? rest : { ...rest, y: rest.y - height * 0.85, z: -height * 0.3, rx: -0.95, ry: -0.35, scale: 0.9 };
   const room = upright ? width - side * 2 : width / 2 + rest.x - plane.width * 0.32 - side;
@@ -76,10 +82,10 @@ export function layoutFor(width: number, height: number, rem = 16, head = 17, fo
   const shelfTop = top + (upright ? rem * 0.75 : rem * 1.5);
   const shelf = { left: side, top: shelfTop, width: wide, height: wide * ratio, column: upright ? side : side + room + rem * (width < 960 ? 1.5 : 3), title: shelfTop + wide * ratio + rem * 1.25 };
   const stand: Pose = { ...flat, x: shelf.left + shelf.width / 2 - width / 2, y: height / 2 - shelf.top - shelf.height / 2, scale: shelf.width / plane.width };
-  return { width, height, upright, rem, plane, gap: upright ? width : plane.height * 1.182, card, side, top, words, shelf, rest, start, stand, flat };
+  return { width, height, upright, rem, plane, gap: upright ? width : plane.height * 1.182, card, side, top, words, panel, shelf, rest, start, stand, flat };
 }
 
-/** Հեռախոսի նկարի դիրքը. `away`՝ քանի նկար է հեռու հիմնականից (1՝ ներքևում է, տեքստից հետո, -1՝ վերևում)։ Արագությունը հիմնականի տեղում նույնն է երկու կողմից։ */
+/** Հեռախոսի նկարի դիրքը. `away`՝ քանի նկար է հեռու հիմնականից (1՝ ներքևում է, ապակու տակից դուրս եկած, -1՝ վերևում)։ Արագությունը հիմնականի տեղում նույնն է երկու կողմից։ */
 export function phonePose({ rest, card }: Layout, away: number): Pose {
   const { up, down } = card;
   return { ...rest, y: rest.y - (away > 0 ? up * away + (down - up) * away * away : up * away) };
@@ -107,8 +113,8 @@ export function measureLayout(stage: HTMLElement, height = stage.clientHeight) {
 export const LONGEST_WORD = 17;
 
 /** Վերնագրի տառաչափը և տողի լայնությունը. ձախ եզրից մինչև նկար։ HTML վերնագիրն էլ սրանից է վերցնում (director, resize)։ */
-export function titleStyle({ width, height, upright, side, plane, rest }: Layout) {
-  const room = upright ? width - side * 2 : width / 2 + rest.x - plane.width * 0.32 - side;
+export function titleStyle({ width, height, upright, side, plane, rest, words }: Layout) {
+  const room = upright ? words.width : width / 2 + rest.x - plane.width * 0.32 - side;
   const size = Math.min(upright ? 40 : 60, height * 0.085, room / LONGEST_WORD / 0.64);
   return { size, width: room, spacing: size * -0.015, lineHeight: size * 1.12 };
 }
@@ -119,6 +125,7 @@ export function titlePlace(layout: Layout, tall: number, size: number) {
   const middle = height / 2 - flat.y;
   return {
     left: side,
+    deckLeft: upright ? layout.words.left : side,
     deck: upright ? layout.words.top : height * 0.45 - tall,
     list: shelf.title,
     hero: upright ? middle + plane.height / 2 - size * 0.5 : middle - tall / 2,
