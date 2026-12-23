@@ -54,7 +54,8 @@ function blockSection(block: GuideBlock, path: string, draft: boolean, video?: s
     id: block.id, number: block.title.match(/^\d+(?=\.)/u)?.[0], title: bare(block.title), name: bare(block.title).replace(/\s*\(.*\)$/u, ""), when: block.when, share: `${path}#${block.id}`,
     tag: draft ? { label: DRAFT, canon: false } : block.tag ? { label: GUIDE_TAGS[block.tag].label, canon: block.tag === "canon" } : undefined,
     body: <>
-      <BlockParts block={block} video={video} />
+      {/* Քարտի վերևում «⚑ Ճշտել» արդեն կա, տեքստի վերջում երկրորդ անգամ չենք գրում */}
+      <BlockParts block={draft ? { ...block, text: block.text.replace(/([։.])\s*⚑\s*Ճշտել\s*$/u, "$1") } : block} video={video} />
       {more?.sections.map((section, index) => <div key={index}>{section.title ? <h3 className="v3-sub">{tidyTitle(section.title)}</h3> : null}{text(section.text)}</div>)}
       {more?.faq.length ? <Folds items={more.faq} /> : null}
     </>,

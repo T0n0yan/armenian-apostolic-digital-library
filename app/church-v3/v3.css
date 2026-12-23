@@ -96,7 +96,7 @@ html:not([data-tg-fullscreen="true"]) body:has(.v3)::before { bottom: auto; heig
   .v3-float .v3-head-title { flex: 1; }
   .v3-float .v3-head > span { flex: none; }
 }
-.v3-page { position: relative; overflow-x: clip; transition: opacity .2s ease-out; }
+.v3-page { display: flow-root; position: relative; overflow-x: clip; transition: opacity .2s ease-out; }
 
 /* Կանգնած հեռախոս. թեք նկարը, տակը տեքստը՝ ապակու վրա (տեղերը՝ layout.ts, card, words, panel. ապակին նկարում է glass.ts-ը) */
 [data-upright="true"] .v3-copy { top: var(--wy, 60%); left: var(--wx, 28px); width: var(--ww, calc(100% - 56px)); height: var(--wh, 14rem); }
