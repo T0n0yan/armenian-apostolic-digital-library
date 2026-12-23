@@ -26,4 +26,4 @@ export function parseGuideMore(input: string): GuideMore {
   return result;
 }
 
-// Ինչ է անում այս ֆայլը. ուղեցույցի «Մանրամասն» տեքստը բաժանում է մասերի, հարցերի և աղբյուրների. կանչում են church-guide-detail.tsx-ը և linked-questions.server.ts-ը։
+// Ինչ է անում այս ֆայլը. ուղեցույցի «Մանրամասն» տեքստը բաժանում է մասերի, հարցերի և աղբյուրների. կանչում են church-v3/topics.tsx-ը և linked-questions.server.ts-ը։

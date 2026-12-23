@@ -1,17 +1,19 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { Director } from "./director";
 import { useDeckInput } from "./input";
 import { Back, Front, Head, Picture, slideOf, Teaser } from "./parts";
-import { arrivalIndex, childView, nextRead, sameScreen, sectionIndex, viewPath } from "./path";
+import { arrivalIndex, childView, isPlain, nextRead, sameScreen, sectionIndex, viewPath } from "./path";
 import { pictureFonts } from "./placeholder";
 import { useChurchSearchSheet } from "../components/church-search";
 import { SiteNav } from "../components/site-nav";
 import { Reading } from "./reading";
 import { ListContent } from "./list";
-import { fetchTopic } from "./topic";
+import { AsksContent } from "./asks";
+import { fetchTopic, FirstTopic, Shared, type First } from "./topic";
 import { WhenContent } from "./when";
-import type { Decks, Moment, Topic, View } from "./types";
+import type { Decks, Extras, Moment, View } from "./types";
+import { usePreloadChurchIndex } from "../components/church/search-hooks";
 import "./v3.css";
 
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
@@ -25,7 +27,7 @@ function leaveKind(from: View, to: View, decks: Decks): Leave {
   return end && to.kind === "read" && sameScreen(to, nextRead(from, decks)) ? "next" : "scrolled";
 }
 
-export function Experience({ decks, moments, topic, route }: { decks: Decks; moments: Moment[]; topic: { path: string; value: Topic | null } | null; route: View }) {
+export function Experience({ decks, moments, extras, topic, route }: { decks: Decks; moments: Moment[]; extras: Extras; topic: First; route: View }) {
   const [screen, setScreen] = useState<Screen>({ view: route, from: null, turn: 0, leave: "plain", at: 0 });
   const [saved, setSaved] = useState<Record<string, number>>({});
   /** wait՝ մինչև շարժիչը պատրաստ լինի, plain՝ սարքը WebGL չունի։ */
@@ -40,6 +42,8 @@ export function Experience({ decks, moments, topic, route }: { decks: Decks; mom
   const scrolls = useRef<Record<string, number>>({});
   const navigate = useNavigate();
   const search = useChurchSearchSheet();
+  usePreloadChurchIndex();
+  const shared = useMemo(() => ({ extras, openSearch: search.openWith }), [extras, search.openWith]);
 
   // Հասցեն փոխվեց (սեղմում, «հետ», «առաջ»)՝ սկսել անցումը նույն կադրում
   if (!sameScreen(route, screen.view)) {
@@ -94,7 +98,8 @@ export function Experience({ decks, moments, topic, route }: { decks: Decks; mom
     if (!stage) { setScreen((now) => ({ ...now, from: null })); return; }
     stage.frozen = false;
     stage.resize();
-    if (screen.view.kind === "read") void fetchTopic(slideOf(screen.view, decks)).catch(() => null);
+    if (screen.view.kind === "read") void fetchTopic(slideOf(screen.view, decks).to).catch(() => null);
+    if (screen.view.kind === "asks") void fetchTopic("/church/questions").catch(() => null);
     const list = [screen.from, screen.view].find((item) => item.kind === "list");
     stage.scroll = list ? (scrolls.current[viewPath(list, decks)] ?? 0) : 0;
     for (const node of host.current?.querySelectorAll<HTMLElement>("[data-scrolled]") ?? []) node.style.transform = `translateY(${-(scrolls.current[node.dataset.scrolled!] ?? 0)}px)`;
@@ -122,7 +127,7 @@ export function Experience({ decks, moments, topic, route }: { decks: Decks; mom
 
   useEffect(() => {
     const stage = director.current;
-    if (from || !stage || view.kind === "read" || view.kind === "when") return;
+    if (from || !stage || view.kind === "read" || isPlain(view)) return;
     // Ցանկում՝ նախ բոլոր թեմաները (մեկը հիմա կբացվի), հետո գլխավորի սլայդերը («հետ»-ի համար)
     const home: View = { kind: "deck", deck: "", index: sectionIndex(view, decks) };
     stage.prepare(view.kind === "list"
@@ -196,7 +201,7 @@ export function Experience({ decks, moments, topic, route }: { decks: Decks; mom
 
   // Անցման պահին երկու էկրանն էլ կան. հինը մարում է, նորը հայտնվում, նկարը թռչում է դրանց միջև (director.ts, transition)
   const forward = leave === "next";
-  const swift = from?.kind === "when" || view.kind === "when";
+  const swift = isPlain(view) || (from !== null && isPlain(from));
   const layers: { id: string; view: View; fade?: "in" | "out" | "gone" }[] = from
     ? [...(forward ? [] : [{ id: "out", view: from, fade: leave === "scrolled" ? "gone" as const : "out" as const }]), { id: "in", view, fade: "in" }]
     : page ? [] : [{ id: "all", view }];
@@ -204,10 +209,11 @@ export function Experience({ decks, moments, topic, route }: { decks: Decks; mom
   // Ոլորված թեման մարում է հենց իր տեղում, մինչ նկարը հայտնվում է (նաև հեռախոսի «հետ» շարժումով)
   const reading = from && leave === "scrolled" ? from : page && view.kind === "read" ? view : null;
 
-  const inside = (at: View, live = false) => at.kind === "list" ? <ListContent key={at.deck} view={at} decks={decks} go={go} onShow={live ? show : undefined} />
-    : at.kind === "when" ? <WhenContent moments={moments} decks={decks} go={go} /> : null;
+  const inside = (at: View, live = false) => at.kind === "list" ? <ListContent key={at.deck} view={at} decks={decks} go={go} live={live} onShow={live ? show : undefined} />
+    : at.kind === "when" ? <WhenContent view={sameScreen(at, route) ? route : at} moments={moments} decks={decks} go={go} />
+      : at.kind === "asks" ? <AsksContent openSearch={search.openWith} /> : null;
 
-  return <main className="v3">
+  return <FirstTopic value={topic}><Shared value={shared}><main className="v3">
     <div className="v3-stage" ref={host} data-off={page || undefined} data-swift={swift || undefined} data-mode={mode}>
       {mode === "gl" ? null : layers.map((layer) => <Back key={layer.id} view={layer.view} fade={layer.fade} decks={decks} go={go} />)}
       {mode === "plain" && (view.kind === "deck" || (from && view.kind === "read")) ? <div className="v3-plain" data-kind={view.kind}><Picture key={slideOf(view, decks).id} slide={slideOf(view, decks)} className="v3-figure" /></div> : null}
@@ -221,8 +227,8 @@ export function Experience({ decks, moments, topic, route }: { decks: Decks; mom
       <Head view={view} decks={decks} go={go} search={search.open} />
       {inside(view, true)}
     </div> : null}
-    {reading ? <Reading key={`${reading.deck}/${reading.index}`} view={reading} decks={decks} go={go} search={search.open} leaving={from ? screen.at : null} late={screen.turn > 0} first={topic?.path === slideOf(reading, decks).to ? topic.value : undefined} /> : null}
-  </main>;
+    {reading ? <Reading key={`${reading.deck}/${reading.index}`} view={reading} decks={decks} go={go} search={search.open} leaving={from ? screen.at : null} late={screen.turn > 0} /> : null}
+  </main></Shared></FirstTopic>;
 }
 
-// Ինչ է անում այս ֆայլը. v3-ի սիրտը. հասցեն դարձնում է էկրան, միացնում է 3D-ն, մուտքագրումը և անցումները։
+// Ինչ է անում այս ֆայլը. նոր դիզայնի սիրտը. հասցեն դարձնում է էկրան, միացնում է 3D-ն, մուտքագրումը և անցումները։

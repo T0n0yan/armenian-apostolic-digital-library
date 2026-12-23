@@ -53,7 +53,7 @@ const diamond = <span aria-hidden="true" className="mt-2.5 size-[6px] shrink-0 r
 /** «⚑ Ճշտել» նշանը տեքստում՝ կետ չէ, այլ փոքր պիտակ ցուցակի տակ։ */
 const FLAG = /\s*⚑\s*Ճշտել\.?\s*/gu;
 const hasFlag = (text: string) => /⚑\s*Ճշտել/u.test(text);
-const listItems = (text: string) => sentences(text.replace(FLAG, " ")).filter(Boolean);
+const listItems = (text: string) => sentences(text.replace(FLAG, " ")).map((line) => line.replace(/^[-–•]\s+/u, "")).filter(Boolean);
 function Flag() {
   return <span className="w-fit rounded-chip bg-[rgb(178_72_63/12%)] px-2 py-0.5 text-sm font-bold text-danger">⚑ Ճշտել</span>;
 }

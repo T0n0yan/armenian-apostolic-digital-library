@@ -1,26 +1,55 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { contrast, CREAM } from "../app/church-v3/color";
 import { buildDecks, buildMoments } from "../app/church-v3/decks.server";
 import { frameOf, layoutFor, LONGEST_WORD, phonePose } from "../app/church-v3/layout";
 import { changeWords, EASE, stepSpring, wordAt, type Word } from "../app/church-v3/motion";
-import { arrivalIndex, childView, nextRead, parentView, viewFromPath, viewPath } from "../app/church-v3/path";
+import { arrivalIndex, childView, newAddress, nextRead, parentView, viewFromPath, viewPath } from "../app/church-v3/path";
 import { planeCorners } from "../app/church-v3/renderer";
 import { wheelPull } from "../app/church-v3/wheel";
 import { SITUATIONS } from "../app/data/situations";
 import { CHURCH_SECTIONS } from "../app/data/church-sections";
+import { guideFromRow, type GuideRow } from "../app/utils/guides";
 
-const decks = buildDecks(CHURCH_SECTIONS);
+const content = JSON.parse(readFileSync(new URL("./fixtures/church-content.json", import.meta.url), "utf8")) as { guides: GuideRow[] };
+const guides = content.guides.map(guideFromRow);
+const decks = buildDecks(CHURCH_SECTIONS, guides);
 
 test("v3. ամեն սլայդ ունի իր հասցեն, և հասցեն բացում է հենց այն", () => {
   assert.equal(decks[""].length, 6);
-  for (const { slug: deck } of decks[""]) decks[deck].forEach((_, index) => {
+  for (const { slug: deck } of decks[""]) decks[deck].forEach((slide, index) => {
+    if (slide.out) return;
     const view = { kind: "read" as const, deck, index };
-    assert.deepEqual(viewFromPath(viewPath(view, decks).replace("/church/v3/", ""), decks), view);
+    assert.deepEqual(viewFromPath(viewPath(view, decks), decks), view);
   });
-  assert.equal(viewFromPath("sacraments/no-such", decks), null);
-  assert.equal(viewFromPath("no-such", decks), null);
-  assert.equal(viewFromPath("sacraments/baptism/extra", decks), null);
+  assert.equal(viewFromPath("/church/sacraments/no-such", decks), null);
+  assert.equal(viewFromPath("/church/no-such", decks), null);
+  assert.equal(viewFromPath("/church/sacraments/baptism/extra", decks), null);
+});
+
+test("v3. հին հասցեները բացում են նոր էջերը", () => {
+  // Բաժինների ցուցակի ամեն հին հասցե (#-ով էլ) իր էջն ունի
+  for (const section of CHURCH_SECTIONS) for (const item of section.items) {
+    if (!item.to.startsWith("/church/")) continue;
+    const [path, hash] = item.to.split("#");
+    const page = newAddress(path, hash ? `#${hash}` : "", decks) ?? path;
+    assert.equal(viewFromPath(page, decks)?.kind, "read", item.to);
+  }
+  assert.equal(newAddress("/church/rites", "#matagh", decks), "/church/rites/matagh");
+  assert.equal(newAddress("/church/sacraments", "#baptism", decks), "/church/sacraments/baptism");
+  assert.equal(newAddress("/church/rites", "#burial", decks), "/church/remembrance");
+  assert.equal(newAddress("/church/remembrance", "#seventh-day", decks), null, "էջի ներսի մասը մնում է տեղում");
+  // Ծիսակարգերի բոլոր մասերը ցուցակում են
+  const rites = guides.find((guide) => guide.slug === "rites")!;
+  for (const block of rites.body.blocks) if (block.id !== "burial") assert.ok(viewFromPath(`/church/rites/${block.id}`, decks), block.id);
+});
+
+test("v3. «Հաջորդը» երբեք չի տանում դուրս և անցնում է բոլոր էջերով", () => {
+  const seen = new Set<string>();
+  let view = viewFromPath("/church/sacraments/intro", decks)!;
+  while (!seen.has(viewPath(view, decks))) { seen.add(viewPath(view, decks)); assert.ok(!decks[view.deck][view.index].out); view = nextRead(view, decks); }
+  assert.equal(seen.size, decks[""].flatMap(({ slug }) => decks[slug]).filter((slide) => !slide.out).length);
 });
 
 test("v3. վերնագրի եզրագիծը ընթեռնելի է բոլոր նկարների վրա", () => {
@@ -33,8 +62,8 @@ test("v3. ներս, հետ, հաջորդը", () => {
   assert.equal(section.deck, decks[""][3].slug);
   assert.equal(arrivalIndex(section, parentView(section), {}, decks), 3);
   assert.equal(section.kind, "list");
-  const when = viewFromPath("when", decks)!;
-  assert.equal(viewPath(when, decks), "/church/v3/when");
+  const when = viewFromPath("/church/when", decks)!;
+  assert.equal(viewPath(when, decks), "/church/when");
   assert.equal(arrivalIndex(when, parentView(when), { "": 4 }, decks), 4);
   const topic = { kind: "read" as const, deck: "sacraments", index: 2 };
   assert.deepEqual(parentView(topic), { kind: "list", deck: "sacraments", index: 2 });
@@ -142,7 +171,7 @@ test("v3. «Ի՞նչ անել, երբ…»-ի տողերը տանում են գ�
   assert.ok(moments.length >= 5 && moments.some((item) => item.inside));
   for (const { inside, to, steps } of moments) {
     assert.ok(steps.length && to.startsWith("/church/"));
-    if (inside) assert.deepEqual(viewFromPath(viewPath(inside, decks).replace("/church/v3/", ""), decks), inside);
+    if (inside) assert.deepEqual(viewFromPath(viewPath(inside, decks), decks), inside);
   }
 });
 

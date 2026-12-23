@@ -46,7 +46,10 @@ void main() {
   float lens = pow(1.0 - clamp(-d / 28.0, 0.0, 1.0), 2.0); // եզրին լույսը բեկվում է
   vec2 uv = (p + uBox.xy - n * lens * 46.0) / uView + 0.5;
   vec4 c = mix(texture2D(uArt, uv), texture2D(uSharp, uv), lens * 0.75);
-  float t = uTint.a * (1.0 - lens * 0.5);
+  // Ինչքան հետևի նկարը տարբեր է ապակու երանգից, այնքան ապակին խտանում է. վառ նկարի և թղթի վրա ապակին նույնն է երևում
+  c.rgb = mix(vec3(dot(c.rgb, vec3(0.3, 0.59, 0.11))), c.rgb, 0.7);
+  float far = smoothstep(0.06, 0.42, distance(c.rgb, uTint.rgb * c.a));
+  float t = mix(uTint.a, 0.84, far) * (1.0 - lens * 0.5);
   c = vec4(c.rgb * (1.0 - t) + uTint.rgb * t, c.a * (1.0 - t) + t);
   float side = dot(n, normalize(vec2(-0.55, 0.85)));
   c += vec4((1.0 - smoothstep(0.0, 1.8, abs(d + 1.2))) * (0.14 + 0.6 * side * side) * uShine + smoothstep(0.0, 1.0, p.y / uBox.w + 0.5) * 0.06 * uShine);

@@ -1,4 +1,4 @@
-/* /church/v3. բոլոր չափերը (--w, --h, --pw, --ph, --fy) դնում է director.ts-ը, որ HTML-ն ու 3D-ն համընկնեն */
+/* /church. բոլոր չափերը (--w, --h, --pw, --ph, --fy) դնում է director.ts-ը, որ HTML-ն ու 3D-ն համընկնեն */
 /* Ֆոն չկա. երևում է կայքի մագաղաթը (body), մութ ռեժիմում՝ մութ ֆոնը։ --side՝ կայքի սյունակի ձախ եզրը (layout.ts, sideOf) */
 /* Ֆոնը մեկն է բոլոր էջերի համար և կպած է էկրանին. առաջ ձգվում էր էջի երկարությամբ, ու ամեն էջ ուրիշ երանգ ուներ */
 body:has(.v3) { background: none; }
@@ -23,6 +23,10 @@ html:not([data-tg-fullscreen="true"]) body:has(.v3)::before { bottom: auto; heig
 .v3-head { position: absolute; inset: calc(var(--top) + var(--head)) var(--side) auto; display: flex; min-height: 2.75rem; align-items: center; gap: .5rem; }
 /* Որոնման կոճակը նկարի վրա էլ պիտի երևա */
 .v3-head > span > button { background: var(--sheet-bg); }
+/* «Այսօր»՝ վերևի տողի մեջտեղում */
+.v3-today { display: flex; min-width: 0; min-height: 2.75rem; flex: 1; align-items: center; justify-content: center; padding: 0 .25rem; color: var(--ink); font-size: .875rem; text-decoration: none; }
+.v3-today span { overflow: hidden; padding: .3rem .8rem; border-radius: 999px; background: var(--sheet-bg); text-overflow: ellipsis; white-space: nowrap; }
+@media (hover: hover) { .v3-today:hover { color: var(--gold-bright); } }
 .v3-link { display: inline-flex; min-height: 2.75rem; align-items: center; color: inherit; font-weight: 600; }
 @media (hover: hover) { .v3-go:hover svg { transform: translateX(4px); } }
 .v3 :is(a, button):focus-visible { outline: 3px solid currentcolor; outline-offset: 3px; border-radius: 4px; }
@@ -142,7 +146,23 @@ html:not([data-tg-fullscreen="true"]) body:has(.v3)::before { bottom: auto; heig
 @media (hover: hover) { .v3-row:hover { background: rgb(176 125 46 / 10%); } }
 .v3 .v3-row:focus-visible { outline-offset: -4px; border-radius: var(--radius-card); }
 [data-upright="false"] .v3-list { --gap: 1.5rem; grid-template-columns: calc(var(--lc) - var(--side) - var(--gap)) minmax(0, 35rem); gap: var(--gap); padding-right: max(1.5rem, var(--side) / 3); }
-[data-upright="false"] .v3-rows { margin: 0; }
+[data-upright="false"] .v3-contents > :first-child { margin-top: 0; }
+/* Ցանկի տակ՝ այսօրը, հարցերը, նշումը */
+.v3-contents { min-width: 0; }
+.v3-contents > .\@container { margin-top: 1.5rem; }
+.v3-contents > .\@container + .v3-rows { margin-top: 1rem; }
+.v3-list-asks { margin-top: 2.5rem; }
+.v3-list-asks h2 { margin: 0 0 .8rem; color: var(--ink); font-family: var(--font-noto); font-size: 1.25rem; font-weight: 700; line-height: 1.3; }
+.v3-ask-rows { margin: 0; padding: 0; overflow: hidden; border-radius: var(--radius-card); list-style: none; }
+.v3-ask-rows > li + li { border-top: 1px solid var(--edge); }
+.v3-ask-rows summary { display: flex; min-height: 3.5rem; align-items: center; gap: 1rem; padding: .7rem 1rem; font-weight: 600; line-height: 1.4; list-style: none; cursor: pointer; }
+.v3-ask-rows summary::-webkit-details-marker { display: none; }
+.v3-ask-rows summary span { min-width: 0; flex: 1; }
+.v3-ask-rows details > div { padding: 0 1rem 1rem; line-height: 1.65; }
+.v3-link-row { display: inline-flex; min-height: 2.75rem; align-items: center; color: var(--gold-bright); font-weight: 600; text-decoration: none; }
+.v3-list-edit { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.25rem; }
+/* Անցման պահին ցանկի տակի մասերը հայտնվում են ցանկից հետո */
+.v3-front[data-fade="in"] .v3-contents > :not(.v3-rows) { animation: v3-fade .4s ease-out .5s backwards; }
 @media (min-width: 960px) { [data-upright="false"] .v3-list { --gap: 3rem; } }
 
 /* «Ի՞նչ անել, երբ…». միայն տառ և ոսկե գիծ */
@@ -156,6 +176,17 @@ html:not([data-tg-fullscreen="true"]) body:has(.v3)::before { bottom: auto; heig
 .v3-when-page [data-on] h2 svg { transform: rotate(45deg); }
 .v3-when-page[data-open] li:not([data-on]) h2 button { opacity: .55; }
 @media (hover: hover) { .v3-when-page[data-open] li:not([data-on]) h2 button:hover { opacity: 1; } }
+.v3-when-page h2 a { display: flex; min-height: 3.75rem; align-items: center; justify-content: space-between; gap: 1rem; padding: .7rem 0; color: var(--ink); font-family: var(--font-noto); font-size: clamp(1.25rem, 1.05rem + .9vw, 1.75rem); font-weight: 600; line-height: 1.3; text-decoration: none; }
+.v3-when-page li { scroll-margin-top: 5rem; }
+.v3-when-more { margin-top: 1.25rem; font-size: 1.0625rem; }
+.v3-answer h3 { margin: 1.4rem 0 .5rem; color: var(--gold-bright); font-family: var(--font-noto); font-size: 1.125rem; font-weight: 700; }
+.v3-answer ul { display: grid; gap: .35rem; margin: 0; padding: 0 0 0 1.5rem; list-style: disc; }
+.v3-answer ul > li { border: 0; }
+.v3-answer ul > li::marker { color: var(--gold-bright); }
+.v3-answer-ask { margin-top: .7rem; }
+.v3-answer .v3-answer-links { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin-top: 1rem; }
+.v3-answer-links a { display: inline-flex; min-height: 2.75rem; align-items: center; color: var(--gold-bright); font-weight: 600; text-decoration: none; }
+.v3-answer .v3-go { margin-top: 1.4rem; }
 .v3-answer { padding: 0 0 1.75rem; color: var(--ink); font-size: 1.0625rem; line-height: 1.65; animation: v3-row .4s cubic-bezier(.2, .7, .2, 1) backwards; }
 .v3-answer p { margin: 0; color: var(--muted); }
 .v3-answer ol { display: grid; gap: .5rem; margin: 1rem 0 1.4rem; padding: 0 0 0 1.5rem; list-style: decimal; }
@@ -167,8 +198,22 @@ html:not([data-tg-fullscreen="true"]) body:has(.v3)::before { bottom: auto; heig
 .v3-topic { display: grid; max-width: 44rem; gap: 2.5rem; margin-top: 2.5rem; }
 .v3-topic > section { display: grid; gap: .9rem; }
 .v3-topic .reading-body { font-size: 1.0625rem; line-height: 1.8; }
-.v3-topic h3:not(.paper-card *) { color: var(--gold-bright); font-family: var(--font-noto); font-weight: 700; }
-.v3-topic-when { margin: 0; color: var(--muted); font-size: 1rem; }
+.v3-topic > section > h3 { color: var(--gold-bright); font-family: var(--font-noto); font-weight: 700; }
+.v3-topic > section, .v3-topic [id] { scroll-margin-top: 5.5rem; }
+.v3-lead { margin: 0; }
+/* «Երբ»-ը ամբողջությամբ (բացվող քարտերում այն մեկ տող է) */
+.v3-topic .line-clamp-1 { display: inline; -webkit-line-clamp: none; }
+.v3-more { display: grid; gap: .5rem; }
+.v3-topic h4:not(.paper-card *) { margin: 0; }
+.v3-share { margin-top: -1rem; margin-left: -.75rem; }
+.v3-topic > section > button { margin-left: -.75rem; }
+.v3-gallery-wait { height: min(68svh, 600px); }
+/* «Հաճախ տրվող հարցեր» */
+.v3-asks-wait { min-height: 100vh; }
+.v3-asks .v3-asks-part { margin-top: 2.25rem; }
+.v3-asks .v3-asks-part h2 { margin: 0 0 .5rem; color: var(--gold-bright); font-family: var(--font-noto); font-size: 1.25rem; font-weight: 700; }
+.v3-asks #all-questions { font-family: var(--font-noto); font-size: 1.5rem; font-weight: 700; line-height: 1.3; }
+.v3-asks .v3-faq details > div { line-height: 1.7; }
 .v3-faq > details { border-top: 1px solid var(--edge); }
 .v3-faq summary { display: flex; min-height: 3.5rem; align-items: center; justify-content: space-between; gap: 1rem; padding: .6rem 0; font-size: 1.0625rem; font-weight: 600; line-height: 1.4; list-style: none; cursor: pointer; }
 .v3-faq summary::-webkit-details-marker { display: none; }
@@ -196,7 +241,7 @@ canvas.v3-figure { display: block; }
 .v3-body { padding: 7.5rem max(var(--side), 1.25rem) 8rem; color: var(--ink); }
 .v3-eyebrow { margin: 0 0 1rem; color: var(--muted); font-size: .9375rem; font-weight: 600; }
 .v3-body > h2 { max-width: 20em; margin: 0; font-size: clamp(1.85rem, 4.4vw, 3.5rem); line-height: 1.22; letter-spacing: -.01em; text-wrap: balance; }
-.v3-body h3:not(.paper-card *) { margin: 0; font-size: 1.5rem; line-height: 1.35; }
+.v3-topic > section > h3 { margin: 0; font-size: 1.5rem; line-height: 1.35; }
 .v3-columns { display: grid; gap: 2rem; margin-top: 4rem; }
 .v3-sample p { margin: 0 0 1.4rem; font-family: var(--font-noto); font-size: 1.125rem; line-height: 1.8; }
 .v3-aside { margin: 0; }

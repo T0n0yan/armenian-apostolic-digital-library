@@ -107,4 +107,4 @@ export const churchSection = (key: string | undefined) => CHURCH_SECTIONS.find((
 export const churchSectionPath = (key: ChurchSectionKey) => churchSection(key)?.home ?? `/church/section/${key}`;
 
 // Ինչ է անում այս ֆայլը. «Կարգեր և վարքեր»-ի 6 բաժինը, նրանց ենթաթեմաները և հարցերի խմբերը.
-// կարդում են /church (church.tsx), բաժնի էջը (church-section.tsx) և /church/questions։
+// կարդում են /church-ի բոլոր էջերը (app/church-v3)։

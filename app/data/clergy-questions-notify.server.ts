@@ -31,4 +31,4 @@ export async function notifyClergyQuestion(text: string) {
   return notifyTeam(text, "contact");
 }
 
-// Ինչ է անում այս ֆայլը. կայքի հարցերը Telegram-ի «Հարցեր հոգևորականին» թեմա (չկա՝ ստեղծում է). կանչում է church-questions.tsx-ը։
+// Ինչ է անում այս ֆայլը. կայքի հարցերը Telegram-ի «Հարցեր հոգևորականին» թեմա (չկա՝ ստեղծում է). կանչում է church-v3.tsx-ը։

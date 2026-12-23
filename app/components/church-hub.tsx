@@ -89,4 +89,4 @@ export function TodayCard({ today }: { today: TodayAndNext }) {
   );
 }
 
-// Ինչ է անում այս ֆայլը. /church էջի «Ի՞նչ անել, երբ…» քարտերը և «Այսօր» քարտը. կանչում է church.tsx-ը։
+// Ինչ է անում այս ֆայլը. /church էջի «Ի՞նչ անել, երբ…» քարտերը և «Այսօր» քարտը. կանչում են church-v3/list.tsx-ը և church-home.tsx-ը։

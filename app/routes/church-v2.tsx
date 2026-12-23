@@ -3,7 +3,7 @@ import type { Route } from "./+types/church-v2";
 import { ChurchHome } from "../components/church/church-home";
 import { CHURCH_TITLE } from "../data/church";
 
-export { loader } from "./church";
+export { loader } from "./church-v1";
 
 export function meta({}: Route.MetaArgs) {
   return [{ title: `${CHURCH_TITLE} (v2) — Apostolic.am` }, { name: "robots", content: "noindex" }];

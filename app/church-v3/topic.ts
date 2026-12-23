@@ -1,32 +1,58 @@
-import { useEffect, useState } from "react";
-import type { Slide, Topic } from "./types";
+import { createContext, useContext, useEffect, useState } from "react";
+import { useLocation } from "react-router";
+import type { Extras, Topic } from "./types";
+
+/** Այն էջի տեքստը, որը եկել է սերվերից հասցեի հետ միասին (ուղիղ հղումով բացելիս)։ */
+export type First = { path: string; value: Topic | null } | null;
+export const FirstTopic = createContext<First>(null);
+
+/** Բոլոր էկրաններին պետք եղածը. այսօրը, բաժինների հարցերը, որոնումը բառով բացելը։ */
+export const Shared = createContext<{ extras: Extras; openSearch: (query: string) => void } | null>(null);
 
 const known = new Map<string, Promise<Topic | null>>();
 
 /** Տեքստը բերել նախապես (մատը տողի վրա, անցման սկզբում). երկրորդ անգամ ցանցին չի դիմում։ */
-export function fetchTopic(slide: Slide) {
-  let asked = known.get(slide.to);
+export function fetchTopic(address: string) {
+  let asked = known.get(address);
   if (!asked) {
-    asked = fetch(`/api/church-v3-topic?path=${encodeURIComponent(slide.to)}`).then((reply) => {
+    asked = fetch(`/api/church-v3-topic?path=${encodeURIComponent(address)}`).then((reply) => {
       if (!reply.ok) throw new Error(String(reply.status));
       return reply.json() as Promise<Topic | null>;
     });
-    known.set(slide.to, asked);
-    asked.catch(() => known.delete(slide.to));
+    known.set(address, asked);
+    asked.catch(() => known.delete(address));
   }
   return asked;
 }
 
-/** undefined՝ դեռ գալիս է, null՝ այս թեման v3-ում տեքստ դեռ չունի, "error"՝ կապ չկա։ */
-export function useTopic(slide: Slide, first: Topic | null | undefined): Topic | null | undefined | "error" {
-  const [topic, setTopic] = useState<Topic | null | undefined | "error">(first);
+/** undefined՝ դեռ գալիս է, null՝ այդ էջը տեքստ չունի, "error"՝ կապ չկա։ */
+export function useTopic(address: string): Topic | null | undefined | "error" {
+  const first = useContext(FirstTopic);
+  const ready = first?.path === address ? first.value : undefined;
+  const [came, setCame] = useState<{ address: string; value: Topic | null | "error" } | null>(null);
   useEffect(() => {
-    if (first !== undefined) return;
+    if (ready !== undefined) return;
     let live = true;
-    fetchTopic(slide).then((value) => { if (live) setTopic(value); }, () => { if (live) setTopic("error"); });
+    fetchTopic(address).then((value) => { if (live) setCame({ address, value }); }, () => { if (live) setCame({ address, value: "error" }); });
     return () => { live = false; };
-  }, [slide, first]);
-  return topic;
+  }, [address, ready]);
+  return ready !== undefined ? ready : came?.address === address ? came.value : undefined;
 }
 
-// Ինչ է անում այս ֆայլը. ընթերցման էջի տեքստը բրաուզերում՝ բերել, հիշել, ցույց տալ։
+/** Հասցեի #մասը ցույց տալ, երբ էջի տեքստն արդեն տեղում է. բացվող տողը բացվում է։ */
+export function useAnchor(ready: boolean) {
+  const { hash, key } = useLocation();
+  useEffect(() => {
+    if (!ready || !hash) return;
+    const timer = window.setTimeout(() => {
+      const target = document.getElementById(decodeURIComponent(hash.slice(1)));
+      if (!target) return;
+      const fold = target.closest("details");
+      if (fold) fold.open = true;
+      target.scrollIntoView({ block: fold && fold.offsetHeight < window.innerHeight * 0.7 ? "center" : "start" });
+    }, 60);
+    return () => window.clearTimeout(timer);
+  }, [ready, hash, key]);
+}
+
+// Ինչ է անում այս ֆայլը. էջի տեքստը բրաուզերում՝ բերել, հիշել, ցույց տալ, հասցեի #մասը գտնել։

@@ -49,4 +49,4 @@ export async function listLinkedQuestions(db: D1Database, skip: string[]): Promi
 }
 
 // Ինչ է անում այս ֆայլը. հավաքում է «Կարգեր և վարքեր»-ի բոլոր էջերի հարցերը (ուղեցույցներ, խորհուրդների մանրամասներ,
-// «Վարք եկեղեցում»)՝ բաժիններով. կանչում է /church/questions-ը (church-questions.tsx)։
+// «Վարք եկեղեցում»)՝ բաժիններով. կանչում է /church/questions-ը (church-v3/asks.tsx)։

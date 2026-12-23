@@ -279,7 +279,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 export default function App({ loaderData }: Route.ComponentProps) {
   // Անձնական չատում ոչ մի պատուհան չի բացվում (կիրակնօրյա հարց, ուղեցույց, «Ավելացնել էկրանին»…)։
   const { pathname: here } = useLocation();
-  const quiet = here === "/namak" || here.startsWith("/church/v3"); // լիաէկրան էջեր՝ առանց լողացող հուշումների
+  const quiet = here === "/namak" || here === "/church" || here.startsWith("/church/"); // լիաէկրան էջեր՝ առանց լողացող հուշումների
   // Մոմի ներածությունը՝ միայն երբ այցը սկսվում է գլխավոր էջից. որոնումից կամ հղումով ներքին էջ
   // (սաղմոս, աղոթք) եկողը անմիջապես տեսնում է իր փնտրածը։
   const [introHere] = useState(useLocation().pathname === "/");

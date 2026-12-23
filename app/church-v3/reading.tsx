@@ -1,23 +1,20 @@
 import { startTransition, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
-import { ChevronDown } from "lucide-react";
-import { Link } from "react-router";
+import { useLocation } from "react-router";
 import { paintTitle } from "./art";
 import { measureLayout, titlePlace, titleStyle } from "./layout";
 import { Down, Head, Picture, slideOf, Teaser, type Go } from "./parts";
 import { fontsReady, pictureFonts } from "./placeholder";
 import { nextRead } from "./path";
-import type { Decks, Slide, Topic, View } from "./types";
-import { useTopic } from "./topic";
-import { SituationSteps } from "../components/church/situation-steps";
-import { SourceNote } from "../components/etiquette-ui";
-import { TextWithLists } from "../components/text-with-lists";
-import { onSummaryClick } from "../utils/smooth-details";
+import type { Decks, Slide, View } from "./types";
+import { useAnchor, useTopic } from "./topic";
+import { TopicText } from "./topics";
+import { useFindFlash } from "../utils/find-flash";
 import { CREAM } from "./color";
 
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 /** Ընթերցման էջ. սովորական HTML և սովորական ոլորում, առանց 3D-ի։ `leaving`՝ որտեղ էր ոլորված, երբ դուրս եկան (մարում է այդ տեղում)։ */
-export function Reading({ view, decks, go, search, leaving, late, first }: { view: View; first: Topic | null | undefined; decks: Decks; go: Go; search: () => void; leaving: number | null; late: boolean }) {
+export function Reading({ view, decks, go, search, leaving, late }: { view: View; decks: Decks; go: Go; search: () => void; leaving: number | null; late: boolean }) {
   const slide = slideOf(view, decks);
   const figure = useRef<HTMLDivElement>(null);
   const page = useRef<HTMLDivElement>(null);
@@ -74,7 +71,7 @@ export function Reading({ view, decks, go, search, leaving, late, first }: { vie
       <HeroTitle slide={slide} figure={figure} />
       <Down onClick={() => document.getElementById("v3-text")?.scrollIntoView({ behavior: "smooth" })} />
     </section>
-    {full ? <Body view={view} decks={decks} go={go} first={first} /> : <div className="v3-body v3-body-wait" />}
+    {full ? <Body view={view} decks={decks} go={go} /> : <div className="v3-body v3-body-wait" />}
   </div>;
 }
 
@@ -119,52 +116,22 @@ function HeroTitle({ slide, figure }: { slide: Slide; figure: RefObject<HTMLDivE
   </>;
 }
 
-/** Թեմայի իսկական տեքստը. սկզբում՝ «Ի՞նչ անել», հետո բացատրությունը, վերջում հարցերը։ */
-function TopicText({ topic }: { topic: Topic }) {
-  const { more } = topic;
-  const prose = "reading-body text-ink";
-  return <div className="v3-topic">
-    {topic.when ? <p className="v3-topic-when">{topic.when}</p> : null}
-    {topic.situations.map((item) => <SituationSteps key={item.id} item={item} />)}
-    {more.sections.map((section, index) => <section key={index}>
-      {section.title ? <h3>{section.title}</h3> : null}
-      <TextWithLists className={prose} text={section.text} />
-    </section>)}
-    {more.faq.length ? <section>
-      <h3>Հարցեր և առարկություններ</h3>
-      <div className="v3-faq">{more.faq.map((item) => <details key={item.q} className="group">
-        <summary onClick={onSummaryClick}><span>{item.q}</span><ChevronDown className="disclosure-chevron" aria-hidden="true" size={18} /></summary>
-        <div><TextWithLists className={prose} text={item.a} /></div>
-      </details>)}</div>
-    </section> : null}
-    <SourceNote sources={more.sources} />
-  </div>;
-}
-
-function Body({ view, decks, go, first }: { view: View; decks: Decks; go: Go; first: Topic | null | undefined }) {
+function Body({ view, decks, go }: { view: View; decks: Decks; go: Go }) {
   const slide = slideOf(view, decks);
-  const topic = useTopic(slide, first);
-  if (topic !== null) return <>
-    <article className="v3-body" id="v3-text">
-      <p className="v3-eyebrow">{decks[""].find((item) => item.slug === view.deck)?.title}</p>
-      <h2>{slide.text || slide.title}</h2>
-      {topic === "error" ? <p className="v3-topic">Տեքստը չբացվեց։ Ստուգեք կապը կամ <Link className="v3-link text-gold-bright" to={slide.to}>բացեք այսօրվա էջը</Link>։</p>
-        : topic ? <TopicText topic={topic} /> : <div className="v3-topic" aria-busy="true"><Lines rows={9} /></div>}
-    </article>
-    <Teaser view={view} decks={decks} go={go} picture />
-  </>;
+  // Տոնացույցի տարին հասցեի մեջ է (?year=)
+  const { pathname, search } = useLocation();
+  const year = new URLSearchParams(search).get("year");
+  const topic = useTopic(slide.to === "/church/calendar" && pathname === slide.to && year ? `${slide.to}?year=${year}` : slide.to);
+  const ready = Boolean(topic && topic !== "error");
+  useAnchor(ready);
+  useFindFlash(ready ? slide.to : "", "#v3-text");
   return <>
-    <article className="v3-body" id="v3-text">
+    <article className="v3-body" id="v3-text" data-section-name={slide.title}>
       <p className="v3-eyebrow">{decks[""].find((item) => item.slug === view.deck)?.title}</p>
       <h2>{slide.text || slide.title}</h2>
-      <div className="v3-columns">
-        <div className="v3-sample"><p>Սա կմախքն է. այստեղ կլինի այս թեմայի ամբողջական տեքստը։</p><Lines rows={6} /></div>
-        <p className="v3-aside"><Link className="v3-link" to={slide.to}>Բացել այսօրվա էջը</Link></p>
-      </div>
-      <div className="v3-wide"><Picture slide={slide} lazy /></div>
-      <div className="v3-columns"><h3>Ենթավերնագիր</h3><div className="v3-sample"><Lines rows={7} /></div></div>
-      <div className="v3-pair"><Picture slide={slide} /><Picture slide={slide} lazy /></div>
-      <div className="v3-columns"><h3>Ենթավերնագիր</h3><div className="v3-sample"><Lines rows={5} /></div></div>
+      {topic === "error" ? <p className="v3-topic" role="alert">Տեքստը չբացվեց։ Ստուգեք կապը և փորձեք նորից։</p>
+        : topic === null ? <p className="v3-topic">Այս էջի տեքստը դեռ պատրաստ չէ։</p>
+          : topic ? <TopicText topic={topic} path={slide.to} /> : <div className="v3-topic" aria-busy="true"><Lines rows={9} /></div>}
     </article>
     <Teaser view={view} decks={decks} go={go} picture />
   </>;
@@ -172,4 +139,4 @@ function Body({ view, decks, go, first }: { view: View; decks: Decks; go: Go; fi
 
 const Lines = ({ rows }: { rows: number }) => <span className="v3-lines" aria-hidden="true">{Array.from({ length: rows }, (_, at) => <i key={at} style={{ width: `${at === rows - 1 ? 46 : 100 - ((at * 7) % 13)}%` }} />)}</span>;
 
-// Ինչ է անում այս ֆայլը. v3-ի ընթերցման էջը (7 խորհուրդներինը՝ իսկական տեքստով, մյուսները՝ առայժմ կմախք)։
+// Ինչ է անում այս ֆայլը. ընթերցման էջի կմախքը (նկար, վերնագիր, տեքստ, «Հաջորդը»). տեքստերը՝ topics.tsx։
