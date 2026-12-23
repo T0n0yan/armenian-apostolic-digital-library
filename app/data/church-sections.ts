@@ -96,7 +96,7 @@ export const CHURCH_SECTIONS: ChurchSection[] = [
     topics: ["faith"],
     items: [
       { title: "Ինչի՞ն ենք հավատում", icon: "scroll", text: "Հավատո հանգանակը և մեր դավանանքը", to: "/church/creed" },
-      { title: "Եկեղեցու կառուցվածքը", icon: "church", text: "Եկեղեցիների տեսակները, Խորան, բեմ, վարագույր, ատյան, գավիթ", to: "/church/structure" },
+      { title: "Եկեղեցու կառուցվածքը", icon: "church", text: "Եկեղեցիների տեսակները, խորան, բեմ, վարագույր, նավ, գմբեթ, գավիթ", to: "/church/structure" },
       { title: "Սրբություններ և սպասք", icon: "cross", text: "Սուրբ Գեղարդ, խաչ, սկիհ, բուրվառ, տապանակ", to: "/church/symbols" },
       { title: "Հոգևորականների աստիճաններ", icon: "people", text: "Ինը աստիճանը՝ դռնապանից մինչև Կաթողիկոս", to: "/church/clergy" },
     ],

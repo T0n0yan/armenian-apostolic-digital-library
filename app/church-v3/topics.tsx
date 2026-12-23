@@ -39,7 +39,7 @@ export function Folds({ items, id }: { items: { q: string; a: string }[]; id?: s
 }
 
 /** Եկեղեցու մասերի կարճ անունները՝ ցանկում և 3D մոդելի վրա։ */
-const SHORT: Record<string, string> = { types: "Տեսակները", altar: "Ավագ խորան", bema: "Բեմ", curtain: "Վարագույր", dask: "Դաս", atyan: "Ատյան", sacristy: "Ավանդատներ", font: "Ավազան", dome: "Գմբեթ", narthex: "Գավիթ", belfry: "Զանգակատուն", khachkar: "Խաչքար" };
+const SHORT: Record<string, string> = { types: "Տեսակները", altar: "Ավագ խորան", bema: "Բեմ", curtain: "Վարագույր", dask: "Դաս", atyan: "Ատյան", nave: "Նավ", sacristy: "Ավանդատուն", font: "Ավազան", dome: "Գմբեթ", narthex: "Գավիթ", belfry: "Զանգակատուն" };
 const DRAFT = "⚑ Ճշտել";
 /** «1. Դռնապան» → «Դռնապան» (համարը ցանկում է)։ */
 const bare = (title: string) => title.replace(/^\d+\.\s*/u, "");
