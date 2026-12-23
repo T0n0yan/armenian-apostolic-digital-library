@@ -58,13 +58,13 @@ function Flag() {
   return <span className="w-fit rounded-chip bg-[rgb(178_72_63/12%)] px-2 py-0.5 text-sm font-bold text-danger">⚑ Ճշտել</span>;
 }
 
-/** Ոսկե բարակ շրջանակ, վերնագիրը՝ շրջանակի գծի վրա (legend)։ */
+/** «Ինչո՞ւ», «Ինչպե՞ս դիմել»՝ մեղմ ոսկեգույն ֆոնով մաս քարտի ներսում (տիրոջ ընտրած «Ա» տարբերակ, 2026-12-23)։ */
 function Frame({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <fieldset className="m-0 mt-1 grid min-w-0 gap-2.5 rounded-button border border-[rgb(176_125_46/42%)] px-4 pt-1 pb-4">
-      <legend className="mx-auto px-2.5 text-sm font-semibold tracking-normal text-gold">{title}</legend>
+    <section className="grid min-w-0 gap-1.5 rounded-button bg-[rgb(217_181_111/16%)] px-4 pt-3 pb-3.5">
+      <h4 className="m-0! text-sm! font-bold text-gold-bright!">{title}</h4>
       {children}
-    </fieldset>
+    </section>
   );
 }
 
@@ -87,14 +87,14 @@ function TextParts({ text }: { text: string }) {
 }
 
 /** Բլոկի մասերը՝ ըստ իմաստի. ինչ է, ցուցակ, քայլեր, տեքստ, «Ինչու» շրջանակ։ */
-export function BlockParts({ block, video }: { block: GuideBlock; video?: string }) {
+export function BlockParts({ block, video, bare = false }: { block: GuideBlock; video?: string; /** Մասի վերնագիրն արդեն քարտի վրա է։ */ bare?: boolean }) {
   const steps = block.steps ? stepList(block.steps) : [];
   return (
     <div className="grid gap-4">
       {block.text ? <TextParts text={block.text} /> : null}
       {block.prepare ? (
         <section className="grid gap-2.5">
-          <RuleTitle as="h3">Ինչպե՞ս պատրաստվել</RuleTitle>
+          {bare ? null : <RuleTitle as="h3">Ինչպե՞ս պատրաստվել</RuleTitle>}
           <ul className="m-0 grid list-none gap-2 p-0">
             {listItems(block.prepare).map((line, index) => <li key={index} className="flex gap-3">{diamond}<span className={body}>{line}</span></li>)}
           </ul>
@@ -103,7 +103,7 @@ export function BlockParts({ block, video }: { block: GuideBlock; video?: string
       ) : null}
       {steps.length ? (
         <section className="grid gap-2.5">
-          <RuleTitle as="h3">Ընթացքը</RuleTitle>
+          {bare ? null : <RuleTitle as="h3">Ընթացքը</RuleTitle>}
           {/* Մեկ քայլը՝ առանց թվի, պարզ տեքստով */}
           {steps.length === 1 ? <p className={body}>{steps[0]}</p> : (
             <ol className="m-0 grid list-none p-0">
@@ -120,7 +120,7 @@ export function BlockParts({ block, video }: { block: GuideBlock; video?: string
       ) : null}
       {block.prayer ? (
         <section className="grid gap-2.5">
-          <RuleTitle as="h3">Տեքստ</RuleTitle>
+          {bare ? null : <RuleTitle as="h3">Տեքստ</RuleTitle>}
           <p className={`${body} prayer-text whitespace-pre-line`}>{block.prayer}</p>
         </section>
       ) : null}

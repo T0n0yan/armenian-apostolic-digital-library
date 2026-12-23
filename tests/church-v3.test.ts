@@ -156,7 +156,7 @@ test("v3. տեքստը փոխվում է մեկ անգամ՝ միանգամից 
 test("v3. ցանկի և ընթերցման էջերի նկարը սյունակից դուրս չի գալիս, վերնագիրը նկարի վրա չի ընկնում", () => {
   for (const [w, h] of [[320, 568], [390, 844], [812, 375], [820, 1180], [1024, 700], [1280, 800], [1440, 900], [2560, 1080]]) {
     const layout = layoutFor(w, h);
-    const { hero, side, upright, find, names, top } = layout;
+    const { hero, wide: side, upright, find, names, top } = layout;
     const title = titleStyle(layout);
     assert.ok(hero.left >= side - 0.5 && hero.left + hero.width <= w - side + 0.5, `${w}×${h} նկար`);
     if (!upright) assert.ok(side + title.width <= hero.left && title.size >= 20, `${w}×${h} վերնագիր ${title.size}`);

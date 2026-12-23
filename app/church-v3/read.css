@@ -1,35 +1,50 @@
-/* Ընթերցման էջ։ Սկիզբը (.v3-hero)՝ v3.css-ում, տեքստը նույն սյունակում է */
-.v3-body { min-height: 60vh; padding: 2.25rem var(--side) 3.5rem; color: var(--ink); }
+/* Ընթերցման էջ։ Վերնագիրը, երկու սյունակը (columns.css) և վերջի քարտը */
+.v3-read-head { padding: var(--ry, 8rem) var(--wide) 0; }
+.v3-read-head .v3-text { min-height: 0; margin-top: .5rem; max-width: 46rem; }
+.v3-body { min-height: 60vh; padding: 1.25rem var(--wide) 1.5rem; color: var(--ink); }
 .v3-body[data-late] { animation: v3-fade .3s ease-out; }
 /* Բրաուզերը «հետ»-ի պահին ինքն է ոլորում էջը. մարող էջը ամրացնում ենք, որ տեքստը չցատկի */
 .v3-page[data-leaving] { position: fixed; right: 0; left: 0; opacity: 0; pointer-events: none; }
 .v3-page[data-leaving] .v3-body { animation: none; }
-.v3-page[data-leaving] :is(.v3-head, .v3-next canvas) { visibility: hidden; }
+.v3-page[data-leaving] .v3-head { visibility: hidden; }
 .v3-lines { display: grid; gap: 1.1rem; }
 .v3-lines i { height: .7rem; border-radius: 1rem; background: var(--ink); opacity: .12; }
 
 /* Թեմայի իսկական տեքստը */
-.v3-topic { display: grid; gap: 2.5rem; }
-.v3-topic > section { display: grid; gap: .9rem; }
-.v3-topic .reading-body { font-size: 1.0625rem; line-height: 1.8; }
-.v3-topic > section > h3 { color: var(--gold-bright); font-family: var(--font-noto); font-weight: 700; }
-.v3-topic > section, .v3-topic [id] { scroll-margin-top: 5.5rem; }
+.v3-topic { display: grid; gap: 1rem; }
+.v3-topic .reading-body { font-size: 1.0625rem; line-height: 1.7; }
 .v3-lead { margin: 0; }
-/* «Երբ»-ը ամբողջությամբ (բացվող քարտերում այն մեկ տող է) */
-.v3-topic .line-clamp-1 { display: inline; -webkit-line-clamp: none; }
-.v3-more { display: grid; gap: .5rem; }
-.v3-topic h4:not(.paper-card *) { margin: 0; }
-.v3-share { margin-top: -1rem; margin-left: -.75rem; }
-.v3-topic > section > button { margin-left: -.75rem; }
+.v3-ol { display: grid; gap: .45rem; padding-left: 1.5rem; list-style: decimal; }
+ul.v3-ol { list-style: disc; }
+.v3-ol > li::marker { color: var(--gold-bright); font-weight: 700; }
 .v3-gallery-wait { height: min(68svh, 600px); }
+.v3-year { display: flex; align-items: center; justify-content: space-between; padding: .25rem .5rem; border-bottom: 1px solid var(--edge); }
+.v3-year strong { color: var(--ink); font-family: var(--font-noto); font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.v3-item[data-rows] .v3-faq > details { padding-inline: 1.1rem; }
+.v3-item[data-rows] .v3-faq > details:first-child { border-top: 0; }
+@media (min-width: 960px) {
+  .v3-item[data-rows] .v3-faq > details { padding-inline: 1.5rem; }
+  .v3-year { border: 1px solid var(--card-edge); border-radius: var(--radius-card); background: var(--card-bg); }
+}
 
-/* «Հաջորդը» */
-.v3-next { padding: 0 var(--side) 7rem; }
-.v3-next > a { position: relative; display: flex; align-items: center; gap: 1.1rem; padding: .75rem 1.25rem .75rem .75rem; color: var(--ink); text-decoration: none; }
-.v3-next .v3-picture { width: 8.5rem; height: 5.26rem; flex: none; border-radius: var(--radius-button); }
-.v3-next a > span { display: grid; min-width: 0; flex: 1; gap: .2rem; }
-.v3-next small { color: var(--muted); font-size: .875rem; }
-.v3-next strong { font-family: var(--font-noto); font-size: 1.125rem; font-weight: 700; line-height: 1.3; }
-.v3-next svg { flex: none; color: var(--gold-bright); transition: transform .2s ease-in-out; }
-@media (hover: hover) { .v3-next > a:hover svg { transform: translateX(4px); } }
-.v3-next a > .v3-push { position: absolute; inset: auto 0 0; height: 3px; background: var(--gold); transform: scaleX(var(--push, 0)); transform-origin: 0 50%; transition: transform .2s ease-out; }
+/* Էջի վերջի քարտը */
+.v3-end { overflow: hidden; margin: 0 var(--wide) calc(var(--tg-inset-bottom, 0px) + .75rem); border-radius: var(--radius-card); }
+.v3-end-links { position: relative; display: grid; grid-template-columns: 1fr 1fr; }
+.v3-end-links > a { display: flex; min-width: 0; align-items: center; gap: .6rem; padding: .95rem 1rem; color: var(--ink); text-decoration: none; }
+.v3-end-links > a + a { justify-content: flex-end; border-left: 1px solid var(--edge); text-align: right; }
+.v3-end-links svg { flex: none; color: var(--gold-bright); transition: transform .2s ease-in-out; }
+.v3-end-links a > span { display: grid; min-width: 0; gap: .15rem; }
+.v3-end-links small { color: var(--muted); font-size: .875rem; }
+.v3-end-links strong { font-family: var(--font-noto); font-size: 1rem; font-weight: 700; line-height: 1.3; }
+.v3 .v3-end-links > a:focus-visible { outline-offset: -4px; border-radius: var(--radius-card); }
+@media (hover: hover) { .v3-end-links > a:hover { background: rgb(176 125 46 / 8%); } .v3-end-links > a:first-child:hover svg { transform: translateX(-4px); } .v3-end-links > a + a:hover svg { transform: translateX(4px); } }
+.v3-end-links > .v3-push { position: absolute; inset: auto 0 0 50%; height: 3px; background: var(--gold); transform: scaleX(var(--push, 0)); transform-origin: 0 50%; transition: transform .2s ease-out; }
+.v3-end-note { display: grid; gap: .25rem; min-height: 5.5rem; padding: .75rem 5.75rem .5rem 1rem; border-top: 1px solid var(--edge); background: rgb(217 181 111 / 10%); color: var(--muted); font-size: .875rem; line-height: 1.5; }
+.v3-end-note p { margin: 0; }
+.v3-end-note > span { display: flex; gap: 1.25rem; }
+.v3-end-act { display: inline-flex; min-height: 2.75rem; align-items: center; gap: .4rem; padding: 0; border: 0; background: none; color: var(--gold-bright); font-size: .875rem; font-weight: 700; text-decoration: none; white-space: nowrap; }
+@media (min-width: 960px) {
+  .v3-end-links > a { gap: 1rem; padding: 1.15rem 1.5rem; }
+  .v3-end-links strong { font-size: 1.1875rem; }
+  .v3-end-note { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1.5rem; min-height: 5rem; padding: .35rem 6.5rem .35rem 1.5rem; }
+}

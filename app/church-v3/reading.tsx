@@ -1,12 +1,12 @@
-import { ArrowRight } from "lucide-react";
-import { startTransition, useEffect, useRef, useState } from "react";
+import { startTransition, useEffect, useState } from "react";
 import { useLocation } from "react-router";
+import { hasFlags } from "../components/etiquette-ui";
 import { useFindFlash } from "../utils/find-flash";
 import { FloatingHead, Head } from "./head";
-import { GoLink, Hero, Picture, slideOf, type Go } from "./parts";
-import { nextRead } from "./path";
+import { Ending } from "./ending";
+import { ReadHead, slideOf, type Go } from "./parts";
 import { useAnchor, useTopic } from "./topic";
-import { TopicText } from "./topics";
+import { hasGallery, TopicText } from "./topics";
 import type { Decks, View } from "./types";
 import "./read.css";
 
@@ -26,7 +26,7 @@ export function Reading({ view, decks, go, search, leaving, late }: Props) {
   return <div className="v3-page" data-leaving={leaving === null ? undefined : true} style={leaving === null ? undefined : { top: -leaving }}>
     <Head {...head} />
     {leaving === null ? <FloatingHead {...head} title={slide.title} /> : null}
-    <Hero slide={slide} />
+    <ReadHead slide={slide} />
     {full ? <Body view={view} decks={decks} go={go} late={late} /> : <div className="v3-body" />}
   </div>;
 }
@@ -44,48 +44,13 @@ function Body({ view, decks, go, late }: { view: View; decks: Decks; go: Go; lat
     <article className="v3-body" id="v3-text" data-section-name={slide.title} data-late={late || undefined}>
       {topic === "error" ? <p role="alert">Տեքստը չբացվեց։ Ստուգեք կապը և փորձեք նորից։</p>
         : topic === null ? <p>Այս էջի տեքստը դեռ պատրաստ չէ։</p>
-          : topic ? <TopicText topic={topic} path={slide.to} /> : <div aria-busy="true"><Lines rows={9} /></div>}
+          : topic ? <TopicText topic={topic} slide={slide} /> : <div aria-busy="true"><Lines rows={9} /></div>}
     </article>
-    <Next view={view} decks={decks} go={go} />
+    <Ending view={view} decks={decks} go={go} share={topic && topic !== "error" && hasGallery(topic) ? null : slide.to}
+      sources={topic && topic !== "error" && topic.kind === "detail" ? topic.more.sources : []} flagged={topic && topic !== "error" ? ("draft" in topic && topic.draft) || hasFlags(topic) : false} />
   </>;
 }
 
 const Lines = ({ rows }: { rows: number }) => <span className="v3-lines" aria-hidden="true">{Array.from({ length: rows }, (_, at) => <i key={at} style={{ width: `${at === rows - 1 ? 46 : 100 - ((at * 7) % 13)}%` }} />)}</span>;
 
-/** Էջի վերջի «Հաջորդը»։ Սեղմելիս նրա փոքր նկարը մեծանում է հաջորդ էջի նկարի տեղում (transition.ts, small)։ */
-function Next({ view, decks, go }: { view: View; decks: Decks; go: Go }) {
-  const next = nextRead(view, decks);
-  const slide = slideOf(next, decks);
-  const line = useRef<HTMLSpanElement>(null);
-  // Էջի վերջում նորից ոլորել = բացել հաջորդը։ Հաշվում ենք միայն նոր շարժումը. կարդալու իներցիան երբեք էջ չի բացի
-  useEffect(() => {
-    let push = 0;
-    let before = 0;
-    let fresh = false;
-    let timer = 0;
-    const show = () => line.current?.style.setProperty("--push", String(Math.min(1, push / 900)));
-    const onWheel = (event: WheelEvent) => {
-      const root = document.documentElement;
-      const atEnd = window.scrollY + window.innerHeight >= root.scrollHeight - 2;
-      if (event.timeStamp - before > 250) fresh = atEnd;
-      before = event.timeStamp;
-      push = atEnd && fresh && event.deltaY > 0 ? push + Math.min(90, event.deltaY) : 0;
-      show();
-      window.clearTimeout(timer);
-      timer = window.setTimeout(() => { push = 0; show(); }, 420);
-      if (push >= 900) { push = 0; go(next); }
-    };
-    window.addEventListener("wheel", onWheel, { passive: true });
-    return () => { window.removeEventListener("wheel", onWheel); window.clearTimeout(timer); };
-  }, [next, go]);
-  return <div className="v3-next">
-    <GoLink className="paper-card" to={next} decks={decks} go={go}>
-      <Picture slide={slide} lazy />
-      <span><small>Հաջորդը</small><strong>{slide.title}</strong></span>
-      <ArrowRight aria-hidden="true" size={19} />
-      <span className="v3-push" ref={line} aria-hidden="true" />
-    </GoLink>
-  </div>;
-}
-
-// Ինչ է անում այս ֆայլը. ընթերցման էջի կմախքը (վերնագիր, տեքստ, «Հաջորդը»). տեքստերը՝ topics.tsx։
+// Ինչ է անում այս ֆայլը. ընթերցման էջի կմախքը (վերնագիր, տեքստ). մասերը՝ topics.tsx, երկու սյունակը՝ columns.tsx, վերջի քարտը՝ ending.tsx։
