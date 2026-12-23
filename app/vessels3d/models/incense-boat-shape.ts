@@ -1,5 +1,5 @@
 // Տապանակի ձևերը. միավորը՝ նավակի կիսալայնությունը, x՝ երկայնքով, z՝ լայնքով, rim-ը՝ y = 0։
-import { BufferAttribute, BufferGeometry, CanvasTexture, CylinderGeometry, EquirectangularReflectionMapping, ExtrudeGeometry, LatheGeometry, Path, Shape, SRGBColorSpace, Vector2, Vector3 } from "three";
+import { BufferAttribute, BufferGeometry, CanvasTexture, CylinderGeometry, EquirectangularReflectionMapping, ExtrudeGeometry, LatheGeometry, Path, RepeatWrapping, Shape, SRGBColorSpace, Vector2, Vector3 } from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 /** A, B՝ նավակի կիսառանցքները, HINGE՝ ծխնիների տեղը, DEEP՝ նավակի խորությունը, STEM՝ ոտքի բարձրությունը։ */
@@ -21,15 +21,15 @@ export function hull(t: number, s: number, inset = 0) {
 
 /** Նավակի պատը (inset > 0՝ ներսինը, նայում է ներս)՝ հատակով։ */
 export function hullWall(inset = 0) {
-  const SEG = 160, ROWS = 36, pos: number[] = [], index: number[] = [];
-  for (let j = 0; j <= ROWS; j++) for (let i = 0; i < SEG; i++) pos.push(...hull((i / SEG) * Math.PI * 2, (j / ROWS) ** 1.5, inset).toArray());
+  const SEG = 160, ROWS = 36, pos: number[] = [], uv: number[] = [], index: number[] = [];
+  for (let j = 0; j <= ROWS; j++) for (let i = 0; i < SEG; i++) { pos.push(...hull((i / SEG) * Math.PI * 2, (j / ROWS) ** 1.5, inset).toArray()); uv.push(Math.abs((i / SEG) * 2 - 1), j / ROWS); }
   for (let j = 0; j < ROWS; j++) for (let i = 0; i < SEG; i++) {
     const a = j * SEG + i, b = j * SEG + ((i + 1) % SEG), c = a + SEG, d = b + SEG;
     if (inset) index.push(a, b, c, b, d, c); else index.push(a, c, b, b, c, d);
   }
-  const mid = pos.length / 3; pos.push(0, -DEEP + inset, 0);
+  const mid = pos.length / 3; pos.push(0, -DEEP + inset, 0); uv.push(0.5, 0);
   for (let i = 0; i < SEG; i++) { const n = (i + 1) % SEG; index.push(...(inset ? [mid, n, i] : [mid, i, n])); }
-  return mesh(pos, index);
+  return mesh(pos, index, uv);
 }
 
 /** Կափարիչի կամ մեջտեղի թիթեղի եզրագիծը (x0-ից x1), թեթև կլորացված եզրով հաստությամբ։ */
@@ -119,18 +119,31 @@ export const BAND: number[][] = [
 ];
 
 /**
- * Ինչ է արտացոլվում արծաթի մեջ. վերևում՝ լուսավոր սենյակ ու պատուհաններ, ներքևում՝ մանուշակագույն թավիշ,
- * ինչպես լուսանկարներում (ընդհանուր սենյակի հատակը միագույն է, և նավակի պատը հարթ մոխրագույն էր երևում)։
+ * Ինչ է արտացոլվում արծաթի մեջ. մեղմ լուսավոր սենյակ՝ առանց գույնի և կտրուկ բծերի (տերը 2026-12-23. մարմինը պիտի
+ * հարթ ու մաքուր արծաթ լինի, ինչպես փարչը. մանուշակագույն թավիշը լղոզված բծեր էր տալիս)։
  */
-export function velvetRoom() {
+export function silverRoom() {
   const c = document.createElement("canvas"); c.width = 1024; c.height = 512;
   const ctx = c.getContext("2d")!, sky = ctx.createLinearGradient(0, 0, 0, 512);
-  for (const [at, color] of [[0, "#fff6e4"], [0.2, "#e6dac6"], [0.38, "#b9ab98"], [0.47, "#8b7d72"], [0.51, "#e8d3ab"], [0.56, "#a8979f"], [0.66, "#75667c"], [0.8, "#9a8c9c"], [0.9, "#6d5d76"], [1, "#4d3c5a"]] as const) sky.addColorStop(at, color);
+  for (const [at, color] of [[0, "#ffffff"], [0.25, "#f1efea"], [0.42, "#cfccc5"], [0.5, "#a9a59d"], [0.58, "#b3afa7"], [0.75, "#c4c0b8"], [1, "#a29e96"]] as const) sky.addColorStop(at, color);
   ctx.fillStyle = sky; ctx.fillRect(0, 0, 1024, 512);
-  const glow = (x: number, y: number, w: number, h: number, color: string, blur: number) => { ctx.filter = `blur(${blur}px)`; ctx.fillStyle = color; ctx.fillRect(x, y, w, h); ctx.filter = "none"; };
-  for (const [x, w] of [[70, 120], [330, 70], [560, 150], [850, 80]]) { glow(x, 70, w, 120, "#ffffff", 9); glow(x + w * 0.2, 285, w * 0.7, 60, "rgba(255,236,206,0.8)", 16); }
-  for (const x of [240, 480, 760, 980]) glow(x, 40, 46, 210, "rgba(38,30,36,0.7)", 14);
+  // Լայն, փափուկ պատուհաններ և նրանց միջև թեթև ստվեր. դրանից է մետաղի ծավալը երևում
+  const soft = (x: number, w: number, color: string) => { ctx.filter = "blur(34px)"; ctx.fillStyle = color; ctx.fillRect(x, 60, w, 400); ctx.filter = "none"; };
+  for (const x of [120, 610]) soft(x, 150, "rgba(255,255,255,0.85)");
+  for (const x of [370, 860]) soft(x, 110, "rgba(70,67,62,0.6)");
   const map = new CanvasTexture(c); map.colorSpace = SRGBColorSpace; map.mapping = EquirectangularReflectionMapping;
+  return map;
+}
+
+/** Խոզանակով հղկված մետաղի բարակ գծիկները (փարչի պես)՝ նավակի երկայնքով։ */
+export function brushed() {
+  const c = document.createElement("canvas"); c.width = 512; c.height = 512;
+  const ctx = c.getContext("2d")!; ctx.fillStyle = "#e9e9e9"; ctx.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 2600; i++) {
+    const g = Math.random() < 0.5 ? 255 : 196, x = Math.random() * 512, y = Math.random() * 512, w = 40 + Math.random() * 200;
+    ctx.fillStyle = `rgba(${g},${g},${g},${0.06 + Math.random() * 0.12})`; ctx.fillRect(x, y, w, 1); ctx.fillRect(x - 512, y, w, 1);
+  }
+  const map = new CanvasTexture(c); map.colorSpace = SRGBColorSpace; map.wrapS = map.wrapT = RepeatWrapping; map.repeat.set(4, 2); map.anisotropy = 8;
   return map;
 }
 

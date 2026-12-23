@@ -1,34 +1,21 @@
 import { BufferAttribute, BufferGeometry, Vector3, CatmullRomCurve3 } from "three";
 import type { Rows, JugLip } from "./types";
 
-/** Հարթ կտրվածք նկարից (օր.՝ բուրվառի գագաթի խաչը)։ */
-// Կլոր խողովակ (փարչի բռնակ). [x, y, r] կետերը նկարից են, խողովակը՝ նկարի հարթությունում (z = 0)։
-// Մակերեսը՝ նույն լուսանկարը, առջևից ուղիղ նախագծված (բռնակի լույսն ու ստվերը նկարից են)։
-// uvAt՝ [x, y]. կարճ միացումների մակերեսը վերցնել բռնակի այդ կետից (նրանց տեղում նկարում ֆոն է, բաց ու տափակ էր երևում)։
-export function tubeGeometry(points: number[][], axis: number, w: number, h: number, scale: number, base: number, radial = 28, skin?: number[][]) {
-  const curve = new CatmullRomCurve3(points.map(([x, y]) => new Vector3((x - axis) * scale, (base - y) * scale, 0)));
-  // skin՝ նկարի որ տեղից վերցնել մակերեսը (երբ բռնակը նկարի իր տեղից շարժված է). եզրերից մի քիչ ներս, որ եզրագիծը չերևա
-  const from = skin && new CatmullRomCurve3(skin.map(([x, y]) => new Vector3(x, y, 0)));
-  const n = Math.max(24, points.length * 6), ring = radial + 1;
-  const pos = new Float32Array((n + 1) * ring * 3), uv = new Float32Array((n + 1) * ring * 2), index: number[] = [];
+/** Փարչի կանթը՝ կլոր խողովակ. [x, y, r] կետերը նկարի չափերով են, r-ը փոխվում է (մեջտեղում մի քիչ հաստ, ծայրերում բարակ)։ */
+export function tubeGeometry(points: number[][], axis: number, scale: number, base: number, radial = 28) {
+  const curve = new CatmullRomCurve3(points.map(([x, y, r]) => new Vector3((x - axis) * scale, (base - y) * scale, r * scale)));
+  const n = points.length * 8, ring = radial + 1;
+  const pos = new Float32Array((n + 1) * ring * 3), index: number[] = [];
   for (let i = 0; i <= n; i++) {
-    const t = i / n, p = curve.getPoint(t), tan = curve.getTangent(t), at = from?.getPoint(t);
-    // շառավիղը՝ հարևան կետերի միջև գծային
-    const f = t * (points.length - 1), k = Math.min(points.length - 2, Math.floor(f));
-    const r = (points[k][2] + (points[k + 1][2] - points[k][2]) * (f - k)) * scale;
-    const nx = -tan.y, ny = tan.x;
+    const p = curve.getPoint(i / n), tan = curve.getTangent(i / n).setZ(0).normalize(), r = p.z;
     for (let j = 0; j < ring; j++) {
-      const a = (j / radial) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a);
-      const x = p.x + nx * r * c, y = p.y + ny * r * c, z = r * s, q = (i * ring + j) * 3, u = (i * ring + j) * 2;
-      pos[q] = x; pos[q + 1] = y; pos[q + 2] = z;
-      if (at) { const e = (r / scale) * 0.74 * c; uv[u] = (at.x + nx * e) / w; uv[u + 1] = 1 - (at.y - ny * e) / h; }
-      else { uv[u] = (x / scale + axis) / w; uv[u + 1] = 1 - (base - y / scale) / h; }
+      const a = (j / radial) * Math.PI * 2, c = Math.cos(a) * r;
+      pos.set([p.x - tan.y * c, p.y + tan.x * c, Math.sin(a) * r], (i * ring + j) * 3);
       if (i < n && j < radial) { const a0 = i * ring + j, b = a0 + ring; index.push(a0, a0 + 1, b, b, a0 + 1, b + 1); }
     }
   }
   const geometry = new BufferGeometry();
   geometry.setAttribute("position", new BufferAttribute(pos, 3));
-  geometry.setAttribute("uv", new BufferAttribute(uv, 2));
   geometry.setIndex(index);
   geometry.computeVertexNormals();
   return geometry;

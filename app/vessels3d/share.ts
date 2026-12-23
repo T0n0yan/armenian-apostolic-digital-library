@@ -8,7 +8,7 @@ export function vesselCard(search: string, origin = "") {
   const variant = group?.variants.find((item) => item.id === id);
   if (!group || !variant) return null;
   const title = group.variants.length > 1 ? `${group.title}՝ ${variant.label}` : group.title;
-  return { title, description: group.text, path: `/church/symbols?item=${variant.id}`, image: `${origin}/og/vessels/${variant.id}.jpg?v=4` };
+  return { title, description: group.text, path: `/church/symbols?item=${variant.id}`, image: `${origin}/og/vessels/${variant.id}.jpg?v=5` };
 }
 
 // Ինչ է անում այս ֆայլը. ընտրված 3D առարկայի անունը, նկարագրությունն ու քարտը էջի meta-ի համար. կանչում է church-guide.tsx-ը։
