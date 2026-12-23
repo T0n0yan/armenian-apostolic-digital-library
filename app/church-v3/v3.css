@@ -15,6 +15,8 @@ html:not([data-tg-fullscreen="true"]) body:has(.v3)::before { bottom: auto; heig
 .v3-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .v3-layer { position: absolute; inset: 0; }
 .v3-front { pointer-events: none; }
+/* Մինչև տեքստի տեղը հաշվվի (use-stage.ts, placeCss), չցույց տալ այն սխալ տեղում։ Առանց JavaScript-ի տեքստը երևում է միշտ */
+@media (scripting: enabled) { .v3:not([data-upright]) .v3-front, .v3:not([data-upright]) .v3-front * { visibility: hidden !important; } }
 .v3-front :is(a, button) { pointer-events: auto; }
 /* 3D ռեժիմում վերնագիրը շարժիչն է նկարում, HTML վերնագիրը մնում է որոնման և ընթերցող ծրագրերի համար */
 .v3-stage[data-mode="gl"] .v3-title, .v3-title[data-ghost] { color: transparent; }
@@ -67,6 +69,15 @@ html:not([data-tg-fullscreen="true"]) body:has(.v3)::before { bottom: auto; heig
 [data-upright="true"] .v3-hero-art { grid-area: 1 / 1; width: var(--hw); justify-self: center; }
 [data-upright="true"] .v3-hero > :last-child { grid-area: 2 / 1; padding-top: 1.25rem; }
 .v3-stage[data-mode="gl"] .v3-hero-art { visibility: hidden; }
+/* Մինչև page-parts.ts-ը դնի ճշգրիտ չափերը՝ նույն հաշվարկը CSS-ով (layout.ts, hero), որ էջը բացվելիս չցատկի */
+.v3:not([data-upright]) { --hw: min(18rem, (100vw - 2 * var(--side)) * .36, 64.7dvh); --hh: calc(var(--hw) * .6183); --hy: calc(var(--top) + var(--head) + 4.25rem); }
+@media (max-width: 767.98px) and (max-aspect-ratio: 20/21), (min-width: 768px) and (max-aspect-ratio: 19/20) {
+  .v3:not([data-upright]) { --hw: min(100vw - 2 * var(--side), 50.13dvh); --hy: calc(var(--top) + var(--head) + 3.5rem); --tw: calc(min(100vw - 20px, 40rem) - 36px); --size: 2.125rem; }
+  .v3:not([data-upright]) .v3-hero { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .v3:not([data-upright]) .v3-hero-art { grid-area: 1 / 1; width: var(--hw); justify-self: center; }
+  .v3:not([data-upright]) .v3-hero > :last-child { grid-area: 2 / 1; padding-top: 1.25rem; }
+}
+@media (max-width: 559.98px) and (max-aspect-ratio: 20/21) { .v3:not([data-upright]) { --size: 1.5rem; } }
 
 /* Լողացող կարճ տողը երկար էջերում */
 .v3-float { position: fixed; top: calc(var(--top) + .625rem); right: calc(var(--side) - .875rem); left: calc(var(--side) - .875rem); z-index: 30; border: 1px solid var(--edge); border-radius: 999px; background: var(--sheet-bg); box-shadow: 0 8px 26px rgb(20 8 24 / 16%); opacity: 0; visibility: hidden; transform: translateY(-4.5rem); transition: transform .28s ease-out, opacity .2s, visibility 0s .28s; }
