@@ -16,6 +16,8 @@ const share = "inline-flex w-fit items-center gap-1.5 rounded-full px-3.5 py-1.5
 /** Կափարիչով առարկաներ, որոնք բացվում են փակ վիճակում (բուրվառինը՝ բաց է)։ */
 const LID_CLOSED: VesselId[] = ["aghavni", "masnatup2", "masnatup3", "tapanak"];
 const isVessel = (value: string | null): value is VesselId => !!value && VESSEL_GROUPS.some((item) => item.variants.some((variant) => variant.id === value));
+/** Փոքր քարտում երկար անունը՝ առանց փակագծի («Սուրբ Գեղարդ (Աստվածամուխ)» → «Սուրբ Գեղարդ»)։ */
+const tileName = (title: string) => title.length > 22 ? title.replace(/\s*\(.*\)$/u, "") : title;
 /** Բոլոր առարկաներն իրենց տարբերակներով, իրար հետևից (լիէկրանի նախորդ / հաջորդ)։ */
 const ALL = VESSEL_GROUPS.flatMap((item) => item.variants.map((variant) => ({ key: item.key, id: variant.id })));
 /** Ընտրված առարկան հասցեում (?item=), առանց էջը վերաբեռնելու. այդ հղումով ուղարկվածը բացում է հենց այն։ */
@@ -129,7 +131,7 @@ export function VesselsGallery({ edits }: { edits?: TextEdits }) {
           <button key={item.key} type="button" role="tab" aria-selected={item.key === groupKey} onClick={() => pick(item.key)}
             className={`paper-card grid w-[106px] shrink-0 cursor-pointer justify-items-center gap-1 rounded-button p-1.5 ${item.key === groupKey ? "chip-on -translate-y-0.5 outline-2 -outline-offset-2 outline-gold/75" : ""}`}>
             <img className="h-[72px] w-full object-contain" src={item.variants[0].thumb} alt="" loading="lazy" decoding="async" />
-            <span className={`line-clamp-2 text-center text-[0.7188rem] leading-tight font-semibold ${item.key === groupKey ? "text-gold-bright" : "text-ink"}`}>{item.title}</span>
+            <span className={`line-clamp-2 text-center text-[0.7188rem] leading-tight font-semibold ${item.key === groupKey ? "text-gold-bright" : "text-ink"}`}>{tileName(item.title)}</span>
           </button>
         ))}
       </div>
