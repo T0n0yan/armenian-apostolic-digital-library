@@ -14,7 +14,9 @@ export async function buildBread(bench: Bench, id: "nshkhar" | "nshkhar-khachelu
   const [front, back, rf, rb] = await Promise.all([loadTexture(data.tex), loadTexture(data.back), readGray(data.relief), readGray(data.backRelief)]);
   const scale = 1.8 / data.w;
   const width = data.w * scale, height = data.h * scale;
-  const thick = width * 0.06, relief = width * (data.lift ?? 0.03), holes = width * 0.012;
+  // Խաչելությամբ նշխարը բարակ է (տիրոջ դիտողություն, 2026-12-23)
+  const thin = Boolean(data.lift);
+  const thick = width * (thin ? 0.03 : 0.06), relief = width * (data.lift ?? 0.03), holes = width * 0.012;
   const sample = (img: { data: Uint8ClampedArray; w: number; h: number }, u: number, v: number) => {
     const x = Math.min(img.w - 1, Math.max(0, Math.round(u * (img.w - 1))));
     const y = Math.min(img.h - 1, Math.max(0, Math.round((1 - v) * (img.h - 1))));
@@ -23,6 +25,20 @@ export async function buildBread(bench: Bench, id: "nshkhar" | "nshkhar-khachelu
   // Թեթև կորություն (կողքի նկարներում հացը մի քիչ ծռված է) և գմբեթ մեջտեղում։
   const bend = (x: number) => -0.05 * width * (x / (width / 2)) ** 2;
   const dome = (x: number, y: number) => Math.max(0, 1 - (x / (width / 2)) ** 2 - (y / (height / 2)) ** 2) * width * 0.012;
+  const pts = data.outline.map(([x, y]) => new Vector2((x - data.w / 2) * scale, (data.h / 2 - y) * scale));
+  // Բարձր ռելիեֆը եզրի մոտ իջնում է մինչև եզրի բարձրությունը, որ առջևը, եզրը և հետևը մեկ ամբողջ լինեն, առանց արանքի
+  const rim = new Float32Array(720);
+  if (thin) for (let i = 0; i < pts.length; i++) for (let k = 0; k <= 12; k++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length], x = a.x + ((b.x - a.x) * k) / 12, y = a.y + ((b.y - a.y) * k) / 12;
+    const at = Math.floor(((Math.atan2(y, x) / Math.PI + 1) / 2) * 719.99);
+    rim[at] = Math.max(rim[at], Math.hypot(x, y));
+  }
+  for (let i = 0; thin && i < 1440; i++) if (!rim[i % 720]) rim[i % 720] = rim[(i + 719) % 720];
+  const inner = (x: number, y: number) => {
+    if (!thin) return 1;
+    const t = Math.min(1, Math.max(0, (rim[Math.floor(((Math.atan2(y, x) / Math.PI + 1) / 2) * 719.99)] - Math.hypot(x, y)) / (width * 0.085)));
+    return t * t * (3 - 2 * t);
+  };
   const seg = data.lift ? 360 : 220, segY = Math.round((seg * data.h) / data.w);
   const surface = (side: 1 | -1) => {
     const g = new PlaneGeometry(width, height, seg, segY);
@@ -30,7 +46,7 @@ export async function buildBread(bench: Bench, id: "nshkhar" | "nshkhar-khachelu
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i), y = p.getY(i), u = uv.getX(i), v = uv.getY(i);
       const z = side === 1
-        ? thick / 2 + dome(x, y) + (sample(rf, u, v) - 0.35) * relief
+        ? thick / 2 + (dome(x, y) + (sample(rf, u, v) - (thin ? 0.25 : 0.35)) * relief) * inner(x, y)
         : -(thick / 2 + dome(x, y) * 0.6) + Math.max(0, 0.5 - sample(rb, u, v)) * holes * 2;
       p.setZ(i, z + bend(x));
     }
@@ -51,9 +67,8 @@ export async function buildBread(bench: Bench, id: "nshkhar" | "nshkhar-khachelu
   const bread = new Group();
   bread.add(new Mesh(surface(1), flour(front)), new Mesh(surface(-1), flour(back)));
   // Եզր՝ կլորավուն (կիսաշրջան պրոֆիլ) հացի իրական եզրագծով. գույնը՝ նույն նկարների եզրից (առջևի կեսը՝ առջևից, հետևինը՝ հետևից)։
-  const pts = data.outline.map(([x, y]) => new Vector2((x - data.w / 2) * scale, (data.h / 2 - y) * scale));
   const n = pts.length, K = 10;
-  const zTop = thick / 2 + relief * 0.3, zBot = -thick / 2, mid = (zTop + zBot) / 2, half = (zTop - zBot) / 2, bulge = thick * 0.38;
+  const zTop = thick / 2 + (thin ? 0 : relief * 0.3), zBot = -thick / 2, mid = (zTop + zBot) / 2, half = (zTop - zBot) / 2, bulge = thick * 0.38;
   const edgeHalf = (from: number, to: number, map: Texture) => {
     const rows = K + 1, pos = new Float32Array(rows * (n + 1) * 3), uv = new Float32Array(rows * (n + 1) * 2);
     for (let k = 0; k < rows; k++) {
@@ -88,7 +103,7 @@ export async function buildBread(bench: Bench, id: "nshkhar" | "nshkhar-khachelu
     disposables.push(m);
     return new Mesh(g, m);
   };
-  bread.add(edgeHalf(Math.PI / 2, 0, front), edgeHalf(0, -Math.PI / 2, back));
+  bread.add(edgeHalf(Math.PI / 2, 0, front), edgeHalf(0, -Math.PI / 2, thin ? front : back));
   bread.position.y = HEIGHT / 2;
   bread.rotation.x = -0.12;
   root.add(bread);
