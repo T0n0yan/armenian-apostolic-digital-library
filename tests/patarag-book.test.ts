@@ -167,6 +167,17 @@ test("Պատարագամատույց. Claude-ի փոփոխությունները
   for (const number of ["3", "5", "7", "9"]) assert.ok(patched.rows.some((row) => row.k === "explain" && row.a.endsWith(`⚑ Հարց ${number}`)), number);
 });
 
+test("Պատարագամատույց. կայքում երևացող ամեն գրաբար տող ունի աշխարհաբար թարգմանություն", () => {
+  const saved = JSON.parse(readFileSync("app/data/patarag-saved.json", "utf8")) as PataragBook;
+  const { book: shown, notes } = applyPatches(saved);
+  assert.ok(notes.every((note) => !note.includes("չկիրառվեց")), notes.join("\n"));
+  const missing = shown.rows.filter((row) => row.k === "say" && row.only !== "full" && hasText(row.g) && !hasText(row.a));
+  assert.deepEqual(missing.map(texts), []);
+  // «Օրհնիր, տեր»-ը իր տողի տակ է, ոչ թե նախորդի
+  const peace = shown.rows.findIndex((row) => row.k === "say" && texts(row).includes("Ընկալ, կեցո եւ ողորմեա") && texts(shown.rows[shown.rows.indexOf(row) + 1]).includes("Օրհնեա, տէր:"));
+  assert.ok(peace >= 0 && !texts(shown.rows[peace]).includes("Օրհնիր, տեր") && texts(shown.rows[peace + 1]).includes("Օրհնիր, տեր"));
+});
+
 test("Պատարագամատույց խմբագրիչ. «Ի՞նչ փոխվեց»", () => {
   const rows = book.rows.slice(0, 6);
   const edited = structuredClone(rows);

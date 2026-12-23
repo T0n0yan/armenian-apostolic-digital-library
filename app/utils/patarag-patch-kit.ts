@@ -77,4 +77,16 @@ export function regrqouyk(rows: BookRow[]) {
   clearGrqouyk(rows); applyGrqouyk(rows); applyGrqouykText(rows); applyGrqouykOnly(rows);
 }
 
+/** Ժամամուտից հետո «Օրհնեա՛, տէր»-ի թարգմանությունը նախորդ տողի վերջում էր. տեղափոխվում է իր տողի տակ (2026-12-23)։ */
+export function moveOrhnea(rows: BookRow[]) {
+  const at = rows.findIndex((row) => row.k === "say" && row.who === "cont" && !row.a && text(row).includes('"Օրհնեա, տէր:"'));
+  const line = rows[at];
+  const before = rows[at - 1];
+  if (line?.k !== "say" || before?.k !== "say" || !before.a || before.a.paras.length < 2) throw new Missing();
+  const last = before.a.paras.at(-1);
+  if (!last || !("t" in last) || last.t !== "Օրհնիր, տեր:") throw new Missing();
+  before.a.paras.pop();
+  line.a = { label: "", paras: [last] };
+}
+
 // Ինչ է անում այս ֆայլը. Պատարագամատույցի փոփոխությունների ընդհանուր օգնականներն են. կանչում է patarag-patches.ts-ը։
