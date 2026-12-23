@@ -33,7 +33,10 @@ export function dayVariant(day: string): { key: DayKey; title: string } {
   const cross = nearestSunday(year, 9, 14);
   const monthDay = day.slice(5);
   if (monthDay === "01-06") return { key: "haytnutyun", title: "Սուրբ Ծնունդ և Աստվածահայտնություն" };
+  // Ութօրեքը և Մեծ պահքի կիրակիները՝ տիրոջ պատասխանով (2026-12-23), բառերը՝ գրքի էջ 14-ից. քահանան դեռ կհաստատի (⚑ Հարց 13)
+  if (monthDay > "01-06" && monthDay <= "01-13") return { key: "haytnutyun", title: "Սուրբ Ծննդյան ութօրեք" };
   if (monthDay === "02-14") return { key: "galoc", title: "Տյառնընդառաջ" };
+  if (weekday(day) === 0 && fromEaster >= -42 && fromEaster <= -14) return { key: "khach", title: "Մեծ պահքի կիրակի" };
   if (fromEaster === -7) return { key: "galoc", title: "Ծաղկազարդ" };
   if (fromEaster === 49) return { key: "galoc", title: "Հոգեգալուստ" };
   if (fromEaster === 98) return { key: "haytnutyun", title: "Պայծառակերպություն (Վարդավառ)" };

@@ -35,7 +35,7 @@ test("Գրքույկ. քահանայի աղոթքներից՝ սկիզբը, ավ
   assert.ok(text(khorhurd[1]).includes("Անճառահրաշ") && !text(khorhurd[0]).includes("Անճառահրաշ"));
   // Օրից կախված տեղերը
   const vary = rows.filter((row) => row.k === "vary").map((row) => row.k === "vary" && row.title);
-  assert.deepEqual(vary, ["Օրվա մեղեդին", "Ժամամուտ", "Ճաշու սաղմոս և շարական", "Ընթերցումներ", "Օրվա Ավետարանը", "Սրբասացություն", "«Յարութեանն» կամ «Տէրութեանն»", "Քարոզ"]);
+  assert.deepEqual(vary, ["Ժամամուտ", "Ճաշու սաղմոս և շարական", "Ընթերցումներ", "Օրվա Ավետարանը", "Սրբասացություն", "«Յարութեանն» կամ «Տէրութեանն»", "Քարոզ"]);
 });
 
 test("Գրքույկ. խմբագրիչի ստուգումը պահում է նոր դաշտերը (only, inc, vary)", () => {
@@ -69,7 +69,7 @@ test("Գրքույկ. տիրոջ ջնջած տողերից հետո որոնու
   const cut = owner.filter((row) => !(row.k === "say" && !row.music && row.who === "choir" && row.page === 16));
   const missing = applyGrqouyk(cut).map((step) => step.has);
   assert.ok(missing.length <= 4 && missing.every((has) => /Յիշեա|Տէր ողորմեա|Քեզ Տեառնդ/u.test(has)), missing.join(", "));
-  assert.equal(cut.filter((row) => row.k === "vary").length, 8);
+  assert.equal(cut.filter((row) => row.k === "vary").length, 7);
   assert.ok(cut.some((row) => JSON.stringify(row).includes("զՀանրապետութիւն Հայաստան")));
 });
 

@@ -152,19 +152,18 @@ test("Պատարագամատույց. Claude-ի փոփոխությունները
   assert.deepEqual(applyPatches(patched).notes, []);
   const at = (test: (row: PataragBook["rows"][number]) => boolean) => patched.rows.findIndex(test);
   const curtain = at((row) => row.k === "rubric" && JSON.stringify(row).includes("քարշեսցեն զվարագոյրն"));
-  const flower = at((row) => row.k === "say" && row.music === "nor-tsaghik");
   const chosen = at((row) => JSON.stringify(row).includes("Ընտրեալդ յԱստուծոյ"));
   const opens = at((row) => row.k === "rubric" && JSON.stringify(row).includes("Բացցեն զվարագոյրն"));
-  assert.ok(curtain < flower && flower < chosen && chosen < opens);
-  assert.ok(patched.rows[chosen].check && patched.rows[flower].check);
+  assert.ok(curtain < chosen && chosen < opens);
+  assert.ok(!patched.rows[chosen].check);
+  assert.doesNotMatch(JSON.stringify([patched.rows, patched.music]), /Նոր ծաղիկ|nor-tsaghik/u);
   assert.ok(!patched.rows.some((row) => row.k === "h" && JSON.stringify(row).includes("Նարեկացւոյն")));
   const hymn = patched.rows.find((row) => row.k === "say" && JSON.stringify(row.g).includes("Որ գերագոյն քան զերկինս"));
   assert.ok(hymn?.k === "say" && hymn.a?.paras.length === 3 && !hymn.check);
   assert.ok(checkBook(patched).rows.length === patched.rows.length);
-  // Ճաշու սաղմոսն ու շարականը՝ ցուցման տակ, հարցերի համարները՝ բացատրություններում
+  // Ճաշու սաղմոսն ու շարականը՝ ցուցման տակ
   const chashu = at((row) => row.k === "rubric" && JSON.stringify(row).includes("զՃաշու սաղմոսն"));
   assert.ok(JSON.stringify(patched.rows.slice(chashu + 1, chashu + 8)).includes("Զթագաւորն փառաց Քրիստոս"));
-  for (const number of ["3", "5", "7", "9"]) assert.ok(patched.rows.some((row) => row.k === "explain" && row.a.endsWith(`⚑ Հարց ${number}`)), number);
 });
 
 test("Պատարագամատույց. կայքում երևացող ամեն գրաբար տող ունի աշխարհաբար թարգմանություն", () => {

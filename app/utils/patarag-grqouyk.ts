@@ -45,9 +45,7 @@ export const GRQOUYK_STEPS: Step[] = [
   { k: "say", has: "Ի մէջ տաճարիս", inc: [0, 3] },
   { k: "rubric", has: "Քահանայն եւ սպասաւորք սեղանոյն ելցեն", hide: true },
   { k: "say", has: "Ի յարկի սրբութեան", inc: [0, 6] },
-  // էջ 9. վարագույրի հետևում՝ օրվա մեղեդին («Նոր ծաղիկ»՝ օրինակ). եպիսկոպոսի դեպքը գրքույկում չկա
-  { k: "say", has: "\"nor-tsaghik\"", before: [vary("Օրվա մեղեդին", "Վարագույրի հետևում կատարվող արարողության ընթացքում դպիրները երգում են օրվան համապատասխան մեղեդի։ Ստորև՝ օրինակ. «Նոր ծաղիկ»։")] },
-  { k: "explain", has: "Եթե պատարագիչը եպիսկոպոս է", hide: true },
+  // էջ 9. վարագույրի հետևում՝ օրվա մեղեդին (ցուցումը՝ գրքույկից). եպիսկոպոսի դեպքը գրքույկում չկա
   { k: "say", has: "Ընտրեալդ յԱստուծոյ", hide: true },
   { k: "say", has: "Օրհնեա, տէր", hide: true },
   { k: "say", has: "Զի Քո է գթութիւն", hide: true },
@@ -236,10 +234,10 @@ const GRQOUYK_MARKS: { has: string; caption: string[] }[] = [
 export function applyGrqouykOnly(rows: BookRow[]): string[] {
   const hide = (row: BookRow) => {
     if (row.k === "secret" || row.k === "vary") return true;
-    if (row.k === "h") return /Ոսկեբերան|^Նոր ծաղիկ$/u.test(row.g ?? "");
+    if (row.k === "h") return /Ոսկեբերան/u.test(row.g ?? "");
     if (row.k !== "say" || row.bk) return false;
     const text = row.g?.paras.filter((para) => "t" in para && para.t.trim()) ?? [];
-    return text.length === 0 || row.music === "nor-tsaghik" || json(row).includes("Խոստովանիմ առաջի Աստուծոյ");
+    return text.length === 0 || json(row).includes("Խոստովանիմ առաջի Աստուծոյ");
   };
   for (let index = rows.length - 1; index >= 0; index -= 1) {
     const row = rows[index];
