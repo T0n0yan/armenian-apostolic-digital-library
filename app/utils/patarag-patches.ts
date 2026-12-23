@@ -2,7 +2,7 @@
 // Ամեն փոփոխություն գտնում է տողերը իրենց տեքստով և կիրառվում է մեկ անգամ՝ տիրոջ վերջին տարբերակի վրա
 // (patches-ում գրանցվում է id-ն)։ Չգտնված տողերի դեպքում բաց է թողնվում, գիրքը չի փչանում։
 import { type BookRow, computeLandmarks, type Music, type PataragBook, type Side } from "./patarag-book";
-import { mainParts, Missing, type Patch, regrqouyk, movePictures, REFRAIN_A, REFRAIN_G, stanzas, take, text } from "./patarag-patch-kit";
+import { mainParts, Missing, moveOrhnea, type Patch, regrqouyk, movePictures, REFRAIN_A, REFRAIN_G, stanzas, take, text } from "./patarag-patch-kit";
 import type { DayKey } from "./patarag-day";
 import { applyGrqouyk, applyGrqouykOnly, applyGrqouykText, clearGrqouyk } from "./patarag-grqouyk";
 import { PRIEST_PATCHES } from "./patarag-patches-priest";
@@ -161,6 +161,11 @@ export const PATCHES: Patch[] = [
     apply(rows) { mainParts(rows); movePictures(rows); },
   },
   ...PRIEST_PATCHES,
+  {
+    id: "2026-12-23-orhnea-ter-targmanutyun",
+    note: "Claude. Ժամամուտից հետո «Օրհնեա՛, տէր»-ի թարգմանությունը՝ իր տողի տակ (նախորդ տողի տակ էր)",
+    apply: moveOrhnea,
+  },
 ];
 
 /** Կիրառում է դեռ չկիրառված փոփոխությունները. changed՝ եթե ինչ-որ բան կիրառվեց։ */
