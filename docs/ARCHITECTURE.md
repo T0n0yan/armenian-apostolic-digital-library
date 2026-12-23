@@ -395,7 +395,7 @@ flowchart TD
   H -->|"/admin/church-audio/:id"| CA[("church_audio")] --> R2[("R2 church/")]
   G --> HUB["/church · /church/:slug"]
   GQ --> FAQ["/church/questions<br/>«Չգտա՞ք․ հարցրեք» → բոտ → Support խումբ"]
-  CD --> CAL["/church/calendar<br/>Զատկից հաշվարկ + ուղղումներ"] --> TODAY["գլխավոր էջ՝ «Այսօր» տող"]
+  CD --> CAL["/church/calendar<br/>Զատկից հաշվարկ + ուղղումներ"] --> TODAY["«Տոներ և պահքեր»՝ «Այսօր» քարտ"]
   HY -.->|"հանրային էջ առայժմ չկա (2026-12-21)"| HYP["/church/hymnal"]
 ```
 

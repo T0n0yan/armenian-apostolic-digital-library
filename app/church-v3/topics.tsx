@@ -5,7 +5,7 @@ import { Link, useRouteLoaderData } from "react-router";
 import { SituationSteps } from "../components/church/situation-steps";
 import { EditTextLink } from "../components/edit-text-link";
 import { divider, kindText, PrayerText, RuleItem, RuleLinks, RuleMore } from "../components/etiquette-rule";
-import { SourceNote } from "../components/etiquette-ui";
+import { hasFlags, SourceNote } from "../components/etiquette-ui";
 import { BlockChips, BlockParts } from "../components/guide-parts";
 import { ShareButton } from "../components/share-button";
 import { TextWithLists } from "../components/text-with-lists";
@@ -131,7 +131,7 @@ export function TopicText({ topic, path }: { topic: Topic; path: string }) {
           : topic.kind === "situation" ? <SituationText topic={topic} />
             : topic.kind === "calendar" ? <CalendarText topic={topic} /> : null}
     {galleryOf(topic) ? null : <ShareButton className={`${share} v3-share`} pageUrl={path} label exact />}
-    <SourceNote sources={topic.kind === "detail" ? topic.more.sources : []} />
+    <SourceNote sources={topic.kind === "detail" ? topic.more.sources : []} flagged={("draft" in topic && topic.draft) || hasFlags(topic)} />
   </div>;
 }
 

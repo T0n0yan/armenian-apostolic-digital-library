@@ -48,12 +48,15 @@ export function SourceText({ text }: { text: string }) {
   return <a className="text-gold-bright underline-offset-2 hover:underline" href={url} target="_blank" rel="noreferrer">{label}</a>;
 }
 
+/** Տեքստում ստուգման սպասող տեղ կա՞ («⚑ Ճշտել»)։ `check`-ը ներքին նշում է, էջում չի երևում։ */
+export const hasFlags = (value: unknown) => /⚑/u.test(JSON.stringify(value, (key, part) => key === "check" ? undefined : part) ?? "");
+
 /** «Կարգեր և վարքեր»-ի բոլոր էջերի միակ ներքևի տողը (մեկ տեքստ ամենուր, 2026-12-21)։ Աղբյուրները՝ միայն Յոթ խորհուրդների էջերում (տիրոջ որոշում, 2026-12-19)։ */
-export function SourceNote({ sources = [] }: { sources?: string[] }) {
+export function SourceNote({ sources = [], flagged = false }: { sources?: string[]; /** Էջում «⚑ Ճշտել» նշան կա. միայն այդ դեպքում ենք բացատրում այն։ */ flagged?: boolean }) {
   return (
     <footer className="mx-auto mt-7 grid max-w-[560px] gap-1.5 text-center text-sm leading-relaxed text-muted">
       {sources.length ? <p className="m-0"><span className="font-semibold">Աղբյուր. </span>{sources.map((source, index) => <span key={source}>{index ? "; " : ""}<SourceText text={source} /></span>)}</p> : null}
-      <p className="m-0">Տեքստը կազմված է Հայ Առաքելական Եկեղեցու գրքերի հիման վրա։ Դեռ չստուգված տեղերը նշված են «⚑ Ճշտել» նշանով։ Ձեր կոնկրետ դեպքի համար դիմեք ձեր ծխի քահանային։ Հարց ունե՞ք՝ <Link className="text-gold-bright" to="/kap">գրեք մեզ</Link>։</p>
+      <p className="m-0">Տեքստը կազմված է Հայ Առաքելական Եկեղեցու գրքերի հիման վրա։ {flagged ? "Դեռ չստուգված տեղերը նշված են «⚑ Ճշտել» նշանով։ " : ""}Ձեր կոնկրետ դեպքի համար դիմեք ձեր ծխի քահանային։ Հարց ունե՞ք՝ <Link className="text-gold-bright" to="/kap">գրեք մեզ</Link>։</p>
     </footer>
   );
 }

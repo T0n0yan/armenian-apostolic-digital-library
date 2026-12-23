@@ -1,12 +1,9 @@
 import { ArrowLeft } from "lucide-react";
-import { useContext, useEffect, useState } from "react";
-import { Link } from "react-router";
+import { useEffect, useState } from "react";
 import { BackLink, HeaderSearchLink } from "../components/page-layout";
-import { dayMonth } from "../utils/church-calendar";
 import { FindField } from "./find";
 import { GoLink, type Go } from "./parts";
 import { parentView, sectionIndex } from "./path";
-import { Shared } from "./topic";
 import type { Decks, View } from "./types";
 
 type Props = { view: View; decks: Decks; go: Go; search: () => void };
@@ -22,7 +19,6 @@ export function Head({ view, decks, go, search, title }: Props & { title?: strin
   return <header className="v3-head" data-kind={view.kind}>
     {view.kind !== "deck" ? <GoLink className={LOOK} to={parentView(view)} decks={decks} go={go} aria-label={`Հետ՝ ${back}`}>{inner(back)}</GoLink> : <BackLink className={LOOK} to="/">{inner("Գրադարան")}</BackLink>}
     {title ? <strong className="v3-head-title">{title}</strong> : null}
-    {view.kind === "deck" ? <Today /> : null}
     <HeaderSearchLink onSearch={open} />
     {finding ? <FindField onClose={() => setFinding(false)} /> : null}
   </header>;
@@ -48,12 +44,4 @@ export function FloatingHead(props: Props & { title: string }) {
   return <div className="v3-float" data-on={on || undefined} inert={!on}><Head {...props} /></div>;
 }
 
-/** Այսօրվա տոնը կամ պահքը՝ մեկ տողով գլխավոր էջի վերևում. տանում է օրացույցի այդ օրը։ */
-function Today() {
-  const today = useContext(Shared)?.extras.today;
-  if (!today) return null;
-  const name = today.feasts[0] ?? (today.fast ? (/^(Չորեքշաբթի|Ուրբաթ)$/u.test(today.fast) ? "պահքի օր" : today.fast) : "");
-  return <Link className="v3-today" to={`/church/calendar#${today.day}`}><span>{name ? `Այսօր՝ ${name}` : `Այսօր՝ ${dayMonth(today.day)}`}</span></Link>;
-}
-
-// Ինչ է անում այս ֆայլը. էջերի վերևի տողը (հետ, այսօր, որոնում) և ոլորելիս հայտնվող կարճ տարբերակը։
+// Ինչ է անում այս ֆայլը. էջերի վերևի տողը (հետ, որոնում) և ոլորելիս հայտնվող կարճ տարբերակը։

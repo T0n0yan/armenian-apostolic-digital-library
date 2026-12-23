@@ -24,11 +24,8 @@ html:not([data-tg-fullscreen="true"]) body:has(.v3)::before { bottom: auto; heig
 .v3-stage:not([data-mode="gl"]) .v3-canvas { visibility: hidden; }
 /* Վերևի տող */
 .v3-head { position: absolute; inset: calc(var(--top) + var(--head)) var(--side) auto; display: flex; min-height: 2.75rem; align-items: center; gap: .5rem; }
-/* Սլայդերում վերևի աջ անկյունում «Այսօր»-ն է, որոնման դաշտը տեքստի տակ է (ցածր էկրանում՝ կոճակը) */
+/* Սլայդերում որոնման դաշտը տեքստի տակ է, վերևի կոճակը երևում է միայն ցածր էկրանում */
 .v3-head[data-kind="deck"] > span { display: none; }
-.v3-today { display: flex; min-width: 0; min-height: 2.75rem; flex: 1; align-items: center; justify-content: flex-end; color: var(--ink); font-size: .875rem; text-decoration: none; }
-.v3-today span { overflow: hidden; padding: .3rem .8rem; border-radius: 999px; background: var(--sheet-bg); text-overflow: ellipsis; white-space: nowrap; }
-@media (hover: hover) { .v3-today:hover { color: var(--gold-bright); } }
 @media (hover: hover) { .v3-go:hover svg { transform: translateX(4px); } }
 .v3 :is(a, button):focus-visible { outline: 3px solid currentcolor; outline-offset: 3px; border-radius: 4px; }
 
