@@ -9,7 +9,7 @@ async function worker() {
   vm.runInContext(await readFile(new URL("../public/sw.js", import.meta.url), "utf8"), context);
   return context;
 }
-const kept = (headers: Record<string, string | number>) => ({ headers: new Headers(Object.entries(headers).map(([name, value]) => [name, String(value)])) });
+const kept = (headers: Record<string, string | number>) => ({ headers: new Headers(Object.fromEntries(Object.entries(headers).map(([name, value]) => [name, String(value)]))) });
 
 test("գլխավոր էջի տվյալների հասցեն (/_.data) ճանաչվում է որպես «/»", async () => {
   const sw = await worker();
