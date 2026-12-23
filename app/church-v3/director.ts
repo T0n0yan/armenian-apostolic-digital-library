@@ -528,7 +528,7 @@ export class Director {
     return [{ id: `c:${deck[index].id}`, size: cardSize(this.layout), crop: [1, 1], pose, along: [0, 0], turn: 0, color: 1, alpha, zoom: 1, float: 0, lit: 0, radius: RADIUS }];
   }
 
-  /** Գլխավորի սլայդերի ժապավենը։ Հեռախոսում նկարը կանգնած ուղիղ է, ամեն մեկը թեքվում է իր ճանապարհին (layout.ts, phonePose)։ */
+  /** Գլխավորի սլայդերի ժապավենը։ Հեռախոսում թեքությունը միշտ նույնն է, տեղերը՝ layout.ts, phonePose։ */
   private ribbon(view: View, now = performance.now()): (Plane | null)[] {
     const { layout, open } = this;
     const { upright } = layout;
@@ -544,12 +544,13 @@ export class Director {
       // Հեռախոսում առաջին նկարն էլ գալիս է ներքևից, ինչպես հաջորդները
       const away = index - spring.value + (upright ? 1 - enter : 0);
       const far = Math.abs(away);
-      if (far > (upright ? 1.3 : 2.6)) return null;
+      if (far > (upright ? 1.5 : 2.6)) return null;
       const focus = 1 - smooth(0.12, 0.8, far);
       const drift = sway * layout.plane.height * 0.016;
       const gap = layout.plane.height * 1.182 * (1 + (1 - enter) * 0.5 + open * 0.6);
-      // Հեռախոսում ներքևի ծայրը մեղմ է, վերև գնացողը մարում է մինչև վերևի կոճակները
-      const shade = upright ? (away > 0 ? 1 - 0.5 * smooth(0.45, 1, far) : 1 - smooth(0.45, 0.95, far)) : mix(0.5, 1, focus);
+      // Հեռախոսում հարևանները մի քիչ գունավոր են, դեսկթոփում՝ մոխրագույն
+      const [pale, faint] = upright ? [0.6, 0.62] : [0, 0.5];
+      const shade = mix(faint, 1, focus) * (upright ? 1 - smooth(1, 1.5, far) : 1);
       const own = upright ? phonePose(layout, away) : group;
       return {
         id: `p:${slide.id}`,
@@ -560,7 +561,7 @@ export class Director {
         pose: upright ? blend(own, { ...stand, y: stand.y + own.y - layout.rest.y }, open) : own,
         along: [0, upright ? 0 : -away * gap + drift],
         turn: 0,
-        color: upright ? 1 : focus,
+        color: mix(pale, 1, focus),
         alpha: shade * smooth(0, 0.35, enter) * mix(1, focus, smooth(0, 0.45, open)),
         zoom: mix(1.09, 1, open) + (1 - focus) * 0.03,
         float: sway * 0.012,

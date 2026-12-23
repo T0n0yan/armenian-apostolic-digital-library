@@ -62,7 +62,7 @@ html:not([data-tg-fullscreen="true"]) body:has(.v3)::before { bottom: auto; heig
 .v3-down { position: absolute; bottom: max(2.5rem, calc(env(safe-area-inset-bottom) + 1rem)); left: 50%; display: grid; width: 3.5rem; height: 3.5rem; place-items: center; margin-left: -1.75rem; border: 1px solid var(--fab-border); border-radius: 50%; background: var(--fab-bg); color: var(--gold-bright); cursor: pointer; }
 .v3-down svg { width: 1.3rem; height: 1.3rem; }
 
-/* Կանգնած հեռախոս. մեկ մեծ նկար, տակը տեքստը՝ էջի ֆոնի վրա (տեղերը՝ layout.ts, card և words) */
+/* Կանգնած հեռախոս. թեք նկարը, տակը տեքստը՝ էջի ֆոնի վրա (տեղերը՝ layout.ts, card և words) */
 [data-upright="true"] .v3-copy { top: var(--wy, 60%); width: calc(100% - 2 * var(--side)); height: var(--wh, 14rem); }
 [data-upright="true"] .v3-copy .v3-title { position: static; }
 [data-upright="true"] .v3-copy .v3-text { min-height: 0; margin: .4rem 0 0; font-size: 1rem; line-height: 1.42; }
@@ -75,6 +75,8 @@ html:not([data-tg-fullscreen="true"]) body:has(.v3)::before { bottom: auto; heig
 [data-upright="true"] .v3-dots button { width: 1rem; height: 1.5rem; }
 [data-upright="true"] .v3-dots i { width: .25rem; height: .85rem; }
 [data-upright="true"] .v3-card { display: none; }
+/* Վերևի կոճակը նախորդ նկարի վրա էլ պիտի կարդացվի */
+[data-upright="true"] .v3-front[data-kind="deck"] .v3-head > :first-child { margin-left: -.5rem; padding-inline: .625rem .875rem; border-radius: 999px; background: var(--sheet-bg); }
 @media (max-width: 385px) { [data-upright="true"] .v3-open .v3-go { padding-inline: .95rem; } }
 @media (max-height: 671px) { [data-upright="true"] .v3-copy .v3-text { margin-top: .25rem; font-size: .9375rem; line-height: 1.36; } }
 /* Վերնագիրը կիսով նկարի վրա է, կիսով՝ տակը */
