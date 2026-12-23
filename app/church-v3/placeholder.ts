@@ -1,12 +1,10 @@
-import { readPalette, rgb } from "./color";
+import { readPalette } from "./color";
+import { PICTURE } from "./layout";
+import { pictureOf } from "./pictures";
 import type { Slide } from "./types";
 
-/** `tall`՝ նույն նկարը հեռախոսի համար. վերևից ու ներքևից ավելի երկար, մեջտեղի մասը հենց պառկած նկարն է։ */
-export const PICTURE = { width: 1200, height: 742, tall: 1240 };
-const FONT = '"Noto Serif Armenian", Georgia, serif';
-
 /**
- * Ժամանակավոր «նկար», մինչև իսկական մանրանկարները. բոլոր քարտերը նույնն են՝ թափանցիկ, միայն տառն է տարբեր։
+ * Բաժնի մանրանկարը (pictures.ts)։ Մինչև բեռնվելը՝ դատարկ թափանցիկ քարտ։
  * Եզրը նկարում են shaders.ts-ը և v3.css-ը (.v3-picture), որ կլոր անկյունին ճիշտ նստի։
  */
 export function paintPicture(canvas: HTMLCanvasElement, slide: Slide, pixels = PICTURE.width, full = PICTURE.height, palette = readPalette()) {
@@ -19,6 +17,12 @@ export function paintPicture(canvas: HTMLCanvasElement, slide: Slide, pixels = P
   if (!pen) return canvas;
   pen.scale(size, size);
   pen.translate(0, above);
+  const picture = pictureOf(slide.slug);
+  if (picture) {
+    pen.imageSmoothingQuality = "high";
+    pen.drawImage(picture, 0, (height - PICTURE.tall) / 2, width, PICTURE.tall);
+    return canvas;
+  }
   const base = palette.night ? [255, 255, 255] : [255, 252, 244];
   const veil = pen.createLinearGradient(0, -above, width * 0.5, height + above);
   const [strong, weak] = palette.night ? [0.1, 0.035] : [0.62, 0.3];
@@ -26,13 +30,6 @@ export function paintPicture(canvas: HTMLCanvasElement, slide: Slide, pixels = P
   veil.addColorStop(1, `rgba(${base.join(",")},${weak})`);
   pen.fillStyle = veil;
   pen.fillRect(0, -above, width, full);
-
-  const gold = rgb(palette.gold).map((part) => Math.round(part * 255)).join(",");
-  pen.textAlign = "center";
-  pen.textBaseline = "middle";
-  pen.fillStyle = `rgba(${gold},${palette.night ? 0.3 : 0.32})`;
-  pen.font = `700 ${height * 0.7}px ${FONT}`;
-  pen.fillText(slide.letter, width / 2, height * 0.5);
   return canvas;
 }
 
@@ -45,4 +42,4 @@ export function pictureFonts() {
   return ready;
 }
 
-// Ինչ է անում այս ֆայլը. նկարում է ժամանակավոր «նկարները»՝ միևնույնը 3D-ի և HTML էջերի համար։
+// Ինչ է անում այս ֆայլը. նկարում է բաժնի նկարը canvas-ի վրա՝ միևնույնը 3D-ի և HTML էջերի համար։

@@ -24,8 +24,6 @@ export class StageState {
   open = 0;
   /** Ցանկի էջի ոլորումը. նկարը պիտի թռչի հենց այնտեղից, որտեղ երևում է։ */
   scroll = 0;
-  /** Ցանկում մկնիկի տակի թեման (նրա նկարն է երևում), չկա՝ բաժնինը։ */
-  shown: string | null = null;
   entering = 1;
   floating = 1;
   /** Սլայդ ↔ ցանկ (տես `open`)։ */
@@ -64,7 +62,7 @@ export class StageState {
   /** Անցումն ավարտվեց. կանգնել `to` էկրանի վրա։ */
   settle(to: View) {
     this.view = to;
-    this.from = this.shown = null;
+    this.from = null;
     this.glide = false;
     this.gone = this.come = this.entering = 1;
     this.open = to.kind === "list" ? 1 : 0;

@@ -6,7 +6,8 @@ import { Dots } from "./dots";
 import { FindButton, FindField } from "./find";
 import { Head } from "./head";
 import { childView, isPlain, viewPath } from "./path";
-import { fontsReady, paintPicture, pictureFonts } from "./placeholder";
+import { onPicture } from "./pictures";
+import { paintPicture } from "./placeholder";
 import { PaintedTitle } from "./title";
 import type { Decks, Slide, View } from "./types";
 
@@ -26,29 +27,18 @@ export function GoLink({ to, decks, go, children, className, ...rest }: { to: Vi
   return <Link {...rest} className={className} to={viewPath(to, decks)} onClick={click}>{children}</Link>;
 }
 
-/** Ժամանակավոր նկարը HTML-ում։ `lazy`՝ միայն երբ մոտենում ես դրան։ */
-export function Picture({ slide, className = "", lazy, on }: { slide: Slide; className?: string; lazy?: boolean; on?: boolean }) {
+/** Բաժնի նկարը HTML-ում։ */
+export function Picture({ slide }: { slide: Slide }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   useIsomorphicLayoutEffect(() => {
     const node = canvas.current;
     if (!node) return;
-    let live = true;
-    const paint = () => { if (live) paintPicture(node, slide, node.clientWidth * Math.min(2, window.devicePixelRatio || 1)); };
-    const stop = onTheme(paint);
-    if (!lazy) {
-      paint();
-      if (!fontsReady()) void pictureFonts().then(paint);
-      return () => { live = false; stop(); };
-    }
-    const watch = new IntersectionObserver((entries) => {
-      if (!entries.some((entry) => entry.isIntersecting)) return;
-      watch.disconnect();
-      void pictureFonts().then(paint);
-    }, { rootMargin: "60% 0px" });
-    watch.observe(node);
-    return () => { live = false; stop(); watch.disconnect(); };
-  }, [slide, lazy]);
-  return <canvas ref={canvas} className={`v3-picture ${className}`} data-on={on || undefined} aria-hidden="true" />;
+    const paint = () => { paintPicture(node, slide, node.clientWidth * Math.min(2, window.devicePixelRatio || 1)); };
+    const stops = [onTheme(paint), onPicture((slug) => { if (slug === slide.slug) paint(); })];
+    paint();
+    return () => { for (const stop of stops) stop(); };
+  }, [slide]);
+  return <canvas ref={canvas} className="v3-picture" aria-hidden="true" />;
 }
 
 /** Թեմայի էջի սկիզբը. վերնագիր և մեկ տող բացատրություն, առանց նկարի։ */
@@ -56,10 +46,10 @@ export function ReadHead({ slide }: { slide: Slide }) {
   return <section className="v3-read-head"><PaintedTitle slide={slide} />{slide.text ? <p className="v3-text">{slide.text}</p> : null}</section>;
 }
 
-/** Բաժնի ցանկի սկիզբը. վերնագիր, մեկ տող բացատրություն, կողքին (հեռախոսում՝ վերևում) նկարը։ `over`՝ նկարի վրայի ուրիշ նկարներ։ */
-export function Hero({ slide, over }: { slide: Slide; over?: ReactNode }) {
+/** Բաժնի ցանկի սկիզբը. վերնագիր, մեկ տող բացատրություն, կողքին (հեռախոսում՝ վերևում) նկարը։ */
+export function Hero({ slide }: { slide: Slide }) {
   return <section className="v3-hero">
-    <div className="v3-hero-art"><Picture slide={slide} />{over}</div>
+    <div className="v3-hero-art"><Picture slide={slide} /></div>
     <div><PaintedTitle slide={slide} />{slide.text ? <p className="v3-text">{slide.text}</p> : null}</div>
   </section>;
 }

@@ -1,5 +1,7 @@
 import { clamp, mix } from "./motion";
-import { PICTURE } from "./placeholder";
+
+/** `tall`՝ նույն նկարը հեռախոսի համար. վերևից ու ներքևից ավելի երկար, մեջտեղի մասը հենց պառկած նկարն է։ */
+export const PICTURE = { width: 1200, height: 742, tall: 1240 };
 
 export type Pose = { x: number; y: number; z: number; rx: number; ry: number; rz: number; bend: number; scale: number };
 export type Layout = {

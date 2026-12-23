@@ -46,7 +46,6 @@ export function Experience({ decks, moments, extras, topic, route }: { decks: De
   useTitleFocus(!from && view.kind !== "read", screen.turn); // թեմայի էջը՝ reading.tsx
 
   const go = useCallback((to: View) => { void navigate(viewPath(to, decks)); }, [decks, navigate]);
-  const show = useCallback((id: string | null) => { if (director.current) director.current.shown = id; }, [director]);
   const openNames = useCallback((on: boolean) => {
     if (!director.current) return;
     director.current.names(on);
@@ -88,7 +87,7 @@ export function Experience({ decks, moments, extras, topic, route }: { decks: De
   // Ոլորված թեման մարում է հենց իր տեղում, մինչ նկարը հայտնվում է (նաև հեռախոսի «հետ» շարժումով)
   const reading = from && leave.scrolled ? from : page && view.kind === "read" ? view : null;
 
-  const inside = (at: View, live = false) => at.kind === "list" ? <ListContent key={at.deck} view={at} decks={decks} go={go} live={live} onShow={live ? show : undefined} />
+  const inside = (at: View, live = false) => at.kind === "list" ? <ListContent key={at.deck} view={at} decks={decks} go={go} live={live} />
     : at.kind === "when" ? <WhenContent view={sameScreen(at, route) ? route : at} moments={moments} decks={decks} go={go} />
       : at.kind === "asks" ? <AsksContent openSearch={search.openWith} /> : null;
   const head = { view, decks, go, search: search.open };
