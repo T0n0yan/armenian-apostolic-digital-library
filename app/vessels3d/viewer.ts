@@ -90,9 +90,9 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
     const { target, distance } = bench;
     // Բուրվառը՝ մի քիչ վերևից, որ ամանի մեջ ածուխն ու խունկը երևան։
     // Սկիհը՝ թեթև վերևից, որ ոսկեզօծ ներսը երևա։
-    // Տափակ մասնատուփը (masnatup2)՝ վերևից, որ կափարիչի Գառը երևա։
+    // Տափակ մասնատուփերը՝ վերևից, որ կափարիչի Գառը երևա։
     // Մաղզման՝ վերևից, որ ոսկեզօծ ներսը երևա։
-    const dir = new Vector3(0, id === "maghzma" ? 0.95 : id === "masnatup2" ? 0.85 : id === "burvar" || id === "khnkaman" ? 0.45 : id === "skih2" ? 0.3 : id === "sapor" ? 0.28 : 0.12, 1).normalize();
+    const dir = new Vector3(0, id === "maghzma" ? 0.95 : id === "masnatup2" || id === "masnatup3" ? 0.85 : id === "burvar" || id === "khnkaman" ? 0.45 : id === "skih2" ? 0.3 : id === "sapor" ? 0.28 : 0.12, 1).normalize();
     camera.position.copy(target).addScaledVector(dir, distance);
     controls.target.copy(target);
     controls.minDistance = distance * 0.45;

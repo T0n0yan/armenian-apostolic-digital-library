@@ -5,12 +5,12 @@ import { readGray } from "./pieces";
 import { type Bread, HEIGHT } from "./types";
 
 /**
- * Հաղորդության հաց (նշխար). առջևը (խաչով) և հետևը (անցքերով)՝ երկուսն էլ իրական լուսանկարից,
+ * Հաղորդության հաց (նշխար). խաչովի առջևը և հետևը (անցքերով)՝ իրական լուսանկարից, Խաչելությամբ առջևը՝ քանդակված (nshkhar2.py),
  * ռելիեֆը՝ գագաթների տեղաշարժով, եզրը՝ նկարի եզրագծից, թեթև կորությամբ (ինչպես կողքի նկարներում)։
  */
-export async function buildBread(bench: Bench) {
+export async function buildBread(bench: Bench, id: "nshkhar" | "nshkhar-khachelutyun") {
   const { controls, root, disposables, loadTexture, fit } = bench;
-  const data = ASSETS.nshkhar as Bread;
+  const data = ASSETS[id] as Bread;
   const [front, back, rf, rb] = await Promise.all([loadTexture(data.tex), loadTexture(data.back), readGray(data.relief), readGray(data.backRelief)]);
   const scale = 1.8 / data.w;
   const width = data.w * scale, height = data.h * scale;
@@ -99,4 +99,4 @@ export async function buildBread(bench: Bench) {
   bench.distance = fit(height * 1.3, width * 1.15);
 }
 
-// Ինչ է անում այս ֆայլը. նշխարը. կանչում է build.ts-ը։
+// Ինչ է անում այս ֆայլը. նշխարը (խաչով և Խաչելությամբ). կանչում է build.ts-ը։

@@ -72,11 +72,12 @@ test("որոնում. միայն ընդհանուր բառեր («Ի՞նչ ան�
   assert.equal(findInChurch(buildFindIndex(docs, []), "Հայր մեր").hits[0]?.doc.href, "/b");
 });
 
-test("որոնում. Սպասքի առարկան՝ իր ?item= հղումով, 3D չունեցողը (Գրակալ)՝ ոչ", async () => {
+test("որոնում. Սպասքի առարկան՝ իր ?item= հղումով, 3D չունեցողը (սրբապատկեր)՝ ոչ", async () => {
   const docs = churchDocs(content.guides.map(guideFromRow), []);
   const find = (query: string) => findInChurch(buildFindIndex(docs, []), query).hits.map((hit) => hit.doc.href);
   assert.equal(find("Խաչվառ")[0], "/church/symbols?item=khachvar-khachelutyun");
-  assert.ok(!find("Գրակալ").some((href) => href.startsWith("/church/symbols")));
+  assert.equal(find("Գրակալ")[0], "/church/symbols?item=grakal");
+  assert.ok(!find("Սրբապատկեր").some((href) => href === "/church/symbols" || href.startsWith("/church/symbols#")));
 });
 
 // Ինչ է անում այս ֆայլը. ստուգում է Կարգերի որոնման հարցման թարգմանությունը (app/utils/church-query.ts) և «Գուցե նկատի ունեիք»-ը (church-suggest.ts)։

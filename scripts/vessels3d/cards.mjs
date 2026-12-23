@@ -69,7 +69,7 @@ async function draw(id) {
   console.log(id, title, note);
 }
 
-const ids = only.length ? only : ["burvar", "khach", "skih2", "masnatup2", "aghavni", "maghzma", "kshots", "chachanch", "ashtanak", "khnkaman", "sapor", "nshkhar",
+const ids = only.length ? only : ["burvar", "khach", "skih2", "masnatup2", "masnatup3", "aghavni", "maghzma", "kshots", "chachanch", "ashtanak", "khnkaman", "sapor", "nshkhar", "nshkhar-khachelutyun", "grakal",
   "khachvar-khachelutyun", "khachvar-astvatsatsin", "khachvar-narekatsi"];
 // Երեքական միասին, որ համակարգիչը չծանրաբեռնվի
 const queue = [...ids];
