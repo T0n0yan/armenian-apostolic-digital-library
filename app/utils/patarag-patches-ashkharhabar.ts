@@ -1,6 +1,6 @@
 // Աշխարհաբար թարգմանության ուղղումները (տիրոջ համաձայնությամբ, 2026-12-24). իմաստ, բաց թողնված բառեր, քերականություն,
 // նույն խոսքի նույն թարգմանությունը։ Փոխվում է միայն աշխարհաբարը՝ տիրոջ վերջին խմբագրածի վրա. չգտնված տողը բաց է թողնվում։
-// Քահանայի որոշմանը սպասող տեղերը այստեղ չեն (`docs/pataragamatuyc/harcer-qahanayin.md`, հարցեր 14–18)։
+// Գրքում տպված և տիրոջ հաստատած տեղերը այստեղ չեն (`docs/pataragamatuyc/harcer-qahanayin.md`, 14–18)։
 import ownerRows from "../data/patarag-owner-rows.json";
 import type { BookRow, Para } from "./patarag-book";
 import { Missing, type Patch, text } from "./patarag-patch-kit";
