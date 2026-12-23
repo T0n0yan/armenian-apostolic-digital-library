@@ -4,11 +4,13 @@ import test from "node:test";
 
 import { checkBook } from "../app/utils/patarag-edit";
 import { applyPatches } from "../app/utils/patarag-patches";
+import { ASHKHARHABAR_PATCHES } from "../app/utils/patarag-patches-ashkharhabar";
 import { applyGrqouyk, applyGrqouykOnly, applyGrqouykText, clearGrqouyk } from "../app/utils/patarag-grqouyk";
 import { bookletRow, incipitParas, type PataragBook, sameVoice, visibleIn } from "../app/utils/patarag-book";
 
 const book = JSON.parse(readFileSync("app/data/patarag-book.json", "utf8")) as PataragBook;
 const text = (row: PataragBook["rows"][number]) => JSON.stringify(row);
+const LATER = ASHKHARHABAR_PATCHES.map((patch) => patch.id);
 
 test("Գրքույկ. բոլոր քայլերը գտնում են իրենց տողը (մինչ այդ եղած փոփոխություններից հետո)", () => {
   const before = applyPatches({ ...book, patches: ["2026-12-10-grqouyk", "2026-12-10-grqouyk-2", "2026-12-10-grqouyk-text", "2026-12-10-grqouyk-only", "2026-12-10-grqouyk-3", "2026-12-16-varagujr-kangnel", "2026-12-17-srbasacutyun-orhneal"] }).book;
@@ -55,8 +57,8 @@ test("Գրքույկ. կարճ աղոթքը ամբողջությամբ է, «…
 });
 
 test("Գրքույկ. տիրոջ ջնջած տողերից հետո որոնումը հեռու չի թռչում, կրկին կիրառելը նույնն է տալիս", () => {
-  // Նկարների և մասերի փոփոխությունը (2026-12-11) գրքույկից հետո է. այստեղ՝ առանց դրա
-  const { rows } = applyPatches({ ...book, patches: ["2026-12-11-glxavor-nkarner"] }).book;
+  // Նկարների փոփոխությունը (2026-12-11) և աշխարհաբարի ուղղումները (2026-12-24) գրքույկից հետո են. այստեղ՝ առանց դրանց
+  const { rows } = applyPatches({ ...book, patches: ["2026-12-11-glxavor-nkarner", ...LATER] }).book;
   const again = structuredClone(rows);
   clearGrqouyk(again);
   applyGrqouyk(again);
@@ -74,7 +76,7 @@ test("Գրքույկ. տիրոջ ջնջած տողերից հետո որոնու
 });
 
 test("Գրքույկ. գրաբարը՝ բառ առ բառ գրքույկից, կապույտինը մնում է «Ամբողջական»-ում", () => {
-  const { rows } = applyPatches(book).book;
+  const { rows } = applyPatches({ ...book, patches: LATER }).book; // տիրոջ խմբագրածից առաջ
   const short = rows.filter((row) => visibleIn(row, "grabar", "short")).map((row) => bookletRow(row, "short", false).row);
   const shown = (needle: string) => short.find((row) => row.k === "say" && row.g?.paras.some((para) => "t" in para && para.t.includes(needle)));
   // «Հայր մեր»՝ գրքույկում «Զի Քո է արքայութիւն»-ով, «Յիշեալ լիջիք»՝ «Որդւոյն»

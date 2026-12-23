@@ -72,9 +72,35 @@ export function movePictures(rows: BookRow[]) {
   }
 }
 
+type Say = Extract<BookRow, { k: "say" }>;
+const words = (value = "") => value.replace(/[^\p{L}\s]/gu, "").replace(/\s+/gu, " ").trim().slice(0, 14);
+const saysOf = (rows: BookRow[]) => rows.filter((row): row is Say => row.k === "say" && Boolean(row.only === "short" || row.bk));
+const keyOf = (row: Say) => `${row.only === "short" ? "short" : "book"}|${row.who}|${words(row.g?.paras.flatMap((para) => "t" in para ? [para.t] : []).join(" "))}`;
+
+/**
+ * Տիրոջ խմբագրած տեքստերը պահում է գրքույկի նշումները նորից կիրառելուց առաջ, հետո վերադարձնում նույն տողերին
+ * (2026-12-17-ին առանց սրա մի քանի խմբագրում ջնջվել էր)։
+ */
+function ownerTexts(rows: BookRow[]) {
+  const old = new Map<string, Say[]>();
+  for (const row of structuredClone(saysOf(rows))) old.set(keyOf(row), [...old.get(keyOf(row)) ?? [], row]);
+  return (fresh: BookRow[]) => {
+    for (const row of saysOf(fresh)) {
+      const mine = old.get(keyOf(row))?.shift();
+      if (!mine) continue;
+      if (mine.bk && row.bk) row.bk = { ...row.bk, t: mine.bk.t };
+      if (row.only !== "short") continue;
+      row.g = mine.g; row.a = mine.a;
+      if (!mine.check) delete row.check;
+    }
+  };
+}
+
 /** Գրքույկի նշումները՝ զրոյից (կանգնել/նստել, թաքցվող տողեր, իրար հաջորդող նույն նշանը՝ մեկ անգամ)։ */
 export function regrqouyk(rows: BookRow[]) {
+  const keep = ownerTexts(rows);
   clearGrqouyk(rows); applyGrqouyk(rows); applyGrqouykText(rows); applyGrqouykOnly(rows);
+  keep(rows);
 }
 
 /** Ժամամուտից հետո «Օրհնեա՛, տէր»-ի թարգմանությունը նախորդ տողի վերջում էր. տեղափոխվում է իր տողի տակ (2026-12-23)։ */
