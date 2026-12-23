@@ -1,0 +1,35 @@
+/* Ընթերցման էջ։ Սկիզբը (.v3-hero)՝ v3.css-ում, տեքստը նույն սյունակում է */
+.v3-body { min-height: 60vh; padding: 2.25rem var(--side) 3.5rem; color: var(--ink); }
+.v3-body[data-late] { animation: v3-fade .3s ease-out; }
+/* Բրաուզերը «հետ»-ի պահին ինքն է ոլորում էջը. մարող էջը ամրացնում ենք, որ տեքստը չցատկի */
+.v3-page[data-leaving] { position: fixed; right: 0; left: 0; opacity: 0; pointer-events: none; }
+.v3-page[data-leaving] .v3-body { animation: none; }
+.v3-page[data-leaving] :is(.v3-head, .v3-next canvas) { visibility: hidden; }
+.v3-lines { display: grid; gap: 1.1rem; }
+.v3-lines i { height: .7rem; border-radius: 1rem; background: var(--ink); opacity: .12; }
+
+/* Թեմայի իսկական տեքստը */
+.v3-topic { display: grid; gap: 2.5rem; }
+.v3-topic > section { display: grid; gap: .9rem; }
+.v3-topic .reading-body { font-size: 1.0625rem; line-height: 1.8; }
+.v3-topic > section > h3 { color: var(--gold-bright); font-family: var(--font-noto); font-weight: 700; }
+.v3-topic > section, .v3-topic [id] { scroll-margin-top: 5.5rem; }
+.v3-lead { margin: 0; }
+/* «Երբ»-ը ամբողջությամբ (բացվող քարտերում այն մեկ տող է) */
+.v3-topic .line-clamp-1 { display: inline; -webkit-line-clamp: none; }
+.v3-more { display: grid; gap: .5rem; }
+.v3-topic h4:not(.paper-card *) { margin: 0; }
+.v3-share { margin-top: -1rem; margin-left: -.75rem; }
+.v3-topic > section > button { margin-left: -.75rem; }
+.v3-gallery-wait { height: min(68svh, 600px); }
+
+/* «Հաջորդը» */
+.v3-next { padding: 0 var(--side) 7rem; }
+.v3-next > a { position: relative; display: flex; align-items: center; gap: 1.1rem; padding: .75rem 1.25rem .75rem .75rem; color: var(--ink); text-decoration: none; }
+.v3-next .v3-picture { width: 8.5rem; height: 5.26rem; flex: none; border-radius: var(--radius-button); }
+.v3-next a > span { display: grid; min-width: 0; flex: 1; gap: .2rem; }
+.v3-next small { color: var(--muted); font-size: .875rem; }
+.v3-next strong { font-family: var(--font-noto); font-size: 1.125rem; font-weight: 700; line-height: 1.3; }
+.v3-next svg { flex: none; color: var(--gold-bright); transition: transform .2s ease-in-out; }
+@media (hover: hover) { .v3-next > a:hover svg { transform: translateX(4px); } }
+.v3-next a > .v3-push { position: absolute; inset: auto 0 0; height: 3px; background: var(--gold); transform: scaleX(var(--push, 0)); transform-origin: 0 50%; transition: transform .2s ease-out; }

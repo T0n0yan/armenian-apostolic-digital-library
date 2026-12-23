@@ -11,20 +11,20 @@ export function luminance(color: string) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
-export function contrast(a: string, b: string) {
-  const [low, high] = [luminance(a), luminance(b)].sort((x, y) => x - y);
-  return (high + 0.05) / (low + 0.05);
-}
-
-/** Նկարի վրայի տեքստը և եզրագիծը. նկարները երկու թեմայում էլ նույնն են, դրա համար սա չի փոխվում։ */
-export const CREAM = "#fff6e2";
-
-/** Կայքի գույները հիմիկվա թեմայով (app.css), որ 3D-ն և HTML-ը նույնը լինեն։ */
-export type Palette = { ink: string; gold: string; sheet: string; edge: string };
+/** Կայքի գույները հիմիկվա թեմայով (app.css), որ 3D-ն և HTML-ը նույնը լինեն։ `night`՝ մութ թեմա։ */
+export type Palette = { ink: string; gold: string; night: boolean };
 export function readPalette(): Palette {
   const style = getComputedStyle(document.documentElement);
   const value = (name: string, spare: string) => style.getPropertyValue(name).trim() || spare;
-  return { ink: value("--ink", "#2e2116"), gold: value("--gold-bright", "#7a5010"), sheet: value("--sheet-bg", "rgb(252 247 234)"), edge: value("--field-border", "rgb(140 100 40 / 30%)") };
+  const ink = value("--ink", "#2e2116");
+  return { ink, gold: value("--gold-bright", "#7a5010"), night: luminance(ink) > 0.5 };
 }
 
-// Ինչ է անում այս ֆայլը. v3-ի գույները՝ վերցված կայքի թեմայից, և տեքստի ընթեռնելիության հաշվարկը։
+/** Կանչել, երբ բաց/մութ թեման փոխվի. վերադարձնում է անջատելու ֆունկցիան։ */
+export function onTheme(call: () => void) {
+  const watch = new MutationObserver(call);
+  watch.observe(document.documentElement, { attributeFilter: ["data-theme"] });
+  return () => watch.disconnect();
+}
+
+// Ինչ է անում այս ֆայլը. v3-ի գույները՝ վերցված կայքի թեմայից։

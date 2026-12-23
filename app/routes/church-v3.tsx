@@ -75,6 +75,11 @@ export async function action({ request }: Route.ActionArgs) {
   return { ok: true };
 }
 
+type VesselCard = { title: string; description: string; path: string; image: string };
+/** 3D առարկայի հղման քարտը (?item=burvar). սպասքի բաժինը կարող է դեռ չլինել այս ճյուղում, դրա համար՝ glob։ */
+const vesselCards = import.meta.glob<{ vesselCard: (search: string) => VesselCard | null }>("../vessels3d/share.ts", { eager: true });
+const vesselCard = (path: string, search: string) => path === "/church/symbols" ? Object.values(vesselCards)[0]?.vesselCard(search) : null;
+
 export function meta({ loaderData, location }: Route.MetaArgs) {
   const view = loaderData && viewFromPath(location.pathname, loaderData.decks);
   if (!loaderData || !view) return [{ title: `${CHURCH_TITLE} — Apostolic.am` }];
@@ -92,6 +97,8 @@ export function meta({ loaderData, location }: Route.MetaArgs) {
   }
   const section = decks[""].find((slide) => slide.slug === view.deck)!;
   if (view.kind === "list") return page(`${section.title}. ${CHURCH_TITLE}`, section.text, [{ name: section.title, path }]);
+  const vessel = vesselCard(path, location.search);
+  if (vessel) return seoMeta({ ...vessel, title: `${vessel.title}. ${CHURCH_TITLE} — Apostolic.am`, canonicalPath: path, jsonLd: [breadcrumbJsonLd([...home, { name: section.title, path: section.to }, { name: vessel.title, path: vessel.path }])] });
   const slide = slideOf(view, decks);
   const value = topic?.path.split("?")[0] === path ? topic.value : null;
   // Հարց ու պատասխանը՝ որոնողական համակարգերի համար (օր.՝ «գունավոր մոմեր»)

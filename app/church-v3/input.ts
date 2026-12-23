@@ -3,6 +3,9 @@ import { WHEEL_END, wheelPull } from "./wheel";
 
 type Handlers = { step: (by: number) => void; pull: (units: number) => void; land: (by: number) => void; drag: (pixels: number) => void; release: (speed: number) => void; tap: (x: number, y: number) => void; hover: (x: number, y: number, on: boolean) => void };
 
+/** Որոնման դաշտն ու արդյունքները (find.tsx) սլայդերը չեն շարժում. անիվը՝ միայն արդյունքների վրա։ */
+const free = (event: Event, where = "[data-free]") => Boolean((event.target as HTMLElement).closest?.(where));
+
 /**
  * Անիվ և trackpad՝ որքան քաշում ես, այնքան նկար (wheel.ts). ստեղներ՝ մեկ-մեկ. մատ՝ կողքի (դեսկթոփում նաև վեր-վար)։
  * `mouse`՝ կարելի է քաշել նաև մկնիկով (նեղ պատուհանում, որտեղ հեռախոսի տեսքն է)։
@@ -23,7 +26,7 @@ export function useDeckInput(area: RefObject<HTMLElement | null>, active: boolea
     };
 
     const onWheel = (event: WheelEvent) => {
-      if (event.ctrlKey) return; // մասշտաբ
+      if (event.ctrlKey || free(event, ".v3-find-panel")) return; // մասշտաբ կամ որոնման արդյունքներ
       event.preventDefault();
       const old = event as WheelEvent & { wheelDeltaX?: number; wheelDeltaY?: number };
       const [delta, raw] = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? [event.deltaY, old.wheelDeltaY] : [event.deltaX, old.wheelDeltaX];
@@ -35,7 +38,7 @@ export function useDeckInput(area: RefObject<HTMLElement | null>, active: boolea
     };
 
     const onKey = (event: KeyboardEvent) => {
-      if (event.altKey || event.ctrlKey || event.metaKey || (event.target as HTMLElement).closest?.("input, textarea, select, [contenteditable], dialog")) return;
+      if (event.altKey || event.ctrlKey || event.metaKey || (event.target as HTMLElement).closest?.("input, textarea, select, [contenteditable], dialog, [data-free]")) return;
       const by = { ArrowDown: 1, ArrowRight: 1, PageDown: 1, ArrowUp: -1, ArrowLeft: -1, PageUp: -1, Home: -99, End: 99 }[event.key];
       if (!by) return;
       event.preventDefault();
@@ -46,7 +49,7 @@ export function useDeckInput(area: RefObject<HTMLElement | null>, active: boolea
     let swiped = 0;
     const onDown = (event: PointerEvent) => {
       if (event.pointerType === "mouse" && (!live.current.spacing().mouse || event.button)) return;
-      if (!event.isPrimary) return;
+      if (!event.isPrimary || free(event)) return;
       held = { id: event.pointerId, x: event.clientX, y: event.clientY, axis: null, trail: [] };
     };
     const onMove = (event: PointerEvent) => {
@@ -78,7 +81,7 @@ export function useDeckInput(area: RefObject<HTMLElement | null>, active: boolea
     };
     const onClick = (event: MouseEvent) => {
       if (event.timeStamp - swiped < 350) { event.preventDefault(); event.stopPropagation(); return; }
-      if ((event.target as HTMLElement).closest("a, button, [data-dial]")) return;
+      if ((event.target as HTMLElement).closest("a, button, [data-dial], [data-free]")) return;
       live.current.handlers.tap(event.clientX, event.clientY);
     };
     const onLeave = () => live.current.handlers.hover(0, 0, false);

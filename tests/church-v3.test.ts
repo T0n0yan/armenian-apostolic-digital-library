@@ -1,12 +1,11 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { contrast, CREAM } from "../app/church-v3/color";
 import { buildDecks, buildMoments } from "../app/church-v3/decks.server";
-import { frameOf, layoutFor, LONGEST_WORD, phonePose } from "../app/church-v3/layout";
+import { frameOf, layoutFor, LONGEST_WORD, phonePose, titleStyle } from "../app/church-v3/layout";
 import { changeWords, EASE, stepSpring, wordAt, type Word } from "../app/church-v3/motion";
 import { arrivalIndex, childView, newAddress, nextRead, parentView, viewFromPath, viewPath } from "../app/church-v3/path";
-import { planeCorners } from "../app/church-v3/renderer";
+import { planeCorners } from "../app/church-v3/matrix";
 import { wheelPull } from "../app/church-v3/wheel";
 import { SITUATIONS } from "../app/data/situations";
 import { CHURCH_SECTIONS } from "../app/data/church-sections";
@@ -50,10 +49,6 @@ test("v3. «Հաջորդը» երբեք չի տանում դուրս և անցն
   let view = viewFromPath("/church/sacraments/intro", decks)!;
   while (!seen.has(viewPath(view, decks))) { seen.add(viewPath(view, decks)); assert.ok(!decks[view.deck][view.index].out); view = nextRead(view, decks); }
   assert.equal(seen.size, decks[""].flatMap(({ slug }) => decks[slug]).filter((slide) => !slide.out).length);
-});
-
-test("v3. վերնագրի եզրագիծը ընթեռնելի է բոլոր նկարների վրա", () => {
-  for (const slide of Object.values(decks).flat()) assert.ok(contrast(slide.paint, CREAM) >= 4.5, `${slide.title}: ${contrast(slide.paint, CREAM).toFixed(2)}`);
 });
 
 test("v3. ներս, հետ, հաջորդը", () => {
@@ -158,11 +153,16 @@ test("v3. տեքստը փոխվում է մեկ անգամ՝ միանգամից 
   assert.equal(wordAt(back[0], 1160).alpha, wordAt(words[0], 1160).alpha);
 });
 
-test("v3. ցանկի էջում նկարն ու ցանկը տեղավորվում են բոլոր էկրաններում", () => {
-  for (const [w, h] of [[320, 568], [390, 844], [812, 375], [820, 1180], [1280, 800], [2560, 1080]]) {
-    const { shelf, side, upright } = layoutFor(w, h);
-    assert.ok(shelf.left + shelf.width <= w - side + 0.5, `${w}×${h} նկար`);
-    if (!upright) assert.ok(shelf.column >= shelf.left + shelf.width && w - shelf.column > 250, `${w}×${h} ցանկ`);
+test("v3. ցանկի և ընթերցման էջերի նկարը սյունակից դուրս չի գալիս, վերնագիրը նկարի վրա չի ընկնում", () => {
+  for (const [w, h] of [[320, 568], [390, 844], [812, 375], [820, 1180], [1024, 700], [1280, 800], [1440, 900], [2560, 1080]]) {
+    const layout = layoutFor(w, h);
+    const { hero, side, upright, find, names, top } = layout;
+    const title = titleStyle(layout);
+    assert.ok(hero.left >= side - 0.5 && hero.left + hero.width <= w - side + 0.5, `${w}×${h} նկար`);
+    if (!upright) assert.ok(side + title.width <= hero.left && title.size >= 20, `${w}×${h} վերնագիր ${title.size}`);
+    if (!upright) assert.ok(names.top >= 0 && names.top + names.height <= h && names.left > w / 2 - 60, `${w}×${h} անունների պատուհանը`);
+    if (upright) assert.ok(find.top > layout.panel.top + layout.panel.height && find.left + find.width <= w - 74 && find.width > 200, `${w}×${h} որոնման դաշտը`);
+    assert.ok(hero.top > top, `${w}×${h} վերևի տողը`);
   }
 });
 

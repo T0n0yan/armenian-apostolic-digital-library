@@ -25,20 +25,26 @@ export type Layout = {
   /** Հեռախոսի կետերի մեջտեղը (y) և բաժինների անունների պատուհանը (dots.tsx), `row`՝ մեկ անվան բարձրությունը։ */
   dots: number;
   names: { left: number; top: number; width: number; height: number; row: number };
-  /** Բաժնի ցանկի էջում՝ նկարի տեղը և ցանկի սյունակի սկիզբը։ */
-  shelf: { left: number; top: number; width: number; height: number; column: number; title: number };
+  /** Դեսկթոփի սլայդի տեքստի սկիզբը (y). վերնագիրը սրա վրա է նստած։ */
+  anchor: number;
+  /** Հեռախոսի որոնման դաշտը՝ տեքստի ապակու տակ, մենյուի կոճակի կողքին։ */
+  find: { left: number; top: number; width: number; height: number };
+  /** Ցանկի և ընթերցման էջերի նկարը (նույնն է, էջից էջ անցնելիս տեղում է). դեսկթոփում՝ սյունակի աջում, հեռախոսում՝ վերնագրի վերևում (`title`՝ վերնագրի վերևի եզրը)։ */
+  hero: { left: number; top: number; width: number; height: number; title: number };
   rest: Pose;
   start: Pose;
-  /** Նկարը բաժնի ցանկի էջում՝ ուղիղ, իր տեղում։ */
+  /** Նկարը ցանկի և ընթերցման էջերում՝ ուղիղ, իր տեղում (`hero`)։ */
   stand: Pose;
-  flat: Pose;
 };
 
-/** Նկարների և քարտի կլորացումը՝ կայքի քարտերինը (--radius-card)։ */
+/** Նկարների կլորացումը՝ կայքի քարտերինը (--radius-card)։ */
 export const RADIUS = 22;
 
 /** Կայքի էջերի սյունակը (PageShell «content», 940px). այստեղից սկսվում է հետ կոճակը բոլոր էջերում։ */
 export const sideOf = (width: number) => (width < 560 ? 16 : width < 960 ? 30 : width / 2 - 428);
+
+/** Դեսկթոփի նկարի ամենամեծ լայնությունը. լայն էկրանում էլ տեքստն ու նկարը մնում են կայքի սյունակում, մեջտեղում (px)։ */
+const WIDEST = 660;
 
 const ratio = PICTURE.height / PICTURE.width;
 
@@ -50,16 +56,16 @@ const TALL = 0.68;
 const TUCK = 4.5;
 
 /** Վերնագրի ամենամեծ չափը. հեռախոսում փոքր է, պլանշետում՝ մեծ (px)։ */
-const titleCap = (width: number, upright: boolean) => (!upright ? 60 : width < 560 ? 26 : 40);
+const titleCap = (width: number, upright: boolean) => (!upright ? 40 : width < 560 ? 24 : 34);
 
 /** Բոլոր չափերը CSS px-ով են. 3D խորքը 0 կետում 1 միավորը = 1px, այդ պատճառով HTML-ն ու 3D-ն ճիշտ համընկնում են։ */
 export function layoutFor(width: number, height: number, rem = 16, head = 17, foot = 86): Layout {
   const upright = width < 768 ? height > width * 1.05 : width / height < 0.95;
   const side = sideOf(width);
   const top = head + rem * 2.75;
-  const planeWidth = upright ? Math.min(width - side * 2, (height * 0.42) / ratio, 760) : Math.min(width * 0.46, (height * (height < 520 ? 0.52 : 0.62)) / ratio);
+  const planeWidth = upright ? Math.min(width - side * 2, (height * 0.42) / ratio, 760) : Math.min(width * 0.46, (height * (height < 520 ? 0.52 : 0.62)) / ratio, WIDEST);
   const plane = { width: planeWidth, height: planeWidth * ratio };
-  const flat: Pose = { x: 0, y: upright ? height * 0.06 : 0, z: 0, rx: 0, ry: 0, rz: 0, bend: 0, scale: 1 };
+  const still = { z: 0, rx: 0, ry: 0, rz: 0, bend: 0 };
   const tilt = { z: -height * 0.07, rx: -0.556, ry: -0.84, rz: -0.393, bend: 0.045, scale: 1.073 };
   // Հեռախոս. ապակին բոլոր էկրաններում նստած է մենյուի կոճակի վրա (`foot`՝ v3.css. կոճակից վերև և ներքև նույն տարածությունն է), մնացած տեղը նկարներինն է
   const small = height < 672; // նույն սահմանը, ինչ v3.css-ում
@@ -86,18 +92,25 @@ export function layoutFor(width: number, height: number, rem = 16, head = 17, fo
   const dots = Math.min(middle + rem * 3, lowest - rem * 5);
   // Անունների պատուհանը կետերի մոտ է՝ վերևի կոճակների և տեքստի ապակու արանքում
   const row = Math.min(Math.max(44, rem * 2.5), (lowest - 12 - top - 8 - 16) / 6);
-  const namesWidth = Math.min(glassWidth, rem * 20.5);
   const namesHeight = row * 6 + 16;
-  const names = { left: panel.left + glassWidth - namesWidth, top: clamp(dots - namesHeight / 2, top + 8, lowest - 12 - namesHeight), width: namesWidth, height: namesHeight, row };
+  const namesWidth = Math.min(glassWidth, rem * 20.5);
+  // Դեսկթոփում կետերը էկրանի աջ եզրին են, բարձրության մեջտեղում. պատուհանը բացվում է հենց դրանց տեղում
+  const wideRow = Math.min(44, (height - 32) / 6);
+  const names = !upright ? { left: width - rem * 21.5, top: height / 2 - wideRow * 3 - 8, width: rem * 21, height: wideRow * 6 + 16, row: wideRow } : { left: panel.left + glassWidth - namesWidth, top: clamp(dots - namesHeight / 2, top + 8, lowest - 12 - namesHeight), width: namesWidth, height: namesHeight, row };
   const card = { width: cardWidth, height: upright ? cardWidth * ratio : plane.height, up: seen + air, down: panel.top + glassHeight - rem * TUCK + seen / 2 - middle };
-  const rest: Pose = upright ? { ...flat, ...TILT, x: cardWidth * -0.02, y: height / 2 - middle } : { ...tilt, x: width * 0.21, y: 0 };
+  const rest: Pose = upright ? { ...still, ...TILT, scale: 1, x: cardWidth * -0.02, y: height / 2 - middle } : { ...tilt, x: Math.min(width * 0.21, WIDEST * 0.435), y: 0 };
   const start: Pose = upright ? rest : { ...rest, y: rest.y - height * 0.85, z: -height * 0.3, rx: -0.95, ry: -0.35, scale: 0.9 };
-  const room = upright ? width - side * 2 : width / 2 + rest.x - plane.width * 0.32 - side;
-  const wide = Math.min(room, (height * (upright ? 0.31 : 0.4)) / ratio);
-  const shelfTop = top + (upright ? rem * 0.75 : rem * 1.5);
-  const shelf = { left: side, top: shelfTop, width: wide, height: wide * ratio, column: upright ? side : side + room + rem * (width < 960 ? 1.5 : 3), title: shelfTop + wide * ratio + rem * 1.25 };
-  const stand: Pose = { ...flat, x: shelf.left + shelf.width / 2 - width / 2, y: height / 2 - shelf.top - shelf.height / 2, scale: shelf.width / plane.width };
-  return { width, height, upright, rem, plane, gap: upright ? width : plane.height * 1.182, card, side, top, words, panel, dots, names, shelf, rest, start, stand, flat };
+  const heroWidth = Math.min(...(upright ? [width - side * 2, (height * 0.31) / ratio] : [rem * 18, (width - side * 2) * 0.36, (height * 0.4) / ratio]));
+  const heroTop = top + rem * (upright ? 0.75 : 1.5);
+  const hero = { left: upright ? (width - heroWidth) / 2 : width - side - heroWidth, top: heroTop, width: heroWidth, height: heroWidth * ratio, title: heroTop + (upright ? heroWidth * ratio + rem * 1.25 : rem * 0.25) };
+  const stand: Pose = { ...still, x: hero.left + heroWidth / 2 - width / 2, y: height / 2 - hero.top - hero.height / 2, scale: heroWidth / plane.width };
+  const low = height <= 520; // նույն սահմանը, ինչ v3.css-ում
+  const line = Math.min(titleCap(width, false), height * 0.085) * 1.12;
+  const anchor = Math.max(top + rem * (low ? 0.25 : 1.75) + line * 2, low ? 0 : height * 0.295);
+  const bottom = (foot - 62) / 2;
+  const menu = width - (width < 960 ? 12 : 24) - 62;
+  const find = { left: panel.left, top: height - bottom - 57, width: Math.min(panel.left + glassWidth, menu - 10) - panel.left, height: 52 };
+  return { width, height, upright, rem, plane, gap: upright ? width : plane.height * 1.182, card, side, top, words, panel, dots, names, anchor, find, hero, rest, start, stand };
 }
 
 /** Հեռախոսի նկարի դիրքը. `away`՝ քանի նկար է հեռու հիմնականից (1՝ ներքևում է, ապակու տակից դուրս եկած, -1՝ վերևում)։ Արագությունը հիմնականի տեղում նույնն է երկու կողմից։ */
@@ -128,36 +141,16 @@ export function measureLayout(stage: HTMLElement, height = stage.clientHeight) {
 export const LONGEST_WORD = 17;
 
 /** Վերնագրի տառաչափը և տողի լայնությունը. ձախ եզրից մինչև նկար։ HTML վերնագիրն էլ սրանից է վերցնում (director, resize)։ */
-export function titleStyle({ width, height, upright, side, plane, rest, words }: Layout) {
-  const room = upright ? words.width : width / 2 + rest.x - plane.width * 0.32 - side;
+export function titleStyle({ width, height, upright, side, plane, rem, hero, rest, words }: Layout) {
+  // Նույն վերնագիրը պիտի տեղավորվի և՛ սլայդում, և՛ ընթերցման էջում (նկարից ձախ)
+  const room = upright ? words.width : Math.min(width / 2 + rest.x - plane.width * 0.32, hero.left - rem * 2) - side;
   const size = Math.min(titleCap(width, upright), height * 0.085, room / LONGEST_WORD / 0.64);
   return { size, width: room, spacing: size * -0.015, lineHeight: size * 1.12 };
 }
 
-/** Վերնագրի վերևի ձախ անկյունը սլայդում, բաժնի ցանկում և բացված էջում (`tall`՝ վերնագրի բարձրությունը)։ */
-export function titlePlace(layout: Layout, tall: number, size: number) {
-  const { height, upright, plane, flat, side, shelf } = layout;
-  const middle = height / 2 - flat.y;
-  return {
-    left: side,
-    deckLeft: upright ? layout.words.left : side,
-    deck: upright ? layout.words.top : height * 0.45 - tall,
-    list: shelf.title,
-    hero: upright ? middle + plane.height / 2 - size * 0.5 : middle - tall / 2,
-  };
-}
-
-/** Շրջվող փոքր քարտը. հեռախոսում և ցածր էկրանում չկա՝ null (cardPlace)։ */
-export function cardSize({ height, rem }: Layout) {
-  const width = Math.min(rem * 13.4, height * 0.3);
-  return { width, height: width / 1.7, border: 1.5 };
-}
-
-export function cardPlace(layout: Layout) {
-  const { width, height, upright, rem } = layout;
-  const card = cardSize(layout);
-  if (upright || height <= 520) return null;
-  return { x: layout.side + card.width / 2 - width / 2, y: height / 2 - (height - rem * 2.5 - card.height / 2) };
+/** Վերնագրի վերևի ձախ անկյունը սլայդում և մյուս էջերում (`tall`՝ վերնագրի բարձրությունը)։ */
+export function titlePlace({ upright, side, hero, words, anchor }: Layout, tall: number) {
+  return { left: side, deckLeft: upright ? words.left : side, deck: upright ? words.top : anchor - tall, page: hero.title };
 }
 
 /** Մեկ սլայդի չափը սքռոլի միավորներով (wheel.ts). որքան լայն է էկրանը, այնքան նկարներն իրարից հեռու են։ */

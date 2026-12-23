@@ -7,6 +7,7 @@ import { TextWithLists } from "../components/text-with-lists";
 import { useFindFlash } from "../utils/find-flash";
 import { GoLink, slideOf, type Go } from "./parts";
 import type { Decks, Moment, View } from "./types";
+import "./when.css";
 
 const small = (title: string) => `${title.charAt(0).toLocaleLowerCase("hy")}${title.slice(1)}`;
 

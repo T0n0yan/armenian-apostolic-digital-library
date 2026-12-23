@@ -1,4 +1,4 @@
-// Հեռախոսի ապակիները (տեքստինը և բաժինների անուններինը)՝ WebGL-ով (CSS backdrop-filter-ը շարժման մեջ կտրտվում էր)։
+// Ապակիները (հեռախոսի տեքստը և որոնումը, բաժինների անունները)՝ WebGL-ով (CSS backdrop-filter-ը շարժման մեջ կտրտվում էր)։
 import type { Layout } from "./layout";
 
 /** `box`՝ տեղը էկրանին (px), `tint`՝ ապակու երանգը և խտությունը, `shine`՝ եզրի փայլը։ */
@@ -30,10 +30,10 @@ varying vec2 vUv;
 uniform sampler2D uArt, uSharp;
 uniform vec2 uView;
 uniform vec4 uBox, uTint;
-uniform float uPass, uShine, uAlpha;
+uniform float uPass, uShine, uAlpha, uRound;
 float box(vec2 p) {
-  vec2 e = abs(p) - uBox.zw * 0.5 + 30.0;
-  return length(max(e, 0.0)) + min(max(e.x, e.y), 0.0) - 30.0;
+  vec2 e = abs(p) - uBox.zw * 0.5 + uRound;
+  return length(max(e, 0.0)) + min(max(e.x, e.y), 0.0) - uRound;
 }
 void main() {
   vec2 p = (vUv - 0.5) * uView - uBox.xy;
@@ -60,7 +60,7 @@ void main() {
 
 export function createGlass(gl: WebGLRenderingContext, build: Build, count: number) {
   const blur = build(FULL_VERTEX, BLUR_FRAGMENT, ["uStep"]);
-  const plate = build(FULL_VERTEX, GLASS_FRAGMENT, ["uSharp", "uView", "uBox", "uTint", "uPass", "uShine", "uAlpha"]);
+  const plate = build(FULL_VERTEX, GLASS_FRAGMENT, ["uSharp", "uView", "uBox", "uTint", "uPass", "uShine", "uAlpha", "uRound"]);
   if (!blur || !plate) return null;
 
   const sheet = () => ({ texture: gl.createTexture(), frame: gl.createFramebuffer(), width: 0, height: 0 });
@@ -78,13 +78,15 @@ export function createGlass(gl: WebGLRenderingContext, build: Build, count: numb
   const fill = () => gl.drawArrays(gl.TRIANGLE_STRIP, 0, count);
 
   return {
-    /** `behind`՝ նկարում է այն, ինչ ապակու հետևում է։ */
-    draw(glass: Glass, layout: Layout, behind: () => void) {
-      if (glass.alpha < 0.004) return;
+    /** `behind`՝ նկարում է այն, ինչ ապակիների հետևում է։ Մեկ պատճենը բավական է բոլոր ապակիներին։ */
+    draw(all: Glass[], layout: Layout, behind: () => void) {
+      const plates = all.filter((glass) => glass.alpha > 0.004);
+      if (!plates.length) return;
       const { width, height } = layout;
-      const panel = glass.box;
       const canvas = gl.canvas;
-      // Պատճենը էկրանի որակով է (փոքր պատճենից ապակու հետևը դողում էր), բայց նկարում ենք միայն ապակու տակի մասը
+      const top = Math.min(...plates.map(({ box }) => box.top));
+      const bottom = Math.max(...plates.map(({ box }) => box.top + box.height));
+      // Պատճենը էկրանի որակով է (փոքր պատճենից ապակու հետևը դողում էր), բայց նկարում ենք միայն ապակիների տակի մասը
       const scale = Math.min(canvas.width / width, 2);
       fit(copy, Math.round((width * scale) / 2) * 2, Math.round((height * scale) / 2) * 2);
       fit(soft, copy.width / 2, copy.height / 2);
@@ -93,7 +95,7 @@ export function createGlass(gl: WebGLRenderingContext, build: Build, count: numb
         const part = target.height / height;
         gl.bindFramebuffer(gl.FRAMEBUFFER, target.frame);
         gl.viewport(0, 0, target.width, target.height);
-        gl.scissor(0, Math.max(0, Math.floor((height - panel.top - panel.height - 60) * part)), target.width, Math.ceil((panel.height + 120) * part));
+        gl.scissor(0, Math.max(0, Math.floor((height - bottom - 60) * part)), target.width, Math.ceil((bottom - top + 120) * part));
       };
       gl.enable(gl.SCISSOR_TEST);
       open(copy);
@@ -119,21 +121,24 @@ export function createGlass(gl: WebGLRenderingContext, build: Build, count: numb
       gl.bindTexture(gl.TEXTURE_2D, soft.texture);
       gl.uniform1i(at.uSharp, 1);
       gl.uniform2f(at.uView, width, height);
-      gl.uniform4f(at.uBox, panel.left + panel.width / 2 - width / 2, height / 2 - panel.top - panel.height / 2, panel.width, panel.height);
-      gl.uniform4f(at.uTint, ...glass.tint);
-      gl.uniform1f(at.uShine, glass.shine);
-      gl.uniform1f(at.uAlpha, glass.alpha);
-      gl.uniform1f(at.uPass, 2);
-      fill();
-      gl.uniform1f(at.uPass, 1);
-      gl.blendFunc(gl.ZERO, gl.ONE_MINUS_SRC_ALPHA);
-      fill();
-      gl.uniform1f(at.uPass, 0);
-      gl.blendFunc(gl.ONE, gl.ONE);
-      fill();
-      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      for (const { box, tint, shine, alpha } of plates) {
+        gl.uniform4f(at.uBox, box.left + box.width / 2 - width / 2, height / 2 - box.top - box.height / 2, box.width, box.height);
+        gl.uniform1f(at.uRound, Math.min(30, box.height / 2));
+        gl.uniform4f(at.uTint, ...tint);
+        gl.uniform1f(at.uShine, shine);
+        gl.uniform1f(at.uAlpha, alpha);
+        gl.uniform1f(at.uPass, 2);
+        fill();
+        gl.uniform1f(at.uPass, 1);
+        gl.blendFunc(gl.ZERO, gl.ONE_MINUS_SRC_ALPHA);
+        fill();
+        gl.uniform1f(at.uPass, 0);
+        gl.blendFunc(gl.ONE, gl.ONE);
+        fill();
+        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      }
     },
   };
 }
 
-// Ինչ է անում այս ֆայլը. նկարում է հեռախոսի ապակիները (հետևի նկարը երևում է մի քիչ մշուշված)։
+// Ինչ է անում այս ֆայլը. նկարում է ապակիները (հետևի նկարը երևում է մի քիչ մշուշված)։
