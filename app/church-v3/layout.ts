@@ -47,7 +47,7 @@ const TALL = 0.68;
 const TUCK = 4.5;
 
 /** Բոլոր չափերը CSS px-ով են. 3D խորքը 0 կետում 1 միավորը = 1px, այդ պատճառով HTML-ն ու 3D-ն ճիշտ համընկնում են։ */
-export function layoutFor(width: number, height: number, rem = 16, head = 17, foot = 84): Layout {
+export function layoutFor(width: number, height: number, rem = 16, head = 17, foot = 86): Layout {
   const upright = width < 768 ? height > width * 1.05 : width / height < 0.95;
   const side = sideOf(width);
   const top = head + rem * 2.75;
@@ -55,26 +55,26 @@ export function layoutFor(width: number, height: number, rem = 16, head = 17, fo
   const plane = { width: planeWidth, height: planeWidth * ratio };
   const flat: Pose = { x: 0, y: upright ? height * 0.06 : 0, z: 0, rx: 0, ry: 0, rz: 0, bend: 0, scale: 1 };
   const tilt = { z: -height * 0.07, rx: -0.556, ry: -0.84, rz: -0.393, bend: 0.045, scale: 1.073 };
-  // Հեռախոս. ապակին մենյուի կոճակից վերև է, դրա տակից երևում է հաջորդ նկարը, մնացած տեղը հիմնականինն է
+  // Հեռախոս. ապակին բոլոր էկրաններում նստած է մենյուի կոճակի վրա (`foot`՝ v3.css. կոճակից վերև և ներքև նույն տարածությունն է), մնացած տեղը նկարներինն է
   const small = height < 672; // նույն սահմանը, ինչ v3.css-ում
   // Նեղ էկրանում կամ մեծ տառաչափի դեպքում տեքստը մեկ տող ավելի է
   const longer = width < rem * 21 ? (rem > 16 ? 1.75 : 0) : width < rem * 25 ? 1.25 : 0;
-  const wordsHeight = rem * ((small ? 11.75 : 13.25) + longer);
+  // Փոքր տառաչափի դեպքում վերնագիրը չի փոքրանում (այն էկրանի լայնությունից է), դրա տեղը ավելացնում ենք
+  const wordsHeight = rem * ((small ? 11.75 : 13.25) + longer) + Math.max(0, 16 - rem) * 5;
   const cardTop = top + rem * 0.6;
   const pad = small ? 14 : 18;
   const glassWidth = Math.min(width - 20, rem * 40);
   const glassHeight = wordsHeight + pad * 2;
   const lowest = height - foot - glassHeight;
-  const free = Math.max(120, lowest - 8 - cardTop);
+  const free = Math.max(120, lowest - 12 - cardTop);
   const cardWidth = upright ? Math.min(width - side * 2, (free * 0.9) / TALL, 760) : plane.width;
   const seen = cardWidth * TALL;
-  // Ազատ մնացած տեղը կիսում են նախորդ նկարը (վերևում) և հաջորդը (ներքևում)
-  const above = (free - seen) * 0.5;
-  const spare = free - seen - above;
-  const middle = cardTop + above + seen / 2;
-  const panel = { left: (width - glassWidth) / 2, top: lowest - spare, width: glassWidth, height: glassHeight, pad };
+  // Նկարի և ապակու, նկարի և նախորդ նկարի արանքը նույնն է. երկար էկրանում ավելացած տեղում երևում է նախորդը
+  const air = 12 + Math.min(24, (free - seen) * 0.2);
+  const middle = lowest - air - seen / 2;
+  const panel = { left: (width - glassWidth) / 2, top: lowest, width: glassWidth, height: glassHeight, pad };
   const words = { left: panel.left + pad, top: panel.top + pad, width: glassWidth - pad * 2, height: wordsHeight };
-  const card = { width: cardWidth, height: upright ? cardWidth * ratio : plane.height, up: seen + rem, down: panel.top + glassHeight - rem * TUCK + seen / 2 - middle };
+  const card = { width: cardWidth, height: upright ? cardWidth * ratio : plane.height, up: seen + air, down: panel.top + glassHeight - rem * TUCK + seen / 2 - middle };
   const rest: Pose = upright ? { ...flat, ...TILT, x: cardWidth * -0.02, y: height / 2 - middle } : { ...tilt, x: width * 0.21, y: 0 };
   const start: Pose = upright ? rest : { ...rest, y: rest.y - height * 0.85, z: -height * 0.3, rx: -0.95, ry: -0.35, scale: 0.9 };
   const room = upright ? width - side * 2 : width / 2 + rest.x - plane.width * 0.32 - side;
@@ -106,7 +106,7 @@ export function frameOf(layout: Layout, flat: number): { size: { width: number; 
 /** Էկրանի չափերը՝ բեմից (v3-stage). վերևի տողի տեղը CSS-ն է հաշվում (Telegram-ի և հեռախոսի վերևի գոտիներով)։ */
 export function measureLayout(stage: HTMLElement, height = stage.clientHeight) {
   const { scrollPaddingTop, scrollPaddingBottom } = getComputedStyle(stage);
-  return layoutFor(stage.clientWidth, height, parseFloat(getComputedStyle(document.documentElement).fontSize) || 16, parseFloat(scrollPaddingTop) || 17, parseFloat(scrollPaddingBottom) || 84);
+  return layoutFor(stage.clientWidth, height, parseFloat(getComputedStyle(document.documentElement).fontSize) || 16, parseFloat(scrollPaddingTop) || 17, parseFloat(scrollPaddingBottom) || 86);
 }
 
 /** Վերնագրերի ամենաերկար բառը (տառ). տառաչափը սրանից է, որ բոլոր վերնագրերը նույն չափի լինեն։ Թեստը ստուգում է։ */

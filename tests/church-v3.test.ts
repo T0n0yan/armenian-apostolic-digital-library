@@ -158,9 +158,9 @@ test("v3. հեռախոսում ապակին թեք նկարը չի ծածկու�
       return { left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys) };
     };
     const now = box(0);
-    assert.ok(now.top >= layout.top && now.bottom < layout.panel.top + 8 && now.left >= 4 && now.right <= w - 4, `${name} նկարը կոճակների և տեքստի արանքում է`);
+    assert.ok(now.top >= layout.top && now.bottom < layout.panel.top - 4 && now.left >= 4 && now.right <= w - 4, `${name} նկարը կոճակների և տեքստի արանքում է`);
     const end = layout.panel.top + layout.panel.height;
-    assert.ok(end <= h - 84 && box(1).top > end - 90 && box(1).top < end - 40 && box(1).bottom > end + 40, `${name} հաջորդը դուրս է գալիս ապակու տակից`);
+    assert.ok(Math.abs(end - (h - 86)) < 1 && box(1).top > end - 90 && box(1).top < end - 40 && box(1).bottom > end + 40, `${name} հաջորդը դուրս է գալիս ապակու տակից`);
     assert.ok(box(-1).bottom > 20 && box(-1).bottom < now.top + 16, `${name} նախորդը երևում է վերևում`);
     for (const at of [-1, -0.5, -0.2]) assert.ok(box(at + 1).top > box(at).bottom - 16, `${name} շարժվելիս նկարները իրար չեն ծածկում`);
   }
