@@ -1,5 +1,5 @@
 import { env } from "cloudflare:workers";
-import { BookOpen, CalendarDays, ChevronDown, Info, Minus, Music, Pencil, Plus, Trash2 } from "lucide-react";
+import { BookOpen, CalendarDays, ChevronDown, Minus, Music, Pencil, Plus, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { useRevalidator } from "react-router";
 import type { Route } from "./+types/patarag";
@@ -7,6 +7,8 @@ import { BottomSheet } from "../components/bottom-sheet";
 import { PataragBar } from "../components/patarag-bar";
 import { PataragNotes } from "../components/patarag-notes";
 import { PataragSearch, type SearchPick } from "../components/patarag-search";
+import { Explain, OtherDays, Unfold } from "../components/patarag-unfold";
+import { hideQuestions } from "../utils/patarag-questions";
 import { PageHeader, PageShell } from "../components/page-layout";
 import { SiteNav } from "../components/site-nav";
 import { getOptionalTelegramAdmin } from "../auth/admin.server";
@@ -36,8 +38,8 @@ export async function loader({ request }: Route.LoaderArgs) {
   const { book, version } = await loadPataragBook(env.DB);
   // Խմբագրիչը՝ միայն staging-ում (PATARAG_EDITOR) և միայն գլխավոր ադմինի համար
   const editor = editorEnabled() && (await getOptionalTelegramAdmin(request, env.DB).catch(() => null))?.owner ? version : null;
-  const { rows, landmarks, music } = book;
-  return { rows, landmarks, music, meta: { version: book.version, pages: book.pages, patches: book.patches }, editor, today: liturgyDay(yerevanToday()) };
+  const { landmarks, music } = book;
+  return { rows: editor === null ? hideQuestions(book.rows) : book.rows, landmarks, music, meta: { version: book.version, pages: book.pages, patches: book.patches }, editor, today: liturgyDay(yerevanToday()) };
 }
 
 // Կարգավորումներ (localStorage)
@@ -197,12 +199,7 @@ function Row({ row: original, index, mode, view, look, open, notesOpen, continue
   if (row.k === "explain") {
     return (
       <li id={id} data-row={index} {...marks} className="relative scroll-mt-24 px-4 py-1.5">
-        <details className="group">
-          <summary className="inline-flex min-h-8 cursor-pointer list-none items-center gap-1.5 text-[0.8125rem] font-semibold text-muted [&::-webkit-details-marker]:hidden">
-            <Info aria-hidden="true" size={15} />Ի՞նչ է կատարվում
-          </summary>
-          <p className="m-0 mt-1 whitespace-pre-line rounded-button bg-subtle px-3 py-2 text-[0.8438rem] leading-snug text-muted">{row.a}</p>
-        </details>
+        <Explain text={row.a} />
         {edit}{drop}
       </li>
     );
@@ -250,7 +247,7 @@ function Row({ row: original, index, mode, view, look, open, notesOpen, continue
       <li id={id} data-row={index} {...marks} className={`relative scroll-mt-24 grid gap-1 px-4 py-3 ${toggle ? "cursor-pointer" : ""} ${side ? "lg:grid-cols-2 lg:gap-6" : ""}`} {...click}>
         {side ? <><div>{lines("g")}</div><div>{lines("a")}</div></> : <div className="grid gap-1 rounded-button outline-offset-4" {...keys}>
           {lines(row[main] ? main : other)}
-          {open ? <div id={`t-${index}`} className="mt-1 border-t border-edge pt-2">{lines(other, true)}</div> : null}
+          <Unfold open={open} id={`t-${index}`}><div className="mt-1 border-t border-edge pt-2">{lines(other, true)}</div></Unfold>
         </div>}
         {edit}{drop}
       </li>
@@ -301,14 +298,12 @@ function Row({ row: original, index, mode, view, look, open, notesOpen, continue
         </div>
       ) : <div className="grid gap-1.5 rounded-button outline-offset-4" {...keys}>
         <Paragraphs paras={textOf(shown)} look={look} bold />
-        {open && row[other] ? <div id={`t-${index}`} className="mt-1 border-t border-edge pt-2"><Paragraphs paras={textOf(row[other]!).filter((para) => !("secret" in para))} look={look} muted bold /></div> : null}
+        {row[other] ? <Unfold open={open} id={`t-${index}`}><div className="mt-1 border-t border-edge pt-2"><Paragraphs paras={textOf(row[other]!)} look={look} muted bold /></div></Unfold> : null}
       </div>}
       {more}
-      {scan?.abc && notesOpen ? (
-        <div id={`n-${index}`} className="mt-1 grid min-w-0 gap-1 border-t border-edge pt-2">
-          <PataragNotes abc={scan.abc} title={scan.title} />
-        </div>
-      ) : null}
+      {scan?.abc ? <Unfold open={notesOpen} id={`n-${index}`}>
+        <div className="mt-1 grid min-w-0 gap-1 border-t border-edge pt-2"><PataragNotes abc={scan.abc} title={scan.title} /></div>
+      </Unfold> : null}
       {edit}{drop}
     </li>
   );
@@ -552,6 +547,7 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
       const element = document.getElementById(target)
         ?? (wanted >= 0 ? [...document.querySelectorAll<HTMLElement>("[data-row]")].find((item) => Number(item.dataset.row) >= wanted) : undefined);
       if (!element) return;
+      element.closest("[hidden]")?.dispatchEvent(new Event("beforematch", { bubbles: true })); // փակ «Այլ օրերին»-ը բացել
       element.scrollIntoView({ block: "start" });
       history.replaceState(history.state, "", `#${target}`);
       if (!element.hasAttribute("tabindex")) element.setAttribute("tabindex", "-1");
@@ -603,7 +599,7 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
       <style>{PAPER_CSS}</style>
       <PageHeader backTo="/" backLabel="Գլխավոր" title={TITLE} onSearch={() => setSheet("search")} />
       <p className="m-0 px-1 text-center text-[0.875rem] leading-[1.6] text-muted">
-        Սեղմեք տողի վրա՝ {mode === "ashkharhabar" ? "գրաբար բնագիրը" : "աշխարհաբար թարգմանությունը"} տեսնելու համար։ Ժողովրդի պատասխաններն ընդգծված են։
+        Սեղմեք տողի վրա՝ {mode === "ashkharhabar" ? "գրաբար բնագիրը" : "աշխարհաբար թարգմանությունը"} տեսնելու համար։
       </p>
 
       <p className="m-0 mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1 text-[0.8125rem] text-muted" aria-label="Նշաններ">
@@ -670,11 +666,7 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
                     hidden ? null : tools(index),
                     index === lastDay ? (
                       <li key={`days-${index}`} className="px-4 pt-3">
-                        <details className="rounded-button border border-edge bg-subtle">
-                          <summary className="cursor-pointer px-3 py-2 text-[0.8438rem] font-semibold text-gold-bright">Այլ օրերին</summary>
-                          <ol className="m-0 list-none p-0 pb-2">{others.map((other, place) => rowOf(other, others[place - 1]?.row))}</ol>
-                          <p className="m-0 px-3 pb-2 text-[0.75rem] text-faint">Օրը որոշվում է Զատկի և տոների հաշվարկով։ ⚑ Հարց 13</p>
-                        </details>
+                        <OtherDays note={`Օրը որոշվում է Զատկի և տոների հաշվարկով։${canEdit ? " ⚑ Հարց 13" : ""}`}>{others.map((other, place) => rowOf(other, others[place - 1]?.row))}</OtherDays>
                       </li>
                     ) : null,
                   ];
