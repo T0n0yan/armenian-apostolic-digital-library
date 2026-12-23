@@ -2,6 +2,7 @@ import { BackSide, BufferAttribute, CircleGeometry, ExtrudeGeometry, RepeatWrapp
   SphereGeometry } from "three";
 import type { Bench } from "./bench";
 import { tubeGeometry, shapeJugLip, rimBead } from "./jug";
+import { silverRoom } from "./silver";
 import { latheGeometry } from "./lathe-geometry";
 import { flatPiece, contactShadow } from "./pieces";
 import { type Lathe, HEIGHT } from "./types";
@@ -54,8 +55,8 @@ export async function buildLathe(bench: Bench, data: Lathe, tone: "silver" | "go
   }
   if (data.handleTubes?.length) {
     // Մաքուր արծաթ, ոչ թե լուսանկարից. նկարի լույսն ու ստվերը բարակ կանթի վրա ալիքներ էին դառնում
-    const handleMaterial = new MeshStandardMaterial({ color: 0xb8b6af, metalness: 0.6, roughness: 0.38, envMapIntensity: 0.85 });
-    disposables.push(handleMaterial);
+    const handleMaterial = new MeshStandardMaterial({ color: 0xdedbd4, metalness: 1, roughness: 0.24, envMap: silverRoom(), envMapIntensity: 0.8 });
+    disposables.push(handleMaterial, handleMaterial.envMap!);
     const pieces = [
       ...data.handleTubes.map((points) => tubeGeometry(points, data.axis, scale, bottom)),
       ...(data.handleBalls ?? []).map(([x, y, r]) => new SphereGeometry(r * scale, 32, 20).translate((x - data.axis) * scale, (bottom - y) * scale, 0)),

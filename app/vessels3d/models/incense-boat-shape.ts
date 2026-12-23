@@ -1,5 +1,5 @@
 // Տապանակի ձևերը. միավորը՝ նավակի կիսալայնությունը, x՝ երկայնքով, z՝ լայնքով, rim-ը՝ y = 0։
-import { BufferAttribute, BufferGeometry, CanvasTexture, CylinderGeometry, EquirectangularReflectionMapping, ExtrudeGeometry, LatheGeometry, Path, RepeatWrapping, Shape, SRGBColorSpace, Vector2, Vector3 } from "three";
+import { BufferAttribute, BufferGeometry, CylinderGeometry, ExtrudeGeometry, LatheGeometry, Path, Shape, Vector2, Vector3 } from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 /** A, B՝ նավակի կիսառանցքները, HINGE՝ ծխնիների տեղը, DEEP՝ նավակի խորությունը, STEM՝ ոտքի բարձրությունը։ */
@@ -117,34 +117,5 @@ export const BAND: number[][] = [
   [0, 0.2], [0.09, 0.185], [0.17, 0.125], [0.21, 0.05], [0.25, 0.035], [0.28, 0.09], [0.33, 0.14], [0.37, 0.12], [0.37, 0.065], [0.41, 0.045], [0.46, 0.085], [0.54, 0.125], [0.64, 0.13], [0.74, 0.1], [0.83, 0.045], [0.87, 0],
   [0.83, -0.045], [0.74, -0.1], [0.64, -0.13], [0.54, -0.125], [0.46, -0.085], [0.41, -0.045], [0.37, -0.065], [0.37, -0.12], [0.33, -0.14], [0.28, -0.09], [0.25, -0.035], [0.21, -0.05], [0.17, -0.125], [0.09, -0.185], [0, -0.2],
 ];
-
-/**
- * Ինչ է արտացոլվում արծաթի մեջ. մեղմ լուսավոր սենյակ՝ առանց գույնի և կտրուկ բծերի (տերը 2026-12-23. մարմինը պիտի
- * հարթ ու մաքուր արծաթ լինի, ինչպես փարչը. մանուշակագույն թավիշը լղոզված բծեր էր տալիս)։
- */
-export function silverRoom() {
-  const c = document.createElement("canvas"); c.width = 1024; c.height = 512;
-  const ctx = c.getContext("2d")!, sky = ctx.createLinearGradient(0, 0, 0, 512);
-  for (const [at, color] of [[0, "#ffffff"], [0.25, "#f1efea"], [0.42, "#cfccc5"], [0.5, "#a9a59d"], [0.58, "#b3afa7"], [0.75, "#c4c0b8"], [1, "#a29e96"]] as const) sky.addColorStop(at, color);
-  ctx.fillStyle = sky; ctx.fillRect(0, 0, 1024, 512);
-  // Լայն, փափուկ պատուհաններ և նրանց միջև թեթև ստվեր. դրանից է մետաղի ծավալը երևում
-  const soft = (x: number, w: number, color: string) => { ctx.filter = "blur(34px)"; ctx.fillStyle = color; ctx.fillRect(x, 60, w, 400); ctx.filter = "none"; };
-  for (const x of [120, 610]) soft(x, 150, "rgba(255,255,255,0.85)");
-  for (const x of [370, 860]) soft(x, 110, "rgba(70,67,62,0.6)");
-  const map = new CanvasTexture(c); map.colorSpace = SRGBColorSpace; map.mapping = EquirectangularReflectionMapping;
-  return map;
-}
-
-/** Խոզանակով հղկված մետաղի բարակ գծիկները (փարչի պես)՝ նավակի երկայնքով։ */
-export function brushed() {
-  const c = document.createElement("canvas"); c.width = 512; c.height = 512;
-  const ctx = c.getContext("2d")!; ctx.fillStyle = "#e9e9e9"; ctx.fillRect(0, 0, 512, 512);
-  for (let i = 0; i < 2600; i++) {
-    const g = Math.random() < 0.5 ? 255 : 196, x = Math.random() * 512, y = Math.random() * 512, w = 40 + Math.random() * 200;
-    ctx.fillStyle = `rgba(${g},${g},${g},${0.06 + Math.random() * 0.12})`; ctx.fillRect(x, y, w, 1); ctx.fillRect(x - 512, y, w, 1);
-  }
-  const map = new CanvasTexture(c); map.colorSpace = SRGBColorSpace; map.wrapS = map.wrapT = RepeatWrapping; map.repeat.set(4, 2); map.anisotropy = 8;
-  return map;
-}
 
 // Ինչ է անում այս ֆայլը. տապանակի բոլոր մակերեսների երկրաչափությունը. կանչում է incense-boat.ts-ը։

@@ -47,7 +47,7 @@ export async function buildBread(bench: Bench, id: "nshkhar" | "nshkhar-khachelu
       const x = p.getX(i), y = p.getY(i), u = uv.getX(i), v = uv.getY(i);
       const z = side === 1
         ? thick / 2 + (dome(x, y) + (sample(rf, u, v) - (thin ? 0.25 : 0.35)) * relief) * inner(x, y)
-        : -(thick / 2 + dome(x, y) * 0.6) + Math.max(0, 0.5 - sample(rb, u, v)) * holes * 2;
+        : -(thick / 2 + dome(x, y) * 0.6) + Math.max(0, 0.5 - sample(rb, u, v)) * holes * 2 * inner(x, y); // եզրի մոտ՝ առանց փոսի, որ կողքի շերտը միջով չերևա
       p.setZ(i, z + bend(x));
     }
     if (side === -1) { // հետևի մակերեսը նայում է -z
@@ -82,7 +82,7 @@ export async function buildBread(bench: Bench, id: "nshkhar" | "nshkhar-khachelu
         const tuck = Math.abs(Math.sin(ang)) > 0.99 ? (data.lift ? 0.96 : 0.985) : 1;
         const out = bulge * Math.cos(ang);
         const q = (k * (n + 1) + i) * 3;
-        pos[q] = P.x * tuck + nx * out; pos[q + 1] = P.y * tuck + ny * out; pos[q + 2] = mid + half * Math.sin(ang) * (tuck < 1 ? 0.96 : 1) + bend(P.x);
+        pos[q] = P.x * tuck + nx * out; pos[q + 1] = P.y * tuck + ny * out; pos[q + 2] = mid + half * Math.sin(ang) * (tuck < 1 ? (thin && ang < 0 ? 0.8 : 0.96) : 1) + bend(P.x);
         // գույնը՝ եզրից մի քիչ ներս (որ ֆոնի պիքսել չվերցնի)
         const ix = P.x * 0.955, iy = P.y * 0.955, r = (k * (n + 1) + i) * 2;
         uv[r] = ix / width + 0.5; uv[r + 1] = iy / height + 0.5;
@@ -103,7 +103,7 @@ export async function buildBread(bench: Bench, id: "nshkhar" | "nshkhar-khachelu
     disposables.push(m);
     return new Mesh(g, m);
   };
-  bread.add(edgeHalf(Math.PI / 2, 0, front), edgeHalf(0, -Math.PI / 2, thin ? front : back));
+  bread.add(edgeHalf(Math.PI / 2, 0, front), edgeHalf(0, -Math.PI / 2, back));
   bread.position.y = HEIGHT / 2;
   bread.rotation.x = -0.12;
   root.add(bread);
