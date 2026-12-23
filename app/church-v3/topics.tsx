@@ -54,8 +54,11 @@ function BlockSection({ block, path, draft, single, video }: { block: GuideBlock
   </Part>;
 }
 
+/** Սպասքի էջում 3D դահլիճն է (ունի իր «Կիսվել»-ը՝ ամեն առարկայի համար)։ */
+const galleryOf = (topic: Topic) => topic.kind === "guide" && topic.slug === "symbols" && !topic.single ? Vessels : null;
+
 function GuideText({ topic, path }: { topic: GuideTopic; path: string }) {
-  const gallery = topic.slug === "symbols" && !topic.single ? Vessels : null;
+  const gallery = galleryOf(topic);
   return <>
     {topic.summary ? <p className={`v3-lead ${prose}`}>{topic.summary}</p> : null}
     {topic.situations.map((item) => <SituationSteps key={item.id} item={item} />)}
@@ -127,7 +130,7 @@ export function TopicText({ topic, path }: { topic: Topic; path: string }) {
         : topic.kind === "rules" ? <RulesText topic={topic} />
           : topic.kind === "situation" ? <SituationText topic={topic} />
             : topic.kind === "calendar" ? <CalendarText topic={topic} /> : null}
-    <ShareButton className={`${share} v3-share`} pageUrl={path} label exact />
+    {galleryOf(topic) ? null : <ShareButton className={`${share} v3-share`} pageUrl={path} label exact />}
     <SourceNote sources={topic.kind === "detail" ? topic.more.sources : []} />
   </div>;
 }

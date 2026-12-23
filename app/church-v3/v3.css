@@ -61,7 +61,8 @@ html:not([data-tg-fullscreen="true"]) body:has(.v3)::before { bottom: auto; heig
 /* Կետեր */
 .v3-dots { position: absolute; top: 50%; right: .5rem; display: flex; flex-direction: column; transform: translateY(-50%); }
 .v3-dots button { display: grid; width: 2.75rem; height: 2.125rem; place-items: center; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
-.v3-dots i { width: .5rem; height: 1rem; border-radius: 1rem; background: var(--gold); opacity: .3; }
+/* will-change՝ առանց դրա առաջին շարժման պահին բրաուզերը ≈60 մվրկ կանգնում էր (կետերի շերտն էր ստեղծում) */
+.v3-dots i { width: .5rem; height: 1rem; border-radius: 1rem; background: var(--gold); opacity: .3; will-change: opacity; }
 .v3-dots [aria-current] i { opacity: 1; }
 /* Բաժինների անունները (միայն հեռախոսում). ապակին տակից նկարում է glass.ts-ը, երևալը՝ director-ը */
 .v3-dial { display: contents; }
