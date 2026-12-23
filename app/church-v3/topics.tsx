@@ -62,6 +62,9 @@ function blockSection(block: GuideBlock, path: string, draft: boolean, video?: s
   };
 }
 
+/** «Երբ»-ը, որ արդեն գրված է վերնագրի տակ, քարտում չենք կրկնում։ */
+const ending = (value = "") => value.replace(/[։.…\s]+$/u, "");
+const unsaid = (block: GuideBlock, slide: Slide): GuideBlock => ending(block.when) === ending(slide.text) ? { ...block, when: undefined } : block;
 const blank = (block: GuideBlock): GuideBlock => ({ ...block, text: "", prepare: "", steps: "", prayer: "", why: "", address: "", links: undefined });
 
 /** Մեկ կարգի էջ (օր.՝ «Տնօրհնեք»). նրա պատրաստությունը, ընթացքը, աղոթքը՝ առանձին քարտերով։ */
@@ -95,9 +98,7 @@ function GuideText({ topic, slide }: { topic: GuideTopic; slide: Slide }) {
     {edit}
   </>;
   const church = slug === "structure" && !single;
-  // «Երբ»-ը, որ արդեն գրված է վերնագրի տակ, քարտում չենք կրկնում
-  const said = (value = "") => value.replace(/[։.…\s]+$/u, "");
-  const only = blocks[0] && said(blocks[0].when) === said(slide.text) ? { ...blocks[0], when: undefined } : blocks[0];
+  const only = blocks[0] && unsaid(blocks[0], slide);
   const parts = single && only ? pieces(only, draft, videos[only.id]) : blocks.map((block) => blockSection(block, slide.to, draft, videos[block.id]));
   const sections = [...parts.map((part) => church ? { ...part, name: SHORT[part.id] ?? part.name } : part), ...asks(topic.faq, "faq")];
   if (church && hasStructureStage) return <Structure sections={sections} typesText={blocks.find((block) => block.id === "types")?.text ?? ""} lead={<Lead value={topic.summary} />} after={edit} />;
@@ -106,8 +107,8 @@ function GuideText({ topic, slide }: { topic: GuideTopic; slide: Slide }) {
 }
 
 /** Խորհուրդ կամ կարգ. իրավիճակի քայլերը, տեքստի մասերը (ամեն բան՝ մեկ անգամ, detail-parts.ts), հարցերը։ */
-function DetailText({ topic: { block, more, situations, draft, slug } }: { topic: DetailTopic }) {
-  const empty = blank(block);
+function DetailText({ topic: { block, more, situations, draft, slug }, slide }: { topic: DetailTopic; slide: Slide }) {
+  const empty = blank(unsaid(block, slide));
   const { tag, when } = blockSection(empty, "", draft);
   const parts = detailParts(block, more).map((part, index): Section => ({
     id: part.id, title: part.title, name: part.title, ...(index ? {} : { tag, when }),
@@ -149,7 +150,7 @@ function SituationText({ topic: { item } }: { topic: SituationTopic }) {
 export function TopicText({ topic, slide }: { topic: Topic; slide: Slide }) {
   return <div className="v3-topic">
     {topic.kind === "guide" ? <GuideText topic={topic} slide={slide} />
-      : topic.kind === "detail" ? <DetailText topic={topic} />
+      : topic.kind === "detail" ? <DetailText topic={topic} slide={slide} />
         : topic.kind === "rules" ? <RulesText topic={topic} />
           : topic.kind === "situation" ? <SituationText topic={topic} />
             : topic.kind === "calendar" ? <CalendarText topic={topic} /> : null}
