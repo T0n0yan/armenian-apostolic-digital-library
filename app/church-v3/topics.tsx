@@ -95,7 +95,10 @@ function GuideText({ topic, slide }: { topic: GuideTopic; slide: Slide }) {
     {edit}
   </>;
   const church = slug === "structure" && !single;
-  const parts = single && blocks[0] ? pieces(blocks[0], draft, videos[blocks[0].id]) : blocks.map((block) => blockSection(block, slide.to, draft, videos[block.id]));
+  // «Երբ»-ը, որ արդեն գրված է վերնագրի տակ, քարտում չենք կրկնում
+  const said = (value = "") => value.replace(/[։.…\s]+$/u, "");
+  const only = blocks[0] && said(blocks[0].when) === said(slide.text) ? { ...blocks[0], when: undefined } : blocks[0];
+  const parts = single && only ? pieces(only, draft, videos[only.id]) : blocks.map((block) => blockSection(block, slide.to, draft, videos[block.id]));
   const sections = [...parts.map((part) => church ? { ...part, name: SHORT[part.id] ?? part.name } : part), ...asks(topic.faq, "faq")];
   if (church && hasStructureStage) return <Structure sections={sections} typesText={blocks.find((block) => block.id === "types")?.text ?? ""} lead={<Lead value={topic.summary} />} after={edit} />;
   return <Columns sections={sections} numbered={!single} after={edit}
