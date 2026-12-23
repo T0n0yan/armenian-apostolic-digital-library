@@ -41,7 +41,7 @@ export function Folds({ items, id }: { items: { q: string; a: string }[]; id?: s
 /** Եկեղեցու մասերի կարճ անունները՝ ցանկում և 3D մոդելի վրա։ */
 const SHORT: Record<string, string> = { types: "Տեսակները", altar: "Ավագ խորան", bema: "Բեմ", curtain: "Վարագույր", dask: "Դաս", atyan: "Ատյան", nave: "Նավ", sacristy: "Ավանդատուն", font: "Ավազան", dome: "Գմբեթ", narthex: "Գավիթ", belfry: "Զանգակատուն" };
 const DRAFT = "⚑ Ճշտել";
-/** «1. Դռնապան» → «Դռնապան» (համարը ցանկում է)։ */
+/** «9. Կաթողիկոս» → «Կաթողիկոս» (համարը ցանկում է)։ */
 const bare = (title: string) => title.replace(/^\d+\.\s*/u, "");
 const text = (value: string) => <TextWithLists className={prose} text={value} />;
 const asks = (items: { q: string; a: string }[], id: string, title = "Հաճախ հարցնում են"): Section[] => items.length ? [{ id, title, name: "Հարցեր", rows: true, body: <Folds items={items} id="faq" /> }] : [];
@@ -50,7 +50,7 @@ const asks = (items: { q: string; a: string }[], id: string, title = "Հաճախ
 function blockSection(block: GuideBlock, path: string, draft: boolean, video?: string): Section {
   const more = block.more ? parseGuideMore(block.more) : null;
   return {
-    id: block.id, title: bare(block.title), name: bare(block.title).replace(/\s*\(.*\)$/u, ""), when: block.when, share: `${path}#${block.id}`,
+    id: block.id, number: block.title.match(/^\d+(?=\.)/u)?.[0], title: bare(block.title), name: bare(block.title).replace(/\s*\(.*\)$/u, ""), when: block.when, share: `${path}#${block.id}`,
     tag: draft ? { label: DRAFT, canon: false } : block.tag ? { label: GUIDE_TAGS[block.tag].label, canon: block.tag === "canon" } : undefined,
     body: <>
       <BlockParts block={block} video={video} />
@@ -97,13 +97,13 @@ function GuideText({ topic, slide }: { topic: GuideTopic; slide: Slide }) {
     before={<><Lead value={topic.summary} />{topic.situations.map((item) => <SituationSteps key={item.id} item={item} />)}</>} />;
 }
 
-/** Խորհուրդ. իրավիճակի քայլերը, համառոտ մասը, մանրամասն տեքստը, հարցերը։ */
+/** Խորհուրդ. իրավիճակի քայլերը, տեքստի մասերը, ներքևում «Մանրամասն»-ը (պատրաստություն, ընթացք, ինչու), հարցերը (տիրոջ որոշում, 2026-12-23)։ */
 function DetailText({ topic: { block, more, situations, draft, slug } }: { topic: DetailTopic }) {
-  const short = blockSection(block, "", draft);
+  const practice = blockSection(block, "", draft);
   return <Columns after={<EditLink to={`/admin/guides/${slug}`} label="Խմբագրել ուղեցույցը" />} before={situations.map((item) => <SituationSteps key={item.id} item={item} />)}
     sections={[
-      { ...short, title: "Համառոտ", name: "Համառոտ", share: undefined },
       ...more.sections.map((section, index) => ({ id: `part-${index}`, title: section.title || "Մանրամասն", name: section.title || "Մանրամասն", body: text(section.text) })),
+      { ...practice, title: "Մանրամասն", name: "Մանրամասն", share: undefined },
       ...asks(more.faq, "detail-faq", "Հարցեր և առարկություններ"),
     ]} />;
 }
