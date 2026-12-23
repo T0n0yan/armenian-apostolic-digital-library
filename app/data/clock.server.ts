@@ -4,7 +4,7 @@ import type { Clock } from "../../workers/clock";
 
 type ClockBinding = { CLOCK?: DurableObjectNamespace<Clock> };
 
-function clock(name: "sync" | "reminders" | "misses") {
+function clock(name: "sync" | "reminders" | "links" | "misses") {
   const namespace = (env as ClockBinding).CLOCK;
   return namespace ? namespace.get(namespace.idFromName(name)) : null;
 }
@@ -19,6 +19,10 @@ export async function scheduleReminders() {
   await clock("reminders")?.scheduleReminders();
 }
 
+/** Արտաքին հղումների ստուգումը հիմա (/admin/links էջի կոճակից)։ */
+export async function startLinkCheck() {
+  await clock("links")?.startLinkCheck();
+}
 /** «Փնտրեցին ու չգտան» բառը՝ օրվա ցուցակում. բազա է գնում կեսգիշերին (search-misses.server.ts)։ */
 export async function noteMiss(query: string, source: "church" | "library") {
   await clock("misses")?.noteMiss(query, source);

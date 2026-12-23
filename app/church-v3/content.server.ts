@@ -106,7 +106,7 @@ export async function loadTopic(db: D1Database, address: string): Promise<Topic 
   const blocks = guide.body.blocks.map(ownLinks);
   const block = page ? blocks.find((item) => item.id === page) : undefined;
   if (page && !block) return null;
-  if (block?.more) return { kind: "detail", slug: guide.slug, about: block.text.split("\n")[0].slice(0, 200), draft, block, more: parseGuideMore(block.more), situations: here };
+  if (block?.more) return { kind: "detail", slug: guide.slug, about: block.text.split("\n")[0].slice(0, 200), draft, block: { ...block, more: undefined }, more: parseGuideMore(block.more), situations: here };
   const mine = block ? (await situations()).filter((item) => item.id === block.id) : here;
   return {
     kind: "guide", slug: guide.slug, about: block ? block.text.split("\n")[0].slice(0, 200) : guide.summary || guide.description, summary: block ? "" : guide.summary,
