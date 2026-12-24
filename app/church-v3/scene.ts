@@ -1,5 +1,5 @@
 import type { ArtId } from "./art";
-import { cropOf, focusOf, ROUND, sizeOf } from "./layout";
+import { cropOf, focusOf, sizeOf } from "./layout";
 import { mix, smooth, wordAt } from "./motion";
 import { isPlain } from "./path";
 import type { Label, Scene } from "./renderer";
@@ -9,6 +9,9 @@ import type { Slide, View } from "./types";
 
 /** Համակարգչում կանգնած քարտերը թեթև օրորվում են. որքան (քարտի քայլով)։ */
 const SWAY = 0.0135;
+/** Նկարի և ապակու նույն բարակ ոսկե եզրը՝ գիշերային և ցերեկային թեմայում (տիրոջ խնդրանք, 2026-12-24)։ */
+const RIM = { night: [0.85, 0.71, 0.44], day: [0.6, 0.42, 0.15] } as const;
+const rimOf = ({ palette }: StageState) => (palette.night ? RIM.night : RIM.day);
 
 /** Որքան է երևում `index` սլայդի տեքստը և որքան է շեղված. փոխվում է մեկ անգամ՝ միանգամից վերջնականին։ */
 export function wordOf(state: StageState, index: number, now: number) {
@@ -51,9 +54,10 @@ function part(state: StageState, view: View, alpha: number, shift: number, now: 
 }
 
 /** Ապակիները՝ տեքստի և բաժինների անունների պատուհանի տակ։ Երկուսն էլ նույն երանգի են։ */
-function plates({ layout, palette: { night }, arriving, entering, open, sheet }: StageState, view: View, alpha: number): Scene["glass"] {
+function plates(state: StageState, view: View, alpha: number): Scene["glass"] {
+  const { layout, palette: { night }, arriving, entering, open, sheet } = state;
   const seen = alpha * smooth(0.1, 0.7, view === arriving ? entering : 1) * (1 - smooth(0, 0.35, open));
-  const look = { tint: (night ? [0.08, 0.045, 0.115, 0.5] : [0.985, 0.955, 0.89, 0.58]) as [number, number, number, number], shine: night ? 0.7 : 1 };
+  const look = { tint: (night ? [0.08, 0.045, 0.115, 0.5] : [0.985, 0.955, 0.89, 0.58]) as [number, number, number, number], rim: rimOf(state) };
   const glass: Scene["glass"] = [{ box: layout.panel, alpha: seen, ...look }];
   if (sheet > 0.004) glass.push({ box: layout.names, alpha: seen * sheet, ...look });
   return glass;
@@ -65,11 +69,11 @@ const inPlace = ({ layout: { hero }, scroll }: StageState) => moveCorners(boxCor
 /** Ցանկի էջի նկարը՝ եզրից եզր, ներքևում մարող։ */
 function standing(state: StageState, slide: Slide, alpha: number): Plane {
   const size = sizeOf(state.layout, 1);
-  return { id: `p:${slide.id}`, corners: inPlace(state), size, crop: cropOf(size), focus: [0.5, focusOf(slide.slug).page], bow: 0, fit: 1, color: 1, alpha, lit: 0, radius: 0, shade: 0, fade: 1 };
+  return { id: `p:${slide.id}`, corners: inPlace(state), size, crop: cropOf(size), focus: [0.5, focusOf(slide.slug).page], bow: 0, fit: 1, color: 1, alpha, lit: 0, radius: 0, shade: 0, fade: 1, rim: rimOf(state) };
 }
 
 const label = (state: StageState, id: ArtId, left: number, top: number, alpha: number, y: number): Label => ({ id, left, top: top + y, color: state.ink, alpha, moving: y !== 0 || state.busy });
-const deckTitle = (state: StageState, slide: Slide, alpha: number, y: number) => label(state, `d:${slide.id}`, state.layout.words.left + state.layout.words.inset, state.layout.words.top, alpha, y);
+const deckTitle = (state: StageState, slide: Slide, alpha: number, y: number) => label(state, `d:${slide.id}`, state.layout.words.left, state.layout.words.top, alpha, y);
 const pageTitle = (state: StageState, slide: Slide, at: View["kind"], alpha: number, y: number) =>
   label(state, `s:${slide.id}`, state.layout.wide, at === "list" ? state.layout.hero.title - state.scroll : state.layout.read, alpha, y);
 
@@ -101,11 +105,12 @@ export function ribbon(state: StageState, view: View, now = performance.now()): 
       bow: bow * (1 - open),
       fit,
       lit: 1 - open,
-      radius: ROUND * (1 - open),
+      radius: layout.panel.round * (1 - open),
       color: mix(0.15, 1, focus),
       alpha: mix(0.7, 1, focus) * smooth(0, 0.35, enter) * mix(1, focus, smooth(0, 0.45, open)),
       shade: (palette.night ? 0.42 : 0.15) * (1 - smooth(0, 0.7, far)) * (1 - open),
       fade: open,
+      rim: rimOf(state),
     };
   });
 }

@@ -15,7 +15,7 @@
 .v3-front > .v3-find > form { min-height: var(--fh); }
 /* Հեռախոսում՝ կոճակ, ապակու մեջ, կոճակների տակ */
 .v3-find-button { display: none; }
-[data-upright="true"] .v3-find-button { position: absolute; top: var(--fy); left: var(--fx); display: flex; width: var(--fw); height: var(--fh); align-items: center; gap: .65rem; padding: 0 1rem; border: var(--field-edge); border-radius: var(--radius-button); background: var(--card-bg); color: var(--muted); font-size: .9375rem; text-align: left; cursor: pointer; }
+[data-upright="true"] .v3-find-button { position: absolute; top: var(--fy); left: var(--fx); display: flex; width: var(--fw); height: var(--fh); align-items: center; gap: .5rem; padding: 0 .875rem; border: var(--field-edge); border-radius: var(--radius-button); background: var(--card-bg); color: var(--muted); font-size: .9375rem; text-align: left; cursor: pointer; }
 .v3-find-button svg { flex: none; color: var(--gold-bright); }
 .v3-find-button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 [data-upright="true"] .v3-front > .v3-find { display: none; }
