@@ -8,6 +8,8 @@ export type Ctx = {
   track: (item: { dispose: () => void }) => void;
   tick: ((t: number, dt: number) => void)[];
   shadow: (radius: number) => Mesh;
+  /** Թույլ հեռախոս (quality.ts)՝ նախշերը կիսով չափ նկարով, մարմինը՝ քիչ կտորներով։ */
+  light: boolean;
 };
 
 /** Աղավնու բոլոր մասերին ընդհանուր՝ մոդելը, նյութերը և ավելացնելու ֆունկցիաները։ */
@@ -36,21 +38,22 @@ export async function createKit(ctx: Ctx) {
   ctx.root.add(model);
 
   // Նյութեր
+  const draw: typeof paint = (w, h, fn, alpha) => ctx.light ? paint(w / 2, h / 2, fn, alpha) : paint(w, h, fn, alpha);
   const ham = hammered();
   for (const t of [ham.map, ham.bumpMap, ham.aoRough]) { own(t); t.repeat.set(6, 2); }
   const polished = own(patinated(ham, 0.4, { roughness: 0.6, envMapIntensity: 1.05 }));
   const satin = own(patinated(ham, 0.8, { roughness: 1, envMapIntensity: 0.9 }));
   const dark = own(new MeshStandardMaterial({ color: 0x2e2d2c, metalness: 0.9, roughness: 0.6, envMapIntensity: 0.35, side: DoubleSide }));
   await pause();
-  const scales = paint(512, 512, (u, v) => scaleAt(u * 4, v * 4));
+  const scales = draw(512, 512, (u, v) => scaleAt(u * 4, v * 4));
   await pause();
-  const quill = paint(256, 1024, (u, v) => quillAt(u * 2 - 1, v));
+  const quill = draw(256, 1024, (u, v) => quillAt(u * 2 - 1, v));
   await pause();
-  const band = paint(2048, 192, bandAt);
+  const band = draw(2048, 192, bandAt);
   await pause();
-  const fili = paint(2048, 288, filigreeAt, true);
+  const fili = draw(2048, 288, filigreeAt, true);
   await pause();
-  const leafTex = paint(256, 512, (u, v) => leafAt(u * 2 - 1, v));
+  const leafTex = draw(256, 512, (u, v) => leafAt(u * 2 - 1, v));
   for (const t of [scales, quill, band, fili, leafTex]) { own(t.map); own(t.bumpMap); own(t.aoRough); }
   const plumage = own(patinated(scales, 3.2));
   const quillMat = own(patinated(quill, 3, { side: DoubleSide }));
@@ -62,7 +65,7 @@ export async function createKit(ctx: Ctx) {
   const oil = own(new MeshStandardMaterial({ color: 0x7a4a0c, metalness: 0.2, roughness: 0.04, envMapIntensity: 1.6 }));
   const eyeMat = own(new MeshStandardMaterial({ color: 0x2c2925, metalness: 0.8, roughness: 0.15, envMapIntensity: 1.3 }));
 
-  return { model, k, top: TOP, add, beads, ring, polished, satin, dark, fili, plumage, quillMat, leafMat, bandMat, filiMat, octagon, garnet, oil, eyeMat };
+  return { light: ctx.light, model, k, top: TOP, add, beads, ring, polished, satin, dark, fili, plumage, quillMat, leafMat, bandMat, filiMat, octagon, garnet, oil, eyeMat };
 }
 export type Kit = Awaited<ReturnType<typeof createKit>>;
 

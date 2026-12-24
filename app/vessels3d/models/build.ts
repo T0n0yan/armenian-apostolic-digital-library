@@ -43,7 +43,7 @@ async function buildRound(bench: Bench, id: "ashtanak" | "khnkaman" | "sapor" | 
 async function buildDove(bench: Bench) {
   const { root, tick, disposables, fit } = bench;
   const { buildChrismDove } = await import("../aghavni");
-  const built = await buildChrismDove({ root, height: HEIGHT, tick, track: (item) => disposables.push(item), shadow: contactShadow });
+  const built = await buildChrismDove({ light: bench.light, root, height: HEIGHT, tick, track: (item) => disposables.push(item), shadow: contactShadow });
   bench.lidToggle = built.toggle;
   bench.target = new Vector3(0, built.topY * 0.5, 0);
   bench.distance = fit(built.topY * 1.15, built.maxR * 2.2);
