@@ -1,23 +1,25 @@
 /// <reference types="vite/client" />
 import conduct from "./pictures/conduct.webp";
+import knowNight from "./pictures/know-night.webp";
 import know from "./pictures/know.webp";
 import liturgy from "./pictures/liturgy.webp";
 import rites from "./pictures/rites.webp";
 import sacramentsNight from "./pictures/sacraments-night.webp";
 import sacraments from "./pictures/sacraments.webp";
+import yearNight from "./pictures/year-night.webp";
 import year from "./pictures/year.webp";
 import type { ChurchSectionKey } from "../data/church-sections";
 
 /** `night`՝ նույն նկարը մութ թեմայի համար, `name`՝ միայն մանրանկարինը (աղբյուրի տողի համար)։ */
 type Picture = { src: string; night?: string; name?: string };
-/** Լայնությունը 1200 է, երևում է մեջտեղի 742 px բարձրությունը (PICTURE, layout.ts)։ Յոթ խորհուրդներինը տիրոջ նկարներն են (2026-12-24), մնացածը՝ Ռոսլինի մանրանկարներ։ */
+/** Լայնությունը 1200 է, երևում է մեջտեղի 742 px բարձրությունը (PICTURE, layout.ts)։ Գիշերային տարբերակ ունեցողները տիրոջ նկարներն են (2026-12-24), մնացածը՝ Ռոսլինի մանրանկարներ։ */
 const PICTURES: Record<ChurchSectionKey, Picture> = {
   sacraments: { src: sacraments, night: sacramentsNight },
   rites: { src: rites, name: "Խաչից իջեցում և թաղում" },
   liturgy: { src: liturgy, name: "Հինգ հազարի կերակրումը" },
-  year: { src: year, name: "Սուրբ Ծնունդ" },
+  year: { src: year, night: yearNight },
   conduct: { src: conduct, name: "Տեառնընդառաջ" },
-  know: { src: know, name: "Հոգեգալուստ" },
+  know: { src: know, night: knowNight },
 };
 const find = (slug: string): Picture | undefined => PICTURES[slug as ChurchSectionKey];
 const fileOf = (slug: string, night: boolean) => { const picture = find(slug); return (night && picture?.night) || picture?.src; };
