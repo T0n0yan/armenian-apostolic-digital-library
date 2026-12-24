@@ -1,42 +1,44 @@
 export const PLANE_VERTEX = `
 attribute vec2 a;
-uniform mat4 uMatrix;
+uniform mat3 uMatrix;
 uniform highp vec2 uSize;
-uniform float uBend;
-varying vec2 vUv;
+uniform float uBow, uFit;
+varying vec2 vP;
 void main() {
-  float edge = 4.0 * a.x * a.x;
-  vec3 p = vec3(a * uSize, 0.0);
-  p.y -= uBend * uSize.y * edge;
-  p.x += uBend * uSize.y * a.x * a.y * 2.0;
-  p.z -= uBend * uSize.x * edge * 0.5;
-  vUv = a + 0.5;
-  gl_Position = uMatrix * vec4(p, 1.0);
+  vP = a * (uSize + 88.0); // 44 px՝ ստվերի տեղը
+  vec2 p = vP / uSize;
+  vec3 q = uMatrix * vec3(p, 1.0);
+  float u = p.x * uFit * 2.0;
+  q.y += uBow * (1.0 - u * u) * q.z; // թեթև կամար
+  gl_Position = vec4(q.xy, 0.0, q.z);
 }`;
 
 export const PLANE_FRAGMENT = `
 precision highp float;
 uniform sampler2D uArt;
-uniform float uColor, uAlpha, uZoom, uShift, uLight, uReach;
+uniform float uColor, uAlpha, uFocus, uLight, uReach, uRadius, uShade;
 uniform vec2 uPointer, uSize, uCrop;
 uniform vec4 uEdge;
-uniform float uRadius;
-varying vec2 vUv;
+varying vec2 vP;
+float box(vec2 p) {
+  vec2 e = abs(p) - uSize * 0.5 + uRadius;
+  return length(max(e, 0.0)) + min(max(e.x, e.y), 0.0) - uRadius;
+}
 void main() {
-  // Կլոր անկյուններ՝ ինչպես կայքի քարտերը
-  vec2 corner = abs(vUv - 0.5) * uSize - uSize * 0.5 + uRadius;
-  float rim = length(max(corner, 0.0)) + min(max(corner.x, corner.y), 0.0) - uRadius;
-  float dot1 = uRadius / 22.0; // էկրանի 1 px-ը նկարի չափերով (layout.ts, RADIUS)
-  float inside = 1.0 - smoothstep(-0.6, 0.6, rim / dot1);
-  if (inside <= 0.0) discard;
-  vec2 uv = (vUv - 0.5) * uCrop / uZoom + 0.5 + vec2(0.0, uShift);
+  float rim = box(vP);
+  float inside = 1.0 - smoothstep(-0.6, 0.6, rim);
+  vec2 out2 = abs(vP) - uSize * 0.5;
+  float below = max(box(vP + vec2(0.0, 12.0)), 0.0);
+  float shade = uShade * exp(-below * below / 240.0) * (1.0 - smoothstep(30.0, 44.0, max(out2.x, out2.y))) * (1.0 - inside);
+  if (inside + shade < 0.003) discard;
+  vec2 uv = vP / uSize * uCrop + 0.5 + vec2(uFocus, 0.0);
   vec4 art = texture2D(uArt, uv); // գույնն արդեն բազմապատկված է թափանցիկությամբ
   vec3 c = art.rgb;
-  c = mix(dot(c, vec3(0.3, 0.59, 0.11)) * vec3(1.1, 1.0, 0.86), c, uColor); // տաք, թղթի երանգով մոխրագույն
+  c = mix(dot(c, vec3(0.3, 0.59, 0.11)) * vec3(1.05, 1.0, 0.93), c, uColor); // տաք, թղթի երանգով մոխրագույն
   c += (1.0 - smoothstep(0.0, uReach, distance(gl_FragCoord.xy, uPointer))) * uLight * art.a;
-  float line = (1.0 - smoothstep(0.4, 1.3, abs(rim / dot1 + 1.0))) * uEdge.a; // բարակ եզր
+  float line = (1.0 - smoothstep(0.4, 1.3, abs(rim + 1.0))) * uEdge.a; // բարակ եզր՝ միայն էջերի ուղիղ նկարին
   vec4 all = vec4(c, art.a) * (1.0 - line) + vec4(uEdge.rgb, 1.0) * line;
-  gl_FragColor = all * uAlpha * inside;
+  gl_FragColor = (all * inside + vec4(0.0, 0.0, 0.0, shade)) * uAlpha;
 }`;
 
 export const LABEL_VERTEX = `

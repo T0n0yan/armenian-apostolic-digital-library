@@ -26,7 +26,7 @@ const section = (key: ChurchSectionKey, rest: Omit<ChurchSection, "key" | "title
 
 export const CHURCH_SECTIONS: ChurchSection[] = [
   section("sacraments", {
-    intro: "Մկրտություն, Խոստովանություն, Հաղորդություն, Պսակ և մյուսները. ինչ է ամեն մեկը և ինչպես պատրաստվել։",
+    intro: "Մկրտություն, Դրոշմ, Պսակ և մյուսները. ինչպես պատրաստվել։",
     home: "/church/sacraments",
     icon: "sparkles",
     topics: ["sacraments", "baptism", "liturgy", "family"],
@@ -42,7 +42,7 @@ export const CHURCH_SECTIONS: ChurchSection[] = [
     ],
   }),
   section("rites", {
-    intro: "Թաղում և հոգեհանգիստ, հիշատակության օրեր, տան, ջրի և խաղողի օրհնություն, մատաղ և մյուս կարգերը։",
+    intro: "Թաղում և հոգեհանգիստ, տան, ջրի և խաղողի օրհնություն, մատաղ։",
     home: "/church/rites",
     icon: "cross", // ոչ «hand». այն խոստովանության պատկերակն է
     topics: ["departed"],
@@ -56,7 +56,7 @@ export const CHURCH_SECTIONS: ChurchSection[] = [
     ],
   }),
   section("liturgy", {
-    intro: "Եկեղեցում կատարվող արարողությունները. ինչ է կատարվում Պատարագին և ժամերգություններին, և ինչպես մասնակցել։",
+    intro: "Ինչ է կատարվում եկեղեցում այդ պահին և ինչպես մասնակցել։",
     icon: "church",
     topics: [],
     items: [
@@ -67,7 +67,7 @@ export const CHURCH_SECTIONS: ChurchSection[] = [
     ],
   }),
   section("year", {
-    intro: "Տարվա տոներն ու պահքի օրերը, այսօրվա տոնը, ինչ չենք ուտում պահքին։",
+    intro: "Տարվա տոները, պահքի օրերը և այն, ինչ չենք ուտում պահքին։",
     icon: "calendar",
     topics: ["fasting"],
     items: [
@@ -91,7 +91,7 @@ export const CHURCH_SECTIONS: ChurchSection[] = [
     ],
   }),
   section("know", {
-    intro: "Ինչին ենք հավատում, ինչ կա եկեղեցու ներսում, ովքեր են հոգևորականները։",
+    intro: "Ինչին ենք հավատում, ինչ կա եկեղեցում, ովքեր են սպասավորում։",
     icon: "book-open",
     topics: ["faith"],
     items: [

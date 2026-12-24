@@ -12,7 +12,6 @@ import { compose } from "./scene";
 import { runTransition, type Leaving } from "./transition";
 import type { Decks, View } from "./types";
 
-const IDLE_AFTER = 14_000;
 /** Մուտքի շարժումը՝ մեկ անգամ. բաժին վերադառնալիս նկարը միանգամից իր տեղում է։ */
 let entered = false;
 
@@ -73,8 +72,8 @@ export class Director extends Moves {
     if (!width || !height || (this.frozen && width === this.layout.width)) return;
     const before = this.layout;
     this.layout = measureLayout(this.host);
-    const { plane, card, rem, upright } = this.layout;
-    if (before.width !== width || before.height !== height || before.rem !== rem) this.renderer?.keep((id) => id[0] === "p" && before.plane.width === plane.width && before.card.width === card.width && before.card.height === card.height);
+    const { card, rem, upright } = this.layout;
+    if (before.width !== width || before.height !== height || before.rem !== rem) this.renderer?.keep((id) => id[0] === "p" && before.card.width === card.width && before.card.height === card.height);
     this.fill = true;
     placeCss(this.host.parentElement ?? this.host, this.layout);
     this.renderer?.resize(this.layout, this.sharp.ratio);
@@ -111,7 +110,10 @@ export class Director extends Moves {
     if (isPlain(view)) return [];
     const order = Array.from({ length: reach * 2 + 1 }, (_, at) => view.index + (at % 2 ? (at + 1) / 2 : -at / 2));
     const slides = view.kind === "deck" ? order.flatMap((at) => this.decks[""][at] ?? []) : [view.kind === "read" ? this.decks[view.deck][view.index] : this.decks[""][sectionIndex(view, this.decks)]];
-    return slides.flatMap(({ id }): ArtId[] => (view.kind === "read" ? [`s:${id}`] : [`p:${id}`, `s:${id}`])); // թեմայի էջում նկար չկա
+    if (view.kind === "read") return slides.map(({ id }): ArtId => `s:${id}`); // թեմայի էջում նկար չկա
+    if (view.kind === "list") return slides.flatMap(({ id }): ArtId[] => [`p:${id}`, `s:${id}`]);
+    const near = slides.flatMap(({ id }): ArtId[] => [`p:${id}`, `d:${id}`]);
+    return reach > 2 ? [...near, ...slides.map(({ id }): ArtId => `s:${id}`)] : near; // ցանկի վերնագրերը՝ վերջում, նախապես պատրաստելիս
   }
 
   /** Հնարավոր հաջորդ նկարները պատրաստել նախապես, հատ-հատ, երբ էկրանը հանգիստ է (որ բացելիս ցնցում չլինի)։ */
@@ -126,7 +128,7 @@ export class Director extends Moves {
     this.preparing = window.setTimeout(next, 200);
   }
 
-  /** Ոչինչ չի շարժվում (թեթև լողալուց բացի)՝ կարելի է գործ անել։ */
+  /** Ոչինչ չի շարժվում՝ կարելի է գործ անել։ */
   private get calm() {
     const now = performance.now();
     if (this.from || this.tweens.busy || this.pulling || now - this.changed < CHANGE || now - this.stepped < 250) return false;
@@ -163,10 +165,6 @@ export class Director extends Moves {
     moving ||= now - this.changed < CHANGE;
     this.light = mix(this.light, this.lightTarget, 1 - Math.exp(-seconds * 6));
     if (Math.abs(this.light - this.lightTarget) > 0.002) moving = true;
-    // Հեռախոսում կանգնած ժամանակ ոչինչ չի լողում՝ մարտկոցը չի ծախսվում
-    const awake = !this.still && !this.layout.upright && now - this.touched < IDLE_AFTER;
-    this.floating = mix(this.floating, awake ? 1 : 0, 1 - Math.exp(-seconds * 1.6));
-    if (awake || (this.floating > 0.01 && !this.layout.upright)) moving = true;
     this.apply(now);
     this.paint(now);
     const resting = !this.from && this.view.kind !== "deck";
@@ -183,7 +181,7 @@ export class Director extends Moves {
     this.fill = false;
     this.busy = this.tweens.busy;
     const edge: [number, number, number, number] = [...this.gold, this.palette.night ? 0.4 : 0.45];
-    this.renderer.draw(this.layout, { ...compose(this, this.renderer.tall, now), pointer: this.pointer, light: this.light, edge });
+    this.renderer.draw(this.layout, { ...compose(this, now), pointer: this.pointer, light: this.light, edge });
   }
 }
 

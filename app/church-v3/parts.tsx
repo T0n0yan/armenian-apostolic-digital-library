@@ -61,10 +61,10 @@ type FrontProps = {
 const ignore = () => {};
 
 const short = (title: string) => title.replace(/\s*\(.*\)$/u, "");
-/** Համակարգչում տեքստի տակ՝ բաժնի թեմաները, որ միանգամից բացես քեզ պետքը (առաջին վեցը)։ */
+/** Համակարգչում տեքստի տակ՝ բաժնի թեմաները, որ միանգամից բացես քեզ պետքը (առաջին չորսը)։ */
 function Inside({ slide, decks, go, off }: { slide: Slide; decks: Decks; go: Go; off: boolean }) {
   return <ul className="v3-inside" inert={off}>
-    {decks[slide.slug].slice(0, 6).map((topic, index) => <li key={topic.id}>
+    {decks[slide.slug].slice(0, 4).map((topic, index) => <li key={topic.id}>
       {topic.out ? <Link to={topic.to}>{short(topic.title)}</Link> : <GoLink to={{ kind: "read", deck: slide.slug, index }} decks={decks} go={go}>{short(topic.title)}</GoLink>}
     </li>)}
   </ul>;

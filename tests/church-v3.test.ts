@@ -2,10 +2,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { buildDecks, buildMoments } from "../app/church-v3/decks.server";
-import { frameOf, layoutFor, LONGEST_WORD, phonePose, titleStyle } from "../app/church-v3/layout";
+import { layoutFor, LONGEST_INTRO, LONGEST_TITLE, LONGEST_WORD } from "../app/church-v3/layout";
 import { changeWords, EASE, stepSpring, wordAt, type Word } from "../app/church-v3/motion";
 import { arrivalIndex, childView, newAddress, nextRead, parentView, viewFromPath, viewPath } from "../app/church-v3/path";
-import { planeCorners } from "../app/church-v3/matrix";
 import { wheelPull } from "../app/church-v3/wheel";
 import { SITUATIONS } from "../app/data/situations";
 import { CHURCH_SECTIONS } from "../app/data/church-sections";
@@ -74,13 +73,15 @@ test("v3. զսպանակը հասնում է տեղ, կորերը 0-ից 1 են,
   assert.equal(spring.value, 1);
   for (const ease of Object.values(EASE)) { assert.equal(ease(0), 0); assert.equal(ease(1), 1); }
   for (const [w, h] of [[320, 568], [390, 844], [812, 375], [820, 1180], [1280, 800], [2560, 1080]]) {
-    const { plane } = layoutFor(w, h);
-    assert.ok(plane.width < w && plane.height < h * 0.7, `${w}×${h}`);
+    const { card } = layoutFor(w, h);
+    assert.ok(card.width < w && card.height < h * 0.7, `${w}×${h}`);
   }
 });
 
 test("v3. բոլոր վերնագրերը տեղավորվում են նույն տառաչափով", () => {
   for (const slide of Object.values(decks).flat()) for (const word of slide.title.split(/\s+/)) assert.ok(word.length <= LONGEST_WORD, word);
+  // Սլայդում վերնագիրը մեկ տող է, տեքստը՝ երկու
+  for (const slide of decks[""]) assert.ok(slide.title.length <= LONGEST_TITLE && slide.text!.length <= LONGEST_INTRO, `${slide.title}՝ ${slide.text!.length} տառ`);
 });
 
 /** Trackpad. մատն արագանում է և `ms`-ի ընթացքում քաշում `pixels` (մի քիչ անհարթ, ինչպես իսկական մատը), հետո գալիս է թուլացող իներցիան։ */
@@ -153,19 +154,6 @@ test("v3. տեքստը փոխվում է մեկ անգամ՝ միանգամից 
   assert.equal(wordAt(back[0], 1160).alpha, wordAt(words[0], 1160).alpha);
 });
 
-test("v3. ցանկի և ընթերցման էջերի նկարը սյունակից դուրս չի գալիս, վերնագիրը նկարի վրա չի ընկնում", () => {
-  for (const [w, h] of [[320, 568], [390, 844], [812, 375], [820, 1180], [1024, 700], [1280, 800], [1440, 900], [2560, 1080]]) {
-    const layout = layoutFor(w, h);
-    const { hero, wide: side, upright, find, names, top } = layout;
-    const title = titleStyle(layout);
-    assert.ok(hero.left >= side - 0.5 && hero.left + hero.width <= w - side + 0.5, `${w}×${h} նկար`);
-    if (!upright) assert.ok(side + title.width <= hero.left && title.size >= 20, `${w}×${h} վերնագիր ${title.size}`);
-    if (!upright) assert.ok(names.top >= 0 && names.top + names.height <= h && names.left > w / 2 - 60, `${w}×${h} անունների պատուհանը`);
-    if (upright) assert.ok(find.top > layout.panel.top + layout.panel.height && find.left + find.width <= w - 74 && find.width > 200, `${w}×${h} որոնման դաշտը`);
-    assert.ok(hero.top > top, `${w}×${h} վերևի տողը`);
-  }
-});
-
 test("v3. «Ի՞նչ անել, երբ…»-ի տողերը տանում են գոյություն ունեցող էջ", () => {
   const moments = buildMoments(SITUATIONS, decks);
   assert.ok(moments.length >= 5 && moments.some((item) => item.inside));
@@ -175,33 +163,4 @@ test("v3. «Ի՞նչ անել, երբ…»-ի տողերը տանում են գ�
   }
 });
 
-test("v3. հեռախոսում ապակին թեք նկարը չի ծածկում, հարևանները երևում են", () => {
-  for (const [w, h] of [[320, 568], [360, 600], [360, 800], [390, 844], [412, 915], [820, 1180]]) {
-    const layout = layoutFor(w, h);
-    const name = `${w}×${h}`;
-    const { size, crop } = frameOf(layout, 0);
-    assert.ok(crop.every((part) => part > 0.4 && part <= 1.0001), `${name} նկարի կտրվածքը`);
-    const box = (away: number) => {
-      const corners = planeCorners(layout, { id: "p:x", size, crop, pose: phonePose(layout, away), along: [0, 0], turn: 0, color: 1, alpha: 1, zoom: 1, float: 0, lit: 0, radius: 0 });
-      const [xs, ys] = [corners.map(([x]) => x), corners.map(([, y]) => y)];
-      return { left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys) };
-    };
-    const now = box(0);
-    assert.ok(now.top >= layout.top && now.bottom < layout.panel.top - 4 && now.left >= 4 && now.right <= w - 4, `${name} նկարը կոճակների և տեքստի արանքում է`);
-    const end = layout.panel.top + layout.panel.height;
-    assert.ok(Math.abs(end - (h - 86)) < 1 && box(1).top > end - 90 && box(1).top < end - 40 && box(1).bottom > end + 40, `${name} հաջորդը դուրս է գալիս ապակու տակից`);
-    assert.ok(box(-1).bottom > 20 && box(-1).bottom < now.top + 16, `${name} նախորդը երևում է վերևում`);
-    for (const at of [-1, -0.5, -0.2]) assert.ok(box(at + 1).top > box(at).bottom - 16, `${name} շարժվելիս նկարները իրար չեն ծածկում`);
-  }
-});
-
-test("v3. հեռախոսում բաժինների անունները բացվում են տեքստի և վերևի կոճակների արանքում, մատի չափի տողերով", () => {
-  for (const [w, h, rem] of [[320, 568, 16], [360, 600, 16], [360, 780, 20], [390, 664, 16], [412, 804, 14], [430, 932, 16], [820, 1180, 16]]) {
-    const { names, dots, panel, top } = layoutFor(w, h, rem);
-    const name = `${w}×${h}, տառը ${rem}`;
-    assert.ok(names.top >= top && names.top + names.height <= panel.top - 11, `${name} պատուհանը տեքստը չի փակում`);
-    assert.ok(names.left >= 0 && names.left + names.width <= w - 9, `${name} եզրերը`);
-    assert.ok(names.row >= 28, `${name} տողը ${names.row.toFixed(0)} px է`);
-    assert.ok(dots + rem * 4.5 < panel.top, `${name} կետերը ապակուն չեն հասնում`);
-  }
-});
+// Ինչ է անում այս ֆայլը. ստուգում է v3-ի հասցեները, վերնագրերը, սքռոլը և տեքստի փոխվելը. էկրանի տեղերը՝ church-v3-layout.test.ts։
