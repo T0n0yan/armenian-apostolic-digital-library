@@ -5,11 +5,9 @@ import { PRIVATE_CHAT_OPEN } from "../utils/private-chat";
 import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Form, NavLink, useLocation, useRouteLoaderData } from "react-router";
 
-import ArmenianEternity from "../assets/armenian-eternity.svg";
-import CrownWreath from "../assets/crown-olive-wreath.webp";
-import CrownWreathSmall from "../assets/crown-olive-wreath-112.webp";
 import type { loader as rootLoader } from "../root";
 import { CategoryIcon } from "./category-icon";
+import { MenuButton } from "./menu-button";
 import { EtiquetteIcon, PlacesIcon } from "./topic-icons";
 import { ReminderIndicator, ReminderSheet } from "./reminder-indicator";
 import { useActiveReminders } from "../utils/reminder-store";
@@ -329,21 +327,7 @@ export const SiteNav = memo(function SiteNav({ showAdminLink = false }: SiteNavP
 
         {/* Զանգը թաքնված է նաև փակվելու ընթացքում. առաջ անմիջապես հայտնվում էր ու մենյուն վեր էր հրում։ */}
         <ReminderIndicator hidden={isOpen || closing} onOpen={() => setRemindersOpen(true)} />
-        <button
-          ref={triggerRef}
-          className={`relative grid size-[62px] cursor-pointer place-items-center paper-fab rounded-full p-0 outline-none transition-transform duration-200 focus-visible:ring-4 focus-visible:ring-[rgb(217_181_111/26%)] active:scale-95 pointer-events-auto hover:-translate-y-0.5`}
-          type="button"
-          aria-label={isOpen ? "Փակել մենյուն" : "Բացել մենյուն"}
-          aria-expanded={isOpen}
-          onClick={() => setIsOpen((open) => !open)}
-        >
-          {/* Պսակը պտտվում է միայն մենյուն բացելիս/փակելիս. առաջ անընդհատ էր պտտվում, ու հեռախոսը ամեն էջում
-              վայրկյանում 60 անգամ նորից էր նկարում էկրանը, նույնիսկ երբ ոչինչ չէր կատարվում (տաքանում և դանդաղում էր)։ */}
-          <img className={`pointer-events-none absolute size-[56px] object-contain opacity-90 transition-transform duration-700 ease-out ${isOpen ? "rotate-[120deg]" : ""}`} src={CrownWreathSmall} srcSet={`${CrownWreathSmall} 112w, ${CrownWreath} 168w`} sizes="56px" fetchPriority="low" width={168} height={168} alt="" aria-hidden="true" />
-          <span className="gold-mark pointer-events-none relative size-[25px]" style={{ "--mark": `url(${ArmenianEternity})` } as React.CSSProperties} aria-hidden="true" />
-          {/* Փոքր կետ՝ անձնական չատում չկարդացված կա (միայն երկու կողմին)։ */}
-          {chatUnread > 0 && !isOpen ? <span className="pointer-events-none absolute right-2.5 top-2.5 size-2.5 rounded-full bg-gold-bright" aria-hidden="true" /> : null}
-        </button>
+        <MenuButton ref={triggerRef} open={isOpen} unread={chatUnread > 0} onClick={() => setIsOpen((open) => !open)} />
       </nav>
       <ReminderSheet open={remindersOpen} onClose={() => setRemindersOpen(false)} />
     </>

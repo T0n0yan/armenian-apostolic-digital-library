@@ -274,6 +274,8 @@
 - `app/components/material-media.tsx` — Նյութի մեդիան. ձայնի և տեսանյութի նվագարկիչ, նկարներ։
 - `app/components/material-result-card.tsx` — Որոնման արդյունքի քարտը։
 - `app/components/material-skeleton.tsx` — Ցանկի կմախքը բեռնվելիս։
+- `app/components/menu-button.css` — Մենյուի կոճակի ջրի կաթիլի տեսքը։
+- `app/components/menu-button.tsx` — Մենյուի կլոր կոճակը (ամբողջ կայքում)։
 - `app/components/my-year-links.tsx` — «Իմ ամիսը / Իմ տարին» հղումները։
 - `app/components/navigation-progress.tsx` — Էջից էջ անցնելիս վերևի գիծը և կմախքը։
 - `app/components/notes-panel.tsx` — «Իմ նշումները» ներդիրը։
@@ -327,6 +329,7 @@
 - `app/components/text-with-lists.tsx` — Տեքստ իսկական ցուցակներով։
 - `app/components/topic-icons.tsx` — Բաժինների պատկերակները (մեկ ոճով)։
 - `app/components/ui-styles.ts` — Ընդհանուր ոճեր (կոճակ, քարտ, վահանակ)։
+- `app/components/use-slow-turn.ts` — Դանդաղ պտույտ, որը անգործության ժամանակ կանգնում է։
 
 ## Օգնական ֆունկցիաներ
 

@@ -342,7 +342,6 @@
 .menu-tile:active { transform: scale(.96); }
 .menu-tile[aria-current="page"] { background: rgb(217 181 111 / 16%); border-color: rgb(217 181 111 / 42%); }
 /* Մենյուի կլոր կոճակը։ */
-.paper-fab { background: var(--fab-bg); box-shadow: var(--fab-shadow); }
 /* Ներքևից բացվող և փոքր պատուհաններ (BottomSheet, բառարան, նշումներ)։ */
 .paper-sheet { background: var(--sheet-bg); border-color: var(--card-edge); box-shadow: 0 20px 50px rgb(20 8 24 / 30%); color: var(--ink); }
 /* Պատուհանի ներսի բացարձակ դիրքով տարրերը հաշվվում են պատուհանից։ */
