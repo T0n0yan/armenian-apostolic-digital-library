@@ -7,6 +7,7 @@ import { Corner, FullscreenButton, canvasButton } from "../church3d/canvas-tools
 import { groupTitle } from "../components/etiquette-ui";
 import { ShareButton } from "../components/share-button";
 import { BLOCK_VESSEL, VESSEL_GROUPS, type VesselId } from "./items";
+import { graphicsTier, lowerGraphicsTier } from "../utils/graphics-tier";
 import { applyTextEdits, type TextEdits } from "../utils/content-edits";
 import { StageNav } from "./stage-nav";
 import "./vessels.css";
@@ -65,6 +66,8 @@ export function VesselsGallery({ edits }: { edits?: TextEdits }) {
   useEffect(() => {
     let cancelled = false;
     setFailed(false); setLoading(true); setSpin(true); setLidOpen(!LID_CLOSED.includes(id));
+    // Հեռախոսը 3D չի քաշում (graphics-tier.ts)՝ լուսանկար, առանց 3D կոդը բեռնելու
+    if (graphicsTier() === "off") { setFailed(true); setLoading(false); return; }
     import("./viewer")
       // Երկու կադր սպասել, որ «Բեռնվում է»-ն նկարվի մինչև ծանր կառուցումը (աղունիկը մի քանի վայրկյան է կառուցվում)։
       .then((mod) => new Promise<typeof mod>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(mod)))))
@@ -74,7 +77,12 @@ export function VesselsGallery({ edits }: { edits?: TextEdits }) {
         viewerRef.current = createVesselViewer(hostRef.current, id, {
           onReady: () => { if (!cancelled) setLoading(false); },
           onStill: () => { if (!cancelled) setSpin(false); },
-          onLost: () => { if (!cancelled) { setFailed(true); setLoading(false); } },
+          onLost: () => {
+            if (cancelled) return;
+            setFailed(true); setLoading(false);
+            // Հետին պլանում բրաուզերն ինքն է երբեմն փակում 3D-ն. դա թուլություն չէ
+            if (document.visibilityState === "visible") lowerGraphicsTier("off");
+          },
         });
       }).catch(() => { if (!cancelled) { setFailed(true); setLoading(false); } });
     return () => { cancelled = true; viewerRef.current?.dispose(); viewerRef.current = null; };
