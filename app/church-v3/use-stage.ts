@@ -4,7 +4,7 @@ import { measureLayout } from "./layout";
 import { placeCss } from "./page-parts";
 import { isPlain, sectionIndex, viewPath } from "./path";
 import { slideOf } from "./parts";
-import { onTheme } from "./color";
+import { onTheme, readPalette } from "./color";
 import { loadPicture } from "./pictures";
 import { pictureFonts } from "./placeholder";
 import { fetchTopic } from "./topic";
@@ -39,7 +39,7 @@ export function useStage({ decks, screen, settled, host, canvas }: { decks: Deck
     let live = true;
     // Առաջին նկարը սպասում ենք, որ դատարկ քարտ չերևա (դանդաղ ինտերնետում՝ ոչ ավելի, քան 1,5 վրկ)
     const start = latest.current.view;
-    const first = start.kind === "deck" ? loadPicture(decks[""][start.index].slug) : null;
+    const first = start.kind === "deck" ? loadPicture(decks[""][start.index].slug, readPalette().night) : null;
     // Վերնագրերը շարժիչն է նկարում, դրա համար տառատեսակը պետք է պատրաստ լինի. մինչ այդ երևում է սովորական HTML-ը
     void Promise.race([Promise.all([pictureFonts(), first]), new Promise((done) => setTimeout(done, 1500))]).then(() => {
       if (!live || !host.current || !canvas.current) return;

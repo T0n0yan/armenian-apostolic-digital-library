@@ -58,7 +58,7 @@ export type Guide = {
 
 /** «Կարգեր և վարքեր»-ի 6 բաժինը (տիրոջ որոշում, 2026-12-14) + ՀՏՀ. ենթաթեմաները՝ `app/data/church-sections.ts`։ */
 export const GUIDE_SECTIONS = {
-  sacraments: "7 խորհուրդներ",
+  sacraments: "Յոթ խորհուրդներ",
   rites: "Ծիսակարգեր",
   liturgy: "Պատարագ և ժամերգություններ",
   year: "Տոներ և պահքեր",

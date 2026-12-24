@@ -1,8 +1,8 @@
 ## Ֆայլերի ցուցակ
 
-Կայքի բոլոր 1004 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
+Կայքի բոլոր 1006 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
 
-> Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 236։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
+> Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 237։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
 
 ### Արմատ. կարգավորումներ · 16
 
@@ -136,7 +136,7 @@
 - **`app/data/church-docs.ts`** — «Կարգեր և վարքեր»-ի որոնման քարտերը բոլոր ենթաբաժիններից։ Օգտագործում են (1)՝ `data/church-index.server.ts`. Թեստ՝ `tests/church-find.test.ts`, `tests/church-query.test.ts`։
 - **`app/data/church-index.server.ts`** — «Կարգեր և վարքեր»-ի որոնման ինդեքսը կառուցում է։ Օգտագործում են (2)՝ `routes/church-index-api.ts`, `routes/church-search-api.ts`. Թեստ՝ `tests/church-find.test.ts`։
 - **`app/data/church-models.server.ts`** — Սրբավայրերի 3D մոդելները. սևագիր, հրապարակված տարբերակ, պատմություն։ Օգտագործում են (3)՝ `routes/admin-church-model.tsx`, `routes/church-3d.tsx`, `routes/place.tsx`. Աղյուսակներ՝ `church_model_versions`, `church_models`, `places`. Թեստ՝ `tests/church-model.test.ts`։
-- **`app/data/church-sections.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (6)՝ `church-v3/content.server.ts`, `church-v3/decks.server.ts`, `data/church-sitemap.server.ts`, `data/content-edit-groups.ts` և ևս 2. Թեստ՝ `tests/church-v3.test.ts`, `tests/guides.test.ts`։
+- **`app/data/church-sections.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (7)՝ `church-v3/content.server.ts`, `church-v3/decks.server.ts`, `church-v3/pictures.ts`, `data/church-sitemap.server.ts` և ևս 3. Թեստ՝ `tests/church-v3.test.ts`, `tests/guides.test.ts`։
 - **`app/data/church-sitemap.server.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `routes/sitemap.ts`։
 - **`app/data/church.ts`** — «Կարգեր և վարքեր»-ի վերնագրերը և ենթաբաժինների ցանկը։ Օգտագործում են (2)՝ `routes/church-guide.tsx`, `routes/church-v3.tsx`։
 - **`app/data/clergy-questions-notify.server.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `data/reader-question.server.ts`. Աղյուսակներ՝ `site_settings`։
@@ -596,7 +596,7 @@
 - **`app/vessels3d/vessels.css`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `vessels3d/gallery.tsx`։
 - **`app/vessels3d/viewer.ts`** — Սպասքի 3D դիտիչը։ Օգտագործում են (1)՝ `vessels3d/gallery.tsx`։
 
-### Կայքի կմախք և ոճեր (app/*) · 56
+### Կայքի կմախք և ոճեր (app/*) · 57
 
 - **`app/app.css`** — Կայքի բոլոր ոճերը (գույներ, տառատեսակներ, քարտեր, անիմացիաներ) Tailwind-ով։ Օգտագործում են (1)՝ `root.tsx`։
 - **`app/assets/fonts/ArianGrqi-License.txt`** — Arian Grqi տառատեսակի լիցենզիան (օգտագործելու թույլտվությունը)։
@@ -622,7 +622,7 @@
 - **`app/church-v3/glass.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church-v3/renderer.ts`։
 - **`app/church-v3/head.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (3)՝ `church-v3/experience.tsx`, `church-v3/parts.tsx`, `church-v3/reading.tsx`։
 - **`app/church-v3/input.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church-v3/experience.tsx`։
-- **`app/church-v3/layout.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (11)՝ `church-v3/art.ts`, `church-v3/director.ts`, `church-v3/glass.ts`, `church-v3/matrix.ts` և ևս 7. Թեստ՝ `tests/church-v3.test.ts`։
+- **`app/church-v3/layout.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (12)՝ `church-v3/art.ts`, `church-v3/director.ts`, `church-v3/glass.ts`, `church-v3/matrix.ts` և ևս 8. Թեստ՝ `tests/church-v3.test.ts`։
 - **`app/church-v3/list.css`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church-v3/list.tsx`։
 - **`app/church-v3/list.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church-v3/experience.tsx`։
 - **`app/church-v3/matrix.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (3)՝ `church-v3/moves.ts`, `church-v3/renderer.ts`, `church-v3/scene.ts`. Թեստ՝ `tests/church-v3.test.ts`։
@@ -631,7 +631,8 @@
 - **`app/church-v3/page-parts.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `church-v3/director.ts`, `church-v3/use-stage.ts`։
 - **`app/church-v3/parts.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (8)՝ `church-v3/ending.tsx`, `church-v3/experience.tsx`, `church-v3/head.tsx`, `church-v3/list.tsx` և ևս 4։
 - **`app/church-v3/path.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (12)՝ `church-v3/decks.server.ts`, `church-v3/director.ts`, `church-v3/ending.tsx`, `church-v3/experience.tsx` և ևս 8. Թեստ՝ `tests/church-v3.test.ts`։
-- **`app/church-v3/placeholder.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (5)՝ `church-v3/art.ts`, `church-v3/layout.ts`, `church-v3/parts.tsx`, `church-v3/title.tsx` և ևս 1։
+- **`app/church-v3/pictures.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (5)՝ `church-v3/director.ts`, `church-v3/list.tsx`, `church-v3/parts.tsx`, `church-v3/placeholder.ts` և ևս 1։
+- **`app/church-v3/placeholder.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (4)՝ `church-v3/art.ts`, `church-v3/parts.tsx`, `church-v3/title.tsx`, `church-v3/use-stage.ts`։
 - **`app/church-v3/read.css`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church-v3/reading.tsx`։
 - **`app/church-v3/reading.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church-v3/experience.tsx`։
 - **`app/church-v3/renderer.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (3)՝ `church-v3/director.ts`, `church-v3/moves.ts`, `church-v3/scene.ts`։
@@ -816,7 +817,7 @@
 - **`.github/workflows/staging-reset.yml`** — Staging-ը դարձնում է փոքր և մաքուր կայք։ Երբ՝ push-ից հետո։
 - **`.github/workflows/storage-report.yml`** — Պահեստի և բազայի ծավալի հաշվետվություն։ Երբ՝ ձեռքով կամ Worker-ի կանչով (workflow_dispatch)։
 
-### Բազայի migration-ներ (migrations) · 130
+### Բազայի migration-ներ (migrations) · 131
 
 - **`migrations/0001_initial_library.sql`** — Բազայի փոփոխություն («initial library»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Ստեղծում է՝ `categories`, `materials`։
 - **`migrations/0002_telegram_json_imports.sql`** — Բազայի փոփոխություն («telegram json imports»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Ստեղծում է՝ `telegram_sources`, `telegram_topics`, `telegram_imports`. Փոխում է՝ `materials`։
@@ -948,6 +949,7 @@
 - **`migrations/0128_symbols_new_name.sql`** — Բազայի փոփոխություն («symbols new name»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Լցնում/ուղղում է՝ `guides`։
 - **`migrations/0129_structure_parts.sql`** — Բազայի փոփոխություն («structure parts»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Լցնում/ուղղում է՝ `guides`։
 - **`migrations/0130_clergy_from_catholicos.sql`** — Բազայի փոփոխություն («clergy from catholicos»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Լցնում/ուղղում է՝ `guides`։
+- **`migrations/0131_sacraments_title.sql`** — Բազայի փոփոխություն («sacraments title»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Լցնում/ուղղում է՝ `guides`։
 
 ### Թեստեր (tests) · 100
 

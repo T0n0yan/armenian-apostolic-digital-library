@@ -4,7 +4,7 @@ import { pictureOf } from "./pictures";
 import type { Slide } from "./types";
 
 /**
- * Բաժնի մանրանկարը (pictures.ts)։ Մինչև բեռնվելը՝ դատարկ թափանցիկ քարտ։
+ * Բաժնի նկարը (pictures.ts)։ Մինչև բեռնվելը՝ դատարկ թափանցիկ քարտ։
  * Եզրը նկարում են shaders.ts-ը և v3.css-ը (.v3-picture), որ կլոր անկյունին ճիշտ նստի։
  */
 export function paintPicture(canvas: HTMLCanvasElement, slide: Slide, pixels = PICTURE.width, full = PICTURE.height, palette = readPalette()) {
@@ -17,10 +17,11 @@ export function paintPicture(canvas: HTMLCanvasElement, slide: Slide, pixels = P
   if (!pen) return canvas;
   pen.scale(size, size);
   pen.translate(0, above);
-  const picture = pictureOf(slide.slug);
+  const picture = pictureOf(slide.slug, palette.night);
   if (picture) {
     pen.imageSmoothingQuality = "high";
-    pen.drawImage(picture, 0, (height - PICTURE.tall) / 2, width, PICTURE.tall);
+    const rise = (width * picture.naturalHeight) / picture.naturalWidth;
+    pen.drawImage(picture, 0, (height - rise) / 2, width, rise);
     return canvas;
   }
   const base = palette.night ? [255, 255, 255] : [255, 252, 244];
