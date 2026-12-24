@@ -123,7 +123,7 @@ def build(name, src, up, front, bottom, half=45.0, src_half=None):
     entry = {'tex': f'/vessels/{name}.webp', 'tile': f'/vessels/{name}-tile.webp',
              'w': tex.width, 'h': Ht, 'axis': round(ax, 1),
              'parts': [[[round(y, 1), round(r, 1)] for y, r in arr]], 'flats': [],
-             'open': True, 'inside': 'gold', 'wrap': {'period': 2 * half, 'center': 0}}
+             'open': True, 'floor': 326, 'inside': 'gold', 'wrap': {'period': 2 * half, 'center': 0}}
 
     # Ներքևի տեսք՝ կլոր, կենտրոնացված
     if bottom:
