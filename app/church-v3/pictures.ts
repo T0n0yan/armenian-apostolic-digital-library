@@ -3,52 +3,56 @@ import conduct from "./pictures/conduct.webp";
 import know from "./pictures/know.webp";
 import liturgy from "./pictures/liturgy.webp";
 import rites from "./pictures/rites.webp";
+import sacramentsNight from "./pictures/sacraments-night.webp";
 import sacraments from "./pictures/sacraments.webp";
 import year from "./pictures/year.webp";
 import type { ChurchSectionKey } from "../data/church-sections";
 
-type Miniature = { src: string; name: string };
-/** Նկարները 1200×1240 են (PICTURE-ի `width` և `tall`). համակարգիչն ու հեռախոսը վերցնում են մեջտեղի մասը։ */
-const MINIATURES: Record<ChurchSectionKey, Miniature> = {
-  sacraments: { src: sacraments, name: "Քրիստոսի Մկրտությունը" },
+/** `night`՝ նույն նկարը մութ թեմայի համար, `name`՝ միայն մանրանկարինը (աղբյուրի տողի համար)։ */
+type Picture = { src: string; night?: string; name?: string };
+/** Լայնությունը 1200 է, երևում է մեջտեղի 742 px բարձրությունը (PICTURE, layout.ts)։ Յոթ խորհուրդներինը տիրոջ նկարներն են (2026-12-24), մնացածը՝ Ռոսլինի մանրանկարներ։ */
+const PICTURES: Record<ChurchSectionKey, Picture> = {
+  sacraments: { src: sacraments, night: sacramentsNight },
   rites: { src: rites, name: "Խաչից իջեցում և թաղում" },
   liturgy: { src: liturgy, name: "Հինգ հազարի կերակրումը" },
   year: { src: year, name: "Սուրբ Ծնունդ" },
   conduct: { src: conduct, name: "Տեառնընդառաջ" },
   know: { src: know, name: "Հոգեգալուստ" },
 };
-const find = (slug: string): Miniature | undefined => MINIATURES[slug as ChurchSectionKey];
+const find = (slug: string): Picture | undefined => PICTURES[slug as ChurchSectionKey];
+const fileOf = (slug: string, night: boolean) => { const picture = find(slug); return (night && picture?.night) || picture?.src; };
 
-/** Աղբյուրի տողը բաժնի էջում. թանգարանի թույլտվությունը (CC BY) պահանջում է նշել այն։ */
+/** Մանրանկարի աղբյուրի տողը բաժնի էջում. թանգարանի թույլտվությունը (CC BY) պահանջում է նշել այն։ */
 export const pictureCredit = (slug: string) => {
-  const picture = find(slug);
-  return picture ? `«${picture.name}», հատված. Թորոս Ռոսլին, Ավետարան, 1262 թ.։ Ուոլթերս թանգարան, Բալթիմոր (W.539), CC\u00a0BY\u00a03.0։` : null;
+  const name = find(slug)?.name;
+  return name ? `«${name}», հատված. Թորոս Ռոսլին, Ավետարան, 1262 թ.։ Ուոլթերս թանգարան, Բալթիմոր (W.539), CC\u00a0BY\u00a03.0։` : null;
 };
 
+/** Բանալին ֆայլի հասցեն է (բաց և մութ նկարները առանձին են)։ */
 const ready = new Map<string, HTMLImageElement>();
 const asked = new Map<string, Promise<void>>();
 const watchers = new Set<(slug: string) => void>();
 
 /** Բեռնել նկարը (մեկ անգամ). պատրաստ լինելիս իմացնում է բոլորին, ովքեր արդեն դատարկ քարտ են նկարել։ */
-export function loadPicture(slug: string): Promise<void> {
-  const known = asked.get(slug);
+export function loadPicture(slug: string, night: boolean): Promise<void> {
+  const file = fileOf(slug, night);
+  if (!file) return Promise.resolve();
+  const known = asked.get(file);
   if (known) return known;
-  const picture = find(slug);
-  if (!picture) return Promise.resolve();
   const image = new Image();
-  image.src = picture.src;
+  image.src = file;
   const loading = image.decode().then(() => {
-    ready.set(slug, image);
+    ready.set(file, image);
     for (const tell of watchers) tell(slug);
-  }, () => { asked.delete(slug); }); // ինտերնետ չկար. հաջորդ նկարելիս նորից կփորձի
-  asked.set(slug, loading);
+  }, () => { asked.delete(file); }); // ինտերնետ չկար. հաջորդ նկարելիս նորից կփորձի
+  asked.set(file, loading);
   return loading;
 }
 
 /** Պատրաստ նկարը, կամ null՝ և սկսում է բեռնել։ */
-export function pictureOf(slug: string): HTMLImageElement | null {
-  const image = ready.get(slug);
-  if (!image) void loadPicture(slug);
+export function pictureOf(slug: string, night: boolean): HTMLImageElement | null {
+  const image = ready.get(fileOf(slug, night) ?? "");
+  if (!image) void loadPicture(slug, night);
   return image ?? null;
 }
 
@@ -57,5 +61,5 @@ export function onPicture(tell: (slug: string) => void) {
   return () => { watchers.delete(tell); };
 }
 
-// Ինչ է անում այս ֆայլը. գլխավոր 6 բաժնի մանրանկարները՝ ֆայլերը, բեռնելը և աղբյուրի տողը.
+// Ինչ է անում այս ֆայլը. գլխավոր 6 բաժնի նկարները՝ ֆայլերը, բեռնելը և աղբյուրի տողը.
 // կանչում են placeholder.ts-ը, director.ts-ը, parts.tsx-ը և list.tsx-ը։
