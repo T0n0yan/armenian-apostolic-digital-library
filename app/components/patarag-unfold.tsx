@@ -2,6 +2,7 @@
 import { Info } from "lucide-react";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
+import "./patarag.css";
 
 /** Բացվում և փակվում է սահուն. փակելիս պարունակությունը մնում է, մինչև շարժումն ավարտվի։ `keep`՝ փակն էլ մնում է էջում (որոնման համար), `atOnce`՝ բացել առանց շարժման։ */
 export function Unfold({ open, id, keep, atOnce, children }: { open: boolean; id?: string; keep?: boolean; atOnce?: boolean; children: ReactNode }) {
@@ -17,18 +18,26 @@ export function Unfold({ open, id, keep, atOnce, children }: { open: boolean; id
     if (atOnce || matchMedia("(prefers-reduced-motion: reduce)").matches) { if (!open) setKept(false); return; }
     // Կես ճանապարհին նորից սեղմելիս շարունակում ենք այն չափից, որում է
     const now = run.current ? element.getBoundingClientRect().height : open ? 0 : element.scrollHeight;
-    const clear = run.current ? Number(getComputedStyle(element).opacity) : open ? 0 : 1;
+    const clear = run.current && element.firstElementChild ? Number(getComputedStyle(element.firstElementChild).opacity) : open ? 0 : 1;
     run.current?.cancel();
     const full = element.scrollHeight;
+    const duration = Math.min(560, 320 + full / 6);
+    // Տեղը բացվում է առաջինը, տեքստը երևում է հետո (փակելիս՝ հակառակը), ստորին եզրը փափուկ է. տառը մեջտեղից չի կտրվում
     const next = element.animate(
-      [{ height: `${now}px`, opacity: clear }, { height: `${open ? full : 0}px`, opacity: open ? 1 : 0 }],
-      { duration: Math.min(520, 300 + full / 6), easing: "cubic-bezier(.33, 0, .2, 1)", fill: "forwards" },
+      [{ height: `${now}px`, maskSize: "100% 100%" }, { height: `${open ? full : 0}px`, maskSize: open ? "100% calc(100% + 2.5rem)" : "100% 100%" }],
+      { duration, delay: open ? 0 : duration * 0.2, easing: "cubic-bezier(.33, 0, .2, 1)", fill: "both" },
     );
+    element.firstElementChild?.animate(
+      open ? [{ opacity: clear }, { opacity: clear, offset: 0.3 }, { opacity: 1 }] : [{ opacity: clear }, { opacity: 0 }],
+      { duration: open ? duration : duration * 0.6, easing: "ease-out", fill: open ? "none" : "forwards" },
+    );
+    element.dataset.moving = "";
     run.current = next;
-    next.onfinish = () => { run.current = null; if (open) next.cancel(); else setKept(false); };
+    next.onfinish = () => { run.current = null; if (open) { next.cancel(); delete element.dataset.moving; } else setKept(false); };
   }, [open, kept, atOnce]);
-  if (keep) return <div ref={box} id={id} className="overflow-hidden" {...(kept ? {} : { hidden: "until-found" as unknown as boolean })}>{children}</div>;
-  return kept ? <div ref={box} id={id} className="overflow-hidden">{children}</div> : null;
+  const inner = <div className="flow-root">{children}</div>;
+  if (keep) return <div ref={box} id={id} className="patarag-unfold" {...(kept ? {} : { hidden: "until-found" as unknown as boolean })}>{inner}</div>;
+  return kept ? <div ref={box} id={id} className="patarag-unfold">{inner}</div> : null;
 }
 
 /** «Ի՞նչ է կատարվում»՝ փոքր կոճակ, տակը՝ բացատրությունը։ */
