@@ -19,6 +19,9 @@ const NEAR: Record<string, number> = { altar: 19, dome: 24, nave: 17, narthex: 2
 /** Ներսից որտեղից ենք նայում մասին. `far`՝ քանի մետր դեպի արևմուտք, `up`՝ աչքի բարձրությունը հատակից։ Չունեցողը՝ իր կետի տեսախցիկով։ */
 const STAND: Record<string, { far: number; up: number }> = { altar: { far: 8.2, up: 2.5 }, bema: { far: 5.6, up: 2.6 }, curtain: { far: 6.5, up: 2.2 }, atyan: { far: 4.4, up: 2.2 }, sacristy: { far: 1.7, up: 1.7 }, narthex: { far: 2.3, up: 1.7 } };
 
+/** Ներսի սկզբնական տեսքը (և «Նավ»-ը)՝ նավի մեջտեղից դեպի Ավագ խորան. մուտքի մոտից կողքի պատերն են փակում տեսարանը։ */
+const ENTER: [V3, V3] = [[0, 2.3, 5.2], [0, 3.1, -6]];
+
 /** Որտեղ կանգնել և ուր նայել ներսում։ */
 function standAt(spot: Hotspot): { eye: V3; look: V3 } {
   const stand = STAND[spot.id];
@@ -89,7 +92,7 @@ export function InsideStage({ template, parts, part, look, shown, free, handle, 
       view.select(spot ? spot.id : null);
       if (look === "walk") {
         view.setMode("walk");
-        if (!spot || spot.id === "nave") view.reset(); else stop = stroll(view, standAt(spot));
+        if (!spot || spot.id === "nave") view.focus(...ENTER); else stop = stroll(view, standAt(spot));
         return;
       }
       const whole = defaultView(model, "cutaway");

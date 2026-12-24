@@ -20,9 +20,11 @@ def calm(color, k=0.3):
 
 
 class Church:
-    def __init__(self, stone, stone2=None, roof=(0.42, 0.36, 0.31)):
+    def __init__(self, stone, stone2=None, roof=(0.42, 0.36, 0.31), masonry="walls", pane="dark"):
+        """`masonry`՝ պատի քարաշարի տեսակը (app/church3d/stone.ts), `pane`՝ ինչ է երևում պատուհանի մեջ (`dark` կամ `glass`)։"""
+        self.masonry, self.pane = masonry, pane
         stone, roof, stone2 = calm(stone), calm(roof), stone2 and calm(stone2)
-        self.colors = {"walls": stone, "trim": stone2 or tuple(c * 0.86 for c in stone), "roof": roof, "dark": (0.10, 0.075, 0.06), "cross": (0.86, 0.66, 0.26), "base": (0.33, 0.30, 0.28)}
+        self.colors = {"walls": stone, "trim": stone2 or tuple(c * 0.86 for c in stone), "roof": roof, "dark": (0.10, 0.075, 0.06), "cross": (0.86, 0.66, 0.26), "base": (0.33, 0.30, 0.28), "glass": (0.50, 0.60, 0.66), "wood": (0.44, 0.24, 0.10)}
         self.solid = {key: [] for key in self.colors}
         self.cuts = {key: [] for key in self.colors}
 
@@ -83,7 +85,7 @@ class Church:
 
     def window(self, x, y, z, a, w=0.6, h=1.7, trim=True, part="walls", depth=0.45):
         self.cuts[part].append(self._slot(x, y, z, a, w, h, depth))
-        self.solid["dark"].append(self._slot(x, y, z - 0.02, a, w + 0.04, h + 0.04, depth + 0.15, front=-depth + 0.08))
+        self.solid[self.pane].append(self._slot(x, y, z - 0.02, a, w + 0.04, h + 0.04, depth + 0.15, front=-depth + 0.08))
         if trim:
             e = 0.24
             self.solid["trim"].append(f"({self._slot(x, y, z + h * 0.35, a, w + 2 * e, h * 0.65 + e, 0.1, front=0.13)} | cut({self._slot(x, y, z - 1, a, w, h + 1, 0.5)}))")
@@ -147,11 +149,11 @@ class Church:
             cut = f" | cut(union([{', '.join(self.cuts[part])}]))" if self.cuts[part] else ""
             r, g, b = self.colors[part]
             shiny = "metallic=0.7,roughness=0.35" if part == "cross" else "roughness=0.92"
-            lines.append(f'{part} = _{part}_raw{cut} | mat("{part}",color=({r:.3f},{g:.3f},{b:.3f}),{shiny}) | flat()')
+            lines.append(f'{part} = _{part}_raw{cut} | mat("{self.masonry if part == 'walls' else part}",color=({r:.3f},{g:.3f},{b:.3f}),{shiny}) | flat()')
         return "\n".join(lines) + "\n"
 
 
 def rect(cx, cy, sx, sy):
     return lambda d: [(cx - sx / 2 - d, cy - sy / 2 - d), (cx + sx / 2 + d, cy - sy / 2 - d), (cx + sx / 2 + d, cy + sy / 2 + d), (cx - sx / 2 - d, cy + sy / 2 + d)]
 
-# Ինչ է անում այս ֆայլը. Sculta-ի սցենար գրող «Church» դասը. օգտագործում են churches.py-ը և churches_own.py-ը։
+# Ինչ է անում այս ֆայլը. Sculta-ի սցենար գրող «Church» դասը. օգտագործում են churches.py-ը, churches_own.py-ը, narekatsi.py-ը և hripsime.py-ը։

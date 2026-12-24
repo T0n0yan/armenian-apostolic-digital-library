@@ -4,7 +4,9 @@
 import math, os, subprocess, sys
 
 from church_kit import Church, n, p3, rad, rect
-from churches_own import etchmiadzin, narekatsi
+from churches_own import etchmiadzin
+from hripsime import hripsime
+from narekatsi import narekatsi
 from slim import slim
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -90,52 +92,6 @@ def mastara():
     c.facets(6.9, 8, 13.4, 1.0, 2.3)
     c.cone("roof", 7.6, 8, 17.1, 4.6)
     c.cross(0, 0, 21.7)
-    return c
-
-
-def hripsime():
-    c = Church((0.60, 0.42, 0.34), (0.50, 0.35, 0.29), roof=(0.44, 0.34, 0.29))
-    w, l = 17.8, 22.8
-    c.steps(rect(0, 0, w, l), 3)
-    c.box("walls", 0, 0, w, l, 0, 9)
-    c.box("trim", 0, 0, w + 0.4, l + 0.4, 8.7, 9.1)
-    c.solid["roof"].append(f"(extrude2d([{','.join(f'({n(x)},{n(y)})' for x, y in rect(0, 0, w + 0.8, l + 0.8)(0))}],9.1,9.5))")
-    c.solid["roof"].append(f"loft([(9.45,[{','.join(f'({n(x)},{n(y)})' for x, y in rect(0, 0, w + 0.7, l + 0.7)(0))}]),(11,[{','.join(f'({n(x)},{n(y)})' for x, y in rect(0, 0, 10, 12)(0))}])])")
-    for ax, size in (("x", w), ("y", l)):
-        c.box("walls", 0, 0, *((size - 0.02, 8) if ax == "x" else (8, size - 0.02)), 8.6, 11.4)
-        c.gable(0, 0, 8, size, 11.4, 2.3, ax)
-    for s, a in ((1, 0), (-1, 180)):  # խոր եռանկյուն խորշերը, ամեն կողմում երկուական
-        for y in (-5.6, 5.6):
-            c.niche(s * w / 2, y, a, 2.5, 7.4, 2.3, 0.2)
-        c.window(s * w / 2, 0, 4.6, a, 0.9, 2.5)
-        c.window(s * w / 2, 0, 9.6, a, 0.7, 1.7)
-        for y in (-9.4, 9.4):
-            c.window(s * w / 2, y, 4, a, 0.65, 1.7)
-    for s, a in ((1, 90), (-1, -90)):
-        for x in (-4.9, 4.9):
-            c.niche(x, s * l / 2, a, 2.3, 7.2, 2.1, 0.2)
-        c.window(0, s * l / 2, 9.6, a, 0.7, 1.7)
-    c.window(0, l / 2, 4.6, 90, 0.9, 2.5)
-    c.box("walls", 0, 0, 12.4, 12.4, 10.5, 13.4)
-    c.box("trim", 0, 0, 12.7, 12.7, 13.1, 13.5)
-    c.drum("walls", 6.1, 16, 13.4, 18.2)
-    c.drum("trim", 6.35, 16, 17.9, 18.4)
-    c.facets(6.1, 16, 14.7, 0.75, 2.2, every=2, blind=(1.5, 3.4))
-    c.cone("roof", 6.75, 16, 18.35, 5.4)
-    c.cross(0, 0, 23.7, 1.8)
-    for x in (-1, 1):  # թմբուկի չորս փոքր աշտարակները
-        for y in (-1, 1):
-            c.drum("trim", 1.0, 12, 13, 16.4, x * 5.3, y * 5.3)
-            c.cone("roof", 1.2, 12, 16.35, 1.4, x * 5.3, y * 5.3)
-    # արևմտյան զանգակատուն-գավիթը (1790)
-    y = -l / 2 - 2.6
-    c.box("base", 0, y, 6.2, 6, -0.9, 0.05)
-    c.box("walls", 0, y, 5.4, 5.3, 0, 6.4)
-    for a, x, yy in ((-90, 0, y - 2.65), (0, 2.7, y), (180, -2.7, y)):
-        c.cuts["walls"].append(c._slot(x, yy, -0.2, a, 2.9, 4.9, 2))
-        c.solid["dark"].append(c._slot(x, yy, 0.04, a, 2.88, 4.6, 2.2, front=-1.8))
-    c.box("trim", 0, y, 5.8, 5.6, 6.1, 6.55)
-    c.belfry(0, y, 7, 1.8, 6, 3, 2.6)
     return c
 
 

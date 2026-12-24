@@ -3,30 +3,31 @@ export type Spot = readonly [number, number, number];
 export type ChurchType = {
   id: string;
   name: string;
+  /** Քաղաքը, եթե նույն անունով ուրիշ եկեղեցիներ էլ կան։ */
+  where?: string;
   /** Ինչ բառով է նշված «Եկեղեցիների տեսակները» տեքստում (տեսակի տողը գտնելու համար)։ */
   word: string;
-  /** Ներսի մոդելը (templates.ts-ի id-ն). `own`՝ հենց այս եկեղեցունն է, այլապես՝ ընդհանուր օրինակ։ */
-  inside: string;
-  own?: boolean;
   /** Այսօր կանգուն չէ. մոդելը ենթադրական ամբողջականն է։ */
   rebuilt?: boolean;
-  /** Որ մասերն են ցույց տրվում այս եկեղեցու տակ (ուղեցույցի բլոկների id-ներ)։ */
-  parts: readonly string[];
-  /** Դրսից երևացող մասերի տեղը։ */
+  /** Դրսից երևացող մասերը (ուղեցույցի բլոկների id-ներ) և նրանց տեղը։ */
   outside: Readonly<Record<string, Spot>>;
 };
 
-/** Ընդհանուր ներսի մոդելի մասերը։ */
-const USUAL = ["altar", "bema", "curtain", "dask", "atyan", "nave", "sacristy", "font", "dome"];
-
-/** Նոր եկեղեցի ավելացնելը՝ մեկ տող այստեղ, մեկ GLB (scripts/church3d) և, եթե կա, իր ներսը (templates.ts)։ */
+/** Դրսի տեսքերը։ Նոր եկեղեցի ավելացնելը՝ մեկ տող այստեղ և մեկ GLB (scripts/church3d)։ */
 export const CHURCH_TYPES: readonly ChurchType[] = [
-  { id: "etchmiadzin", name: "Մայր Տաճար", word: "Մայր Տաճար", inside: "etchmiadzin", own: true, parts: ["altar", "bema", "curtain", "dask", "atyan", "nave", "dome", "belfry"], outside: { dome: [0, 0, 23], belfry: [0, -18.1, 15] } },
-  { id: "narekatsi", name: "Սուրբ Գրիգոր Նարեկացի", word: "Բազիլիկ՝", inside: "surb-grigor", own: true, parts: ["altar", "bema", "curtain", "nave", "sacristy", "belfry"], outside: { belfry: [8, -1.4, 9] } },
-  { id: "gayane", name: "Սուրբ Գայանե", word: "Գայանե", inside: "cross-domed", parts: [...USUAL, "narthex"], outside: { dome: [0, 0, 19], narthex: [0, -15, 4] } },
-  { id: "hripsime", name: "Սուրբ Հռիփսիմե", word: "Հռիփսիմե", inside: "cross-domed", parts: [...USUAL, "belfry"], outside: { dome: [0, 0, 19], belfry: [0, -14, 9] } },
-  { id: "mastara", name: "Մաստարա", word: "Մաստարա", inside: "cross-domed", parts: USUAL, outside: { dome: [0, 0, 17] } },
-  { id: "zvartnots", name: "Զվարթնոց", word: "Զվարթնոց", inside: "cross-domed", rebuilt: true, parts: USUAL, outside: { dome: [0, 0, 32] } },
+  { id: "etchmiadzin", name: "Մայր Տաճար", word: "Մայր Տաճար", outside: { dome: [0, 0, 23], belfry: [0, -18.1, 15] } },
+  { id: "narekatsi", name: "Սուրբ Գրիգոր Նարեկացի", where: "Արմավիր", word: "Բազիլիկ՝", outside: { belfry: [10.1, 2.6, 9.5] } },
+  { id: "gayane", name: "Սուրբ Գայանե", word: "Գայանե", outside: { dome: [0, 0, 19], narthex: [0, -15, 4] } },
+  { id: "hripsime", name: "Սուրբ Հռիփսիմե", word: "Հռիփսիմե", outside: { dome: [0, 0, 18.5], belfry: [0, -14.2, 8] } },
+  { id: "mastara", name: "Մաստարա", word: "Մաստարա", outside: { dome: [0, 0, 17] } },
+  { id: "zvartnots", name: "Զվարթնոց", word: "Զվարթնոց", rebuilt: true, outside: { dome: [0, 0, 32] } },
 ];
 
-// Ինչ է անում այս ֆայլը. «Եկեղեցու կառուցվածքը» էջի եկեղեցիների ցանկը. կարդում են guide-stage.tsx-ը և app/church-v3/structure.tsx-ը։
+/**
+ * Ներսը մեկ ընդհանուր օրինակ է՝ ծանոթության համար, ոչ մի իրական եկեղեցու չի պատկանում (տիրոջ որոշում, 2026-12-25)։
+ * `INSIDE_MODEL`՝ ձևանմուշը (templates.ts), `INSIDE_PARTS`՝ որ մասերն են երևում։
+ */
+export const INSIDE_MODEL = "cross-domed";
+export const INSIDE_PARTS: readonly string[] = ["altar", "bema", "curtain", "dask", "atyan", "nave", "dome", "sacristy", "font", "narthex"];
+
+// Ինչ է անում այս ֆայլը. «Եկեղեցու կառուցվածքը» էջի եկեղեցիները (դրսից) և ընդհանուր ներսը. կարդում են guide-stage.tsx-ը և app/church-v3/structure.tsx-ը։

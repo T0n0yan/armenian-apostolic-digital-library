@@ -1,5 +1,4 @@
-"""Եկեղեցիներ, որոնց ներսն էլ ունենք (app/church3d/templates.ts)՝ Մայր Տաճար և Վանաձորի Սուրբ Գրիգոր Նարեկացի։
-Մայր Տաճարը՝ լուսանկարներից (2026-12-24). չափերը մոտավոր են, քանդակները պարզեցված։"""
+"""Մայր Տաճարը՝ լուսանկարներից (2026-12-24). չափերը մոտավոր են, քանդակները պարզեցված։"""
 import math
 
 from church_kit import Church, n, rad
@@ -114,45 +113,4 @@ def etchmiadzin():
     return c
 
 
-def narekatsi():
-    """Վանաձորի Սուրբ Գրիգոր Նարեկացի. եռանավ բազիլիկ՝ սև և նարնջագույն տուֆի շարքերով (տիրոջ լուսանկարներից, 2026-11-27)։"""
-    c = Church((0.62, 0.42, 0.26), (0.24, 0.22, 0.21), roof=(0.62, 0.26, 0.17))
-    c.colors["checker"] = (0.93, 0.93, 0.93)
-    c.solid["checker"], c.cuts["checker"] = [], []
-    w, l, cy, wall = 12.8, 20, -2, 7.4
-    c.box("base", 0, cy, w + 0.5, l + 0.5, -0.5, 0.7)
-    c.box("checker", 0, cy, w, l, 0, wall)
-    c.box("trim", 0, cy, w + 0.4, l + 0.4, wall - 0.3, wall)
-    c.gable(0, cy, w, l, wall, 3.2, "y", 0.45, 0.3, "checker")
-    # արևելյան բարձր մասը՝ խորանի վրա
-    east = cy + l / 2 + 2
-    c.box("base", 0, east, 14.1, 4.7, -0.5, 0.7)
-    c.box("checker", 0, east, 13.6, 4.2, 0, 8.4)
-    c.box("trim", 0, east, 14, 4.6, 8.1, 8.4)
-    c.gable(0, east, 4.2, 13.6, 8.4, 3.4, "x", 0.4, 0.3, "checker")
-    c.window(0, east + 2.1, 5.2, 90, 0.7, 1.6, True, "checker")
-    for side, a in ((1, 0), (-1, 180)):
-        for k in range(4):
-            y = cy - 6.6 + 4.4 * k
-            if side > 0 and abs(y + 1.4) < 2:  # այստեղ զանգակատունն է
-                continue
-            c.window(side * w / 2, y, 3.5, a, 0.9, 1.9, True, "checker")
-    front = cy - l / 2
-    c.door(0, front, -90, 2, 3.3, 0.05, "checker")
-    for x in (-4.4, 4.4):
-        c.window(x, front, 4, -90, 0.7, 1.6, True, "checker")
-    c.round(0, front, 7.9, -90, 0.6, "checker")
-    c.cross(0, front + 0.3, wall + 3.6, 1.2)
-    # հարավային զանգակատուն-մուտքը
-    x, y, t = 8.0, -1.4, 3.6
-    c.box("base", x, y, t + 0.4, t + 0.4, -0.5, 0.3)
-    c.box("checker", x, y, t, t, 0, 8)
-    for a, px, py in ((0, x + t / 2, y), (90, x, y + t / 2), (-90, x, y - t / 2)):
-        c.cuts["checker"].append(c._slot(px, py, 0.3, a, 1.9, 3.7, 1.2))
-        c.solid["dark"].append(c._slot(px, py, 0.32, a, 1.88, 3.66, 1.3, front=-1.0))
-    c.box("trim", x, y, t + 0.4, t + 0.4, 7.7, 8.1)
-    c.belfry(x, y, 8.5, 1.5, 8, 2.6, 2.1)
-    return c
-
-
-# Ինչ է անում այս ֆայլը. Մայր Տաճարի և Նարեկացու դրսի ձևը. կառուցում է churches.py-ը։
+# Ինչ է անում այս ֆայլը. Մայր Տաճարի դրսի ձևը. կառուցում է churches.py-ը։
