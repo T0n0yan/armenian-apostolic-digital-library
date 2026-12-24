@@ -4,7 +4,7 @@
 body:has(.v3) { background: none; }
 .v3::before { content: ""; position: fixed; inset: 0 0 auto; z-index: -2; height: 100lvh; background: var(--body-background); pointer-events: none; }
 html:not([data-tg-fullscreen="true"]) body:has(.v3)::before { bottom: auto; height: 100lvh; }
-.v3 { --field-edge: 1px solid color-mix(in srgb, var(--gold) 34%, transparent); --side: 16px; --wide: var(--side); --top: var(--tg-inset-top, env(safe-area-inset-top, 0px)); --head: 17px; --title: var(--ink); min-height: 100dvh; color: var(--ink); }
+.v3 { --field-bg: linear-gradient(var(--card-bg) 0 0), var(--card-bg); --side: 16px; --wide: var(--side); --top: var(--tg-inset-top, env(safe-area-inset-top, 0px)); --head: 17px; --title: var(--ink); min-height: 100dvh; color: var(--ink); }
 @media (min-width: 560px) { .v3 { --side: 30px; --head: 44px; } }
 @media (min-width: 960px) { .v3 { --side: calc(50vw - 428px); --head: 50px; } }
 @media (min-width: 960px) { .v3 { --wide: 30px; } }
@@ -58,13 +58,13 @@ html:not([data-tg-fullscreen="true"]) body:has(.v3)::before { bottom: auto; heig
 /* Կայքի ոսկեգույն գլխավոր կոճակը */
 .v3-go { display: inline-flex; min-height: 2.875rem; align-items: center; gap: .5rem; padding: 0 1.15rem; border-radius: var(--radius-button); background: linear-gradient(135deg, #e2c27e, #b07d2e); color: #2a1708; font-size: .9375rem; font-weight: 700; text-decoration: none; white-space: nowrap; }
 .v3-go svg { width: 1.1rem; height: 1.1rem; transition: transform .2s ease-in-out; }
-.v3-when { border: var(--field-edge); background: var(--card-bg); min-height: 2.875rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.v3-when { border: 0; background: var(--field-bg); min-height: 2.875rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
 
 /* Էջի սկիզբ. canvas-ով նկարված վերնագիրը իսկական h1-ի վրա (title.tsx) */
 .v3-painted { position: relative; }
 .v3-painted canvas { position: absolute; pointer-events: none; }
 /* Սլայդի նկարը, երբ սարքը WebGL չունի (placeholder.ts) */
-.v3-picture { display: block; box-sizing: border-box; border: 1.5px solid color-mix(in srgb, var(--gold-bright) 42%, transparent); border-radius: var(--radius-card); object-fit: cover; }
+.v3-picture { display: block; border-radius: var(--round); object-fit: cover; }
 
 /* Ցանկի էջի սկիզբը. նկարը եզրից եզր է և ներքևում մարում է (տիրոջ ընտրած տեսքը, 2026-12-24), վերնագիրը դրա վրա է */
 .v3-hero { position: relative; padding: var(--ht, 20rem) var(--wide) 0; }

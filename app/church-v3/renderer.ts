@@ -45,7 +45,7 @@ export function createRenderer(canvas: HTMLCanvasElement, paint: (id: ArtId) => 
   }
 
   function setup() {
-    const first = build(PLANE_VERTEX, PLANE_FRAGMENT, ["uMatrix", "uSize", "uBow", "uFit", "uColor", "uAlpha", "uFocus", "uLight", "uReach", "uPointer", "uRadius", "uShade", "uCrop", "uFade", "uEdge", "uRim"]);
+    const first = build(PLANE_VERTEX, PLANE_FRAGMENT, ["uMatrix", "uSize", "uBow", "uFit", "uColor", "uAlpha", "uFocus", "uLight", "uReach", "uPointer", "uRadius", "uShade", "uCrop", "uFade", "uEdge"]);
     const second = build(LABEL_VERTEX, LABEL_FRAGMENT, ["uBox", "uTint", "uAlpha"]);
     if (!first || !second) return false;
     glass = createGlass(gl, build, (COLUMNS + 1) * 2);
@@ -128,7 +128,6 @@ export function createRenderer(canvas: HTMLCanvasElement, paint: (id: ArtId) => 
       gl.uniform1f(planes.at.uFit, plane.fit);
       gl.uniform1f(planes.at.uShade, plane.shade);
       gl.uniform1f(planes.at.uFade, plane.fade);
-      gl.uniform3f(planes.at.uRim, ...plane.rim);
       gl.uniform3f(planes.at.uEdge, layout.hero.fade.down, layout.hero.fade.side, layout.hero.fade.top);
       gl.uniform1f(planes.at.uColor, plane.color);
       gl.uniform1f(planes.at.uAlpha, plane.alpha);
