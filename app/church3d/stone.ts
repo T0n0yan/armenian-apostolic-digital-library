@@ -30,7 +30,7 @@ export function wrapStone(geometry: BufferGeometry) {
 }
 
 /** Մուգ քարերի մասը և գույնը (պատի գույնի համեմատ)։ */
-const DARK = { mixed: { share: 0.3, tint: [0.85, 0.87, 0.9] }, patch: { share: 0.42, tint: [0.72, 0.8, 0.86] } } as const;
+const DARK = { mixed: { share: 0.3, tint: [0.85, 0.87, 0.9] }, patch: { share: 0.36, tint: [0.84, 0.89, 0.93] } } as const;
 
 /** Քարաշարի (պատ) և սալածածկի (տանիք) նկարը՝ բաց գույնով. իսկական գույնը տալիս է մոդելը։ `repeat`՝ խառը քարերի նկարը երկու անգամ մեծ կտոր է, որ կրկնությունը չերևա։ */
 export function drawStone(kind: StoneKind) {

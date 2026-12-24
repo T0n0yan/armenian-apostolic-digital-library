@@ -97,7 +97,7 @@ def tower(c):
 
 def narekatsi():
     c = Church((0.76, 0.43, 0.29), (0.70, 0.40, 0.27), roof=(0.66, 0.43, 0.35), masonry="patch", pane="glass")
-    c.colors.update(base=(0.52, 0.53, 0.55), portal=(0.70, 0.63, 0.61), carved=(0.80, 0.73, 0.69), khach=(0.70, 0.36, 0.24), wood=(0.58, 0.34, 0.16), panel=(0.36, 0.19, 0.09), eave=(0.36, 0.13, 0.10), cross=(0.42, 0.38, 0.35))
+    c.colors.update(base=(0.52, 0.53, 0.55), portal=(0.70, 0.63, 0.61), carved=(0.80, 0.73, 0.69), khach=(0.64, 0.38, 0.28), wood=(0.58, 0.34, 0.16), panel=(0.36, 0.19, 0.09), eave=(0.36, 0.13, 0.10), cross=(0.60, 0.55, 0.48))
     for part in ("portal", "eave", "carved", "khach", "panel"):
         c.solid[part], c.cuts[part] = [], []
     c.box("walls", 0, 0, W, L, 0, EAVE)
