@@ -49,7 +49,7 @@ export default function About() {
         <section className={panel}>
           <h2 className={heading}>Նկարների հեղինակները</h2>
           <p className="m-0">
-            «Կարգեր և վարքեր» բաժնի մանրանկարները՝ «Խաչից իջեցում և թաղում», «Հինգ հազարի կերակրումը», «Տեառնընդառաջ» (հատվածներ)։
+            «Կարգեր և վարքեր» բաժնի մանրանկարները՝ «Խաչից իջեցում և թաղում», «Տեառնընդառաջ» (հատվածներ)։
             Թորոս Ռոսլին, Ավետարան, 1262 թ.։ Ուոլթերս թանգարան, Բալթիմոր (W.539),{" "}
             <a className="text-gold-bright" href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noreferrer">CC BY 3.0</a>։
           </p>

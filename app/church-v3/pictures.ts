@@ -12,7 +12,7 @@ import type { ChurchSectionKey } from "../data/church-sections";
 
 /** `night`՝ նույն նկարը մութ թեմայի համար։ */
 type Picture = { src: string; night?: string };
-/** Լայնությունը 1200 է, երևում է մեջտեղի 742 px բարձրությունը (PICTURE, layout.ts)։ Գիշերային տարբերակ ունեցողները տիրոջ նկարներն են (2026-12-24), մնացածը՝ Ռոսլինի մանրանկարներ (աղբյուրը՝ routes/about.tsx, CC BY-ի պահանջն է)։ */
+/** Լայնությունը 1200 է, երևում է մեջտեղի 742 px բարձրությունը (PICTURE, layout.ts)։ «rites» և «conduct»՝ Ռոսլինի մանրանկարներ (աղբյուրը՝ routes/about.tsx, CC BY-ի պահանջն է), մնացածը՝ տիրոջ նկարները։ */
 const PICTURES: Record<ChurchSectionKey, Picture> = {
   sacraments: { src: sacraments, night: sacramentsNight },
   rites: { src: rites },
