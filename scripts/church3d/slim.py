@@ -38,8 +38,9 @@ def slim(path):
             small = len(place) < 65535
             part["attributes"] = {"POSITION": write(list(place), "3f", "VEC3", FLOAT, 34962, min=low, max=high)}
             part["indices"] = write(order, "H" if small else "I", "SCALAR", U16 if small else U32, 34963)
-    for node in doc["nodes"]:
-        node.pop("extras", None)
+    # Sculta-ն իր նշումներն է գրում ֆայլում (`extras`), կայքին դրանք պետք չեն
+    for item in [doc, *doc["nodes"], *doc["meshes"], *(part for mesh in doc["meshes"] for part in mesh["primitives"])]:
+        item.pop("extras", None)
     doc.update(accessors=accessors, bufferViews=views, buffers=[{"byteLength": len(out)}])
     text = json.dumps(doc, ensure_ascii=False, separators=(",", ":")).encode()
     text += b" " * (-len(text) % 4)

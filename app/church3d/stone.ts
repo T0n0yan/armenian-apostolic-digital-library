@@ -1,6 +1,13 @@
 import type { BufferGeometry } from "three";
 
-export type StoneKind = "wall" | "roof" | "checker";
+/** `mixed`՝ մեկ-մեկ մուգ քարերով (Հռիփսիմե), `patch`՝ շատ մեղմ «շախմատ», նարնջագույն և մուգ տուֆ (Նարեկացի, Արմավիր)։ */
+export type StoneKind = "wall" | "roof" | "mixed" | "patch";
+
+/** Մոդելի մասի անունից (scripts/church3d) նրա քարաշարը, կամ null՝ հարթ գույն։ */
+export function stoneOf(name: string): StoneKind | null {
+  if (name === "mixed" || name === "patch") return name;
+  return /walls|tower|trim|base|portal/u.test(name) ? "wall" : /roof/u.test(name) ? "roof" : null;
+}
 
 /** Պատի մեկ կտորը (մետր), որի վրա տեղավորվում է քարաշարի նկարը։ */
 const TILE = 4.8;
@@ -22,40 +29,38 @@ export function wrapStone(geometry: BufferGeometry) {
   return flat;
 }
 
-/** Քարաշարի (պատ) և սալածածկի (տանիք) նկարը՝ բաց գույնով. իսկական գույնը տալիս է մոդելը։ */
+/** Մուգ քարերի մասը և գույնը (պատի գույնի համեմատ)։ */
+const DARK = { mixed: { share: 0.3, tint: [0.85, 0.87, 0.9] }, patch: { share: 0.42, tint: [0.72, 0.8, 0.86] } } as const;
+
+/** Քարաշարի (պատ) և սալածածկի (տանիք) նկարը՝ բաց գույնով. իսկական գույնը տալիս է մոդելը։ `repeat`՝ խառը քարերի նկարը երկու անգամ մեծ կտոր է, որ կրկնությունը չերևա։ */
 export function drawStone(kind: StoneKind) {
+  const dark = kind === "mixed" || kind === "patch" ? DARK[kind] : null;
+  const full = dark ? 1024 : 512;
   const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = 512;
+  canvas.width = canvas.height = full;
   const ctx = canvas.getContext("2d")!;
   // Նույն նկարը ամեն անգամ՝ պարզ կեղծ պատահական թվերով
   let seed = kind === "roof" ? 19 : 7;
   const next = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const rows = kind === "roof" ? 10 : 8;
-  const tall = 512 / rows;
+  const tall = kind === "roof" ? 51.2 : 64, wide = kind === "roof" ? 64 : 128;
   ctx.fillStyle = kind === "roof" ? "#a49a94" : "#b9ada4";
-  ctx.fillRect(0, 0, 512, 512);
-  for (let row = 0; row < rows; row++) {
-    const count = kind === "wall" ? 4 : 8;
-    const wide = 512 / count;
-    const shift = row % 2 && kind !== "checker" ? wide / 2 : 0;
-    for (let k = 0; k < count; k++) {
+  ctx.fillRect(0, 0, full, full);
+  for (let row = 0; row < Math.round(full / tall); row++) {
+    const shift = row % 2 ? wide / 2 : 0;
+    for (let k = 0; k < full / wide; k++) {
       const light = 222 + next() * 33, warm = next() * 10;
-      // «Շախմատ»՝ սև և նարնջագույն տուֆ (Նարեկացի, Վանաձոր)
-      const [r, g, b] = kind !== "checker" ? [light, light - warm, light - warm * 1.6] : (row + k) % 2 ? [light * 0.3, light * 0.28, light * 0.27] : [light * 0.88, light * 0.6, light * 0.36];
-      const style = `rgb(${r} ${g} ${b})`;
+      const [r, g, b] = dark && next() < dark.share ? dark.tint : [1, 1, 1];
       const gap = kind === "roof" ? 2.4 : 1.6;
-      for (const x of [k * wide + shift, k * wide + shift - 512]) {
-        ctx.fillStyle = style;
-        ctx.fillRect(x + gap / 2, row * tall + gap / 2, wide - gap, tall - gap);
-      }
+      ctx.fillStyle = `rgb(${light * r} ${(light - warm) * g} ${(light - warm * 1.6) * b})`;
+      for (const x of [k * wide + shift, k * wide + shift - full]) ctx.fillRect(x + gap / 2, row * tall + gap / 2, wide - gap, tall - gap);
     }
   }
-  for (let k = 0; k < 2600; k++) {
+  for (let k = 0; k < 2600 * (full / 512) ** 2; k++) {
     ctx.fillStyle = next() > 0.5 ? "rgb(255 255 255 / 7%)" : "rgb(60 30 10 / 8%)";
     const size = 1 + next() * 5;
-    ctx.fillRect(next() * 512, next() * 512, size, size);
+    ctx.fillRect(next() * full, next() * full, size, size);
   }
-  return canvas;
+  return { canvas, repeat: 512 / full };
 }
 
-// Ինչ է անում այս ֆայլը. նկարում է քարաշարի հյուսվածքը եկեղեցիների մոդելների համար. կանչում է types-viewer.ts-ը։
+// Ինչ է անում այս ֆայլը. նկարում է քարաշարի հյուսվածքը եկեղեցիների մոդելների համար. կանչում է types-models.ts-ը։
