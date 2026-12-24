@@ -35,8 +35,8 @@ export type Layout = {
   titles: { deck: { size: number; width: number }; page: { size: number; width: number } };
   /** Ցանկի էջի նկարը՝ էջի վերևում, եզրից եզր, ներքևում մարող (`title`՝ վերնագրի վերևի եզրը, նկարի վրա)։ */
   hero: Box & { title: number; fade: Fade };
-  /** Թեմայի էջի վերնագրի վերևի եզրը (նկար չկա, միանգամից վերնագիրն է)։ */
-  read: number;
+  /** Թեմայի էջի վերնագրի վերևի եզրը. `plain`՝ առանց նկարի, `face`՝ հեռախոսում նկարի մարող մասի վրա, `art`՝ նկարի բարձրությունը (0՝ համակարգչում նկար չկա)։ */
+  read: { plain: number; face: number; art: number };
 };
 
 /** Սլայդի մեկ կանոնը (docs/DESIGN.md). կոճակների և որոնման կլորացումը 16 է, ապակու չորս կողմի լուսանցքը նույնն է,
@@ -137,7 +137,9 @@ export function layoutFor(width: number, height: number, rem = 16, head = 17, fo
     title: Math.max(top + rem, upright ? heroTop + heroHeight - rem * 0.5 : heroHeight - rem * (low ? 8.6 : 6.5)),
     fade: { down: upright ? 0.66 : low ? 0.3 : 0.55, side: upright ? 0 : 0.24, top: heroTop > 0 ? 0.2 : 0 },
   };
-  const read = top + rem * (upright ? 0.75 : 1.75);
+  const plain = top + rem * (upright ? 0.75 : 1.75);
+  const art = upright ? Math.min(width * 0.56, 320) : 0; // նույնը՝ read.css
+  const read = { plain, art, face: art ? Math.max(plain, heroTop + art - rem * 2.25) : plain };
 
   // Էջերի վերնագիրը
   const old = Math.min(width * 0.46, (height * (height < 520 ? 0.52 : 0.62)) / ratio, 640);
@@ -166,6 +168,10 @@ export function titleStyle({ titles, width, side }: Layout, at: "deck" | "list" 
   const { size, width: room } = at === "deck" ? titles.deck : titles.page;
   return { size, width: at === "topic" ? width - side * 2 : room, spacing: size * -0.015, lineHeight: size * (at === "deck" ? 1.2 : 1.12) };
 }
+
+/** Այս էջերում վերնագրից հետո միանգամից 3D-ն կամ օրացույցն է, նկար չի դրվում։ */
+const BARE = ["/church/structure", "/church/symbols", "/church/calendar"];
+export const hasFace = (to: string) => !BARE.includes(to);
 
 /** Մեկ սլայդի չափը սքռոլի միավորներով (wheel.ts). որքան լայն է էկրանը, այնքան նկարներն իրարից հեռու են։ */
 export const wheelStep = ({ width, height }: Layout) => clamp((0.5 * width) / height, 0.6, 1.2);

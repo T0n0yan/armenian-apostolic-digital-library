@@ -1,5 +1,6 @@
 import { tidyTitle, type GuideMore } from "../utils/guide-more";
 import type { GuideBlock } from "../utils/guides";
+import type { GroupKey } from "./groups";
 
 /** Որ վերնագրով մասն է արդեն պատասխանում նույն հարցին. այդ դեպքում կարճ տարբերակը էջում չի կրկնվում։ */
 const SAME: Record<"text" | "prepare" | "steps" | "why", RegExp> = {
@@ -9,13 +10,21 @@ const SAME: Record<"text" | "prepare" | "steps" | "why", RegExp> = {
   why: /^Ինչո՞ւ (?:և|է պետք)|^Աստվածաշնչում/u,
 };
 
-export type DetailPart = { id: string; title: string; text: string } | { id: string; title: string; own: Partial<GuideBlock> };
+/** Երկար մասերից որոնք են գործնական. դրանք «Ինչ անել» բաժնում են (groups.ts)։ */
+const DOING = /^Երեք քայլը$|^Ի՞նչ է պետք|^Ո՞վ կարող է|^Որքա՞ն հաճախ/u;
+
+type Named = { id: string; title: string; group?: GroupKey };
+/** `verse`՝ Աստվածաշնչի խոսքերի մասը, ունի իր կամարը (tabs.css)։ */
+export type DetailPart = (Named & { text: string; verse?: boolean }) | (Named & { own: Partial<GuideBlock> });
 
 /** Խորհրդի կամ կարգի էջի մասերը. ամեն բան գրված է մեկ անգամ (տիրոջ որոշում, 2026-12-23)։ */
 export function detailParts(block: GuideBlock, more: GuideMore): DetailPart[] {
-  const long = more.sections.map((section, index): DetailPart => ({ id: `part-${index}`, title: tidyTitle(section.title) || "Մանրամասն", text: section.text }));
+  const long = more.sections.map((section, index): DetailPart => {
+    const title = tidyTitle(section.title) || "Մանրամասն";
+    return { id: `part-${index}`, title, text: section.text, group: DOING.test(title) ? "do" : undefined, verse: title.startsWith("Աստվածաշնչում") || undefined };
+  });
   const told = (key: keyof typeof SAME) => long.some((part) => SAME[key].test(part.title));
-  const short = (key: keyof typeof SAME, title: string, own: Partial<GuideBlock>): DetailPart[] => block[key] && !told(key) ? [{ id: key, title, own }] : [];
+  const short = (key: keyof typeof SAME, title: string, own: Partial<GuideBlock>): DetailPart[] => block[key] && !told(key) ? [{ id: key, title, own, group: key === "prepare" || key === "steps" ? "do" : undefined }] : [];
   const what = long.findIndex((part) => SAME.text.test(part.title));
   return [
     ...(what >= 0 ? [long[what]] : short("text", "Ի՞նչ է", { text: block.text })),

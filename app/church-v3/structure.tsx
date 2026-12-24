@@ -7,7 +7,9 @@ import { useLocation } from "react-router";
 import { hashId } from "../utils/hash-id";
 import { onSummaryClick } from "../utils/smooth-details";
 import { textParts } from "../utils/text-parts";
-import { SectionCard, type Section } from "./columns";
+import { untilFound } from "../utils/until-found";
+import { SectionCard } from "./columns";
+import type { Section } from "./groups";
 import "./structure.css";
 
 type Part = { id: string; name: string };
@@ -26,9 +28,6 @@ const SIDES = [
   { inside: false, icon: ChurchIcon, title: "Եկեղեցիները դրսից", text: "Ընտրեք, թե որը" },
   { inside: true, icon: DoorOpen, title: "Եկեղեցու ներսը", text: "Մեկ ընդհանուր օրինակ" },
 ];
-
-/** Թաքնված մասը մնում է էջում. գտնում են Google-ը և բրաուզերի որոնումը (`until-found`)։ */
-const veil = (on: boolean) => (on ? { hidden: "until-found" as unknown as boolean } : {});
 
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
@@ -111,7 +110,7 @@ export function Structure({ sections, typesText, summary, after }: { sections: S
     </div>
     {CHURCHES.map((item) => {
       const { kind, about } = kindOf(item, lines);
-      return <div key={item.id} data-church={item.id} {...veil(inside || item !== church || part !== null)}>
+      return <div key={item.id} data-church={item.id} {...untilFound(inside || item !== church || part !== null)}>
         <SectionCard section={{ id: `church-${item.id}`, title: item.where ? `${item.name} (${item.where})` : item.name, name: item.name, body: <>
           {kind ? <h3 className="v3-sub">{kind}</h3> : null}
           {about ? <p className="reading-body m-0 text-ink">{about}</p> : null}
@@ -119,12 +118,12 @@ export function Structure({ sections, typesText, summary, after }: { sections: S
         </> }} />
       </div>;
     })}
-    <div data-inside="on" {...veil(!inside || part !== null)}>
+    <div data-inside="on" {...untilFound(!inside || part !== null)}>
       <SectionCard section={{ id: "church-inside", title: "Եկեղեցու ներսը", name: "Եկեղեցու ներսը", body: <p className="reading-body m-0 text-ink">
         Սա որևէ իրական եկեղեցու ներսը չէ, այլ ընդհանուր օրինակ, որ պարզ լինի՝ որն է խորանը, բեմը, նավը կամ գավիթը։ Սեղմեք մասի անունը, և այն կերևա մոդելի վրա՝ իր բացատրությամբ։ Իրական եկեղեցիներում չափերն ու դասավորությունը կարող են տարբեր լինել։
       </p> }} />
     </div>
-    {all.map((section) => <div key={section.id} data-part={section.id} {...veil(section.id !== part)}><SectionCard section={section} /></div>)}
+    {all.map((section) => <div key={section.id} data-part={section.id} {...untilFound(section.id !== part)}><SectionCard section={section} /></div>)}
     {types ? <details id="types" className="v3-types paper-card group">
       <summary onClick={onSummaryClick}><span>{types.title}</span><ChevronDown className="disclosure-chevron" aria-hidden="true" size={18} /></summary>
       <div>
