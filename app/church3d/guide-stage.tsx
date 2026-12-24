@@ -1,5 +1,5 @@
 // Եկեղեցու 3D պատուհանը «Եկեղեցու կառուցվածքը» էջում. ընտրված եկեղեցին՝ դրսից, ներսից և վերևից։
-import { useCallback, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { RotateCcw } from "lucide-react";
 import { canvasButton, FullscreenButton } from "./canvas-tools";
 import { INSIDE_SPOT, InsideStage, type InsideLook, type StageHandle } from "./inside-stage";
@@ -35,19 +35,20 @@ export function GuideStage({ church: id, parts, part, onPick, onWhole }: Props) 
   const [opened, setOpened] = useState({ outside: out, inside: out ? "" : id });
   if (out ? !opened.outside : opened.inside !== id) setOpened(out ? { ...opened, outside: true } : { ...opened, inside: id });
 
-  const free = useCallback((on: boolean) => { outside.current?.setFree(on); inside.current?.setFree(on); }, []);
+  /** Ամբողջ էկրանում երկու տեսքն էլ ազատ են, նաև նրանք, որ բացվում են հենց այնտեղ։ */
+  const [free, setFree] = useState(false);
   const again = () => { if (part) onWhole(); else (out ? outside : inside).current?.reset(); };
   const note = out ? (church.rebuilt ? "Պարզեցված մոդել, վերակազմված տեսքով" : "Պարզեցված մոդել") : church.own ? "Ներսը՝ պարզեցված մոդել" : "Ներսը՝ ընդհանուր օրինակ";
   return <div className="guide-stage" ref={root}>
-    {opened.outside ? <div className="guide-stage-view" hidden={!out}><TypesStage church={church} part={part} handle={outside} /></div> : null}
-    {opened.inside === id ? <div className="guide-stage-view" hidden={out}><InsideStage key={id} template={church.inside} parts={parts} part={part} look={out ? "walk" : look} shown={!out} handle={inside} onPick={onPick} /></div> : null}
+    {opened.outside ? <div className="guide-stage-view" hidden={!out}><TypesStage church={church} part={part} free={free} handle={outside} /></div> : null}
+    {opened.inside === id ? <div className="guide-stage-view" hidden={out}><InsideStage key={id} template={church.inside} parts={parts} part={part} look={out ? "walk" : look} shown={!out} free={free} handle={inside} onPick={onPick} /></div> : null}
     <p className="guide-stage-name" data-inside={!out || undefined}><b>{church.name}</b><span>{note}</span></p>
     <div className="guide-stage-look" role="group" aria-label="Տեսք">
       {LOOKS.map(([key, label]) => <button key={key} type="button" aria-pressed={look === key} onClick={() => setLook(key)}>{label}</button>)}
     </div>
     <div className="guide-stage-tools">
       <button type="button" className={canvasButton} onClick={again} aria-label="Ցույց տալ ամբողջ եկեղեցին" title="Ցույց տալ ամբողջ եկեղեցին"><RotateCcw aria-hidden="true" size={16} /></button>
-      <FullscreenButton target={root} onChange={free} />
+      <FullscreenButton target={root} onChange={setFree} />
     </div>
   </div>;
 }

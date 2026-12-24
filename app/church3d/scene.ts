@@ -8,10 +8,11 @@ import {
 } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { buildChurch, createMaterials } from "./build";
+import { watchContext, webglAvailable } from "./webgl";
 import { candleSlot, computeHotspots, defaultView, edgesOf, insidePolygon, modelBounds, pointOnEdge, polygonOf, type ChurchModel, type Hotspot, type Item, type Person, type Pt, type Role, type TourStep, type V3 } from "./model";
 
 /** «walk»՝ ներսում քայլել (աչքի բարձրությունից), «cutaway»՝ վերևից (առանց տանիքի), «outside»՝ դրսից։ */
-export { webglAvailable } from "./webgl";
+export { webglAvailable };
 export type ViewMode = "walk" | "cutaway" | "outside";
 
 export type ChurchScene = {
@@ -157,6 +158,8 @@ export function createChurchScene(host: HTMLElement, options: {
   spots?: Hotspot[];
   /** Տեսարանը տեքստի կողքին է. անիվը և մատի վեր-վար շարժումը ոլորում են էջը, մինչև setFree(true)։ */
   calm?: boolean;
+  /** Հեռախոսը ազատեց 3D-ի հիշողությունը և չվերադարձրեց (webgl.ts, watchContext)։ */
+  onStuck?: () => void;
   /** Առաջին անգամ քայլել/նայել է (հուշումը թաքցնելու համար)։ */
   onWalkStart?: () => void;
 }): ChurchScene {
@@ -833,6 +836,7 @@ export function createChurchScene(host: HTMLElement, options: {
   }
   resize();
   if (options.calm) setFree(false);
+  const unwatch = watchContext(canvas, requestRender, options.onStuck);
 
   return {
     fly,
@@ -887,6 +891,7 @@ export function createChurchScene(host: HTMLElement, options: {
       visibility.disconnect();
       document.removeEventListener("visibilitychange", updateLoop);
       observer.disconnect();
+      unwatch();
       candleBody.dispose();
       candleFlame.dispose();
       controls.dispose();
@@ -900,6 +905,7 @@ export function createChurchScene(host: HTMLElement, options: {
       people.dispose();
       texture.dispose();
       renderer.dispose();
+      renderer.forceContextLoss(); // հիշողությունը ազատվում է անմիջապես
       window.removeEventListener("pointermove", onDotMove);
       window.removeEventListener("pointerup", onDotEnd);
       window.removeEventListener("pointercancel", onDotEnd);
