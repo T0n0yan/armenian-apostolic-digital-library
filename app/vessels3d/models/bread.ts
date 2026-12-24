@@ -39,7 +39,7 @@ export async function buildBread(bench: Bench, id: "nshkhar" | "nshkhar-khachelu
     const t = Math.min(1, Math.max(0, (rim[Math.floor(((Math.atan2(y, x) / Math.PI + 1) / 2) * 719.99)] - Math.hypot(x, y)) / (width * 0.085)));
     return t * t * (3 - 2 * t);
   };
-  const seg = data.lift ? 360 : 220, segY = Math.round((seg * data.h) / data.w);
+  const seg = bench.segs(data.lift ? 360 : 224), segY = Math.round((seg * data.h) / data.w);
   const surface = (side: 1 | -1) => {
     const g = new PlaneGeometry(width, height, seg, segY);
     const p = g.attributes.position as BufferAttribute, uv = g.attributes.uv as BufferAttribute;

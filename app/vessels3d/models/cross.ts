@@ -33,7 +33,8 @@ export async function buildCross(bench: Bench) {
   // Ռելիեֆով երեսներ (առջև և հետև)՝ միայն թիթեղի հատվածը (բռնակից վեր)։
   const v0 = 1 - data.plateBottom / data.h;
   const plateH = data.plateBottom * scale, width = data.w * scale;
-  const geometry = new PlaneGeometry(width, plateH, 260, Math.round((260 * data.plateBottom) / data.w));
+  const seg = bench.segs(264);
+  const geometry = new PlaneGeometry(width, plateH, seg, Math.round((seg * data.plateBottom) / data.w));
   const puv = geometry.attributes.uv as BufferAttribute;
   for (let i = 0; i < puv.count; i++) puv.setY(i, v0 + puv.getY(i) * (1 - v0));
   disposables.push(geometry);

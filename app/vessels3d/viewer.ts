@@ -1,56 +1,61 @@
 // Եկեղեցական սպասքի 3D դիտիչ։ Մոդելները կառուցվում են իրական լուսանկարից.
 // կլոր իրերը՝ պտտման մարմին (պրոֆիլը՝ նկարի եզրագծից, մակերեսը՝ հենց լուսանկարը),
 // քշոցը՝ ռելիեֆով սկավառակ (խորության քարտեզից), խաչվառները՝ ծածանվող կտոր (models/)։
-import {
-  ACESFilmicToneMapping, Box3, Clock, Group, Mesh, MeshStandardMaterial, PerspectiveCamera, Scene, SRGBColorSpace, TextureLoader, Vector3, WebGLRenderer,
-  type Texture,
-} from "three";
+import { Box3, Clock, Group, Mesh, MeshStandardMaterial, PerspectiveCamera, Scene, Vector3, type Texture } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { returnEngine, takeEngine } from "./engine";
 import { freeLook } from "./free-look";
 import type { VesselId } from "./items";
 import type { Bench } from "./models/bench";
 import { buildVessel } from "./models/build";
 import { HEIGHT } from "./models/types";
+import { createPace } from "./pace";
+import { photoLoader } from "./photos";
+import { createGovernor, PRESETS, startLevel } from "./quality";
 import { createStudio } from "./studio";
 
+export { webglAvailable } from "./engine";
 export type VesselViewer = { dispose: () => void; setAutoRotate: (on: boolean) => void; reset: () => void; zoom: (by: number) => void; toggleLid?: () => boolean };
 
 /** Փորձարկման համար (դանդաղ բրաուզեր). իրական կայքում՝ 1։ */
 const DT_SCALE = (globalThis as { __dtScale?: number }).__dtScale ?? 1;
+const TOUCH = ["pointerdown", "pointermove", "wheel", "dblclick", "keydown"] as const;
 
-export function webglAvailable() {
-  try {
-    const canvas = document.createElement("canvas");
-    return Boolean(canvas.getContext("webgl2") || canvas.getContext("webgl"));
-  } catch {
-    return false;
-  }
-}
+type Events = {
+  /** Առարկան պատրաստ է և երևում է։ */
+  onReady: () => void;
+  /** Շատ թույլ հեռախոս. ինքնապտույտը կանգնեցվեց։ */
+  onStill: () => void;
+  /** 3D-ն ընդհատվեց (հեռախոսի հիշողությունը չհերիքեց)։ */
+  onLost: () => void;
+};
 
-
-export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: () => void): VesselViewer {
-  const renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.setClearColor(0x000000, 0);
-  renderer.outputColorSpace = SRGBColorSpace;
-  renderer.toneMapping = ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
-  renderer.domElement.className = "vessel-canvas";
+export function createVesselViewer(host: HTMLElement, id: VesselId, { onReady, onStill, onLost }: Events): VesselViewer {
+  const engine = takeEngine(), { renderer } = engine;
+  const pace = createPace(), wake = () => pace.wake(performance.now());
+  const governor = createGovernor(startLevel(renderer), (level) => {
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, PRESETS[level].ratio)); resize();
+    if (level < 2) studio.freezeShadow();
+    if (level === 0) { controls.autoRotate = false; onStill(); }
+  });
+  const preset = PRESETS[governor.level];
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, preset.ratio));
+  renderer.clear();
   host.appendChild(renderer.domElement);
 
   const scene = new Scene();
   const camera = new PerspectiveCamera(32, 1, 0.02, 60);
-  const studio = createStudio(renderer, scene, camera);
+  const studio = createStudio(renderer, scene, camera, engine.room, preset.shadow);
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
-  controls.autoRotate = true;
+  controls.autoRotate = governor.level > 0;
+  if (!controls.autoRotate) onStill();
   controls.autoRotateSpeed = 1.1;
   controls.rotateSpeed = 0.7; renderer.domElement.style.touchAction = ""; // OrbitControls-ի «none»-ը հանում ենք. էջում ուղղահայաց սահեցնելը ոլորում է էջը (CSS pan-y), լիէկրանում՝ none
 
   const root = new Group(); root.visible = false; // թաքցված, մինչև մոդելը ամբողջովին կառուցվի ու տեսախցիկը տեղում լինի
   scene.add(root);
-  const loader = new TextureLoader();
   const look = freeLook(camera, controls, renderer.domElement, root);
   const disposables: { dispose: () => void }[] = [studio, look];
   const tick: ((t: number, dt: number) => void)[] = [];
@@ -60,20 +65,16 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
     disposables.push(material);
     return material;
   };
-  const loadTexture = (url: string) => new Promise<Texture>((resolve, reject) => loader.load(url, (texture) => {
-    texture.colorSpace = SRGBColorSpace;
-    texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-    disposables.push(texture);
-    resolve(texture);
-  }, undefined, reject));
+  const loadTexture = photoLoader(renderer, preset, (texture: Texture) => disposables.push(texture));
 
   const fit = (height: number, width: number) => {
     const v = Math.tan((camera.fov * Math.PI) / 360);
     return Math.max(height / 2 / v, width / 2 / (v * 0.75)) * 1.18;
   };
-  const bench: Bench = { renderer, camera, controls, root, disposables, tick, photoMaterial, loadTexture, fit, target: new Vector3(0, HEIGHT / 2, 0), distance: 6.4 };
+  const bench: Bench = { renderer, camera, controls, root, disposables, tick, photoMaterial, loadTexture, fit, light: governor.level < 2, pending: [], wake, segs: (n) => Math.max(8, Math.round((n * preset.detail) / 8) * 8), target: new Vector3(0, HEIGHT / 2, 0), distance: 6.4 };
 
-  let closed = false;
+  let closed = false, ready = false;
+  const show = () => { root.visible = ready = true; pace.wake(performance.now(), 3500); onReady(); };
   async function build() {
     await buildVessel(bench, id);
     // Մինչ կառուցվում էր, մարդն արդեն ուրիշ առարկա է ընտրել. մաքրել, ինչ ստեղծվեց
@@ -90,7 +91,13 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
     look.ready(target, distance, Math.max(size.x, size.z) / 2, box.max.y);
     studio.ready(root, target, Math.max(size.x, size.y, size.z) * 0.62);
     resize();
-    root.visible = true; onReady?.();
+    // Shader-ները պատրաստվում են գլխավոր հոսքից դուրս, որ էջը այդ ընթացքում ազատ լինի
+    root.visible = true;
+    const compiled = renderer.compileAsync(scene, camera).catch(() => undefined);
+    root.visible = false;
+    await Promise.all([compiled, ...bench.pending]);
+    if (closed) { clear(); return; }
+    show();
   }
 
   // Վերևից շատ չնայել (ներսը դատարկ է), ներքևից էլ՝ ոչ։
@@ -105,6 +112,7 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
     camera.zoom = Math.min(1, (w / h) * 1.35);
     camera.updateProjectionMatrix();
     look.full(Boolean(host.closest(".church3d-full, :fullscreen")));
+    wake(); // չափը փոխելիս canvas-ը դատարկվում է
   };
   const observer = new ResizeObserver(resize);
   observer.observe(host);
@@ -113,6 +121,10 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
   // Օգտատերը սեղմեց՝ ինքնապտույտը դադարում է։
   const stopAuto = () => { controls.autoRotate = false; };
   renderer.domElement.addEventListener("pointerdown", stopAuto);
+  renderer.domElement.addEventListener("webglcontextlost", onLost);
+  for (const name of TOUCH) renderer.domElement.addEventListener(name, wake, { passive: true });
+  const onScroll = () => pace.scrolled(performance.now());
+  window.addEventListener("scroll", onScroll, { passive: true, capture: true });
   // Կարճ հպում (առանց քաշելու)՝ հրել այն, ինչ կախված է (բուրվառը)
   let pressed = { x: 0, y: 0 };
   const press = (event: PointerEvent) => { pressed = { x: event.clientX, y: event.clientY }; };
@@ -125,22 +137,28 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
   renderer.domElement.addEventListener("click", tap);
 
   const clock = new Clock();
-  let frame = 0, visible = true;
+  let frame = 0, visible = true, rendered = 0;
   const io = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; });
   io.observe(host);
-  const loop = () => {
+  const loop = (now = performance.now()) => {
     frame = requestAnimationFrame(loop);
+    if (!ready || !visible || !pace.due(now, { level: governor.level, spinning: controls.autoRotate, alive: tick.length > 0 })) {
+      // Բաց թողնված կադրը (30 կադր) դադար չէ, իսկ երկար կանգառը դանդաղություն չէ
+      if (!ready || !visible || now - rendered > 120) { governor.pause(); clock.getDelta(); }
+      return;
+    }
+    rendered = now;
     const dt = Math.min(clock.getDelta(), 0.05 * DT_SCALE);
-    if (!visible) return;
     const t = clock.elapsedTime;
     controls.update(dt);
     look.step(dt);
     studio.follow(controls.target);
     for (const fn of tick) fn(t, dt);
     renderer.render(scene, camera);
+    governor.drawn(now);
   };
   loop();
-  void build().catch(() => { if (closed) return; root.visible = true; onReady?.(); });
+  void build().catch(() => { if (closed) clear(); else show(); });
 
   function clear() {
     for (const d of disposables.splice(0)) d.dispose();
@@ -151,17 +169,19 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
     dispose() {
       cancelAnimationFrame(frame);
       observer.disconnect(); io.disconnect();
-      renderer.domElement.removeEventListener("pointerdown", stopAuto);
+      const canvas = renderer.domElement;
+      for (const [name, fn] of [["pointerdown", stopAuto], ["pointerdown", press], ["click", tap], ["webglcontextlost", onLost]] as [string, EventListener][]) canvas.removeEventListener(name, fn);
+      for (const name of TOUCH) canvas.removeEventListener(name, wake);
+      window.removeEventListener("scroll", onScroll, { capture: true });
       controls.dispose();
       closed = true;
-      clear();
-      renderer.dispose();
-      renderer.domElement.remove();
+      if (ready) clear(); // դեռ կառուցվողը մաքրում է build()-ը
+      returnEngine(engine);
     },
-    setAutoRotate(on) { controls.autoRotate = on; },
-    reset() { look.home(); },
-    zoom(by) { controls.autoRotate = false; look.zoom(by); },
-    get toggleLid() { return bench.lidToggle; },
+    setAutoRotate(on) { controls.autoRotate = on; wake(); },
+    reset() { look.home(); wake(); },
+    zoom(by) { controls.autoRotate = false; look.zoom(by); wake(); },
+    get toggleLid() { const toggle = bench.lidToggle; return toggle && (() => { wake(); return toggle(); }); },
   };
 }
 

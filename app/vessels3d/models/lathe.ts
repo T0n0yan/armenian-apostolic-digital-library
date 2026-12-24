@@ -28,9 +28,9 @@ export async function buildLathe(bench: Bench, data: Lathe, tone: "silver" | "go
   // openParts՝ միայն այդ մասերի վերևն է բաց (բուրվառի ամանը, որ կափարիչը բացելիս ածուխը երևա)։
   const meshes = data.parts.map((rows, i) => {
     const wrap = data.tile ? { ...data.wrap, tile: true } : data.mirror ? { ...data.wrap, mirror: data.mirror } : data.wrap;
-    const geometry = latheGeometry(rows, data.axis, data.w, data.h, scale, bottom, 160, wrap, data.open || data.openParts?.includes(i), data.hollowParts?.includes(i), data.facets);
+    const geometry = latheGeometry(rows, data.axis, data.w, data.h, scale, bottom, bench.segs(160), wrap, data.open || data.openParts?.includes(i), data.hollowParts?.includes(i), data.facets);
     if (data.lip && i === 0) {
-      const rim = shapeJugLip(geometry, data.lip, rows, data.axis, data.w, data.h, scale, bottom, 160);
+      const rim = shapeJugLip(geometry, data.lip, rows, data.axis, data.w, data.h, scale, bottom, bench.segs(160));
       const bead = rimBead(rim, data.lip.bead * scale, data.axis, data.w, data.h, data.lip.plain + 20);
       disposables.push(bead);
       root.add(new Mesh(bead, material));

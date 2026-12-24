@@ -20,7 +20,8 @@ export async function buildDisk(bench: Bench, kind: "kshots" | "chachanch") {
     metalness: 0.5, roughness: 0.38, envMapIntensity: 0.9, side: FrontSide,
   });
   disposables.push(material);
-  const geometry = new PlaneGeometry(width, height, 240, Math.round((240 * data.h) / data.w));
+  const seg = bench.segs(240);
+  const geometry = new PlaneGeometry(width, height, seg, Math.round((seg * data.h) / data.w));
   disposables.push(geometry);
   const front = new Mesh(geometry, material);
   // Հետևի կողմը՝ նույն սկավառակը շրջված (հետևից նույնն է երևում, ինչ առջևից)։

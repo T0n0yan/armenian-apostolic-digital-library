@@ -14,6 +14,14 @@ export type Bench = {
   tick: ((t: number, dt: number) => void)[];
   photoMaterial: (map: Texture, extra?: Partial<ConstructorParameters<typeof MeshStandardMaterial>[0]>) => MeshStandardMaterial;
   loadTexture: (url: string) => Promise<Texture>;
+  /** Թույլ հեռախոս. պարզ տարբերակ (quality.ts)։ */
+  light: boolean;
+  /** Կտորների քանակը՝ ըստ որակի (լրիվում՝ `n`, միշտ 8-ի բազմապատիկ)։ */
+  segs: (n: number) => number;
+  /** Դեռ շարժվում է. նկարել հաջորդ կադրն էլ (թույլ հեռախոսում նկարելը կանգ է առնում)։ */
+  wake: () => void;
+  /** Ինչին դեռ սպասել մինչև ցույց տալը (օրինակ՝ ծխի shader-ները)։ */
+  pending: Promise<unknown>[];
   /** Հեռավորություն, որ իրը (բարձրություն × լայնություն) տեղավորվի կադրում։ */
   fit: (height: number, width: number) => number;
   /** Կառուցողը դնում է՝ ուր նայել, ինչքան հեռվից, և կափարիչի կոճակը (եթե կա)։ */

@@ -64,14 +64,18 @@ export function VesselsGallery({ edits }: { edits?: TextEdits }) {
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true); setSpin(true); setLidOpen(!LID_CLOSED.includes(id));
+    setFailed(false); setLoading(true); setSpin(true); setLidOpen(!LID_CLOSED.includes(id));
     import("./viewer")
       // Երկու կադր սպասել, որ «Բեռնվում է»-ն նկարվի մինչև ծանր կառուցումը (աղունիկը մի քանի վայրկյան է կառուցվում)։
       .then((mod) => new Promise<typeof mod>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(mod)))))
       .then(({ createVesselViewer, webglAvailable }) => {
         if (cancelled || !hostRef.current) return;
         if (!webglAvailable()) { setFailed(true); setLoading(false); return; }
-        viewerRef.current = createVesselViewer(hostRef.current, id, () => { if (!cancelled) setLoading(false); });
+        viewerRef.current = createVesselViewer(hostRef.current, id, {
+          onReady: () => { if (!cancelled) setLoading(false); },
+          onStill: () => { if (!cancelled) setSpin(false); },
+          onLost: () => { if (!cancelled) { setFailed(true); setLoading(false); } },
+        });
       }).catch(() => { if (!cancelled) { setFailed(true); setLoading(false); } });
     return () => { cancelled = true; viewerRef.current?.dispose(); viewerRef.current = null; };
   }, [id]);
