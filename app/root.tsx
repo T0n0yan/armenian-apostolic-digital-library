@@ -45,6 +45,7 @@ import { markPlayingCards } from "./utils/audio-dock";
 import { AudioDockBar } from "./components/audio-dock-bar";
 import "./app.css";
 import "./trchnatar-faces.css";
+import "./text-column.css";
 import { warmTrchnatar } from "./utils/trchnatar";
 
 // Այս շերտերը էջի առաջին պատկերին պետք չեն. բեռնվում են առանձին ֆայլով, երբ բրաուզերը ազատ է
@@ -513,3 +514,6 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   if (import.meta.env.DEV && error instanceof Error) console.error(error);
   return <RouteErrorPage error={error} />;
 }
+
+// Ինչ է անում այս ֆայլը. ամբողջ կայքի շրջանակը՝ <html>/<head>, ընդհանուր տվյալները (loader), մենյուն, հուշումները և սխալի էջը։
+// Կանչում է React Router-ը՝ ամեն էջի շուրջը։
