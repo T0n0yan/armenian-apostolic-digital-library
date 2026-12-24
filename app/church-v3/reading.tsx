@@ -39,7 +39,7 @@ export function Reading({ view, decks, go, find, leaving, late }: Props) {
     <Head {...head} />
     {leaving === null ? <FloatingHead {...head} title={slide.title} /> : null}
     {shown ? <>
-      <ReadHead slide={slide} />
+      <ReadHead slide={slide} section={view.deck} />
       <article className="v3-body" id="v3-text" data-section-name={slide.title}>
         {topic === "error" ? <p role="alert">Տեքստը չբացվեց։ Ստուգեք կապը և փորձեք նորից։</p>
           : topic === null ? <p>Այս էջի տեքստը դեռ պատրաստ չէ։</p>

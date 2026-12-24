@@ -5,9 +5,9 @@ import { onTheme, readPalette } from "./color";
 import { Dots } from "./dots";
 import { FindButton } from "./find";
 import type { Find } from "./use-find";
-import { Veil } from "./veil";
+import { pictureVars, Veil } from "./veil";
 import { Head } from "./head";
-import { measureLayout } from "./layout";
+import { hasFace, measureLayout } from "./layout";
 import { childView, isPlain, viewPath } from "./path";
 import { hasPicture, onPicture } from "./pictures";
 import { paintHero, paintPicture } from "./placeholder";
@@ -55,9 +55,10 @@ export function Picture({ slide, hero = false }: { slide: Slide; hero?: boolean 
   return <canvas ref={canvas} className={hero ? "v3-hero-picture" : "v3-picture"} aria-hidden="true" />;
 }
 
-/** Թեմայի էջի սկիզբը. վերնագիր և մեկ տող բացատրություն, առանց նկարի։ */
-export function ReadHead({ slide }: { slide: Slide }) {
-  return <section className="v3-read-head"><PaintedTitle slide={slide} />{slide.text ? <p className="v3-text">{slide.text}</p> : null}</section>;
+/** Թեմայի էջի սկիզբը. վերնագիր և մեկ տող բացատրություն, հեռախոսում վերևում՝ բաժնի նկարը (read.css)։ */
+export function ReadHead({ slide, section }: { slide: Slide; /** Բաժնի բանալին (sacraments, rites…)։ */ section: string }) {
+  const face = hasFace(slide.to);
+  return <section className="v3-read-head" data-face={face || undefined}>{face ? <div className="v3-read-art" style={pictureVars(section)} aria-hidden="true"><i /></div> : null}<PaintedTitle slide={slide} />{slide.text ? <p className="v3-text">{slide.text}</p> : null}</section>;
 }
 
 /** Բաժնի ցանկի սկիզբը. վերևում նկարը՝ եզրից եզր, վրան վերնագիրը և մեկ տող բացատրությունը։ */
@@ -78,7 +79,7 @@ const ignore = () => {};
 export function Front({ view, decks, go, find, pick, names, fade, inner }: FrontProps) {
   const head = <Head view={view} decks={decks} find={find} />;
   if (view.kind !== "deck") return <div className="v3-layer v3-front" data-kind={view.kind} data-fade={fade} inert>
-    {view.kind === "read" ? (fade === "in" ? null : <ReadHead slide={slideOf(view, decks)} />) : <div data-scrolled={isPlain(view) || view.kind === "list" ? viewPath(view, decks) : undefined}>{inner}</div>}
+    {view.kind === "read" ? (fade === "in" ? null : <ReadHead slide={slideOf(view, decks)} section={view.deck} />) : <div data-scrolled={isPlain(view) || view.kind === "list" ? viewPath(view, decks) : undefined}>{inner}</div>}
     {head}
   </div>;
   const deck = decks[view.deck];
