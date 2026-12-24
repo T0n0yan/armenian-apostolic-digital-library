@@ -14,14 +14,14 @@ export type Plane = {
   color: number; alpha: number; lit: number; radius: number; shade: number; edge: number;
 };
 
-/** Թեք քարտի անկյունները՝ քարտի լայնությամբ ու բարձրությամբ, կենտրոնից (տիրոջ ընտրած ձևը, 2026-12-24)։ */
-const LEAN: Corners = [[-0.411, -0.427], [0.609, -0.573], [0.395, 0.521], [-0.594, 0.481]];
+/** Թեք քարտի անկյունները՝ քարտի լայնությամբ ու բարձրությամբ, կենտրոնից (տիրոջ ընտրած մեղմ թեքությունը, 2026-12-24)։ */
+const LEAN: Corners = [[-0.4555, -0.4635], [0.5545, -0.5365], [0.4475, 0.5105], [-0.547, 0.4905]];
 /** Որքան ավելի լայն տեղ է բռնում թեք քարտը, քան իր լայնությունն է։ */
-export const SPREAD = 1.203;
+export const SPREAD = 1.102;
 /** Հարևան քարտը որքան է փոքր։ */
 const SMALLER = 0.16;
 /** Կամարի բարձրությունը՝ քարտի բարձրության համեմատ։ */
-const BOW = 0.024;
+const BOW = 0.012;
 
 type Mat3 = readonly [number, number, number, number, number, number, number, number, number];
 
