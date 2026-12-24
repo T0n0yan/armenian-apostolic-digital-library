@@ -53,11 +53,11 @@ void main() {
   float lens = pow(1.0 - clamp(-d / 28.0, 0.0, 1.0), 2.0); // եզրին լույսը բեկվում է
   vec2 uv = (p + uBox.xy - n * lens * 26.0) / uView + 0.5;
   vec4 c = mix(texture2D(uArt, uv), texture2D(uSharp, uv), lens * 0.75);
-  // Ինչքան հետևի նկարը տարբեր է ապակու երանգից, այնքան ապակին խտանում է. վառ նկարի և թղթի վրա ապակին նույնն է երևում
   c.rgb = mix(vec3(dot(c.rgb, vec3(0.3, 0.59, 0.11))), c.rgb, 0.7);
-  float far = smoothstep(0.06, 0.42, distance(c.rgb, uTint.rgb * c.a));
-  float t = mix(uTint.a, 0.84, far) * (1.0 - lens * 0.5);
+  float t = uTint.a;
   c = vec4(c.rgb * (1.0 - t) + uTint.rgb * t, c.a * (1.0 - t) + t);
+  // Եզրագիծ չկա. լույսը միայն վերևի եզրին է և դեպի ներքև անհետանում է
+  c.rgb += (1.0 - smoothstep(0.3, 1.5, abs(d + 0.9))) * smoothstep(-0.1, 1.0, n.y) * 0.26 + max(0.0, p.y / uBox.w) * 0.056;
   c.a = min(c.a, 1.0);
   c.rgb = min(c.rgb, vec3(c.a));
   gl_FragColor = c * inside * uAlpha;
@@ -152,4 +152,4 @@ export function createGlass(gl: WebGLRenderingContext, build: Build, count: numb
   };
 }
 
-// Ինչ է անում այս ֆայլը. նկարում է ապակիները (հետևի նկարը երևում է մի քիչ մշուշված)։
+// Ինչ է անում այս ֆայլը. նկարում է ապակիները (խիտ, հետևի նկարը հազիվ է երևում՝ մշուշված)։

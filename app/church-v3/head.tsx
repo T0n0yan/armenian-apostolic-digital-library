@@ -1,26 +1,23 @@
 import { ArrowLeft } from "lucide-react";
 import { useEffect, useState } from "react";
-import { BackLink, HeaderSearchLink } from "../components/page-layout";
-import { FindField } from "./find";
+import { BackLink } from "../components/page-layout";
+import { HeadFind } from "./find";
 import { GoLink, type Go } from "./parts";
 import { parentView, sectionIndex } from "./path";
 import type { Decks, View } from "./types";
+import type { Find } from "./use-find";
+import "./glass.css";
 
-type Props = { view: View; decks: Decks; go: Go; search: () => void };
-const LOOK = "v3-back inline-flex min-h-11 min-w-0 items-center gap-[7px] rounded-control px-[2px] text-sm font-bold text-gold-bright no-underline transition-colors hover:text-ink";
+type Props = { view: View; decks: Decks; go: Go; find: Find };
 
-/** Վերևի տողը. նույն կոճակները, նույն չափն ու տեղը, ինչ կայքի մյուս էջերում (page-layout.tsx, HeaderBar)։ `title`՝ լողացող տողի մեջտեղում։ */
-export function Head({ view, decks, go, search, title }: Props & { title?: string }) {
-  const [finding, setFinding] = useState(false);
+/** Վերևի տողը. հետ կոճակը և կայքի ընդհանուր բացվող որոնումը, ապակու տեսքով (glass.css)։ `title`՝ լողացող տողի մեջտեղում։ */
+export function Head({ view, decks, go, find, title }: Props & { title?: string }) {
   const back = view.kind === "read" ? decks[""][sectionIndex(view, decks)].title : "Կարգեր և վարքեր";
-  const inner = (label: string) => <><ArrowLeft aria-hidden="true" size={17} strokeWidth={2} /><span className="truncate">{label}</span></>;
-  // Մեծ էկրանում դաշտը բացվում է հենց այստեղ, հեռախոսում՝ որոնման պատուհանը
-  const open = () => { if (matchMedia("(min-width: 768px) and (min-height: 521px)").matches) setFinding(true); else search(); };
+  const inner = (label: string) => <><ArrowLeft aria-hidden="true" size={17} strokeWidth={2} /><span className="v3-tuck"><span>{label}</span></span></>;
   return <header className="v3-head" data-kind={view.kind}>
-    {view.kind !== "deck" ? <GoLink className={LOOK} to={parentView(view)} decks={decks} go={go} aria-label={`Հետ՝ ${back}`}>{inner(back)}</GoLink> : <BackLink className={LOOK} to="/">{inner("Գրադարան")}</BackLink>}
+    {view.kind !== "deck" ? <GoLink className="v3-back" to={parentView(view)} decks={decks} go={go} aria-label={`Հետ՝ ${back}`}>{inner(back)}</GoLink> : <BackLink className="v3-back" to="/">{inner("Գրադարան")}</BackLink>}
     {title ? <strong className="v3-head-title">{title}</strong> : null}
-    <HeaderSearchLink onSearch={open} />
-    {finding ? <FindField onClose={() => setFinding(false)} /> : null}
+    <HeadFind find={find} place={title ? "float" : "head"} />
   </header>;
 }
 
@@ -41,7 +38,8 @@ export function FloatingHead(props: Props & { title: string }) {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => { window.removeEventListener("scroll", onScroll); cancelAnimationFrame(queued); };
   }, []);
-  return <div className="v3-float" data-on={on || undefined} inert={!on}><Head {...props} /></div>;
+  const shown = on ? props.find.at !== "head" : props.find.at === "float"; // մեկ որոնում միաժամանակ, բացված դաշտը ոլորելիս չի թաքնվում
+  return <div className="v3-float" data-on={shown || undefined} inert={!shown}><Head {...props} /></div>;
 }
 
 // Ինչ է անում այս ֆայլը. էջերի վերևի տողը (հետ, որոնում) և ոլորելիս հայտնվող կարճ տարբերակը։

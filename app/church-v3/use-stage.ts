@@ -5,7 +5,7 @@ import { placeCss } from "./page-parts";
 import { isPlain, sectionIndex, viewPath } from "./path";
 import { slideOf } from "./parts";
 import { onTheme, readPalette } from "./color";
-import { loadPicture } from "./pictures";
+import { loadPicture, loadPreviews } from "./pictures";
 import { pictureFonts } from "./placeholder";
 import { fetchTopic } from "./topic";
 import type { Leaving } from "./transition";
@@ -37,11 +37,11 @@ export function useStage({ decks, screen, settled, host, canvas }: { decks: Deck
     // Հեռախոսի «հետ» շարժումը (swipe) ինքն արդեն անիմացիա ունի. երկրորդը չավելացնել
     const onPop = (event: PopStateEvent) => { instant.current = Boolean((event as PopStateEvent & { hasUAVisualTransition?: boolean }).hasUAVisualTransition); };
     let live = true;
-    // Առաջին նկարը սպասում ենք, որ դատարկ քարտ չերևա (դանդաղ ինտերնետում՝ ոչ ավելի, քան 1,5 վրկ)
+    // Առաջին նկարը սպասում ենք, մինչ այդ երևում է դրա մշուշոտ պատկերը՝ veil.tsx (դանդաղ ինտերնետում՝ ոչ ավելի, քան 1,5 վրկ)
     const start = latest.current.view;
     const first = start.kind === "deck" ? loadPicture(decks[""][start.index].slug, readPalette().night) : null;
     // Վերնագրերը շարժիչն է նկարում, դրա համար տառատեսակը պետք է պատրաստ լինի. մինչ այդ երևում է սովորական HTML-ը
-    void Promise.race([Promise.all([pictureFonts(), first]), new Promise((done) => setTimeout(done, 1500))]).then(() => {
+    void Promise.race([Promise.all([pictureFonts(), loadPreviews(), first]), new Promise((done) => setTimeout(done, 1500))]).then(() => {
       if (!live || !host.current || !canvas.current) return;
       director.current = new Director(host.current, canvas.current, decks, latest.current.view, motion.matches, (on) => setMode(on ? "gl" : "plain"));
       observer.observe(host.current);

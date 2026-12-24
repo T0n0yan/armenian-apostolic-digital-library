@@ -1,13 +1,15 @@
 import { ArrowRight } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, type MouseEvent, type ReactNode } from "react";
 import { Link } from "react-router";
-import { onTheme } from "./color";
+import { onTheme, readPalette } from "./color";
 import { Dots } from "./dots";
-import { FindButton, FindField } from "./find";
+import { FindButton } from "./find";
+import type { Find } from "./use-find";
+import { Veil } from "./veil";
 import { Head } from "./head";
 import { measureLayout } from "./layout";
 import { childView, isPlain, viewPath } from "./path";
-import { onPicture } from "./pictures";
+import { hasPicture, onPicture } from "./pictures";
 import { paintHero, paintPicture } from "./placeholder";
 import { PaintedTitle } from "./title";
 import type { Decks, Slide, View } from "./types";
@@ -34,10 +36,14 @@ export function Picture({ slide, hero = false }: { slide: Slide; hero?: boolean 
   useIsomorphicLayoutEffect(() => {
     const node = canvas.current;
     if (!node) return;
+    let first = true;
     const paint = () => {
       const stage = document.querySelector<HTMLElement>(".v3-stage");
       if (hero && stage) paintHero(node, slide, measureLayout(stage).hero.fade);
       else paintPicture(node, slide, node.clientWidth * Math.min(2, window.devicePixelRatio || 1));
+      // Նկարը կա. մշուշը (veil.tsx) հանել. եթե հենց սկզբից կար, առանց անիմացիայի
+      if (hasPicture(slide.slug, readPalette().night)) node.dataset.ready ??= first ? "now" : "soft";
+      first = false;
     };
     const stops = [onTheme(paint), onPicture((slug) => { if (slug === slide.slug) paint(); })];
     paint();
@@ -57,20 +63,20 @@ export function ReadHead({ slide }: { slide: Slide }) {
 /** Բաժնի ցանկի սկիզբը. վերևում նկարը՝ եզրից եզր, վրան վերնագիրը և մեկ տող բացատրությունը։ */
 export function Hero({ slide }: { slide: Slide }) {
   return <section className="v3-hero">
-    <div className="v3-hero-art"><Picture slide={slide} hero /></div>
+    <div className="v3-hero-art"><Picture slide={slide} hero /><Veil slug={slide.slug} hero /></div>
     <div><PaintedTitle slide={slide} />{slide.text ? <p className="v3-text">{slide.text}</p> : null}</div>
   </section>;
 }
 
 type FrontProps = {
-  view: View; decks: Decks; go: Go; search: () => void; pick?: (index: number) => void;
+  view: View; decks: Decks; go: Go; find: Find; pick?: (index: number) => void;
   names?: { open: boolean; set: (open: boolean) => void }; fade?: "in" | "out" | "gone"; inner?: ReactNode;
 };
 const ignore = () => {};
 
 /** 3D-ի վրայի HTML-ը. սլայդերի տեքստերը, կոճակները, որոնումը, կետերը, իսկ անցման պահին՝ նաև մյուս էջերի սկիզբը։ */
-export function Front({ view, decks, go, search, pick, names, fade, inner }: FrontProps) {
-  const head = <Head view={view} decks={decks} go={go} search={search} />;
+export function Front({ view, decks, go, find, pick, names, fade, inner }: FrontProps) {
+  const head = <Head view={view} decks={decks} go={go} find={find} />;
   if (view.kind !== "deck") return <div className="v3-layer v3-front" data-kind={view.kind} data-fade={fade} inert>
     {view.kind === "read" ? (fade === "in" ? null : <ReadHead slide={slideOf(view, decks)} />) : <div data-scrolled={isPlain(view) || view.kind === "list" ? viewPath(view, decks) : undefined}>{inner}</div>}
     {head}
@@ -94,8 +100,7 @@ export function Front({ view, decks, go, search, pick, names, fade, inner }: Fro
         <GoLink className="pill-link v3-when" to={{ kind: "when", deck: "", index: 0 }} decks={decks} go={go}>Ի՞նչ անել, երբ…</GoLink>
       </p>
     </div>
-    <FindField />
-    <FindButton onClick={search} />
+    <FindButton onClick={() => find.show("sheet")} />
     <Dots deck={deck} index={view.index} pick={pick} open={names?.open ?? false} onOpen={names?.set ?? ignore} />
   </div>;
 }

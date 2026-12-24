@@ -12,6 +12,7 @@ import sacraments from "./pictures/sacraments.webp";
 import yearNight from "./pictures/year-night.webp";
 import year from "./pictures/year.webp";
 import type { ChurchSectionKey } from "../data/church-sections";
+import { PREVIEWS } from "./previews";
 
 /** `night`՝ նույն նկարը մութ թեմայի համար։ */
 type Picture = { src: string; night?: string };
@@ -26,6 +27,21 @@ const PICTURES: Record<ChurchSectionKey, Picture> = {
 };
 const find = (slug: string): Picture | undefined => PICTURES[slug as ChurchSectionKey];
 const fileOf = (slug: string, night: boolean) => { const picture = find(slug); return (night && picture?.night) || picture?.src; };
+
+/** Նկարի հասցեները և մշուշոտ նախապատկերները CSS-ի համար (veil.tsx). [բաց, մութ]։ */
+export const sourcesOf = (slug: string) => ({ full: [fileOf(slug, false), fileOf(slug, true)], small: PREVIEWS[slug as ChurchSectionKey] });
+
+/** Մշուշոտ նախապատկերները՝ canvas-ի վրա նկարելու համար. կոդի մեջ են, պատրաստ են լինում մի քանի մվ-ում։ */
+const small = new Map<string, HTMLImageElement>();
+export function loadPreviews() {
+  return Promise.all(Object.values(PREVIEWS).flat().map((source) => {
+    if (small.has(source)) return;
+    const image = new Image();
+    image.src = source;
+    return image.decode().then(() => { small.set(source, image); }, () => undefined);
+  }));
+}
+export const previewOf = (slug: string, night: boolean) => small.get(PREVIEWS[slug as ChurchSectionKey]?.[night ? 1 : 0] ?? "") ?? null;
 
 /** Բանալին ֆայլի հասցեն է (բաց և մութ նկարները առանձին են)։ */
 const ready = new Map<string, HTMLImageElement>();
@@ -48,6 +64,8 @@ export function loadPicture(slug: string, night: boolean): Promise<void> {
   return loading;
 }
 
+export const hasPicture = (slug: string, night: boolean) => ready.has(fileOf(slug, night) ?? "");
+
 /** Պատրաստ նկարը, կամ null՝ և սկսում է բեռնել։ */
 export function pictureOf(slug: string, night: boolean): HTMLImageElement | null {
   const image = ready.get(fileOf(slug, night) ?? "");
@@ -61,4 +79,4 @@ export function onPicture(tell: (slug: string) => void) {
 }
 
 // Ինչ է անում այս ֆայլը. գլխավոր 6 բաժնի նկարները՝ ֆայլերը և բեռնելը.
-// կանչում են placeholder.ts-ը, director.ts-ը և parts.tsx-ը։
+// կանչում են placeholder.ts-ը, director.ts-ը, use-stage.ts-ը, parts.tsx-ը և veil.tsx-ը։

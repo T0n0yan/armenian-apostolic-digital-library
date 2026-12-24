@@ -1,55 +1,52 @@
 import { Search, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router";
-import { loadChurchIndex } from "../components/church/search-hooks";
-import { useSearchResults } from "../components/church/search-results";
+import { ExpandingSearch } from "../components/page-layout";
+import { useFindBox, type Find, type FindBox, type FindPlace } from "./use-find";
 import "./find.css";
 
-/** Որոնման դաշտը՝ էջի մեջ, արդյունքները բացվում են հենց տակը։ `onClose`՝ դաշտը վերևի տողինն է և փակվում է։ */
-export function FindField({ onClose }: { onClose?: () => void }) {
-  const [query, setQuery] = useState("");
-  const [open, setOpen] = useState(Boolean(onClose));
-  /** Որքան տեղ կա արդյունքներին (px)։ */
-  const [room, setRoom] = useState(400);
-  /** Արդյունքները բացել դաշտից վերև (սլայդերում դաշտը էկրանի ներքևում է)։ */
-  const [up, setUp] = useState(false);
-  const input = useRef<HTMLInputElement>(null);
-  const box = useRef<HTMLDivElement>(null);
-  const close = () => { setOpen(false); setQuery(""); input.current?.blur(); onClose?.(); };
-  const pick = (value: string) => { setQuery(value); input.current?.focus(); };
-  const show = () => {
-    loadChurchIndex().catch(() => null);
-    if (box.current) {
-      const { top, bottom } = box.current.getBoundingClientRect();
-      const head = box.current.closest(".v3-front")?.querySelector(".v3-head")?.getBoundingClientRect().bottom ?? 0; // «Գրադարան» կոճակը չփակել
-      const [above, below] = [top - head - 16, window.innerHeight - bottom - 28];
-      setUp(above > below);
-      setRoom(Math.max(above, below));
-    }
-    setOpen(true);
-  };
-  const { field, list } = useSearchResults(query, pick, close);
-  const inHead = Boolean(onClose);
-  useEffect(() => { if (inHead) input.current?.focus({ preventScroll: true }); }, [inHead]);
+/** Դաշտի պարունակությունը՝ նույնը բոլոր տեղերում։ X-ը նախ մաքրում է, հետո փակում։ */
+export function FindForm({ box }: { box: FindBox }) {
+  const { query, setQuery, input, field, on } = box;
+  return <form role="search" className="v3-field" onSubmit={(event) => event.preventDefault()}>
+    <Search aria-hidden="true" size={18} className="shrink-0 text-gold-bright" />
+    <input ref={input} type="search" enterKeyHint="search" aria-label="Փնտրել կարգերում և վարքերում" autoComplete="off" autoCorrect="off" spellCheck={false} {...field}
+      value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Օրինակ՝ ինչ հագնել եկեղեցի" />
+    {on ? <button type="button" className="v3-find-clear" onClick={(event) => (query ? box.pick("") : box.close(event.detail === 0))} aria-label={query ? "Մաքրել" : "Փակել որոնումը"}><X aria-hidden="true" size={17} /></button> : null}
+  </form>;
+}
 
-  return <div className="v3-find" ref={box} data-open={open || undefined} data-up={up || undefined} data-free onKeyDown={(event) => { if (event.key === "Escape" && open) { event.stopPropagation(); close(); } }}>
-    {open ? <button type="button" className="v3-find-shade" aria-label="Փակել որոնումը" tabIndex={-1} onClick={close} /> : null}
-    <form role="search" className="search-field" onSubmit={(event) => event.preventDefault()}>
-      <Search aria-hidden="true" size={18} className="shrink-0 text-gold-bright" />
-      <input ref={input} type="search" enterKeyHint="search" aria-label="Փնտրել կարգերում և վարքերում" autoComplete="off" autoCorrect="off" spellCheck={false} {...field}
-        value={query} onFocus={show} onChange={(event) => { setQuery(event.target.value); if (!open) show(); }} placeholder="Օրինակ՝ ինչ հագնել եկեղեցի" />
-      {query || inHead ? <button type="button" className="v3-find-clear" onClick={() => (query ? pick("") : close())} aria-label={query ? "Մաքրել" : "Փակել որոնումը"}><X aria-hidden="true" size={17} /></button> : null}
-    </form>
-    {open ? <div className="v3-find-panel paper-sheet" style={{ maxHeight: `max(12rem, ${room}px)` }} aria-live="polite">
-      {list}
-      {query.trim() ? <Link className="v3-link-row" to={`/search?q=${encodeURIComponent(query.trim())}`} onClick={close}>Փնտրել ամբողջ կայքում →</Link> : null}
-    </div> : null}
+/** Արդյունքները և ելքը դեպի ամբողջ կայքի որոնումը։ */
+export function FindList({ box: { query, list, close } }: { box: FindBox }) {
+  return <>{list}{query.trim() ? <Link className="v3-link-row" to={`/search?q=${encodeURIComponent(query.trim())}`} onClick={() => close()}>Փնտրել ամբողջ կայքում →</Link> : null}</>;
+}
+
+export const FindShade = ({ close }: { close: () => void }) => <button type="button" className="v3-find-shade" aria-label="Փակել որոնումը" tabIndex={-1} onClick={() => close()} />;
+
+/** Վերևի տողի որոնումը. կայքի ընդհանուր կլոր կոճակը, որը երկարում է և դառնում դաշտ, հետո տակը բացվում են արդյունքները։ */
+export function HeadFind({ find, place }: { find: Find; place: FindPlace }) {
+  const on = find.at === place;
+  const [used, setUsed] = useState(false); // դաշտը ստեղծվում է առաջին բացելիս
+  if (on && !used) setUsed(true);
+  const show = () => find.show(place);
+  return <>
+    {on ? <FindShade close={find.close} /> : null}
+    <ExpandingSearch open={on} onOpen={show} label="Փնտրել կարգերում և վարքերում">{on || used ? <HeadBox key={find.turn} find={find} place={place} /> : null}</ExpandingSearch>
+    {place === "head" ? <button type="button" className="v3-hint" onClick={show} tabIndex={-1} aria-hidden="true"><span className="v3-tuck"><span>Որոնել</span></span></button> : null}
+  </>;
+}
+
+function HeadBox({ find, place }: { find: Find; place: FindPlace }) {
+  const box = useFindBox(find, place);
+  return <div className="v3-head-find" onKeyDown={(event) => { if (event.key === "Escape") { event.stopPropagation(); box.close(true); } }}>
+    <FindForm box={box} />
+    {box.on ? <div className="v3-find-panel" aria-live="polite"><FindList box={box} /></div> : null}
   </div>;
 }
 
-/** Հեռախոսի դաշտը՝ ապակու մեջ, կոճակների տակ։ Սեղմելիս բացվում է որոնումը ամբողջ էկրանով (ստեղնաշարի հետ դա է հարմար)։ */
+/** Սլայդի դաշտը՝ ապակու մեջ. սեղմելիս հենց արկղն է դառնում որոնում (find-sheet.tsx)։ */
 export function FindButton({ onClick }: { onClick: () => void }) {
-  return <button type="button" className="v3-find-button" onClick={onClick}><Search aria-hidden="true" size={18} /><span>Ի՞նչ եք փնտրում</span></button>;
+  return <button type="button" className="v3-find-button" data-free onClick={onClick}><Search aria-hidden="true" size={18} /><span>Ի՞նչ եք փնտրում</span></button>;
 }
 
-// Ինչ է անում այս ֆայլը. նոր դիզայնի որոնման դաշտը (սլայդերի ապակու մեջ և վերևի տողում). ուղեղը՝ components/church/search-results.tsx։
+// Ինչ է անում այս ֆայլը. որոնման դաշտերը (սլայդի ապակու մեջ և վերևի տողում). վիճակը՝ use-find.ts, արդյունքները՝ components/church/search-results.tsx։

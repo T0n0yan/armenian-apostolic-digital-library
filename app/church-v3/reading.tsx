@@ -5,18 +5,19 @@ import { useTitleFocus } from "./focus";
 import { FloatingHead, Head } from "./head";
 import { Ending } from "./ending";
 import { ReadHead, slideOf, type Go } from "./parts";
+import type { Find } from "./use-find";
 import { useAnchor, useTopic } from "./topic";
 import { hasGallery, TopicText } from "./topics";
 import type { Decks, View } from "./types";
 import "./read.css";
 
-type Props = { view: View; decks: Decks; go: Go; search: () => void; /** Մարում է ոլորված տեղում (անցման պահին)։ */ leaving: number | null; /** Եկել ենք անցումով, ոչ թե ուղիղ հղումով։ */ late: boolean };
+type Props = { view: View; decks: Decks; go: Go; find: Find; /** Մարում է ոլորված տեղում (անցման պահին)։ */ leaving: number | null; /** Եկել ենք անցումով, ոչ թե ուղիղ հղումով։ */ late: boolean };
 
 /** Որքան սպասել տեքստին, մինչև վերնագիրը երևա առանց դրա (մվրկ)։ */
 const PATIENCE = 900;
 
 /** Մեկ թեմայի էջը՝ սովորական HTML, առանց 3D-ի։ Անցումից հետո վերնագիրն ու տեքստը հայտնվում են միասին։ */
-export function Reading({ view, decks, go, search, leaving, late }: Props) {
+export function Reading({ view, decks, go, find, leaving, late }: Props) {
   const slide = slideOf(view, decks);
   // Տոնացույցի տարին հասցեի մեջ է (?year=)
   const { pathname, search: query } = useLocation();
@@ -33,7 +34,7 @@ export function Reading({ view, decks, go, search, leaving, late }: Props) {
   useAnchor(ready && shown);
   useFindFlash(ready && shown ? slide.to : "", "#v3-text");
   useTitleFocus(shown && leaving === null, late ? 1 : 0);
-  const head = { view, decks, go, search };
+  const head = { view, decks, go, find };
   return <div className="v3-page" data-late={late || undefined} data-leaving={leaving === null ? undefined : true} style={leaving === null ? undefined : { top: -leaving }}>
     <Head {...head} />
     {leaving === null ? <FloatingHead {...head} title={slide.title} /> : null}
