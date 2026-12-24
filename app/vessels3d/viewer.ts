@@ -2,17 +2,18 @@
 // կլոր իրերը՝ պտտման մարմին (պրոֆիլը՝ նկարի եզրագծից, մակերեսը՝ հենց լուսանկարը),
 // քշոցը՝ ռելիեֆով սկավառակ (խորության քարտեզից), խաչվառները՝ ծածանվող կտոր (models/)։
 import {
-  ACESFilmicToneMapping, AmbientLight, Clock, DirectionalLight, Group, Mesh, MeshStandardMaterial, PerspectiveCamera, PMREMGenerator,
-  Scene, SRGBColorSpace, TextureLoader, Vector3, WebGLRenderer, type Texture,
+  ACESFilmicToneMapping, Box3, Clock, Group, Mesh, MeshStandardMaterial, PerspectiveCamera, Scene, SRGBColorSpace, TextureLoader, Vector3, WebGLRenderer,
+  type Texture,
 } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { freeLook } from "./free-look";
 import type { VesselId } from "./items";
 import type { Bench } from "./models/bench";
 import { buildVessel } from "./models/build";
 import { HEIGHT } from "./models/types";
+import { createStudio } from "./studio";
 
-export type VesselViewer = { dispose: () => void; setAutoRotate: (on: boolean) => void; reset: () => void; toggleLid?: () => boolean };
+export type VesselViewer = { dispose: () => void; setAutoRotate: (on: boolean) => void; reset: () => void; zoom: (by: number) => void; toggleLid?: () => boolean };
 
 /** Փորձարկման համար (դանդաղ բրաուզեր). իրական կայքում՝ 1։ */
 const DT_SCALE = (globalThis as { __dtScale?: number }).__dtScale ?? 1;
@@ -38,22 +39,11 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
   host.appendChild(renderer.domElement);
 
   const scene = new Scene();
-  const pmrem = new PMREMGenerator(renderer);
-  const envTexture = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environment = envTexture;
-  scene.add(new AmbientLight(0xffffff, 0.35));
-  const key = new DirectionalLight(0xfff1dc, 1.6);
-  key.position.set(2.5, 4, 3.5);
-  scene.add(key);
-  const rim = new DirectionalLight(0xc9d8ff, 0.7);
-  rim.position.set(-3, 2, -2.5);
-  scene.add(rim);
-
-  const camera = new PerspectiveCamera(32, 1, 0.05, 60);
+  const camera = new PerspectiveCamera(32, 1, 0.02, 60);
+  const studio = createStudio(renderer, scene, camera);
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
-  controls.enablePan = false;
   controls.autoRotate = true;
   controls.autoRotateSpeed = 1.1;
   controls.rotateSpeed = 0.7; renderer.domElement.style.touchAction = ""; // OrbitControls-ի «none»-ը հանում ենք. էջում ուղղահայաց սահեցնելը ոլորում է էջը (CSS pan-y), լիէկրանում՝ none
@@ -61,7 +51,8 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
   const root = new Group(); root.visible = false; // թաքցված, մինչև մոդելը ամբողջովին կառուցվի ու տեսախցիկը տեղում լինի
   scene.add(root);
   const loader = new TextureLoader();
-  const disposables: { dispose: () => void }[] = [pmrem, envTexture];
+  const look = freeLook(camera, controls, renderer.domElement, root);
+  const disposables: { dispose: () => void }[] = [studio, look];
   const tick: ((t: number, dt: number) => void)[] = [];
 
   const photoMaterial = (map: Texture, extra: Partial<ConstructorParameters<typeof MeshStandardMaterial>[0]> = {}) => {
@@ -92,12 +83,12 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
     // Սկիհը՝ թեթև վերևից, որ ոսկեզօծ ներսը երևա։
     // Տափակ մասնատուփերը՝ վերևից, որ կափարիչի Գառը երևա։
     // Մաղզման՝ վերևից, որ ոսկեզօծ ներսը երևա։
-    const dir = new Vector3(0, id === "maghzma" ? 0.95 : id === "masnatup2" || id === "masnatup3" ? 0.85 : id === "burvar" || id === "khnkaman" || id === "tapanak" ? 0.45 : id === "skih2" ? 0.3 : id === "sapor" ? 0.28 : 0.12, 1).normalize();
+    const dir = new Vector3(0, id === "maghzma" ? 0.95 : id === "masnatup2" || id === "masnatup3" ? 0.85 : id === "burvar" || id === "khnkaman" || id === "tapanak" ? 0.45 : id === "skih2" ? 0.3 : id === "grakal" ? 0.34 : id === "sapor" ? 0.28 : 0.12, 1).normalize();
     camera.position.copy(target).addScaledVector(dir, distance);
     controls.target.copy(target);
-    controls.minDistance = distance * 0.45;
-    controls.maxDistance = distance * 1.5;
-    controls.saveState();
+    const box = new Box3().setFromObject(root), size = box.getSize(new Vector3());
+    look.ready(target, distance, Math.max(size.x, size.z) / 2, box.max.y);
+    studio.ready(root, target, Math.max(size.x, size.y, size.z) * 0.62);
     resize();
     root.visible = true; onReady?.();
   }
@@ -113,6 +104,7 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
     // Նեղ էկրանին՝ հեռացնել, որ իրը տեղավորվի։
     camera.zoom = Math.min(1, (w / h) * 1.35);
     camera.updateProjectionMatrix();
+    look.full(Boolean(host.closest(".church3d-full, :fullscreen")));
   };
   const observer = new ResizeObserver(resize);
   observer.observe(host);
@@ -121,6 +113,16 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
   // Օգտատերը սեղմեց՝ ինքնապտույտը դադարում է։
   const stopAuto = () => { controls.autoRotate = false; };
   renderer.domElement.addEventListener("pointerdown", stopAuto);
+  // Կարճ հպում (առանց քաշելու)՝ հրել այն, ինչ կախված է (բուրվառը)
+  let pressed = { x: 0, y: 0 };
+  const press = (event: PointerEvent) => { pressed = { x: event.clientX, y: event.clientY }; };
+  const tap = (event: MouseEvent) => {
+    if (!bench.push || Math.hypot(event.clientX - pressed.x, event.clientY - pressed.y) > 6) return;
+    const at = look.touched(event);
+    if (at) bench.push(at);
+  };
+  renderer.domElement.addEventListener("pointerdown", press);
+  renderer.domElement.addEventListener("click", tap);
 
   const clock = new Clock();
   let frame = 0, visible = true;
@@ -132,6 +134,8 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
     if (!visible) return;
     const t = clock.elapsedTime;
     controls.update(dt);
+    look.step(dt);
+    studio.follow(controls.target);
     for (const fn of tick) fn(t, dt);
     renderer.render(scene, camera);
   };
@@ -155,7 +159,8 @@ export function createVesselViewer(host: HTMLElement, id: VesselId, onReady?: ()
       renderer.domElement.remove();
     },
     setAutoRotate(on) { controls.autoRotate = on; },
-    reset() { controls.reset(); },
+    reset() { look.home(); },
+    zoom(by) { controls.autoRotate = false; look.zoom(by); },
     get toggleLid() { return bench.lidToggle; },
   };
 }

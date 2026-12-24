@@ -22,11 +22,12 @@ export async function buildIncenseBoat(bench: Bench) {
 
   // Մարմինը՝ հարթ, խոզանակով հղկված արծաթ (փարչի պես), զարդերը՝ մի քիչ ավելի փայլուն
   const room = own(silverRoom()), brush = own(brushed());
-  const silver = own(metal("silver")); silver.roughness = 0.2; silver.color.set(0xdedbd4); silver.envMap = room; silver.envMapIntensity = 0.8;
+  const silver = own(metal("silver")); silver.roughness = 0.2; silver.color.set(0xcfcbc2); silver.envMap = room; silver.envMapIntensity = 0.72;
   const body = own(silver.clone()); body.map = brush; body.bumpMap = brush; body.bumpScale = 0.3; body.roughness = 0.29;
-  const sheet = own(silver.clone()); sheet.normalMap = wave; sheet.normalScale.set(0.3, 0.3);
+  // Թիթեղի ֆոնը՝ փայլատ ու մուգ (հնացած արծաթ), որ փայլուն զարդը նրա վրա կարդացվի
+  const sheet = own(silver.clone()); sheet.normalMap = wave; sheet.normalScale.set(0.5, 0.5); sheet.color.set(0x7d786f); sheet.roughness = 0.5;
   const cast = own(silver.clone()); cast.roughness = 0.26;
-  const chased = own(new MeshStandardMaterial({ color: 0xe4e1da, map: tone, envMap: room, normalMap, normalScale: new Vector2(1, 1), metalness: 1, roughness: 0.3, envMapIntensity: 0.8 }));
+  const chased = own(new MeshStandardMaterial({ color: 0xe4e1da, map: tone, envMap: room, normalMap, normalScale: new Vector2(1.7, 1.7), metalness: 1, roughness: 0.24, envMapIntensity: 0.85 }));
   const inside = own(new MeshStandardMaterial({ color: 0x8b877f, metalness: 0.85, roughness: 0.5, envMap: room, envMapIntensity: 0.6, side: DoubleSide }));
   const worn = own(silver.clone()); worn.roughness = 0.46; worn.color.set(0xbdbab3); worn.side = DoubleSide; // կափարիչի տակը՝ խամրած
   const ruby = own(new MeshStandardMaterial({ color: 0xc00d1e, emissive: 0x4a0006, metalness: 0.15, roughness: 0.08, envMapIntensity: 1.6 }));

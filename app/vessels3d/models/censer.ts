@@ -6,7 +6,8 @@ import { censerCoal } from "./charcoal";
 import { buildLathe } from "./lathe";
 import { chain, metal } from "./pieces";
 import { incenseSmoke } from "./smoke";
-import { pendulum, azimuthSpeed, hangingBell } from "./swing";
+import { handSpeed, springy } from "../motion";
+import { pendulum, hangingBell } from "./swing";
 import { type Lathe, HEIGHT } from "./types";
 
 /** Բուրվառի շղթաներ, վերևի օղակ և կախված զանգուլակներ (բոլորը՝ ճոճվող խմբի ներսում)։ */
@@ -102,10 +103,17 @@ export async function buildCenser(bench: Bench) {
   bench.lidToggle = () => { open = !open; return open; };
 
   // Բուրվառ՝ մինչև ~20° ճոճում, զանգուլակները՝ քշոցի պես (թեթև, մինչև ~25°)։
-  const sway = pendulum(2.9, 0.55, 0.35);
+  const sway = pendulum(2.9, 0.42, 0.42);
+  // Պտտելիս շղթաները ոլորվում են և հետո ետ բացվում
+  const twist = springy(16, 1.5, 0.9);
   const bellSwing = bells.map(() => pendulum(7 + Math.random() * 1.5, 1.6, 0.45));
-  const speed = azimuthSpeed(bench);
-  let lastW = 0, lastVx = 0, lastVz = 0;
+  const hand = handSpeed(bench);
+  let last = 0, lastVx = 0, lastVz = 0;
+  // Հպումը հրում է բուրվառը հպված կողմից դեպի հետ, ինչպես սարկավագի ձեռքի շարժումը
+  bench.push = (at) => {
+    const away = Math.atan2(at.x - camera.position.x, at.z - camera.position.z), power = 0.95;
+    sway.kick(-Math.cos(away) * power, Math.sin(away) * power);
+  };
   tick.push((t, dt) => {
     const goal = open ? 1 : 0;
     progress += Math.sign(goal - progress) * Math.min(Math.abs(goal - progress), dt * 1.2);
@@ -113,15 +121,13 @@ export async function buildCenser(bench: Bench) {
     for (const mesh of lid) mesh.position.y = mesh.userData.baseY - (1 - ease) * closedDrop + ease * openLift;
     // Խաչը հարթ է (մեկ լուսանկարից). կողքից նայելիս կանհետանար, ուստի միշտ դեմքով դեպի դիտողն է։
     for (const f of flats) f.rotation.y = Math.atan2(camera.position.x, camera.position.z);
-    // Պտտելիս՝ թեթև ճոճում, հանգստի ժամանակ՝ հազիվ նկատելի։
-    // Պտտելիս բուրվառը ճոճվում է միայն պտույտի արագության փոփոխությունից (սկսելիս/կանգնելիս),
-    // ոչ թե ամեն կադրում, այլապես հարվածները կուտակվում են։
-    const w = speed(dt);
-    const dw = Math.max(-3, Math.min(3, w - lastW));
-    lastW = w;
-    sway.kick(-dw * 0.05, -dw * 0.16);
+    // Ձեռքով շարժելիս բուրվառը հետ է մնում շարժումից (դիտողի աջ-ձախով), կանգնելիս առաջ է գալիս և երկար, մեղմ ճոճվում։
+    const { side } = hand(dt), jump = Math.max(-2.4, Math.min(2.4, side - last));
+    last = side;
+    const angle = Math.atan2(camera.position.x, camera.position.z), force = jump * 0.34;
+    sway.kick(force * Math.sin(angle) * -1, force * Math.cos(angle) * -1);
     sway.step(dt, Math.sin(t * 0.6) * 0.02, Math.cos(t * 0.45) * 0.015);
-    swing.rotation.x = sway.st.x; swing.rotation.z = sway.st.z;
+    swing.rotation.set(sway.st.x, twist(Math.max(-0.7, Math.min(0.7, -side * 0.14)), dt), sway.st.z);
     // Զանգուլակներ՝ հերթական փոքր ճոճանակներ, որոնց հրում է բուրվառի արագացումը։
     const ax = sway.st.vx - lastVx, az = sway.st.vz - lastVz;
     lastVx = sway.st.vx; lastVz = sway.st.vz;

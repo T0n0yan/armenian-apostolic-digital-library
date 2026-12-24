@@ -2,7 +2,7 @@
 // three.js-ը բեռնվում է միայն այստեղ (dynamic import), որ մնացած էջերը չծանրանան։
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "react-router";
-import { DoorOpen, Pause, Play, RotateCcw } from "lucide-react";
+import { DoorOpen, Pause, Play, RotateCcw, ZoomIn, ZoomOut } from "lucide-react";
 import { Corner, FullscreenButton, canvasButton } from "../church3d/canvas-tools";
 import { groupTitle } from "../components/etiquette-ui";
 import { ShareButton } from "../components/share-button";
@@ -105,6 +105,12 @@ export function VesselsGallery({ edits }: { edits?: TextEdits }) {
                 <DoorOpen aria-hidden="true" size={16} />
               </button>
             ) : null}
+            <button type="button" className={canvasButton} aria-label="Հեռացնել" title="Հեռացնել" onClick={() => { setSpin(false); viewerRef.current?.zoom(1 / 1.6); }}>
+              <ZoomOut aria-hidden="true" size={16} />
+            </button>
+            <button type="button" className={canvasButton} aria-label="Մոտեցնել" title="Մոտեցնել" onClick={() => { setSpin(false); viewerRef.current?.zoom(1.6); }}>
+              <ZoomIn aria-hidden="true" size={16} />
+            </button>
             <button type="button" className={canvasButton} aria-label={spin ? "Կանգնեցնել պտույտը" : "Պտտել"} title={spin ? "Կանգնեցնել պտույտը" : "Պտտել"} onClick={toggleSpin}>
               {spin ? <Pause aria-hidden="true" size={16} /> : <Play aria-hidden="true" size={16} />}
             </button>
@@ -113,7 +119,8 @@ export function VesselsGallery({ edits }: { edits?: TextEdits }) {
             </button>
           </div>
         ) : null}
-        <p className="vessel-hint pointer-events-none absolute bottom-3 left-3 m-0 max-w-[55%] text-[0.7188rem] leading-snug text-[rgb(243_230_204/70%)]">Պտտեք մատով աջ ու ձախ, մեծացնել՝ լիէկրանում</p>
+        <p className="vessel-hint pointer-events-none absolute bottom-3 left-3 m-0 max-w-[55%] text-[0.7188rem] leading-snug text-[rgb(243_230_204/70%)]">{id === "burvar" ? "Հպեք բուրվառին՝ կճոճվի" : "Պտտեք մատով, երկու հպումով՝ մոտենում է"}</p>
+        <p className="vessel-tip" aria-hidden="true">Մեկ մատով՝ պտտել, երկուսով՝ մոտեցնել և տեղաշարժել, կրկնակի հպումով՝ մոտենալ հենց այդ տեղին</p>
       </div>
 
       {/* Մի քանի մոդել ունեցող առարկայի տարբերակները (մասնատուփ, նշխար, խաչվառ) */}
