@@ -677,10 +677,6 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
         );
       })}
 
-      <p className="mx-auto mt-7 mb-0 max-w-[560px] text-center text-[0.7188rem] leading-relaxed text-faint">
-        ⚑ Ճշտել. տեքստը ստուգվում է հոգևորականի կողմից։
-      </p>
-
       <BottomSheet open={sheet === "contents"} onClose={() => setSheet(null)} label="Որտե՞ղ ենք" className="!max-h-[75svh] gap-3 p-4" swipeToClose>
         <h2 className="m-0 text-[0.9375rem] font-semibold text-ink">Որտե՞ղ ենք</h2>
         <p className="m-0 -mt-2 text-[0.7812rem] text-muted">Պատարագի 5 մասը և նրանց պահերը. սեղմեք՝ այնտեղ անցնելու համար։</p>
@@ -718,8 +714,8 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
       </BottomSheet>
       <PataragSearch open={sheet === "search"} onClose={closeSheet} rows={rows} landmarks={landmarks} partOf={partOf} onPick={pick} />
 
-      <BottomSheet open={sheet === "look"} onClose={() => setSheet(null)} label="Կարգավորումներ" className="gap-4 p-4" swipeToClose>
-        <h2 className="m-0 text-[0.9375rem] font-semibold text-ink">Կարգավորումներ</h2>
+      <BottomSheet open={sheet === "look"} onClose={() => setSheet(null)} label="Տեսքը" className="gap-4 p-4" swipeToClose>
+        <h2 className="m-0 text-[0.9375rem] font-semibold text-ink">Տեսքը</h2>
         <section className="grid gap-1.5">
           <h2 className={sheetTitle}>Լեզու</h2>
           <div className="paper-card flex gap-1 rounded-card p-1.5" role="group" aria-label="Լեզու">
