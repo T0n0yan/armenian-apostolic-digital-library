@@ -1,8 +1,8 @@
 // Ապակիները (սլայդի տեքստը, բաժինների անունները)՝ WebGL-ով (CSS backdrop-filter-ը շարժման մեջ կտրտվում էր)։
 import type { Layout } from "./layout";
 
-/** `box`՝ տեղը էկրանին (px), `tint`՝ ապակու երանգը և խտությունը, `rim`՝ եզրի գույնը (scene.ts, RIM), `notch`՝ կտրվածքը աջ ներքևի անկյունում (layout.ts, panel)։ */
-export type Glass = { box: { left: number; top: number; width: number; height: number; round?: number; notch?: { size: number; round: number } }; alpha: number; tint: [number, number, number, number]; rim: readonly [number, number, number] };
+/** `box`՝ տեղը էկրանին (px), `tint`՝ ապակու երանգը և խտությունը, `notch`՝ կտրվածքը աջ ներքևի անկյունում (layout.ts, panel)։ */
+export type Glass = { box: { left: number; top: number; width: number; height: number; round?: number; notch?: { size: number; round: number } }; alpha: number; tint: [number, number, number, number] };
 export type Program = { program: WebGLProgram; at: Record<string, WebGLUniformLocation | null> };
 type Build = (vertex: string, fragment: string, names: string[]) => Program | null;
 
@@ -30,7 +30,6 @@ varying vec2 vUv;
 uniform sampler2D uArt, uSharp;
 uniform vec2 uView;
 uniform vec4 uBox, uTint;
-uniform vec3 uRim;
 uniform vec2 uNotch; // կտրվածքի կողմը և ներսի անկյան շառավիղը, 0՝ կտրվածք չկա
 uniform float uPass, uAlpha, uRound;
 float corner(vec2 e, float r) { return length(max(e, 0.0)) + min(max(e.x, e.y), 0.0) - r; }
@@ -59,9 +58,6 @@ void main() {
   float far = smoothstep(0.06, 0.42, distance(c.rgb, uTint.rgb * c.a));
   float t = mix(uTint.a, 0.84, far) * (1.0 - lens * 0.5);
   c = vec4(c.rgb * (1.0 - t) + uTint.rgb * t, c.a * (1.0 - t) + t);
-  // Բարակ ոսկե եզր՝ նույնը, ինչ նկարներինը (տիրոջ որոշում, 2026-12-24. սպիտակ հաստ եզրը հանված է)
-  float line = (1.0 - smoothstep(0.35, 1.15, abs(d + 0.8))) * 0.42;
-  c = c * (1.0 - line) + vec4(uRim, 1.0) * line;
   c.a = min(c.a, 1.0);
   c.rgb = min(c.rgb, vec3(c.a));
   gl_FragColor = c * inside * uAlpha;
@@ -69,7 +65,7 @@ void main() {
 
 export function createGlass(gl: WebGLRenderingContext, build: Build, count: number) {
   const blur = build(FULL_VERTEX, BLUR_FRAGMENT, ["uStep"]);
-  const plate = build(FULL_VERTEX, GLASS_FRAGMENT, ["uSharp", "uView", "uBox", "uTint", "uPass", "uRim", "uNotch", "uAlpha", "uRound"]);
+  const plate = build(FULL_VERTEX, GLASS_FRAGMENT, ["uSharp", "uView", "uBox", "uTint", "uPass", "uNotch", "uAlpha", "uRound"]);
   if (!blur || !plate) return null;
 
   const sheet = () => ({ texture: gl.createTexture(), frame: gl.createFramebuffer(), width: 0, height: 0 });
@@ -132,11 +128,13 @@ export function createGlass(gl: WebGLRenderingContext, build: Build, count: numb
       gl.bindTexture(gl.TEXTURE_2D, soft.texture);
       gl.uniform1i(at.uSharp, 1);
       gl.uniform2f(at.uView, width, height);
-      for (const { box, tint, rim, alpha } of plates) {
+      gl.enable(gl.SCISSOR_TEST); // ամեն ապակին հաշվում ենք միայն իր տեղում (ստվերի հետ), ոչ թե ամբողջ էկրանին
+      const dense = canvas.width / width;
+      for (const { box, tint, alpha } of plates) {
+        gl.scissor(Math.floor((box.left - 40) * dense), Math.floor((height - box.top - box.height - 40) * dense), Math.ceil((box.width + 80) * dense), Math.ceil((box.height + 80) * dense));
         gl.uniform4f(at.uBox, box.left + box.width / 2 - width / 2, height / 2 - box.top - box.height / 2, box.width, box.height);
         gl.uniform1f(at.uRound, Math.min(box.round ?? 28, box.height / 2));
         gl.uniform4f(at.uTint, ...tint);
-        gl.uniform3f(at.uRim, ...rim);
         gl.uniform2f(at.uNotch, box.notch?.size ?? 0, box.notch?.round ?? 0);
         gl.uniform1f(at.uAlpha, alpha);
         gl.uniform1f(at.uPass, 2);
@@ -149,6 +147,7 @@ export function createGlass(gl: WebGLRenderingContext, build: Build, count: numb
         fill();
         gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       }
+      gl.disable(gl.SCISSOR_TEST);
     },
   };
 }

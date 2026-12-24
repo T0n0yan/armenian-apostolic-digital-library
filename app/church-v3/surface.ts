@@ -14,8 +14,6 @@ export type Plane = {
   color: number; alpha: number; lit: number; radius: number; shade: number;
   /** Որքան են մարած եզրերը (0…1, ցանկի էջի նկարը. որտեղ են մարում՝ layout.ts, hero.fade)։ */
   fade: number;
-  /** Եզրի գույնը. էջը բացելիս եզրը մարում է (`fade`)։ */
-  rim: readonly [number, number, number];
 };
 
 /** Թեք քարտի անկյունները՝ քարտի լայնությամբ ու բարձրությամբ, կենտրոնից (տիրոջ ընտրած մեղմ թեքությունը, 2026-12-24)։ */
