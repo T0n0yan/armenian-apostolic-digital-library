@@ -60,6 +60,16 @@ type FrontProps = {
 };
 const ignore = () => {};
 
+const short = (title: string) => title.replace(/\s*\(.*\)$/u, "");
+/** Համակարգչում տեքստի տակ՝ բաժնի թեմաները, որ միանգամից բացես քեզ պետքը (առաջին վեցը)։ */
+function Inside({ slide, decks, go, off }: { slide: Slide; decks: Decks; go: Go; off: boolean }) {
+  return <ul className="v3-inside" inert={off}>
+    {decks[slide.slug].slice(0, 6).map((topic, index) => <li key={topic.id}>
+      {topic.out ? <Link to={topic.to}>{short(topic.title)}</Link> : <GoLink to={{ kind: "read", deck: slide.slug, index }} decks={decks} go={go}>{short(topic.title)}</GoLink>}
+    </li>)}
+  </ul>;
+}
+
 /** 3D-ի վրայի HTML-ը. սլայդերի տեքստերը, կոճակները, որոնումը, կետերը, իսկ անցման պահին՝ նաև մյուս էջերի սկիզբը։ */
 export function Front({ view, decks, go, search, pick, names, fade, inner }: FrontProps) {
   const head = <Head view={view} decks={decks} go={go} search={search} />;
@@ -78,6 +88,7 @@ export function Front({ view, decks, go, search, pick, names, fade, inner }: Fro
           return <div key={slide.id} className="v3-slide" data-slide={at} data-now={at === view.index || undefined} aria-hidden={at === view.index ? undefined : true}>
             <Title className="v3-title">{slide.title}</Title>
             <p className="v3-text">{slide.text}</p>
+            <Inside slide={slide} decks={decks} go={go} off={at !== view.index} />
           </div>;
         })}
       </div>
@@ -85,8 +96,8 @@ export function Front({ view, decks, go, search, pick, names, fade, inner }: Fro
         <GoLink className="v3-go" to={childView(view, decks)} decks={decks} go={go} aria-label={`Բացել՝ ${slideOf(view, decks).title}`}><span>Բացել բաժինը</span><ArrowRight aria-hidden="true" /></GoLink>
         <GoLink className="pill-link v3-when" to={{ kind: "when", deck: "", index: 0 }} decks={decks} go={go}>Ի՞նչ անել, երբ…</GoLink>
       </p>
-      <FindField />
     </div>
+    <FindField />
     <FindButton onClick={search} />
     <Dots deck={deck} index={view.index} pick={pick} open={names?.open ?? false} onOpen={names?.set ?? ignore} />
   </div>;

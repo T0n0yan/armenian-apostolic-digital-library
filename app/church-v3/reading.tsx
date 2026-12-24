@@ -1,6 +1,5 @@
 import { startTransition, useEffect, useState } from "react";
 import { useLocation } from "react-router";
-import { hasFlags } from "../components/etiquette-ui";
 import { useFindFlash } from "../utils/find-flash";
 import { useTitleFocus } from "./focus";
 import { FloatingHead, Head } from "./head";
@@ -45,8 +44,7 @@ export function Reading({ view, decks, go, search, leaving, late }: Props) {
           : topic === null ? <p>Այս էջի տեքստը դեռ պատրաստ չէ։</p>
             : topic ? <TopicText topic={topic} slide={slide} /> : <div aria-busy="true"><Lines rows={9} /></div>}
       </article>
-      <Ending view={view} decks={decks} go={go} share={topic && topic !== "error" && hasGallery(topic) ? null : slide.to}
-        sources={topic && topic !== "error" && topic.kind === "detail" ? topic.more.sources : []} flagged={topic && topic !== "error" ? ("draft" in topic && topic.draft) || hasFlags(topic) : false} />
+      <Ending view={view} decks={decks} go={go} share={topic && topic !== "error" && hasGallery(topic) ? null : slide.to} />
     </> : <div className="v3-body" />}
   </div>;
 }

@@ -1,7 +1,7 @@
 // Ապակիները (հեռախոսի տեքստը և որոնումը, բաժինների անունները)՝ WebGL-ով (CSS backdrop-filter-ը շարժման մեջ կտրտվում էր)։
 import type { Layout } from "./layout";
 
-/** `box`՝ տեղը էկրանին (px), `tint`՝ ապակու երանգը և խտությունը, `shine`՝ եզրի փայլը։ */
+/** `box`՝ տեղը էկրանին (px), `tint`՝ ապակու երանգը և խտությունը, `shine`՝ 1-ը բաց թեմայի եզրն է, փոքրը՝ մութինը։ */
 export type Glass = { box: { left: number; top: number; width: number; height: number }; alpha: number; tint: [number, number, number, number]; shine: number };
 export type Program = { program: WebGLProgram; at: Record<string, WebGLUniformLocation | null> };
 type Build = (vertex: string, fragment: string, names: string[]) => Program | null;
@@ -44,15 +44,16 @@ void main() {
   if (uPass > 0.5) { gl_FragColor = vec4(inside * uAlpha); return; }
   vec2 n = normalize(vec2(box(p + vec2(1.0, 0.0)) - box(p - vec2(1.0, 0.0)), box(p + vec2(0.0, 1.0)) - box(p - vec2(0.0, 1.0))) + 1e-5);
   float lens = pow(1.0 - clamp(-d / 28.0, 0.0, 1.0), 2.0); // եզրին լույսը բեկվում է
-  vec2 uv = (p + uBox.xy - n * lens * 46.0) / uView + 0.5;
+  vec2 uv = (p + uBox.xy - n * lens * 26.0) / uView + 0.5;
   vec4 c = mix(texture2D(uArt, uv), texture2D(uSharp, uv), lens * 0.75);
   // Ինչքան հետևի նկարը տարբեր է ապակու երանգից, այնքան ապակին խտանում է. վառ նկարի և թղթի վրա ապակին նույնն է երևում
   c.rgb = mix(vec3(dot(c.rgb, vec3(0.3, 0.59, 0.11))), c.rgb, 0.7);
   float far = smoothstep(0.06, 0.42, distance(c.rgb, uTint.rgb * c.a));
   float t = mix(uTint.a, 0.84, far) * (1.0 - lens * 0.5);
   c = vec4(c.rgb * (1.0 - t) + uTint.rgb * t, c.a * (1.0 - t) + t);
-  float side = dot(n, normalize(vec2(-0.55, 0.85)));
-  c += vec4((1.0 - smoothstep(0.0, 1.8, abs(d + 1.2))) * (0.14 + 0.6 * side * side) * uShine + smoothstep(0.0, 1.0, p.y / uBox.w + 0.5) * 0.06 * uShine);
+  // Բարակ ոսկե եզր՝ նույնը, ինչ նկարներինը (տիրոջ որոշում, 2026-12-24. սպիտակ հաստ եզրը հանված է)
+  float line = (1.0 - smoothstep(0.35, 1.15, abs(d + 0.8))) * 0.42;
+  c = c * (1.0 - line) + vec4(mix(vec3(0.6, 0.42, 0.15), vec3(0.85, 0.71, 0.44), step(uShine, 0.8)), 1.0) * line;
   c.a = min(c.a, 1.0);
   c.rgb = min(c.rgb, vec3(c.a));
   gl_FragColor = c * inside * uAlpha;

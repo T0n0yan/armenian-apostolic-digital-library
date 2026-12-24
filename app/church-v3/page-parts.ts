@@ -53,6 +53,7 @@ export function placeCss(page: HTMLElement, layout: Layout) {
     "--dots": dots, "--nx": names.left, "--ny": names.top, "--nw": names.width, "--nh": names.height, "--fx": find.left, "--fy": find.top, "--fw": find.width, "--fh": find.height };
   for (const [name, value] of Object.entries(css)) page.style.setProperty(name, `${value}px`);
   page.dataset.upright = String(upright);
+  page.toggleAttribute("data-roomy", layout.roomy);
 }
 
 // Ինչ է անում այս ֆայլը. շարժիչի հաշվածը դնում է HTML-ի վրա՝ սլայդերի տեքստերը, կետերը և CSS չափերը։

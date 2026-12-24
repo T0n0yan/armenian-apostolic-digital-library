@@ -3,12 +3,10 @@ import { useContext } from "react";
 import { Link } from "react-router";
 import { TodayCard } from "../components/church-hub";
 import { EditTextLink } from "../components/edit-text-link";
-import { SourceNote } from "../components/etiquette-ui";
 import { TextWithLists } from "../components/text-with-lists";
 import { onSummaryClick } from "../utils/smooth-details";
 import { GoLink, Hero, type Go } from "./parts";
 import { sectionIndex, viewPath } from "./path";
-import { pictureCredit } from "./pictures";
 import { useFindFlash } from "../utils/find-flash";
 import { Shared, useAnchor } from "./topic";
 import { EditLink } from "./topics";
@@ -40,7 +38,6 @@ export function ListContent({ view, decks, go, live }: { view: View; decks: Deck
   const asks = shared?.extras.asks[view.deck] ?? [];
   useAnchor(live);
   useFindFlash(live ? viewPath(view, decks) : "", ".v3-flat");
-  const credit = pictureCredit(section.slug);
   return <div className="v3-list">
     <Hero slide={section} />
     <div className="v3-contents">
@@ -57,8 +54,6 @@ export function ListContent({ view, decks, go, live }: { view: View; decks: Deck
       <GoLink className="v3-link-row" to={{ kind: "asks", deck: "", index: 0 }} decks={decks} go={go}>Բոլոր հարցերը →</GoLink>
     </section> : null}
     <div className="v3-list-edit"><EditLink to="/admin/guides" label="Խմբագրել ուղեցույցները" /><EditTextLink editKey={`section:${view.deck}`} /></div>
-    <SourceNote />
-    {credit ? <p className="mx-auto mt-3 max-w-[560px] text-balance text-center text-xs leading-relaxed text-muted">{credit}</p> : null}
     </div>
   </div>;
 }
