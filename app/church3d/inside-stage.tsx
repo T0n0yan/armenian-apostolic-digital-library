@@ -62,6 +62,8 @@ export function InsideStage({ template, parts, part, look, shown, free, handle, 
   const host = useRef<HTMLDivElement>(null);
   const scene = useRef<ChurchScene | null>(null);
   const [ready, setReady] = useState<StageState>("wait");
+  /** Որքանն է պատրաստ (0–100). կոդը եկավ՝ 60, հետո մոդելը կառուցվում է տեղում։ */
+  const [percent, setPercent] = useState(0);
   const [attempt, setAttempt] = useState(0);
   /** «Ամբողջը» կոճակի սեղմումները. ամեն մեկը նորից բերում է սկզբնական տեսքը։ */
   const [again, setAgain] = useState(0);
@@ -80,7 +82,10 @@ export function InsideStage({ template, parts, part, look, shown, free, handle, 
 
   useEffect(() => {
     let live = true;
-    void import("./scene").then(({ createChurchScene, webglAvailable }) => {
+    void import("./scene").then(async ({ createChurchScene, webglAvailable }) => {
+      if (!live) return;
+      setPercent(60);
+      await new Promise((done) => setTimeout(done, 60)); // գիծը հասցնի երևալ, մինչև կառուցելը զբաղեցնի էջը
       if (!live || !host.current) return;
       if (!webglAvailable()) { setReady("none"); return; }
       scene.current = createChurchScene(host.current, { model, spots, calm: true, onPick: (id) => pick.current(id), onStuck: () => setReady("failed") });
@@ -121,7 +126,7 @@ export function InsideStage({ template, parts, part, look, shown, free, handle, 
 
   return <>
     <div className="guide-stage-host" ref={host} data-ready={ready} role="img" aria-label="Եկեղեցու ներսը՝ 3D մոդել" />
-    <StageNotice state={ready} onRetry={() => { setReady("wait"); setAttempt((n) => n + 1); }} />
+    <StageNotice state={ready} percent={percent} onRetry={() => { setReady("wait"); setPercent(0); setAttempt((n) => n + 1); }} />
   </>;
 }
 

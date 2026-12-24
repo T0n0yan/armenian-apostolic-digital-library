@@ -9,7 +9,7 @@ import { createModels } from "./types-models";
 import type { Spot } from "./types";
 import { watchContext } from "./webgl";
 
-export type TypesViewer = { show: (id: string) => Promise<void>; /** Մոտենալ մասին կամ (`null`) ցույց տալ ամբողջը։ */ look: (spot: Spot | null) => void; setAutoRotate: (on: boolean) => void; setFree: (on: boolean) => void; reset: () => void; dispose: () => void };
+export type TypesViewer = { show: (id: string, onShare?: (share: number) => void) => Promise<void>; /** Մոտենալ մասին կամ (`null`) ցույց տալ ամբողջը։ */ look: (spot: Spot | null) => void; setAutoRotate: (on: boolean) => void; setFree: (on: boolean) => void; reset: () => void; dispose: () => void };
 
 /** Պտույտի արագությունը (OrbitControls-ի միավորով. մեկ շրջանը մոտ 65 վայրկյան է)։ */
 const SPEED = 0.9;
@@ -137,10 +137,10 @@ export function createTypesViewer(host: HTMLElement, onStuck: () => void): Types
   resize();
 
   return {
-    async show(id) {
+    async show(id, onShare) {
       const mine = ++turn; // նաև երբ հետ ես գալիս բացվածին. մինչ այդ սեղմածը այլևս չի բացվի
       if (id === shown) return;
-      const model = await models.load(id);
+      const model = await models.load(id, onShare);
       if (closed || mine !== turn) return;
       if (now) scene.remove(now);
       now = model;

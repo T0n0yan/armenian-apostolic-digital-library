@@ -6,6 +6,9 @@
 .guide-stage-notice { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: .75rem; padding: 3.5rem 1rem; color: var(--muted); text-align: center; }
 .guide-stage-notice p { margin: 0; }
 .guide-stage-notice svg { color: var(--gold); }
+.guide-stage-load { width: min(15rem, 60vw); height: 5px; overflow: hidden; border-radius: 999px; background: rgb(150 110 50 / 22%); }
+.guide-stage-load > span { display: block; height: 100%; background: var(--gold); transform-origin: left; transition: transform .25s ease-out; }
+.guide-stage-notice .guide-stage-percent { font-size: .875rem; font-variant-numeric: tabular-nums; }
 /* Արագ բեռնվելիս «Բեռնվում է»-ն չի թարթում */
 .guide-stage-notice[data-wait] { pointer-events: none; animation: guide-stage-wait .2s .3s ease-out backwards; }
 @keyframes guide-stage-wait { from { opacity: 0; } }

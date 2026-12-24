@@ -1,11 +1,12 @@
 import type { BufferGeometry } from "three";
 
-/** `mixed`՝ մեկ-մեկ մուգ քարերով (Հռիփսիմե), `patch`՝ շատ մեղմ «շախմատ», նարնջագույն և մուգ տուֆ (Նարեկացի, Արմավիր)։ */
+/** `mixed`՝ մեկ-մեկ մուգ քարերով (Հռիփսիմե, Գայանե), `patch`՝ շատ մեղմ «շախմատ», նարնջագույն և մուգ տուֆ (Նարեկացի, Արմավիր)։ */
 export type StoneKind = "wall" | "roof" | "mixed" | "patch";
 
 /** Մոդելի մասի անունից (scripts/church3d) նրա քարաշարը, կամ null՝ հարթ գույն։ */
 export function stoneOf(name: string): StoneKind | null {
-  if (name === "mixed" || name === "patch") return name;
+  if (name.startsWith("mixed")) return "mixed";
+  if (name.startsWith("patch")) return "patch";
   return /walls|tower|trim|base|portal/u.test(name) ? "wall" : /roof/u.test(name) ? "roof" : null;
 }
 

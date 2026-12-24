@@ -3,8 +3,16 @@ import { CanvasTexture, Mesh, RepeatWrapping, SRGBColorSpace, type BufferGeometr
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { drawStone, stoneOf, wrapStone, type StoneKind } from "./stone";
 
-/** Մոդելը փոխելիս մեծացնել `v`-ն. ֆայլերը բրաուզերում պահվում են մեկ տարի (public/_headers)։ */
-const url = (id: string) => `/church3d/types/${id}.glb?v=6`;
+/**
+ * Մոդելների հասցեները. ամեն տարբերակ իր անունն ունի (`/assets/narekatsi-….glb`), ուստի հին բաց էջը նոր մոդել չի ստանում
+ * (2026-12-25. հին կոդը նոր քարաշարը չէր ճանաչում, և պատերը հարթ էին)։
+ */
+const URLS = import.meta.glob<string>("./models/*.glb", { eager: true, query: "?url", import: "default" });
+
+/** Ֆայլն այլևս չկա՝ կայքը թարմացվել է, իսկ էջը հին է. root.tsx-ը այն մեկ անգամ վերաբեռնում է։ */
+const refreshIfOld = (error: unknown) => {
+  if ((error as { response?: Response } | null)?.response?.status === 404) window.dispatchEvent(new Event("vite:preloadError"));
+};
 
 /** `sharp`՝ որքան սուր պահել հյուսվածքը թեք մակերեսներին (սարքի առավելագույնը)։ */
 export function createModels(sharp: number) {
@@ -26,10 +34,11 @@ export function createModels(sharp: number) {
   };
 
   return {
-    load(id: string) {
+    /** `onShare`՝ ֆայլի որ մասն է արդեն եկել (0–1)։ */
+    load(id: string, onShare?: (share: number) => void) {
       const old = ready.get(id);
       if (old) return old;
-      const next = loader.loadAsync(url(id)).then(({ scene: model }) => {
+      const next = loader.loadAsync(URLS[`./models/${id}.glb`], (event) => { if (event.lengthComputable) onShare?.(Math.min(1, event.loaded / event.total)); }).then(({ scene: model }) => {
         model.traverse((node: Object3D) => {
           if (!(node instanceof Mesh)) return;
           const material = node.material as MeshStandardMaterial;
@@ -43,7 +52,7 @@ export function createModels(sharp: number) {
         return model;
       });
       ready.set(id, next);
-      next.catch(() => ready.delete(id));
+      next.catch((error) => { ready.delete(id); refreshIfOld(error); });
       return next;
     },
     dispose() {
