@@ -1,6 +1,6 @@
 """Թեթևացնում է եկեղեցու GLB-ն առանց տեսքը փոխելու. հանում է ավելորդը (նորմալները կայքը ինքն է հաշվում, stone.ts)
 և նույն կետի կրկնությունները։ Կանչում է churches.py-ը. արդեն թեթևացված ֆայլը չի փոխվում։
-Գործարկել առանձին՝ python3 scripts/church3d/slim.py public/church3d/types/*.glb"""
+Գործարկել առանձին՝ python3 scripts/church3d/slim.py app/church3d/models/*.glb"""
 import json, struct, sys
 
 FLOAT, U16, U32 = 5126, 5123, 5125

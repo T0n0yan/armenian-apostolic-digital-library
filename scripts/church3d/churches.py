@@ -1,72 +1,19 @@
 """Իրական եկեղեցիների դրսի պարզեցված մոդելները («Եկեղեցու կառուցվածքը» էջը)։
-Գրում է Sculta-ի սցենար, կառուցում է GLB-ն՝ public/church3d/types/<id>.glb։ Չափերը մոտավոր են (մետր)։
+Գրում է Sculta-ի սցենար, կառուցում է GLB-ն՝ app/church3d/models/<id>.glb։ Չափերը մոտավոր են (մետր)։
 Գործարկել՝ python3 scripts/church3d/churches.py [id…]"""
 import math, os, subprocess, sys
 
 from church_kit import Church, n, p3, rad, rect
 from churches_own import etchmiadzin
+from gayane import gayane
 from hripsime import hripsime
 from narekatsi import narekatsi
 from slim import slim
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, "../../public/church3d/types")
+OUT = os.path.join(HERE, "../../app/church3d/models")
 CLI = os.environ.get("SCULTA", "/home/claude/sculta/node_modules/sculta-3d/bin/sculta.mjs")
 WORK = os.environ.get("SCULTA_WORK", "/tmp/church-types")
-
-
-def hall_with_cross_roof(c, w, l, wall, arm, aisle_drop, cross_w, rise, cy=0):
-    """Ուղղանկյուն մարմին՝ խաչաձև երկթեք տանիքով. խաչի թևերը բարձր են, անկյունները՝ ցածր (միաթեք)։"""
-    low = wall - aisle_drop
-    c.box("walls", 0, cy, w, l, 0, low)
-    c.box("trim", 0, cy, w + 0.36, l + 0.36, low - 0.3, low)
-    side = (w - arm) / 2
-    for s in (-1, 1):  # կողային ցածր տանիքները՝ թեք
-        pts = [(s * (w / 2 + 0.4), low), (s * (arm / 2 - 0.3), low), (s * (arm / 2 - 0.3), low + side * 0.42), (s * (w / 2 + 0.4), low + 0.25)]
-        if s > 0:
-            pts.reverse()
-        shape = ",".join(f"({n(x)},{n(z)})" for x, z in pts)
-        c.solid["roof"].append(f"(extrude2d([{shape}],{n(-l / 2 - 0.4)},{n(l / 2 + 0.4)}) | rot(90,0,0) | move(0,{n(cy)},0))")
-    c.box("walls", 0, cy, arm, l - 0.02, low - 0.1, wall)
-    c.box("walls", 0, 0, w - 0.02, cross_w, low - 0.1, wall)
-    c.gable(0, cy, arm, l, wall, rise, "y")
-    c.gable(0, 0, cross_w, w, wall, rise, "x")
-
-
-def gayane():
-    c = Church((0.72, 0.47, 0.38), roof=(0.50, 0.33, 0.27))
-    w, l = 14.6, 22.5
-    c.steps(rect(0, 0, w, l), 2)
-    hall_with_cross_roof(c, w, l, 11.4, 6.6, 3.2, 6.6, 2.4)
-    c.box("walls", 0, 0, 8.6, 8.6, 10.5, 14)
-    c.box("trim", 0, 0, 8.9, 8.9, 13.7, 14.05)
-    c.drum("walls", 4.5, 8, 14, 19)
-    c.drum("trim", 4.75, 8, 18.7, 19.15)
-    c.facets(4.5, 8, 15.4, 0.75, 2.2)
-    c.cone("roof", 5.1, 8, 19.1, 4.8)
-    c.cross(0, 0, 23.9)
-    for s, a in ((1, 0), (-1, 180)):
-        for y in (-7.6, 7.6):
-            c.window(s * w / 2, y, 3.6, a)
-        c.window(s * w / 2, 0, 7.6, a, 0.8, 2)
-        c.door(s * w / 2, -0.2, a, 1.5, 3)
-    for x in (-5, 0, 5):
-        c.window(x, l / 2, 4, 90)
-    c.window(0, l / 2, 9, 90, 0.7, 1.7)
-    c.window(0, -l / 2, 8.6, -90, 0.8, 1.9)
-    # արևմտյան սրահը՝ երեք կամարով, ծայրերում՝ փոքր մատուռներ (1683)
-    y = -l / 2 - 2.6
-    c.box("base", 0, y, 20, 6, -0.3, 0.05)
-    c.box("walls", 0, y, 19.4, 5.2, 0, 6.6)
-    c.box("trim", 0, y, 19.8, 5.5, 6.35, 6.7)
-    c.gable(0, y, 5.2, 19.4, 6.7, 1.2, "x")
-    for x in (-4.4, 0, 4.4):
-        c.cuts["walls"].append(c._slot(x, y - 2.6, -0.2, -90, 3.4, 5.4, 4.6))
-        c.solid["dark"].append(c._slot(x, y + 2.05, 0.05, -90, 3.38, 5.1, 0.3, front=0.0))
-    for s in (-1, 1):
-        c.window(s * 8.2, y - 2.6, 2.4, -90, 0.6, 1.8)
-        c.belfry(s * 8.2, y, 7.6, 1.0, 6, 1.9, 1.7)
-    return c
 
 
 def mastara():

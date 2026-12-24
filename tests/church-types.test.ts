@@ -9,7 +9,7 @@ import { CHURCH_TYPES, INSIDE_MODEL, INSIDE_PARTS } from "../app/church3d/types"
 const INSIDE = { altar: "khoran", bema: "bem", curtain: "varaguyr", dask: "das", atyan: "atyan", nave: "nav", sacristy: "avandatun", font: "avazan", dome: "gmbet", narthex: "gavit" } as Record<string, string>;
 
 test("Ամեն եկեղեցի ունի դրսի մոդել", () => {
-  for (const church of CHURCH_TYPES) assert.ok(existsSync(`public/church3d/types/${church.id}.glb`), church.id);
+  for (const church of CHURCH_TYPES) assert.ok(existsSync(`app/church3d/models/${church.id}.glb`), church.id);
 });
 
 test("Ներսի ցանկի ամեն մասը երևում է ընդհանուր մոդելի վրա", () => {
@@ -21,7 +21,7 @@ test("Ներսի ցանկի ամեն մասը երևում է ընդհանուր
 
 test("Դրսի մոդելները թեթևացված են (scripts/church3d/slim.py)", () => {
   for (const church of CHURCH_TYPES) {
-    const file = readFileSync(`public/church3d/types/${church.id}.glb`);
+    const file = readFileSync(`app/church3d/models/${church.id}.glb`);
     assert.ok(file.length < 220_000, `${church.id}: ${file.length}`);
     const doc = JSON.parse(file.toString("utf8", 20, 20 + file.readUInt32LE(12))) as { meshes: { primitives: { attributes: object }[] }[] };
     for (const mesh of doc.meshes) for (const part of mesh.primitives) assert.deepEqual(Object.keys(part.attributes), ["POSITION"], church.id);

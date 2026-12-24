@@ -15,8 +15,8 @@ def along(c, part, points, start, end, axis="y", cut=False):
     (c.cuts if cut else c.solid)[part].append(f"(extrude2d({shape(points)},{n(low)},{n(high)}) | {lay})")
 
 
-def pitched(c, half, eave, rise, start, end, axis="y", mid=0.0, over=0.4, out=0.35, thick=0.22, edge=None, wall="walls", clip=None):
-    """Քարե ճակտոն և վրան բարակ երկթեք տանիք։ `mid`՝ կատարի տեղը, `out`՝ որքան է դուրս գալիս ճակատից, `clip`՝ միայն միջին մասը (կես լայնությունը)։"""
+def pitched(c, half, eave, rise, start, end, axis="y", mid=0.0, over=0.4, out=0.35, thick=0.22, edge=None, wall="walls", clip=None, roof="roof", ribs=0):
+    """Քարե ճակտոն և վրան բարակ երկթեք տանիք։ `mid`՝ կատարի տեղը, `out`՝ որքան է դուրս գալիս ճակատից, `clip`՝ միայն միջին մասը (կես լայնությունը), `ribs`՝ քանի մետրը մեկ քարե կող տանիքի վրա։"""
     slope = rise / half
     k = clip or half
     side = eave + rise - slope * k
@@ -27,11 +27,29 @@ def pitched(c, half, eave, rise, start, end, axis="y", mid=0.0, over=0.4, out=0.
             pts = [(mid - s * 0.05, eave + rise + low), (mid + s * w, z + low), (mid + s * w, z + high), (mid - s * 0.05, eave + rise + high)]
             yield pts if s < 0 else pts
     for pts in chevron(k + over, -0.02, thick):
-        along(c, "roof", order(pts), start - out, end + out, axis)
+        along(c, roof, order(pts), start - out, end + out, axis)
+    if ribs:
+        for pts in chevron(k + over + 0.04, thick - 0.04, thick + 0.1):
+            for at in spread(start - out + 0.1, end + out - 0.1, ribs):
+                along(c, "rib", order(pts), at - 0.08, at + 0.08, axis)
     if edge:
         for pts in chevron(k + over + 0.05, -0.16, thick - 0.03):
             for a, b in ((start - out - 0.08, start - out + 0.04), (end + out - 0.04, end + out + 0.08)):
                 along(c, edge, order(pts), a, b, axis)
+
+
+def spread(start, end, step):
+    """Հավասար հեռու տեղեր՝ երկու ծայրերը ներառյալ։"""
+    count = max(1, round((end - start) / step))
+    return [start + (end - start) * i / count for i in range(count + 1)]
+
+
+def lean(c, inner, outer, start, end, ribs=0):
+    """Միաթեք տանիք կողքի մասերին. `inner`, `outer`՝ (x, z) պատի մոտ և քիվի վրա։"""
+    top = lambda low, high: order([(inner[0], inner[1] + low), (outer[0], outer[1] + low), (outer[0], outer[1] + high), (inner[0], inner[1] + high)])
+    along(c, "roof", top(0, 0.22), start, end)
+    for at in spread(start + 0.1, end - 0.1, ribs) if ribs else ():
+        along(c, "rib", top(0.18, 0.32), at - 0.08, at + 0.08)
 
 
 def order(points):
@@ -61,4 +79,4 @@ def khachkar_cross(h):
     m = h * 0.62
     return [(-f, 0), (f, 0), (t, h * 0.14), (t, m - t), (w - h * 0.1, m - t), (w, m - f), (w, m + f), (w - h * 0.1, m + t), (t, m + t), (t, h * 0.88), (f, h), (-f, h), (-t, h * 0.88), (-t, m + t), (-w + h * 0.1, m + t), (-w, m + f), (-w, m - f), (-w + h * 0.1, m - t), (-t, m - t), (-t, h * 0.14)]
 
-# Ինչ է անում այս ֆայլը. ընդհանուր մանրամասներ. օգտագործում են narekatsi.py-ը և hripsime.py-ը։
+# Ինչ է անում այս ֆայլը. ընդհանուր մանրամասներ. օգտագործում են narekatsi.py-ը, hripsime.py-ը և gayane.py-ը։

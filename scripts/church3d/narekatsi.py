@@ -88,6 +88,13 @@ def tower(c):
     c.columns(x, PORCH_Y, 1.78, 8, 9.4, 10.95, 0.2, "trim", 22.5)
     at = ",".join(p3(x + 1.78 * math.cos(rad(22.5 + 45 * i)), PORCH_Y + 1.78 * math.sin(rad(22.5 + 45 * i)), z) for i in range(8) for z in (9.5, 10.85))
     c.solid["trim"].append(f"cyl(0.28,0.16,segs=10,at=[{at}])")
+    # մեծ զանգը՝ կախված գերանից
+    c.box("wood", x, PORCH_Y, 0.2, 3.3, 10.72, 10.92)
+    profile = [(0.0, 1.16), (0.2, 1.14), (0.3, 1.04), (0.36, 0.78), (0.44, 0.45), (0.56, 0.2), (0.7, 0.05), (0.72, 0.0), (0.6, 0.0), (0.0, 0.3)]
+    c.solid["bell"].append(f"(revolve([{','.join(f'({n(r)},{n(z)})' for r, z in reversed(profile))}],segs=20) | move({n(x)},{n(PORCH_Y)},9.58))")
+    c.solid["bell"].append(f"cyl(0.07,0.5,segs=8,at={p3(x, PORCH_Y, 10.78)})")
+    c.solid["bell"].append(f"cyl(0.05,0.5,segs=8,at={p3(x, PORCH_Y, 9.7)})")
+    c.solid["bell"].append(f"sphere(0.12,segs=10,rings=6,at={p3(x, PORCH_Y, 9.5)})")
     c.drum("walls", 2.12, 8, 10.9, 11.55, x, PORCH_Y)
     c.drum("trim", 2.3, 8, 11.5, 11.72, x, PORCH_Y)
     c.drum("eave", 2.5, 8, 11.7, 11.82, x, PORCH_Y)
@@ -97,8 +104,8 @@ def tower(c):
 
 def narekatsi():
     c = Church((0.76, 0.43, 0.29), (0.70, 0.40, 0.27), roof=(0.66, 0.43, 0.35), masonry="patch", pane="glass")
-    c.colors.update(base=(0.52, 0.53, 0.55), portal=(0.70, 0.63, 0.61), carved=(0.80, 0.73, 0.69), khach=(0.64, 0.38, 0.28), wood=(0.58, 0.34, 0.16), panel=(0.36, 0.19, 0.09), eave=(0.36, 0.13, 0.10), cross=(0.60, 0.55, 0.48))
-    for part in ("portal", "eave", "carved", "khach", "panel"):
+    c.colors.update(base=(0.52, 0.53, 0.55), portal=(0.70, 0.63, 0.61), carved=(0.80, 0.73, 0.69), khach=(0.64, 0.38, 0.28), wood=(0.58, 0.34, 0.16), panel=(0.36, 0.19, 0.09), bell=(0.72, 0.50, 0.20), eave=(0.36, 0.13, 0.10), cross=(0.60, 0.55, 0.48))
+    for part in ("portal", "eave", "carved", "khach", "panel", "bell"):
         c.solid[part], c.cuts[part] = [], []
     c.box("walls", 0, 0, W, L, 0, EAVE)
     c.box("base", 0, 0, W + 0.36, L + 0.36, 0, 0.95)
@@ -120,13 +127,13 @@ def narekatsi():
     c.window(0, L / 2 + 1.15, 3.9, 90, 0.6, 1.35)
     c.cuts["trim"].append(f"box({n(PORCH + 0.6)},{n(PORCH - 0.6)},3,at={p3(SOUTH + PORCH / 2, PORCH_Y, EAVE)})")
     # Զանգակատան երկու կողմում՝ երկուական միանման պատուհան. զանգակատնից մինչև պատի ծայրը հեռավորությունները հավասար են։
-    # Հյուսիսային պատին՝ նույն տեղերում
     gap = (L - PORCH) / 6
+    for k in (-2, -1, 0, 1, 2):  # հյուսիսային պատին՝ հինգ պատուհան, իրարից և ծայրերից հավասար հեռու
+        c.window(-SOUTH, k * L / 6, 2.6, 180, 0.8, 2.5)
     for s in (-1, 1):
         for k in (1, 2):
             y = PORCH_Y + s * (PORCH / 2 + k * gap)
             c.window(SOUTH, y, 2.6, 0, 0.8, 2.5)
-            c.window(-SOUTH, y, 2.6, 180, 0.8, 2.5)
     portal(c)
     tower(c)
     return c
