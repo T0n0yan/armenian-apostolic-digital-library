@@ -11,8 +11,7 @@ type Rgb = readonly [number, number, number];
 export type Label = { id: ArtId; left: number; top: number; color: Rgb; alpha: number; moving: boolean };
 /** Ներքևից վերև՝ նկարներ, հեռախոսի ապակիները, վերնագրեր։ */
 export type Scene = { planes: Plane[]; glass: Glass[]; titles: Label[] };
-/** `edge`՝ քարտերի բարակ եզրի գույնը և խտությունը։ */
-export type Frame = Scene & { pointer: [number, number]; light: number; edge: [number, number, number, number] };
+export type Frame = Scene & { pointer: [number, number]; light: number };
 
 const COLUMNS = 32;
 type Stored = { texture: WebGLTexture; art: Omit<Art, "image"> };
@@ -46,7 +45,7 @@ export function createRenderer(canvas: HTMLCanvasElement, paint: (id: ArtId) => 
   }
 
   function setup() {
-    const first = build(PLANE_VERTEX, PLANE_FRAGMENT, ["uMatrix", "uSize", "uBow", "uFit", "uColor", "uAlpha", "uFocus", "uLight", "uReach", "uPointer", "uRadius", "uShade", "uCrop", "uEdge"]);
+    const first = build(PLANE_VERTEX, PLANE_FRAGMENT, ["uMatrix", "uSize", "uBow", "uFit", "uColor", "uAlpha", "uFocus", "uLight", "uReach", "uPointer", "uRadius", "uShade", "uCrop", "uFade"]);
     const second = build(LABEL_VERTEX, LABEL_FRAGMENT, ["uBox", "uTint", "uAlpha"]);
     if (!first || !second) return false;
     glass = createGlass(gl, build, (COLUMNS + 1) * 2);
@@ -124,11 +123,11 @@ export function createRenderer(canvas: HTMLCanvasElement, paint: (id: ArtId) => 
       gl.uniform2f(planes.at.uSize, plane.size.width, plane.size.height);
       gl.uniform2f(planes.at.uCrop, plane.crop[0], plane.crop[1]);
       gl.uniform1f(planes.at.uRadius, plane.radius);
-      gl.uniform1f(planes.at.uFocus, (plane.focus - 0.5) * (1 - plane.crop[0]));
+      gl.uniform2f(planes.at.uFocus, (plane.focus[0] - 0.5) * (1 - plane.crop[0]), (0.5 - plane.focus[1]) * (1 - plane.crop[1]));
       gl.uniform1f(planes.at.uBow, (plane.bow * 2) / layout.height);
       gl.uniform1f(planes.at.uFit, plane.fit);
       gl.uniform1f(planes.at.uShade, plane.shade);
-      gl.uniform4f(planes.at.uEdge, frame.edge[0], frame.edge[1], frame.edge[2], frame.edge[3] * plane.edge);
+      gl.uniform2f(planes.at.uFade, plane.fade[0], plane.fade[1]);
       gl.uniform1f(planes.at.uColor, plane.color);
       gl.uniform1f(planes.at.uAlpha, plane.alpha);
       gl.uniform1f(planes.at.uLight, frame.light * plane.lit);

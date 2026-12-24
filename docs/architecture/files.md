@@ -639,10 +639,10 @@
 - **`app/church-v3/glass.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church-v3/renderer.ts`։
 - **`app/church-v3/head.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (3)՝ `church-v3/experience.tsx`, `church-v3/parts.tsx`, `church-v3/reading.tsx`։
 - **`app/church-v3/input.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church-v3/experience.tsx`։
-- **`app/church-v3/layout.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (12)՝ `church-v3/art.ts`, `church-v3/director.ts`, `church-v3/glass.ts`, `church-v3/moves.ts` և ևս 8. Թեստ՝ `tests/church-v3-layout.test.ts`, `tests/church-v3.test.ts`։
+- **`app/church-v3/layout.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (13)՝ `church-v3/art.ts`, `church-v3/director.ts`, `church-v3/glass.ts`, `church-v3/moves.ts` և ևս 9. Թեստ՝ `tests/church-v3-layout.test.ts`, `tests/church-v3.test.ts`։
 - **`app/church-v3/list.css`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church-v3/list.tsx`։
 - **`app/church-v3/list.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church-v3/experience.tsx`։
-- **`app/church-v3/motion.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (9)՝ `church-v3/clock.ts`, `church-v3/director.ts`, `church-v3/layout.ts`, `church-v3/moves.ts` և ևս 5. Թեստ՝ `tests/church-v3.test.ts`։
+- **`app/church-v3/motion.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (10)՝ `church-v3/clock.ts`, `church-v3/director.ts`, `church-v3/layout.ts`, `church-v3/moves.ts` և ևս 6. Թեստ՝ `tests/church-v3.test.ts`։
 - **`app/church-v3/moves.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church-v3/director.ts`։
 - **`app/church-v3/page-parts.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `church-v3/director.ts`, `church-v3/use-stage.ts`։
 - **`app/church-v3/parts.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (8)՝ `church-v3/ending.tsx`, `church-v3/experience.tsx`, `church-v3/head.tsx`, `church-v3/list.tsx` և ևս 4։

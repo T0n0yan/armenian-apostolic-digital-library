@@ -7,7 +7,7 @@ import { FindButton, FindField } from "./find";
 import { Head } from "./head";
 import { childView, isPlain, viewPath } from "./path";
 import { onPicture } from "./pictures";
-import { paintPicture } from "./placeholder";
+import { paintHero, paintPicture } from "./placeholder";
 import { PaintedTitle } from "./title";
 import type { Decks, Slide, View } from "./types";
 
@@ -27,18 +27,24 @@ export function GoLink({ to, decks, go, children, className, ...rest }: { to: Vi
   return <Link {...rest} className={className} to={viewPath(to, decks)} onClick={click}>{children}</Link>;
 }
 
-/** Բաժնի նկարը HTML-ում։ */
-export function Picture({ slide }: { slide: Slide }) {
+/** Բաժնի նկարը HTML-ում. `hero`՝ ցանկի էջի վերևինը (եզրից եզր, մարող)։ */
+export function Picture({ slide, hero = false }: { slide: Slide; hero?: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   useIsomorphicLayoutEffect(() => {
     const node = canvas.current;
     if (!node) return;
-    const paint = () => { paintPicture(node, slide, node.clientWidth * Math.min(2, window.devicePixelRatio || 1)); };
+    const paint = () => {
+      if (hero) paintHero(node, slide, node.closest<HTMLElement>(".v3")?.dataset.upright !== "true");
+      else paintPicture(node, slide, node.clientWidth * Math.min(2, window.devicePixelRatio || 1));
+    };
     const stops = [onTheme(paint), onPicture((slug) => { if (slug === slide.slug) paint(); })];
     paint();
-    return () => { for (const stop of stops) stop(); };
-  }, [slide]);
-  return <canvas ref={canvas} className="v3-picture" aria-hidden="true" />;
+    let before = `${node.clientWidth}×${node.clientHeight}`;
+    const observer = new ResizeObserver(() => { const now = `${node.clientWidth}×${node.clientHeight}`; if (now !== before) { before = now; paint(); } });
+    if (hero) observer.observe(node);
+    return () => { observer.disconnect(); for (const stop of stops) stop(); };
+  }, [slide, hero]);
+  return <canvas ref={canvas} className={hero ? "v3-hero-picture" : "v3-picture"} aria-hidden="true" />;
 }
 
 /** Թեմայի էջի սկիզբը. վերնագիր և մեկ տող բացատրություն, առանց նկարի։ */
@@ -46,10 +52,10 @@ export function ReadHead({ slide }: { slide: Slide }) {
   return <section className="v3-read-head"><PaintedTitle slide={slide} />{slide.text ? <p className="v3-text">{slide.text}</p> : null}</section>;
 }
 
-/** Բաժնի ցանկի սկիզբը. վերնագիր, մեկ տող բացատրություն, կողքին (հեռախոսում՝ վերևում) նկարը։ */
+/** Բաժնի ցանկի սկիզբը. վերևում նկարը՝ եզրից եզր, վրան վերնագիրը և մեկ տող բացատրությունը։ */
 export function Hero({ slide }: { slide: Slide }) {
   return <section className="v3-hero">
-    <div className="v3-hero-art"><Picture slide={slide} /></div>
+    <div className="v3-hero-art"><Picture slide={slide} hero /></div>
     <div><PaintedTitle slide={slide} />{slide.text ? <p className="v3-text">{slide.text}</p> : null}</div>
   </section>;
 }

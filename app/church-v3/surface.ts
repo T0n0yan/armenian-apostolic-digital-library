@@ -6,18 +6,22 @@ export type Point = readonly [x: number, y: number];
 /** Քարտի չորս անկյունը՝ ձախ վերև, աջ վերև, աջ ներքև, ձախ ներքև։ */
 export type Corners = readonly [Point, Point, Point, Point];
 
-/** Մեկ նկարը էկրանին. `corners`՝ px-ով, `size`՝ քարտի չափը մինչև թեքելը, `crop`՝ պատկերի որ մասն է երևում, `focus`՝ կտրելիս որ կողմն է մնում (0՝ ձախը, 1՝ աջը)։ */
+/** Մեկ նկարը էկրանին. `corners`՝ px-ով, `size`՝ քարտի չափը մինչև թեքելը, `crop`՝ պատկերի որ մասն է երևում, `focus`՝ կտրելիս որ մասն է մնում (0՝ ձախը, վերևը, 1՝ աջը, ներքևը)։ */
 export type Plane = {
-  id: ArtId; corners: Corners; size: { width: number; height: number }; crop: [number, number]; focus: number;
+  id: ArtId; corners: Corners; size: { width: number; height: number }; crop: [number, number]; focus: readonly [x: number, y: number];
   /** Քարտը իր վերևի և ներքևի եզրերով թեթև կամար է (px), `fit`՝ որքան է փոքր հիմնականից։ */
   bow: number; fit: number;
-  color: number; alpha: number; lit: number; radius: number; shade: number; edge: number;
+  color: number; alpha: number; lit: number; radius: number; shade: number;
+  /** Որքան են մարած եզրերը՝ ներքևինը և ձախինը (ցանկի էջի նկարը, layout.ts, FADE)։ */
+  fade: readonly [down: number, side: number];
 };
 
 /** Թեք քարտի անկյունները՝ քարտի լայնությամբ ու բարձրությամբ, կենտրոնից (տիրոջ ընտրած մեղմ թեքությունը, 2026-12-24)։ */
 const LEAN: Corners = [[-0.4555, -0.4635], [0.5545, -0.5365], [0.4475, 0.5105], [-0.547, 0.4905]];
 /** Որքան ավելի լայն տեղ է բռնում թեք քարտը, քան իր լայնությունն է։ */
 export const SPREAD = 1.102;
+/** Քարտի մեջտեղից մինչև ամենաաջ անկյունը (քարտի լայնությամբ)։ */
+export const RIGHT = LEAN[1][0];
 /** Հարևան քարտը որքան է փոքր։ */
 const SMALLER = 0.16;
 /** Կամարի բարձրությունը՝ քարտի բարձրության համեմատ։ */

@@ -12,6 +12,8 @@ import { compose } from "./scene";
 import { runTransition, type Leaving } from "./transition";
 import type { Decks, View } from "./types";
 
+/** Որքան է շարունակվում թեթև օրորվելը, եթե ոչինչ չեն անում (մվրկ). հետո համակարգիչը հանգստանում է։ */
+const IDLE_AFTER = 14_000;
 /** Մուտքի շարժումը՝ մեկ անգամ. բաժին վերադառնալիս նկարը միանգամից իր տեղում է։ */
 let entered = false;
 
@@ -128,7 +130,7 @@ export class Director extends Moves {
     this.preparing = window.setTimeout(next, 200);
   }
 
-  /** Ոչինչ չի շարժվում՝ կարելի է գործ անել։ */
+  /** Ոչինչ չի շարժվում (թեթև օրորվելուց բացի)՝ կարելի է գործ անել։ */
   private get calm() {
     const now = performance.now();
     if (this.from || this.tweens.busy || this.pulling || now - this.changed < CHANGE || now - this.stepped < 250) return false;
@@ -165,6 +167,10 @@ export class Director extends Moves {
     moving ||= now - this.changed < CHANGE;
     this.light = mix(this.light, this.lightTarget, 1 - Math.exp(-seconds * 6));
     if (Math.abs(this.light - this.lightTarget) > 0.002) moving = true;
+    // Հեռախոսում կանգնած ժամանակ ոչինչ չի օրորվում՝ մարտկոցը չի ծախսվում
+    const awake = !this.still && !this.layout.upright && now - this.touched < IDLE_AFTER;
+    this.floating = mix(this.floating, awake ? 1 : 0, 1 - Math.exp(-seconds * 1.6));
+    if (awake || (this.floating > 0.01 && !this.layout.upright)) moving = true;
     this.apply(now);
     this.paint(now);
     const resting = !this.from && this.view.kind !== "deck";
@@ -180,8 +186,7 @@ export class Director extends Moves {
     this.renderer.allow(this.fill || this.calm ? Infinity : 1);
     this.fill = false;
     this.busy = this.tweens.busy;
-    const edge: [number, number, number, number] = [...this.gold, this.palette.night ? 0.4 : 0.45];
-    this.renderer.draw(this.layout, { ...compose(this, now), pointer: this.pointer, light: this.light, edge });
+    this.renderer.draw(this.layout, { ...compose(this, now), pointer: this.pointer, light: this.light });
   }
 }
 

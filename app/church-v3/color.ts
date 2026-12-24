@@ -12,12 +12,12 @@ export function luminance(color: string) {
 }
 
 /** Կայքի գույները հիմիկվա թեմայով (app.css), որ 3D-ն և HTML-ը նույնը լինեն։ `night`՝ մութ թեմա։ */
-export type Palette = { ink: string; gold: string; night: boolean };
+export type Palette = { ink: string; night: boolean };
 export function readPalette(): Palette {
   const style = getComputedStyle(document.documentElement);
   const value = (name: string, spare: string) => style.getPropertyValue(name).trim() || spare;
   const ink = value("--ink", "#2e2116");
-  return { ink, gold: value("--gold-bright", "#7a5010"), night: luminance(ink) > 0.5 };
+  return { ink, night: luminance(ink) > 0.5 };
 }
 
 /** Կանչել, երբ բաց/մութ թեման փոխվի. վերադարձնում է անջատելու ֆունկցիան։ */

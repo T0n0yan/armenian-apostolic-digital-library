@@ -66,30 +66,29 @@ html:not([data-tg-fullscreen="true"]) body:has(.v3)::before { bottom: auto; heig
 /* Էջի սկիզբ. canvas-ով նկարված վերնագիրը իսկական h1-ի վրա (title.tsx) */
 .v3-painted { position: relative; }
 .v3-painted canvas { position: absolute; pointer-events: none; }
-/* Բաժնի նկարը (placeholder.ts), եզրը՝ նույնը, ինչ 3D-ում */
+/* Սլայդի նկարը, երբ սարքը WebGL չունի (placeholder.ts) */
 .v3-picture { display: block; box-sizing: border-box; border: 1.5px solid color-mix(in srgb, var(--gold-bright) 42%, transparent); border-radius: var(--radius-card); object-fit: cover; }
 
-/* Ցանկի և ընթերցման էջերի սկիզբը. վերնագիրը, նկարը և վերևի տողը նույն սյունակում են՝ էկրանի մեջտեղում */
-.v3-hero { display: grid; grid-template-columns: minmax(0, 1fr) var(--hw, 18rem); align-items: start; gap: 2rem; padding: var(--hy, 8rem) var(--wide) 0; }
-.v3-hero-art { position: relative; grid-area: 1 / 2; width: 100%; height: var(--hh, 11rem); }
-.v3-hero-art > .v3-picture { position: absolute; inset: 0; width: 100%; height: 100%; }
-.v3-hero > :last-child { grid-area: 1 / 1; min-width: 0; padding-top: .25rem; }
-.v3-hero .v3-text { min-height: 0; margin-top: .75rem; }
-[data-upright="true"] .v3-hero { grid-template-columns: minmax(0, 1fr); gap: 0; }
-[data-upright="true"] .v3-hero-art { grid-area: 1 / 1; width: var(--hw); justify-self: center; }
-[data-upright="true"] .v3-hero > :last-child { grid-area: 2 / 1; padding-top: 1.25rem; }
+/* Ցանկի էջի սկիզբը. նկարը եզրից եզր է և ներքևում մարում է (տիրոջ ընտրած տեսքը, 2026-12-24), վերնագիրը դրա վրա է */
+.v3-hero { position: relative; padding: var(--ht, 20rem) var(--wide) 0; }
+.v3-hero-art { position: absolute; top: 0; right: 0; width: var(--hw, 100%); height: var(--hh, 26rem); }
+.v3-hero-picture { display: block; width: 100%; height: 100%; }
+.v3-hero > :last-child { position: relative; min-width: 0; }
+.v3-hero .v3-text { min-height: 0; max-width: 40rem; color: var(--ink); margin-top: .75rem; }
+@media (max-height: 520px) and (orientation: landscape) { .v3-hero .v3-text { max-width: 24rem; } }
+/* Կոճակները նկարի վրա էլ պիտի կարդացվեն */
+.v3-head[data-kind="list"] { z-index: 3; }
+.v3-head[data-kind="list"] > span > * { background-color: var(--sheet-bg); }
 .v3-stage[data-mode="gl"] .v3-hero-art { visibility: hidden; }
 /* Մինչև page-parts.ts-ը դնի ճշգրիտ չափերը՝ նույն հաշվարկը CSS-ով (layout.ts, hero), որ էջը բացվելիս չցատկի */
-.v3:not([data-upright]) { --size: min(40px, 8.5dvh); --hw: min(18rem, (100vw - 2 * var(--wide)) * .36, 64.7dvh); --hh: calc(var(--hw) * .6183); --hy: calc(var(--top) + var(--head) + 4.25rem); }
+.v3:not([data-upright]) { --size: min(40px, 8.5dvh); --hw: min(100vw, max(1400px, 80vw)); --hh: min(54dvh, 620px); --ht: max(var(--top) + var(--head) + 3.75rem, var(--hh) - 10.4rem); }
 @media (min-width: 1100px) and (min-height: 620px) and (min-aspect-ratio: 19/20) {
   .v3 { --side: max(40px, 50vw - 620px); }
   .v3:not([data-upright]) { --size: min(52px, 8.5dvh, (100vw - 2 * var(--side) - 1.02 * min(46vw, 100.27dvh, 640px) - 2rem) / 10.88); }
 }
+@media (max-height: 520px) { .v3:not([data-upright]) { --hw: 60vw; } }
 @media (max-width: 767.98px) and (max-aspect-ratio: 20/21), (min-width: 768px) and (max-aspect-ratio: 19/20) {
-  .v3:not([data-upright]) { --size: min(40px, 8.5dvh); --hw: min(100vw - 2 * var(--wide), 50.13dvh); --hy: calc(var(--top) + var(--head) + 3.5rem); --tw: calc(min(100vw - 20px, 40rem) - 36px); --size: 34px; }
-  .v3:not([data-upright]) .v3-hero { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .v3:not([data-upright]) .v3-hero-art { grid-area: 1 / 1; width: var(--hw); justify-self: center; }
-  .v3:not([data-upright]) .v3-hero > :last-child { grid-area: 2 / 1; padding-top: 1.25rem; }
+  .v3:not([data-upright]) { --size: min(40px, 8.5dvh); --hw: 100vw; --hh: min(110vw, 51dvh); --ht: max(var(--top) + var(--head) + 3.75rem, var(--hh) * .75); --tw: calc(min(100vw - 20px, 40rem) - 36px); --size: 34px; }
 }
 @media (max-width: 559.98px) and (max-aspect-ratio: 20/21) { .v3:not([data-upright]) { --size: 24px; } }
 
@@ -111,7 +110,7 @@ html:not([data-tg-fullscreen="true"]) body:has(.v3)::before { bottom: auto; heig
 .v3-page { display: flow-root; position: relative; overflow-x: clip; transition: opacity .2s ease-out; }
 
 /* Վերևի կոճակը նախորդ նկարի վրա էլ պիտի կարդացվի */
-[data-upright="true"] .v3-front[data-kind="deck"] .v3-head > :first-child { margin-left: -.5rem; padding-inline: .625rem .875rem; border-radius: 999px; background: var(--sheet-bg); }
+:is([data-upright="true"] .v3-front[data-kind="deck"] .v3-head, .v3-head[data-kind="list"]) > :first-child { margin-left: -.5rem; padding-inline: .625rem .875rem; border-radius: 999px; background: var(--sheet-bg); }
 
 /* Էջից էջ. հինը մարում է, նորը հայտնվում է մաս-մաս, նկարն ու վերնագիրը շարժում է 3D-ն։ Ֆոնն ու վերևի տողը տեղում են։
    Միայն opacity և transform, ամեն մասը մեկ պարզ շերտ է. ներդրված մարումները և կլոր կտրվածքը առաջին այցին
