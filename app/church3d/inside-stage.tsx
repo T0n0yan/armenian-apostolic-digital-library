@@ -26,8 +26,8 @@ const ENTER: [V3, V3] = [[0, 2.3, 5.2], [0, 3.1, -6]];
 function wholeFor(model: Parameters<typeof defaultView>[0], host: HTMLElement | null) {
   const { eye, look } = defaultView(model, "cutaway");
   if (!host || host.clientWidth >= 560) return { eye, look };
-  const up = (point: V3, more: number): V3 => [look[0] + (point[0] - look[0]) * more, look[1] + 3 + (point[1] - look[1]) * more, look[2] + (point[2] - look[2]) * more];
-  return { eye: up(eye, 1.14), look: up(look, 1) };
+  const up = (point: V3, more: number): V3 => [look[0] + (point[0] - look[0]) * more, look[1] + 3.4 + (point[1] - look[1]) * more, look[2] + (point[2] - look[2]) * more];
+  return { eye: up(eye, 1.32), look: up(look, 1) };
 }
 
 /** Որտեղ կանգնել և ուր նայել ներսում։ */
