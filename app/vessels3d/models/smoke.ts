@@ -107,7 +107,8 @@ function smoke(bench: Bench, source: () => { at: Vector3; strength: number }) {
 export function incenseSmoke(bench: Bench, bottom: Vector3, width: number, height: number, list: () => SmokeSource[], calm = 1) {
   const { renderer, camera, controls, root, disposables, tick } = bench;
   if (!fluidSupported(renderer)) { smoke(bench, () => list()[0]); return; }
-  const fluid = createFluidSmoke(renderer, camera, bottom, width, height, list, calm);
+  const fluid = createFluidSmoke(renderer, camera, bottom, width, height, list, bench.light, calm);
+  bench.pending.push(fluid.ready);
   root.add(fluid.group);
   disposables.push(fluid);
   const speed = azimuthSpeed(bench);
@@ -117,6 +118,7 @@ export function incenseSmoke(bench: Bench, bottom: Vector3, width: number, heigh
     const goal = controls.autoRotate ? 0 : Math.max(-0.5, Math.min(0.5, -w * 0.35));
     wind += (goal - wind) * Math.min(1, dt * 2.5);
     fluid.update(t, dt, wind);
+    if (fluid.filling()) bench.wake(); // շատ թույլ հեռախոսում ծուխը կիսատ չկանգնի
   });
   // Ծուխը հարթության վրա է. վերևից առավելագույնը ~35°, որ հարթությունը չերևա։
   controls.minPolarAngle = Math.PI / 2 - (35 * Math.PI) / 180;

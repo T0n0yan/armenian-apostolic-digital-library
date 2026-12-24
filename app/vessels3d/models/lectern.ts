@@ -70,7 +70,7 @@ export async function buildLectern(bench: Bench) {
   top.rotation.x = -TILT;
   model.add(top);
   add(woodBox(w, h, THICK), plain, top).position.set(0, h / 2, -THICK / 2 - 1);
-  const face = add(new PlaneGeometry(w, h, 340, 214), new MeshStandardMaterial({
+  const face = add(new PlaneGeometry(w, h, bench.segs(344), bench.segs(216)), new MeshStandardMaterial({
     map: board, displacementMap: boardRelief, displacementScale: 18, bumpMap: boardRelief, bumpScale: 3, color: 0xab8a64, roughness: 0.66, envMapIntensity: 0.3,
   }), top);
   disposables.push(face.material as Material);

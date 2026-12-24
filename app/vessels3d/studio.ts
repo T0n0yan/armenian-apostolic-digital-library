@@ -1,10 +1,7 @@
 // Սպասքի դիտիչի լույսը՝ ինչպես լուսանկարչի ստուդիայում. լույսերն ու արտացոլվող պատուհանները կանգնած են դիտողի կողմում, պտտվում է առարկան։
-import { AmbientLight, DirectionalLight, Group, Mesh, MeshStandardMaterial, PMREMGenerator, type PerspectiveCamera, type Scene, type Vector3, type WebGLRenderer } from "three";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { AmbientLight, DirectionalLight, Group, Mesh, MeshStandardMaterial, type PerspectiveCamera, type Scene, type Texture, type Vector3, type WebGLRenderer } from "three";
 
-export function createStudio(renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera) {
-  const pmrem = new PMREMGenerator(renderer);
-  const room = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+export function createStudio(renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera, room: Texture, shadowSize: number) {
   scene.environment = room;
   const rig = new Group();
   const key = new DirectionalLight(0xfff1dc, 1.9);
@@ -13,13 +10,16 @@ export function createStudio(renderer: WebGLRenderer, scene: Scene, camera: Pers
   rim.position.set(-3, 2.4, -2.5);
   rig.add(key, key.target, rim, rim.target);
   scene.add(rig, new AmbientLight(0xffffff, 0.3));
-  // Թույլ սարքում ստվեր չկա (graphics-tier.ts)
-  const shadows = document.documentElement.dataset.gfx === "full";
+  // Թույլ սարքում ստվեր չկա (quality.ts)
+  const shadows = shadowSize > 0;
+  renderer.shadowMap.autoUpdate = true;
   const mirrors = new Set<MeshStandardMaterial>();
   let turned = Number.NaN;
 
   return {
-    dispose() { room.dispose(); pmrem.dispose(); key.shadow.map?.dispose(); },
+    dispose() { key.shadow.map?.dispose(); },
+    /** Հեռախոսը չի հասցնում. ստվերը մնում է տեղում, բայց այլևս չի վերահաշվվում։ */
+    freezeShadow() { renderer.shadowMap.autoUpdate = false; },
     /** Մոդելը պատրաստ է. ստվերի սահմանը և սեփական արտացոլանք ունեցող նյութերը։ */
     ready(root: Group, center: Vector3, radius: number) {
       rig.position.set(0, center.y, 0);
@@ -34,7 +34,7 @@ export function createStudio(renderer: WebGLRenderer, scene: Scene, camera: Pers
       });
       key.castShadow = shadows;
       const eye = key.shadow.camera, far = key.position.length();
-      key.shadow.mapSize.set(2048, 2048);
+      key.shadow.mapSize.set(shadowSize || 512, shadowSize || 512);
       eye.left = eye.bottom = -radius; eye.right = eye.top = radius; eye.near = Math.max(0.1, far - radius * 1.4); eye.far = far + radius * 1.4;
       key.shadow.bias = -0.0006; key.shadow.normalBias = 0.012; key.shadow.radius = 5; key.shadow.intensity = 0.72;
       eye.updateProjectionMatrix();

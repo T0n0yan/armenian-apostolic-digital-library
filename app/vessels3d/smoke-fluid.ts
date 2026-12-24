@@ -6,27 +6,11 @@
 import { ClampToEdgeWrapping, DoubleSide, Group, HalfFloatType, LinearFilter, Mesh, NormalBlending, OrthographicCamera, PlaneGeometry,
   RGBAFormat, Scene, ShaderMaterial, Vector2, Vector3, Vector4, WebGLRenderTarget, type Camera, type Texture, type WebGLRenderer } from "three";
 import { MAX_SOURCES, vert, FRAG, displayVert, displayFrag } from "./smoke-shaders";
+import { EPS, MAX_DT, PREWARM, STEP, TIERS, VISC, WARM_STEPS } from "./smoke-tiers";
 
 /** Ծխի աղբյուր. դիրքը, ուժը (0–1+) և սյան շառավիղը աշխարհի միավորով։ */
 export type SmokeSource = { at: Vector3; strength: number; radius: number };
-export type FluidSmoke = { group: Group; update: (t: number, dt: number, wind: number) => void; dispose: () => void };
-
-/** Մեկ կադրի առավելագույն քայլը (վրկ). փորձարկման դանդաղ բրաուզերում՝ ավելի մեծ։ */
-const MAX_DT = (globalThis as { __smokeMaxDt?: number }).__smokeMaxDt ?? 1 / 30;
-/** Մածուցիկություն (0–1). ավելի մեծ՝ ավելի հարթ, մետաքսանման ծալքեր։ */
-const VISC = 0.3;
-/** Ոլորքների ուժը։ */
-const EPS = 3;
-/** Սկզբում այսքան վայրկյան ծուխը նախապես հաշվվում է։ */
-const PREWARM = 3;
-/** Որակի աստիճաններ. ցանցի բարձրությունը (բջիջ), ծխի նկարի բարձրությունը (պիքսել), ճնշման իտերացիաներ։ */
-// Շարժման ցանցը միտումնավոր խոշոր է բոլոր աստիճաններում. այդպես ծալքերը մեծ ու սահուն են (մետաքսի պես),
-// իսկ բարձր որակը տալիս է ծխի նկարի մաքրությունը (բարակ եզրեր) և ավելի ճշգրիտ ճնշում։
-const TIERS = [
-  { sim: 64, dye: 384, iters: 12 },
-  { sim: 80, dye: 640, iters: 18 },
-  { sim: 96, dye: 1024, iters: 24 },
-];
+export type FluidSmoke = { group: Group; ready: Promise<unknown>; filling: () => boolean; update: (t: number, dt: number, wind: number) => void; dispose: () => void };
 
 /** Արդյոք սարքը կարող է նկարել half-float տեքստուրաների մեջ (առանց դրա՝ հին ծուխը)։ */
 export function fluidSupported(renderer: WebGLRenderer) {
@@ -37,15 +21,16 @@ export function fluidSupported(renderer: WebGLRenderer) {
  * @param bottom ծխի հարթության ներքևի կենտրոնը (աշխարհում)
  * @param width, height հարթության չափերը
  * @param sources ամեն կադրում՝ խնկահատիկների դիրքերը և ուժը
+ * @param light թույլ հեռախոս. միշտ ամենաթեթև աստիճանը
  * @param calm ներքևի հանգիստ (ուղիղ) սյան երկարությունը. 1՝ խնկաման, փոքրը՝ ավելի շուտ է ոլորվում (բուրվառ)
  */
-export function createFluidSmoke(renderer: WebGLRenderer, camera: Camera, bottom: Vector3, width: number, height: number, sources: () => SmokeSource[], calm = 1): FluidSmoke {
+export function createFluidSmoke(renderer: WebGLRenderer, camera: Camera, bottom: Vector3, width: number, height: number, sources: () => SmokeSource[], light: boolean, calm = 1): FluidSmoke {
   const aspect = width / height;
   // Ամեն բացման ժամանակ՝ այլ ձև (ծուխը երբեք չի կրկնվում)։
   const seed = Math.random() * 1000;
   const coarse = typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
   const forced = (globalThis as { __smokeTier?: number }).__smokeTier;
-  let tier = forced ?? (coarse ? 1 : 2);
+  let tier = forced ?? (light ? 0 : coarse ? 1 : 2);
 
   const passScene = new Scene();
   const passCam = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -115,6 +100,11 @@ export function createFluidSmoke(renderer: WebGLRenderer, camera: Camera, bottom
   renderer.setClearAlpha(0);
   allocate(tier);
   renderer.setClearAlpha(prevClear);
+  // Բոլոր shader-ները պատրաստել նախապես, գլխավոր հոսքից դուրս (ծխի ցանցի մեջ նկարելու կարգով)
+  const all = new Scene();
+  for (const m of mats) { const mesh = new Mesh(quad.geometry, m); mesh.frustumCulled = false; all.add(mesh); }
+  renderer.setRenderTarget(vel!.write);
+  const ready = renderer.compileAsync(all, passCam).catch(() => undefined);
   renderer.setRenderTarget(prevTarget);
 
   // Ցուցադրման հարթություն։
@@ -132,7 +122,7 @@ export function createFluidSmoke(renderer: WebGLRenderer, camera: Camera, bottom
   group.add(plane);
 
   // Կադրի ժամանակի չափում՝ որակը ինքնաբերաբար իջեցնելու համար։
-  let ema = 1 / 60, watch = 0, raised = false, slowFor = 0, warmed = false;
+  let ema = 1 / 60, watch = 0, raised = false, slowFor = 0, warmed = 0;
   const right = new Vector3(), local = new Vector3();
   // Ախտորոշման համար (կոնսոլում՝ __smokeInfo). որակի աստիճանը և կադրի միջին ժամանակը։
   const info = { tier, ema };
@@ -149,7 +139,7 @@ export function createFluidSmoke(renderer: WebGLRenderer, camera: Camera, bottom
     if (forced === undefined && watch > 1.5) {
       slowFor = ema > 1 / 42 ? slowFor + dt : 0;
       if (slowFor > 0.8 && tier > 0) { allocateSafe(tier - 1); slowFor = 0; watch = 0; }
-      else if (!raised && watch > 6 && ema < 1 / 57 && tier < TIERS.length - 1) { raised = true; allocateSafe(tier + 1); watch = 0; }
+      else if (!light && !raised && watch > 6 && ema < 1 / 57 && tier < TIERS.length - 1) { raised = true; allocateSafe(tier + 1); watch = 0; }
     }
     info.tier = tier; info.ema = ema
 
@@ -169,12 +159,9 @@ export function createFluidSmoke(renderer: WebGLRenderer, camera: Camera, bottom
     const prev = renderer.getRenderTarget();
     const prevAlpha = renderer.getClearAlpha();
     renderer.setClearAlpha(0);
-    // Առաջին կադրում՝ ծուխն արդեն հոսում է (մի քանի վայրկյան առաջ «վառված» խունկ)։
-    if (!warmed) {
-      warmed = true;
-      for (let k = 0; k < PREWARM * 30; k++) step(t - PREWARM + k / 30, 1 / 30, 0, list.length, Math.max(0, base));
-    }
-    const steps = Math.ceil(h / (1 / 45)), s = h / steps;
+    // Սկզբում ծուխը պիտի արդեն հոսի (մի քանի վայրկյան առաջ «վառված» խունկ). հաշվվում է մաս-մաս, առաջին կադրերի ընթացքում։
+    for (let k = 0; k < WARM_STEPS[tier] && warmed < PREWARM * 30; k++, warmed++) step(t - PREWARM + warmed / 30, 1 / 30, 0, list.length, Math.max(0, base));
+    const steps = Math.ceil(h / STEP[tier]), s = h / steps;
     for (let k = 0; k < steps; k++) step(t + k * s, s, wind, list.length, Math.max(0, base));
     renderer.setRenderTarget(prev);
     renderer.setClearAlpha(prevAlpha);
@@ -227,6 +214,9 @@ export function createFluidSmoke(renderer: WebGLRenderer, camera: Camera, bottom
 
   return {
     group,
+    ready,
+    /** Ծուխը դեռ լցվում է (սկզբի նախահաշվարկը չի ավարտվել)։ */
+    filling: () => warmed < PREWARM * 30,
     update,
     dispose() {
       freeTargets();
@@ -235,3 +225,5 @@ export function createFluidSmoke(renderer: WebGLRenderer, camera: Camera, bottom
     },
   };
 }
+
+// Ինչ է անում այս ֆայլը. խնկի ծխի հեղուկի սիմուլյացիան վիդեոքարտի վրա. կանչում է models/smoke.ts-ը։

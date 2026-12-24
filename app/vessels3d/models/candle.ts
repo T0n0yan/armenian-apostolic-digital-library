@@ -49,7 +49,7 @@ export function addCandle(bench: Bench, data: Lathe, texture: Texture, scale: nu
   if (data.dish) {
     const lift = 2.5; // մի քիչ վեր/ներս, որ լուսանկարի մակերեսի հետ չխառնվի
     const pts = data.dish.map(([y, r]) => new Vector2(Math.max(0.0001, (r - lift)) * scale, yOf(y - lift)));
-    const geometry = new LatheGeometry(pts, 160);
+    const geometry = new LatheGeometry(pts, bench.segs(160));
     // վերևից հարթ uv (շրջանաձև նախշը՝ կենտրոնի շուրջ)
     const p = geometry.attributes.position as BufferAttribute, uv = geometry.attributes.uv as BufferAttribute;
     const R = Math.max(...data.dish.map((d) => d[1])) * scale;
