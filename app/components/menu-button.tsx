@@ -2,8 +2,7 @@ import type { CSSProperties, Ref } from "react";
 import { useRef } from "react";
 
 import ArmenianEternity from "../assets/armenian-eternity.svg";
-import CrownWreath from "../assets/crown-olive-wreath.webp";
-import CrownWreathSmall from "../assets/crown-olive-wreath-112.webp";
+import CrownWreath from "../assets/crown-olive-wreath-128.webp?inline"; // հենց էջի մեջ (8 KB), որ նշանը առանց պսակի չերևա
 import { useSlowTurn } from "./use-slow-turn";
 import "./menu-button.css";
 
@@ -22,7 +21,7 @@ export function MenuButton({ ref, open, unread, onClick }: Props) {
     onClick={onClick}
   >
     <span ref={mark} className="pointer-events-none grid size-[56px] place-items-center" aria-hidden="true">
-      <img className={`absolute size-[56px] object-contain opacity-90 transition-transform duration-700 ease-out ${open ? "rotate-[120deg]" : ""}`} src={CrownWreathSmall} srcSet={`${CrownWreathSmall} 112w, ${CrownWreath} 168w`} sizes="56px" fetchPriority="low" width={168} height={168} alt="" />
+      <img className={`absolute size-[56px] object-contain opacity-90 transition-transform duration-700 ease-out ${open ? "rotate-[120deg]" : ""}`} src={CrownWreath} width={128} height={128} alt="" />
       <span className="gold-mark relative size-[25px]" style={{ "--mark": `url(${ArmenianEternity})` } as CSSProperties} />
     </span>
     {/* Փոքր կետ՝ անձնական չատում չկարդացված կա (միայն երկու կողմին)։ */}
