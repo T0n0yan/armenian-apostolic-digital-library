@@ -1,8 +1,8 @@
 ## Ֆայլերի ցուցակ
 
-Կայքի բոլոր 1022 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
+Կայքի բոլոր 1024 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
 
-> Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 250։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
+> Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 251։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
 
 ### Արմատ. կարգավորումներ · 16
 
@@ -365,7 +365,7 @@
 - **`app/components/visitor-map/bar-list.tsx`** — Այցելուների ցանկերը ոսկեգույն գծերով (առաջին 15-ը և «Այլ»)։ Օգտագործում են (1)՝ `components/visitor-map.tsx`։
 - **`app/components/visitor-stats.tsx`** — Ադմինի «Իրական այցելուներ» և «Ռոբոտներ» բլոկները։ Օգտագործում են (1)՝ `routes/admin.tsx`։
 
-### Օգնական ֆունկցիաներ (app/utils) · 132
+### Օգնական ֆունկցիաներ (app/utils) · 133
 
 - **`app/utils/admin-permissions.ts`** — Ադմինի իրավունքների ցանկը (ինչ կարող է անել տիրոջից բացի մյուս ադմինը)։ Օգտագործում են (4)՝ `auth/admin.server.ts`, `auth/admin/require.server.ts`, `root.tsx`, `routes/admin.tsx`։
 - **`app/utils/adopted-audio.ts`** — Հաջորդ սաղմոսին անցնելիս վերցրած ձայնագրիչի վիճակը փոխանցում է նվագարկչի կոճակին և անտեսում էջի անգործ ձայնագրիչը, որ կոճակը անվերջ չպտտվի (կանչում է `material-media.tsx`-ը)։ Օգտագործում են (1)՝ `components/material-media.tsx`։
@@ -484,6 +484,7 @@
 - **`app/utils/text.ts`** — Telegram-ի տեքստի անտեսանելի նշանների մաքրում։ Օգտագործում են (4)՝ `components/category-cards.tsx`, `components/material-result-card.tsx`, `components/telegram-content.tsx`, `utils/material-title.ts`։
 - **`app/utils/theme.ts`** — Թեման (լուսավոր/մութ) և տառաչափը պահելը և կիրառելը։ Օգտագործում են (3)՝ `components/settings-panel.tsx`, `root.tsx`, `utils/preferences.ts`։
 - **`app/utils/trchnatar.ts`** — Թռչնատառի ֆայլերը նախօրոք բեռնելը։ Օգտագործում են (4)՝ `components/page-layout.tsx`, `components/prayer-layout-view.tsx`, `components/telegram-content.tsx`, `root.tsx`։
+- **`app/utils/update-guard.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `root.tsx`. Թեստ՝ `tests/update-guard.test.ts`։
 - **`app/utils/upload-file.ts`** — Ֆայլի վերբեռնում տոկոսով։ Օգտագործում են (1)՝ `components/church-audio-upload.tsx`։
 - **`app/utils/use-signed-in.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (3)՝ `components/continue-reading.tsx`, `components/places-map/buttons.tsx`, `utils/place-visits.ts`։
 - **`app/utils/verse-reference.ts`** — Տարբերում է Աստվածաշնչի հղումը («Մատթ. 7:13») ժամից («01:09»)։ Օգտագործում են (1)՝ `components/telegram-content.tsx`. Թեստ՝ `tests/verse-reference.test.ts`։
@@ -964,7 +965,7 @@
 - **`migrations/0130_clergy_from_catholicos.sql`** — Բազայի փոփոխություն («clergy from catholicos»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Լցնում/ուղղում է՝ `guides`։
 - **`migrations/0131_sacraments_title.sql`** — Բազայի փոփոխություն («sacraments title»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Լցնում/ուղղում է՝ `guides`։
 
-### Թեստեր (tests) · 103
+### Թեստեր (tests) · 104
 
 - **`tests/account-links.test.ts`** — Ստուգում է `data/account-links.server.ts`-ը։
 - **`tests/async-lifecycle.test.ts`** — Ստուգում է `shared/async-lifecycle.ts`-ը։
@@ -1059,6 +1060,7 @@
 - **`tests/telegram-rich-message.test.ts`** — Ստուգում է `bridge/gramjs-adapter.ts`, `bridge/rich-message.ts`, `bridge/telegram-client.ts`-ը։
 - **`tests/text-with-lists.test.ts`** — Ստուգում է `utils/text-parts.ts`-ը։
 - **`tests/tsconfig.json`** — Ավտոմատ ստուգում։
+- **`tests/update-guard.test.ts`** — Ստուգում է `utils/update-guard.ts`-ը։
 - **`tests/verse-reference.test.ts`** — Ստուգում է `utils/verse-reference.ts`-ը։
 - **`tests/vessel-motion.test.ts`** — Ստուգում է `vessels3d/motion.ts`-ը։
 - **`tests/video-optimize.test.ts`** — Ստուգում է `shared/video-optimize.ts`-ը։
