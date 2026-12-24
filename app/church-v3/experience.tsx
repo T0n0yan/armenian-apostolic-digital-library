@@ -94,7 +94,7 @@ export function Experience({ decks, moments, extras, topic, route }: { decks: De
   const inside = (at: View, live = false) => at.kind === "list" ? <ListContent key={at.deck} view={at} decks={decks} go={go} live={live} />
     : at.kind === "when" ? <WhenContent view={sameScreen(at, route) ? route : at} moments={moments} decks={decks} go={go} />
       : at.kind === "asks" ? <AsksContent openSearch={openSearch} /> : null;
-  const head = { view, decks, go, find };
+  const head = { view, decks, find };
   const name = view.kind === "when" ? "Ի՞նչ անել, երբ…" : view.kind === "asks" ? "Հաճախ տրվող հարցեր" : decks[""][sectionIndex(view, decks)].title;
 
   return <FirstTopic value={topic}><Shared value={shared}><main className="v3">

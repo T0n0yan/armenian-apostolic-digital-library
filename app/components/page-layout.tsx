@@ -1,7 +1,8 @@
 import {useEffect, useRef, useState, type ReactNode} from "react";
 import {ArrowLeft, Search} from "lucide-react";
-import {Link, useNavigate} from "react-router";
+import {Link} from "react-router";
 
+import {BackLink} from "./back-link";
 import {paperPanel} from "./ui-styles";
 import {PageFind} from "./page-find";
 import { preloadTrchnatar } from "../utils/trchnatar";
@@ -153,23 +154,6 @@ export function ExpandingSearch({open, onOpen, label = "Որոնում", childre
         </button>
         <div className="hs-field" inert={!open}>{children}</div>
     </div>);
-}
-
-/** «← բաժին» հղումը. բաժնի էջը վերադառնում է սեղմված նյութի մոտ (use-return-anchor.ts)։ */
-const BACK_STATE = { back: true };
-
-/**
- * «← Ծնող» կոճակը (ամբողջ կայքում). եթե մարդը եկել է կայքի ներսից (պատմության մեջ կա նախորդ էջ),
- * վերադառնում է այնտեղ իսկական «հետ»-ով (ոլորման դիրքը վերականգնվում է), իսկ ուղիղ եկածը (հղում, Google,
- * նոր ներդիր)՝ ծնող էջ (`to`)։ react-router-ը պատմության ամեն քայլին տալիս է `idx`. 0՝ առաջին էջն է։
- */
-export function BackLink({to, className, children}: { to: string; className: string; children: ReactNode }) {
-    const navigate = useNavigate();
-    return (<Link className={className} to={to} state={BACK_STATE} onClick={(event) => {
-        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-        const index = (window.history.state as { idx?: number } | null)?.idx ?? 0;
-        if (index > 0) { event.preventDefault(); navigate(-1); }
-    }}>{children}</Link>);
 }
 
 function HeaderBar({action, backLabel, backTo, children, description, eyebrow, home = false, onSearch, search, ornate = false, showSearch = true, title}: PageHeaderProps) {

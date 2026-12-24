@@ -14,10 +14,8 @@ export type Layout = {
   roomy: boolean;
   /** 1rem-ը px-ով (ընթերցողի տառաչափից է կախված)։ */
   rem: number;
-  /** Կայքի սյունակի ձախ եզրը (հետ կոճակը, ապակին)։ */
+  /** Կայքի սյունակի ձախ եզրը, բոլոր էջերում նույնը (հետ կոճակը, ապակին, տեքստը)։ */
   side: number;
-  /** Ցանկի և թեմաների էջերի ավելի լայն սյունակի ձախ եզրը (1120px)։ */
-  wide: number;
   /** Վերևի տողի (հետ, որոնում) ներքևի եզրը։ */
   top: number;
   /** Մատի քաշած որքանն է մեկ նկար (px)։ */
@@ -55,13 +53,8 @@ const FOCUS: Record<string, { card: number; page: number }> = {
 };
 export const focusOf = (slug: string) => FOCUS[slug] ?? { card: 0.5, page: 0.5 };
 
-/** Կայքի էջերի սյունակը (PageShell «content», 940px). այստեղից սկսվում է հետ կոճակը բոլոր էջերում։ */
-export const sideOf = (width: number) => (width < 560 ? 16 : width < 960 ? 30 : width / 2 - 428);
-/** Ցանկի և թեմաների էջերի սյունակը՝ 1120px, որ ձախում մոդելն ու ցանկը, աջում տեքստը տեղավորվեն (տիրոջ ընտրած «Ա» տարբերակ, 2026-12-23)։ */
-export const wideOf = (width: number) => (width < 1180 ? sideOf(Math.min(width, 959)) : width / 2 - 560);
-
-/** Համակարգչի սլայդերի սյունակը (px)։ */
-const BROAD = 1240;
+/** Կայքի բոլոր էջերի մեկ սյունակը (PageShell, 1180px, docs/DESIGN.md). սլայդերը, ցանկերը և թեմաները նույն եզրից են սկսվում (տիրոջ որոշում, 2026-12-24)։ Նույնը՝ v3.css, --side։ */
+export const sideOf = (width: number) => (width < 560 ? 14 : width < 960 ? 24 : width < 1180 ? 32 : width / 2 - 558);
 const ratio = PICTURE.height / PICTURE.width;
 
 /** Վերնագրերի ամենաերկար բառը (տառ). էջերի վերնագրի չափը սրանից է, որ բոլորը նույն չափի լինեն։ Թեստը ստուգում է։ */
@@ -107,8 +100,7 @@ function glassFor({ width, height, rem, top, foot, upright, roomy, side }: Scree
 export function layoutFor(width: number, height: number, rem = 16, head = 17, foot = 86): Layout {
   const upright = width < 768 ? height > width * 1.05 : width / height < 0.95;
   const roomy = !upright && width >= 1100 && height >= 620; // նույն սահմանը, ինչ v3.css-ում
-  const side = roomy ? Math.max(40, (width - BROAD) / 2) : sideOf(width);
-  const wide = wideOf(width);
+  const side = sideOf(width);
   const top = head + rem * 2.75;
   const { panel, words, find, deck } = glassFor({ width, height, rem, top, foot, upright, roomy, side });
   const right = panel.left + panel.width;
@@ -149,9 +141,9 @@ export function layoutFor(width: number, height: number, rem = 16, head = 17, fo
 
   // Էջերի վերնագիրը
   const old = Math.min(width * 0.46, (height * (height < 520 ? 0.52 : 0.62)) / ratio, 640);
-  const room = upright ? Math.min(width - 20, rem * 40) - (height < 672 ? 28 : 36) : width - side * 2 - old * (roomy ? 1.02 : 1.04) - rem * (roomy ? 2 : 0.5);
-  const page = { size: Math.min(titleCap(width, upright, roomy), height * 0.085, room / LONGEST_WORD / 0.64), width: upright ? room : width - wide * 2 };
-  return { width, height, upright, roomy, rem, side, wide, top, drag: upright ? width : cardHeight * 1.1, card, panel, words, find, dots, names, titles: { deck, page }, hero, read };
+  const room = upright ? Math.min(width - 20, rem * 40) - (height < 672 ? 28 : 36) : Math.min(width - 80, roomy ? 1240 : 856) - old * (roomy ? 1.02 : 1.04) - rem * (roomy ? 2 : 0.5);
+  const page = { size: Math.min(titleCap(width, upright, roomy), height * 0.085, room / LONGEST_WORD / 0.64), width: upright ? room : width - side * 2 };
+  return { width, height, upright, roomy, rem, side, top, drag: upright ? width : cardHeight * 1.1, card, panel, words, find, dots, names, titles: { deck, page }, hero, read };
 }
 
 /** Նկարի ո՞ր մասն է երևում այս չափի քարտում. լցնում է քարտը, չի ձգվում։ */
@@ -170,9 +162,9 @@ export function measureLayout(stage: HTMLElement, height = stage.clientHeight) {
 }
 
 /** Վերնագրի տառաչափը և տողերը. `deck`՝ սլայդում, `topic`՝ թեմայի էջում (նկար չկա, ամբողջ սյունակը)։ HTML վերնագիրն էլ սրանից է (page-parts.ts)։ */
-export function titleStyle({ titles, width, wide }: Layout, at: "deck" | "list" | "topic" = "list") {
+export function titleStyle({ titles, width, side }: Layout, at: "deck" | "list" | "topic" = "list") {
   const { size, width: room } = at === "deck" ? titles.deck : titles.page;
-  return { size, width: at === "topic" ? width - wide * 2 : room, spacing: size * -0.015, lineHeight: size * (at === "deck" ? 1.2 : 1.12) };
+  return { size, width: at === "topic" ? width - side * 2 : room, spacing: size * -0.015, lineHeight: size * (at === "deck" ? 1.2 : 1.12) };
 }
 
 /** Մեկ սլայդի չափը սքռոլի միավորներով (wheel.ts). որքան լայն է էկրանը, այնքան նկարներն իրարից հեռու են։ */

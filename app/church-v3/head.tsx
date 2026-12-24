@@ -1,21 +1,20 @@
 import { ArrowLeft } from "lucide-react";
 import { useEffect, useState } from "react";
-import { BackLink } from "../components/page-layout";
+import { BackLink } from "../components/back-link";
 import { HeadFind } from "./find";
-import { GoLink, type Go } from "./parts";
-import { parentView, sectionIndex } from "./path";
+import { parentView, sectionIndex, viewPath } from "./path";
 import type { Decks, View } from "./types";
 import type { Find } from "./use-find";
 import "./glass.css";
 
-type Props = { view: View; decks: Decks; go: Go; find: Find };
+type Props = { view: View; decks: Decks; find: Find };
 
 /** Վերևի տողը. հետ կոճակը և կայքի ընդհանուր բացվող որոնումը, ապակու տեսքով (glass.css)։ `title`՝ լողացող տողի մեջտեղում։ */
-export function Head({ view, decks, go, find, title }: Props & { title?: string }) {
+export function Head({ view, decks, find, title }: Props & { title?: string }) {
   const back = view.kind === "read" ? decks[""][sectionIndex(view, decks)].title : "Կարգեր և վարքեր";
   const inner = (label: string) => <><ArrowLeft aria-hidden="true" size={17} strokeWidth={2} /><span className="v3-tuck"><span>{label}</span></span></>;
   return <header className="v3-head" data-kind={view.kind}>
-    {view.kind !== "deck" ? <GoLink className="v3-back" to={parentView(view)} decks={decks} go={go} aria-label={`Հետ՝ ${back}`}>{inner(back)}</GoLink> : <BackLink className="v3-back" to="/">{inner("Գրադարան")}</BackLink>}
+    {view.kind !== "deck" ? <BackLink className="v3-back" to={viewPath(parentView(view), decks)} aria-label={`Հետ՝ ${back}`}>{inner(back)}</BackLink> : <BackLink className="v3-back" to="/">{inner("Գրադարան")}</BackLink>}
     {title ? <strong className="v3-head-title">{title}</strong> : null}
     <HeadFind find={find} place={title ? "float" : "head"} />
   </header>;

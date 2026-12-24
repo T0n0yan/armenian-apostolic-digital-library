@@ -34,7 +34,7 @@ export function Reading({ view, decks, go, find, leaving, late }: Props) {
   useAnchor(ready && shown);
   useFindFlash(ready && shown ? slide.to : "", "#v3-text");
   useTitleFocus(shown && leaving === null, late ? 1 : 0);
-  const head = { view, decks, go, find };
+  const head = { view, decks, find };
   return <div className="v3-page" data-late={late || undefined} data-leaving={leaving === null ? undefined : true} style={leaving === null ? undefined : { top: -leaving }}>
     <Head {...head} />
     {leaving === null ? <FloatingHead {...head} title={slide.title} /> : null}
