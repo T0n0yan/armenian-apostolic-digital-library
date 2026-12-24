@@ -1,8 +1,9 @@
 /* «Եկեղեցու կառուցվածքը» էջի 3D պատուհանը (guide-stage.tsx, types-stage.tsx) */
 .guide-stage { position: absolute; inset: 0; overflow: hidden; }
 .guide-stage-host { position: absolute; inset: 0; opacity: 0; transition: opacity .35s ease-out; }
-.guide-stage[data-ready="on"] .guide-stage-host { opacity: 1; }
-.guide-stage > p { position: absolute; inset: 0; display: grid; margin: 0; place-items: center; padding: 1rem 1rem 3.5rem; color: var(--muted); text-align: center; }
+.guide-stage-host[data-ready="on"] { opacity: 1; }
+.guide-stage-view { position: absolute; inset: 0; }
+.guide-stage-view > p { position: absolute; inset: 0; display: grid; margin: 0; place-items: center; padding: 1rem 1rem 3.5rem; color: var(--muted); text-align: center; }
 .guide-stage-look { position: absolute; bottom: .6rem; left: .6rem; display: flex; gap: .2rem; padding: .2rem; border: 1px solid var(--edge); border-radius: var(--radius-control); background: var(--sheet-bg); box-shadow: 0 2px 8px rgb(60 40 20 / 14%); }
 .guide-stage-look button { min-height: 2.25rem; padding: 0 .7rem; border: 0; border-radius: var(--radius-chip); background: none; color: var(--muted); font-size: .875rem; font-weight: 700; cursor: pointer; }
 .guide-stage-look button[aria-pressed="true"] { background: rgb(217 181 111 / 28%); color: var(--gold-bright); }
@@ -14,8 +15,9 @@
 .guide-stage .church3d-dot > span { bottom: calc(100% + 10px); padding: .3rem .8rem; border-radius: 999px; background: #2b1a0c; color: #fff6e2; font-size: .875rem; }
 .guide-stage:is(:fullscreen, .church3d-full) { background: var(--sheet-bg); }
 /* Եկեղեցու անունը՝ վերևի անկյունում */
-.guide-stage > p.guide-stage-name { inset: .75rem auto auto .9rem; display: grid; padding: 0; place-items: start; text-align: left; pointer-events: none; }
+.guide-stage > p.guide-stage-name { position: absolute; margin: 0; color: var(--muted); inset: .75rem auto auto .9rem; display: grid; padding: 0; place-items: start; text-align: left; pointer-events: none; }
+.guide-stage > p.guide-stage-name[data-inside] { inset: .6rem auto auto .6rem; padding: .35rem .75rem .45rem; border-radius: var(--radius-control); background: var(--sheet-bg); }
 .guide-stage-name b { color: var(--ink); font-family: var(--font-noto); font-size: 1.125rem; }
 .guide-stage-name span { font-size: .8125rem; }
 
-/* Ինչ է անում այս ֆայլը. 3D պատուհանի կոճակները, կետերը, եկեղեցու անունը. ներմուծում են guide-stage.tsx-ը և types-stage.tsx-ը։ */
+/* Ինչ է անում այս ֆայլը. 3D պատուհանի կոճակները, կետերը, եկեղեցու անունը. ներմուծում է guide-stage.tsx-ը։ */
