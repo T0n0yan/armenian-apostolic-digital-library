@@ -3,7 +3,7 @@ import { BackSide, BufferAttribute, CircleGeometry, ExtrudeGeometry, RepeatWrapp
 import type { Bench } from "./bench";
 import { tubeGeometry, shapeJugLip, rimBead } from "./jug";
 import { silverRoom } from "./silver";
-import { latheGeometry } from "./lathe-geometry";
+import { cupInside, latheGeometry } from "./lathe-geometry";
 import { flatPiece, contactShadow } from "./pieces";
 import { type Lathe, HEIGHT } from "./types";
 
@@ -36,8 +36,10 @@ export async function buildLathe(bench: Bench, data: Lathe, tone: "silver" | "go
       root.add(new Mesh(bead, material));
     }
     const mesh = new Mesh(geometry, material);
-    mesh.add(new Mesh(geometry, inner));
-    disposables.push(geometry);
+    // Սկիհ. ներսն իր հատակն ունի, այլապես երևում է ոտքի միջով մինչև տակը
+    const inside = data.floor ? latheGeometry(cupInside(rows, data.floor), data.axis, data.w, data.h, scale, bottom, bench.segs(160), undefined, true, true) : geometry;
+    mesh.add(new Mesh(inside, inner));
+    disposables.push(geometry, inside);
     root.add(mesh);
     return mesh;
   });

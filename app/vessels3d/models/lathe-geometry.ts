@@ -3,6 +3,14 @@ import { type Rows, type Wrap, FRONT } from "./types";
 
 const tri = (x: number) => 1 - Math.abs(1 - 2 * (x - Math.floor(x)));
 
+/** Գավաթի ներսը. պատը՝ մինչև floor, հետո նույն թեքությամբ սահուն կլորացող հատակ մինչև կենտրոն։ */
+export function cupInside(rows: Rows, floor: number): Rows {
+  const wall = rows.filter((row) => row[0] <= floor);
+  const [y0, r0] = wall[wall.length - 1], [y1, r1] = wall[wall.length - 4];
+  const depth = (r0 / 2) * ((y0 - y1) / (r1 - r0));
+  return [...wall, ...Array.from({ length: 12 }, (_, i) => { const r = r0 * (1 - (i + 1) / 12); return [y0 + depth * (1 - (r / r0) ** 2), r]; })];
+}
+
 export function latheGeometry(rows: Rows, axis: number, w: number, h: number, scale: number, base: number, segments = 120, wrap?: Wrap, openTop = false, openBottom = false, facets?: number[]) {
   // facets [y0, n]՝ y0-ից ներքև կտրվածքը n-անկյուն է (աշտանակի հիմքը). շառավիղը՝ կողի հեռավորությունը (apothem), առջևում՝ կողը։
   const facet = (y: number, ang: number) => {
