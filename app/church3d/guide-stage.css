@@ -3,7 +3,12 @@
 .guide-stage-host { position: absolute; inset: 0; opacity: 0; transition: opacity .35s ease-out; }
 .guide-stage-host[data-ready="on"] { opacity: 1; }
 .guide-stage-view { position: absolute; inset: 0; }
-.guide-stage-view > p { position: absolute; inset: 0; display: grid; margin: 0; place-items: center; padding: 1rem 1rem 3.5rem; color: var(--muted); text-align: center; }
+.guide-stage-notice { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: .75rem; padding: 3.5rem 1rem; color: var(--muted); text-align: center; }
+.guide-stage-notice p { margin: 0; }
+.guide-stage-notice svg { color: var(--gold); }
+/* Արագ բեռնվելիս «Բեռնվում է»-ն չի թարթում */
+.guide-stage-notice[data-wait] { pointer-events: none; animation: guide-stage-wait .2s .3s ease-out backwards; }
+@keyframes guide-stage-wait { from { opacity: 0; } }
 .guide-stage-look { position: absolute; bottom: .6rem; left: .6rem; display: flex; gap: .2rem; padding: .2rem; border: 1px solid var(--edge); border-radius: var(--radius-control); background: var(--sheet-bg); box-shadow: 0 2px 8px rgb(60 40 20 / 14%); }
 .guide-stage-look button { min-height: 2.25rem; padding: 0 .7rem; border: 0; border-radius: var(--radius-chip); background: none; color: var(--muted); font-size: .875rem; font-weight: 700; cursor: pointer; }
 .guide-stage-look button[aria-pressed="true"] { background: rgb(217 181 111 / 28%); color: var(--gold-bright); }

@@ -2,11 +2,12 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { computeHotspots, defaultView, type Hotspot, type V3 } from "./model";
 import type { ChurchScene } from "./scene";
+import { StageNotice, type StageState } from "./stage-notice";
 import { TEMPLATES } from "./templates";
 
 export type InsideLook = "walk" | "cutaway";
 /** Ինչ կարող է անել պատուհանի կոճակների շարքը երկու տեսքի հետ էլ (դրսից՝ types-stage.tsx)։ */
-export type StageHandle = { setFree: (on: boolean) => void; reset: () => void };
+export type StageHandle = { reset: () => void };
 
 /** Ուղեցույցի մասը → կետը ներսի մոդելի վրա։ */
 export const INSIDE_SPOT: Record<string, string> = { altar: "khoran", bema: "bem", curtain: "varaguyr", dask: "das", atyan: "atyan", nave: "nav", sacristy: "avandatun", font: "avazan", dome: "gmbet", narthex: "gavit" };
@@ -44,12 +45,13 @@ function stroll(view: ChurchScene, to: { eye: V3; look: V3 }) {
   return () => cancelAnimationFrame(frame);
 }
 
-type Props = { template: string; parts: { id: string; name: string }[]; part: string | null; look: InsideLook; shown: boolean; handle: RefObject<StageHandle | null>; onPick: (id: string) => void };
+type Props = { template: string; parts: { id: string; name: string }[]; part: string | null; look: InsideLook; shown: boolean; free: boolean; handle: RefObject<StageHandle | null>; onPick: (id: string) => void };
 
-export function InsideStage({ template, parts, part, look, shown, handle, onPick }: Props) {
+export function InsideStage({ template, parts, part, look, shown, free, handle, onPick }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const scene = useRef<ChurchScene | null>(null);
-  const [ready, setReady] = useState<"wait" | "on" | "none">("wait");
+  const [ready, setReady] = useState<StageState>("wait");
+  const [attempt, setAttempt] = useState(0);
   const model = TEMPLATES.find((item) => item.id === template) ?? TEMPLATES[0];
   const key = parts.map(({ id, name }) => `${id}:${name}`).join("|");
   const spots = useMemo(() => {
@@ -68,12 +70,14 @@ export function InsideStage({ template, parts, part, look, shown, handle, onPick
     void import("./scene").then(({ createChurchScene, webglAvailable }) => {
       if (!live || !host.current) return;
       if (!webglAvailable()) { setReady("none"); return; }
-      scene.current = createChurchScene(host.current, { model, spots, calm: true, onPick: (id) => pick.current(id) });
+      scene.current = createChurchScene(host.current, { model, spots, calm: true, onPick: (id) => pick.current(id), onStuck: () => setReady("failed") });
       handle.current = scene.current;
       setReady("on");
-    }).catch(() => { if (live) setReady("none"); });
+    }).catch(() => { if (live) setReady("failed"); });
     return () => { live = false; scene.current?.dispose(); scene.current = null; };
-  }, [model, spots, handle]);
+  }, [model, spots, handle, attempt]);
+
+  useEffect(() => { if (ready === "on") scene.current?.setFree(free); }, [ready, free]);
 
   // Ընտրված մասին մոտենում ենք. ներսից՝ դիմացը, վերևից՝ օդից։ Մաս չկա՝ ամբողջ եկեղեցին
   useEffect(() => {
@@ -104,7 +108,7 @@ export function InsideStage({ template, parts, part, look, shown, handle, onPick
 
   return <>
     <div className="guide-stage-host" ref={host} data-ready={ready} role="img" aria-label="Եկեղեցու ներսը՝ 3D մոդել" />
-    {ready === "none" ? <p>Այս սարքը 3D մոդելը չի կարող ցույց տալ։</p> : null}
+    <StageNotice state={ready} onRetry={() => { setReady("wait"); setAttempt((n) => n + 1); }} />
   </>;
 }
 

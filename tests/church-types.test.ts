@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { computeHotspots } from "../app/church3d/model";
 import { TEMPLATES } from "../app/church3d/templates";
@@ -20,6 +20,14 @@ test("Եկեղեցու տակ գրված ամեն մասը երևում է նր�
     const spots = new Set(computeHotspots(TEMPLATES.find((item) => item.id === church.inside)!).map((spot) => spot.id));
     for (const part of church.parts) assert.ok(part in church.outside || spots.has(INSIDE[part]), `${church.name}՝ ${part}`);
     for (const part of Object.keys(church.outside)) assert.ok(church.parts.includes(part), `${church.name}՝ ${part}`);
+  }
+});
+
+test("Դրսի մոդելները թեթևացված են (scripts/church3d/slim.py)", () => {
+  for (const church of CHURCH_TYPES) {
+    const file = readFileSync(`public/church3d/types/${church.id}.glb`);
+    const doc = JSON.parse(file.toString("utf8", 20, 20 + file.readUInt32LE(12))) as { meshes: { primitives: { attributes: object }[] }[] };
+    for (const mesh of doc.meshes) for (const part of mesh.primitives) assert.deepEqual(Object.keys(part.attributes), ["POSITION"], church.id);
   }
 });
 
