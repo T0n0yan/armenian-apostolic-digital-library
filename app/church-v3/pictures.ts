@@ -3,6 +3,7 @@ import conductNight from "./pictures/conduct-night.webp";
 import conduct from "./pictures/conduct.webp";
 import knowNight from "./pictures/know-night.webp";
 import know from "./pictures/know.webp";
+import liturgyNight from "./pictures/liturgy-night.webp";
 import liturgy from "./pictures/liturgy.webp";
 import ritesNight from "./pictures/rites-night.webp";
 import rites from "./pictures/rites.webp";
@@ -18,7 +19,7 @@ type Picture = { src: string; night?: string };
 const PICTURES: Record<ChurchSectionKey, Picture> = {
   sacraments: { src: sacraments, night: sacramentsNight },
   rites: { src: rites, night: ritesNight },
-  liturgy: { src: liturgy },
+  liturgy: { src: liturgy, night: liturgyNight },
   year: { src: year, night: yearNight },
   conduct: { src: conduct, night: conductNight },
   know: { src: know, night: knowNight },
