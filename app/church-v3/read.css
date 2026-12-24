@@ -1,7 +1,7 @@
 /* Ընթերցման էջ։ Վերնագիրը, երկու սյունակը (columns.css) և վերջի քարտը */
-.v3-read-head { padding: var(--ry, 8rem) var(--wide) 0; }
+.v3-read-head { padding: var(--ry, 8rem) var(--side) 0; }
 .v3-read-head .v3-text { min-height: 0; margin-top: .5rem; max-width: 46rem; }
-.v3-body { padding: 1.25rem var(--wide) 1rem; color: var(--ink); }
+.v3-body { padding: 1.25rem var(--side) 1rem; color: var(--ink); }
 /* Մինչև տեքստը գա՝ տեղը պահած, որ վերջի քարտը չցատկի. պատրաստ կարճ էջում դատարկ տեղ չի մնում */
 .v3-body:is(:empty, :has(> [aria-busy])) { min-height: 60vh; }
 .v3-page[data-late] > :is(.v3-read-head, .v3-body, .v3-end) { animation: v3-fade .3s ease-out; }
@@ -28,7 +28,7 @@ ul.v3-ol { list-style: disc; }
 }
 
 /* Էջի վերջի տողը։ Տակը բոլոր էկրաններում՝ մենյուի կոճակի տեղը (62px), որ կոճակը տողի վրա չընկնի */
-.v3-end { display: flex; align-items: center; gap: .5rem; margin: 1.5rem var(--wide) calc(2 * (var(--tg-inset-bottom, 0px) + 12px) + 62px); }
+.v3-end { display: flex; align-items: center; gap: .5rem; margin: 1.5rem var(--side) calc(2 * (var(--tg-inset-bottom, 0px) + 12px) + 62px); }
 .v3-end-round, .v3-end-next { min-height: 2.75rem; border: 1px solid var(--card-edge); border-radius: 999px; background: var(--card-bg); color: var(--gold-bright); text-decoration: none; transition: border-color .2s; }
 .v3-end-round { display: grid; width: 2.75rem; flex: none; place-items: center; padding: 0; }
 .v3-end-next { position: relative; display: flex; min-width: 0; align-items: center; gap: .6rem; margin-left: auto; overflow: hidden; padding: 0 1rem; }

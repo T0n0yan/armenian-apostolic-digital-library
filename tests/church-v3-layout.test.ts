@@ -6,11 +6,11 @@ import { cardOn, planeMatrix } from "../app/church-v3/surface";
 test("v3. ցանկի էջի նկարը եզրից եզր է, հեռախոսում չի կտրվում և վերնագիրը տակն է, համակարգչում քարտը ապակուն չի դիպչում", () => {
   for (const [w, h] of [[320, 568], [390, 844], [812, 375], [820, 1180], [1024, 700], [1280, 800], [1440, 900], [2560, 1080]]) {
     const layout = layoutFor(w, h);
-    const { hero, wide, side, card, upright, find, names, top } = layout;
+    const { hero, side, card, upright, find, names, top } = layout;
     const title = titleStyle(layout);
     assert.ok(hero.top === 0 && (h <= 520 && !upright ? Math.abs(hero.left + hero.width - w) < 0.01 : Math.abs(hero.left * 2 + hero.width - w) < 0.01), `${w}×${h} նկարը մեջտեղում է`);
     assert.ok(hero.title >= top + 8 && (upright ? hero.title > hero.top + hero.height * 0.94 && cropOf(hero).every((part) => part > 0.999) : hero.title < hero.height && (h <= 520 || cropOf(hero).every((part) => part > 0.88))), `${w}×${h} վերնագրի տեղը`);
-    if (!upright) assert.ok(wide + title.width <= w - wide && title.size >= 20, `${w}×${h} վերնագիր ${title.size}`);
+    if (!upright) assert.ok(side + title.width <= w - side && title.size >= 20, `${w}×${h} վերնագիր ${title.size}`);
     if (!upright) {
       const xs = cardOn(layout, 0).corners.map(([x]) => x);
       assert.ok(Math.min(...xs) > layout.panel.left + layout.panel.width + 8, `${w}×${h} քարտը ապակու վրա չէ`);

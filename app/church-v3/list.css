@@ -1,6 +1,6 @@
 /* Բաժնի ցանկը. սկիզբը՝ նույնը, ինչ ընթերցման էջում (.v3-hero, v3.css), տակը՝ բոլոր թեմաները */
 .v3-flat { min-height: 100dvh; }
-.v3-contents { min-width: 0; padding: 2.25rem var(--wide) 7rem; }
+.v3-contents { min-width: 0; padding: 2.25rem var(--side) 7rem; }
 .v3-rows { display: grid; margin: 0; padding: 0; overflow: hidden; border-radius: var(--radius-card); list-style: none; }
 .v3-rows > li + li { border-top: 1px solid var(--edge); }
 /* Մեծ էկրանում՝ երկու սյունակ, որ բոլոր թեմաները միանգամից երևան */

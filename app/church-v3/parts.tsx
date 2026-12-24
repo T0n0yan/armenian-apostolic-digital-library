@@ -76,7 +76,7 @@ const ignore = () => {};
 
 /** 3D-ի վրայի HTML-ը. սլայդերի տեքստերը, կոճակները, որոնումը, կետերը, իսկ անցման պահին՝ նաև մյուս էջերի սկիզբը։ */
 export function Front({ view, decks, go, find, pick, names, fade, inner }: FrontProps) {
-  const head = <Head view={view} decks={decks} go={go} find={find} />;
+  const head = <Head view={view} decks={decks} find={find} />;
   if (view.kind !== "deck") return <div className="v3-layer v3-front" data-kind={view.kind} data-fade={fade} inert>
     {view.kind === "read" ? (fade === "in" ? null : <ReadHead slide={slideOf(view, decks)} />) : <div data-scrolled={isPlain(view) || view.kind === "list" ? viewPath(view, decks) : undefined}>{inner}</div>}
     {head}

@@ -72,7 +72,7 @@ function standing(state: StageState, slide: Slide, alpha: number): Plane {
 const label = (state: StageState, id: ArtId, left: number, top: number, alpha: number, y: number): Label => ({ id, left, top: top + y, color: state.ink, alpha, moving: y !== 0 || state.busy });
 const deckTitle = (state: StageState, slide: Slide, alpha: number, y: number) => label(state, `d:${slide.id}`, state.layout.words.left, state.layout.words.top, alpha, y);
 const pageTitle = (state: StageState, slide: Slide, at: View["kind"], alpha: number, y: number) =>
-  label(state, `s:${slide.id}`, state.layout.wide, at === "list" ? state.layout.hero.title - state.scroll : state.layout.read, alpha, y);
+  label(state, `s:${slide.id}`, state.layout.side, at === "list" ? state.layout.hero.title - state.scroll : state.layout.read, alpha, y);
 
 /** Գլխավորի սլայդերի ժապավենը. քարտերի ձևն ու տեղը՝ surface.ts։ */
 export function ribbon(state: StageState, view: View, now = performance.now()): (Plane | null)[] {

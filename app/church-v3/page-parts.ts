@@ -44,8 +44,8 @@ export class PageParts {
 
 /** Չափերը CSS-ին, որ HTML-ն ու 3D-ն ճիշտ համընկնեն։ */
 export function placeCss(page: HTMLElement, layout: Layout) {
-  const { side, wide, read, top, upright, hero, card, words, panel, dots, names, find, titles } = layout;
-  const css = { "--side": side, "--wide": wide, "--ry": read, "--tw": titles.page.width, "--size": titles.page.size, "--deck-size": titles.deck.size, "--head-end": top,
+  const { side, read, top, upright, hero, card, words, panel, dots, names, find, titles } = layout;
+  const css = { "--side": side, "--ry": read, "--tw": titles.page.width, "--size": titles.page.size, "--deck-size": titles.deck.size, "--head-end": top,
     "--ht": hero.title, "--hy": hero.top, "--hw": hero.width, "--hh": hero.height, "--cx": card.x, "--cy": card.y, "--cw": card.width, "--ch": card.height,
     "--wx": words.left, "--wy": words.top, "--ww": words.width, "--wh": words.height, "--text": words.text, "--button": words.button, "--act": words.act,
     "--gx": panel.left, "--gy": panel.top, "--gw": panel.width, "--gh": panel.height, "--round": panel.round, "--bite": panel.notch?.round ?? 0,
