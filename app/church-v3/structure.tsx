@@ -23,8 +23,8 @@ export const hasStructureStage = Boolean(Stage && CHURCHES.length);
 
 /** Առաջին ընտրությունը՝ ինչ ենք նայում, և մեկ տող, որ պարզ լինի՝ ինչու։ */
 const SIDES = [
-  { inside: false, icon: ChurchIcon, title: "Եկեղեցիները դրսից", text: "Ընտրեք եկեղեցին և տեսեք արտաքին տեսքը" },
-  { inside: true, icon: DoorOpen, title: "Եկեղեցու ներսը", text: "Մեկ ընդհանուր օրինակ՝ մասերին ծանոթանալու համար" },
+  { inside: false, icon: ChurchIcon, title: "Եկեղեցիները դրսից", text: "Ընտրեք, թե որը" },
+  { inside: true, icon: DoorOpen, title: "Եկեղեցու ներսը", text: "Մեկ ընդհանուր օրինակ" },
 ];
 
 /** Թաքնված մասը մնում է էջում. գտնում են Google-ը և բրաուզերի որոնումը (`until-found`)։ */
