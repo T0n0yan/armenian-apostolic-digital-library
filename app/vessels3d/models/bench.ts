@@ -20,6 +20,8 @@ export type Bench = {
   target: Vector3;
   distance: number;
   lidToggle?: () => boolean;
+  /** Առարկան կարելի է հրել հպումով (բուրվառ). `at`՝ հպված կետը։ */
+  push?: (at: Vector3) => void;
 };
 
 // Ինչ է անում այս ֆայլը. դիտիչի և առարկաները կառուցող ֆայլերի ընդհանուր տիպը։

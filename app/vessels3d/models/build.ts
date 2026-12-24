@@ -34,7 +34,8 @@ async function buildRound(bench: Bench, id: "ashtanak" | "khnkaman" | "sapor" | 
   if (id === "ashtanak") {
     // Արծաթ (տիրոջ սպասքը արծաթից է). լուսանկարը՝ մոխրագույն, բաժակի ներսը՝ արծաթագույն
     built.inner.color.set(0x8d8a84); built.inner.metalness = 1; built.inner.roughness = 0.4; built.inner.envMapIntensity = 0.9; const silver = silverize(built.meshes[0].material as MeshStandardMaterial); if (silver) bench.disposables.push(silver);
-    const { addCandle } = await import("./candle");
+    const { addCandle, SLIM } = await import("./candle");
+    for (const mesh of built.meshes) mesh.scale.set(SLIM, 1, SLIM);
     addCandle(bench, ASSETS.ashtanak as Lathe, built.texture, built.scale, built.bottom, maxR);
   }
 }

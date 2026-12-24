@@ -1,6 +1,6 @@
 import { BackSide, BufferAttribute, BufferGeometry, CanvasTexture, Color, CylinderGeometry, ExtrudeGeometry, LatheGeometry, RepeatWrapping, Shape,
   Vector2, DoubleSide, FrontSide, Group, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, PlaneGeometry, SphereGeometry, SRGBColorSpace, Vector3,
-  CatmullRomCurve3, TubeGeometry, type Material } from "three";
+  CatmullRomCurve3, TubeGeometry, type Material, type Texture } from "three";
 import type { Bench } from "./bench";
 import { type Banner, POLE_Z, HEIGHT } from "./types";
 
@@ -42,8 +42,10 @@ export async function buildBanner(bench: Bench, data: Banner) {
   const geometry = new PlaneGeometry(width, clothH, cols, rowsN);
   const base = (geometry.attributes.position as BufferAttribute).array.slice() as Float32Array;
   disposables.push(geometry);
-  const velvet = new MeshPhysicalMaterial({ map: texture, alphaTest: 0.5, roughness: 0.95, metalness: 0, sheen: 0.12, sheenRoughness: 0.7, sheenColor: new Color(0x5a0e18), specularIntensity: 0.25, side: FrontSide, envMapIntensity: 0.12, toneMapped: false });
-  const backside = new MeshPhysicalMaterial({ map: backTexture, alphaTest: 0.5, roughness: 0.95, sheen: 0.12, sheenRoughness: 0.7, sheenColor: new Color(0x5a0e18), specularIntensity: 0.25, side: BackSide, envMapIntensity: 0.12, toneMapped: false });
+  // Նկարը պիտի երևա այնպես, ինչպես կա. իր գույնը՝ ներսից (emissive), լույսը միայն ծալքերն է ցույց տալիս (տիրոջ խնդրանք, 2026-12-24)
+  const picture = (map: Texture) => ({ map, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: 0.58, color: 0x5c5c5c });
+  const velvet = new MeshPhysicalMaterial({ ...picture(texture), alphaTest: 0.5, roughness: 0.95, metalness: 0, sheen: 0.12, sheenRoughness: 0.7, sheenColor: new Color(0x5a0e18), specularIntensity: 0.25, side: FrontSide, envMapIntensity: 0.12, toneMapped: false });
+  const backside = new MeshPhysicalMaterial({ ...picture(backTexture), alphaTest: 0.5, roughness: 0.95, sheen: 0.12, sheenRoughness: 0.7, sheenColor: new Color(0x5a0e18), specularIntensity: 0.25, side: BackSide, envMapIntensity: 0.12, toneMapped: false });
   disposables.push(velvet, backside);
   const cloth = new Group();
   cloth.add(new Mesh(geometry, velvet), new Mesh(geometry, backside));
@@ -59,7 +61,7 @@ export async function buildBanner(bench: Bench, data: Banner) {
     const p = sleeve.attributes.position as BufferAttribute, uv = sleeve.attributes.uv as BufferAttribute;
     for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) / s + px - bx0) / (bx1 - bx0), 1 - (by1 - p.getY(i) / s - by0) / (by1 - by0));
   }
-  add(sleeve, new MeshPhysicalMaterial({ map: texture, roughness: 0.95, sheen: 0.12, sheenRoughness: 0.7, sheenColor: new Color(0x5a0e18), specularIntensity: 0.25, envMapIntensity: 0.12, toneMapped: false }));
+  add(sleeve, new MeshPhysicalMaterial({ ...picture(texture), roughness: 0.95, sheen: 0.12, sheenRoughness: 0.7, sheenColor: new Color(0x5a0e18), specularIntensity: 0.25, envMapIntensity: 0.12, toneMapped: false }));
   disposables.push((root.children.at(-1) as Mesh).material as Material);
   const rodG = new CylinderGeometry(rr * s, rr * s, (tip1 - tip0 - data.ball * 3) * s, 20);
   rodG.rotateZ(Math.PI / 2); rodG.translate(X((tip0 + tip1) / 2), Y(ry), 0);
