@@ -1,4 +1,5 @@
 import { BOOT_SCRIPT } from "./utils/boot-script";
+import { STYLE_GUARD_SCRIPT, useReloadAfterDeploy } from "./utils/update-guard";
 import {env} from "cloudflare:workers";
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
@@ -261,6 +262,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <meta name="theme-color" content="#f4ead6" />
         <Meta />
+        <script dangerouslySetInnerHTML={{ __html: STYLE_GUARD_SCRIPT }} />
         <Links />
         <noscript><style>{"html{overflow:auto!important}.reveal-img{opacity:1!important}"}</style></noscript>
         <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
@@ -396,23 +398,7 @@ export default function App({ loaderData }: Route.ComponentProps) {
     return stop;
   }, []);
 
-  // After a new deploy, an open page may ask for scripts that no longer exist; reload it once
-  // instead of leaving it broken.
-  useEffect(() => {
-    const KEY = "library-reloaded-for-update";
-    const reload = () => {
-      try { if (sessionStorage.getItem(KEY) === "1") return; sessionStorage.setItem(KEY, "1"); } catch { /* reload anyway */ }
-      window.location.reload();
-    };
-    const onRejection = (event: PromiseRejectionEvent) => {
-      const message = String((event.reason as { message?: string } | null)?.message ?? event.reason ?? "");
-      if (/dynamically imported module|Importing a module script failed|error loading dynamically imported module|Failed to fetch/iu.test(message) && /module|import/iu.test(message)) reload();
-    };
-    window.addEventListener("vite:preloadError", reload);
-    window.addEventListener("unhandledrejection", onRejection);
-    const clear = window.setTimeout(() => { try { sessionStorage.removeItem(KEY); } catch { /* ignore */ } }, 10_000);
-    return () => { window.removeEventListener("vite:preloadError", reload); window.removeEventListener("unhandledrejection", onRejection); window.clearTimeout(clear); };
-  }, []);
+  useReloadAfterDeploy();
 
   // Check freshness on return to an open tab; never wake a background tab to poll.
   useEffect(() => {
@@ -530,3 +516,6 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   if (import.meta.env.DEV && error instanceof Error) console.error(error);
   return <RouteErrorPage error={error} />;
 }
+
+// Ինչ է անում այս ֆայլը. ամբողջ կայքի շրջանակը՝ <html>/<head>, ընդհանուր տվյալները (loader), մենյուն, հուշումները և սխալի էջը։
+// Կանչում է React Router-ը՝ ամեն էջի շուրջը։
