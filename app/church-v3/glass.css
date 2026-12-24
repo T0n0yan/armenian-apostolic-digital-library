@@ -4,7 +4,8 @@
 :root[data-theme="dark"] .v3 { --glass: rgb(32 20 43 / 93%); --dense: rgb(34 23 46); --lip: inset 0 1px 0 rgb(255 255 255 / 20%); --lift: 0 5px 16px rgb(0 0 0 / 28%); --well: rgb(8 3 13 / 62%); --well-in: inset 0 2px 5px rgb(0 0 0 / 45%); --soft: rgb(217 181 111 / 17%); --soft-ink: var(--gold-bright); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme]) .v3 { --glass: rgb(32 20 43 / 93%); --dense: rgb(34 23 46); --lip: inset 0 1px 0 rgb(255 255 255 / 20%); --lift: 0 5px 16px rgb(0 0 0 / 28%); --well: rgb(8 3 13 / 62%); --well-in: inset 0 2px 5px rgb(0 0 0 / 45%); --soft: rgb(217 181 111 / 17%); --soft-ink: var(--gold-bright); } }
 
-/* «Հետ» կոճակը. համակարգչում՝ նեղ ապակի, հեռախոսում՝ անունը երևում է երկու վայրկյան, հետո մնում է շրջանակը սլաքով */
+/* «Հետ» կոճակը. համակարգչում՝ նեղ ապակի, հեռախոսում՝ անունը երևում է երկու վայրկյան, հետո մնում է շրջանակը սլաքով։
+   Ժամանակը հաշվվում է, երբ էջն արդեն երևում է (data-upright, page-parts.ts), ոչ թե բեռնվելիս */
 .v3-head { --knob: 38px; }
 @media (max-width: 767px) { .v3-head { --knob: 40px; } }
 .v3-back, .v3-hint, .v3-head > .header-search { background: var(--glass); box-shadow: var(--lip), var(--lift); }
@@ -22,7 +23,7 @@
 @media (max-width: 767px) {
   .v3-back { max-width: calc(100% - 7.5rem); }
   .v3-head[data-kind="deck"] .v3-back { max-width: 100%; }
-  .v3-tuck { animation: v3-tuck .6s cubic-bezier(.4, 0, .1, 1) 2s forwards; }
+  .v3[data-upright] .v3-tuck { animation: v3-tuck .6s cubic-bezier(.4, 0, .1, 1) 2s forwards; }
   /* Որոնումն էլ. «Որոնել» բառը հավաքվում է, մնում է շրջանակը։ Բացվող դաշտը դրա վրա է (ExpandingSearch) */
   .v3-hint { position: absolute; top: 50%; right: 0; display: flex; height: var(--knob); align-items: center; padding: 0 var(--knob) 0 0; border: 0; border-radius: 999px; color: var(--gold-bright); font-size: .875rem; font-weight: 600; cursor: pointer; translate: 0 -50%; transition: opacity .2s; }
   .v3-hint .v3-tuck > span::before { width: .95rem; }
@@ -32,7 +33,7 @@
   .v3-page > .v3-head > .header-search:not(.is-open) { background: none; box-shadow: none; }
 }
 @keyframes v3-tuck { to { grid-template-columns: 0fr; opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .v3 .v3-tuck { animation-delay: 2s !important; } }
+@media (prefers-reduced-motion: reduce) { .v3[data-upright] .v3-tuck { animation-delay: 2s !important; } }
 
 /* Կայքի բացվող որոնումը (app.css, .header-search)՝ մեր ապակիով և չափով */
 .v3-head > .header-search { width: var(--knob); height: var(--knob); border-color: transparent; }
