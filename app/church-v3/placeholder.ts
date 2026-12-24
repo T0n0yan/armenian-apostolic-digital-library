@@ -1,6 +1,6 @@
 import { readPalette } from "./color";
-import { cropOf, FADE, focusOf, PICTURE } from "./layout";
-import { mix, smooth } from "./motion";
+import { cropOf, focusOf, PICTURE, type Fade } from "./layout";
+import { mix, softer } from "./motion";
 import { pictureOf } from "./pictures";
 import type { Slide } from "./types";
 
@@ -34,8 +34,8 @@ export function paintPicture(canvas: HTMLCanvasElement, slide: Slide, pixels = P
   return canvas;
 }
 
-/** Ցանկի էջի վերևի նկարը HTML-ում՝ կետ առ կետ նույնը, ինչ 3D-ում (shaders.ts). `side`՝ մարում է նաև ձախից։ */
-export function paintHero(canvas: HTMLCanvasElement, slide: Slide, side: boolean) {
+/** Ցանկի էջի վերևի նկարը HTML-ում՝ կետ առ կետ նույնը, ինչ 3D-ում (shaders.ts). `fade`՝ որտեղ են մարում եզրերը (layout.ts, hero)։ */
+export function paintHero(canvas: HTMLCanvasElement, slide: Slide, { down: low, side, top }: Fade) {
   const ratio = Math.min(2, window.devicePixelRatio || 1);
   const { clientWidth: width, clientHeight: height } = canvas;
   const pen = canvas.getContext("2d", { willReadFrequently: true });
@@ -48,13 +48,16 @@ export function paintHero(canvas: HTMLCanvasElement, slide: Slide, side: boolean
   pen.imageSmoothingQuality = "high";
   pen.drawImage(full, (full.width - w) / 2, (full.height - h) * focusOf(slide.slug).page, w, h, 0, 0, canvas.width, canvas.height);
   pen.globalCompositeOperation = "destination-in";
-  const fade = (veil: CanvasGradient, [from, to]: readonly [number, number], seen: (at: number) => number) => {
-    for (let step = 0; step <= 12; step++) { const at = mix(from, to, step / 12); veil.addColorStop(at, `rgba(0,0,0,${seen(smooth(from, to, at))})`); }
+  /** Մարել `from`-ից (անտեսանելի) մինչև `to` (ամբողջը երևում է)՝ էկրանի մեկ ուղղությամբ։ */
+  const fade = (from: number, to: number, across = false) => {
+    const veil = pen.createLinearGradient(0, 0, across ? canvas.width : 0, across ? 0 : canvas.height);
+    for (let step = 0; step <= 16; step++) { const at = mix(from, to, step / 16); veil.addColorStop(at, `rgba(0,0,0,${softer(0, 1, step / 16)})`); }
     pen.fillStyle = veil;
     pen.fillRect(0, 0, canvas.width, canvas.height);
   };
-  fade(pen.createLinearGradient(0, 0, 0, canvas.height), FADE.down[side ? "wide" : "tall"], (at) => 1 - at);
-  if (side) fade(pen.createLinearGradient(0, 0, canvas.width, 0), FADE.side, (at) => at);
+  fade(1, low);
+  if (side) { fade(0, side, true); fade(1, 1 - side, true); }
+  if (top) fade(0, top);
 }
 
 let ready: Promise<unknown> | undefined;

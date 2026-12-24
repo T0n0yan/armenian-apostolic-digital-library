@@ -2,7 +2,7 @@
 // Բոլոր ծրագրերը (shader) պատրաստվում են բացվելիս. անցման ժամանակ վիդեոքարտը նոր բան չի պատրաստում։
 import type { Art, ArtId } from "./art";
 import { createGlass, type Glass, type Program } from "./glass";
-import { FADE, type Layout } from "./layout";
+import type { Layout } from "./layout";
 import { LABEL_FRAGMENT, LABEL_VERTEX, PLANE_FRAGMENT, PLANE_VERTEX } from "./shaders";
 import { planeMatrix, type Plane } from "./surface";
 
@@ -127,8 +127,8 @@ export function createRenderer(canvas: HTMLCanvasElement, paint: (id: ArtId) => 
       gl.uniform1f(planes.at.uBow, (plane.bow * 2) / layout.height);
       gl.uniform1f(planes.at.uFit, plane.fit);
       gl.uniform1f(planes.at.uShade, plane.shade);
-      gl.uniform2f(planes.at.uFade, plane.fade[0], plane.fade[1]);
-      gl.uniform2fv(planes.at.uEdge, FADE.down[layout.upright ? "tall" : "wide"]);
+      gl.uniform1f(planes.at.uFade, plane.fade);
+      gl.uniform3f(planes.at.uEdge, layout.hero.fade.down, layout.hero.fade.side, layout.hero.fade.top);
       gl.uniform1f(planes.at.uColor, plane.color);
       gl.uniform1f(planes.at.uAlpha, plane.alpha);
       gl.uniform1f(planes.at.uLight, frame.light * plane.lit);

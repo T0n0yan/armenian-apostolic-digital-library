@@ -126,7 +126,7 @@ export function createGlass(gl: WebGLRenderingContext, build: Build, count: numb
       gl.uniform2f(at.uView, width, height);
       for (const { box, tint, shine, alpha } of plates) {
         gl.uniform4f(at.uBox, box.left + box.width / 2 - width / 2, height / 2 - box.top - box.height / 2, box.width, box.height);
-        gl.uniform1f(at.uRound, Math.min(box.round ?? 30, box.height / 2));
+        gl.uniform1f(at.uRound, Math.min(box.round ?? 28, box.height / 2));
         gl.uniform4f(at.uTint, ...tint);
         gl.uniform1f(at.uShine, shine);
         gl.uniform1f(at.uAlpha, alpha);

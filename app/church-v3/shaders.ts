@@ -1,7 +1,3 @@
-import { FADE } from "./layout";
-
-const range = ([from, to]: readonly [number, number]) => `${from.toFixed(3)}, ${to.toFixed(3)}`;
-
 export const PLANE_VERTEX = `
 attribute vec2 a;
 uniform mat3 uMatrix;
@@ -20,9 +16,14 @@ void main() {
 export const PLANE_FRAGMENT = `
 precision highp float;
 uniform sampler2D uArt;
-uniform float uColor, uAlpha, uLight, uReach, uRadius, uShade;
-uniform vec2 uPointer, uSize, uCrop, uFocus, uFade, uEdge;
+uniform float uColor, uAlpha, uLight, uReach, uRadius, uShade, uFade;
+uniform vec2 uPointer, uSize, uCrop, uFocus;
+uniform vec3 uEdge; // մարող եզրերը՝ ներքև, կողքեր, վերև
 varying vec2 vP;
+float soft(float from, float to, float at) {
+  float t = clamp((at - from) / max(to - from, 0.0001), 0.0, 1.0);
+  return t * t * t * (t * (t * 6.0 - 15.0) + 10.0);
+}
 float box(vec2 p) {
   vec2 e = abs(p) - uSize * 0.5 + uRadius;
   return length(max(e, 0.0)) + min(max(e.x, e.y), 0.0) - uRadius;
@@ -39,9 +40,10 @@ void main() {
   vec3 c = art.rgb;
   c = mix(dot(c, vec3(0.3, 0.59, 0.11)) * vec3(1.05, 1.0, 0.93), c, uColor); // տաք, թղթի երանգով մոխրագույն
   c += (1.0 - smoothstep(0.0, uReach, distance(gl_FragCoord.xy, uPointer))) * uLight * art.a;
-  // Ցանկի էջում նկարը ներքևում (համակարգչում նաև ձախում) մարում է, տակից երևում է էջի ֆոնը
-  vec2 at = vP / uSize + 0.5;
-  inside *= (1.0 - uFade.x * smoothstep(uEdge.x, uEdge.y, 1.0 - at.y)) * mix(1.0, smoothstep(${range(FADE.side)}, at.x), uFade.y);
+  // Ցանկի էջում նկարի եզրերը մեղմ մարում են, տակից երևում է էջի ֆոնը
+  vec2 at = vec2(vP.x, -vP.y) / uSize + 0.5;
+  float seen = (1.0 - soft(uEdge.x, 1.0, at.y)) * soft(0.0, uEdge.y, at.x) * soft(0.0, uEdge.y, 1.0 - at.x) * soft(0.0, uEdge.z, at.y);
+  inside *= mix(1.0, seen, uFade);
   gl_FragColor = (vec4(c, art.a) * inside + vec4(0.0, 0.0, 0.0, shade)) * uAlpha;
 }`;
 

@@ -5,6 +5,7 @@ import { onTheme } from "./color";
 import { Dots } from "./dots";
 import { FindButton, FindField } from "./find";
 import { Head } from "./head";
+import { measureLayout } from "./layout";
 import { childView, isPlain, viewPath } from "./path";
 import { onPicture } from "./pictures";
 import { paintHero, paintPicture } from "./placeholder";
@@ -34,7 +35,8 @@ export function Picture({ slide, hero = false }: { slide: Slide; hero?: boolean 
     const node = canvas.current;
     if (!node) return;
     const paint = () => {
-      if (hero) paintHero(node, slide, node.closest<HTMLElement>(".v3")?.dataset.upright !== "true");
+      const stage = document.querySelector<HTMLElement>(".v3-stage");
+      if (hero && stage) paintHero(node, slide, measureLayout(stage).hero.fade);
       else paintPicture(node, slide, node.clientWidth * Math.min(2, window.devicePixelRatio || 1));
     };
     const stops = [onTheme(paint), onPicture((slug) => { if (slug === slide.slug) paint(); })];

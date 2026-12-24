@@ -47,7 +47,7 @@ export function FindField({ onClose }: { onClose?: () => void }) {
   </div>;
 }
 
-/** Հեռախոսի դաշտը՝ մենյուի կոճակի կողքին։ Սեղմելիս բացվում է որոնումը ամբողջ էկրանով (ստեղնաշարի հետ դա է հարմար)։ */
+/** Հեռախոսի դաշտը՝ ապակու մեջ, կոճակների տակ։ Սեղմելիս բացվում է որոնումը ամբողջ էկրանով (ստեղնաշարի հետ դա է հարմար)։ */
 export function FindButton({ onClick }: { onClick: () => void }) {
   return <button type="button" className="v3-find-button" onClick={onClick}><Search aria-hidden="true" size={18} /><span>Ի՞նչ եք փնտրում</span></button>;
 }

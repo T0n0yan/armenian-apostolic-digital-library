@@ -28,6 +28,12 @@ export const smooth = (low: number, high: number, value: number) => {
   return t * t * (3 - 2 * t);
 };
 
+/** Նույնը, ավելի մեղմ. սկիզբն ու վերջը չեն երևում (նկարի մարող եզրերը, shaders.ts-ում՝ `soft`)։ */
+export const softer = (low: number, high: number, value: number) => {
+  const t = clamp((value - low) / (high - low));
+  return t * t * t * (t * (t * 6 - 15) + 10);
+};
+
 export type Spring = { value: number; speed: number; target: number };
 
 /** Մեկ սլայդի տեքստը. `alpha`՝ որքան է երևում, `y`՝ որքան է շեղված (px)։ */
