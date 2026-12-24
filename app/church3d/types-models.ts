@@ -4,7 +4,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { drawStone, stoneOf, wrapStone, type StoneKind } from "./stone";
 
 /** Մոդելը փոխելիս մեծացնել `v`-ն. ֆայլերը բրաուզերում պահվում են մեկ տարի (public/_headers)։ */
-const url = (id: string) => `/church3d/types/${id}.glb?v=5`;
+const url = (id: string) => `/church3d/types/${id}.glb?v=6`;
 
 /** `sharp`՝ որքան սուր պահել հյուսվածքը թեք մակերեսներին (սարքի առավելագույնը)։ */
 export function createModels(sharp: number) {

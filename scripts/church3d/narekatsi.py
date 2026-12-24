@@ -5,9 +5,9 @@ import math
 from church_details import front, khachkar_cross, pitched
 from church_kit import Church, n, p3, rad
 
-W, L, EAVE, RISE = 15.0, 21.0, 7.2, 4.7
+W, L, EAVE, RISE = 15.0, 23.0, 7.2, 4.7
 WEST, SOUTH = -L / 2, W / 2
-PORCH_Y, PORCH = 2.6, 5.2
+PORCH_Y, PORCH = 0.0, 5.2  # զանգակատունը հարավային պատի մեջտեղում է (տիրոջ ուղղումը, 2026-12-25)
 
 
 def portal(c):
@@ -119,10 +119,14 @@ def narekatsi():
         c.window(s * 5.8, -L / 2, 3.9, -90, 0.6, 1.35)
     c.window(0, L / 2 + 1.15, 3.9, 90, 0.6, 1.35)
     c.cuts["trim"].append(f"box({n(PORCH + 0.6)},{n(PORCH - 0.6)},3,at={p3(SOUTH + PORCH / 2, PORCH_Y, EAVE)})")
-    for y, w, h in ((6.6, 0.6, 1.9), (8.7, 0.8, 2.5), (-2.2, 0.8, 2.5), (-5.2, 0.6, 1.9), (-8.2, 0.8, 2.5)):
-        c.window(SOUTH, y, 2.6, 0, w, h)
-    for y in (-8.2, -4.1, 0, 4.1, 8.2):
-        c.window(-SOUTH, y, 2.6, 180, 0.8, 2.5)
+    # Զանգակատան երկու կողմում՝ երկուական միանման պատուհան. զանգակատնից մինչև պատի ծայրը հեռավորությունները հավասար են։
+    # Հյուսիսային պատին՝ նույն տեղերում
+    gap = (L - PORCH) / 6
+    for s in (-1, 1):
+        for k in (1, 2):
+            y = PORCH_Y + s * (PORCH / 2 + k * gap)
+            c.window(SOUTH, y, 2.6, 0, 0.8, 2.5)
+            c.window(-SOUTH, y, 2.6, 180, 0.8, 2.5)
     portal(c)
     tower(c)
     return c
