@@ -251,7 +251,6 @@
 - `app/components/church-audio-upload.tsx` — Ադմինի կոճակը՝ Պատարագի/շարականի ձայնագրություն վերբեռնելու։
 - `app/components/church-hub.tsx` — «Կարգեր և վարքեր»-ի «Այսօր» քարտը և իրավիճակների քարտերը։
 - `app/components/church-nudge.tsx` — Փոքր հուշում «Կարգեր և վարքեր» բաժինը բացելու։
-- `app/components/church-search.tsx` — «Կարգեր և վարքեր»-ի որոնման դաշտը և արդյունքները։
 - `app/components/client-error-reporter.tsx` — Բրաուզերի սխալները անանուն ուղարկում է սերվեր։
 - `app/components/continue-reading.tsx` — «Որտեղ էիք կանգնել» քարտը։
 - `app/components/daily-verse.tsx` — Օրվա համարի քարտը գլխավոր էջում։

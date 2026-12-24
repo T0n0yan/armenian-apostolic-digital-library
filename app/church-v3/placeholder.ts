@@ -1,11 +1,11 @@
 import { readPalette } from "./color";
 import { cropOf, focusOf, PICTURE, type Fade } from "./layout";
 import { mix, softer } from "./motion";
-import { pictureOf } from "./pictures";
+import { pictureOf, previewOf } from "./pictures";
 import type { Slide } from "./types";
 
 /**
- * Բաժնի նկարը (pictures.ts)։ Մինչև բեռնվելը՝ դատարկ թափանցիկ քարտ։
+ * Բաժնի նկարը (pictures.ts)։ Մինչև բեռնվելը՝ դրա մշուշոտ նախապատկերը։
  */
 export function paintPicture(canvas: HTMLCanvasElement, slide: Slide, pixels = PICTURE.width, full = PICTURE.height, palette = readPalette()) {
   const { width, height } = PICTURE;
@@ -17,7 +17,7 @@ export function paintPicture(canvas: HTMLCanvasElement, slide: Slide, pixels = P
   if (!pen) return canvas;
   pen.scale(size, size);
   pen.translate(0, above);
-  const picture = pictureOf(slide.slug, palette.night);
+  const picture = pictureOf(slide.slug, palette.night) ?? previewOf(slide.slug, palette.night);
   if (picture) {
     pen.imageSmoothingQuality = "high";
     const rise = (width * picture.naturalHeight) / picture.naturalWidth;

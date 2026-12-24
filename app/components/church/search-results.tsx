@@ -111,4 +111,4 @@ function Hit({ hit, href, strong, onOpen }: { hit: FindHit; href: string; strong
   </Link>;
 }
 
-// Ինչ է անում այս ֆայլը. Կարգերի որոնման արդյունքները և ստեղները. կանչում են պատուհանը (church-search.tsx) և դաշտը (church-v3/find.tsx)։
+// Ինչ է անում այս ֆայլը. Կարգերի որոնման արդյունքները և ստեղները. կանչում է church-v3/use-find.ts-ը։

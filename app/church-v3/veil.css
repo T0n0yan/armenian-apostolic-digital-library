@@ -1,0 +1,23 @@
+/* Նկարի մշուշոտ պատկերը, մինչև իսկականը բեռնվի (veil.tsx)։ Կանգնած է, շարժման մեջ մշուշ չկա, միայն մարում է */
+.v3-veil { --small: var(--day); --full: var(--day-full); position: absolute; top: var(--cy); left: var(--cx); width: var(--cw); height: var(--ch); margin: calc(var(--ch) / -2) 0 0 calc(var(--cw) / -2); overflow: hidden; border-radius: var(--round); transform: matrix(1, -.021, -.122, 1, 0, 0); filter: blur(7px); pointer-events: none; transition: opacity .7s ease-out, visibility 0s .7s; }
+.v3-veil::before, .v3-veil::after { content: ""; position: absolute; inset: 0; background: var(--small) var(--focus) / cover no-repeat; }
+/* Իսկական նկարը. այստեղ միայն սկսում է բեռնվել, ցույց է տալիս շարժիչը։ Առանց JavaScript-ի երևում է հենց սա */
+.v3-veil::after { background-image: var(--full); opacity: 0; }
+@media (scripting: none) { .v3-veil { filter: none; } .v3-veil::after { opacity: 1; } }
+:root[data-theme="dark"] .v3-veil { --small: var(--night); --full: var(--night-full); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .v3-veil { --small: var(--night); --full: var(--night-full); } }
+.v3-veil[data-gone], .v3-hero-picture[data-ready] + .v3-veil { opacity: 0; visibility: hidden; }
+.v3-hero-picture[data-ready="now"] + .v3-veil { display: none; }
+
+/* Բաժնի էջում՝ եզրից եզր, նույն մարող եզրերով (layout.ts, hero.fade) */
+.v3-veil[data-hero] { inset: 0; width: auto; height: auto; margin: 0; border-radius: 0; transform: none; mask-image: linear-gradient(#000 55%, transparent 97%), linear-gradient(90deg, transparent, #000 24%, #000 76%, transparent); mask-composite: intersect; }
+@media (max-width: 767px) and (max-aspect-ratio: 20/21) { .v3-veil[data-hero] { mask-image: linear-gradient(transparent, #000 12%, #000 62%, transparent 97%); } }
+
+/* Մինչև page-parts.ts-ը դնի ճշգրիտ չափերը՝ քարտի և ապակու մոտավոր տեղը (layout.ts, layoutFor), որ էջը երբեք դատարկ չլինի */
+.v3:not([data-upright]) { --round: 36px; --gx: var(--side); --gw: min(500px, 46vw - .92 * var(--side)); --gh: 260px; --gy: calc(50dvh - 130px); --wx: var(--gx); --wy: var(--gy); --free: min(52dvh, 440px); --out: calc(100vw - max(40px, var(--side))); --cw: min((var(--out) - var(--gx) - var(--gw) - 1.5rem) / 1.102, var(--free) * 1.45); --ch: min(var(--free), var(--cw) / 1.3); --cx: calc(var(--out) - var(--cw) * .5545); --cy: calc(50dvh - 1rem); }
+@media (max-width: 767.98px) and (max-aspect-ratio: 20/21), (min-width: 768px) and (max-aspect-ratio: 19/20) {
+  .v3:not([data-upright]) { --round: 32px; --bite: 39px; --gx: 12px; --gw: calc(100vw - 24px); --gh: 238px; --gy: calc(100dvh - var(--tg-inset-bottom, 0px) - 12px - var(--gh)); --free: calc(var(--gy) - var(--top) - var(--head) - 97px); --cw: min((100vw - 14px) / 1.102, 560px); --ch: min(var(--free), var(--cw) * .82); --cx: 50vw; --cy: calc(var(--gy) - 40px - var(--ch) / 2); }
+}
+.v3:not([data-upright]) .v3-front[data-kind="deck"] .v3-copy::before { visibility: visible; }
+
+/* Ինչ է անում այս ֆայլը. մշուշոտ պատկերի ոճը և էջի առաջին կադրի չափերը. միացնում է veil.tsx-ը։ */

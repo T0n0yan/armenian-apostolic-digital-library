@@ -1,8 +1,8 @@
 ## Ֆայլերի ցուցակ
 
-Կայքի բոլոր 1036 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
+Կայքի բոլոր 1039 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
 
-> Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 256։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
+> Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 262։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
 
 ### Արմատ. կարգավորումներ · 16
 
@@ -136,7 +136,7 @@
 - **`app/data/church-docs.ts`** — «Կարգեր և վարքեր»-ի որոնման քարտերը բոլոր ենթաբաժիններից։ Օգտագործում են (1)՝ `data/church-index.server.ts`. Թեստ՝ `tests/church-find.test.ts`, `tests/church-query.test.ts`։
 - **`app/data/church-index.server.ts`** — «Կարգեր և վարքեր»-ի որոնման ինդեքսը կառուցում է։ Օգտագործում են (2)՝ `routes/church-index-api.ts`, `routes/church-search-api.ts`. Թեստ՝ `tests/church-find.test.ts`։
 - **`app/data/church-models.server.ts`** — Սրբավայրերի 3D մոդելները. սևագիր, հրապարակված տարբերակ, պատմություն։ Օգտագործում են (3)՝ `routes/admin-church-model.tsx`, `routes/church-3d.tsx`, `routes/place.tsx`. Աղյուսակներ՝ `church_model_versions`, `church_models`, `places`. Թեստ՝ `tests/church-model.test.ts`։
-- **`app/data/church-sections.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (7)՝ `church-v3/content.server.ts`, `church-v3/decks.server.ts`, `church-v3/pictures.ts`, `data/church-sitemap.server.ts` և ևս 3. Թեստ՝ `tests/church-v3.test.ts`, `tests/guides.test.ts`։
+- **`app/data/church-sections.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (8)՝ `church-v3/content.server.ts`, `church-v3/decks.server.ts`, `church-v3/pictures.ts`, `church-v3/previews.ts` և ևս 4. Թեստ՝ `tests/church-v3.test.ts`, `tests/guides.test.ts`։
 - **`app/data/church-sitemap.server.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `routes/sitemap.ts`։
 - **`app/data/church.ts`** — «Կարգեր և վարքեր»-ի վերնագրերը և ենթաբաժինների ցանկը։ Օգտագործում են (2)՝ `routes/church-guide.tsx`, `routes/church-v3.tsx`։
 - **`app/data/clergy-questions-notify.server.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `data/reader-question.server.ts`. Աղյուսակներ՝ `site_settings`։
@@ -238,7 +238,7 @@
 - **`app/data/visitors.server.ts`** — Իրական այցելուների (օրերով) և ռոբոտների էջերի գրառումն ու թվերը։ Օգտագործում են (3)՝ `data/presence.server.ts`, `routes/presence.ts`, `workers/app.ts`. Աղյուսակներ՝ `bot_hits`, `visitor_days`։
 - **`app/data/web-push.server.ts`** — Բրաուզերի ծանուցումներ ուղարկելը (Web Push, գաղտնագրումով)։ Օգտագործում են (4)՝ `data/reminders/send.server.ts`, `data/sunday-notify.server.ts`, `workers/chat-room/notify.ts`, `workers/clock.ts`. Թեստ՝ `tests/web-push.test.ts`։
 
-### Էկրանի մասեր (app/components) · 129
+### Էկրանի մասեր (app/components) · 126
 
 - **`app/components/admin-rights-dialog.tsx`** — Ադմինի իրավունքների ընտրության պատուհանը։ Օգտագործում են (1)՝ `routes/admin.tsx`։
 - **`app/components/answer-extras.tsx`** — Պատասխանի տակի հղումները և տեսանյութը («Հարց ու պատասխան»)։ Օգտագործում են (2)՝ `church-v3/asks.tsx`, `components/guide-parts.tsx`։
@@ -254,14 +254,13 @@
 - **`app/components/church-audio-upload.tsx`** — Ադմինի կոճակը՝ Պատարագի/շարականի ձայնագրություն վերբեռնելու։ Օգտագործում են (3)՝ `routes/admin-guide.tsx`, `routes/admin-hymns.tsx`, `routes/admin-questions.tsx`։
 - **`app/components/church-hub.tsx`** — «Կարգեր և վարքեր»-ի «Այսօր» քարտը և իրավիճակների քարտերը։ Օգտագործում են (2)՝ `church-v3/list.tsx`, `components/church/situation-steps.tsx`։
 - **`app/components/church-nudge.tsx`** — Փոքր հուշում «Կարգեր և վարքեր» բաժինը բացելու։ Օգտագործում են (2)՝ `components/notes-panel.tsx`, `root.tsx`։
-- **`app/components/church-search.tsx`** — «Կարգեր և վարքեր»-ի որոնման դաշտը և արդյունքները։ Օգտագործում են (1)՝ `church-v3/experience.tsx`։
 - **`app/components/church/church-hero.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `routes/church-guide.tsx`։
 - **`app/components/church/church.css`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `components/church-hub.tsx`։
 - **`app/components/church/linked-questions.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church-v3/asks.tsx`։
 - **`app/components/church/search-empty.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `components/church/search-results.tsx`։
-- **`app/components/church/search-hooks.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (6)՝ `church-v3/asks.tsx`, `church-v3/experience.tsx`, `church-v3/find.tsx`, `components/church-search.tsx` և ևս 2։
+- **`app/components/church/search-hooks.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (5)՝ `church-v3/asks.tsx`, `church-v3/experience.tsx`, `church-v3/use-find.ts`, `components/church/search-results.tsx` և ևս 1։
 - **`app/components/church/search-marks.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `components/church/search-results.tsx`, `routes/search.tsx`։
-- **`app/components/church/search-results.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `church-v3/find.tsx`, `components/church-search.tsx`։
+- **`app/components/church/search-results.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church-v3/use-find.ts`։
 - **`app/components/church/situation-steps.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `church-v3/topics.tsx`, `routes/church-guide.tsx`։
 - **`app/components/client-error-reporter.tsx`** — Բրաուզերի սխալները անանուն ուղարկում է սերվեր։ Օգտագործում են (1)՝ `root.tsx`։
 - **`app/components/continue-reading.tsx`** — «Որտեղ էիք կանգնել» քարտը։ Օգտագործում են (2)՝ `root.tsx`, `routes/category.tsx`։
@@ -294,7 +293,7 @@
 - **`app/components/notes-panel.tsx`** — «Իմ նշումները» ներդիրը։ Օգտագործում են (1)՝ `routes/saved.tsx`։
 - **`app/components/offline-bar.tsx`** — «Համացանց չկա» գոտին։ Օգտագործում են (1)՝ `root.tsx`։
 - **`app/components/page-find.tsx`** — Էջի ներսում որոնում (ցանկը նեղացնում է)։ Օգտագործում են (1)՝ `components/page-layout.tsx`։
-- **`app/components/page-layout.tsx`** — Էջի ընդհանուր շրջանակ, վերնագիր, դատարկ վիճակ։ Օգտագործում են (41)՝ `church-v3/head.tsx`, `components/error-page.tsx`, `components/page-skeleton.tsx`, `components/section-header.tsx` և ևս 37։
+- **`app/components/page-layout.tsx`** — Էջի ընդհանուր շրջանակ, վերնագիր, դատարկ վիճակ։ Օգտագործում են (42)՝ `church-v3/find.tsx`, `church-v3/head.tsx`, `components/error-page.tsx`, `components/page-skeleton.tsx` և ևս 38։
 - **`app/components/page-skeleton.tsx`** — Ամեն էջի կմախքը, մինչ էջը կբեռնվի։ Օգտագործում են (1)՝ `components/navigation-progress.tsx`։
 - **`app/components/patarag-bar.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `routes/patarag.tsx`։
 - **`app/components/patarag-editor.tsx`** — Պատարագամատույցի խմբագրման գործիքները (տողի կոճակներ, խմբագրման պատուհան, պատմություն)։ Օգտագործում են (1)՝ `routes/patarag.tsx`։
@@ -355,8 +354,6 @@
 - **`app/components/settings-panel.tsx`** — Կարգավորումների վահանակը։ Օգտագործում են (2)՝ `components/site-nav.tsx`, `routes/settings.tsx`։
 - **`app/components/share-button.tsx`** — «Կիսվել» կոճակը (հղում, պատճենել, նկարով)։ Օգտագործում են (11)՝ `church-v3/columns.tsx`, `church-v3/ending.tsx`, `components/highlight-layer.tsx`, `components/material-action-sheet.tsx` և ևս 7։
 - **`app/components/sign-in-sheet.tsx`** — Մուտքի պատուհանը (Telegram, Google)։ Օգտագործում են (3)՝ `components/highlight-layer.tsx`, `components/places-map/buttons.tsx`, `routes/places.tsx`։
-- **`app/components/site-nav.tsx`** — Կայքի մենյուն։ Օգտագործում են (37)՝ `church-v3/experience.tsx`, `components/error-page.tsx`, `routes/about.tsx`, `routes/admin-calendar.tsx` և ևս 33։
-- **`app/components/site-nav.tsx`** — Կայքի մենյուն։ Օգտագործում են (37)՝ `church-v3/experience.tsx`, `components/error-page.tsx`, `routes/about.tsx`, `routes/admin-calendar.tsx` և ևս 33։
 - **`app/components/site-nav.tsx`** — Կայքի մենյուն։ Օգտագործում են (37)՝ `church-v3/experience.tsx`, `components/error-page.tsx`, `routes/about.tsx`, `routes/admin-calendar.tsx` և ևս 33։
 - **`app/components/story-color-picker.tsx`** — Story-ի գույնի ընտրիչ։ Օգտագործում են (1)՝ `components/story-editor.tsx`։
 - **`app/components/story-editor.tsx`** — «Նկարով կիսվել»-ի խմբագիրը։ Օգտագործում են (2)՝ `components/highlight-layer.tsx`, `components/share-button.tsx`։
@@ -468,7 +465,7 @@
 - **`app/utils/return-path.ts`** — Մուտքից հետո անվտանգ վերադարձի հասցե։ Օգտագործում են (2)՝ `auth/google.server.ts`, `routes/auth-telegram.tsx`. Թեստ՝ `tests/qa-regressions.test.ts`։
 - **`app/utils/revisit.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `components/navigation-progress.tsx`։
 - **`app/utils/rich-text.ts`** — Ադմինի գրած պարզ ձևավորման վերլուծություն։ Օգտագործում են (1)՝ `components/rich-text.tsx`. Թեստ՝ `tests/rich-text.test.ts`։
-- **`app/utils/scroll-lock.ts`** — Պատուհանը բաց լինելիս էջը չի ոլորվում։ Օգտագործում են (10)՝ `components/admin-rights-dialog.tsx`, `components/bottom-sheet.tsx`, `components/church-search.tsx`, `components/help-video-sheet.tsx` և ևս 6։
+- **`app/utils/scroll-lock.ts`** — Պատուհանը բաց լինելիս էջը չի ոլորվում։ Օգտագործում են (10)՝ `church-v3/find-sheet.tsx`, `components/admin-rights-dialog.tsx`, `components/bottom-sheet.tsx`, `components/help-video-sheet.tsx` և ևս 6։
 - **`app/utils/search-misses.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `data/search-misses.server.ts`, `workers/clock.ts`. Թեստ՝ `tests/church-parts.test.ts`։
 - **`app/utils/search-state.ts`** — Որոնման վիճակը (բովանդակության տարբերակ)։ Օգտագործում են (3)՝ `components/search-suggestions.tsx`, `root.tsx`, `utils/local-search.ts`։
 - **`app/utils/search-suggestions.ts`** — Հաճախ որոնվող բառերը։ Օգտագործում են (2)՝ `routes/search-suggestions.ts`, `utils/local-search.ts`։
@@ -501,7 +498,7 @@
 - **`app/utils/video-dock/layout.ts`** — Անկյան պատուհանի տեղը և չափը (հիշվում է բրաուզերում)։ Օգտագործում են (2)՝ `utils/video-dock/dock.ts`, `utils/video-dock/gestures.ts`։
 - **`app/utils/video-frame.ts`** — Տեսանյութի շապիկը (առաջին կադրից)։ Օգտագործում են (2)՝ `components/material-media.tsx`, `components/material-result-card.tsx`։
 - **`app/utils/video-position.ts`** — Տեսանյութի վերջին դիրքը հիշելը։ Օգտագործում են (1)՝ `components/material-media.tsx`։
-- **`app/utils/visible-height.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `components/church-search.tsx`, `components/patarag-search.tsx`։
+- **`app/utils/visible-height.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `components/patarag-search.tsx`։
 - **`app/utils/visitor-geo.ts`** — Այցելուների տեղի օգնականներ. մարզերի, երկրների, քաղաքների հայերեն անունները։ Օգտագործում են (6)՝ `components/visitor-map.tsx`, `components/visitor-stats.tsx`, `data/presence.server.ts`, `data/visitors.server.ts` և ևս 2. Թեստ՝ `tests/visitor-geo.test.ts`։
 - **`app/utils/web-push.ts`** — Բրաուզերի ծանուցումները միացնելը։ Օգտագործում են (3)՝ `components/private-chat.tsx`, `components/private-chat/chat-header.tsx`, `components/reminder-button.tsx`։
 - **`app/utils/xlsx.ts`** — Փոքր Excel ֆայլ բրաուզերում (մարդկանց ցանկի ներբեռնման համար)։ Օգտագործում են (1)՝ `routes/admin-people.tsx`։
@@ -614,7 +611,7 @@
 - **`app/vessels3d/vessels.css`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `vessels3d/gallery.tsx`։
 - **`app/vessels3d/viewer.ts`** — Սպասքի 3D դիտիչը։ Օգտագործում են (1)՝ `vessels3d/gallery.tsx`։
 
-### Կայքի կմախք և ոճեր (app/*) · 61
+### Կայքի կմախք և ոճեր (app/*) · 67
 
 - **`app/app.css`** — Կայքի բոլոր ոճերը (գույներ, տառատեսակներ, քարտեր, անիմացիաներ) Tailwind-ով։ Օգտագործում են (1)՝ `root.tsx`։
 - **`app/assets/fonts/ArianGrqi-License.txt`** — Arian Grqi տառատեսակի լիցենզիան (օգտագործելու թույլտվությունը)։
@@ -638,13 +635,15 @@
 - **`app/church-v3/dots.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church-v3/parts.tsx`։
 - **`app/church-v3/ending.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church-v3/reading.tsx`։
 - **`app/church-v3/experience.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `routes/church-v3.tsx`։
+- **`app/church-v3/find-sheet.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church-v3/experience.tsx`։
 - **`app/church-v3/find.css`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church-v3/find.tsx`։
-- **`app/church-v3/find.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `church-v3/head.tsx`, `church-v3/parts.tsx`։
+- **`app/church-v3/find.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (3)՝ `church-v3/find-sheet.tsx`, `church-v3/head.tsx`, `church-v3/parts.tsx`։
 - **`app/church-v3/focus.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `church-v3/experience.tsx`, `church-v3/reading.tsx`։
+- **`app/church-v3/glass.css`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church-v3/head.tsx`։
 - **`app/church-v3/glass.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church-v3/renderer.ts`։
 - **`app/church-v3/head.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (3)՝ `church-v3/experience.tsx`, `church-v3/parts.tsx`, `church-v3/reading.tsx`։
 - **`app/church-v3/input.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church-v3/experience.tsx`։
-- **`app/church-v3/layout.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (13)՝ `church-v3/art.ts`, `church-v3/director.ts`, `church-v3/glass.ts`, `church-v3/moves.ts` և ևս 9. Թեստ՝ `tests/church-v3-layout.test.ts`, `tests/church-v3.test.ts`։
+- **`app/church-v3/layout.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (15)՝ `church-v3/art.ts`, `church-v3/director.ts`, `church-v3/find-sheet.tsx`, `church-v3/glass.ts` և ևս 11. Թեստ՝ `tests/church-v3-layout.test.ts`, `tests/church-v3.test.ts`։
 - **`app/church-v3/list.css`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church-v3/list.tsx`։
 - **`app/church-v3/list.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church-v3/experience.tsx`։
 - **`app/church-v3/motion.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (10)՝ `church-v3/clock.ts`, `church-v3/director.ts`, `church-v3/layout.ts`, `church-v3/moves.ts` և ևս 6. Թեստ՝ `tests/church-v3.test.ts`։
@@ -652,8 +651,9 @@
 - **`app/church-v3/page-parts.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `church-v3/director.ts`, `church-v3/use-stage.ts`։
 - **`app/church-v3/parts.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (8)՝ `church-v3/ending.tsx`, `church-v3/experience.tsx`, `church-v3/head.tsx`, `church-v3/list.tsx` և ևս 4։
 - **`app/church-v3/path.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (12)՝ `church-v3/decks.server.ts`, `church-v3/director.ts`, `church-v3/ending.tsx`, `church-v3/experience.tsx` և ևս 8. Թեստ՝ `tests/church-v3.test.ts`։
-- **`app/church-v3/pictures.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (4)՝ `church-v3/director.ts`, `church-v3/parts.tsx`, `church-v3/placeholder.ts`, `church-v3/use-stage.ts`։
+- **`app/church-v3/pictures.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (5)՝ `church-v3/director.ts`, `church-v3/parts.tsx`, `church-v3/placeholder.ts`, `church-v3/use-stage.ts` և ևս 1։
 - **`app/church-v3/placeholder.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (4)՝ `church-v3/art.ts`, `church-v3/parts.tsx`, `church-v3/title.tsx`, `church-v3/use-stage.ts`։
+- **`app/church-v3/previews.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church-v3/pictures.ts`։
 - **`app/church-v3/read.css`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church-v3/reading.tsx`։
 - **`app/church-v3/reading.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church-v3/experience.tsx`։
 - **`app/church-v3/renderer.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (3)՝ `church-v3/director.ts`, `church-v3/moves.ts`, `church-v3/scene.ts`։
@@ -668,8 +668,11 @@
 - **`app/church-v3/topics.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (4)՝ `church-v3/asks.tsx`, `church-v3/calendar.tsx`, `church-v3/list.tsx`, `church-v3/reading.tsx`։
 - **`app/church-v3/transition.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `church-v3/director.ts`, `church-v3/use-stage.ts`։
 - **`app/church-v3/types.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (26)՝ `church-v3/art.ts`, `church-v3/asks.tsx`, `church-v3/calendar-wheel.tsx`, `church-v3/calendar.tsx` և ևս 22։
+- **`app/church-v3/use-find.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (6)՝ `church-v3/experience.tsx`, `church-v3/find-sheet.tsx`, `church-v3/find.tsx`, `church-v3/head.tsx` և ևս 2։
 - **`app/church-v3/use-stage.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church-v3/experience.tsx`։
 - **`app/church-v3/v3.css`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church-v3/experience.tsx`։
+- **`app/church-v3/veil.css`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church-v3/veil.tsx`։
+- **`app/church-v3/veil.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `church-v3/experience.tsx`, `church-v3/parts.tsx`։
 - **`app/church-v3/wheel.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church-v3/input.ts`. Թեստ՝ `tests/church-v3.test.ts`։
 - **`app/church-v3/when.css`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `church-v3/asks.tsx`, `church-v3/when.tsx`։
 - **`app/church-v3/when.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church-v3/experience.tsx`։

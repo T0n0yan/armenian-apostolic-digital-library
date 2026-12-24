@@ -1,11 +1,11 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
-import { useChurchSearchSheet } from "../components/church-search";
 import { usePreloadChurchIndex } from "../components/church/search-hooks";
 import { SiteNav } from "../components/site-nav";
 import { AsksContent } from "./asks";
 import { useTitleFocus } from "./focus";
 import { FloatingHead, Head } from "./head";
+import { FindSheet } from "./find-sheet";
 import { useDeckInput } from "./input";
 import { ListContent } from "./list";
 import { Front, Picture, slideOf } from "./parts";
@@ -13,7 +13,9 @@ import { arrivalIndex, childView, isPlain, sameScreen, sectionIndex, viewPath } 
 import { Reading } from "./reading";
 import { FirstTopic, Shared, type First } from "./topic";
 import type { Decks, Extras, Moment, View } from "./types";
+import { useFind } from "./use-find";
 import { useStage, type Screen } from "./use-stage";
+import { Veil } from "./veil";
 import { WhenContent } from "./when";
 import "./v3.css";
 
@@ -25,9 +27,11 @@ export function Experience({ decks, moments, extras, topic, route }: { decks: De
   const host = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const navigate = useNavigate();
-  const search = useChurchSearchSheet();
+  const find = useFind();
   usePreloadChurchIndex();
-  const shared = useMemo(() => ({ extras, openSearch: search.openWith }), [extras, search.openWith]);
+  const { show } = find;
+  const openSearch = useCallback((query: string) => show("head", query), [show]);
+  const shared = useMemo(() => ({ extras, openSearch }), [extras, openSearch]);
 
   // Հասցեն փոխվեց (սեղմում, «հետ», «առաջ»)՝ սկսել անցումը նույն կադրում
   if (!sameScreen(route, screen.view)) {
@@ -89,24 +93,25 @@ export function Experience({ decks, moments, extras, topic, route }: { decks: De
 
   const inside = (at: View, live = false) => at.kind === "list" ? <ListContent key={at.deck} view={at} decks={decks} go={go} live={live} />
     : at.kind === "when" ? <WhenContent view={sameScreen(at, route) ? route : at} moments={moments} decks={decks} go={go} />
-      : at.kind === "asks" ? <AsksContent openSearch={search.openWith} /> : null;
-  const head = { view, decks, go, search: search.open };
+      : at.kind === "asks" ? <AsksContent openSearch={openSearch} /> : null;
+  const head = { view, decks, go, find };
   const name = view.kind === "when" ? "Ի՞նչ անել, երբ…" : view.kind === "asks" ? "Հաճախ տրվող հարցեր" : decks[""][sectionIndex(view, decks)].title;
 
   return <FirstTopic value={topic}><Shared value={shared}><main className="v3">
     <div className="v3-stage" ref={host} data-off={page || undefined} data-swift={swift || undefined} data-mode={mode}>
       {mode === "plain" && view.kind === "deck" ? <div className="v3-plain"><Picture key={view.index} slide={slideOf(view, decks)} /></div> : null}
       <canvas ref={canvas} className="v3-canvas" aria-hidden="true" />
-      {layers.map((layer) => <Front key={layer.id} view={layer.view} decks={decks} go={go} search={search.open} pick={layer.id === "all" ? pick : undefined} names={layer.id === "all" ? { open: names, set: openNames } : undefined} fade={layer.fade} inner={inside(layer.view)} />)}
+      {view.kind === "deck" ? <Veil slug={slideOf(view, decks).slug} gone={mode !== "wait"} /> : null}
+      {layers.map((layer) => <Front key={layer.id} view={layer.view} decks={decks} go={go} find={find} pick={layer.id === "all" ? pick : undefined} names={layer.id === "all" ? { open: names, set: openNames } : undefined} fade={layer.fade} inner={inside(layer.view)} />)}
     </div>
-    {search.sheet}
+    <FindSheet find={find} />
     <SiteNav />
     {page && view.kind !== "read" ? <div className="v3-page v3-flat">
       <Head {...head} />
       <FloatingHead {...head} title={name} />
       {inside(view, true)}
     </div> : null}
-    {reading ? <Reading key={`${reading.deck}/${reading.index}`} view={reading} decks={decks} go={go} search={search.open} leaving={from ? screen.at : null} late={screen.turn > 0} /> : null}
+    {reading ? <Reading key={`${reading.deck}/${reading.index}`} view={reading} decks={decks} go={go} find={find} leaving={from ? screen.at : null} late={screen.turn > 0} /> : null}
   </main></Shared></FirstTopic>;
 }
 

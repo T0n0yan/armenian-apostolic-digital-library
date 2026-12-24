@@ -50,11 +50,11 @@ function part(state: StageState, view: View, alpha: number, shift: number, now: 
   return { planes: shown, titles, glass: plates(state, view, alpha) };
 }
 
-/** Ապակիները՝ տեքստի և բաժինների անունների պատուհանի տակ։ Երկուսն էլ նույն երանգի են։ */
+/** Ապակիները՝ տեքստի և բաժինների անունների պատուհանի տակ։ Երկուսն էլ նույն խիտ երանգի են. նույն թվերը՝ glass.css, --glass։ */
 function plates(state: StageState, view: View, alpha: number): Scene["glass"] {
   const { layout, palette: { night }, arriving, entering, open, sheet } = state;
   const seen = alpha * smooth(0.1, 0.7, view === arriving ? entering : 1) * (1 - smooth(0, 0.35, open));
-  const look = { tint: (night ? [0.15, 0.1, 0.2, 0.6] : [0.985, 0.955, 0.89, 0.58]) as [number, number, number, number] };
+  const look = { tint: (night ? [0.125, 0.08, 0.17, 0.93] : [0.985, 0.955, 0.89, 0.75]) as [number, number, number, number] };
   const glass: Scene["glass"] = [{ box: layout.panel, alpha: seen, ...look }];
   if (sheet > 0.004) glass.push({ box: layout.names, alpha: seen * sheet, ...look });
   return glass;

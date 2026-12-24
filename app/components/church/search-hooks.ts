@@ -81,4 +81,4 @@ export function writeUrlQuery(value: string) {
 }
 
 // Ինչ է անում այս ֆայլը. Կարգերի որոնման ինդեքսի բեռնումը և հուկերը (useChurchFind, useChurchSearch), հասցեի ?q=-ն.
-// կանչում են որոնման պատուհանը (church-search.tsx), church-home.tsx-ը, church-v3/asks.tsx-ը և search.tsx-ը։
+// կանչում են church-v3/use-find.ts-ը, church-v3/experience.tsx-ը, search-results.tsx-ը և search.tsx-ը։
