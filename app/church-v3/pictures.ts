@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import conductNight from "./pictures/conduct-night.webp";
 import conduct from "./pictures/conduct.webp";
 import knowNight from "./pictures/know-night.webp";
 import know from "./pictures/know.webp";
@@ -13,13 +14,13 @@ import type { ChurchSectionKey } from "../data/church-sections";
 
 /** `night`՝ նույն նկարը մութ թեմայի համար։ */
 type Picture = { src: string; night?: string };
-/** Լայնությունը 1200 է, երևում է մեջտեղի 742 px բարձրությունը (PICTURE, layout.ts)։ «conduct»՝ Ռոսլինի մանրանկար (աղբյուրը՝ routes/about.tsx, CC BY-ի պահանջն է), մնացածը՝ տիրոջ նկարները։ */
+/** Լայնությունը 1200 է, երևում է մեջտեղի 742 px բարձրությունը (PICTURE, layout.ts)։ Բոլորը տիրոջ նկարներն են։ */
 const PICTURES: Record<ChurchSectionKey, Picture> = {
   sacraments: { src: sacraments, night: sacramentsNight },
   rites: { src: rites, night: ritesNight },
   liturgy: { src: liturgy },
   year: { src: year, night: yearNight },
-  conduct: { src: conduct },
+  conduct: { src: conduct, night: conductNight },
   know: { src: know, night: knowNight },
 };
 const find = (slug: string): Picture | undefined => PICTURES[slug as ChurchSectionKey];
