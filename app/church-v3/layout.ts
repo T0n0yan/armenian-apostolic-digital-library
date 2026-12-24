@@ -43,8 +43,8 @@ export type Layout = {
 
 /** Սլայդի քարտի անկյունները գրեթե սուր են, ցանկի էջի նկարինը՝ ուղիղ։ */
 export const SHARP = 2;
-/** Ցանկի էջի նկարի մարելը. `down`՝ վերևից ներքև, `side`՝ համակարգչում նաև ձախից (նկարի չափով)։ Նույնը 3D-ում (shaders.ts) և HTML-ում (placeholder.ts)։ */
-export const FADE = { down: [0.42, 0.92], side: [0, 0.62] } as const;
+/** Ցանկի էջի նկարի մարելը. `down`՝ վերևից ներքև (`tall`՝ հեռախոսում, միայն ներքևի եզրը, որ ամբողջ նկարը երևա), `side`՝ համակարգչում նաև ձախից (նկարի չափով)։ Նույնը 3D-ում (shaders.ts) և HTML-ում (placeholder.ts)։ */
+export const FADE = { down: { wide: [0.42, 0.92], tall: [0.78, 1] }, side: [0, 0.62] } as const;
 /** Կտրելիս նկարի որ մասն է մնում, որ գլխավորը միշտ երևա. `card`՝ սլայդում (0՝ ձախը, 1՝ աջը), `page`՝ ցանկի էջում (0՝ վերևը, 1՝ ներքևը)։ */
 const FOCUS: Record<string, { card: number; page: number }> = {
   sacraments: { card: 0.52, page: 0.6 }, rites: { card: 0.6, page: 0.6 }, liturgy: { card: 0.12, page: 0.5 },
@@ -129,10 +129,12 @@ export function layoutFor(width: number, height: number, rem = 16, head = 17, fo
     ? { left: Math.min(right, width - 10) - listWidth, top: clamp(dots - list / 2, top + 8, panel.top - 12 - list), width: listWidth, height: list, row }
     : { left: width - rem * 21.5, top: (height - list) / 2, width: rem * 21, height: list, row };
 
-  // Ցանկի էջի նկարը. շատ լայն էկրանում (նաև պառկած հեռախոսում) կպած է աջ եզրին և ձախում մարում է, որ չլղոզվի, տեքստն էլ կարդացվի (նույն հաշվարկը՝ v3.css)
-  const heroHeight = upright ? Math.min(width * 1.1, height * 0.51) : Math.min(height * 0.54, 620);
+  // Ցանկի էջի նկարը. հեռախոսում տեղը նկարի համամասնությամբ է՝ ոչինչ չի կտրվում, վերնագիրը տակն է (տիրոջ խնդրանք, 2026-12-24),
+  // Telegram-ի և հեռախոսի վերևի գոտուց ներքև։ Շատ լայն էկրանում (նաև պառկած հեռախոսում) կպած է աջ եզրին և ձախում մարում է, որ չլղոզվի, տեքստն էլ կարդացվի (նույն հաշվարկը՝ v3.css)
+  const heroHeight = upright ? (width * PICTURE.full) / PICTURE.width : Math.min(height * 0.54, 620);
   const heroWidth = upright ? width : height <= 520 ? width * 0.6 : Math.min(width, Math.max(1400, width * 0.8));
-  const hero = { left: width - heroWidth, top: 0, width: heroWidth, height: heroHeight, title: Math.max(top + rem, upright ? heroHeight * 0.75 : heroHeight - rem * 10.4) };
+  const heroTop = upright && width < 560 ? Math.max(0, head - 17) : 0;
+  const hero = { left: width - heroWidth, top: heroTop, width: heroWidth, height: heroHeight, title: Math.max(top + rem, upright ? heroTop + heroHeight + rem * 0.25 : heroHeight - rem * 10.4) };
   const read = top + rem * (upright ? 0.75 : 1.75);
 
   // Էջերի վերնագիրը

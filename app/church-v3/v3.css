@@ -71,7 +71,7 @@ html:not([data-tg-fullscreen="true"]) body:has(.v3)::before { bottom: auto; heig
 
 /* Ցանկի էջի սկիզբը. նկարը եզրից եզր է և ներքևում մարում է (տիրոջ ընտրած տեսքը, 2026-12-24), վերնագիրը դրա վրա է */
 .v3-hero { position: relative; padding: var(--ht, 20rem) var(--wide) 0; }
-.v3-hero-art { position: absolute; top: 0; right: 0; width: var(--hw, 100%); height: var(--hh, 26rem); }
+.v3-hero-art { position: absolute; top: var(--hy, 0); right: 0; width: var(--hw, 100%); height: var(--hh, 26rem); }
 .v3-hero-picture { display: block; width: 100%; height: 100%; }
 .v3-hero > :last-child { position: relative; min-width: 0; }
 .v3-hero .v3-text { min-height: 0; max-width: 40rem; color: var(--ink); margin-top: .75rem; }
@@ -88,9 +88,9 @@ html:not([data-tg-fullscreen="true"]) body:has(.v3)::before { bottom: auto; heig
 }
 @media (max-height: 520px) { .v3:not([data-upright]) { --hw: 60vw; } }
 @media (max-width: 767.98px) and (max-aspect-ratio: 20/21), (min-width: 768px) and (max-aspect-ratio: 19/20) {
-  .v3:not([data-upright]) { --size: min(40px, 8.5dvh); --hw: 100vw; --hh: min(110vw, 51dvh); --ht: max(var(--top) + var(--head) + 3.75rem, var(--hh) * .75); --tw: calc(min(100vw - 20px, 40rem) - 36px); --size: 34px; }
+  .v3:not([data-upright]) { --size: min(40px, 8.5dvh); --hw: 100vw; --hh: 66.667vw; --ht: max(var(--top) + var(--head) + 3.75rem, var(--hy, 0px) + var(--hh) + .25rem); --tw: calc(min(100vw - 20px, 40rem) - 36px); --size: 34px; }
 }
-@media (max-width: 559.98px) and (max-aspect-ratio: 20/21) { .v3:not([data-upright]) { --size: 24px; } }
+@media (max-width: 559.98px) and (max-aspect-ratio: 20/21) { .v3:not([data-upright]) { --size: 24px; --hy: var(--top); } }
 
 /* Լողացող կարճ տողը երկար էջերում */
 .v3-float { position: fixed; top: calc(var(--top) + .625rem); right: calc(var(--wide) - .875rem); left: calc(var(--wide) - .875rem); z-index: 30; border: 1px solid var(--edge); border-radius: 999px; background: var(--sheet-bg); box-shadow: 0 8px 26px rgb(20 8 24 / 16%); opacity: 0; visibility: hidden; transform: translateY(-4.5rem); transition: transform .28s ease-out, opacity .2s, visibility 0s .28s; }

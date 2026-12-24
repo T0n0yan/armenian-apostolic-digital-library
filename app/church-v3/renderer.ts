@@ -2,7 +2,7 @@
 // Բոլոր ծրագրերը (shader) պատրաստվում են բացվելիս. անցման ժամանակ վիդեոքարտը նոր բան չի պատրաստում։
 import type { Art, ArtId } from "./art";
 import { createGlass, type Glass, type Program } from "./glass";
-import type { Layout } from "./layout";
+import { FADE, type Layout } from "./layout";
 import { LABEL_FRAGMENT, LABEL_VERTEX, PLANE_FRAGMENT, PLANE_VERTEX } from "./shaders";
 import { planeMatrix, type Plane } from "./surface";
 
@@ -45,7 +45,7 @@ export function createRenderer(canvas: HTMLCanvasElement, paint: (id: ArtId) => 
   }
 
   function setup() {
-    const first = build(PLANE_VERTEX, PLANE_FRAGMENT, ["uMatrix", "uSize", "uBow", "uFit", "uColor", "uAlpha", "uFocus", "uLight", "uReach", "uPointer", "uRadius", "uShade", "uCrop", "uFade"]);
+    const first = build(PLANE_VERTEX, PLANE_FRAGMENT, ["uMatrix", "uSize", "uBow", "uFit", "uColor", "uAlpha", "uFocus", "uLight", "uReach", "uPointer", "uRadius", "uShade", "uCrop", "uFade", "uEdge"]);
     const second = build(LABEL_VERTEX, LABEL_FRAGMENT, ["uBox", "uTint", "uAlpha"]);
     if (!first || !second) return false;
     glass = createGlass(gl, build, (COLUMNS + 1) * 2);
@@ -128,6 +128,7 @@ export function createRenderer(canvas: HTMLCanvasElement, paint: (id: ArtId) => 
       gl.uniform1f(planes.at.uFit, plane.fit);
       gl.uniform1f(planes.at.uShade, plane.shade);
       gl.uniform2f(planes.at.uFade, plane.fade[0], plane.fade[1]);
+      gl.uniform2fv(planes.at.uEdge, FADE.down[layout.upright ? "tall" : "wide"]);
       gl.uniform1f(planes.at.uColor, plane.color);
       gl.uniform1f(planes.at.uAlpha, plane.alpha);
       gl.uniform1f(planes.at.uLight, frame.light * plane.lit);
