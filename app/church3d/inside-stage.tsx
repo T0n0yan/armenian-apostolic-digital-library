@@ -22,6 +22,14 @@ const STAND: Record<string, { far: number; up: number }> = { altar: { far: 8.2, 
 /** Ներսի սկզբնական տեսքը (և «Նավ»-ը)՝ նավի մեջտեղից դեպի Ավագ խորան. մուտքի մոտից կողքի պատերն են փակում տեսարանը։ */
 const ENTER: [V3, V3] = [[0, 2.3, 5.2], [0, 3.1, -6]];
 
+/** Ամբողջ եկեղեցին վերևից։ Հեռախոսում նայում ենք մի քիչ վերև և հեռվից, որ գմբեթը անվան տակ չմնա։ */
+function wholeFor(model: Parameters<typeof defaultView>[0], host: HTMLElement | null) {
+  const { eye, look } = defaultView(model, "cutaway");
+  if (!host || host.clientWidth >= 560) return { eye, look };
+  const up = (point: V3, more: number): V3 => [look[0] + (point[0] - look[0]) * more, look[1] + 3 + (point[1] - look[1]) * more, look[2] + (point[2] - look[2]) * more];
+  return { eye: up(eye, 1.14), look: up(look, 1) };
+}
+
 /** Որտեղ կանգնել և ուր նայել ներսում։ */
 function standAt(spot: Hotspot): { eye: V3; look: V3 } {
   const stand = STAND[spot.id];
@@ -55,6 +63,8 @@ export function InsideStage({ template, parts, part, look, shown, free, handle, 
   const scene = useRef<ChurchScene | null>(null);
   const [ready, setReady] = useState<StageState>("wait");
   const [attempt, setAttempt] = useState(0);
+  /** «Ամբողջը» կոճակի սեղմումները. ամեն մեկը նորից բերում է սկզբնական տեսքը։ */
+  const [again, setAgain] = useState(0);
   const model = TEMPLATES.find((item) => item.id === template) ?? TEMPLATES[0];
   const key = parts.map(({ id, name }) => `${id}:${name}`).join("|");
   const spots = useMemo(() => {
@@ -74,7 +84,7 @@ export function InsideStage({ template, parts, part, look, shown, free, handle, 
       if (!live || !host.current) return;
       if (!webglAvailable()) { setReady("none"); return; }
       scene.current = createChurchScene(host.current, { model, spots, calm: true, onPick: (id) => pick.current(id), onStuck: () => setReady("failed") });
-      handle.current = scene.current;
+      handle.current = { reset: () => setAgain((n) => n + 1) };
       setReady("on");
     }).catch(() => { if (live) setReady("failed"); });
     return () => { live = false; scene.current?.dispose(); scene.current = null; };
@@ -95,7 +105,7 @@ export function InsideStage({ template, parts, part, look, shown, free, handle, 
         if (!spot || spot.id === "nave") view.focus(...ENTER); else stop = stroll(view, standAt(spot));
         return;
       }
-      const whole = defaultView(model, "cutaway");
+      const whole = wholeFor(model, host.current);
       if (!spot) { view.fly("cutaway", whole.eye, whole.look); return; }
       const [x, y, z] = [spot.at[0], spot.at[1] - (LOWER[spot.id] ?? 0), spot.at[2]];
       const from = spot.id === "font" ? spot.eye : whole.eye; // պատի հետևում է. մոտենում ենք դիմացից
@@ -107,7 +117,7 @@ export function InsideStage({ template, parts, part, look, shown, free, handle, 
     const hold = () => stop();
     node?.addEventListener("pointerdown", hold, { capture: true });
     return () => { window.clearTimeout(timer); stop(); node?.removeEventListener("pointerdown", hold, { capture: true }); };
-  }, [ready, shown, look, part, spots, model]);
+  }, [ready, shown, look, part, spots, model, again]);
 
   return <>
     <div className="guide-stage-host" ref={host} data-ready={ready} role="img" aria-label="Եկեղեցու ներսը՝ 3D մոդել" />

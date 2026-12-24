@@ -124,7 +124,7 @@ def belfry(c):
 
 def hripsime():
     c = Church((0.71, 0.54, 0.40), (0.55, 0.43, 0.33), roof=(0.58, 0.49, 0.41), masonry="mixed", pane="glass")
-    c.colors.update(base=(0.62, 0.49, 0.39), cross=(0.42, 0.38, 0.35))
+    c.colors.update(base=(0.62, 0.49, 0.39), cross=(0.60, 0.55, 0.48))
     for build in (body, sides, dome, belfry):
         build(c)
     return c
