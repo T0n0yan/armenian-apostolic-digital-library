@@ -3,6 +3,7 @@ import conduct from "./pictures/conduct.webp";
 import knowNight from "./pictures/know-night.webp";
 import know from "./pictures/know.webp";
 import liturgy from "./pictures/liturgy.webp";
+import ritesNight from "./pictures/rites-night.webp";
 import rites from "./pictures/rites.webp";
 import sacramentsNight from "./pictures/sacraments-night.webp";
 import sacraments from "./pictures/sacraments.webp";
@@ -12,10 +13,10 @@ import type { ChurchSectionKey } from "../data/church-sections";
 
 /** `night`՝ նույն նկարը մութ թեմայի համար։ */
 type Picture = { src: string; night?: string };
-/** Լայնությունը 1200 է, երևում է մեջտեղի 742 px բարձրությունը (PICTURE, layout.ts)։ «rites» և «conduct»՝ Ռոսլինի մանրանկարներ (աղբյուրը՝ routes/about.tsx, CC BY-ի պահանջն է), մնացածը՝ տիրոջ նկարները։ */
+/** Լայնությունը 1200 է, երևում է մեջտեղի 742 px բարձրությունը (PICTURE, layout.ts)։ «conduct»՝ Ռոսլինի մանրանկար (աղբյուրը՝ routes/about.tsx, CC BY-ի պահանջն է), մնացածը՝ տիրոջ նկարները։ */
 const PICTURES: Record<ChurchSectionKey, Picture> = {
   sacraments: { src: sacraments, night: sacramentsNight },
-  rites: { src: rites },
+  rites: { src: rites, night: ritesNight },
   liturgy: { src: liturgy },
   year: { src: year, night: yearNight },
   conduct: { src: conduct },
