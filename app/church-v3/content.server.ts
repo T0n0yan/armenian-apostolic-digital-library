@@ -61,13 +61,9 @@ async function calendar(db: D1Database, asked: number): Promise<CalendarTopic> {
   const year = Number.isInteger(asked) && asked >= 2000 && asked <= 2100 ? asked : Number(today.slice(0, 4));
   const overrides = await listOverrides(db, year);
   const feasts = yearFeasts(year, overrides);
-  // Տարվա վերջում (դեկտեմբեր կամ այլևս տոն չկա)՝ հաջորդ տարվա հունվարն ու փետրվարը էլ
   const current = today.startsWith(`${year}-`);
-  const nextStart = current && (today.slice(5, 7) === "12" || !feasts.some((entry) => entry.day > today))
-    ? yearFeasts(year + 1, await listOverrides(db, year + 1).catch(() => [])).filter((entry) => entry.day.slice(5, 7) <= "02")
-    : [];
   const { day, fast } = todayLine(today, current ? overrides : []);
-  return { kind: "calendar", about: "Հայ Առաքելական Եկեղեցու տոները և պահքի օրերը՝ ամիս առ ամիս, Զատկից հաշվարկված։", year, today: { day, fast }, feasts, nextStart, periods: fastPeriods(year) };
+  return { kind: "calendar", about: "Հայ Առաքելական Եկեղեցու տոները և պահքի օրերը՝ ամիս առ ամիս, Զատկից հաշվարկված։", year, today: { day, fast }, feasts, periods: fastPeriods(year), free: overrides.filter((item) => item.hide && item.kind === "fast").map((item) => item.day) };
 }
 
 /** Մեկ էջի պարունակությունը՝ հասցեով։ Սևագիրը կամ չեղած էջը՝ null։ */

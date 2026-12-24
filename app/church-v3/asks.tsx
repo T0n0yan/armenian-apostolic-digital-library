@@ -76,7 +76,6 @@ function Questions({ topic, openSearch }: { topic: AsksTopic; openSearch: (query
         <LinkedQuestions groups={linked} query={query} />
         <AskBox />
         <EditLink to="/admin/questions" />
-        <p className="m-0 text-sm leading-relaxed text-muted">Ձեր կոնկրետ դեպքի համար դիմեք ձեր ծխի քահանային։</p>
       </>} />
   </>;
 }
