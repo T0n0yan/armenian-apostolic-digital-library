@@ -13,7 +13,7 @@ export function addBody(kit: Kit) {
   const { model, add, polished, plumage, eyeMat } = kit;
   const C = new Vector3(14, 74, 0); // կրծքի մեջ, որ պարանոցի ետևն ու մեջքը չձգվեն
   const P = new Vector3(8, 18, 0).normalize(), E1 = new Vector3(18, -8, 0).normalize(), E2 = new Vector3(0, 0, 1);
-  const NU = 192, NV = 168;
+  const NU = kit.light ? 120 : 192, NV = kit.light ? 104 : 168;
   const pos: number[] = [], uv: number[] = [], index: number[] = [];
   const d = new Vector3();
   for (let j = 0; j <= NV; j++) {
