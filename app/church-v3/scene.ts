@@ -44,7 +44,7 @@ function part(state: StageState, view: View, alpha: number, shift: number, now: 
     const word = wordOf(state, index, now);
     return word.alpha * own > 0.004 ? [deckTitle(state, slide, word.alpha * own, shift + word.y)] : [];
   });
-  const next = alpha * smooth(0.5, 1, open);
+  const next = alpha * smooth(0.8, 1, open); // երբ նկարն արդեն գրեթե իր տեղում է
   if (next > 0.004) titles.push(pageTitle(state, deck[view.index], "list", next, 0));
   const shown = planes.map((plane) => ({ ...plane, alpha: plane.alpha * alpha, corners: moveCorners(plane.corners, 0, (1 - alpha) * layout.card.height * 0.14) }));
   return { planes: shown, titles, glass: plates(state, view, alpha) };
