@@ -102,7 +102,7 @@ function GuideText({ topic, slide }: { topic: GuideTopic; slide: Slide }) {
   const only = blocks[0] && unsaid(blocks[0], slide);
   const parts = single && only ? pieces(only, draft, videos[only.id]) : blocks.map((block) => blockSection(block, slide.to, draft, videos[block.id]));
   const sections = [...parts.map((part) => church ? { ...part, name: SHORT[part.id] ?? part.name } : part), ...asks(topic.faq, "faq")];
-  if (church && hasStructureStage) return <Structure sections={sections} typesText={blocks.find((block) => block.id === "types")?.text ?? ""} lead={<Lead value={topic.summary} />} after={edit} />;
+  if (church && hasStructureStage) return <Structure sections={sections} typesText={blocks.find((block) => block.id === "types")?.text ?? ""} summary={topic.summary} after={edit} />;
   return <Columns sections={sections} numbered={!single} after={edit}
     before={<><Lead value={topic.summary} />{topic.situations.map((item) => <SituationSteps key={item.id} item={item} />)}</>} />;
 }

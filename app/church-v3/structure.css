@@ -2,8 +2,10 @@
 .v3-structure { display: grid; min-width: 0; gap: .75rem; scroll-margin-top: calc(var(--top) + 5rem); }
 .v3-structure > * { min-width: 0; }
 .v3-structure > [hidden] { margin-top: -.75rem; }
-.v3-show { position: relative; overflow: hidden; height: clamp(17rem, 44svh, 24rem); border-radius: var(--radius-card); }
+.v3-show { position: relative; overflow: hidden; height: clamp(19rem, 50svh, 27rem); border-radius: var(--radius-card); }
 .v3-show:has(.church3d-full) { z-index: 90; overflow: visible; }
+.v3-picks { display: grid; gap: .35rem; }
+.v3-picks > * { min-width: 0; }
 /* Հեռախոսում՝ մեկ տող, որ մատով տանում են կողք, համակարգչում՝ բոլորը միանգամից */
 .v3-pick { position: relative; display: flex; gap: .4rem; margin-inline: calc(var(--side, 0px) * -1); overflow-x: auto; padding: .15rem var(--side, 0px); overscroll-behavior-x: contain; scrollbar-width: none; }
 .v3-pick::-webkit-scrollbar { display: none; }
@@ -13,9 +15,16 @@
 .v3-pick[data-small] button { padding: 0 .75rem; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted); font-size: .9375rem; font-weight: 600; }
 .v3-pick[data-small] button[aria-pressed="true"] { border-color: var(--gold); background: none; color: var(--gold-bright); }
 @media (min-width: 960px) {
-  .v3-show { height: clamp(20rem, 46vh, 34rem); }
+  .v3-show { height: clamp(22rem, 54vh, 38rem); }
   .v3-pick { flex-wrap: wrap; overflow: visible; gap: .2rem; }
   .v3-pick .pill-link { min-height: 2.5rem; padding-inline: .52rem; font-size: .875rem; }
 }
+
+/* Բոլոր տեսակների տեքստը՝ մեկ անգամ, էջի վերջում, փակ */
+.v3-types { overflow: hidden; border-radius: var(--radius-card); }
+.v3-types summary { display: flex; min-height: 3.5rem; align-items: center; justify-content: space-between; gap: 1rem; padding: .6rem 1.1rem; color: var(--ink); font-weight: 600; line-height: 1.4; list-style: none; cursor: pointer; }
+.v3-types summary::-webkit-details-marker { display: none; }
+.v3-types > div { display: grid; gap: .9rem; padding: 0 1.1rem 1.25rem; }
+@media (min-width: 960px) { .v3-types summary { padding-inline: 1.5rem; } .v3-types > div { padding: 0 1.5rem 1.5rem; } }
 
 /* Ինչ է անում այս ֆայլը. structure.tsx-ի ոճերը։ */
