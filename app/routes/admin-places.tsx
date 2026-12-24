@@ -195,7 +195,7 @@ export default function AdminPlaces({ loaderData, actionData }: Route.ComponentP
   const provinces = [...places.reduce((counts, place) => counts.set(provinceOf(place), (counts.get(provinceOf(place)) ?? 0) + 1), new Map<string, number>())]
     .sort(([a], [b]) => (a === "Երևան" ? -1 : b === "Երևան" ? 1 : a.localeCompare(b, "hy")));
   return (
-    <PageShell width="admin">
+    <PageShell>
       <SiteNav />
       <PageHeader backTo={isOwner ? "/admin" : "/places"} backLabel={isOwner ? "Կառավարում" : "Քարտեզ"} title="Սրբավայրեր" onSearch={focusFilter} />
       <div className="mt-4 grid gap-5">
@@ -428,3 +428,5 @@ export async function action(args: Route.ActionArgs) {
   if (response instanceof Response && response.status >= 300 && response.status < 400) await bumpCacheEpoch(env.DB);
   return response;
 }
+
+// Ինչ է անում այս ֆայլը. ադմինի սրբավայրերի ցանկը (/admin/places)։

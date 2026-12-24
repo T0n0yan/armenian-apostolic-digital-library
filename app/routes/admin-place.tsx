@@ -330,7 +330,7 @@ export default function AdminPlace({ loaderData, actionData }: Route.ComponentPr
   const [copied, setCopied] = useState(false);
   const saved = useSearchParams()[0].has("saved");
   return (
-    <PageShell width="admin">
+    <PageShell>
       <SiteNav />
       <PageHeader backTo="/admin/places" backLabel="Սրբավայրեր" title={place.name} />
       <div className="mt-4 grid gap-5">
@@ -447,3 +447,5 @@ export async function action(args: Route.ActionArgs) {
   if (response instanceof Response && response.status >= 300 && response.status < 400) await bumpCacheEpoch(env.DB);
   return response;
 }
+
+// Ինչ է անում այս ֆայլը. ադմինի մեկ սրբավայրի խմբագրման էջը (/admin/places/:id)։

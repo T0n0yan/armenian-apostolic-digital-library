@@ -1,0 +1,6 @@
+/* Քարտը էջի ամբողջ լայնությամբ է (PageShell, 1180px), բայց երկար տեքստի տողը մնում է հարմար կարդալու չափի (51rem, մոտ 90 տառ) */
+@media (min-width: 960px) {
+  main :is(.reading-body.paper-panel, .text-column) { padding-inline: max(1.75rem, calc((100% - 51rem) / 2)); }
+}
+
+/* Ինչ է անում այս ֆայլը. երկար տեքստով քարտերի տողի լայնությունը. միացնում է root.tsx-ը, `text-column`-ը դնում են about, privacy, place էջերը և page-skeleton.tsx-ը։ */

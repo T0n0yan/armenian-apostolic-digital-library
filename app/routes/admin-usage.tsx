@@ -183,7 +183,7 @@ export default function Usage({ loaderData }: Route.ComponentProps) {
   const byId = new Map(usage.metrics.map((metric) => [metric.id, metric]));
   const worst = Math.max(0, ...usage.metrics.map((metric) => (metric.used === null ? 0 : (metric.used / metric.limit) * 100)));
   return (
-    <PageShell width="admin">
+    <PageShell>
       <SiteNav />
       <PageHeader backTo="/admin" backLabel="Կառավարում" title="Կայքի վիճակը" />
       <div className="mt-4 grid gap-4">
@@ -271,3 +271,5 @@ function ClientErrorsSection({ errors }: { errors: ClientErrorRow[] }) {
     </section>
   );
 }
+
+// Ինչ է անում այս ֆայլը. ադմինի /admin/usage էջը՝ կայքի վիճակը և ծախսը։

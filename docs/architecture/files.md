@@ -1,8 +1,8 @@
 ## Ֆայլերի ցուցակ
 
-Կայքի բոլոր 1042 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
+Կայքի բոլոր 1051 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
 
-> Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 260։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
+> Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 259։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
 
 ### Արմատ. կարգավորումներ · 16
 
@@ -23,9 +23,11 @@
 - **`vite.config.ts`** — Կայքը հավաքելու (build) կարգավորումը. React Router, Tailwind, Cloudflare։
 - **`wrangler.jsonc`** — Cloudflare-ի կարգավորումը. Worker-ի անունը, բազաները (D1), պահեստները (R2), cron-ները, Durable Object-ները, staging և production միջավայրերը։
 
-### Էջեր և API-ներ (app/routes) · 99
+### Էջեր և API-ներ (app/routes) · 105
 
 - **`app/routes.ts`** — Հասցեների ցուցակը. որ հասցեն որ ֆայլն է բացում։ Նոր էջը նախ գրվում է այստեղ։
+- **`app/routes/about.tsx`** — «Մեր մասին» էջը։ Հասցե՝ `/mer-masin`։
+- **`app/routes/about.tsx`** — «Մեր մասին» էջը։ Հասցե՝ `/mer-masin`։
 - **`app/routes/about.tsx`** — «Մեր մասին» էջը։ Հասցե՝ `/mer-masin`։
 - **`app/routes/admin-calendar.tsx`** — Ադմին. տոնացույցի ձեռքով ուղղումներ։ Հասցե՝ `/admin/calendar`։
 - **`app/routes/admin-church-audio.ts`** — Ադմին. Պատարագի, շարականի ձայնագրության կամ պատասխանի տեսանյութի վերբեռնում (մինչև 100 ՄԲ)։ Հասցե՝ `/admin/church-audio/:id`։
@@ -98,10 +100,14 @@
 - **`app/routes/place-new.tsx`** — «Ավելացնել սրբավայր» ձևը (ցանկացած մարդ)։ Հասցե՝ `/places/new`։
 - **`app/routes/place-visits.ts`** — API. «Եղել եմ» նշված սրբավայրերը։ Հասցե՝ `/api/place-visits`. Աղյուսակներ՝ `place_visits`, `places`։
 - **`app/routes/place.tsx`** — Մեկ սրբավայրի էջը (պատմություն, ժամեր, նկարներ, «Եղել եմ», 3D)։ Հասցե՝ `/places/:id`։
+- **`app/routes/place.tsx`** — Մեկ սրբավայրի էջը (պատմություն, ժամեր, նկարներ, «Եղել եմ», 3D)։ Հասցե՝ `/places/:id`։
+- **`app/routes/place.tsx`** — Մեկ սրբավայրի էջը (պատմություն, ժամեր, նկարներ, «Եղել եմ», 3D)։ Հասցե՝ `/places/:id`։
 - **`app/routes/places-search.ts`** — API. սրբավայրերի որոնում։ Հասցե՝ `/api/places-search`։
 - **`app/routes/places.tsx`** — Սրբավայրերի քարտեզը և ցանկը։ Հասցե՝ `/places`։
 - **`app/routes/poll-vote.ts`** — API. հարցման քվե։ Հասցե՝ `/api/poll-vote`։
 - **`app/routes/presence.ts`** — API. անանուն «էջը բաց է այս սարքում» նշան (այցելությունների վիճակագրություն)։ Հասցե՝ `/api/presence`։
+- **`app/routes/privacy.tsx`** — Գաղտնիության քաղաքականության էջը։ Հասցե՝ `/privacy`։
+- **`app/routes/privacy.tsx`** — Գաղտնիության քաղաքականության էջը։ Հասցե՝ `/privacy`։
 - **`app/routes/privacy.tsx`** — Գաղտնիության քաղաքականության էջը։ Հասցե՝ `/privacy`։
 - **`app/routes/private-chat.tsx`** — Անձնական չատը (/namak). միայն տիրոջ և մեկ մարդու միջև։ Հասցե՝ `/namak`։
 - **`app/routes/psalm-audio-api.ts`** — ⚠ Բացատրություն դեռ չկա։ Հասցե՝ `/api/psalm-audio/:number`։
@@ -238,14 +244,14 @@
 - **`app/data/visitors.server.ts`** — Իրական այցելուների (օրերով) և ռոբոտների էջերի գրառումն ու թվերը։ Օգտագործում են (3)՝ `data/presence.server.ts`, `routes/presence.ts`, `workers/app.ts`. Աղյուսակներ՝ `bot_hits`, `visitor_days`։
 - **`app/data/web-push.server.ts`** — Բրաուզերի ծանուցումներ ուղարկելը (Web Push, գաղտնագրումով)։ Օգտագործում են (4)՝ `data/reminders/send.server.ts`, `data/sunday-notify.server.ts`, `workers/chat-room/notify.ts`, `workers/clock.ts`. Թեստ՝ `tests/web-push.test.ts`։
 
-### Էկրանի մասեր (app/components) · 127
+### Էկրանի մասեր (app/components) · 129
 
 - **`app/components/admin-rights-dialog.tsx`** — Ադմինի իրավունքների ընտրության պատուհանը։ Օգտագործում են (1)՝ `routes/admin.tsx`։
 - **`app/components/answer-extras.tsx`** — Պատասխանի տակի հղումները և տեսանյութը («Հարց ու պատասխան»)։ Օգտագործում են (2)՝ `church-v3/asks.tsx`, `components/guide-parts.tsx`։
 - **`app/components/armenia-outline.tsx`** — Հայաստանի ուրվագիծը (քարտեզի նկար)։ Օգտագործում են (2)՝ `components/page-skeleton.tsx`, `components/places-map.tsx`։
 - **`app/components/art-image.tsx`** — Մեծ նկար, որը սահուն է երևում բեռնվելուց հետո։ Օգտագործում են (5)՝ `components/page-skeleton.tsx`, `components/section-header.tsx`, `components/site-nav.tsx`, `routes/category.tsx` և ևս 1։
 - **`app/components/audio-dock-bar.tsx`** — Ներքևի «Լսում եք» գոտին, երբ ձայնը շարունակվում է այլ էջում։ Օգտագործում են (1)՝ `root.tsx`։
-- **`app/components/back-link.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `church-v3/head.tsx`, `components/page-layout.tsx`։
+- **`app/components/back-link.tsx`** — «← հետ» կոճակը. միշտ տանում է վրան գրված էջը։ Օգտագործում են (2)՝ `church-v3/head.tsx`, `components/page-layout.tsx`։
 - **`app/components/bottom-sheet.tsx`** — Ներքևից բացվող պատուհանը (շատ տեղերում օգտագործվում է)։ Օգտագործում են (8)՝ `components/glossary-term-sheet.tsx`, `components/highlight-sheet.tsx`, `components/material-action-sheet.tsx`, `components/patarag-editor.tsx` և ևս 4։
 - **`app/components/candle-loader.tsx`** — Առաջին բացման մոմի անիմացիան։ Օգտագործում են (2)՝ `root.tsx`, `routes/auth-telegram.tsx`։
 - **`app/components/category-cards.tsx`** — Բաժինների քարտերը, սաղմոսների ցանցը, բաժնի ներածությունը։ Օգտագործում են (2)՝ `components/page-skeleton.tsx`, `routes/category.tsx`։
@@ -294,6 +300,8 @@
 - **`app/components/notes-panel.tsx`** — «Իմ նշումները» ներդիրը։ Օգտագործում են (1)՝ `routes/saved.tsx`։
 - **`app/components/offline-bar.tsx`** — «Համացանց չկա» գոտին։ Օգտագործում են (1)՝ `root.tsx`։
 - **`app/components/page-find.tsx`** — Էջի ներսում որոնում (ցանկը նեղացնում է)։ Օգտագործում են (1)՝ `components/page-layout.tsx`։
+- **`app/components/page-layout.tsx`** — Էջի ընդհանուր շրջանակ, վերնագիր, դատարկ վիճակ։ Օգտագործում են (41)՝ `church-v3/find.tsx`, `components/error-page.tsx`, `components/page-skeleton.tsx`, `components/section-header.tsx` և ևս 37։
+- **`app/components/page-layout.tsx`** — Էջի ընդհանուր շրջանակ, վերնագիր, դատարկ վիճակ։ Օգտագործում են (41)՝ `church-v3/find.tsx`, `components/error-page.tsx`, `components/page-skeleton.tsx`, `components/section-header.tsx` և ևս 37։
 - **`app/components/page-layout.tsx`** — Էջի ընդհանուր շրջանակ, վերնագիր, դատարկ վիճակ։ Օգտագործում են (41)՝ `church-v3/find.tsx`, `components/error-page.tsx`, `components/page-skeleton.tsx`, `components/section-header.tsx` և ևս 37։
 - **`app/components/page-skeleton.tsx`** — Ամեն էջի կմախքը, մինչ էջը կբեռնվի։ Օգտագործում են (1)՝ `components/navigation-progress.tsx`։
 - **`app/components/patarag-bar.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `routes/patarag.tsx`։
@@ -613,7 +621,7 @@
 - **`app/vessels3d/vessels.css`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `vessels3d/gallery.tsx`։
 - **`app/vessels3d/viewer.ts`** — Սպասքի 3D դիտիչը։ Օգտագործում են (1)՝ `vessels3d/gallery.tsx`։
 
-### Կայքի կմախք և ոճեր (app/*) · 67
+### Կայքի կմախք և ոճեր (app/*) · 68
 
 - **`app/app.css`** — Կայքի բոլոր ոճերը (գույներ, տառատեսակներ, քարտեր, անիմացիաներ) Tailwind-ով։ Օգտագործում են (1)՝ `root.tsx`։
 - **`app/assets/fonts/ArianGrqi-License.txt`** — Arian Grqi տառատեսակի լիցենզիան (օգտագործելու թույլտվությունը)։
@@ -681,6 +689,7 @@
 - **`app/entry.client.tsx`** — Բրաուզերում կայքի մեկնարկը (React-ը «կենդանացնում» է սերվերից եկած էջը)։
 - **`app/revisit.css`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `utils/revisit.ts`։
 - **`app/root.tsx`** — Կայքի «շրջանակը». ամեն էջի ընդհանուր մասը (մենյու, թեմա, ձայնի գոտի, ծանուցումներ, սխալների էջ)։ Ամեն էջ սրա ներսում է նկարվում։ Օգտագործում են (3)՝ `components/site-nav.tsx`, `routes/help.tsx`, `routes/place.tsx`։
+- **`app/text-column.css`** — Երկար տեքստով քարտերի տողի լայնությունը (քարտը լայն է, տողը՝ հարմար կարդալու չափի)։ Օգտագործում են (1)՝ `root.tsx`։
 - **`app/trchnatar-faces.css`** — Թռչնատառ տառատեսակի ամեն տառը առանձին ֆայլից (ստեղծվում է սկրիպտով, ձեռքով չփոխել)։ Օգտագործում են (1)՝ `root.tsx`։
 
 ### Cloudflare Worker (workers) · 17

@@ -76,7 +76,7 @@ export default function AdminChurchModel({ loaderData }: Route.ComponentProps) {
     return result?.url ?? null;
   };
   return (
-    <PageShell width="admin">
+    <PageShell>
       <SiteNav />
       <PageHeader backTo={`/admin/places/${place.id}`} backLabel={place.name} title="3D մոդել" />
       <div className="mt-4 grid gap-5">

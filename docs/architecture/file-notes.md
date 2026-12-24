@@ -32,6 +32,7 @@
 - `app/entry.client.tsx` — Բրաուզերում կայքի մեկնարկը (React-ը «կենդանացնում» է սերվերից եկած էջը)։
 - `app/app.css` — Կայքի բոլոր ոճերը (գույներ, տառատեսակներ, քարտեր, անիմացիաներ) Tailwind-ով։
 - `app/trchnatar-faces.css` — Թռչնատառ տառատեսակի ամեն տառը առանձին ֆայլից (ստեղծվում է սկրիպտով, ձեռքով չփոխել)։
+- `app/text-column.css` — Երկար տեքստով քարտերի տողի լայնությունը (քարտը լայն է, տողը՝ հարմար կարդալու չափի)։
 - `app/assets/responsive.ts` — Մեծ նկարները չորս չափով, որ հեռախոսը բեռնի իրեն պետք չափը։
 - `app/assets/fonts/ArianGrqi-License.txt` — Arian Grqi տառատեսակի լիցենզիան (օգտագործելու թույլտվությունը)։
 
@@ -285,6 +286,7 @@
 - `app/components/notes-panel.tsx` — «Իմ նշումները» ներդիրը։
 - `app/components/offline-bar.tsx` — «Համացանց չկա» գոտին։
 - `app/components/page-find.tsx` — Էջի ներսում որոնում (ցանկը նեղացնում է)։
+- `app/components/back-link.tsx` — «← հետ» կոճակը. միշտ տանում է վրան գրված էջը։
 - `app/components/page-layout.tsx` — Էջի ընդհանուր շրջանակ, վերնագիր, դատարկ վիճակ։
 - `app/components/page-skeleton.tsx` — Ամեն էջի կմախքը, մինչ էջը կբեռնվի։
 - `app/components/patarag-notes.tsx` — Պատարագի նոտաները (ABC նոտագրությունից)։

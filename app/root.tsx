@@ -46,6 +46,7 @@ import { markPlayingCards } from "./utils/audio-dock";
 import { AudioDockBar } from "./components/audio-dock-bar";
 import "./app.css";
 import "./trchnatar-faces.css";
+import "./text-column.css";
 import { warmTrchnatar } from "./utils/trchnatar";
 
 // Այս շերտերը էջի առաջին պատկերին պետք չեն. բեռնվում են առանձին ֆայլով, երբ բրաուզերը ազատ է

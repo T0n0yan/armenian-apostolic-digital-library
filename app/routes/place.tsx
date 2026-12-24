@@ -107,7 +107,7 @@ function photoBox(size: { width: number; height: number } | undefined) {
   };
 }
 
-const panel = "paper-panel grid gap-2.5 px-5 py-4 text-[0.9062rem] leading-[1.75] text-ink";
+const panel = "text-column paper-panel grid gap-2.5 px-5 py-4 text-[0.9062rem] leading-[1.75] text-ink";
 const heading = "m-0 font-noto text-[1.0625rem] font-semibold text-gold-bright";
 
 /** One church or shrine: its photos, story, clergy, services, video and the way there. */
@@ -211,3 +211,5 @@ export default function PlacePage({ loaderData }: Route.ComponentProps) {
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   return <RouteErrorPage error={error} notFoundTitle="Այս սրբավայրը չի գտնվել" />;
 }
+
+// Ինչ է անում այս ֆայլը. մեկ սրբավայրի էջը (/places/:id)՝ քարտեզ, պատմություն, հասցե, կապ։

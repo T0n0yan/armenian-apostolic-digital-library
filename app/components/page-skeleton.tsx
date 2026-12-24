@@ -103,7 +103,7 @@ function SectionTop({ image, title, backLabel = "Բաժիններ" }: { image: s
         <SearchCircle />
       </span>
       <div className="grid items-center gap-[10px]">
-        <div className="flex min-h-[160px] w-full items-center justify-center min-[390px]:min-h-[180px] min-[768px]:h-full">
+        <div className="mx-auto flex min-h-[160px] w-full max-w-[876px] items-center justify-center min-[390px]:min-h-[180px] min-[768px]:h-full">
           <ArtImage className="block h-full w-full object-cover" src={image} width={1774} height={887} decoding="async" alt="" />
         </div>
         <div className="grid justify-items-center gap-[9px] text-center">
@@ -302,7 +302,7 @@ function SectionPage({ section, names }: { section: Section; names: Record<strin
 }
 
 /** Ընթերցման վահանակ, ինչպես `.reading-body`-ն։ */
-const reading = "paper-panel grid gap-3 px-4 py-5 shadow-card min-[560px]:px-7 min-[560px]:py-7";
+const reading = "text-column paper-panel grid gap-3 px-4 py-5 shadow-card min-[560px]:px-7 min-[560px]:py-7";
 
 /** Սաղմոսի նվագարկիչը՝ ‹ Սաղմոս N ›, սահիչը և երեք կոճակները։ */
 function PsalmPlayer({ psalm }: { psalm: number | null }) {
@@ -620,12 +620,13 @@ export default function PageSkeleton({ pathname: target }: { pathname: string })
   const searching = new URLSearchParams(query).has("q");
   const names = useSectionNames();
   const signedIn = Boolean((useRouteLoaderData("root") as { signedIn?: boolean } | undefined)?.signedIn);
-  const wide = kind.page === "home";
   return (
     <div className="page-skeleton fixed inset-0 z-[2000] overflow-hidden" role="status" aria-label="Բեռնվում է…">
-      <div className={`pointer-events-none mx-auto flex w-full flex-col ${wide ? "max-w-[1180px]" : "max-w-[940px]"} pt-[calc(var(--tg-inset-top,0px)+12px)] pr-[calc(var(--tg-inset-right,0px)+14px)] pl-[calc(var(--tg-inset-left,0px)+14px)] min-[560px]:pt-[calc(var(--tg-inset-top,0px)+20px)] min-[560px]:pr-[calc(var(--tg-inset-right,0px)+24px)] min-[560px]:pl-[calc(var(--tg-inset-left,0px)+24px)] min-[960px]:pr-[calc(var(--tg-inset-right,0px)+32px)] min-[960px]:pl-[calc(var(--tg-inset-left,0px)+32px)] min-[1440px]:pt-[calc(var(--tg-inset-top,0px)+26px)]`} aria-hidden="true" inert>
+      <div className="pointer-events-none mx-auto flex w-full flex-col max-w-[1180px] pt-[calc(var(--tg-inset-top,0px)+12px)] pr-[calc(var(--tg-inset-right,0px)+14px)] pl-[calc(var(--tg-inset-left,0px)+14px)] min-[560px]:pt-[calc(var(--tg-inset-top,0px)+20px)] min-[560px]:pr-[calc(var(--tg-inset-right,0px)+24px)] min-[560px]:pl-[calc(var(--tg-inset-left,0px)+24px)] min-[960px]:pr-[calc(var(--tg-inset-right,0px)+32px)] min-[960px]:pl-[calc(var(--tg-inset-left,0px)+32px)] min-[1440px]:pt-[calc(var(--tg-inset-top,0px)+26px)]" aria-hidden="true" inert>
         <Content kind={kind} names={names} signedIn={signedIn} searching={searching} />
       </div>
     </div>
   );
 }
+
+// Ինչ է անում այս ֆայլը. էջերի «կմախքները»՝ ինչ է երևում, մինչև նոր էջը բեռնվի. չափերը նույնն են, ինչ իսկական էջերինը։ Կանչում է navigation-progress.tsx-ը։
