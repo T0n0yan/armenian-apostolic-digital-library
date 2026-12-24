@@ -86,6 +86,8 @@ export function createGlass(gl: WebGLRenderingContext, build: Build, count: numb
       const { width, height } = layout;
       const canvas = gl.canvas;
       const top = Math.min(...plates.map(({ box }) => box.top));
+      const left = Math.min(...plates.map(({ box }) => box.left));
+      const right = Math.max(...plates.map(({ box }) => box.left + box.width));
       const bottom = Math.max(...plates.map(({ box }) => box.top + box.height));
       // Պատճենը էկրանի որակով է (փոքր պատճենից ապակու հետևը դողում էր), բայց նկարում ենք միայն ապակիների տակի մասը
       const scale = Math.min(canvas.width / width, 2);
@@ -96,7 +98,7 @@ export function createGlass(gl: WebGLRenderingContext, build: Build, count: numb
         const part = target.height / height;
         gl.bindFramebuffer(gl.FRAMEBUFFER, target.frame);
         gl.viewport(0, 0, target.width, target.height);
-        gl.scissor(0, Math.max(0, Math.floor((height - bottom - 60) * part)), target.width, Math.ceil((bottom - top + 120) * part));
+        gl.scissor(Math.max(0, Math.floor((left - 60) * part)), Math.max(0, Math.floor((height - bottom - 60) * part)), Math.ceil((right - left + 120) * part), Math.ceil((bottom - top + 120) * part));
       };
       gl.enable(gl.SCISSOR_TEST);
       open(copy);

@@ -1,7 +1,7 @@
 import { clamp, mix } from "./motion";
-import { SPREAD } from "./surface";
+import { RIGHT, SPREAD } from "./surface";
 
-/** Նկարը. HTML էջերում երևում է մեջտեղի 742 px-ը, սլայդում՝ ամբողջ բարձրությունը (`full`)։ */
+/** Նկարը. `full`՝ ամբողջ բարձրությունը, `height`՝ մեջտեղի մասը (երբ WebGL չկա)։ */
 export const PICTURE = { width: 1200, height: 742, full: 800 };
 
 type Box = { left: number; top: number; width: number; height: number };
@@ -35,15 +35,22 @@ export type Layout = {
   names: Box & { row: number };
   /** Վերնագրերը. `deck`՝ սլայդինը (միշտ մեկ տող), `page`՝ ցանկի և թեմաների էջերինը։ */
   titles: { deck: { size: number; width: number }; page: { size: number; width: number } };
-  /** Ցանկի էջի նկարը. դեսկթոփում՝ սյունակի աջում, հեռախոսում՝ վերնագրի վերևում (`title`՝ վերնագրի վերևի եզրը)։ */
+  /** Ցանկի էջի նկարը՝ էջի վերևում, եզրից եզր, ներքևում մարող (`title`՝ վերնագրի վերևի եզրը, նկարի վրա)։ */
   hero: Box & { title: number };
   /** Թեմայի էջի վերնագրի վերևի եզրը (նկար չկա, միանգամից վերնագիրն է)։ */
   read: number;
 };
 
-/** Նկարների կլորացումը՝ կայքի քարտերինը (--radius-card)։ Սլայդի քարտի անկյունները սուր են։ */
-export const RADIUS = 22;
+/** Սլայդի քարտի անկյունները գրեթե սուր են, ցանկի էջի նկարինը՝ ուղիղ։ */
 export const SHARP = 2;
+/** Ցանկի էջի նկարի մարելը. `down`՝ վերևից ներքև, `side`՝ համակարգչում նաև ձախից (նկարի չափով)։ Նույնը 3D-ում (shaders.ts) և HTML-ում (placeholder.ts)։ */
+export const FADE = { down: [0.42, 0.92], side: [0, 0.62] } as const;
+/** Կտրելիս նկարի որ մասն է մնում, որ գլխավորը միշտ երևա. `card`՝ սլայդում (0՝ ձախը, 1՝ աջը), `page`՝ ցանկի էջում (0՝ վերևը, 1՝ ներքևը)։ */
+const FOCUS: Record<string, { card: number; page: number }> = {
+  sacraments: { card: 0.52, page: 0.6 }, rites: { card: 0.6, page: 0.6 }, liturgy: { card: 0.12, page: 0.5 },
+  year: { card: 0.45, page: 0.5 }, conduct: { card: 0.36, page: 0.6 }, know: { card: 0.27, page: 0.6 },
+};
+export const focusOf = (slug: string) => FOCUS[slug] ?? { card: 0.5, page: 0.5 };
 
 /** Կայքի էջերի սյունակը (PageShell «content», 940px). այստեղից սկսվում է հետ կոճակը բոլոր էջերում։ */
 export const sideOf = (width: number) => (width < 560 ? 16 : width < 960 ? 30 : width / 2 - 428);
@@ -102,14 +109,15 @@ export function layoutFor(width: number, height: number, rem = 16, head = 17, fo
   const { panel, words, find, deck } = glassFor({ width, height, rem, top, foot, upright, roomy, side });
   const right = panel.left + panel.width;
 
-  // Քարտը. հեռախոսում ապակուց վեր երևում է հաջորդի սկիզբը, վերևում՝ նախորդի վերջը. համակարգչում՝ ապակուց աջ
-  const free = upright ? Math.max(120, panel.top - 40 - top - 13) : Math.min(height * 0.56, 560);
+  // Քարտը. հեռախոսում ապակուց վեր երևում է հաջորդի սկիզբը, վերևում՝ նախորդի վերջը. համակարգչում ապակուն չի դիպչում,
+  // աջ եզրը սյունակինն է։ Բարձրությունը 440-ից մեծ չէ, որ մեծ էկրանում էլ թերթելը դանդաղ ու հանգիստ մնա (տիրոջ որոշում, 2026-12-24)
+  const free = upright ? Math.max(120, panel.top - 40 - top - 13) : Math.min(height * (height < 520 ? 0.56 : 0.52), 440);
   const edge = width - Math.max(40, side);
-  const cardWidth = upright ? Math.min((width - 14) / SPREAD, 560) : Math.min((edge - right + 110) / SPREAD, free * 1.36);
-  const cardHeight = upright ? Math.min(free, cardWidth * 0.82) : free;
+  const cardWidth = upright ? Math.min((width - 14) / SPREAD, 560) : Math.min((edge - right - rem * 1.5) / SPREAD, free * 1.45);
+  const cardHeight = upright ? Math.min(free, cardWidth * 0.82) : Math.min(free, cardWidth / 1.3);
   const card = upright
     ? { x: width / 2, y: panel.top - 40 - cardHeight / 2, width: cardWidth, height: cardHeight, gap: 0.075 }
-    : { x: (right + edge) / 2 - 20, y: height * 0.445, width: cardWidth, height: cardHeight, gap: 0.085 };
+    : { x: edge - cardWidth * RIGHT, y: height / 2 - (roomy ? rem : 0), width: cardWidth, height: cardHeight, gap: 0.085 };
 
   const dots = Math.min(card.y, panel.top - rem * 5);
   // Անունների պատուհանը կետերի մոտ է՝ վերևի կոճակների և տեքստի ապակու արանքում
@@ -121,15 +129,16 @@ export function layoutFor(width: number, height: number, rem = 16, head = 17, fo
     ? { left: Math.min(right, width - 10) - listWidth, top: clamp(dots - list / 2, top + 8, panel.top - 12 - list), width: listWidth, height: list, row }
     : { left: width - rem * 21.5, top: (height - list) / 2, width: rem * 21, height: list, row };
 
-  const heroWidth = Math.min(...(upright ? [width - side * 2, (height * 0.31) / ratio] : [rem * 18, (width - wide * 2) * 0.36, (height * 0.4) / ratio]));
-  const heroTop = top + rem * (upright ? 0.75 : 1.5);
-  const hero = { left: upright ? (width - heroWidth) / 2 : width - wide - heroWidth, top: heroTop, width: heroWidth, height: heroWidth * ratio, title: heroTop + (upright ? heroWidth * ratio + rem * 1.25 : rem * 0.25) };
-  const read = heroTop + rem * (upright ? 0 : 0.25);
+  // Ցանկի էջի նկարը. շատ լայն էկրանում (նաև պառկած հեռախոսում) կպած է աջ եզրին և ձախում մարում է, որ չլղոզվի, տեքստն էլ կարդացվի (նույն հաշվարկը՝ v3.css)
+  const heroHeight = upright ? Math.min(width * 1.1, height * 0.51) : Math.min(height * 0.54, 620);
+  const heroWidth = upright ? width : height <= 520 ? width * 0.6 : Math.min(width, Math.max(1400, width * 0.8));
+  const hero = { left: width - heroWidth, top: 0, width: heroWidth, height: heroHeight, title: Math.max(top + rem, upright ? heroHeight * 0.75 : heroHeight - rem * 10.4) };
+  const read = top + rem * (upright ? 0.75 : 1.75);
 
-  // Էջերի վերնագիրը. ձախ եզրից մինչև նկար
+  // Էջերի վերնագիրը
   const old = Math.min(width * 0.46, (height * (height < 520 ? 0.52 : 0.62)) / ratio, 640);
-  const room = upright ? Math.min(width - 20, rem * 40) - (height < 672 ? 28 : 36) : Math.min(width - side * 2 - old * (roomy ? 1.02 : 1.04) - rem * (roomy ? 2 : 0.5), hero.left - rem * 2 - wide);
-  const page = { size: Math.min(titleCap(width, upright, roomy), height * 0.085, room / LONGEST_WORD / 0.64), width: room };
+  const room = upright ? Math.min(width - 20, rem * 40) - (height < 672 ? 28 : 36) : width - side * 2 - old * (roomy ? 1.02 : 1.04) - rem * (roomy ? 2 : 0.5);
+  const page = { size: Math.min(titleCap(width, upright, roomy), height * 0.085, room / LONGEST_WORD / 0.64), width: upright ? room : width - wide * 2 };
   return { width, height, upright, roomy, rem, side, wide, top, drag: upright ? width : cardHeight * 1.1, card, panel, words, find, dots, names, titles: { deck, page }, hero, read };
 }
 

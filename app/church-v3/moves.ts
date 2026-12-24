@@ -19,12 +19,14 @@ export abstract class Moves extends StageState {
   protected index = 0;
   protected pulling = false;
   protected changed = -1e9;
+  /** Վերջին անգամ երբ դիպան սլայդերին. դրանից քիչ անց օրորվելը դադարում է (director.ts)։ */
+  protected touched = 0;
   protected stepped = 0;
   protected lightTarget = 0;
   protected dropSheet: (() => void) | null = null;
 
   abstract wake: () => void;
-  touch() { this.stepped = performance.now(); this.wake(); }
+  touch() { this.touched = this.stepped = performance.now(); this.wake(); }
 
   /** Սլայդը, որի վրա կանգնած ենք կամ դեպի որը գնում ենք։ */
   get at() { return this.index; }

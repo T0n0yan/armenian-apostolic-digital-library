@@ -35,7 +35,8 @@ export class StageState {
   light = 0;
   palette: Palette = readPalette();
   ink: Rgb = rgb(this.palette.ink);
-  gold: Rgb = rgb(this.palette.gold);
+  /** Որքան են օրորվում կանգնած քարտերը (համակարգչում, 0…1)։ */
+  floating = 1;
 
   constructor(public decks: Decks, view: View, layout: Layout) {
     this.view = this.arriving = view;
@@ -55,7 +56,6 @@ export class StageState {
   repaint() {
     this.palette = readPalette();
     this.ink = rgb(this.palette.ink);
-    this.gold = rgb(this.palette.gold);
   }
 
   /** Անցումն ավարտվեց. կանգնել `to` էկրանի վրա։ */

@@ -3,18 +3,24 @@ import test from "node:test";
 import { cropOf, layoutFor, titleStyle } from "../app/church-v3/layout";
 import { cardOn, planeMatrix } from "../app/church-v3/surface";
 
-test("v3. ցանկի և ընթերցման էջերի նկարը սյունակից դուրս չի գալիս, վերնագիրը նկարի վրա չի ընկնում", () => {
+test("v3. ցանկի էջի նկարը եզրից եզր է, վերնագիրը մարող մասի վրա է, համակարգչում քարտը ապակուն չի դիպչում", () => {
   for (const [w, h] of [[320, 568], [390, 844], [812, 375], [820, 1180], [1024, 700], [1280, 800], [1440, 900], [2560, 1080]]) {
     const layout = layoutFor(w, h);
-    const { hero, wide: side, upright, find, names, top } = layout;
+    const { hero, wide, side, card, upright, find, names, top } = layout;
     const title = titleStyle(layout);
-    assert.ok(hero.left >= side - 0.5 && hero.left + hero.width <= w - side + 0.5, `${w}×${h} նկար`);
-    if (!upright) assert.ok(side + title.width <= hero.left && title.size >= 20, `${w}×${h} վերնագիր ${title.size}`);
+    assert.ok(hero.top === 0 && Math.abs(hero.left + hero.width - w) < 0.01 && (hero.left === 0 || (!upright && (w > 1400 || h <= 520))), `${w}×${h} նկար`);
+    assert.ok(hero.title >= top + 8 && hero.title < hero.height, `${w}×${h} վերնագրի տեղը`);
+    if (!upright) assert.ok(wide + title.width <= w - wide && title.size >= 20, `${w}×${h} վերնագիր ${title.size}`);
+    if (!upright) {
+      const xs = cardOn(layout, 0).corners.map(([x]) => x);
+      assert.ok(Math.min(...xs) > layout.panel.left + layout.panel.width + 8, `${w}×${h} քարտը ապակու վրա չէ`);
+      assert.ok(Math.abs(Math.max(...xs) - (w - Math.max(40, side))) < 1, `${w}×${h} քարտի աջ եզրը սյունակինն է`);
+      assert.ok(card.height <= 440, `${w}×${h} թերթելը չի արագանում մեծ էկրանում`);
+    }
     if (!upright) assert.ok(names.top >= 0 && names.top + names.height <= h && names.left > w / 2 - 60, `${w}×${h} անունների պատուհանը`);
     const { panel, words } = layout;
     if (find.height) assert.ok(find.top > words.top + words.height && find.top + find.height < panel.top + panel.height && find.left + find.width <= (upright ? w - 74 : panel.left + panel.width) && find.width > 200, `${w}×${h} որոնման դաշտը ապակու մեջ է`);
     assert.ok(panel.top > top && panel.top + panel.height <= h && panel.left >= 6 && titleStyle(layout, "deck").size >= 16, `${w}×${h} ապակին`);
-    assert.ok(hero.top > top, `${w}×${h} վերևի տողը`);
   }
 });
 

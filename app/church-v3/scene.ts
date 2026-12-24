@@ -1,5 +1,5 @@
 import type { ArtId } from "./art";
-import { cropOf, RADIUS, SHARP, sizeOf } from "./layout";
+import { cropOf, focusOf, SHARP, sizeOf } from "./layout";
 import { mix, smooth, wordAt } from "./motion";
 import { isPlain } from "./path";
 import type { Label, Scene } from "./renderer";
@@ -7,8 +7,8 @@ import type { StageState } from "./state";
 import { blendCorners, boxCorners, cardOn, moveCorners, type Plane } from "./surface";
 import type { Slide, View } from "./types";
 
-/** Քարտը նկարից նեղ է. կտրելիս որ մասն է մնում (0՝ ձախը, 1՝ աջը), որ գլխավորը միշտ երևա։ */
-const FOCUS: Record<string, number> = { sacraments: 0.52, rites: 0.6, liturgy: 0.12, year: 0.45, conduct: 0.36, know: 0.27 };
+/** Համակարգչում կանգնած քարտերը թեթև օրորվում են. որքան (քարտի քայլով)։ */
+const SWAY = 0.0135;
 
 /** Որքան է երևում `index` սլայդի տեքստը և որքան է շեղված. փոխվում է մեկ անգամ՝ միանգամից վերջնականին։ */
 export function wordOf(state: StageState, index: number, now: number) {
@@ -37,7 +37,7 @@ function part(state: StageState, view: View, alpha: number, shift: number, now: 
     return { glass: [], planes: list ? [standing(state, slide, alpha)] : [], titles: [pageTitle(state, slide, view.kind, alpha, shift)] };
   }
   const deck = state.decks[view.deck];
-  const planes = ribbon(state, view).filter((plane): plane is Plane => plane !== null && plane.alpha > 0.01).reverse();
+  const planes = ribbon(state, view, now).filter((plane): plane is Plane => plane !== null && plane.alpha > 0.01).reverse();
   // Բաժինը բացելիս սլայդի վերնագիրը մարում է տեքստի հետ, ցանկինը հայտնվում է իր տեղում (դրանք տարբեր չափի են)
   const own = alpha * (1 - smooth(0, 0.3, open));
   const titles = deck.flatMap((slide, index) => {
@@ -59,13 +59,15 @@ function plates({ layout, palette: { night }, arriving, entering, open, sheet }:
   return glass;
 }
 
+const fadeOf = ({ layout: { upright } }: StageState, open: number) => [open, upright ? 0 : open] as const;
+
 /** Նկարի տեղը ցանկի էջում՝ ըստ ոլորման։ */
 const inPlace = ({ layout: { hero }, scroll }: StageState) => moveCorners(boxCorners(hero), 0, -scroll);
 
-/** Ցանկի էջի ուղիղ կանգնած նկարը։ */
-function standing(state: StageState, slide: { id: string }, alpha: number): Plane {
+/** Ցանկի էջի նկարը՝ եզրից եզր, ներքևում մարող։ */
+function standing(state: StageState, slide: Slide, alpha: number): Plane {
   const size = sizeOf(state.layout, 1);
-  return { id: `p:${slide.id}`, corners: inPlace(state), size, crop: cropOf(size), focus: 0.5, bow: 0, fit: 1, color: 1, alpha, lit: 0, radius: RADIUS, shade: 0, edge: 1 };
+  return { id: `p:${slide.id}`, corners: inPlace(state), size, crop: cropOf(size), focus: [0.5, focusOf(slide.slug).page], bow: 0, fit: 1, color: 1, alpha, lit: 0, radius: 0, shade: 0, fade: fadeOf(state, 1) };
 }
 
 const label = (state: StageState, id: ArtId, left: number, top: number, alpha: number, y: number): Label => ({ id, left, top: top + y, color: state.ink, alpha, moving: y !== 0 || state.busy });
@@ -74,36 +76,38 @@ const pageTitle = (state: StageState, slide: Slide, at: View["kind"], alpha: num
   label(state, `s:${slide.id}`, state.layout.wide, at === "list" ? state.layout.hero.title - state.scroll : state.layout.read, alpha, y);
 
 /** Գլխավորի սլայդերի ժապավենը. քարտերի ձևն ու տեղը՝ surface.ts։ */
-export function ribbon(state: StageState, view: View): (Plane | null)[] {
+export function ribbon(state: StageState, view: View, now = performance.now()): (Plane | null)[] {
   const { layout, open, palette } = state;
   const spring = state.spring(view.deck);
   // Մուտքի շարժումը՝ միայն այն ժապավենին, որը հիմա գալիս է. առաջին նկարը գալիս է ներքևից, ինչպես հաջորդները
   const enter = view === state.arriving ? state.entering : 1;
+  const sway = layout.upright ? 0 : Math.sin(now * 0.0011) * state.floating * (1 - open) * SWAY;
   const stand = inPlace(state);
   const size = sizeOf(layout, open);
   const crop = cropOf(size);
   const middle = cardOn(layout, 0).corners;
   return state.decks[view.deck].map((slide, index) => {
-    const away = index - spring.value + 1 - enter;
+    const away = index - spring.value + 1 - enter + sway;
     const far = Math.abs(away);
     if (far > 2.2) return null;
     const { corners, bow, fit } = cardOn(layout, away);
     const focus = 1 - smooth(0, 1, far);
+    const place = focusOf(slide.slug);
     // Բաժինը բացելիս հարևանները մնում են իրենց տեղում և մարում են
     const flat = moveCorners(stand, 0, corners[0][1] - middle[0][1]);
     return {
       id: `p:${slide.id}`,
       corners: blendCorners(corners, flat, open),
       size, crop,
-      focus: mix(FOCUS[slide.slug] ?? 0.5, 0.5, open),
+      focus: [mix(place.card, 0.5, open), mix(0.5, place.page, open)],
       bow: bow * (1 - open),
       fit,
       lit: 1 - open,
-      radius: mix(SHARP, RADIUS, open),
+      radius: SHARP * (1 - open),
       color: mix(0.15, 1, focus),
       alpha: mix(0.7, 1, focus) * smooth(0, 0.35, enter) * mix(1, focus, smooth(0, 0.45, open)),
       shade: (palette.night ? 0.42 : 0.15) * (1 - smooth(0, 0.7, far)) * (1 - open),
-      edge: open,
+      fade: fadeOf(state, open),
     };
   });
 }
