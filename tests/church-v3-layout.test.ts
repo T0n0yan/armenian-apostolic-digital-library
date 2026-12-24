@@ -3,13 +3,13 @@ import test from "node:test";
 import { cropOf, layoutFor, titleStyle } from "../app/church-v3/layout";
 import { cardOn, planeMatrix } from "../app/church-v3/surface";
 
-test("v3. ցանկի էջի նկարը եզրից եզր է, վերնագիրը մարող մասի վրա է, համակարգչում քարտը ապակուն չի դիպչում", () => {
+test("v3. ցանկի էջի նկարը եզրից եզր է, հեռախոսում չի կտրվում և վերնագիրը տակն է, համակարգչում քարտը ապակուն չի դիպչում", () => {
   for (const [w, h] of [[320, 568], [390, 844], [812, 375], [820, 1180], [1024, 700], [1280, 800], [1440, 900], [2560, 1080]]) {
     const layout = layoutFor(w, h);
     const { hero, wide, side, card, upright, find, names, top } = layout;
     const title = titleStyle(layout);
     assert.ok(hero.top === 0 && Math.abs(hero.left + hero.width - w) < 0.01 && (hero.left === 0 || (!upright && (w > 1400 || h <= 520))), `${w}×${h} նկար`);
-    assert.ok(hero.title >= top + 8 && hero.title < hero.height, `${w}×${h} վերնագրի տեղը`);
+    assert.ok(hero.title >= top + 8 && (upright ? hero.title >= hero.top + hero.height && cropOf(hero).every((part) => part > 0.999) : hero.title < hero.height), `${w}×${h} վերնագրի տեղը`);
     if (!upright) assert.ok(wide + title.width <= w - wide && title.size >= 20, `${w}×${h} վերնագիր ${title.size}`);
     if (!upright) {
       const xs = cardOn(layout, 0).corners.map(([x]) => x);
@@ -22,6 +22,11 @@ test("v3. ցանկի էջի նկարը եզրից եզր է, վերնագիրը 
     if (find.height) assert.ok(find.top > words.top + words.height && find.top + find.height < panel.top + panel.height && find.left + find.width <= (upright ? w - 74 : panel.left + panel.width) && find.width > 200, `${w}×${h} որոնման դաշտը ապակու մեջ է`);
     assert.ok(panel.top > top && panel.top + panel.height <= h && panel.left >= 6 && titleStyle(layout, "deck").size >= 16, `${w}×${h} ապակին`);
   }
+});
+
+test("v3. Telegram-ի և հեռախոսի վերևի գոտին ցանկի էջի նկարը չի ծածկում", () => {
+  const { hero, top } = layoutFor(390, 844, 16, 17 + 90);
+  assert.ok(hero.top === 90 && hero.title > hero.top + hero.height && top < hero.top + hero.height / 3);
 });
 
 test("v3. թեք քարտը տեղավորվում է, հարևանների եզրերը զուգահեռ են, արանքը նույնն է", () => {

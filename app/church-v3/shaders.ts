@@ -21,7 +21,7 @@ export const PLANE_FRAGMENT = `
 precision highp float;
 uniform sampler2D uArt;
 uniform float uColor, uAlpha, uLight, uReach, uRadius, uShade;
-uniform vec2 uPointer, uSize, uCrop, uFocus, uFade;
+uniform vec2 uPointer, uSize, uCrop, uFocus, uFade, uEdge;
 varying vec2 vP;
 float box(vec2 p) {
   vec2 e = abs(p) - uSize * 0.5 + uRadius;
@@ -41,7 +41,7 @@ void main() {
   c += (1.0 - smoothstep(0.0, uReach, distance(gl_FragCoord.xy, uPointer))) * uLight * art.a;
   // Ցանկի էջում նկարը ներքևում (համակարգչում նաև ձախում) մարում է, տակից երևում է էջի ֆոնը
   vec2 at = vP / uSize + 0.5;
-  inside *= (1.0 - uFade.x * smoothstep(${range(FADE.down)}, 1.0 - at.y)) * mix(1.0, smoothstep(${range(FADE.side)}, at.x), uFade.y);
+  inside *= (1.0 - uFade.x * smoothstep(uEdge.x, uEdge.y, 1.0 - at.y)) * mix(1.0, smoothstep(${range(FADE.side)}, at.x), uFade.y);
   gl_FragColor = (vec4(c, art.a) * inside + vec4(0.0, 0.0, 0.0, shade)) * uAlpha;
 }`;
 

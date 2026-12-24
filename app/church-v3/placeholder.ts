@@ -53,7 +53,7 @@ export function paintHero(canvas: HTMLCanvasElement, slide: Slide, side: boolean
     pen.fillStyle = veil;
     pen.fillRect(0, 0, canvas.width, canvas.height);
   };
-  fade(pen.createLinearGradient(0, 0, 0, canvas.height), FADE.down, (at) => 1 - at);
+  fade(pen.createLinearGradient(0, 0, 0, canvas.height), FADE.down[side ? "wide" : "tall"], (at) => 1 - at);
   if (side) fade(pen.createLinearGradient(0, 0, canvas.width, 0), FADE.side, (at) => at);
 }
 
