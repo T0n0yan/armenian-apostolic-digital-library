@@ -5,6 +5,7 @@ import { Link, useRouteLoaderData } from "react-router";
 import { SituationSteps } from "../components/church/situation-steps";
 import { EditTextLink } from "../components/edit-text-link";
 import { kindText, PrayerText, RuleItem, RuleMore } from "../components/etiquette-rule";
+import { sourceName } from "../components/etiquette-ui";
 import { BlockParts } from "../components/guide-parts";
 import { TextWithLists } from "../components/text-with-lists";
 import { RULE_KINDS } from "../data/etiquette-types";
@@ -101,7 +102,7 @@ function GuideText({ topic, slide }: { topic: GuideTopic; slide: Slide }) {
   const only = blocks[0] && unsaid(blocks[0], slide);
   const parts = single && only ? pieces(only, draft, videos[only.id]) : blocks.map((block) => blockSection(block, slide.to, draft, videos[block.id]));
   const sections = [...parts.map((part) => church ? { ...part, name: SHORT[part.id] ?? part.name } : part), ...asks(topic.faq, "faq")];
-  if (church && hasStructureStage) return <Structure sections={sections} typesText={blocks.find((block) => block.id === "types")?.text ?? ""} lead={<Lead value={topic.summary} />} after={edit} />;
+  if (church && hasStructureStage) return <Structure sections={sections} typesText={blocks.find((block) => block.id === "types")?.text ?? ""} summary={topic.summary} after={edit} />;
   return <Columns sections={sections} numbered={!single} after={edit}
     before={<><Lead value={topic.summary} />{topic.situations.map((item) => <SituationSteps key={item.id} item={item} />)}</>} />;
 }
@@ -114,7 +115,8 @@ function DetailText({ topic: { block, more, situations, draft, slug }, slide }: 
     id: part.id, title: part.title, name: part.title, ...(index ? {} : { tag, when }),
     body: "own" in part ? <BlockParts block={{ ...empty, ...part.own }} bare /> : text(part.text),
   }));
-  return <Columns after={<EditLink to={`/admin/guides/${slug}`} label="Խմբագրել ուղեցույցը" />} before={situations.map((item) => <SituationSteps key={item.id} item={item} />)}
+  const sources = more.sources.map(sourceName).join("; ");
+  return <Columns after={<>{sources ? <p className="v3-source">Աղբյուր. {sources}</p> : null}<EditLink to={`/admin/guides/${slug}`} label="Խմբագրել ուղեցույցը" /></>} before={situations.map((item) => <SituationSteps key={item.id} item={item} />)}
     sections={[...parts, ...asks(more.faq, "detail-faq", "Հարցեր և առարկություններ")]} />;
 }
 

@@ -1,14 +1,12 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useEffect, useRef } from "react";
-import { Link } from "react-router";
-import { sourceName, sourceNote } from "../components/etiquette-ui";
 import { ShareButton } from "../components/share-button";
 import { GoLink, slideOf, type Go } from "./parts";
 import { nextRead, prevRead } from "./path";
 import type { Decks, View } from "./types";
 
-/** Էջի վերջի միակ քարտը՝ «Նախորդը», «Հաջորդը», աղբյուրը, «Կիսվել», «Գրեք մեզ»։ */
-export function Ending({ view, decks, go, sources, flagged, share }: { view: View; decks: Decks; go: Go; sources: string[]; /** Էջում «⚑ Ճշտել» նշան կա։ */ flagged: boolean; share: string | null }) {
+/** Էջի վերջի միակ տողը՝ հետ, կիսվել և հաջորդ թեման (տիրոջ որոշում, 2026-12-24. կարճ, առանց նշումների)։ */
+export function Ending({ view, decks, go, share }: { view: View; decks: Decks; go: Go; share: string | null }) {
   const [before, next] = [prevRead(view, decks), nextRead(view, decks)];
   const line = useRef<HTMLSpanElement>(null);
   // Էջի վերջում նորից ոլորել = բացել հաջորդը։ Հաշվում ենք միայն նոր շարժումը. կարդալու իներցիան երբեք էջ չի բացի
@@ -32,17 +30,12 @@ export function Ending({ view, decks, go, sources, flagged, share }: { view: Vie
     window.addEventListener("wheel", onWheel, { passive: true });
     return () => { window.removeEventListener("wheel", onWheel); window.clearTimeout(timer); };
   }, [next, go]);
-  return <nav className="v3-end paper-card" aria-label="Այլ թեմաներ">
-    <div className="v3-end-links">
-      <GoLink to={before} decks={decks} go={go}><ArrowLeft aria-hidden="true" size={18} /><span><small>Նախորդը</small><strong>{slideOf(before, decks).title}</strong></span></GoLink>
-      <GoLink to={next} decks={decks} go={go}><span><small>Հաջորդը</small><strong>{slideOf(next, decks).title}</strong></span><ArrowRight aria-hidden="true" size={18} /></GoLink>
-      <span className="v3-push" ref={line} aria-hidden="true" />
-    </div>
-    <div className="v3-end-note">
-      <p>{sources.length ? `Աղբյուր. ${sources.map(sourceName).join("; ")}։ ` : ""}{sourceNote(flagged)}</p>
-      <span>{share ? <ShareButton className="v3-end-act" pageUrl={share} label exact /> : null}<Link className="v3-end-act" to="/kap">Գրեք մեզ</Link></span>
-    </div>
+  return <nav className="v3-end" aria-label="Այլ թեմաներ">
+    <GoLink className="v3-end-round" to={before} decks={decks} go={go} aria-label={`Նախորդը՝ ${slideOf(before, decks).title}`}><ArrowLeft aria-hidden="true" size={18} /></GoLink>
+    {share ? <ShareButton className="v3-end-round" pageUrl={share} exact /> : null}
+    <GoLink className="v3-end-next" to={next} decks={decks} go={go}><small>Հաջորդը</small><strong>{slideOf(next, decks).title}</strong><ArrowRight aria-hidden="true" size={18} />
+      <span className="v3-push" ref={line} aria-hidden="true" /></GoLink>
   </nav>;
 }
 
-// Ինչ է անում այս ֆայլը. թեմայի էջի վերջի քարտը (նախորդը, հաջորդը, աղբյուր, կիսվել)։
+// Ինչ է անում այս ֆայլը. թեմայի էջի վերջի տողը (նախորդը, կիսվել, հաջորդը). կանչում է reading.tsx-ը։

@@ -2,7 +2,6 @@ import { ArrowRight, ChevronDown, ChevronRight } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { Link, useLocation } from "react-router";
 import { EditTextLink } from "../components/edit-text-link";
-import { hasFlags, SourceNote } from "../components/etiquette-ui";
 import { TextWithLists } from "../components/text-with-lists";
 import { useFindFlash } from "../utils/find-flash";
 import { onSummaryClick } from "../utils/smooth-details";
@@ -60,7 +59,6 @@ export function WhenContent({ view, moments, decks, go }: { view: View; moments:
       <li style={{ "--at": moments.length } as React.CSSProperties}><Link to="/church/fasting"><h2>ուզում եմ պահք պահել</h2><ChevronRight aria-hidden="true" /></Link></li>
     </ul>
     <GoLink className="v3-link-row v3-when-more" to={{ kind: "asks", deck: "", index: 0 }} decks={decks} go={go}>Հաճախ տրվող հարցեր →</GoLink>
-    <SourceNote flagged={hasFlags(moments)} />
   </div>;
 }
 

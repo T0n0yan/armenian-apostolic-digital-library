@@ -4,6 +4,13 @@
 /* will-change՝ առանց դրա առաջին շարժման պահին բրաուզերը ≈60 մվրկ կանգնում էր (կետերի շերտն էր ստեղծում) */
 .v3-dots i { width: .5rem; height: 1rem; border-radius: 1rem; background: var(--gold); opacity: .3; will-change: opacity; }
 .v3-dots [aria-current] i { opacity: 1; }
+.v3-dots span { display: none; }
+/* Համակարգիչ. կետերի փոխարեն՝ ներքևի տող, բոլոր բաժինների անուններով */
+[data-roomy] .v3-dots { top: auto; right: auto; bottom: 1.75rem; left: var(--side); width: calc(100% - 2 * var(--side) - 9.5rem); flex-direction: row; gap: 1.25rem; transform: none; }
+[data-roomy] .v3-dots button { display: grid; width: auto; height: auto; min-height: 2.75rem; flex: 1 1 auto; place-items: start; align-content: start; gap: .7rem; text-align: left; }
+[data-roomy] .v3-dots i { width: 100%; height: 2px; }
+[data-roomy] .v3-dots span { display: block; color: var(--muted); font-size: .875rem; font-weight: 500; line-height: 1.3; white-space: nowrap; transition: color .2s; }
+[data-roomy] .v3-dots :is([aria-current], button:hover) span { color: var(--gold-bright); }
 /* Բաժինների անունները (հեռախոսում՝ պահելով, դեսկթոփում՝ մկնիկով). ապակին տակից նկարում է glass.ts-ը, երևալը՝ director-ը */
 .v3-dial { display: contents; }
 .v3-shade { display: none; }

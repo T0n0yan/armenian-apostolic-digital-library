@@ -9,6 +9,8 @@ const STILL = 5;
 
 /** Հեռախոսի տեսքն է (layout.ts, upright)։ */
 const upright = (node: HTMLElement) => node.closest<HTMLElement>("[data-upright]")?.dataset.upright === "true";
+/** Համակարգչի մեծ էկրան. անունները միշտ երևում են ներքևի տողում, պատուհան պետք չէ։ */
+const roomy = (node: HTMLElement) => Boolean(node.closest("[data-roomy]"));
 
 type Props = { deck: Slide[]; index: number; pick?: (index: number) => void; open: boolean; onOpen: (open: boolean) => void };
 
@@ -108,7 +110,7 @@ export function Dots({ deck, index, pick, open, onOpen }: Props) {
   const wait = useRef(0);
   useEffect(() => () => window.clearTimeout(wait.current), []);
   const hover = (on: boolean) => (event: ReactPointerEvent<HTMLElement>) => {
-    if (event.pointerType !== "mouse" || upright(event.currentTarget)) return;
+    if (event.pointerType !== "mouse" || upright(event.currentTarget) || roomy(event.currentTarget)) return;
     window.clearTimeout(wait.current);
     if (!on) setAim(null);
     if (on !== open) wait.current = window.setTimeout(() => live.current.onOpen(on), on ? 60 : 180);
@@ -118,7 +120,7 @@ export function Dots({ deck, index, pick, open, onOpen }: Props) {
   return <div className="v3-dial" ref={dial}>
     {open ? <button className="v3-shade" type="button" aria-label="Փակել բաժինների ցանկը" onClick={() => onOpen(false)} /> : null}
     <nav className="v3-dots" aria-label="Սլայդեր" data-dial onPointerEnter={hover(true)} onPointerLeave={hover(false)} onClick={(event) => { if (upright(event.currentTarget)) onOpen(true); }}>
-      {deck.map((item, at) => <button key={item.id} type="button" onClick={(event) => { event.stopPropagation(); pick?.(at); }} aria-label={item.title} aria-current={at === index ? "true" : undefined}><i data-dot /></button>)}
+      {deck.map((item, at) => <button key={item.id} type="button" onClick={(event) => { event.stopPropagation(); pick?.(at); }} aria-label={item.title} aria-current={at === index ? "true" : undefined}><i data-dot /><span aria-hidden="true">{item.title}</span></button>)}
     </nav>
     <div className="v3-names" ref={list} data-names data-dial role="group" aria-label="Բաժիններ" inert={!open} onPointerEnter={hover(true)} onPointerLeave={hover(false)}>
       {deck.map((item, at) => <button key={item.id} type="button" onPointerEnter={(event) => { if (event.pointerType === "mouse") setAim(at); }} onClick={(event) => { if (upright(event.currentTarget)) onOpen(false); pick?.(at); }} aria-current={at === index ? "true" : undefined} data-aim={at === chosen || undefined}><span>{item.title}</span><i /></button>)}

@@ -9,6 +9,8 @@ export type Layout = {
   height: number;
   /** Հեռախոս (կանգնած). հիմնական թեք նկարը, տակը տեքստը՝ ապակու վրա։ */
   upright: boolean;
+  /** Համակարգչի մեծ էկրան. լայն սյունակ, մեծ վերնագիր, թեմաները տեքստի տակ, բաժինների անունները՝ ներքևի տողում։ */
+  roomy: boolean;
   /** 1rem-ը px-ով (ընթերցողի տառաչափից է կախված)։ */
   rem: number;
   plane: { width: number; height: number };
@@ -52,30 +54,34 @@ export const sideOf = (width: number) => (width < 560 ? 16 : width < 960 ? 30 : 
 export const wideOf = (width: number) => (width < 1180 ? sideOf(Math.min(width, 959)) : width / 2 - 560);
 
 /** Դեսկթոփի նկարի ամենամեծ լայնությունը. լայն էկրանում էլ տեքստն ու նկարը մնում են կայքի սյունակում, մեջտեղում (px)։ */
-const WIDEST = 660;
+const WIDEST = 640;
+/** Համակարգչի սլայդերի սյունակը (px)։ */
+const BROAD = 1240;
 
 const ratio = PICTURE.height / PICTURE.width;
 
-/** Հեռախոսի նկարների թեքությունը՝ դեսկթոփինի մոտ կեսը։ Միշտ նույնն է՝ և՛ կանգնած, և՛ շարժվելիս (տիրոջ որոշում)։ */
-const TILT = { rx: -0.34, ry: -0.44, rz: -0.2, bend: 0.045 };
+/** Նկարների թեքությունը. թեթև, որ նկարը նայի դեպի մարդը և պարզ երևա (տիրոջ որոշում, 2026-12-24)։ Միշտ նույնն է՝ և՛ կանգնած, և՛ շարժվելիս։ */
+const TILT = { rx: -0.14, ry: -0.2, rz: -0.07, bend: 0.03 };
+const WIDE_TILT = { rx: -0.16, ry: -0.34, rz: -0.1, bend: 0.035 };
 /** Թեքված նկարի բարձրությունն էկրանին՝ իր լայնության համեմատ։ */
 const TALL = 0.68;
 /** Հաջորդ նկարի վերևը ապակու հետևում է՝ միայն կոճակների տողի տակ, որ տեքստին չխանգարի (rem)։ */
 const TUCK = 4.5;
 
 /** Վերնագրի ամենամեծ չափը. հեռախոսում փոքր է, պլանշետում՝ մեծ (px)։ */
-const titleCap = (width: number, upright: boolean) => (!upright ? 40 : width < 560 ? 24 : 34);
+const titleCap = (width: number, upright: boolean, roomy = false) => (roomy ? 52 : !upright ? 40 : width < 560 ? 24 : 34);
 
 /** Բոլոր չափերը CSS px-ով են. 3D խորքը 0 կետում 1 միավորը = 1px, այդ պատճառով HTML-ն ու 3D-ն ճիշտ համընկնում են։ */
 export function layoutFor(width: number, height: number, rem = 16, head = 17, foot = 86): Layout {
   const upright = width < 768 ? height > width * 1.05 : width / height < 0.95;
-  const side = sideOf(width);
+  const roomy = !upright && width >= 1100 && height >= 620; // նույն սահմանը, ինչ v3.css-ում
+  const side = roomy ? Math.max(40, (width - BROAD) / 2) : sideOf(width);
   const wide = wideOf(width);
   const top = head + rem * 2.75;
   const planeWidth = upright ? Math.min(width - side * 2, (height * 0.42) / ratio, 760) : Math.min(width * 0.46, (height * (height < 520 ? 0.52 : 0.62)) / ratio, WIDEST);
   const plane = { width: planeWidth, height: planeWidth * ratio };
   const still = { z: 0, rx: 0, ry: 0, rz: 0, bend: 0 };
-  const tilt = { z: -height * 0.07, rx: -0.556, ry: -0.84, rz: -0.393, bend: 0.045, scale: 1.073 };
+  const tilt = { ...WIDE_TILT, z: -height * 0.03, scale: 1 };
   // Հեռախոս. ապակին բոլոր էկրաններում նստած է մենյուի կոճակի վրա (`foot`՝ v3.css. կոճակից վերև և ներքև նույն տարածությունն է), մնացած տեղը նկարներինն է
   const small = height < 672; // նույն սահմանը, ինչ v3.css-ում
   // Նեղ էկրանում կամ մեծ տառաչափի դեպքում տեքստը մեկ տող ավելի է
@@ -107,20 +113,20 @@ export function layoutFor(width: number, height: number, rem = 16, head = 17, fo
   const wideRow = Math.min(44, (height - 32) / 6);
   const names = !upright ? { left: width - rem * 21.5, top: height / 2 - wideRow * 3 - 8, width: rem * 21, height: wideRow * 6 + 16, row: wideRow } : { left: panel.left + glassWidth - namesWidth, top: clamp(dots - namesHeight / 2, top + 8, lowest - 12 - namesHeight), width: namesWidth, height: namesHeight, row };
   const card = { width: cardWidth, height: upright ? cardWidth * ratio : plane.height, up: seen + air, down: panel.top + glassHeight - rem * TUCK + seen / 2 - middle };
-  const rest: Pose = upright ? { ...still, ...TILT, scale: 1, x: cardWidth * -0.02, y: height / 2 - middle } : { ...tilt, x: Math.min(width * 0.21, WIDEST * 0.435), y: 0 };
-  const start: Pose = upright ? rest : { ...rest, y: rest.y - height * 0.85, z: -height * 0.3, rx: -0.95, ry: -0.35, scale: 0.9 };
+  const rest: Pose = upright ? { ...still, ...TILT, scale: 1, x: cardWidth * -0.02, y: height / 2 - middle } : { ...tilt, x: width / 2 - side - planeWidth * (roomy ? 0.5 : 0.52), y: roomy ? rem : 0 };
+  const start: Pose = upright ? rest : { ...rest, y: rest.y - height * 0.85, z: -height * 0.3, rx: -0.6, ry: -0.2, scale: 0.9 };
   const heroWidth = Math.min(...(upright ? [width - side * 2, (height * 0.31) / ratio] : [rem * 18, (width - wide * 2) * 0.36, (height * 0.4) / ratio]));
   const heroTop = top + rem * (upright ? 0.75 : 1.5);
   const hero = { left: upright ? (width - heroWidth) / 2 : width - wide - heroWidth, top: heroTop, width: heroWidth, height: heroWidth * ratio, title: heroTop + (upright ? heroWidth * ratio + rem * 1.25 : rem * 0.25) };
   const read = heroTop + rem * (upright ? 0 : 0.25);
   const stand: Pose = { ...still, x: hero.left + heroWidth / 2 - width / 2, y: height / 2 - hero.top - hero.height / 2, scale: heroWidth / plane.width };
   const low = height <= 520; // նույն սահմանը, ինչ v3.css-ում
-  const line = Math.min(titleCap(width, false), height * 0.085) * 1.12;
-  const anchor = Math.max(top + rem * (low ? 0.25 : 1.75) + line * 2, low ? 0 : height * 0.295);
+  const line = Math.min(titleCap(width, false, roomy), height * 0.085) * 1.12;
+  const anchor = Math.max(top + rem * (low ? 0.25 : 1.75) + line * 2, low ? 0 : height * (roomy ? 0.31 : 0.295));
   const bottom = (foot - 62) / 2;
   const menu = width - (width < 960 ? 12 : 24) - 62;
   const find = { left: panel.left, top: height - bottom - 57, width: Math.min(panel.left + glassWidth, menu - 10) - panel.left, height: 52 };
-  return { width, height, upright, rem, plane, gap: upright ? width : plane.height * 1.182, card, side, wide, top, words, panel, dots, names, anchor, find, hero, read, rest, start, stand };
+  return { width, height, upright, roomy, rem, plane, gap: upright ? width : plane.height * 1.182, card, side, wide, top, words, panel, dots, names, anchor, find, hero, read, rest, start, stand };
 }
 
 /** Հեռախոսի նկարի դիրքը. `away`՝ քանի նկար է հեռու հիմնականից (1՝ ներքևում է, ապակու տակից դուրս եկած, -1՝ վերևում)։ Արագությունը հիմնականի տեղում նույնն է երկու կողմից։ */
@@ -151,10 +157,10 @@ export function measureLayout(stage: HTMLElement, height = stage.clientHeight) {
 export const LONGEST_WORD = 17;
 
 /** Վերնագրի տառաչափը և տողի լայնությունը. ձախ եզրից մինչև նկար, իսկ թեմայի էջում (`page`, նկար չկա)՝ ամբողջ սյունակը։ HTML վերնագիրն էլ սրանից է վերցնում (director, resize)։ */
-export function titleStyle({ width, height, upright, side, wide, plane, rem, hero, rest, words }: Layout, page = false) {
+export function titleStyle({ width, height, upright, roomy, side, wide, plane, rem, hero, rest, words }: Layout, page = false) {
   // Նույն վերնագիրը պիտի տեղավորվի և՛ սլայդում, և՛ ընթերցման էջում (նկարից ձախ)
-  const room = upright ? words.width : Math.min(width / 2 + rest.x - plane.width * 0.32 - side, hero.left - rem * 2 - wide);
-  const size = Math.min(titleCap(width, upright), height * 0.085, room / LONGEST_WORD / 0.64);
+  const room = upright ? words.width : Math.min(width / 2 + rest.x - plane.width * 0.52 - side - rem * (roomy ? 2 : 0.5), hero.left - rem * 2 - wide);
+  const size = Math.min(titleCap(width, upright, roomy), height * 0.085, room / LONGEST_WORD / 0.64);
   return { size, width: page ? width - wide * 2 : room, spacing: size * -0.015, lineHeight: size * 1.12 };
 }
 

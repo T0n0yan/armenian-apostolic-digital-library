@@ -48,7 +48,7 @@ export type GuideTopic = {
 export type DetailTopic = { kind: "detail"; slug: string; about: string; draft: boolean; block: GuideBlock; more: GuideMore; situations: OpenSituation[] };
 export type RulesTopic = { kind: "rules"; about: string; topic: Omit<EtiquetteTopic, "sources"> };
 export type SituationTopic = { kind: "situation"; about: string; item: OpenSituation };
-export type CalendarTopic = { kind: "calendar"; about: string; year: number; today: { day: string; fast: string | null }; feasts: CalendarEntry[]; nextStart: CalendarEntry[]; periods: FastPeriod[] };
+export type CalendarTopic = { kind: "calendar"; about: string; year: number; today: { day: string; fast: string | null }; feasts: CalendarEntry[]; periods: FastPeriod[]; /** Օրերը, որոնց պահքը ադմինը հանել է */ free: string[] };
 export type AsksTopic = {
   kind: "asks"; about: string; videos: Record<string, string>; linked: LinkedGroup[];
   groups: { key: string; title: string; topics: QuestionTopic[] }[];

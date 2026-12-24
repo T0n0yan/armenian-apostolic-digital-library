@@ -1,6 +1,7 @@
 /* Որոնման դաշտը էջի մեջ (find.tsx)։ Արդյունքները՝ դաշտի տակ, նույն լայնությամբ */
 .v3-find { position: relative; pointer-events: auto; }
-.v3-find > form { position: relative; z-index: 2; min-height: 3rem; padding: 0 .4rem 0 1rem; border-radius: 999px; background: var(--sheet-bg); }
+.v3-find > form { position: relative; z-index: 2; min-height: 3rem; padding: 0 .4rem 0 1rem; border: 1px solid color-mix(in srgb, var(--gold) 34%, transparent); border-radius: 999px; background: var(--card-bg); box-shadow: none; }
+.v3-find[data-open] > form { border-color: var(--gold); background: var(--sheet-bg); }
 .v3-find input { min-width: 0; flex: 1; border: 0; background: none; color: var(--ink); font-size: 1rem; outline: none; text-overflow: ellipsis; }
 .v3-find input::placeholder { color: var(--muted); opacity: 1; }
 .v3-find input::-webkit-search-cancel-button { display: none; }
@@ -9,11 +10,11 @@
 .v3-find > .v3-find-panel { position: absolute; top: calc(100% + .5rem); right: 0; left: 0; z-index: 2; display: grid; align-content: start; gap: .75rem; padding: 1rem; overflow-y: auto; border-width: 1px; border-style: solid; border-radius: var(--radius-card); overscroll-behavior: contain; animation: v3-fade .16s ease-out; user-select: text; -webkit-user-select: text; }
 /* Հեռախոս. դաշտը մենյուի կոճակի կողքին, ապակին տակից նկարում է glass.ts-ը */
 .v3-find-button { display: none; }
-[data-upright="true"] .v3-find-button { position: absolute; top: var(--fy); left: var(--fx); display: flex; width: var(--fw); height: var(--fh); align-items: center; gap: .7rem; padding: 0 1.1rem; border: 0; border-radius: 999px; background: none; color: var(--ink); font-size: 1rem; text-align: left; cursor: pointer; }
+[data-upright="true"] .v3-find-button { position: absolute; top: var(--fy); left: var(--fx); display: flex; width: var(--fw); height: var(--fh); align-items: center; gap: .65rem; padding: 0 1.1rem; border: 0; border-radius: 999px; background: none; color: var(--muted); font-size: .9375rem; text-align: left; cursor: pointer; }
 .v3-find-button svg { flex: none; color: var(--gold-bright); }
 .v3-find-button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .v3-stage:not([data-mode="gl"]) .v3-find-button { background: var(--sheet-bg); }
-[data-upright="true"] .v3-copy .v3-find { display: none; }
+[data-upright="true"] .v3-front > .v3-find { display: none; }
 /* Վերևի տողում. կոճակի տեղից բացվում է դաշտը */
 .v3-head > .v3-find { position: absolute; top: 0; right: 0; z-index: 4; width: min(100%, 26rem); animation: v3-fade .18s ease-out; }
-@media (max-height: 520px) and (orientation: landscape) { .v3-copy .v3-find { display: none; } }
+@media (max-height: 520px) and (orientation: landscape) { .v3-front > .v3-find { display: none; } }
