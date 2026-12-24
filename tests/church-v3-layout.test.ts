@@ -8,8 +8,8 @@ test("v3. ցանկի էջի նկարը եզրից եզր է, հեռախոսու�
     const layout = layoutFor(w, h);
     const { hero, wide, side, card, upright, find, names, top } = layout;
     const title = titleStyle(layout);
-    assert.ok(hero.top === 0 && (h <= 520 && !upright ? Math.abs(hero.left + hero.width - w) < 0.01 : Math.abs(hero.left * 2 + hero.width - w) < 0.01) && (hero.left === 0 || w > 1600 || h <= 520), `${w}×${h} նկարը մեջտեղում է`);
-    assert.ok(hero.title >= top + 8 && (upright ? hero.title > hero.top + hero.height * 0.94 && cropOf(hero).every((part) => part > 0.999) : hero.title < hero.height), `${w}×${h} վերնագրի տեղը`);
+    assert.ok(hero.top === 0 && (h <= 520 && !upright ? Math.abs(hero.left + hero.width - w) < 0.01 : Math.abs(hero.left * 2 + hero.width - w) < 0.01), `${w}×${h} նկարը մեջտեղում է`);
+    assert.ok(hero.title >= top + 8 && (upright ? hero.title > hero.top + hero.height * 0.94 && cropOf(hero).every((part) => part > 0.999) : hero.title < hero.height && (h <= 520 || cropOf(hero).every((part) => part > 0.88))), `${w}×${h} վերնագրի տեղը`);
     if (!upright) assert.ok(wide + title.width <= w - wide && title.size >= 20, `${w}×${h} վերնագիր ${title.size}`);
     if (!upright) {
       const xs = cardOn(layout, 0).corners.map(([x]) => x);
@@ -19,10 +19,17 @@ test("v3. ցանկի էջի նկարը եզրից եզր է, հեռախոսու�
     }
     if (!upright) assert.ok(names.top >= 0 && names.top + names.height <= h && names.left > w / 2 - 60, `${w}×${h} անունների պատուհանը`);
     const { panel, words } = layout;
-    if (find.height) assert.ok(find.top > words.top + words.height && find.top + find.height < panel.top + panel.height && find.left + find.width <= panel.left + panel.width && find.width > 200, `${w}×${h} որոնման դաշտը ապակու մեջ է`);
-    // Մեկ կանոն (docs/DESIGN.md). ներսի կլորացումը (16) = ապակունը (28) − արանքը (12). դաշտը և կոճակները նույն բարձրության են
-    assert.ok(panel.round === 28 && Math.abs(words.left - panel.left - 12) < 0.01 && (!find.height || (find.height === words.act && Math.abs(panel.top + panel.height - find.top - find.height - 12) < 0.01)), `${w}×${h} կլորացումը`);
-    if (upright) assert.ok(panel.top + panel.height <= h - 12 - 62 - 11.9, `${w}×${h} մենյուի կոճակը ապակուց դուրս է`);
+    if (find.height) assert.ok(find.top > words.top + words.height && find.top + find.height < panel.top + panel.height && find.left + find.width <= panel.left + panel.width && find.width > 190, `${w}×${h} որոնման դաշտը ապակու մեջ է`);
+    // Մեկ կանոն (docs/DESIGN.md). ապակու կլորացումը = 16 + լուսանցքը, լուսանցքը բոլոր կողմերից նույնն է, դաշտը և կոճակները նույն բարձրության են
+    const pad = words.left - panel.left;
+    const near = (a: number, b: number) => Math.abs(a - b) < 0.01;
+    assert.ok(near(panel.round, 16 + pad) && near(panel.left + panel.width - words.left - words.width, pad) && (!find.height || (find.height === words.act && near(panel.top + panel.height - find.top - find.height, pad))), `${w}×${h} կլորացումը`);
+    // Հեռախոսում կտրվածքը մենյուի կոճակից (62px, site-nav.tsx) 8px հեռու է, որոնումն ու կոճակները դրանից նույն լուսանցքով են
+    const edge = w < 960 ? 12 : 24;
+    if (upright && panel.notch) {
+      const cut = { x: panel.left + panel.width - panel.notch.size, y: panel.top + panel.height - panel.notch.size };
+      assert.ok(near(cut.x, w - edge - 70) && near(cut.y, h - 12 - 70) && panel.notch.round === 39 && near(cut.x - find.left - find.width, pad) && near(cut.y - words.top - words.height, pad), `${w}×${h} կտրվածքը`);
+    } else assert.ok(!upright, `${w}×${h} կտրվածք չկա`);
     assert.ok(panel.top > top && panel.top + panel.height <= h && panel.left >= 6 && titleStyle(layout, "deck").size >= 15.5, `${w}×${h} ապակին`);
   }
 });

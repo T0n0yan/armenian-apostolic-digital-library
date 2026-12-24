@@ -10,7 +10,7 @@ export type Layout = {
   height: number;
   /** Հեռախոս (կանգնած). նկարը վերևում, ապակին՝ ներքևում։ Մյուսներում ապակին ձախում է, նկարը՝ աջում։ */
   upright: boolean;
-  /** Համակարգչի մեծ էկրան. լայն սյունակ, թեմաները տեքստի տակ, բաժինների անունները՝ ներքևի տողում։ */
+  /** Համակարգչի մեծ էկրան. լայն սյունակ, բաժինների անունները՝ ներքևի տողում։ */
   roomy: boolean;
   /** 1rem-ը px-ով (ընթերցողի տառաչափից է կախված)։ */
   rem: number;
@@ -24,10 +24,10 @@ export type Layout = {
   drag: number;
   /** Սլայդերի հիմնական քարտը. `x`, `y`՝ մեջտեղը, `gap`՝ արանքը հարևանի հետ (քարտի բարձրությամբ)։ */
   card: { x: number; y: number; width: number; height: number; gap: number };
-  /** Տեքստի ապակին (glass.ts), `round`՝ անկյունները։ */
-  panel: Box & { round: number };
-  /** Ապակու ներսը՝ վերնագրից մինչև կոճակների ներքևը, `text` և `button`՝ տառաչափերը, `act`՝ կոճակի բարձրությունը, `inset`՝ տեքստը որքան է ներս կոճակներից։ */
-  words: Box & { text: number; button: number; act: number; inset: number };
+  /** Տեքստի ապակին (glass.ts), `round`՝ անկյունները, `notch`՝ հեռախոսում աջ ներքևի կտրվածքը մենյուի կոճակի շուրջը (կողմը և ներսի անկյունը)։ */
+  panel: Box & { round: number; notch?: { size: number; round: number } };
+  /** Ապակու ներսը՝ վերնագրից մինչև կոճակների ներքևը, `text` և `button`՝ տառաչափերը, `act`՝ կոճակի բարձրությունը։ */
+  words: Box & { text: number; button: number; act: number };
   /** Որոնման դաշտը՝ ապակու մեջ, կոճակների տակ։ */
   find: Box;
   /** Հեռախոսի կետերի մեջտեղը (y) և բաժինների անունների պատուհանը (dots.tsx), `row`՝ մեկ անվան բարձրությունը։ */
@@ -41,9 +41,11 @@ export type Layout = {
   read: number;
 };
 
-/** Կլորացումը (docs/DESIGN.md)՝ ապակին և նկարի քարտը 28, ներսի կոճակներն ու դաշտը 16 (v3.css), արանքը դրանց տարբերությունն է՝ 12։ */
-export const ROUND = 28;
-const PAD = 12;
+/** Սլայդի մեկ կանոնը (docs/DESIGN.md). կոճակների և որոնման կլորացումը 16 է, ապակու չորս կողմի լուսանցքը նույնն է,
+ * իսկ ապակու և նկարի քարտի կլորացումը = 16 + լուսանցքը, որ բոլոր անկյունները իրար զուգահեռ լինեն։ */
+const INNER = 16;
+/** Մենյուի կոճակը (site-nav.tsx) և ապակու կտրվածքի հեռավորությունը դրանից։ */
+const MENU = { size: 62, gap: 8 };
 /** Ցանկի էջի նկարի մարելը, նկարի չափով. `down`՝ որտեղից է սկսում մարել դեպի ներքև, `side`՝ երկու կողքերի և `top`՝ վերևի մարող մասը։ Նույնը 3D-ում (shaders.ts) և HTML-ում (placeholder.ts)։ */
 export type Fade = { down: number; side: number; top: number };
 /** Կտրելիս նկարի որ մասն է մնում, որ գլխավորը միշտ երևա. `card`՝ սլայդում (0՝ ձախը, 1՝ աջը), `page`՝ ցանկի էջում (0՝ վերևը, 1՝ ներքևը)։ */
@@ -79,24 +81,25 @@ type Screen = { width: number; height: number; rem: number; top: number; foot: n
 function glassFor({ width, height, rem, top, foot, upright, roomy, side }: Screen) {
   const low = height <= 520; // նույն սահմանը, ինչ v3.css-ում. որոնումը վերևի տողում է
   const k = upright ? 1 : rem / 16;
-  const panelWidth = upright ? Math.min(width - PAD * 2, 936) : Math.min(500 * k, (width - side * 2) * 0.46);
-  const inset = upright || low ? 4 : 16 * k;
-  const above = upright || low ? 16 : 28 * k;
-  const inner = panelWidth - PAD * 2;
-  const wide = inner - inset * 2;
-  const deck = { size: Math.min(upright ? (width < 560 ? 20.5 : 26) : 27 * k, wide / LONGEST_TITLE / 0.64), width: wide };
-  const text = Math.min(rem * (upright ? 1 : 1.0625), wide / LINE);
-  const act = low ? 42 : 48 * k;
-  const wordsHeight = deck.size * 1.2 + (upright ? 5 : low ? 4 : 10 * k) + text * (upright || low ? 2.84 : 3.1) + (upright || low ? 14 : 22 * k) + (roomy ? 98 * k : 0) + act;
+  const edge = width < 960 ? 12 : Math.max(24, (width - 1180) / 2 + 24); // մենյուի կոճակի աջ եզրը (site-nav.tsx)
+  const panelWidth = upright ? width - edge * 2 : Math.min(500 * k, (width - side * 2) * 0.46);
+  const pad = upright ? 16 : low ? 14 : 20 * k;
+  const inner = panelWidth - pad * 2;
+  const deck = { size: Math.min(upright ? (width < 560 ? 20.5 : 26) : 27 * k, inner / LONGEST_TITLE / 0.64), width: inner };
+  const text = Math.min(rem * (upright ? 1 : 1.0625), inner / LINE);
+  const act = low ? 42 : upright ? 50 : 48 * k;
+  const wordsHeight = deck.size * 1.2 + (upright ? 5 : low ? 4 : 10 * k) + text * (upright || low ? 2.84 : 3.1) + (upright || low ? 14 : 22 * k) + act;
   const field = low ? 0 : act; // որոնումը նույն չափն է, ինչ կոճակները
-  const gap = low ? 0 : 8;
-  const panelHeight = above + wordsHeight + gap + field + PAD;
-  // Հեռախոսում մենյուի կոճակը ապակուց դուրս է՝ տակը, նույն աջ եզրին (`foot`՝ v3.css. կոճակը և նույն տարածությունը դրանից վերև ու ներքև)
-  const left = upright ? (width - panelWidth) / 2 : side;
-  const panelTop = upright ? height - foot + (foot - 62) / 2 - PAD - panelHeight : clamp((height - panelHeight) / 2, top + 8, Math.max(top + 8, height - (roomy ? 125 : 12) - panelHeight));
-  const panel = { left, top: panelTop, width: panelWidth, height: panelHeight, round: ROUND };
-  const words = { left: left + PAD, top: panelTop + above, width: inner, height: wordsHeight, text, button: Math.min(rem * 0.9375, inner / 21), act, inset };
-  const find = { left: words.left, top: words.top + wordsHeight + gap, width: inner, height: field };
+  const above = pad - deck.size * 0.12; // տառերի վերևի օդը հանած, որ աչքին էլ նույն լուսանցքը լինի
+  // Հեռախոսում ապակին իջնում է մինչև ներքև և շրջանցում է մենյուի կոճակը. որոնումը կոճակից ձախ է (տիրոջ գծած ձևը, 2026-12-24)
+  const row = MENU.size + MENU.gap;
+  const gap = low ? 0 : upright ? row - act : 10 * k;
+  const panelHeight = above + wordsHeight + gap + field + pad;
+  const left = upright ? edge : side;
+  const panelTop = upright ? height - (foot - MENU.size) / 2 - panelHeight : clamp((height - panelHeight) / 2, top + 8, Math.max(top + 8, height - (roomy ? 125 : 12) - panelHeight));
+  const panel = { left, top: panelTop, width: panelWidth, height: panelHeight, round: INNER + pad, notch: upright ? { size: row, round: MENU.size / 2 + MENU.gap } : undefined };
+  const words = { left: left + pad, top: panelTop + above, width: inner, height: wordsHeight, text, button: Math.min(rem * 0.9375, inner / 21), act };
+  const find = { left: words.left, top: words.top + wordsHeight + gap, width: upright ? inner - row : inner, height: field };
   return { panel, words, find, deck };
 }
 
@@ -131,16 +134,16 @@ export function layoutFor(width: number, height: number, rem = 16, head = 17, fo
     : { left: width - rem * 21.5, top: (height - list) / 2, width: rem * 21, height: list, row };
 
   // Ցանկի էջի նկարը. հեռախոսում նկարի համամասնությամբ է՝ ոչինչ չի կտրվում, վերնագիրը մարող եզրի տակ է (տիրոջ խնդրանք, 2026-12-24),
-  // Telegram-ի և հեռախոսի վերևի գոտուց ներքև։ Համակարգչում մեջտեղում է, 1600-ից լայն չէ (որ չլղոզվի), եզրերը մարում են։
+  // Telegram-ի և հեռախոսի վերևի գոտուց ներքև։ Համակարգչում մեջտեղում է և երևում է գրեթե ամբողջությամբ (տիրոջ խնդրանք, 2026-12-24), եզրերը մարում են։
   // Պառկած հեռախոսում աջում է, որ տեքստը կարդացվի (նույն հաշվարկը՝ v3.css)
   const low = !upright && height <= 520;
-  const heroHeight = upright ? (width * PICTURE.full) / PICTURE.width : Math.min(height * 0.56, 660);
-  const heroWidth = upright ? width : low ? width * 0.6 : Math.min(width, 1600);
+  const heroHeight = upright ? (width * PICTURE.full) / PICTURE.width : low ? height * 0.56 : Math.min(height * 0.76, 860);
+  const heroWidth = upright ? width : low ? width * 0.6 : Math.min(width, heroHeight * 1.65);
   const heroTop = upright && width < 560 ? Math.max(0, head - 17) : 0;
   const hero = {
     left: low ? width - heroWidth : (width - heroWidth) / 2, top: heroTop, width: heroWidth, height: heroHeight,
-    title: Math.max(top + rem, upright ? heroTop + heroHeight - rem * 0.5 : heroHeight - rem * 8.6),
-    fade: { down: upright ? 0.5 : 0.3, side: upright ? 0 : 0.3, top: heroTop > 0 ? 0.2 : 0 },
+    title: Math.max(top + rem, upright ? heroTop + heroHeight - rem * 0.5 : heroHeight - rem * (low ? 8.6 : 6.5)),
+    fade: { down: upright ? 0.66 : low ? 0.3 : 0.55, side: upright ? 0 : 0.24, top: heroTop > 0 ? 0.2 : 0 },
   };
   const read = top + rem * (upright ? 0.75 : 1.75);
 

@@ -1,8 +1,8 @@
 // Ապակիները (սլայդի տեքստը, բաժինների անունները)՝ WebGL-ով (CSS backdrop-filter-ը շարժման մեջ կտրտվում էր)։
 import type { Layout } from "./layout";
 
-/** `box`՝ տեղը էկրանին (px), `tint`՝ ապակու երանգը և խտությունը, `shine`՝ 1-ը բաց թեմայի եզրն է, փոքրը՝ մութինը։ */
-export type Glass = { box: { left: number; top: number; width: number; height: number; round?: number }; alpha: number; tint: [number, number, number, number]; shine: number };
+/** `box`՝ տեղը էկրանին (px), `tint`՝ ապակու երանգը և խտությունը, `rim`՝ եզրի գույնը (scene.ts, RIM), `notch`՝ կտրվածքը աջ ներքևի անկյունում (layout.ts, panel)։ */
+export type Glass = { box: { left: number; top: number; width: number; height: number; round?: number; notch?: { size: number; round: number } }; alpha: number; tint: [number, number, number, number]; rim: readonly [number, number, number] };
 export type Program = { program: WebGLProgram; at: Record<string, WebGLUniformLocation | null> };
 type Build = (vertex: string, fragment: string, names: string[]) => Program | null;
 
@@ -30,10 +30,18 @@ varying vec2 vUv;
 uniform sampler2D uArt, uSharp;
 uniform vec2 uView;
 uniform vec4 uBox, uTint;
-uniform float uPass, uShine, uAlpha, uRound;
+uniform vec3 uRim;
+uniform vec2 uNotch; // կտրվածքի կողմը և ներսի անկյան շառավիղը, 0՝ կտրվածք չկա
+uniform float uPass, uAlpha, uRound;
+float corner(vec2 e, float r) { return length(max(e, 0.0)) + min(max(e.x, e.y), 0.0) - r; }
 float box(vec2 p) {
-  vec2 e = abs(p) - uBox.zw * 0.5 + uRound;
-  return length(max(e, 0.0)) + min(max(e.x, e.y), 0.0) - uRound;
+  float d = corner(abs(p) - uBox.zw * 0.5 + uRound, uRound);
+  if (uNotch.x < 1.0) return d;
+  // Հանել մենյուի կոճակի տեղը և կլորացնել այն երկու ծայրերը, որտեղ կտրվածքը հանդիպում է ապակու եզրին
+  vec2 at = vec2(uBox.z, -uBox.w) * 0.5 + vec2(-uNotch.x, uNotch.x);
+  float cut = -corner(vec2(at.x - p.x, p.y - at.y) + uNotch.y, uNotch.y);
+  float r = uNotch.x - uNotch.y;
+  return min(-r, max(d, cut)) + length(max(vec2(d, cut) + r, 0.0));
 }
 void main() {
   vec2 p = (vUv - 0.5) * uView - uBox.xy;
@@ -53,7 +61,7 @@ void main() {
   c = vec4(c.rgb * (1.0 - t) + uTint.rgb * t, c.a * (1.0 - t) + t);
   // Բարակ ոսկե եզր՝ նույնը, ինչ նկարներինը (տիրոջ որոշում, 2026-12-24. սպիտակ հաստ եզրը հանված է)
   float line = (1.0 - smoothstep(0.35, 1.15, abs(d + 0.8))) * 0.42;
-  c = c * (1.0 - line) + vec4(mix(vec3(0.6, 0.42, 0.15), vec3(0.85, 0.71, 0.44), step(uShine, 0.8)), 1.0) * line;
+  c = c * (1.0 - line) + vec4(uRim, 1.0) * line;
   c.a = min(c.a, 1.0);
   c.rgb = min(c.rgb, vec3(c.a));
   gl_FragColor = c * inside * uAlpha;
@@ -61,7 +69,7 @@ void main() {
 
 export function createGlass(gl: WebGLRenderingContext, build: Build, count: number) {
   const blur = build(FULL_VERTEX, BLUR_FRAGMENT, ["uStep"]);
-  const plate = build(FULL_VERTEX, GLASS_FRAGMENT, ["uSharp", "uView", "uBox", "uTint", "uPass", "uShine", "uAlpha", "uRound"]);
+  const plate = build(FULL_VERTEX, GLASS_FRAGMENT, ["uSharp", "uView", "uBox", "uTint", "uPass", "uRim", "uNotch", "uAlpha", "uRound"]);
   if (!blur || !plate) return null;
 
   const sheet = () => ({ texture: gl.createTexture(), frame: gl.createFramebuffer(), width: 0, height: 0 });
@@ -124,11 +132,12 @@ export function createGlass(gl: WebGLRenderingContext, build: Build, count: numb
       gl.bindTexture(gl.TEXTURE_2D, soft.texture);
       gl.uniform1i(at.uSharp, 1);
       gl.uniform2f(at.uView, width, height);
-      for (const { box, tint, shine, alpha } of plates) {
+      for (const { box, tint, rim, alpha } of plates) {
         gl.uniform4f(at.uBox, box.left + box.width / 2 - width / 2, height / 2 - box.top - box.height / 2, box.width, box.height);
         gl.uniform1f(at.uRound, Math.min(box.round ?? 28, box.height / 2));
         gl.uniform4f(at.uTint, ...tint);
-        gl.uniform1f(at.uShine, shine);
+        gl.uniform3f(at.uRim, ...rim);
+        gl.uniform2f(at.uNotch, box.notch?.size ?? 0, box.notch?.round ?? 0);
         gl.uniform1f(at.uAlpha, alpha);
         gl.uniform1f(at.uPass, 2);
         fill();
