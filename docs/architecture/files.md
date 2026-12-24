@@ -2,7 +2,7 @@
 
 Կայքի բոլոր 1039 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
 
-> Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 262։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
+> Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 257։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
 
 ### Արմատ. կարգավորումներ · 16
 
@@ -635,9 +635,9 @@
 - **`app/church-v3/dots.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church-v3/parts.tsx`։
 - **`app/church-v3/ending.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church-v3/reading.tsx`։
 - **`app/church-v3/experience.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `routes/church-v3.tsx`։
-- **`app/church-v3/find-sheet.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church-v3/experience.tsx`։
+- **`app/church-v3/find-sheet.tsx`** — Սլայդի որոնումը. տեքստի արկղը դառնում է որոնում։ Օգտագործում են (1)՝ `church-v3/experience.tsx`։
 - **`app/church-v3/find.css`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church-v3/find.tsx`։
-- **`app/church-v3/find.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (3)՝ `church-v3/find-sheet.tsx`, `church-v3/head.tsx`, `church-v3/parts.tsx`։
+- **`app/church-v3/find.tsx`** — Որոնման դաշտերը. սլայդի կոճակը և վերևի տողի բացվող դաշտը։ Օգտագործում են (3)՝ `church-v3/find-sheet.tsx`, `church-v3/head.tsx`, `church-v3/parts.tsx`։
 - **`app/church-v3/focus.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `church-v3/experience.tsx`, `church-v3/reading.tsx`։
 - **`app/church-v3/glass.css`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church-v3/head.tsx`։
 - **`app/church-v3/glass.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church-v3/renderer.ts`։
@@ -653,7 +653,7 @@
 - **`app/church-v3/path.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (12)՝ `church-v3/decks.server.ts`, `church-v3/director.ts`, `church-v3/ending.tsx`, `church-v3/experience.tsx` և ևս 8. Թեստ՝ `tests/church-v3.test.ts`։
 - **`app/church-v3/pictures.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (5)՝ `church-v3/director.ts`, `church-v3/parts.tsx`, `church-v3/placeholder.ts`, `church-v3/use-stage.ts` և ևս 1։
 - **`app/church-v3/placeholder.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (4)՝ `church-v3/art.ts`, `church-v3/parts.tsx`, `church-v3/title.tsx`, `church-v3/use-stage.ts`։
-- **`app/church-v3/previews.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church-v3/pictures.ts`։
+- **`app/church-v3/previews.ts`** — Նկարների մշուշոտ նախապատկերները (24×16)։ Օգտագործում են (1)՝ `church-v3/pictures.ts`։
 - **`app/church-v3/read.css`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church-v3/reading.tsx`։
 - **`app/church-v3/reading.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church-v3/experience.tsx`։
 - **`app/church-v3/renderer.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (3)՝ `church-v3/director.ts`, `church-v3/moves.ts`, `church-v3/scene.ts`։
@@ -668,11 +668,11 @@
 - **`app/church-v3/topics.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (4)՝ `church-v3/asks.tsx`, `church-v3/calendar.tsx`, `church-v3/list.tsx`, `church-v3/reading.tsx`։
 - **`app/church-v3/transition.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `church-v3/director.ts`, `church-v3/use-stage.ts`։
 - **`app/church-v3/types.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (26)՝ `church-v3/art.ts`, `church-v3/asks.tsx`, `church-v3/calendar-wheel.tsx`, `church-v3/calendar.tsx` և ևս 22։
-- **`app/church-v3/use-find.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (6)՝ `church-v3/experience.tsx`, `church-v3/find-sheet.tsx`, `church-v3/find.tsx`, `church-v3/head.tsx` և ևս 2։
+- **`app/church-v3/use-find.ts`** — Որոնման վիճակը և մեկ դաշտի վարքը։ Օգտագործում են (6)՝ `church-v3/experience.tsx`, `church-v3/find-sheet.tsx`, `church-v3/find.tsx`, `church-v3/head.tsx` և ևս 2։
 - **`app/church-v3/use-stage.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church-v3/experience.tsx`։
 - **`app/church-v3/v3.css`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church-v3/experience.tsx`։
 - **`app/church-v3/veil.css`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church-v3/veil.tsx`։
-- **`app/church-v3/veil.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `church-v3/experience.tsx`, `church-v3/parts.tsx`։
+- **`app/church-v3/veil.tsx`** — Բեռնելիս ցույց է տալիս նկարի մշուշոտ պատկերը։ Օգտագործում են (2)՝ `church-v3/experience.tsx`, `church-v3/parts.tsx`։
 - **`app/church-v3/wheel.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church-v3/input.ts`. Թեստ՝ `tests/church-v3.test.ts`։
 - **`app/church-v3/when.css`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `church-v3/asks.tsx`, `church-v3/when.tsx`։
 - **`app/church-v3/when.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church-v3/experience.tsx`։

@@ -237,6 +237,11 @@
 
 ## Էկրանի մասեր
 
+- `app/church-v3/find-sheet.tsx` — Սլայդի որոնումը. տեքստի արկղը դառնում է որոնում։
+- `app/church-v3/find.tsx` — Որոնման դաշտերը. սլայդի կոճակը և վերևի տողի բացվող դաշտը։
+- `app/church-v3/previews.ts` — Նկարների մշուշոտ նախապատկերները (24×16)։
+- `app/church-v3/use-find.ts` — Որոնման վիճակը և մեկ դաշտի վարքը։
+- `app/church-v3/veil.tsx` — Բեռնելիս ցույց է տալիս նկարի մշուշոտ պատկերը։
 - `app/components/admin-rights-dialog.tsx` — Ադմինի իրավունքների ընտրության պատուհանը։
 - `app/components/answer-extras.tsx` — Պատասխանի տակի հղումները և տեսանյութը («Հարց ու պատասխան»)։
 - `app/components/armenia-outline.tsx` — Հայաստանի ուրվագիծը (քարտեզի նկար)։
