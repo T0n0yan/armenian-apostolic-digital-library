@@ -4,7 +4,7 @@
 body:has(.v3) { background: none; }
 .v3::before { content: ""; position: fixed; inset: 0 0 auto; z-index: -2; height: 100lvh; background: var(--body-background); pointer-events: none; }
 html:not([data-tg-fullscreen="true"]) body:has(.v3)::before { bottom: auto; height: 100lvh; }
-.v3 { --side: 16px; --wide: var(--side); --top: var(--tg-inset-top, env(safe-area-inset-top, 0px)); --head: 17px; --title: var(--ink); min-height: 100dvh; color: var(--ink); }
+.v3 { --field-edge: 1px solid color-mix(in srgb, var(--gold) 34%, transparent); --side: 16px; --wide: var(--side); --top: var(--tg-inset-top, env(safe-area-inset-top, 0px)); --head: 17px; --title: var(--ink); min-height: 100dvh; color: var(--ink); }
 @media (min-width: 560px) { .v3 { --side: 30px; --head: 44px; } }
 @media (min-width: 960px) { .v3 { --side: calc(50vw - 428px); --head: 50px; } }
 @media (min-width: 960px) { .v3 { --wide: 30px; } }
@@ -38,7 +38,7 @@ html:not([data-tg-fullscreen="true"]) body:has(.v3)::before { bottom: auto; heig
 .v3-copy { position: absolute; top: var(--wy, 60%); left: var(--wx, 28px); width: var(--ww, calc(100% - 56px)); height: var(--wh, 14rem); }
 .v3-stage:not([data-mode="gl"]) .v3-front .v3-copy::before { content: ""; position: absolute; top: calc(var(--gy) - var(--wy)); left: calc(var(--gx) - var(--wx)); z-index: -1; width: var(--gw); height: var(--gh); border-radius: var(--round); background: var(--sheet-bg); }
 /* Բոլոր սլայդերի տեքստերը մեկ վանդակում են. կոճակները միշտ նույն տեղում են, որքան էլ երկար լինի տեքստը */
-.v3-slides { display: grid; }
+.v3-slides { display: grid; padding-inline: var(--inset, 0px); }
 .v3-slide { grid-area: 1 / 1; position: relative; visibility: hidden; will-change: transform, opacity; }
 .v3-slide[data-now] { visibility: visible; }
 /* zoom: 1՝ «վերնագրի չափ» կարգավորումը HTML վերնագիրը կփոխեր, իսկ 3D-ինը՝ ոչ */
@@ -57,11 +57,11 @@ html:not([data-tg-fullscreen="true"]) body:has(.v3)::before { bottom: auto; heig
 [data-roomy] .v3-canvas { mask-image: linear-gradient(#000 calc(100% - 125px), transparent calc(100% - 82px)); }
 .v3-text { min-height: 4.8em; margin: 1rem 0 0; color: var(--muted); font-size: 1.0625rem; line-height: 1.6; text-wrap: pretty; }
 .v3-open { position: absolute; right: 0; bottom: 0; left: 0; display: flex; gap: .5rem; margin: 0; }
-.v3-open > a { flex: 1 1 0; min-width: 0; min-height: 0; height: var(--act, 2.875rem); justify-content: center; padding: 0 .25rem; border-radius: 16px; font-size: var(--button, .9375rem); }
+.v3-open > a { flex: 1 1 0; min-width: 0; min-height: 0; height: var(--act, 2.875rem); justify-content: center; padding: 0 .25rem; border-radius: var(--radius-button); font-size: var(--button, .9375rem); }
 /* Կայքի ոսկեգույն գլխավոր կոճակը */
 .v3-go { display: inline-flex; min-height: 2.875rem; align-items: center; gap: .5rem; padding: 0 1.15rem; border-radius: var(--radius-button); background: linear-gradient(135deg, #e2c27e, #b07d2e); color: #2a1708; font-size: .9375rem; font-weight: 700; text-decoration: none; white-space: nowrap; }
 .v3-go svg { width: 1.1rem; height: 1.1rem; transition: transform .2s ease-in-out; }
-.v3-when { background: var(--card-bg); min-height: 2.875rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.v3-when { border: var(--field-edge); background: var(--card-bg); min-height: 2.875rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
 
 /* Էջի սկիզբ. canvas-ով նկարված վերնագիրը իսկական h1-ի վրա (title.tsx) */
 .v3-painted { position: relative; }
@@ -71,24 +71,24 @@ html:not([data-tg-fullscreen="true"]) body:has(.v3)::before { bottom: auto; heig
 
 /* Ցանկի էջի սկիզբը. նկարը եզրից եզր է և ներքևում մարում է (տիրոջ ընտրած տեսքը, 2026-12-24), վերնագիրը դրա վրա է */
 .v3-hero { position: relative; padding: var(--ht, 20rem) var(--wide) 0; }
-.v3-hero-art { position: absolute; top: var(--hy, 0); right: 0; width: var(--hw, 100%); height: var(--hh, 26rem); }
+.v3-hero-art { position: absolute; top: var(--hy, 0); right: 0; left: 0; width: var(--hw, 100%); margin-inline: auto; height: var(--hh, 26rem); }
 .v3-hero-picture { display: block; width: 100%; height: 100%; }
 .v3-hero > :last-child { position: relative; min-width: 0; }
 .v3-hero .v3-text { min-height: 0; max-width: 40rem; color: var(--ink); margin-top: .75rem; }
-@media (max-height: 520px) and (orientation: landscape) { .v3-hero .v3-text { max-width: 24rem; } }
+@media (max-height: 520px) and (orientation: landscape) { .v3-hero .v3-text { max-width: 24rem; } .v3-hero-art { margin-right: 0; } }
 /* Կոճակները նկարի վրա էլ պիտի կարդացվեն */
 .v3-head[data-kind="list"] { z-index: 3; }
 .v3-head[data-kind="list"] > span > * { background-color: var(--sheet-bg); }
 .v3-stage[data-mode="gl"] .v3-hero-art { visibility: hidden; }
 /* Մինչև page-parts.ts-ը դնի ճշգրիտ չափերը՝ նույն հաշվարկը CSS-ով (layout.ts, hero), որ էջը բացվելիս չցատկի */
-.v3:not([data-upright]) { --size: min(40px, 8.5dvh); --hw: min(100vw, max(1400px, 80vw)); --hh: min(54dvh, 620px); --ht: max(var(--top) + var(--head) + 3.75rem, var(--hh) - 10.4rem); }
+.v3:not([data-upright]) { --size: min(40px, 8.5dvh); --hw: min(100vw, 1600px); --hh: min(56dvh, 660px); --ht: max(var(--top) + var(--head) + 3.75rem, var(--hh) - 8.6rem); }
 @media (min-width: 1100px) and (min-height: 620px) and (min-aspect-ratio: 19/20) {
   .v3 { --side: max(40px, 50vw - 620px); }
   .v3:not([data-upright]) { --size: min(52px, 8.5dvh, (100vw - 2 * var(--side) - 1.02 * min(46vw, 100.27dvh, 640px) - 2rem) / 10.88); }
 }
 @media (max-height: 520px) { .v3:not([data-upright]) { --hw: 60vw; } }
 @media (max-width: 767.98px) and (max-aspect-ratio: 20/21), (min-width: 768px) and (max-aspect-ratio: 19/20) {
-  .v3:not([data-upright]) { --size: min(40px, 8.5dvh); --hw: 100vw; --hh: 66.667vw; --ht: max(var(--top) + var(--head) + 3.75rem, var(--hy, 0px) + var(--hh) + .25rem); --tw: calc(min(100vw - 20px, 40rem) - 36px); --size: 34px; }
+  .v3:not([data-upright]) { --size: min(40px, 8.5dvh); --hw: 100vw; --hh: 66.667vw; --ht: max(var(--top) + var(--head) + 3.75rem, var(--hy, 0px) + var(--hh) - .5rem); --tw: calc(min(100vw - 20px, 40rem) - 36px); --size: 34px; }
 }
 @media (max-width: 559.98px) and (max-aspect-ratio: 20/21) { .v3:not([data-upright]) { --size: 24px; --hy: var(--top); } }
 

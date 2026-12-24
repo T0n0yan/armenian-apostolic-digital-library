@@ -1,5 +1,5 @@
 import type { ArtId } from "./art";
-import { cropOf, focusOf, SHARP, sizeOf } from "./layout";
+import { cropOf, focusOf, ROUND, sizeOf } from "./layout";
 import { mix, smooth, wordAt } from "./motion";
 import { isPlain } from "./path";
 import type { Label, Scene } from "./renderer";
@@ -59,19 +59,17 @@ function plates({ layout, palette: { night }, arriving, entering, open, sheet }:
   return glass;
 }
 
-const fadeOf = ({ layout: { upright } }: StageState, open: number) => [open, upright ? 0 : open] as const;
-
 /** Նկարի տեղը ցանկի էջում՝ ըստ ոլորման։ */
 const inPlace = ({ layout: { hero }, scroll }: StageState) => moveCorners(boxCorners(hero), 0, -scroll);
 
 /** Ցանկի էջի նկարը՝ եզրից եզր, ներքևում մարող։ */
 function standing(state: StageState, slide: Slide, alpha: number): Plane {
   const size = sizeOf(state.layout, 1);
-  return { id: `p:${slide.id}`, corners: inPlace(state), size, crop: cropOf(size), focus: [0.5, focusOf(slide.slug).page], bow: 0, fit: 1, color: 1, alpha, lit: 0, radius: 0, shade: 0, fade: fadeOf(state, 1) };
+  return { id: `p:${slide.id}`, corners: inPlace(state), size, crop: cropOf(size), focus: [0.5, focusOf(slide.slug).page], bow: 0, fit: 1, color: 1, alpha, lit: 0, radius: 0, shade: 0, fade: 1 };
 }
 
 const label = (state: StageState, id: ArtId, left: number, top: number, alpha: number, y: number): Label => ({ id, left, top: top + y, color: state.ink, alpha, moving: y !== 0 || state.busy });
-const deckTitle = (state: StageState, slide: Slide, alpha: number, y: number) => label(state, `d:${slide.id}`, state.layout.words.left, state.layout.words.top, alpha, y);
+const deckTitle = (state: StageState, slide: Slide, alpha: number, y: number) => label(state, `d:${slide.id}`, state.layout.words.left + state.layout.words.inset, state.layout.words.top, alpha, y);
 const pageTitle = (state: StageState, slide: Slide, at: View["kind"], alpha: number, y: number) =>
   label(state, `s:${slide.id}`, state.layout.wide, at === "list" ? state.layout.hero.title - state.scroll : state.layout.read, alpha, y);
 
@@ -103,11 +101,11 @@ export function ribbon(state: StageState, view: View, now = performance.now()): 
       bow: bow * (1 - open),
       fit,
       lit: 1 - open,
-      radius: SHARP * (1 - open),
+      radius: ROUND * (1 - open),
       color: mix(0.15, 1, focus),
       alpha: mix(0.7, 1, focus) * smooth(0, 0.35, enter) * mix(1, focus, smooth(0, 0.45, open)),
       shade: (palette.night ? 0.42 : 0.15) * (1 - smooth(0, 0.7, far)) * (1 - open),
-      fade: fadeOf(state, open),
+      fade: open,
     };
   });
 }

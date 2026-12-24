@@ -8,8 +8,8 @@ test("v3. ցանկի էջի նկարը եզրից եզր է, հեռախոսու�
     const layout = layoutFor(w, h);
     const { hero, wide, side, card, upright, find, names, top } = layout;
     const title = titleStyle(layout);
-    assert.ok(hero.top === 0 && Math.abs(hero.left + hero.width - w) < 0.01 && (hero.left === 0 || (!upright && (w > 1400 || h <= 520))), `${w}×${h} նկար`);
-    assert.ok(hero.title >= top + 8 && (upright ? hero.title >= hero.top + hero.height && cropOf(hero).every((part) => part > 0.999) : hero.title < hero.height), `${w}×${h} վերնագրի տեղը`);
+    assert.ok(hero.top === 0 && (h <= 520 && !upright ? Math.abs(hero.left + hero.width - w) < 0.01 : Math.abs(hero.left * 2 + hero.width - w) < 0.01) && (hero.left === 0 || w > 1600 || h <= 520), `${w}×${h} նկարը մեջտեղում է`);
+    assert.ok(hero.title >= top + 8 && (upright ? hero.title > hero.top + hero.height * 0.94 && cropOf(hero).every((part) => part > 0.999) : hero.title < hero.height), `${w}×${h} վերնագրի տեղը`);
     if (!upright) assert.ok(wide + title.width <= w - wide && title.size >= 20, `${w}×${h} վերնագիր ${title.size}`);
     if (!upright) {
       const xs = cardOn(layout, 0).corners.map(([x]) => x);
@@ -19,14 +19,17 @@ test("v3. ցանկի էջի նկարը եզրից եզր է, հեռախոսու�
     }
     if (!upright) assert.ok(names.top >= 0 && names.top + names.height <= h && names.left > w / 2 - 60, `${w}×${h} անունների պատուհանը`);
     const { panel, words } = layout;
-    if (find.height) assert.ok(find.top > words.top + words.height && find.top + find.height < panel.top + panel.height && find.left + find.width <= (upright ? w - 74 : panel.left + panel.width) && find.width > 200, `${w}×${h} որոնման դաշտը ապակու մեջ է`);
-    assert.ok(panel.top > top && panel.top + panel.height <= h && panel.left >= 6 && titleStyle(layout, "deck").size >= 16, `${w}×${h} ապակին`);
+    if (find.height) assert.ok(find.top > words.top + words.height && find.top + find.height < panel.top + panel.height && find.left + find.width <= panel.left + panel.width && find.width > 200, `${w}×${h} որոնման դաշտը ապակու մեջ է`);
+    // Մեկ կանոն (docs/DESIGN.md). ներսի կլորացումը (16) = ապակունը (28) − արանքը (12). դաշտը և կոճակները նույն բարձրության են
+    assert.ok(panel.round === 28 && Math.abs(words.left - panel.left - 12) < 0.01 && (!find.height || (find.height === words.act && Math.abs(panel.top + panel.height - find.top - find.height - 12) < 0.01)), `${w}×${h} կլորացումը`);
+    if (upright) assert.ok(panel.top + panel.height <= h - 12 - 62 - 11.9, `${w}×${h} մենյուի կոճակը ապակուց դուրս է`);
+    assert.ok(panel.top > top && panel.top + panel.height <= h && panel.left >= 6 && titleStyle(layout, "deck").size >= 15.5, `${w}×${h} ապակին`);
   }
 });
 
 test("v3. Telegram-ի և հեռախոսի վերևի գոտին ցանկի էջի նկարը չի ծածկում", () => {
   const { hero, top } = layoutFor(390, 844, 16, 17 + 90);
-  assert.ok(hero.top === 90 && hero.title > hero.top + hero.height && top < hero.top + hero.height / 3);
+  assert.ok(hero.top === 90 && hero.title > hero.top + hero.height * 0.94 && hero.fade.top > 0 && top < hero.top + hero.height / 3);
 });
 
 test("v3. թեք քարտը տեղավորվում է, հարևանների եզրերը զուգահեռ են, արանքը նույնն է", () => {

@@ -1,6 +1,6 @@
 /* Որոնման դաշտը էջի մեջ (find.tsx)։ Արդյունքները՝ դաշտի տակ, նույն լայնությամբ */
 .v3-find { position: relative; pointer-events: auto; }
-.v3-find > form { position: relative; z-index: 2; min-height: 3rem; padding: 0 .4rem 0 1rem; border: 1px solid color-mix(in srgb, var(--gold) 34%, transparent); border-radius: 999px; background: var(--card-bg); box-shadow: none; }
+.v3-find > form { position: relative; z-index: 2; min-height: 3rem; padding: 0 .4rem 0 1rem; border: var(--field-edge); border-radius: var(--radius-button); background: var(--card-bg); box-shadow: none; }
 .v3-find[data-open] > form { border-color: var(--gold); background: var(--sheet-bg); }
 .v3-find input { min-width: 0; flex: 1; border: 0; background: none; color: var(--ink); font-size: 1rem; outline: none; text-overflow: ellipsis; }
 .v3-find input::placeholder { color: var(--muted); opacity: 1; }
@@ -13,9 +13,9 @@
 /* Սլայդերում դաշտը ապակու մեջ է, կոճակների տակ (տեղը՝ layout.ts, find) */
 .v3-front > .v3-find { position: absolute; top: var(--fy); left: var(--fx); z-index: 4; width: var(--fw); }
 .v3-front > .v3-find > form { min-height: var(--fh); }
-/* Հեռախոսում՝ կոճակ, մենյուի կոճակի կողքին */
+/* Հեռախոսում՝ կոճակ, ապակու մեջ, կոճակների տակ */
 .v3-find-button { display: none; }
-[data-upright="true"] .v3-find-button { position: absolute; top: var(--fy); left: var(--fx); display: flex; width: var(--fw); height: var(--fh); align-items: center; gap: .65rem; padding: 0 1rem; border: 1px solid color-mix(in srgb, var(--gold) 34%, transparent); border-radius: 999px; background: var(--card-bg); color: var(--muted); font-size: .9375rem; text-align: left; cursor: pointer; }
+[data-upright="true"] .v3-find-button { position: absolute; top: var(--fy); left: var(--fx); display: flex; width: var(--fw); height: var(--fh); align-items: center; gap: .65rem; padding: 0 1rem; border: var(--field-edge); border-radius: var(--radius-button); background: var(--card-bg); color: var(--muted); font-size: .9375rem; text-align: left; cursor: pointer; }
 .v3-find-button svg { flex: none; color: var(--gold-bright); }
 .v3-find-button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 [data-upright="true"] .v3-front > .v3-find { display: none; }
