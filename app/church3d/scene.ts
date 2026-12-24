@@ -519,7 +519,7 @@ export function createChurchScene(host: HTMLElement, options: {
   // սեղմել սրբապատկերի/պարագայի/պատի վրա՝ մոտենալ դիմացը։ Պատերի և սյուների միջով չի անցնում։
   const EYE = 1.6;
   const look = { yaw: 0, pitch: 0 };
-  const defaultFov = () => (camera.aspect < 1 ? 74 : 62);
+  const defaultFov = () => (camera.aspect < 1 ? 74 : Math.max(46, 62 - (camera.aspect - 1) * 11));
   let walkFov = 68;
   let fovTouched = false;
   const rooms = model.rooms.filter((room) => !room.ghost);
@@ -815,7 +815,7 @@ export function createChurchScene(host: HTMLElement, options: {
   canvas.addEventListener("pointerup", walkUp);
   canvas.addEventListener("pointercancel", walkUp);
   canvas.addEventListener("wheel", (event) => {
-    if (mode !== "walk") return;
+    if (mode !== "walk" || !controls.enableZoom) return;
     event.preventDefault();
     zoomWalk(Math.exp(event.deltaY * 0.0015));
   }, { passive: false });

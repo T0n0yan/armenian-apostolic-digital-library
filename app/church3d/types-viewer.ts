@@ -5,30 +5,12 @@ import {
 } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { drawStone } from "./stone";
+import { drawStone, wrapStone, type StoneKind } from "./stone";
+import type { Spot } from "./types";
 
-export type TypesViewer = { show: (id: string) => Promise<void>; setAutoRotate: (on: boolean) => void; setFree: (on: boolean) => void; reset: () => void; dispose: () => void };
+export type TypesViewer = { show: (id: string) => Promise<void>; /** Մոտենալ մասին կամ (`null`) ցույց տալ ամբողջը։ */ look: (spot: Spot | null) => void; setAutoRotate: (on: boolean) => void; setFree: (on: boolean) => void; reset: () => void; dispose: () => void };
 
-/** Պատի մեկ կտորը (մետր), որի վրա տեղավորվում է քարաշարի նկարը։ */
-const TILE = 4.8;
-const url = (id: string) => `/church3d/types/${id}.glb?v=1`;
-
-/** GLB-ում քարաշարի կոորդինատներ չկան. դնում ենք ըստ պատի ուղղության։ */
-function wrapStone(geometry: BufferGeometry) {
-  const flat = geometry.index ? geometry.toNonIndexed() : geometry;
-  flat.computeVertexNormals();
-  const at = flat.attributes.position, normal = flat.attributes.normal;
-  const uv = new Float32Array(at.count * 2);
-  for (let i = 0; i < at.count; i++) {
-    const [x, y, z, nx, ny, nz] = [at.getX(i), at.getY(i), at.getZ(i), normal.getX(i), normal.getY(i), normal.getZ(i)];
-    const side = Math.hypot(nx, nz);
-    // Պատին՝ հորիզոնական շարքեր իր երկայնքով, հարթ մակերեսին՝ վերևից
-    uv[i * 2] = (side > 0.3 ? (x * nz - z * nx) / side : x) / TILE;
-    uv[i * 2 + 1] = (Math.abs(ny) < 0.95 ? y / Math.max(0.35, side) : z) / TILE;
-  }
-  flat.setAttribute("uv", new (at.constructor as new (array: Float32Array, size: number) => typeof at)(uv, 2));
-  return flat;
-}
+const url = (id: string) => `/church3d/types/${id}.glb?v=3`;
 
 export function createTypesViewer(host: HTMLElement): TypesViewer {
   const renderer = new WebGLRenderer({ antialias: true, alpha: true });
@@ -54,19 +36,20 @@ export function createTypesViewer(host: HTMLElement): TypesViewer {
   ground.receiveShadow = true;
   scene.add(ground);
 
-  const texture = (kind: "wall" | "roof"): Texture => {
+  const texture = (kind: StoneKind): Texture => {
     const map = new CanvasTexture(drawStone(kind));
     map.wrapS = map.wrapT = RepeatWrapping;
     map.colorSpace = SRGBColorSpace;
     map.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     return map;
   };
-  const maps = { wall: texture("wall"), roof: texture("roof") };
+  const maps = { wall: texture("wall"), roof: texture("roof"), checker: texture("checker") };
 
   const camera = new PerspectiveCamera(30, 1, 0.5, 400);
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enablePan = false;
   controls.enableZoom = false;
+  controls.zoomToCursor = true;
   controls.rotateSpeed = 0.7;
   controls.minPolarAngle = 0.5;
   controls.maxPolarAngle = Math.PI / 2 - 0.03;
@@ -75,7 +58,8 @@ export function createTypesViewer(host: HTMLElement): TypesViewer {
 
   const loader = new GLTFLoader();
   const ready = new Map<string, Promise<Group>>();
-  let now: Group | null = null, closed = false, frame = 0, visible = true, turn = 0;
+  let now: Group | null = null, shown = "", closed = false, frame = 0, visible = true, turn = 0;
+  let flight: { from: Vector3; eye: Vector3; look: Vector3; at: Vector3; begin: number } | null = null;
 
   const load = (id: string) => {
     const old = ready.get(id);
@@ -86,7 +70,7 @@ export function createTypesViewer(host: HTMLElement): TypesViewer {
         const name = (node.material as MeshStandardMaterial).name || node.name;
         node.geometry = wrapStone(node.geometry as BufferGeometry);
         const material = node.material as MeshStandardMaterial;
-        material.map = /walls|trim|base/u.test(name) ? maps.wall : /roof/u.test(name) ? maps.roof : null;
+        material.map = /checker/u.test(name) ? maps.checker : /walls|tower|trim|base/u.test(name) ? maps.wall : /roof/u.test(name) ? maps.roof : null;
         material.flatShading = true;
         node.castShadow = true;
         node.receiveShadow = true;
@@ -101,25 +85,43 @@ export function createTypesViewer(host: HTMLElement): TypesViewer {
   const render = () => {
     frame = 0;
     if (closed || !visible) return;
-    const moving = controls.update();
+    if (flight) {
+      const t = Math.min(1, Math.max(0, (performance.now() - flight.begin) / 900)), ease = 1 - (1 - t) ** 3;
+      camera.position.lerpVectors(flight.from, flight.eye, ease);
+      controls.target.lerpVectors(flight.look, flight.at, ease);
+      if (t === 1) flight = null;
+    }
+    const moving = controls.update() || flight !== null;
     renderer.render(scene, camera);
     if (controls.autoRotate || moving) request();
   };
   const request = () => { if (!frame && !closed) frame = requestAnimationFrame(render); };
   controls.addEventListener("change", request);
-  const stopAuto = () => { controls.autoRotate = false; };
+  const stopAuto = () => { controls.autoRotate = false; flight = null; };
   renderer.domElement.addEventListener("pointerdown", stopAuto);
 
   const size = new Vector3(20, 20, 20);
-  const frameModel = () => {
+  /** Ամբողջ եկեղեցու տեսքը։ */
+  const whole = () => {
     const v = Math.tan((camera.fov * Math.PI) / 360);
     const across = Math.hypot(size.x, size.z);
-    const distance = Math.max((size.y * 1.08 + across * 0.3) / 2 / v, (across * 1.02) / 2 / (v * camera.aspect)) + across * 0.3;
-    controls.target.set(0, size.y * 0.41, 0);
-    camera.position.copy(controls.target).add(new Vector3(0.62, 0.34, 1).normalize().multiplyScalar(distance));
-    controls.minDistance = distance * 0.4;
+    const distance = Math.max((size.y * 1.02 + across * 0.12) / 2 / v, (across * 1.02) / 2 / (v * camera.aspect)) + across * 0.24;
+    controls.minDistance = distance * 0.12;
     controls.maxDistance = distance * 1.6;
+    const at = new Vector3(0, size.y * 0.41, 0);
+    return { at, eye: at.clone().add(new Vector3(0.62, 0.34, 1).normalize().multiplyScalar(distance)) };
+  };
+  const frameModel = () => {
+    const { eye, at } = whole();
+    flight = null;
+    controls.target.copy(at);
+    camera.position.copy(eye);
     controls.update();
+    request();
+  };
+  const fly = (eye: Vector3, at: Vector3) => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { camera.position.copy(eye); controls.target.copy(at); request(); return; }
+    flight = { from: camera.position.clone(), eye, look: controls.target.clone(), at, begin: performance.now() };
     request();
   };
   const resize = () => {
@@ -136,11 +138,13 @@ export function createTypesViewer(host: HTMLElement): TypesViewer {
 
   return {
     async show(id) {
+      if (id === shown) return;
       const mine = ++turn;
       const model = await load(id);
       if (closed || mine !== turn) return;
       if (now) scene.remove(now);
       now = model;
+      shown = id;
       model.position.set(0, 0, 0);
       const box = new Box3().setFromObject(model);
       box.getSize(size);
@@ -156,8 +160,15 @@ export function createTypesViewer(host: HTMLElement): TypesViewer {
       frameModel();
     },
     setAutoRotate(on) { controls.autoRotate = on; request(); },
-    setFree(on) { controls.enableZoom = on; renderer.domElement.style.touchAction = on ? "none" : "pan-y"; },
-    reset: frameModel,
+    setFree(on) { controls.enableZoom = controls.enablePan = on; renderer.domElement.style.touchAction = on ? "none" : "pan-y"; },
+    look(spot) {
+      const { eye, at } = whole();
+      if (!spot || !now) { fly(eye, at); return; }
+      // Sculta-ի առանցքներից (z՝ վեր) դեպի three.js (y՝ վեր)
+      const to = new Vector3(spot[0], spot[2], -spot[1]).add(now.position);
+      fly(eye.sub(at).multiplyScalar(0.55).add(to), to);
+    },
+    reset: () => { const { eye, at } = whole(); fly(eye, at); },
     dispose() {
       closed = true;
       cancelAnimationFrame(frame);
@@ -169,6 +180,7 @@ export function createTypesViewer(host: HTMLElement): TypesViewer {
       ground.material.dispose();
       maps.wall.dispose();
       maps.roof.dispose();
+      maps.checker.dispose();
       renderer.dispose();
       renderer.domElement.remove();
     },
