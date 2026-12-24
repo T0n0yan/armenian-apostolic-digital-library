@@ -8,13 +8,19 @@
 .v3-find-clear { display: grid; width: 2.25rem; height: 2.25rem; flex: none; place-items: center; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: pointer; }
 .v3-find-shade { position: fixed; inset: 0; z-index: 1; border: 0; padding: 0; background: none; cursor: default; }
 .v3-find > .v3-find-panel { position: absolute; top: calc(100% + .5rem); right: 0; left: 0; z-index: 2; display: grid; align-content: start; gap: .75rem; padding: 1rem; overflow-y: auto; border-width: 1px; border-style: solid; border-radius: var(--radius-card); overscroll-behavior: contain; animation: v3-fade .16s ease-out; user-select: text; -webkit-user-select: text; }
-/* Հեռախոս. դաշտը մենյուի կոճակի կողքին, ապակին տակից նկարում է glass.ts-ը */
+/* Երբ դաշտից վերև ավելի շատ տեղ կա, արդյունքները բացվում են վերև */
+.v3-find[data-up] > .v3-find-panel { top: auto; bottom: calc(100% + .5rem); }
+/* Սլայդերում դաշտը ապակու մեջ է, կոճակների տակ (տեղը՝ layout.ts, find) */
+.v3-front > .v3-find { position: absolute; top: var(--fy); left: var(--fx); z-index: 4; width: var(--fw); }
+.v3-front > .v3-find > form { min-height: var(--fh); }
+/* Հեռախոսում՝ կոճակ, մենյուի կոճակի կողքին */
 .v3-find-button { display: none; }
-[data-upright="true"] .v3-find-button { position: absolute; top: var(--fy); left: var(--fx); display: flex; width: var(--fw); height: var(--fh); align-items: center; gap: .65rem; padding: 0 1.1rem; border: 0; border-radius: 999px; background: none; color: var(--muted); font-size: .9375rem; text-align: left; cursor: pointer; }
+[data-upright="true"] .v3-find-button { position: absolute; top: var(--fy); left: var(--fx); display: flex; width: var(--fw); height: var(--fh); align-items: center; gap: .65rem; padding: 0 1rem; border: 1px solid color-mix(in srgb, var(--gold) 34%, transparent); border-radius: 999px; background: var(--card-bg); color: var(--muted); font-size: .9375rem; text-align: left; cursor: pointer; }
 .v3-find-button svg { flex: none; color: var(--gold-bright); }
 .v3-find-button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.v3-stage:not([data-mode="gl"]) .v3-find-button { background: var(--sheet-bg); }
 [data-upright="true"] .v3-front > .v3-find { display: none; }
 /* Վերևի տողում. կոճակի տեղից բացվում է դաշտը */
 .v3-head > .v3-find { position: absolute; top: 0; right: 0; z-index: 4; width: min(100%, 26rem); animation: v3-fade .18s ease-out; }
 @media (max-height: 520px) and (orientation: landscape) { .v3-front > .v3-find { display: none; } }
+
+/* Ինչ է անում այս ֆայլը. որոնման դաշտի և դրա արդյունքների ոճերը. միացնում է find.tsx-ը։ */

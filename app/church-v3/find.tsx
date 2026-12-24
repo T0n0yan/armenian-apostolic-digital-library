@@ -9,22 +9,30 @@ import "./find.css";
 export function FindField({ onClose }: { onClose?: () => void }) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(Boolean(onClose));
-  /** Որքան տեղ կա դաշտից ներքև (px)։ */
+  /** Որքան տեղ կա արդյունքներին (px)։ */
   const [room, setRoom] = useState(400);
+  /** Արդյունքները բացել դաշտից վերև (սլայդերում դաշտը էկրանի ներքևում է)։ */
+  const [up, setUp] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const close = () => { setOpen(false); setQuery(""); input.current?.blur(); onClose?.(); };
   const pick = (value: string) => { setQuery(value); input.current?.focus(); };
   const show = () => {
     loadChurchIndex().catch(() => null);
-    if (box.current) setRoom(window.innerHeight - box.current.getBoundingClientRect().bottom - 28);
+    if (box.current) {
+      const { top, bottom } = box.current.getBoundingClientRect();
+      const head = box.current.closest(".v3-front")?.querySelector(".v3-head")?.getBoundingClientRect().bottom ?? 0; // «Գրադարան» կոճակը չփակել
+      const [above, below] = [top - head - 16, window.innerHeight - bottom - 28];
+      setUp(above > below);
+      setRoom(Math.max(above, below));
+    }
     setOpen(true);
   };
   const { field, list } = useSearchResults(query, pick, close);
   const inHead = Boolean(onClose);
   useEffect(() => { if (inHead) input.current?.focus({ preventScroll: true }); }, [inHead]);
 
-  return <div className="v3-find" ref={box} data-open={open || undefined} data-free onKeyDown={(event) => { if (event.key === "Escape" && open) { event.stopPropagation(); close(); } }}>
+  return <div className="v3-find" ref={box} data-open={open || undefined} data-up={up || undefined} data-free onKeyDown={(event) => { if (event.key === "Escape" && open) { event.stopPropagation(); close(); } }}>
     {open ? <button type="button" className="v3-find-shade" aria-label="Փակել որոնումը" tabIndex={-1} onClick={close} /> : null}
     <form role="search" className="search-field" onSubmit={(event) => event.preventDefault()}>
       <Search aria-hidden="true" size={18} className="shrink-0 text-gold-bright" />
@@ -44,4 +52,4 @@ export function FindButton({ onClick }: { onClick: () => void }) {
   return <button type="button" className="v3-find-button" onClick={onClick}><Search aria-hidden="true" size={18} /><span>Ի՞նչ եք փնտրում</span></button>;
 }
 
-// Ինչ է անում այս ֆայլը. նոր դիզայնի որոնման դաշտը (սլայդերի տեքստի տակ և վերևի տողում). ուղեղը՝ components/church/search-results.tsx։
+// Ինչ է անում այս ֆայլը. նոր դիզայնի որոնման դաշտը (սլայդերի ապակու մեջ և վերևի տողում). ուղեղը՝ components/church/search-results.tsx։

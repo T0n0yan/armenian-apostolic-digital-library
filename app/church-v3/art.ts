@@ -1,20 +1,20 @@
 // Այն, ինչ 3D շարժիչը ցույց է տալիս՝ պատրաստված որպես պատկեր (նկար և վերնագիր)։
 // Նկարում ենք պրոցեսորով (willReadFrequently). վիդեոքարտի առաջին պատրաստումը հենց դա էր կանգնեցնում անցումները։
 import type { Palette } from "./color";
-import { PICTURE, pictureUnit, titleStyle, type Layout } from "./layout";
+import { PICTURE, titleStyle, type Layout } from "./layout";
 import { paintPicture } from "./placeholder";
 import type { Slide } from "./types";
 
-/** p = նկար, s = վերնագիր։ */
-export type ArtKind = "p" | "s";
+/** p = նկար, d = սլայդի վերնագիր (մեկ տող), s = էջի վերնագիր։ */
+export type ArtKind = "p" | "d" | "s";
 export type ArtId = `${ArtKind}:${string}`;
 export type Art = { image: HTMLCanvasElement; width: number; height: number; pad: number; mask: boolean };
 
 const FONT = '"Noto Serif Armenian", Georgia, serif';
 export const softPen = (canvas: HTMLCanvasElement) => canvas.getContext("2d", { willReadFrequently: true });
 
-export function paintTitle(canvas: HTMLCanvasElement, slide: Slide, layout: Layout, color: string, ratio: number): Art {
-  const { size, width, spacing, lineHeight } = titleStyle(layout, slide.id.includes("/")); // «բաժին/համար»՝ թեմայի էջ
+export function paintTitle(canvas: HTMLCanvasElement, slide: Slide, layout: Layout, color: string, ratio: number, deck = false): Art {
+  const { size, width, spacing, lineHeight } = titleStyle(layout, deck ? "deck" : slide.id.includes("/") ? "topic" : "list"); // «բաժին/համար»՝ թեմայի էջ
   const pen = softPen(canvas)!;
   const font = `700 ${size}px ${FONT}`;
   pen.font = font;
@@ -46,11 +46,12 @@ export function paintTitle(canvas: HTMLCanvasElement, slide: Slide, layout: Layo
 export function paintArt(kind: ArtKind, slide: Slide, layout: Layout, ratio: number, palette: Palette): Art {
   const canvas = document.createElement("canvas");
   if (kind === "p") {
-    const unit = Math.max(layout.plane.width / PICTURE.width, pictureUnit(layout));
-    paintPicture(canvas, slide, unit * PICTURE.width * ratio * 1.1, layout.upright ? PICTURE.tall : PICTURE.height, palette);
+    const { card, hero } = layout;
+    const wide = Math.max(card.width, (card.height / PICTURE.full) * PICTURE.width, hero.width);
+    paintPicture(canvas, slide, wide * ratio * 1.1, PICTURE.full, palette);
     return { image: canvas, width: PICTURE.width, height: PICTURE.height, pad: 0, mask: false };
   }
-  return paintTitle(canvas, slide, layout, "#000", ratio); // միայն ձևն է, գույնը տալիս է շարժիչը
+  return paintTitle(canvas, slide, layout, "#000", ratio, kind === "d"); // միայն ձևն է, գույնը տալիս է շարժիչը
 }
 
 // Ինչ է անում այս ֆայլը. պատրաստում է 3D շարժիչի պատկերները՝ նկար և վերնագիր։

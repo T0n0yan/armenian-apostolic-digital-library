@@ -3,8 +3,8 @@
 import type { Art, ArtId } from "./art";
 import { createGlass, type Glass, type Program } from "./glass";
 import type { Layout } from "./layout";
-import { planeMatrix, type Plane } from "./matrix";
 import { LABEL_FRAGMENT, LABEL_VERTEX, PLANE_FRAGMENT, PLANE_VERTEX } from "./shaders";
+import { planeMatrix, type Plane } from "./surface";
 
 type Rgb = readonly [number, number, number];
 /** `moving`՝ շարժման մեջ է, տեղը կլորացնել պետք չէ (այլապես տառերը կցատկեն կետից կետ)։ */
@@ -46,7 +46,7 @@ export function createRenderer(canvas: HTMLCanvasElement, paint: (id: ArtId) => 
   }
 
   function setup() {
-    const first = build(PLANE_VERTEX, PLANE_FRAGMENT, ["uMatrix", "uSize", "uBend", "uColor", "uAlpha", "uZoom", "uShift", "uLight", "uReach", "uPointer", "uRadius", "uCrop", "uEdge"]);
+    const first = build(PLANE_VERTEX, PLANE_FRAGMENT, ["uMatrix", "uSize", "uBow", "uFit", "uColor", "uAlpha", "uFocus", "uLight", "uReach", "uPointer", "uRadius", "uShade", "uCrop", "uEdge"]);
     const second = build(LABEL_VERTEX, LABEL_FRAGMENT, ["uBox", "uTint", "uAlpha"]);
     if (!first || !second) return false;
     glass = createGlass(gl, build, (COLUMNS + 1) * 2);
@@ -115,21 +115,22 @@ export function createRenderer(canvas: HTMLCanvasElement, paint: (id: ArtId) => 
     if (!list.length) return;
     gl.useProgram(planes.program);
     gl.uniform2f(planes.at.uPointer, frame.pointer[0] * ratio, (layout.height - frame.pointer[1]) * ratio);
-    gl.uniform4f(planes.at.uEdge, ...frame.edge);
     gl.uniform1f(planes.at.uReach, Math.max(canvas.width, canvas.height) * 0.4);
     for (const plane of list) {
       const entry = plane.alpha > 0.003 ? artFor(plane.id) : null;
       if (!entry) continue;
       gl.bindTexture(gl.TEXTURE_2D, entry.texture);
-      gl.uniformMatrix4fv(planes.at.uMatrix, false, planeMatrix(layout, plane));
+      gl.uniformMatrix3fv(planes.at.uMatrix, false, planeMatrix(layout, plane.corners));
       gl.uniform2f(planes.at.uSize, plane.size.width, plane.size.height);
       gl.uniform2f(planes.at.uCrop, plane.crop[0], plane.crop[1]);
       gl.uniform1f(planes.at.uRadius, plane.radius);
-      gl.uniform1f(planes.at.uBend, plane.pose.bend);
+      gl.uniform1f(planes.at.uFocus, (plane.focus - 0.5) * (1 - plane.crop[0]));
+      gl.uniform1f(planes.at.uBow, (plane.bow * 2) / layout.height);
+      gl.uniform1f(planes.at.uFit, plane.fit);
+      gl.uniform1f(planes.at.uShade, plane.shade);
+      gl.uniform4f(planes.at.uEdge, frame.edge[0], frame.edge[1], frame.edge[2], frame.edge[3] * plane.edge);
       gl.uniform1f(planes.at.uColor, plane.color);
       gl.uniform1f(planes.at.uAlpha, plane.alpha);
-      gl.uniform1f(planes.at.uZoom, plane.zoom);
-      gl.uniform1f(planes.at.uShift, plane.float);
       gl.uniform1f(planes.at.uLight, frame.light * plane.lit);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, (COLUMNS + 1) * 2);
     }
@@ -137,11 +138,6 @@ export function createRenderer(canvas: HTMLCanvasElement, paint: (id: ArtId) => 
 
   return {
     setup,
-    /** Տեքստի բարձրությունը առանց լուսանցքի։ */
-    tall(id: ArtId) {
-      const entry = artFor(id);
-      return entry ? entry.art.height - entry.art.pad * 2 : null;
-    },
     /** Քանի՞ նոր պատկեր կարելի է պատրաստել այս կադրում. շարժման մեջ քիչ, որ կադրը չուշանա։ */
     allow(count: number) { budget = count; },
     has: (id: ArtId) => stored.has(id),

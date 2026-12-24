@@ -1,8 +1,8 @@
-// Ապակիները (հեռախոսի տեքստը և որոնումը, բաժինների անունները)՝ WebGL-ով (CSS backdrop-filter-ը շարժման մեջ կտրտվում էր)։
+// Ապակիները (սլայդի տեքստը, բաժինների անունները)՝ WebGL-ով (CSS backdrop-filter-ը շարժման մեջ կտրտվում էր)։
 import type { Layout } from "./layout";
 
 /** `box`՝ տեղը էկրանին (px), `tint`՝ ապակու երանգը և խտությունը, `shine`՝ 1-ը բաց թեմայի եզրն է, փոքրը՝ մութինը։ */
-export type Glass = { box: { left: number; top: number; width: number; height: number }; alpha: number; tint: [number, number, number, number]; shine: number };
+export type Glass = { box: { left: number; top: number; width: number; height: number; round?: number }; alpha: number; tint: [number, number, number, number]; shine: number };
 export type Program = { program: WebGLProgram; at: Record<string, WebGLUniformLocation | null> };
 type Build = (vertex: string, fragment: string, names: string[]) => Program | null;
 
@@ -124,7 +124,7 @@ export function createGlass(gl: WebGLRenderingContext, build: Build, count: numb
       gl.uniform2f(at.uView, width, height);
       for (const { box, tint, shine, alpha } of plates) {
         gl.uniform4f(at.uBox, box.left + box.width / 2 - width / 2, height / 2 - box.top - box.height / 2, box.width, box.height);
-        gl.uniform1f(at.uRound, Math.min(30, box.height / 2));
+        gl.uniform1f(at.uRound, Math.min(box.round ?? 30, box.height / 2));
         gl.uniform4f(at.uTint, ...tint);
         gl.uniform1f(at.uShine, shine);
         gl.uniform1f(at.uAlpha, alpha);

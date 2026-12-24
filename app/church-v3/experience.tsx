@@ -33,7 +33,7 @@ export function Experience({ decks, moments, extras, topic, route }: { decks: De
   if (!sameScreen(route, screen.view)) {
     const view = { ...route, index: arrivalIndex(screen.view, route, saved, decks) };
     setScreen({ view, from: screen.view, turn: screen.turn + 1, leave: { scrolled: screen.view.kind === "read" && window.scrollY >= 8 }, at: window.scrollY });
-    setSaved({ ...saved, [view.deck]: view.index });
+    if (!isPlain(view)) setSaved({ ...saved, [view.deck]: view.index }); // «Ի՞նչ անել»-ից հետ գալիս սլայդը նույնն է մնում
     setNames(false);
   }
 

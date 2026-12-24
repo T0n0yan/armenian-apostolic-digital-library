@@ -1,5 +1,4 @@
 import type { Layout } from "./layout";
-import { titleStyle } from "./layout";
 import { clamp } from "./motion";
 import { wordOf } from "./scene";
 import type { StageState } from "./state";
@@ -45,11 +44,11 @@ export class PageParts {
 
 /** Չափերը CSS-ին, որ HTML-ն ու 3D-ն ճիշտ համընկնեն։ */
 export function placeCss(page: HTMLElement, layout: Layout) {
-  const { width, side, wide, read, top, upright, hero, card, words, panel, dots, names, find, anchor, rest, height } = layout;
-  const title = titleStyle(layout);
-  const css = { "--w": width, "--side": side, "--wide": wide, "--ry": read, "--tw": title.width, "--size": title.size, "--head-end": top, "--anchor": anchor,
-    "--hy": hero.top, "--hw": hero.width, "--hh": hero.height,
-    "--cw": card.width, "--ch": card.height, "--wx": words.left, "--wy": words.top, "--ww": words.width, "--wh": words.height, "--wp": words.left - panel.left, "--mid": height / 2 - rest.y,
+  const { side, wide, read, top, upright, hero, card, words, panel, dots, names, find, titles } = layout;
+  const css = { "--side": side, "--wide": wide, "--ry": read, "--tw": titles.page.width, "--size": titles.page.size, "--deck-size": titles.deck.size, "--head-end": top,
+    "--hy": hero.top, "--hw": hero.width, "--hh": hero.height, "--cx": card.x, "--cy": card.y, "--cw": card.width, "--ch": card.height,
+    "--wx": words.left, "--wy": words.top, "--ww": words.width, "--wh": words.height, "--text": words.text, "--button": words.button, "--act": words.act,
+    "--gx": panel.left, "--gy": panel.top, "--gw": panel.width, "--gh": panel.height, "--round": panel.round,
     "--dots": dots, "--nx": names.left, "--ny": names.top, "--nw": names.width, "--nh": names.height, "--fx": find.left, "--fy": find.top, "--fw": find.width, "--fh": find.height };
   for (const [name, value] of Object.entries(css)) page.style.setProperty(name, `${value}px`);
   page.dataset.upright = String(upright);
