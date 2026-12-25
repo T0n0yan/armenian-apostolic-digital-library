@@ -1,7 +1,8 @@
 /* «Եկեղեցու կառուցվածքը». 3D պատուհան, մասերի շարք, մեկ նկարագրություն։ Ոչինչ չի կպչում և չի ցատկում */
-.v3-structure { display: grid; min-width: 0; gap: .75rem; scroll-margin-top: calc(var(--top) + 5rem); }
+.v3-structure { display: grid; min-width: 0; scroll-margin-top: calc(var(--top) + 5rem); }
 .v3-structure > * { min-width: 0; }
-.v3-structure > [hidden] { margin-top: -.75rem; }
+/* Բացատը միայն երևացող մասերին. թաքնվածները (until-found) էջում են մնում և `gap`-ով դատարկ տեղ կթողնեին */
+.v3-structure > :not([hidden]) ~ :not([hidden]) { margin-top: .75rem; }
 /* Առաջին ընտրությունը՝ դրսից կամ ներսից */
 .v3-sides { display: grid; grid-template-columns: 1fr 1fr; gap: .35rem; padding: .375rem; border-radius: var(--radius-card); }
 .v3-sides button { display: grid; align-content: start; justify-items: start; gap: .15rem .55rem; padding: .7rem .8rem; border: 0; border-radius: var(--radius-button); background: none; color: var(--muted); text-align: left; cursor: pointer; }
