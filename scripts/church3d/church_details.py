@@ -107,6 +107,11 @@ def eaves(c, points, z, edges, gap=0.0):
                 c.solid["trim"].append(f"(box(0.21,0.4,0.32) | rot(0,0,{n(math.degrees(a))}) | move({n(x0 + at * math.cos(a) + 0.05 * math.sin(a))},{n(y0 + at * math.sin(a) - 0.05 * math.cos(a))},{n(z - 0.29)}))")
 
 
+def arch(c, part, x, y, z, a, w, h, thick, out):
+    """Կամարաձև շրջանակ. `w`, `h`՝ ներսի չափը։"""
+    c.solid[part].append(f"({c._slot(x, y, z, a, w + 2 * thick, h + thick, 0.12, front=out)} | cut({c._slot(x, y, z - 1, a, w, h + 1, 0.6, front=1)}))")
+
+
 def bell(c, x, y, z, k=1.0):
     """Զանգ. `z`՝ ներքևի եզրը, `k`՝ չափը (1՝ մեծ, մոտ 1.2 մետր)։"""
     profile = [(0.0, 1.16), (0.2, 1.14), (0.3, 1.04), (0.36, 0.78), (0.44, 0.45), (0.56, 0.2), (0.7, 0.05), (0.72, 0.0), (0.6, 0.0), (0.0, 0.3)]
@@ -115,4 +120,4 @@ def bell(c, x, y, z, k=1.0):
     c.solid["bell"].append(f"cyl({n(0.05 * k)},{n(0.5 * k)},segs=8,at={p3(x, y, z + 0.12 * k)})")
     c.solid["bell"].append(f"sphere({n(0.12 * k)},segs=10,rings=6,at={p3(x, y, z - 0.08 * k)})")
 
-# Ինչ է անում այս ֆայլը. ընդհանուր մանրամասներ. օգտագործում են narekatsi.py-ը, hripsime.py-ը, gayane.py-ը և mastara.py-ը։
+# Ինչ է անում այս ֆայլը. ընդհանուր մանրամասներ. օգտագործում են narekatsi.py-ը, hripsime.py-ը, gayane.py-ը, mastara.py-ը և surb_khach.py-ը։
