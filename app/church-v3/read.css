@@ -44,15 +44,25 @@ ul.v3-ol { list-style: disc; }
 }
 
 /* Էջի վերջի տողը։ Տակը բոլոր էկրաններում՝ մենյուի կոճակի տեղը (62px), որ կոճակը տողի վրա չընկնի */
-.v3-end { display: flex; align-items: center; gap: .5rem; margin: 1.5rem var(--side) calc(2 * (var(--tg-inset-bottom, 0px) + 12px) + 62px); }
-.v3-end-round, .v3-end-next { min-height: 2.75rem; border: 1px solid var(--card-edge); border-radius: 999px; background: var(--card-bg); color: var(--gold-bright); text-decoration: none; transition: border-color .2s; }
+.v3-end { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 1rem .5rem; margin: 1.5rem var(--side) calc(2 * (var(--tg-inset-bottom, 0px) + 12px) + 62px); }
+.v3-end > div { display: flex; min-width: 0; align-items: center; gap: .5rem; }
+.v3-end .v3-source { grid-area: 1 / 1 / auto / -1; text-align: center; text-wrap: balance; }
+.v3-end-round, .v3-end-go { min-height: 2.75rem; border: 1px solid var(--card-edge); border-radius: 999px; background: var(--card-bg); color: var(--gold-bright); text-decoration: none; transition: border-color .2s; }
 .v3-end-round { display: grid; width: 2.75rem; flex: none; place-items: center; padding: 0; }
-.v3-end-next { position: relative; display: flex; min-width: 0; align-items: center; gap: .6rem; margin-left: auto; overflow: hidden; padding: 0 1rem; }
-.v3-end-next small { flex: none; color: var(--muted); font-size: .8125rem; }
-.v3-end-next strong { overflow: hidden; min-width: 0; color: var(--ink); font-family: var(--font-noto); font-size: .9375rem; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
-.v3-end-next svg { flex: none; transition: transform .2s ease-in-out; }
+.v3-end-go { position: relative; display: flex; min-width: 0; align-items: center; gap: .6rem; overflow: hidden; padding: 0 1rem; }
+.v3-end-next { justify-self: end; max-width: 100%; }
+.v3-end-go small { flex: none; color: var(--muted); font-size: .8125rem; }
+.v3-end-go strong { overflow: hidden; min-width: 0; color: var(--ink); font-family: var(--font-noto); font-size: .9375rem; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.v3-end-go svg { flex: none; transition: transform .2s ease-in-out; }
 .v3-end .v3-push { position: absolute; inset: auto 0 0; height: 3px; background: var(--gold); transform: scaleX(var(--push, 0)); transform-origin: 0 50%; transition: transform .2s ease-out; }
 @media (max-width: 559px) { .v3-end-next small { display: none; } }
-@media (hover: hover) { .v3-end > :hover { border-color: var(--gold); } .v3-end-next:hover svg { transform: translateX(4px); } }
+/* Հեռախոսում նախորդը միայն սլաքն է, համակարգչում՝ բառով և անունով, իսկ աղբյուրը՝ նույն տողի ճիշտ մեջտեղում */
+@media (max-width: 959px) { .v3-end-before { width: 2.75rem; flex: none; justify-content: center; padding: 0; } .v3-end-before > :not(svg) { display: none; } }
+@media (min-width: 960px) {
+  .v3-end { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+  .v3-end .v3-source { grid-area: 1 / 2; max-width: 22rem; }
+  .v3-end-next { grid-column: 3; }
+}
+@media (hover: hover) { .v3-end-go:hover, .v3-end-round:hover { border-color: var(--gold); } .v3-end-next:hover svg { transform: translateX(4px); } .v3-end-before:hover svg { transform: translateX(-4px); } }
 
 /* Ինչ է անում այս ֆայլը. թեմայի էջի տեսքը (վերնագիր, տեքստ, վերջի տողը). կանչում է reading.tsx-ը։ */

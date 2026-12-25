@@ -12,6 +12,25 @@ the file list (`docs/architecture/files.md`: URL, who uses it, tables, schedule,
 The «Քարտեզ» chat owns deepening the map (`docs/work/architecture.md`).
 **Design rules** (radius scale, surfaces, fields, button groups): `docs/DESIGN.md` — follow them for any UI change.
 
+## Faith content: the strictest rule here (owner's decision, 2026-12-25, permanent)
+
+This site speaks about faith on behalf of the Church. One careless sentence misleads believers and makes the
+owner recheck everything. This applies to every chat, every lane and every branch, before anything else.
+- **Never invent, complete, soften, shorten or reword** church content (canons, sacraments, prayers, Scripture,
+  feasts, fasting, clergy, answers) on your own. Every statement comes from the owner's words, the priest's
+  answers or a named source you have really read. Not sure or no source → don't write it, ask the owner.
+- **Order of authority:** the priest's answers and the owner's words first, then official Church sources, then
+  books. If a book or site disagrees with the priest, the priest's answer stands; tell the owner about the conflict.
+- The priest's answers, word for word: `docs/content/priest-questions-2026-12-15.md` (until the section ships:
+  `git show origin/feat/church-design:docs/content/priest-questions-2026-12-15.md`). Read it before touching any
+  church text. New answers from the owner are saved there **verbatim** first, then put on the site.
+- **One answer lives in many places.** After any correction search the whole site for the same subject (guides,
+  questions, situations, etiquette, `content_edits`, search texts) and fix every place, not only the one you found.
+- Before changing any church text, even one word, show the owner old → new and wait for a clear yes. A design or
+  refactor task never changes wording. Never write texts straight into a remote database: only by migration, so
+  there is always a trace.
+- When done, open the deployed pages, read the result in full, and tell the owner exactly which sentences changed.
+
 ## Talking to the owner
 
 - Write **everything the owner sees in Armenian**: replies, next-step boxes, buttons, captions.
