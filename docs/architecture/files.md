@@ -1,6 +1,6 @@
 ## Ֆայլերի ցուցակ
 
-Կայքի բոլոր 1075 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
+Կայքի բոլոր 1071 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
 
 > Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 268։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
 
@@ -238,7 +238,7 @@
 - **`app/data/visitors.server.ts`** — Իրական այցելուների (օրերով) և ռոբոտների էջերի գրառումն ու թվերը։ Օգտագործում են (3)՝ `data/presence.server.ts`, `routes/presence.ts`, `workers/app.ts`. Աղյուսակներ՝ `bot_hits`, `visitor_days`։
 - **`app/data/web-push.server.ts`** — Բրաուզերի ծանուցումներ ուղարկելը (Web Push, գաղտնագրումով)։ Օգտագործում են (4)՝ `data/reminders/send.server.ts`, `data/sunday-notify.server.ts`, `workers/chat-room/notify.ts`, `workers/clock.ts`. Թեստ՝ `tests/web-push.test.ts`։
 
-### Էկրանի մասեր (app/components) · 132
+### Էկրանի մասեր (app/components) · 128
 
 - **`app/components/admin-rights-dialog.tsx`** — Ադմինի իրավունքների ընտրության պատուհանը։ Օգտագործում են (1)՝ `routes/admin.tsx`։
 - **`app/components/answer-extras.tsx`** — Պատասխանի տակի հղումները և տեսանյութը («Հարց ու պատասխան»)։ Օգտագործում են (2)՝ `church-v3/asks.tsx`, `components/guide-parts.tsx`։
@@ -276,8 +276,6 @@
 - **`app/components/guide-parts.tsx`** — Ուղեցույցի մասերը (բլոկներ, նախորդ/հաջորդ)։ Օգտագործում են (4)՝ `church-v3/sections.tsx`, `church-v3/topics.tsx`, `components/church/situation-steps.tsx`, `routes/church-guide.tsx`։
 - **`app/components/help-video-sheet.tsx`** — Օգնության տեսանյութի պատուհանը։ Օգտագործում են (2)՝ `routes/admin-help.tsx`, `routes/help.tsx`։
 - **`app/components/highlight-layer.tsx`** — Տեքստում նշումները ցույց տալը և նոր նշում անելը։ Օգտագործում են (1)՝ `root.tsx`։
-- **`app/components/highlight-layer.tsx`** — Տեքստում նշումները ցույց տալը և նոր նշում անելը։ Օգտագործում են (1)՝ `root.tsx`։
-- **`app/components/highlight-layer.tsx`** — Տեքստում նշումները ցույց տալը և նոր նշում անելը։ Օգտագործում են (1)՝ `root.tsx`։
 - **`app/components/highlight-sheet.tsx`** — Նշման պատուհանը (պահել խոսքը, հարց տալ)։ Օգտագործում են (2)՝ `components/highlight-layer.tsx`, `components/notes-panel.tsx`։
 - **`app/components/home-title.tsx`** — Գլխավոր էջի վերնագիրը և կնիքը։ Օգտագործում են (2)՝ `components/page-skeleton.tsx`, `routes/home.tsx`։
 - **`app/components/infinite-load-controls.tsx`** — «Բեռնել ավելին» և ոլորելիս ավտոմատ բեռնում։ Օգտագործում են (2)՝ `routes/category.tsx`, `routes/search.tsx`։
@@ -293,8 +291,6 @@
 - **`app/components/my-year-links.tsx`** — «Իմ ամիսը / Իմ տարին» հղումները։ Օգտագործում են (1)՝ `routes/saved.tsx`։
 - **`app/components/navigation-progress.tsx`** — Էջից էջ անցնելիս վերևի գիծը և կմախքը։ Օգտագործում են (1)՝ `root.tsx`։
 - **`app/components/notes-panel.tsx`** — «Իմ նշումները» ներդիրը։ Օգտագործում են (1)՝ `routes/saved.tsx`։
-- **`app/components/offline-bar.tsx`** — «Համացանց չկա» գոտին։ Օգտագործում են (1)՝ `root.tsx`։
-- **`app/components/offline-bar.tsx`** — «Համացանց չկա» գոտին։ Օգտագործում են (1)՝ `root.tsx`։
 - **`app/components/offline-bar.tsx`** — «Համացանց չկա» գոտին։ Օգտագործում են (1)՝ `root.tsx`։
 - **`app/components/page-find.tsx`** — Էջի ներսում որոնում (ցանկը նեղացնում է)։ Օգտագործում են (1)՝ `components/page-layout.tsx`։
 - **`app/components/page-layout.tsx`** — Էջի ընդհանուր շրջանակ, վերնագիր, դատարկ վիճակ։ Օգտագործում են (41)՝ `church-v3/find.tsx`, `components/error-page.tsx`, `components/page-skeleton.tsx`, `components/section-header.tsx` և ևս 37։

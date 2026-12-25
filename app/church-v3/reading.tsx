@@ -7,7 +7,7 @@ import { Ending } from "./ending";
 import { ReadHead, slideOf, type Go } from "./parts";
 import type { Find } from "./use-find";
 import { useAnchor, useTopic } from "./topic";
-import { hasGallery, TopicText } from "./topics";
+import { hasGallery, sourceOf, TopicText } from "./topics";
 import type { Decks, View } from "./types";
 import "./read.css";
 
@@ -45,7 +45,7 @@ export function Reading({ view, decks, go, find, leaving, late }: Props) {
           : topic === null ? <p>Այս էջի տեքստը դեռ պատրաստ չէ։</p>
             : topic ? <TopicText topic={topic} slide={slide} /> : <div aria-busy="true"><Lines rows={9} /></div>}
       </article>
-      <Ending view={view} decks={decks} go={go} share={topic && topic !== "error" && hasGallery(topic) ? null : slide.to} />
+      <Ending view={view} decks={decks} go={go} share={topic && topic !== "error" && hasGallery(topic) ? null : slide.to} source={topic && topic !== "error" ? sourceOf(topic) : ""} />
     </> : <div className="v3-body" />}
   </div>;
 }
