@@ -7,6 +7,7 @@ from church_kit import Church, n, p3, rad, rect
 from churches_own import etchmiadzin
 from gayane import gayane
 from hripsime import hripsime
+from mastara import mastara
 from narekatsi import narekatsi
 from slim import slim
 
@@ -14,32 +15,6 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "../../app/church3d/models")
 CLI = os.environ.get("SCULTA", "/home/claude/sculta/node_modules/sculta-3d/bin/sculta.mjs")
 WORK = os.environ.get("SCULTA_WORK", "/tmp/church-types")
-
-
-def mastara():
-    c = Church((0.57, 0.31, 0.24), (0.42, 0.25, 0.21), roof=(0.40, 0.31, 0.27))
-    s = 13.4
-    half = s / 2
-    c.steps(rect(0, 0, s + 3.4, s + 3.4), 2)
-    c.box("walls", 0, 0, s, s, 0, 11.8)
-    c.box("trim", 0, 0, s + 0.4, s + 0.4, 11.5, 11.9)
-    c.solid["roof"].append(f"(cone({n((s + 0.8) / math.sqrt(2))},7.4,1.5,segs=4) | rot(0,0,45) | move(0,0,{n(11.9 + 0.75)}))")
-    for a in (0, 90, 180, -90):
-        ux, uy = math.cos(rad(a)), math.sin(rad(a))
-        pts = [(half - 0.5, -3.7), (half + 1.2, -3.7), (half + 3.3, -1.6), (half + 3.3, 1.6), (half + 1.2, 3.7), (half - 0.5, 3.7)]
-        c.prism("walls", [(x * ux - y * uy, x * uy + y * ux) for x, y in pts], 0, 8)
-        c.prism("trim", [((x + (0.3 if x > half else 0)) * ux - y * 1.07 * uy, (x + (0.3 if x > half else 0)) * uy + y * 1.07 * ux) for x, y in pts], 7.7, 8.1)
-        c.solid["roof"].append(f"(cone(4.4,0.5,2.4,segs=12) | move({n((half - 0.2) * ux)},{n((half - 0.2) * uy)},{n(8.1 + 1.15)}))")
-        c.window((half + 3.3) * ux, (half + 3.3) * uy, 3.6, a, 0.9, 2.3)
-        for k in (-1, 1):
-            c.window(half * ux - 4.95 * k * uy, half * uy + 4.95 * k * ux, 4.2, a, 0.7, 1.9)
-    c.door(-0.0, -half - 3.3, -90, 1.6, 2.8)
-    c.drum("walls", 6.9, 8, 12, 17)
-    c.drum("trim", 7.2, 8, 16.7, 17.15)
-    c.facets(6.9, 8, 13.4, 1.0, 2.3)
-    c.cone("roof", 7.6, 8, 17.1, 4.6)
-    c.cross(0, 0, 21.7)
-    return c
 
 
 def zvartnots():

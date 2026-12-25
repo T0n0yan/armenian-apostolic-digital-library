@@ -1,7 +1,7 @@
 """Մանրամասներ, որ կրկնվում են լուսանկարներից կառուցված եկեղեցիներում՝ քարե ճակտոն՝ բարակ տանիքով, հոնք պատուհանի վրա, խաչքար։"""
 import math
 
-from church_kit import n, rad
+from church_kit import n, p3, rad
 
 
 def shape(points):
@@ -79,4 +79,40 @@ def khachkar_cross(h):
     m = h * 0.62
     return [(-f, 0), (f, 0), (t, h * 0.14), (t, m - t), (w - h * 0.1, m - t), (w, m - f), (w, m + f), (w - h * 0.1, m + t), (t, m + t), (t, h * 0.88), (f, h), (-f, h), (-t, h * 0.88), (-t, m + t), (-w + h * 0.1, m + t), (-w, m + f), (-w, m - f), (-w + h * 0.1, m - t), (-t, m - t), (-t, h * 0.14)]
 
-# Ինչ է անում այս ֆայլը. ընդհանուր մանրամասներ. օգտագործում են narekatsi.py-ը, hripsime.py-ը և gayane.py-ը։
+
+def grow(points, d):
+    """Ուռուցիկ ուրվագիծը՝ ամեն կողմից `d` մետր լայնացրած։"""
+    out = []
+    for i, (x, y) in enumerate(points):
+        sides = []
+        for (ax, ay), (bx, by) in ((points[i - 1], (x, y)), ((x, y), points[(i + 1) % len(points)])):
+            long = math.hypot(bx - ax, by - ay)
+            sides.append(((by - ay) / long, (ax - bx) / long))  # կողի դրսի ուղղությունը
+        (px, py), (qx, qy) = sides
+        k = d / (1 + px * qx + py * qy)
+        out.append((x + k * (px + qx), y + k * (py + qy)))
+    return out
+
+
+def eaves(c, points, z, edges, gap=0.0):
+    """Ատամնավոր քիվ՝ վերևի եզրը `z`. ատամները միայն `edges` կողերին են, `gap`՝ կողի մեջտեղում թողնել դատարկ (կես լայնությունը)։"""
+    c.prism("trim", grow(points, 0.34), z - 0.15, z)
+    c.prism("eave", grow(points, 0.07), z - 0.44, z - 0.13)
+    c.prism("trim", grow(points, 0.11), z - 0.52, z - 0.42)
+    for i in edges:
+        (x0, y0), (x1, y1) = points[i], points[(i + 1) % len(points)]
+        long, a = math.hypot(x1 - x0, y1 - y0), math.atan2(y1 - y0, x1 - x0)
+        for at in spread(0.1, long - 0.1, 0.42):
+            if abs(at - long / 2) >= gap:
+                c.solid["trim"].append(f"(box(0.21,0.4,0.32) | rot(0,0,{n(math.degrees(a))}) | move({n(x0 + at * math.cos(a) + 0.05 * math.sin(a))},{n(y0 + at * math.sin(a) - 0.05 * math.cos(a))},{n(z - 0.29)}))")
+
+
+def bell(c, x, y, z, k=1.0):
+    """Զանգ. `z`՝ ներքևի եզրը, `k`՝ չափը (1՝ մեծ, մոտ 1.2 մետր)։"""
+    profile = [(0.0, 1.16), (0.2, 1.14), (0.3, 1.04), (0.36, 0.78), (0.44, 0.45), (0.56, 0.2), (0.7, 0.05), (0.72, 0.0), (0.6, 0.0), (0.0, 0.3)]
+    c.solid["bell"].append(f"(revolve([{','.join(f'({n(r * k)},{n(h * k)})' for r, h in reversed(profile))}],segs=20) | move({n(x)},{n(y)},{n(z)}))")
+    c.solid["bell"].append(f"cyl({n(0.07 * k)},{n(0.5 * k)},segs=8,at={p3(x, y, z + 1.2 * k)})")
+    c.solid["bell"].append(f"cyl({n(0.05 * k)},{n(0.5 * k)},segs=8,at={p3(x, y, z + 0.12 * k)})")
+    c.solid["bell"].append(f"sphere({n(0.12 * k)},segs=10,rings=6,at={p3(x, y, z - 0.08 * k)})")
+
+# Ինչ է անում այս ֆայլը. ընդհանուր մանրամասներ. օգտագործում են narekatsi.py-ը, hripsime.py-ը, gayane.py-ը և mastara.py-ը։
