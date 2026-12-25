@@ -4,7 +4,7 @@
 import math, os, subprocess, sys
 
 from church_kit import Church, n, p3, rad, rect
-from churches_own import etchmiadzin
+from etchmiadzin import etchmiadzin
 from gayane import gayane
 from hripsime import hripsime
 from mastara import mastara
@@ -67,7 +67,7 @@ if __name__ == "__main__":
     for key, job in [(key, make(key)) for key in keys]:
         text, _ = job.communicate(timeout=100)
         if job.returncode == 0:
-            slim(os.path.join(OUT, key + ".glb"))
+            slim(os.path.join(OUT, key + ".glb"), fresh=True)
         print(f"== {key} [{job.returncode}] {os.path.getsize(os.path.join(OUT, key + '.glb')) // 1024 if os.path.exists(os.path.join(OUT, key + '.glb')) else 0} KB\n{text[-700:]}")
 
 # Ինչ է անում այս ֆայլը. կառուցում է իրական եկեղեցու դրսի մոդելը. արդյունքը բացում է app/church3d/types-stage.tsx-ը։

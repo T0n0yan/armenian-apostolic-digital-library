@@ -61,11 +61,11 @@ class Church:
         if wall:  # ճակտոնի պատը երևում է տանիքի տակից
             self.solid[wall].append(f"(extrude2d([({n(-width / 2)},-0.3),({n(width / 2)},-0.3),({n(width / 2)},0.02),(0,{n(rise + 0.02)}),({n(-width / 2)},0.02)],{n(-length / 2 - over * 0.55)},{n(length / 2 + over * 0.55)}) | rot(90,0,0){turn} | move({n(cx)},{n(cy)},{n(z0)}))")
 
-    def cross(self, cx, cy, z, size=1.6):
+    def cross(self, cx, cy, z, size=1.6, segs=10):
         t = size * 0.11
         self.box("cross", cx, cy, t, t, z - 0.4, z + size)
         self.box("cross", cx, cy, size * 0.62, t * 0.95, z + size * 0.56, z + size * 0.56 + t)
-        self.solid["cross"].append(f"sphere({n(size * 0.13)},segs=10,rings=6,at={p3(cx, cy, z)})")
+        self.solid["cross"].append(f"sphere({n(size * 0.13)},segs={segs},rings={segs * 3 // 5},at={p3(cx, cy, z)})")
 
     # ---------- բացվածքներ. `a`՝ որ կողմ է նայում պատը (աստիճան, 0՝ հարավ, 90՝ արևելք, 180՝ հյուսիս, -90՝ արևմուտք) ----------
     def _slot(self, x, y, z, a, w, h, depth, arch=True, front=0.6):
@@ -123,9 +123,9 @@ class Church:
             if (i - first) % every == 0:
                 self.window(x, y, z, a, w, h, not blind, part)
 
-    def columns(self, cx, cy, r, count, z0, z1, cr=0.16, part="trim", turn=0):
+    def columns(self, cx, cy, r, count, z0, z1, cr=0.16, part="trim", turn=0, segs=10):
         at = ",".join(p3(cx + r * math.cos(rad(turn + 360 * i / count)), cy + r * math.sin(rad(turn + 360 * i / count)), (z0 + z1) / 2) for i in range(count))
-        self.solid[part].append(f"cyl({n(cr)},{n(z1 - z0)},segs=10,at=[{at}])")
+        self.solid[part].append(f"cyl({n(cr)},{n(z1 - z0)},segs={segs},at=[{at}])")
 
     def belfry(self, cx, cy, z, r=1.3, count=6, h=2.4, cap=2.2):
         self.drum("trim", r * 1.12, count * 2, z - 0.5, z + 0.35, cx, cy)
@@ -156,4 +156,4 @@ class Church:
 def rect(cx, cy, sx, sy):
     return lambda d: [(cx - sx / 2 - d, cy - sy / 2 - d), (cx + sx / 2 + d, cy - sy / 2 - d), (cx + sx / 2 + d, cy + sy / 2 + d), (cx - sx / 2 - d, cy + sy / 2 + d)]
 
-# Ինչ է անում այս ֆայլը. Sculta-ի սցենար գրող «Church» դասը. օգտագործում են churches.py-ը, churches_own.py-ը, narekatsi.py-ը և hripsime.py-ը։
+# Ինչ է անում այս ֆայլը. Sculta-ի սցենար գրող «Church» դասը. օգտագործում են churches.py-ը և բոլոր եկեղեցիների ֆայլերը։

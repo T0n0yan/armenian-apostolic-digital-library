@@ -25,7 +25,7 @@ def pitched(c, half, eave, rise, start, end, axis="y", mid=0.0, over=0.4, out=0.
         z = eave + rise - slope * w
         for s in (-1, 1):  # երկու թեք սալ, որ կատարին իրար ծածկում են
             pts = [(mid - s * 0.05, eave + rise + low), (mid + s * w, z + low), (mid + s * w, z + high), (mid - s * 0.05, eave + rise + high)]
-            yield pts if s < 0 else pts
+            yield pts
     for pts in chevron(k + over, -0.02, thick):
         along(c, roof, order(pts), start - out, end + out, axis)
     if ribs:
@@ -112,12 +112,18 @@ def arch(c, part, x, y, z, a, w, h, thick, out):
     c.solid[part].append(f"({c._slot(x, y, z, a, w + 2 * thick, h + thick, 0.12, front=out)} | cut({c._slot(x, y, z - 1, a, w, h + 1, 0.6, front=1)}))")
 
 
-def bell(c, x, y, z, k=1.0):
+def band(c, part, x, y, z, a, w, thick, out, step=30):
+    """Կիսաշրջան կամարի շրջանակը՝ `arch`-ից թեթև. z՝ կամարի սկիզբը, `w`՝ ներսի լայնությունը, `step`՝ քանի աստիճանը մեկ կետ։"""
+    half = lambda r: [(r * math.cos(rad(k)), r * math.sin(rad(k))) for k in [step * i for i in range(round(180 / step) + 1)]]
+    front(c, part, half(w / 2 + thick) + half(w / 2)[::-1], x, y, z, a, out)
+
+
+def bell(c, x, y, z, k=1.0, segs=20):
     """Զանգ. `z`՝ ներքևի եզրը, `k`՝ չափը (1՝ մեծ, մոտ 1.2 մետր)։"""
     profile = [(0.0, 1.16), (0.2, 1.14), (0.3, 1.04), (0.36, 0.78), (0.44, 0.45), (0.56, 0.2), (0.7, 0.05), (0.72, 0.0), (0.6, 0.0), (0.0, 0.3)]
-    c.solid["bell"].append(f"(revolve([{','.join(f'({n(r * k)},{n(h * k)})' for r, h in reversed(profile))}],segs=20) | move({n(x)},{n(y)},{n(z)}))")
+    c.solid["bell"].append(f"(revolve([{','.join(f'({n(r * k)},{n(h * k)})' for r, h in reversed(profile))}],segs={segs}) | move({n(x)},{n(y)},{n(z)}))")
     c.solid["bell"].append(f"cyl({n(0.07 * k)},{n(0.5 * k)},segs=8,at={p3(x, y, z + 1.2 * k)})")
     c.solid["bell"].append(f"cyl({n(0.05 * k)},{n(0.5 * k)},segs=8,at={p3(x, y, z + 0.12 * k)})")
     c.solid["bell"].append(f"sphere({n(0.12 * k)},segs=10,rings=6,at={p3(x, y, z - 0.08 * k)})")
 
-# Ինչ է անում այս ֆայլը. ընդհանուր մանրամասներ. օգտագործում են narekatsi.py-ը, hripsime.py-ը, gayane.py-ը, mastara.py-ը և surb_khach.py-ը։
+# Ինչ է անում այս ֆայլը. ընդհանուր մանրամասներ. օգտագործում են narekatsi.py-ը, hripsime.py-ը, gayane.py-ը, mastara.py-ը, surb_khach.py-ը, tsitsernavank.py-ը և etchmiadzin.py-ը։
