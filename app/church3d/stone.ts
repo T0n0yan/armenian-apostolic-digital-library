@@ -1,11 +1,11 @@
 import type { BufferGeometry } from "three";
 
-/** `mixed`՝ մեկ-մեկ մուգ քարերով (Հռիփսիմե, Գայանե), `patch`՝ շատ մեղմ «շախմատ», նարնջագույն և մուգ տուֆ (Նարեկացի, Արմավիր), `tuff`՝ շագանակագույն, կարմիր և մուգ քարեր (Մաստարա), `basalt`՝ սևացած բազալտ (Ապարան), `tile`՝ կղմինդր։ */
-export type StoneKind = "wall" | "roof" | "mixed" | "patch" | "tuff" | "basalt" | "tile";
+/** `mixed`՝ մեկ-մեկ մուգ քարերով (Հռիփսիմե, Գայանե), `patch`՝ շատ մեղմ «շախմատ», նարնջագույն և մուգ տուֆ (Նարեկացի, Արմավիր), `tuff`՝ շագանակագույն, կարմիր և մուգ քարեր (Մաստարա), `basalt`՝ սևացած բազալտ (Ապարան), `aged`՝ մեղմ խառը հին քարեր (Մայր Տաճար), `tile`՝ կղմինդր, `knot`՝ հյուսկեն քանդակազարդ գոտի (Մայր Տաճար)։ */
+export type StoneKind = "wall" | "roof" | "mixed" | "patch" | "tuff" | "basalt" | "aged" | "tile" | "knot";
 
 /** Մոդելի մասի անունից (scripts/church3d) նրա քարաշարը, կամ null՝ հարթ գույն։ */
 export function stoneOf(name: string): StoneKind | null {
-  for (const kind of ["mixed", "patch", "tuff", "basalt", "tile"] as const) if (name.startsWith(kind)) return kind;
+  for (const kind of ["mixed", "patch", "tuff", "basalt", "aged", "tile", "knot"] as const) if (name.startsWith(kind)) return kind;
   return /walls|tower|trim|base|portal/u.test(name) ? "wall" : /roof/u.test(name) ? "roof" : null;
 }
 
@@ -36,6 +36,7 @@ const TINTS: Partial<Record<StoneKind, readonly (readonly [number, Tint])[]>> = 
   patch: [[0.36, [0.84, 0.89, 0.93]], [1, [1, 1, 1]]],
   tuff: [[0.2, [0.9, 0.71, 0.65]], [0.36, [0.7, 0.72, 0.75]], [0.5, [1, 0.99, 0.94]], [1, [0.86, 0.84, 0.83]]],
   basalt: [[0.36, [0.62, 0.62, 0.64]], [0.41, [1, 0.8, 0.62]], [0.68, [1, 0.98, 0.94]], [1, [0.77, 0.75, 0.73]]],
+  aged: [[0.2, [0.76, 0.76, 0.78]], [0.3, [1, 0.87, 0.79]], [0.58, [1, 0.98, 0.95]], [1, [0.9, 0.88, 0.86]]],
 };
 
 /** Կղմինդրը՝ կիսակլոր շարքեր, ամեն շարքի ներքևում՝ ստվեր։ */
@@ -52,6 +53,27 @@ function drawTile(ctx: CanvasRenderingContext2D, full: number, next: () => numbe
   }
 }
 
+/** Հյուսկեն քանդակ՝ իրար վրայով անցնող ալիքաձև շերտեր մուգ խորքի վրա։ */
+function drawKnot(ctx: CanvasRenderingContext2D, full: number) {
+  const cell = full / 16;
+  ctx.fillStyle = "#b3a499";
+  ctx.fillRect(0, 0, full, full);
+  for (let row = 0; row < 16; row++) for (let k = -1; k < 17; k++) {
+    const middle = (row + 0.5) * cell, from = k * cell;
+    // Ամեն խաչումի վրա հերթով մեկն է վերևում
+    for (const turn of k % 2 ? [1, -1] : [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(from, middle - turn * cell * 0.36);
+      ctx.bezierCurveTo(from + cell * 0.45, middle - turn * cell * 0.36, from + cell * 0.55, middle + turn * cell * 0.36, from + cell, middle + turn * cell * 0.36);
+      for (const [width, color] of [[0.36, "#978980"], [0.24, "#ece5df"], [0.08, "#f8f4f0"]] as const) {
+        ctx.lineWidth = cell * width;
+        ctx.strokeStyle = color;
+        ctx.stroke();
+      }
+    }
+  }
+}
+
 /** Քարաշարի (պատ) և սալածածկի (տանիք) նկարը՝ բաց գույնով. իսկական գույնը տալիս է մոդելը։ `repeat`՝ խառը քարերի նկարը երկու անգամ մեծ կտոր է, որ կրկնությունը չերևա։ */
 export function drawStone(kind: StoneKind) {
   const tints = TINTS[kind];
@@ -62,7 +84,10 @@ export function drawStone(kind: StoneKind) {
   // Նույն նկարը ամեն անգամ՝ պարզ կեղծ պատահական թվերով
   let seed = kind === "roof" ? 19 : 7;
   const next = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  if (kind === "tile") { drawTile(ctx, full, next); return { canvas, repeat: 1 }; }
+  if (kind === "tile" || kind === "knot") {
+    if (kind === "tile") drawTile(ctx, full, next); else drawKnot(ctx, full);
+    return { canvas, repeat: 1 };
+  }
   const tall = kind === "roof" ? 51.2 : 64, wide = kind === "roof" ? 64 : 128;
   ctx.fillStyle = kind === "roof" ? "#a49a94" : "#b9ada4";
   ctx.fillRect(0, 0, full, full);

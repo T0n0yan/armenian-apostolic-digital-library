@@ -15,7 +15,7 @@ export type ChurchType = {
 
 /** Դրսի տեսքերը։ Նոր եկեղեցի ավելացնելը՝ մեկ տող այստեղ և մեկ GLB (scripts/church3d)։ */
 export const CHURCH_TYPES: readonly ChurchType[] = [
-  { id: "etchmiadzin", name: "Մայր Տաճար", word: "Մայր Տաճար", outside: { dome: [0, 0, 23], belfry: [0, -18.1, 15] } },
+  { id: "etchmiadzin", name: "Մայր Տաճար", word: "Մայր Տաճար", outside: { dome: [0, 0, 20], belfry: [0, -17.3, 15] } },
   { id: "narekatsi", name: "Սուրբ Գրիգոր Նարեկացի", where: "Արմավիր", word: "Բազիլիկ՝", outside: { belfry: [10.1, 0, 9.5] } },
   { id: "surb-khach", name: "Սուրբ Խաչ", where: "Ապարան", word: "Բազիլիկ՝", outside: {} },
   { id: "tsitsernavank", name: "Ծիծեռնավանք", where: "Քաշաթաղ", word: "Եռաստիճան տանիքով", outside: { belfry: [0, 9.5, 13] } },
