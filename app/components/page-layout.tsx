@@ -147,7 +147,7 @@ export function ExpandingSearch({open, onOpen, label = "Որոնում", childre
         observer.observe(row);
         return () => observer.disconnect();
     }, [open]);
-    return (<div ref={box} className={`header-search ${open ? "is-open" : ""} ${open && !rowVisible ? "is-floating" : ""}`}>
+    return (<div ref={box} className={`header-search ${open ? "is-open" : ""} ${open && !rowVisible ? "is-floating water-glass" : ""}`}>
         <button type="button" className="hs-toggle" onClick={onOpen} aria-label={label} title={label} aria-expanded={open} tabIndex={open ? -1 : 0}>
             <Search aria-hidden="true" size={17} strokeWidth={2}/>
         </button>
