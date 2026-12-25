@@ -1,10 +1,11 @@
 /* Ներքևի գոտին. ջրի ապակի, ինչպես մենյուի կոճակը (գույները՝ water-glass.css), պատկերակը և բառը՝ մեկ տողում */
 .patarag-bar { --bar-line: rgb(154 106 32 / 18%); --bar-press: rgb(154 106 32 / 12%);
   position: fixed; right: 86px; bottom: calc(var(--tg-inset-bottom, 0px) + 18px); left: 12px; z-index: 20; display: flex; width: fit-content; max-width: calc(100% - 98px); margin-inline: auto; padding: 4px;
-  border-radius: 999px; color: var(--ink); transition: transform .3s ease, opacity .3s ease; }
+  border-radius: 999px; color: var(--ink); transition: transform .3s ease, visibility 0s; }
 :root[data-theme="dark"] .patarag-bar { --bar-line: rgb(217 181 111 / 20%); --bar-press: rgb(217 181 111 / 14%); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme]) .patarag-bar { --bar-line: rgb(217 181 111 / 20%); --bar-press: rgb(217 181 111 / 14%); } }
-.patarag-bar[data-hidden] { opacity: 0; transform: translateY(calc(100% + 40px)); }
+/* Թաքնվում է միայն շարժվելով. opacity-ն չշարժել, ապակու մշուշը կանհետանա */
+.patarag-bar[data-hidden] { visibility: hidden; transform: translateY(calc(100% + var(--tg-inset-bottom, 0px) + 40px)); transition: transform .3s ease, visibility 0s .3s; }
 .patarag-bar button { position: relative; display: flex; min-width: 0; min-height: 2.75rem; flex: 0 1 auto; align-items: center; justify-content: center; gap: .4rem; padding: 0 .8rem; border: 0; border-radius: 999px; background: none; color: inherit; font-size: .8125rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
 .patarag-bar button + button::before { position: absolute; top: 30%; bottom: 30%; left: 0; width: 1px; background: var(--bar-line); content: ""; }
 .patarag-bar button:hover, .patarag-bar button[aria-pressed="true"] { background: var(--bar-press); }
