@@ -83,10 +83,13 @@ html:not([data-tg-fullscreen="true"]) body:has(.v3)::before { bottom: auto; heig
 @media (max-width: 559.98px) and (max-aspect-ratio: 20/21) { .v3:not([data-upright]) { --size: 24px; --hy: var(--top); } }
 
 /* Լողացող կարճ տողը երկար էջերում */
-.v3-float { position: fixed; top: calc(var(--top) + .625rem); right: calc(var(--side) - .875rem); left: calc(var(--side) - .875rem); z-index: 30; border-radius: 999px; opacity: 0; visibility: hidden; transform: translateY(-4.5rem); transition: transform .28s ease-out, opacity .2s, visibility 0s .28s; }
-.v3-float[data-on] { opacity: 1; visibility: visible; transform: none; transition: transform .28s ease-out, opacity .2s; }
+.v3-float { position: fixed; top: calc(var(--top) + .625rem); right: calc(var(--side) - .875rem); left: calc(var(--side) - .875rem); z-index: 30; border-radius: 999px; visibility: hidden; transform: translateY(calc(-100% - var(--top) - 2rem)); transition: transform .3s ease-out, visibility 0s .3s; }
+/* Մշուշը առանձին շերտում է. տողի վրա դնելիս որոնման «փակել» շերտը (fixed) կմնար տողի ներսում։ Թափանցիկությունը (opacity) չշարժել, մշուշը կանհետանա */
+.v3-float.water-glass { background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.v3-float::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--water); box-shadow: var(--water-edge); -webkit-backdrop-filter: var(--water-blur); backdrop-filter: var(--water-blur); }
+.v3-float[data-on] { visibility: visible; transform: none; transition: transform .3s ease-out; }
 .v3-float .v3-head.v3-head { position: relative; inset: auto; min-height: 3.25rem; padding: 0 .5rem; }
-.v3-float :is(.v3-back, .header-search:not(.is-open)) { background: none; box-shadow: none; }
+.v3-float :is(.v3-back, .header-search:not(.is-open)) { background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .v3-float .v3-head .header-search { right: .5rem; }
 .v3-float .v3-head .header-search.is-open { width: calc(100% - 1rem); }
 .v3-float .v3-back { max-width: 34%; }
