@@ -83,7 +83,7 @@ html:not([data-tg-fullscreen="true"]) body:has(.v3)::before { bottom: auto; heig
 @media (max-width: 559.98px) and (max-aspect-ratio: 20/21) { .v3:not([data-upright]) { --size: 24px; --hy: var(--top); } }
 
 /* Լողացող կարճ տողը երկար էջերում */
-.v3-float { position: fixed; top: calc(var(--top) + .625rem); right: calc(var(--side) - .875rem); left: calc(var(--side) - .875rem); z-index: 30; border-radius: 999px; background: var(--dense); box-shadow: var(--lip), 0 8px 26px rgb(20 8 24 / 16%); opacity: 0; visibility: hidden; transform: translateY(-4.5rem); transition: transform .28s ease-out, opacity .2s, visibility 0s .28s; }
+.v3-float { position: fixed; top: calc(var(--top) + .625rem); right: calc(var(--side) - .875rem); left: calc(var(--side) - .875rem); z-index: 30; border-radius: 999px; opacity: 0; visibility: hidden; transform: translateY(-4.5rem); transition: transform .28s ease-out, opacity .2s, visibility 0s .28s; }
 .v3-float[data-on] { opacity: 1; visibility: visible; transform: none; transition: transform .28s ease-out, opacity .2s; }
 .v3-float .v3-head.v3-head { position: relative; inset: auto; min-height: 3.25rem; padding: 0 .5rem; }
 .v3-float :is(.v3-back, .header-search:not(.is-open)) { background: none; box-shadow: none; }

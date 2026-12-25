@@ -8,7 +8,7 @@
    Ժամանակը հաշվվում է, երբ էջն արդեն երևում է (data-upright, page-parts.ts), ոչ թե բեռնվելիս */
 .v3-head { --knob: 38px; }
 @media (max-width: 767px) { .v3-head { --knob: 40px; } }
-.v3-back, .v3-hint, .v3-head > .header-search { background: var(--glass); box-shadow: var(--lip), var(--lift); }
+.v3-back, .v3-hint, .v3-head > .header-search { background: var(--water); box-shadow: var(--water-edge); }
 .v3-back { position: relative; display: inline-flex; flex: 0 1 auto; min-width: var(--knob); height: var(--knob); align-items: center; padding: 0 calc((var(--knob) - 17px) / 2); border-radius: 999px; color: var(--gold-bright); font-size: .875rem; font-weight: 600; text-decoration: none; transition: color .2s, opacity .2s; }
 .v3-back::after { content: ""; position: absolute; inset: -3px; border-radius: inherit; } /* սեղմելու տեղը՝ 44px */
 .v3-back:hover { color: var(--ink); }

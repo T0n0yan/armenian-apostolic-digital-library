@@ -5,6 +5,7 @@ import { HeadFind } from "./find";
 import { parentView, sectionIndex, viewPath } from "./path";
 import type { Decks, View } from "./types";
 import type { Find } from "./use-find";
+import "../components/water-glass.css";
 import "./glass.css";
 
 type Props = { view: View; decks: Decks; find: Find };
@@ -38,7 +39,7 @@ export function FloatingHead(props: Props & { title: string }) {
     return () => { window.removeEventListener("scroll", onScroll); cancelAnimationFrame(queued); };
   }, []);
   const shown = on ? props.find.at !== "head" : props.find.at === "float"; // մեկ որոնում միաժամանակ, բացված դաշտը ոլորելիս չի թաքնվում
-  return <div className="v3-float" data-on={shown || undefined} inert={!shown}><Head {...props} /></div>;
+  return <div className="v3-float water-glass" data-on={shown || undefined} inert={!shown}><Head {...props} /></div>;
 }
 
 // Ինչ է անում այս ֆայլը. էջերի վերևի տողը (հետ, որոնում) և ոլորելիս հայտնվող կարճ տարբերակը։
