@@ -5,17 +5,17 @@ import { useRef } from "react";
 import ArmenianEternity from "../assets/armenian-eternity.svg?inline";
 import CrownWreath from "../assets/crown-olive-wreath-128.webp?inline";
 import { useSlowTurn } from "./use-slow-turn";
-import "./menu-button.css";
+import "./water-glass.css";
 
 type Props = { ref: Ref<HTMLButtonElement>; open: boolean; unread: boolean; onClick: () => void };
 
-/** Մենյուի կոճակը՝ ջրի կաթիլի պես ապակի։ Փայլերը կանգնած են, պտտվում է միայն պսակը նշանի հետ։ */
+/** Մենյուի կոճակը՝ ջրի ապակի (տակինը մշուշվում է), պտտվում է միայն պսակը նշանի հետ։ */
 export function MenuButton({ ref, open, unread, onClick }: Props) {
   const mark = useRef<HTMLSpanElement>(null);
   useSlowTurn(mark);
   return <button
     ref={ref}
-    className="menu-glass pointer-events-auto relative grid size-[62px] cursor-pointer place-items-center rounded-full p-0 outline-none transition-transform duration-200 hover:-translate-y-0.5 focus-visible:ring-4 focus-visible:ring-[rgb(217_181_111/26%)] active:scale-95"
+    className="water-glass pointer-events-auto relative grid size-[62px] cursor-pointer place-items-center rounded-full p-0 outline-none transition-transform duration-200 hover:-translate-y-0.5 focus-visible:ring-4 focus-visible:ring-[rgb(217_181_111/26%)] active:scale-95"
     type="button"
     aria-label={open ? "Փակել մենյուն" : "Բացել մենյուն"}
     aria-expanded={open}

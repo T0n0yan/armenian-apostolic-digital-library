@@ -51,7 +51,7 @@ Liquid glass-ը հանված է 2026-11-25 (տիրոջ որոշում). blur-ը,
 
 - Քարտ՝ `paper-card`, վահանակ՝ `paper-panel`. կիսաթափանց թուղթ (`--card-bg`), բարակ եզր (`--card-edge`, 0.5px),
   մեկ փափուկ ստվեր (`--soft-shadow`)։ Մենյու՝ `menu-panel` (`--menu-bg`), սալիկ մենյուում՝ `menu-tile` (`--tile-bg`),
-  մենյուի կոճակ՝ `menu-glass` (`app/components/menu-button.css`). միակ «ջրի կաթիլը» կայքում (տիրոջ խնդրանք, 2026-12-25)՝ միայն գույներով ու ստվերներով, առանց blur-ի։
+  մենյուի կոճակ՝ `water-glass` (`app/components/water-glass.css`, Apple-ի ապակու պես, տիրոջ ընտրությունը, 2026-12-25)։
 - **Ամեն լողացող տարր** (ներքևի պատուհան, toast, dropdown, բառարանի/նշումների փոքր պատուհան, հիշեցում)՝ `paper-sheet`
   (անթափանց `--sheet-bg`), նրա սլաքը՝ `sheet-arrow`։ `bg-[var(--page-bg)]` լողացող տարրին չդնել։
 - Ներքևից բարձրացող պատուհան (drawer)՝ միշտ `BottomSheet` (`app/components/bottom-sheet.tsx`), ոչ թե նոր գրադարան։
@@ -59,7 +59,7 @@ Liquid glass-ը հանված է 2026-11-25 (տիրոջ որոշում). blur-ը,
 - Ընտրված հատված (segment, ներդիր)՝ `chip-on`. սահող ներդիրի ֆոն՝ `tab-glider` (տես «Իմ անկյունը»)։
   Ներդիր փոխելիս էջի տվյալները նորից չբեռնել (`shouldRevalidate`)։
 - Եզրի գույնը՝ `border-edge` (`--edge`), կիսաթափանց ֆոնը՝ `bg-surface` / `bg-surface-strong`։
-- **ՉԴՆԵԼ** `backdrop-filter` (blur), SVG ֆիլտրեր (`feDisplacementMap`), `mask`-ով եզրեր, 3-ից ավելի շերտով ստվեր,
+- **ՉԴՆԵԼ** `backdrop-filter` (blur. բացառություն՝ միայն `water-glass`, փոքր լողացող տողերին ու կոճակներին), SVG ֆիլտրեր (`feDisplacementMap`), `mask`-ով եզրեր, 3-ից ավելի շերտով ստվեր,
   `background-position`/`width`/`top` անիմացիա։ Փորձվել են (Glisse, կենդանի բեկում, liquid glass) և հանվել։
 - Թեման փոխելը՝ միայն `applyThemePreference`-ով (`theme.ts`). գույները փոխվում են միանգամից, առանց View Transition-ի։
   Կոճակների գույնի անցումները այդ պահին ավարտվում են (`finishColorTransitions`), շարժումը (`tab-glider`) մնում է։
