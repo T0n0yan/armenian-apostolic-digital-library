@@ -16,8 +16,8 @@
   --water-edge: 0 8px 26px rgb(0 0 0 / 40%), inset 0 0 0 1px rgb(255 255 255 / 15%), inset 0 1.5px 2px rgb(255 255 255 / 38%);
   --water-solid: rgb(44 30 57);
 } }
-/* Թույլ սարքում և «քիչ թափանցիկություն» կարգավորումով՝ նույն ձևը, անթափանց */
-:root[data-gfx="off"] { --water-blur: none; --water: var(--water-solid); }
+/* Թույլ սարքում (data-gfx), ոլորելիս դանդաղող սարքում (data-glass, use-glass-guard.ts) և «քիչ թափանցիկություն» կարգավորումով՝ նույն ձևը, անթափանց */
+:root:is([data-gfx="off"], [data-glass="off"]) { --water-blur: none; --water: var(--water-solid); }
 @media (prefers-reduced-transparency: reduce) { :root:root:root { --water-blur: none; --water: var(--water-solid); } }
 
 .water-glass { border: 0; background: var(--water); box-shadow: var(--water-edge); -webkit-backdrop-filter: var(--water-blur); backdrop-filter: var(--water-blur); }
