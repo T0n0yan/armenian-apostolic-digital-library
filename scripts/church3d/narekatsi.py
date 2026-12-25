@@ -2,7 +2,7 @@
 Արևմտյան ճակատը, հարավային զանգակատունը և արևելյան կողմը՝ նկարներից, հյուսիսային կողմը նկարում չկա (⚑ ենթադրված է)։ Չափերը մոտավոր են (մետր)։"""
 import math
 
-from church_details import front, khachkar_cross, pitched
+from church_details import bell, front, khachkar_cross, pitched
 from church_kit import Church, n, p3, rad
 
 W, L, EAVE, RISE = 15.0, 23.0, 7.2, 4.7
@@ -90,11 +90,7 @@ def tower(c):
     c.solid["trim"].append(f"cyl(0.28,0.16,segs=10,at=[{at}])")
     # մեծ զանգը՝ կախված գերանից
     c.box("wood", x, PORCH_Y, 0.2, 3.3, 10.72, 10.92)
-    profile = [(0.0, 1.16), (0.2, 1.14), (0.3, 1.04), (0.36, 0.78), (0.44, 0.45), (0.56, 0.2), (0.7, 0.05), (0.72, 0.0), (0.6, 0.0), (0.0, 0.3)]
-    c.solid["bell"].append(f"(revolve([{','.join(f'({n(r)},{n(z)})' for r, z in reversed(profile))}],segs=20) | move({n(x)},{n(PORCH_Y)},9.58))")
-    c.solid["bell"].append(f"cyl(0.07,0.5,segs=8,at={p3(x, PORCH_Y, 10.78)})")
-    c.solid["bell"].append(f"cyl(0.05,0.5,segs=8,at={p3(x, PORCH_Y, 9.7)})")
-    c.solid["bell"].append(f"sphere(0.12,segs=10,rings=6,at={p3(x, PORCH_Y, 9.5)})")
+    bell(c, x, PORCH_Y, 9.58)
     c.drum("walls", 2.12, 8, 10.9, 11.55, x, PORCH_Y)
     c.drum("trim", 2.3, 8, 11.5, 11.72, x, PORCH_Y)
     c.drum("eave", 2.5, 8, 11.7, 11.82, x, PORCH_Y)

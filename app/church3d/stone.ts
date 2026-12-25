@@ -1,12 +1,11 @@
 import type { BufferGeometry } from "three";
 
-/** `mixed`՝ մեկ-մեկ մուգ քարերով (Հռիփսիմե, Գայանե), `patch`՝ շատ մեղմ «շախմատ», նարնջագույն և մուգ տուֆ (Նարեկացի, Արմավիր)։ */
-export type StoneKind = "wall" | "roof" | "mixed" | "patch";
+/** `mixed`՝ մեկ-մեկ մուգ քարերով (Հռիփսիմե, Գայանե), `patch`՝ շատ մեղմ «շախմատ», նարնջագույն և մուգ տուֆ (Նարեկացի, Արմավիր), `tuff`՝ շագանակագույն, կարմիր և մուգ քարեր (Մաստարա)։ */
+export type StoneKind = "wall" | "roof" | "mixed" | "patch" | "tuff";
 
 /** Մոդելի մասի անունից (scripts/church3d) նրա քարաշարը, կամ null՝ հարթ գույն։ */
 export function stoneOf(name: string): StoneKind | null {
-  if (name.startsWith("mixed")) return "mixed";
-  if (name.startsWith("patch")) return "patch";
+  for (const kind of ["mixed", "patch", "tuff"] as const) if (name.startsWith(kind)) return kind;
   return /walls|tower|trim|base|portal/u.test(name) ? "wall" : /roof/u.test(name) ? "roof" : null;
 }
 
@@ -20,23 +19,28 @@ export function wrapStone(geometry: BufferGeometry) {
   const at = flat.attributes.position, normal = flat.attributes.normal;
   const uv = new Float32Array(at.count * 2);
   for (let i = 0; i < at.count; i++) {
-    const [x, y, z, nx, ny, nz] = [at.getX(i), at.getY(i), at.getZ(i), normal.getX(i), normal.getY(i), normal.getZ(i)];
+    const [x, y, z, nx, nz] = [at.getX(i), at.getY(i), at.getZ(i), normal.getX(i), normal.getZ(i)];
     const side = Math.hypot(nx, nz);
     // Պատին՝ հորիզոնական շարքեր իր երկայնքով, հարթ մակերեսին՝ վերևից
     uv[i * 2] = (side > 0.3 ? (x * nz - z * nx) / side : x) / TILE;
-    uv[i * 2 + 1] = (Math.abs(ny) < 0.95 ? y / Math.max(0.35, side) : z) / TILE;
+    uv[i * 2 + 1] = (side > 0.3 ? y / Math.max(0.35, side) : z) / TILE;
   }
   flat.setAttribute("uv", new (at.constructor as new (array: Float32Array, size: number) => typeof at)(uv, 2));
   return flat;
 }
 
-/** Մուգ քարերի մասը և գույնը (պատի գույնի համեմատ)։ */
-const DARK = { mixed: { share: 0.3, tint: [0.85, 0.87, 0.9] }, patch: { share: 0.36, tint: [0.84, 0.89, 0.93] } } as const;
+type Tint = readonly [number, number, number];
+/** Խառը քարերը՝ մասը (մինչև որ թիվը) և գույնը պատի գույնի համեմատ. վերջինը՝ մնացած քարերը։ */
+const TINTS: Partial<Record<StoneKind, readonly (readonly [number, Tint])[]>> = {
+  mixed: [[0.3, [0.85, 0.87, 0.9]], [1, [1, 1, 1]]],
+  patch: [[0.36, [0.84, 0.89, 0.93]], [1, [1, 1, 1]]],
+  tuff: [[0.2, [0.9, 0.71, 0.65]], [0.36, [0.7, 0.72, 0.75]], [0.5, [1, 0.99, 0.94]], [1, [0.86, 0.84, 0.83]]],
+};
 
 /** Քարաշարի (պատ) և սալածածկի (տանիք) նկարը՝ բաց գույնով. իսկական գույնը տալիս է մոդելը։ `repeat`՝ խառը քարերի նկարը երկու անգամ մեծ կտոր է, որ կրկնությունը չերևա։ */
 export function drawStone(kind: StoneKind) {
-  const dark = kind === "mixed" || kind === "patch" ? DARK[kind] : null;
-  const full = dark ? 1024 : 512;
+  const tints = TINTS[kind];
+  const full = tints ? 1024 : 512;
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = full;
   const ctx = canvas.getContext("2d")!;
@@ -50,7 +54,8 @@ export function drawStone(kind: StoneKind) {
     const shift = row % 2 ? wide / 2 : 0;
     for (let k = 0; k < full / wide; k++) {
       const light = 222 + next() * 33, warm = next() * 10;
-      const [r, g, b] = dark && next() < dark.share ? dark.tint : [1, 1, 1];
+      const lot = tints ? next() : 0;
+      const [r, g, b] = tints?.find(([until]) => lot < until)?.[1] ?? [1, 1, 1];
       const gap = kind === "roof" ? 2.4 : 1.6;
       ctx.fillStyle = `rgb(${light * r} ${(light - warm) * g} ${(light - warm * 1.6) * b})`;
       for (const x of [k * wide + shift, k * wide + shift - full]) ctx.fillRect(x + gap / 2, row * tall + gap / 2, wide - gap, tall - gap);
