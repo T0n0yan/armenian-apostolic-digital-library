@@ -69,7 +69,7 @@ html:not([data-tg-fullscreen="true"]) body:has(.v3)::before { bottom: auto; heig
 .v3-hero > :last-child { position: relative; min-width: 0; }
 .v3-hero .v3-text { min-height: 0; max-width: 40rem; color: var(--ink); margin-top: .75rem; }
 @media (max-height: 520px) and (orientation: landscape) { .v3-hero .v3-text { max-width: 24rem; } .v3-hero-art { margin-right: 0; } }
-.v3-head[data-kind="list"] { z-index: 3; }
+.v3-head:is([data-kind="list"], [data-kind="read"]) { z-index: 3; }
 .v3-stage[data-mode="gl"] .v3-hero-art { visibility: hidden; }
 /* Մինչև page-parts.ts-ը դնի ճշգրիտ չափերը՝ նույն հաշվարկը CSS-ով (layout.ts, hero), որ էջը բացվելիս չցատկի */
 .v3:not([data-upright]) { --size: min(40px, 8.5dvh); --hh: min(76dvh, 860px); --hw: min(100vw, var(--hh) * 1.65); --ht: max(var(--top) + var(--head) + 3.75rem, var(--hh) - 6.5rem); }

@@ -1,25 +1,23 @@
 // Ընթերցման էջի պարունակությունը՝ ըստ տեսակի (ուղեցույց, խորհուրդ, վարքի կանոններ, իրավիճակ)։
-import { Check, ChevronDown, Pencil, X } from "lucide-react";
-import { lazy, Suspense, type ComponentType } from "react";
+import { Check, Pencil, X } from "lucide-react";
+import { lazy, Suspense, type ComponentType, type ReactNode } from "react";
 import { Link, useRouteLoaderData } from "react-router";
-import { SituationSteps } from "../components/church/situation-steps";
 import { EditTextLink } from "../components/edit-text-link";
 import { kindText, PrayerText, RuleItem, RuleMore } from "../components/etiquette-rule";
 import { sourceName } from "../components/etiquette-ui";
 import { BlockParts } from "../components/guide-parts";
-import { TextWithLists } from "../components/text-with-lists";
 import { RULE_KINDS } from "../data/etiquette-types";
-import { GUIDE_TAGS, type GuideBlock } from "../utils/guides";
-import { parseGuideMore, tidyTitle } from "../utils/guide-more";
 import type { TextEdits } from "../utils/content-edits";
-import { onSummaryClick } from "../utils/smooth-details";
 import { CalendarText } from "./calendar";
-import { Columns, type Section } from "./columns";
+import { Columns } from "./columns";
 import { detailParts } from "./detail-parts";
+import { isShort, type Section } from "./groups";
+import { asks, blank, blockSection, Folds, pieces, situationParts, situationSection, text, unsaid } from "./sections";
+import { prose, Prose } from "./prose";
 import { hasStructureStage, Structure } from "./structure";
+import { Tabs } from "./tabs";
 import type { DetailTopic, GuideTopic, RulesTopic, SituationTopic, Slide, Topic } from "./types";
 
-const prose = "reading-body text-ink";
 /** Սպասքի 3D ցուցափեղկը ապրում է իր ճյուղում (feat/church-vessels). երբ այն կա, սպասքի էջը ցույց է տալիս 3D-ն, երբ չկա՝ տեքստերը։ */
 const galleries = import.meta.glob<{ VesselsGallery: ComponentType<{ edits?: TextEdits }> }>("../vessels3d/gallery.tsx");
 const openGallery = Object.values(galleries)[0];
@@ -32,58 +30,16 @@ export function EditLink({ to, label = "Խմբագրել", right = "guides" }: {
   return <Link className="inline-flex min-h-11 w-fit items-center gap-1 text-sm font-semibold text-gold-bright" to={to}><Pencil aria-hidden="true" size={13} />{label}</Link>;
 }
 
-/** Բացվող հարցեր՝ էջի ոճով։ */
-export function Folds({ items, id }: { items: { q: string; a: string }[]; id?: string }) {
-  return <div className="v3-faq">{items.map((item, index) => <details key={item.q} id={id ? `${id}-${index}` : undefined} data-find-group className="group">
-    <summary onClick={onSummaryClick}><span>{item.q}</span><ChevronDown className="disclosure-chevron" aria-hidden="true" size={18} /></summary>
-    <div><TextWithLists className={prose} text={item.a} /></div>
-  </details>)}</div>;
-}
-
 /** Եկեղեցու մասերի կարճ անունները՝ շարքում և 3D մոդելի վրա։ */
 const SHORT: Record<string, string> = { types: "Տեսակները", altar: "Ավագ խորան", bema: "Բեմ", curtain: "Վարագույր", dask: "Դաս", atyan: "Ատյան", nave: "Նավ", sacristy: "Ավանդատուն", font: "Ավազան", dome: "Գմբեթ", narthex: "Գավիթ", belfry: "Զանգակատուն" };
-const DRAFT = "⚑ Ճշտել";
-/** «9. Կաթողիկոս» → «Կաթողիկոս» (համարը ցանկում է)։ */
-const bare = (title: string) => tidyTitle(title.replace(/^\d+\.\s*/u, ""));
-const text = (value: string) => <TextWithLists className={prose} text={value} />;
-const asks = (items: { q: string; a: string }[], id: string, title = "Հաճախ հարցնում են"): Section[] => items.length ? [{ id, title, name: "Հարցեր", rows: true, body: <Folds items={items} id="faq" /> }] : [];
 
-/** Ուղեցույցի մեկ մասը՝ մեկ քարտ (տեքստ, «Ինչո՞ւ», «Մանրամասն» մասերը)։ */
-function blockSection(block: GuideBlock, path: string, draft: boolean, video?: string): Section {
-  const more = block.more ? parseGuideMore(block.more) : null;
-  return {
-    id: block.id, number: block.title.match(/^\d+(?=\.)/u)?.[0], title: bare(block.title), name: bare(block.title).replace(/\s*\(.*\)$/u, ""), when: block.when, share: `${path}#${block.id}`,
-    tag: draft ? { label: DRAFT, canon: false } : block.tag ? { label: GUIDE_TAGS[block.tag].label, canon: block.tag === "canon" } : undefined,
-    body: <>
-      {/* Քարտի վերևում «⚑ Ճշտել» արդեն կա, տեքստի վերջում երկրորդ անգամ չենք գրում */}
-      <BlockParts block={draft ? { ...block, text: block.text.replace(/([։.])\s*⚑\s*Ճշտել\s*$/u, "$1") } : block} video={video} />
-      {more?.sections.map((section, index) => <div key={index}>{section.title ? <h3 className="v3-sub">{tidyTitle(section.title)}</h3> : null}{text(section.text)}</div>)}
-      {more?.faq.length ? <Folds items={more.faq} /> : null}
-    </>,
-  };
+/** Կարճ էջում տեքստերը բաց են՝ մեկը մյուսի տակ, երկարում՝ երեք բաժնով (groups.ts)։ */
+function Body({ lead, sections, numbered, after }: { /** Էջի ընդհանուր բացատրությունը. կարճ էջում վերևի քարտն է, երկարում՝ առաջին տողը, որ վերնագրերը ներքև չգնան։ */ lead?: string; sections: Section[]; numbered?: boolean; after?: ReactNode }) {
+  if (isShort(sections)) return <Columns sections={sections} numbered={numbered} few before={<Lead value={lead ?? ""} />} after={after} />;
+  return <Tabs sections={lead ? [{ id: "about", title: "Ընդհանուր", name: "Ընդհանուր", body: text(lead) }, ...sections] : sections} after={after} />;
 }
 
-/** «Երբ»-ը, որ արդեն գրված է վերնագրի տակ, քարտում չենք կրկնում։ */
-const ending = (value = "") => value.replace(/[։.…\s]+$/u, "");
-const unsaid = (block: GuideBlock, slide: Slide): GuideBlock => ending(block.when) === ending(slide.text) ? { ...block, when: undefined } : block;
-const blank = (block: GuideBlock): GuideBlock => ({ ...block, text: "", prepare: "", steps: "", prayer: "", why: "", address: "", links: undefined });
-
-/** Մեկ կարգի էջ (օր.՝ «Տնօրհնեք»). նրա պատրաստությունը, ընթացքը, աղոթքը՝ առանձին քարտերով։ */
-function pieces(block: GuideBlock, draft: boolean, video?: string): Section[] {
-  const empty = blank(block);
-  const more = block.more ? parseGuideMore(block.more) : null;
-  const main = blockSection({ ...empty, text: block.text, why: block.why, address: block.address, links: block.links }, "", draft, video);
-  const part = (id: string, title: string, own: Partial<GuideBlock>): Section[] => Object.values(own)[0] ? [{ id, title, name: title, body: <BlockParts block={{ ...empty, ...own }} bare /> }] : [];
-  return [
-    { ...main, title: "Ի՞նչ է", name: "Ի՞նչ է", share: undefined },
-    ...part("prepare", "Ինչպե՞ս պատրաստվել", { prepare: block.prepare }),
-    ...part("steps", "Ընթացքը", { steps: block.steps }),
-    ...part("prayer", "Աղոթքը", { prayer: block.prayer }),
-    ...(more?.sections ?? []).map((section, index) => ({ id: `more-${index}`, title: tidyTitle(section.title) || "Մանրամասն", name: tidyTitle(section.title) || "Մանրամասն", body: text(section.text) })),
-    ...asks(more?.faq ?? [], "questions", "Հարցեր"),
-  ];
-}
-
+/** Կարճ էջի ներածությունը։ */
 const Lead = ({ value }: { value: string }) => value ? <p className={`v3-lead v3-item paper-card ${prose}`}>{value}</p> : null;
 
 /** Սպասքի էջում 3D դահլիճն է (ունի իր «Կիսվել»-ը՝ ամեն առարկայի համար)։ */
@@ -103,8 +59,7 @@ function GuideText({ topic, slide }: { topic: GuideTopic; slide: Slide }) {
   const parts = single && only ? pieces(only, draft, videos[only.id]) : blocks.map((block) => blockSection(block, slide.to, draft, videos[block.id]));
   const sections = [...parts.map((part) => church ? { ...part, name: SHORT[part.id] ?? part.name } : part), ...asks(topic.faq, "faq")];
   if (church && hasStructureStage) return <Structure sections={sections} typesText={blocks.find((block) => block.id === "types")?.text ?? ""} summary={topic.summary} after={edit} />;
-  return <Columns sections={sections} numbered={!single} after={edit}
-    before={<><Lead value={topic.summary} />{topic.situations.map((item) => <SituationSteps key={item.id} item={item} />)}</>} />;
+  return <Body sections={[...topic.situations.map(situationSection), ...sections]} numbered={!single} after={edit} lead={topic.summary} />;
 }
 
 /** Խորհուրդ կամ կարգ. իրավիճակի քայլերը, տեքստի մասերը (ամեն բան՝ մեկ անգամ, detail-parts.ts), հարցերը։ */
@@ -112,12 +67,12 @@ function DetailText({ topic: { block, more, situations, draft, slug }, slide }: 
   const empty = blank(unsaid(block, slide));
   const { tag, when } = blockSection(empty, "", draft);
   const parts = detailParts(block, more).map((part, index): Section => ({
-    id: part.id, title: part.title, name: part.title, ...(index ? {} : { tag, when }),
-    body: "own" in part ? <BlockParts block={{ ...empty, ...part.own }} bare /> : text(part.text),
+    id: part.id, title: part.title, name: part.title, group: part.group, ...(index ? {} : { tag, when, first: true }),
+    body: "own" in part ? <BlockParts block={{ ...empty, ...part.own }} bare /> : <Prose text={part.text} verse={part.verse} />,
   }));
   const sources = more.sources.map(sourceName).join("; ");
-  return <Columns after={<>{sources ? <p className="v3-source">Աղբյուր. {sources}</p> : null}<EditLink to={`/admin/guides/${slug}`} label="Խմբագրել ուղեցույցը" /></>} before={situations.map((item) => <SituationSteps key={item.id} item={item} />)}
-    sections={[...parts, ...asks(more.faq, "detail-faq", "Հարցեր և առարկություններ")]} />;
+  return <Body after={<>{sources ? <p className="v3-source">Աղբյուր. {sources}</p> : null}<EditLink to={`/admin/guides/${slug}`} label="Խմբագրել ուղեցույցը" /></>}
+    sections={[...situations.map(situationSection), ...parts, ...asks(more.faq, "detail-faq", "Հարցեր և առարկություններ")]} />;
 }
 
 /** «Վարք եկեղեցում»-ի թեմա. ինչ անել (✓), ինչը ճիշտ չէ (✕), հարցեր։ */
@@ -136,17 +91,13 @@ function RulesText({ topic: { topic } }: { topic: RulesTopic }) {
     icon={<span className="grid size-[22px] shrink-0 place-items-center rounded-full bg-[rgb(178_72_63/13%)] text-danger" aria-hidden="true"><X size={12} strokeWidth={3} /></span>}>
     <p className={plain}><span className="font-semibold text-success">Իրականում. </span>{rule.what}</p>
   </RuleItem>) });
-  return <Columns sections={[...list, ...asks(topic.faq ?? [], "questions")]} before={<Lead value={topic.summary ?? ""} />} after={<EditTextLink editKey={`etiquette:${topic.slug}`} />} />;
+  return <Body sections={[...list, ...asks(topic.faq ?? [], "questions")]} lead={topic.summary} after={<EditTextLink editKey={`etiquette:${topic.slug}`} />} />;
 }
 
 /** Իրավիճակ՝ որպես առանձին էջ («Առաջին անգամ եկեղեցում»). քայլերը միշտ բաց են։ */
 function SituationText({ topic: { item } }: { topic: SituationTopic }) {
-  return <Columns before={<Lead value={item.short} />} after={<EditTextLink editKey={`situation:${item.id}`} />} sections={[
-    { id: `when-${item.id}`, title: "Քայլեր", name: "Քայլեր", body: <ol className={`${prose} v3-ol`}>{item.steps.map((step) => <li key={step}>{step}</li>)}</ol> },
-    { id: "prepare", title: "Ի՞նչ նախապատրաստել", name: "Ի՞նչ նախապատրաստել", body: <ul className={`${prose} v3-ol`}>{item.prepare.map((thing) => <li key={thing}>{thing}</li>)}</ul> },
-    { id: "whom", title: "Ո՞ւմ դիմել", name: "Ո՞ւմ դիմել", body: text(item.whom ?? "") },
-    ...asks(item.faq ?? [], "questions", "Հաճախ տրվող հարցեր"),
-  ]} />;
+  return <Body lead={item.short} after={<EditTextLink editKey={`situation:${item.id}`} />}
+    sections={[...situationParts(item).map((part): Section => ({ ...part, name: part.title, group: "do" })), ...asks(item.faq ?? [], "questions", "Հաճախ տրվող հարցեր")]} />;
 }
 
 export function TopicText({ topic, slide }: { topic: Topic; slide: Slide }) {
@@ -159,4 +110,4 @@ export function TopicText({ topic, slide }: { topic: Topic; slide: Slide }) {
   </div>;
 }
 
-// Ինչ է անում այս ֆայլը. ընթերցման էջի իսկական տեքստերը՝ մաս-մաս (Section), որոնք երկու սյունակով ցույց է տալիս columns.tsx-ը։
+// Ինչ է անում այս ֆայլը. ընթերցման էջի իսկական տեքստերը՝ մաս-մաս (Section), որոնք ցույց է տալիս columns.tsx-ը (կարճ էջ) կամ tabs.tsx-ը (երկար էջ)։ Մասերը պատրաստում է sections.tsx-ը։

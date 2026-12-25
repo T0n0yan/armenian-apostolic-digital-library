@@ -86,6 +86,21 @@ function TextParts({ text }: { text: string }) {
   );
 }
 
+/** Քայլերը՝ շրջանակի մեջ համարով, իրար կապող բարակ գծով։ */
+export function Steps({ lines }: { lines: string[] }) {
+  return (
+    <ol className="m-0 grid list-none p-0">
+      {lines.map((line, index) => (
+        <li key={index} className="relative flex gap-3 pb-3 last:pb-0">
+          {index < lines.length - 1 ? <span aria-hidden="true" className="absolute top-7 bottom-0 left-[13px] w-px bg-[rgb(176_125_46/30%)]" /> : null}
+          <span className="grid size-[27px] shrink-0 place-items-center rounded-full bg-[rgb(176_125_46/16%)] text-sm font-bold text-gold-bright">{index + 1}</span>
+          <span className={`${body} pt-0.5`}>{line}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 /** Բլոկի մասերը՝ ըստ իմաստի. ինչ է, ցուցակ, քայլեր, տեքստ, «Ինչու» շրջանակ։ */
 export function BlockParts({ block, video, bare = false }: { block: GuideBlock; video?: string; /** Մասի վերնագիրն արդեն քարտի վրա է։ */ bare?: boolean }) {
   const steps = block.steps ? stepList(block.steps) : [];
@@ -105,17 +120,7 @@ export function BlockParts({ block, video, bare = false }: { block: GuideBlock; 
         <section className="grid gap-2.5">
           {bare ? null : <RuleTitle as="h3">Ընթացքը</RuleTitle>}
           {/* Մեկ քայլը՝ առանց թվի, պարզ տեքստով */}
-          {steps.length === 1 ? <p className={body}>{steps[0]}</p> : (
-            <ol className="m-0 grid list-none p-0">
-              {steps.map((line, index) => (
-                <li key={index} className="relative flex gap-3 pb-3 last:pb-0">
-                  {index < steps.length - 1 ? <span aria-hidden="true" className="absolute top-7 bottom-0 left-[13px] w-px bg-[rgb(176_125_46/30%)]" /> : null}
-                  <span className="grid size-[27px] shrink-0 place-items-center rounded-full bg-[rgb(176_125_46/16%)] text-sm font-bold text-gold-bright">{index + 1}</span>
-                  <span className={`${body} pt-0.5`}>{line}</span>
-                </li>
-              ))}
-            </ol>
-          )}
+          {steps.length === 1 ? <p className={body}>{steps[0]}</p> : <Steps lines={steps} />}
         </section>
       ) : null}
       {block.prayer ? (

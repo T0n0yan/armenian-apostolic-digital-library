@@ -2,6 +2,7 @@ import { useEffect } from "react";
 
 import { foldedMatches } from "../../shared/telegram-search";
 import { hashId } from "./hash-id";
+import { openAround } from "./until-found";
 
 /**
  * Found in a search, then opened: the words searched for light up on the opened page for a few
@@ -97,11 +98,8 @@ function flash(path: string, selector: string): (() => void) | undefined {
       }
     }
     if (!ranges.length) { forget(); return; }
-    // Փակ քարտի ներսում գտնված բառը չի երևա. քարտը բացվում է
-    const closed = ranges[0].startContainer.parentElement?.closest("details:not([open])");
-    if (closed instanceof HTMLDetailsElement) closed.open = true;
-    // Թաքնված մասում (church-v3/structure.tsx)՝ էջն ինքն է այն ցույց տալիս
-    ranges[0].startContainer.parentElement?.closest("[hidden]")?.dispatchEvent(new Event("beforematch", { bubbles: true }));
+    // Փակ քարտում կամ թաքնված մասում գտնված բառը չի երևա. բացվում են բոլորը
+    openAround(ranges[0].startContainer.parentElement);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const first = ranges[0].getBoundingClientRect();
     window.scrollTo({ top: Math.max(0, window.scrollY + first.top - window.innerHeight / 2), behavior: reduced ? "auto" : "smooth" });
