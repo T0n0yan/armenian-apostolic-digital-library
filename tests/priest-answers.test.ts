@@ -1,20 +1,28 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { convertV4MiniflareOptions, Miniflare } from "miniflare";
 import { applyMigrations } from "./worker-setup";
 
 /** Բոլոր migration-ները հերթով՝ իսկական D1-ում, որ ստուգենք կայքի վերջնական տեքստը, ոչ թե առանձին ֆայլը։ */
-async function contentTexts() {
+async function contentTexts(ownerEdit = "") {
   const site = new Miniflare(convertV4MiniflareOptions({
     workers: [{ name: "content", modules: true, script: "export default {}", compatibilityDate: "2026-10-06", d1Databases: { DB: "content-db" } }],
   } as unknown as Parameters<typeof convertV4MiniflareOptions>[0]));
   try {
     const database = await site.getD1Database("DB");
     await applyMigrations(database);
+    // Տիրոջ՝ ադմինից գրած տեքստը կա միայն staging-ի բազայում. դնում ենք և նորից աշխատեցնում ուղղող migration-ը
+    if (ownerEdit) {
+      await database.prepare("INSERT INTO content_edits (key, value) VALUES ('test', ?)").bind(ownerEdit).run();
+      const fix = await readFile("migrations/0135_priest_unbaptized_chrism.sql", "utf8");
+      for (const line of fix.split("\n").filter((row) => row.startsWith("UPDATE"))) await database.prepare(line).run();
+    }
     const read = async (query: string) => (await database.prepare(query).all<{ place: string; text: string }>()).results;
     return [
       ...await read("SELECT slug AS place, summary || body_json AS text FROM guides"),
       ...await read("SELECT 'question ' || id AS place, answer AS text FROM guide_questions"),
+      ...await read("SELECT 'edit ' || key AS place, value AS text FROM content_edits"),
     ];
   } finally { await site.dispose(); }
 }
@@ -26,4 +34,11 @@ test("քահանայի պատասխանը պսակի մասին. երրորդը�
   assert.deepEqual(told.map(({ place }) => place.split(" ")[0]).sort(), ["question", "sacraments"]);
 });
 
-// Ինչ է անում այս ֆայլը. պահպանում է քահանայի խոսքը պսակի մասին (docs/content/priest-questions-2026-12-15.md, պատասխան 7). եթե որևէ migration այն փոխի, թեստը կարմիր կլինի։
+test("քահանայի պատասխանը չմկրտված ննջեցյալի և Մյուռոնի մասին", async () => {
+  const texts = await contentTexts("Կախված է դեպքից (օրինակ՝ չմկրտված մանկան մահ), դիմեք ծխի քահանային։ Հարազատները կարող են նաև անձամբ աղոթել նրա հոգու համար և նրա անունով ողորմություն գործել՝ ապավինելով Աստծո անսահման գթությանը։");
+  for (const { place, text } of texts) assert.doesNotMatch(text, /չմկրտված մանկան մահ\)|նաև անձամբ աղոթել նրա հոգու|40 ընտիր ծաղիկների/u, place);
+  assert.equal(texts.find(({ place }) => place === "edit test")?.text, "Կախված է դեպքից (օրինակ՝ չմկրտված մանկան մահ կամ ինքնասպանության դեպք), դիմեք ծխի քահանային։");
+  assert.ok(texts.some(({ text }) => text.includes("40 ծաղիկ և ծաղիկներից բացի՝ նաև արմատներ և այլ նյութեր")));
+});
+
+// Ինչ է անում այս ֆայլը. պահպանում է քահանայի խոսքը պսակի, չմկրտված ննջեցյալի և Մյուռոնի մասին (docs/content/priest-questions-2026-12-15.md). եթե որևէ migration այն փոխի, թեստը կարմիր կլինի։
