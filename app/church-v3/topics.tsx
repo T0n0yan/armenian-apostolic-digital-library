@@ -70,8 +70,7 @@ function DetailText({ topic: { block, more, situations, draft, slug }, slide }: 
     id: part.id, title: part.title, name: part.title, group: part.group, ...(index ? {} : { tag, when, first: true }),
     body: "own" in part ? <BlockParts block={{ ...empty, ...part.own }} bare /> : part.verse ? <Verses text={part.text} /> : <Prose text={part.text} />,
   }));
-  const sources = more.sources.map(sourceName).join("; ");
-  return <Body after={<>{sources ? <p className="v3-source">Աղբյուր. {sources}</p> : null}<EditLink to={`/admin/guides/${slug}`} label="Խմբագրել ուղեցույցը" /></>}
+  return <Body after={<EditLink to={`/admin/guides/${slug}`} label="Խմբագրել ուղեցույցը" />}
     sections={[...situations.map(situationSection), ...parts, ...asks(more.faq, "detail-faq", "Հարցեր և առարկություններ")]} />;
 }
 
@@ -99,6 +98,9 @@ function SituationText({ topic: { item } }: { topic: SituationTopic }) {
   return <Body lead={item.short} after={<EditTextLink editKey={`situation:${item.id}`} />}
     sections={[...situationParts(item).map((part): Section => ({ ...part, name: part.title, group: "do" })), ...asks(item.faq ?? [], "questions", "Հաճախ տրվող հարցեր")]} />;
 }
+
+/** Խորհրդի կամ կարգի տեքստի աղբյուրը. երևում է էջի վերջի տողի մեջտեղում (ending.tsx)։ */
+export const sourceOf = (topic: Topic) => topic.kind === "detail" ? topic.more.sources.map(sourceName).join("; ") : "";
 
 export function TopicText({ topic, slide }: { topic: Topic; slide: Slide }) {
   return <div className="v3-topic">
