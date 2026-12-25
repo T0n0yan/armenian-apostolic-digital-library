@@ -2,7 +2,7 @@
 բարձրությունները՝ լուսանկարներից, մոտավոր։ Հյուսիսային կողմը լուսանկարներում չկա. ըստ հատակագծի՝ առանց բացվածքի (⚑)։"""
 import math
 
-from church_details import bell, eaves, front, grow, hood, khachkar_cross, shape
+from church_details import arch, bell, eaves, front, grow, hood, khachkar_cross, shape
 from church_kit import Church, n, rad
 
 X, Y = 6.65, 6.95  # քառակուսի մարմնի կեսերը, գմբեթի կենտրոնը (0,0) է
@@ -61,11 +61,6 @@ def body(c):
 def lit(c, x, y, z, a, w=0.46, h=1.4, brow="trim"):
     c.window(x, y, z, a, w, h, False)
     hood(c, x, y, z + h - w / 2, a, w + 0.5, 0.2, 0.22, 0.14, brow)
-
-
-def arch(c, part, x, y, z, a, w, h, thick, out):
-    """Կամարաձև շրջանակ. `w`, `h`՝ ներսի չափը։"""
-    c.solid[part].append(f"({c._slot(x, y, z, a, w + 2 * thick, h + thick, 0.12, front=out)} | cut({c._slot(x, y, z - 1, a, w, h + 1, 0.6, front=1)}))")
 
 
 def windows(c):
