@@ -13,7 +13,7 @@
 @media (min-width: 700px) { .patarag-bar button { padding-inline: 1.15rem; font-size: .875rem; } }
 /* Խմբագրողը 4–5 կոճակ ունի. հեռախոսում՝ միայն պատկերակները */
 @media (max-width: 699px) { .patarag-bar[data-editor] span { display: none; } .patarag-bar[data-editor] button { min-width: 2.75rem; padding-inline: .7rem; } }
-@media (prefers-reduced-motion: reduce) { .patarag-bar { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .patarag-bar, .patarag-bar[data-hidden] { transition: none; } }
 
 /* Տողի տակ բացվող մասը. շարժման պահին ստորին եզրը փափուկ է, հետո ոչինչ չի կտրում տառերը (patarag-unfold.tsx) */
 .patarag-unfold[data-moving] { overflow: hidden; -webkit-mask: linear-gradient(#000 calc(100% - 2.5rem), transparent) top / 100% 100% no-repeat; mask: linear-gradient(#000 calc(100% - 2.5rem), transparent) top / 100% 100% no-repeat; }
