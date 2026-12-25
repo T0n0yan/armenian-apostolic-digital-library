@@ -1,19 +1,30 @@
 import { textParts } from "../utils/text-parts";
+import { verseParts } from "./verses";
 
 export const prose = "reading-body text-ink";
 
-/** Մեկ տողը. «1. …»՝ ոսկե համարով, մեջբերումը՝ գրքի տառով (`verse`), մնացածը՝ սովորական պարբերություն։ */
-function Line({ value, verse }: { value: string; verse?: boolean }) {
+/** Մեկ տողը. «1. …»՝ ոսկե համարով, մնացածը՝ սովորական պարբերություն։ */
+function Line({ value }: { value: string }) {
   const [, number, rest] = /^(\d{1,2})\.\s+(.+)$/su.exec(value) ?? [];
   if (number) return <p className={`${prose} v3-num`}><b>{number}.</b> <span>{rest}</span></p>;
-  return <p className={prose} data-word={(verse && value.startsWith("«")) || undefined}>{value}</p>;
+  return <p className={prose}>{value}</p>;
 }
 
 /** Թեմայի տեքստը. ամեն տողը իր պարբերությունն է (առաջ իրար կպած էին), «- »-ով տողերը՝ ցուցակ։ */
-export function Prose({ text, verse }: { text: string; verse?: boolean }) {
-  return <div className={verse ? "v3-prose v3-verse" : "v3-prose"}>{textParts(text).map((part, index) => part.kind === "list"
+export function Prose({ text }: { text: string }) {
+  return <div className="v3-prose">{textParts(text).map((part, index) => part.kind === "list"
     ? <ul key={index} className={`${prose} v3-ol`}>{part.items.map((item, at) => <li key={at}>{item}</li>)}</ul>
-    : part.text.split(/\n+/u).map((line) => line.trim()).filter(Boolean).map((line, at) => <Line key={`${index}-${at}`} value={line} verse={verse} />))}</div>;
+    : part.text.split(/\n+/u).map((line) => line.trim()).filter(Boolean).map((line, at) => <Line key={`${index}-${at}`} value={line} />))}</div>;
 }
 
-// Ինչ է անում այս ֆայլը. թեմայի երկար տեքստը բաժանում է պարբերությունների, համարակալված տողերի և ցուցակների. կանչում են sections.tsx-ը և topics.tsx-ը։
+/** Աստվածաշնչի խոսքերը՝ թռչնատառ սկզբնատառով, ինչպես ձեռագրերում (տիրոջ ընտրությունը, 2026-12-25)։ */
+export function Verses({ text }: { text: string }) {
+  return <div className="v3-verses">{verseParts(text).map((part, index) => "text" in part ? <Line key={index} value={part.text} /> : <figure key={index}>
+    <blockquote><span className="ornate-initial">{part.word.charAt(0)}</span>{part.word.slice(1)}</blockquote>
+    <figcaption>{part.place}</figcaption>
+    {part.notes.map((line, at) => <p key={at}>{line}</p>)}
+  </figure>)}</div>;
+}
+
+// Ինչ է անում այս ֆայլը. թեմայի երկար տեքստը բաժանում է պարբերությունների, համարակալված տողերի և ցուցակների, իսկ Աստվածաշնչի խոսքերը ձևավորում է թռչնատառով.
+// կանչում են sections.tsx-ը և topics.tsx-ը։

@@ -41,6 +41,8 @@
 .v3-head > .header-search.is-open { border-color: rgb(217 181 111 / 55%); background: var(--dense); -webkit-backdrop-filter: none; backdrop-filter: none; }
 .v3-head > .header-search.is-open:not(.is-floating) { width: min(100%, 44rem); }
 @media (min-width: 1180px) { .v3-head:has(> .header-search.is-open) > .v3-back { opacity: 1; pointer-events: auto; } }
+/* Սլայդերում տակի նկարը անընդհատ շարժվում է, մշուշը ամեն կադր նորից կհաշվվեր, իսկ կոճակի տակ միայն թուղթն է */
+.v3-head[data-kind="deck"] > .v3-back { -webkit-backdrop-filter: none; backdrop-filter: none; }
 /* Սլայդերում որոնումը ապակու մեջ է, վերևում երևում է միայն ցածր էկրանում */
 .v3-head[data-kind="deck"] > .header-search { display: none; }
 @media (max-height: 520px) and (orientation: landscape) { .v3-head[data-kind="deck"] > .header-search { display: block; } }
