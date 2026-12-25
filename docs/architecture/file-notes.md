@@ -251,6 +251,7 @@
 - `app/church-v3/use-tabs.ts` — Որ բաժինն ու վերնագիրն են բաց, ոլորելը և հղումով ճիշտ տեղը բացելը։
 - `app/church-v3/use-find.ts` — Որոնման վիճակը և մեկ դաշտի վարքը։
 - `app/church-v3/veil.tsx` — Բեռնելիս ցույց է տալիս նկարի մշուշոտ պատկերը։
+- `app/components/water-glass.css` — Լողացող տողերի և կոճակների ջրի ապակին։
 - `app/utils/until-found.ts` — Փակ տեքստը, որը բրաուզերի որոնումը գտնում և բացում է։
 - `app/components/admin-rights-dialog.tsx` — Ադմինի իրավունքների ընտրության պատուհանը։
 - `app/components/answer-extras.tsx` — Պատասխանի տակի հղումները և տեսանյութը («Հարց ու պատասխան»)։
