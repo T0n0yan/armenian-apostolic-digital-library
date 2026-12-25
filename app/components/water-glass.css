@@ -1,0 +1,26 @@
+/* Ջրի ապակի, ինչպես Apple-ինը (տիրոջ ընտրությունը, 2026-12-25). տակի գույներն անցնում են միջով, տառերը մշուշվում են, եզրին լույսի գիծ է։
+   Մշուշումը ոլորելիս նորից է հաշվվում, դրա համար միայն փոքր լողացող տողերին ու կոճակներին, ոչ երբեք քարտի կամ մեծ պատուհանի (docs/DESIGN.md) */
+:root {
+  --water-blur: blur(5px) saturate(180%);
+  --water: linear-gradient(rgb(255 255 255 / 34%), transparent 42%, transparent 70%, rgb(255 255 255 / 22%)), rgb(250 241 222 / 52%);
+  --water-edge: 0 8px 24px rgb(70 45 15 / 20%), inset 0 0 0 1px rgb(255 255 255 / 60%), inset 0 1.5px 2px rgb(255 255 255);
+  --water-solid: rgb(252 246 232);
+}
+:root[data-theme="dark"] {
+  --water: linear-gradient(rgb(255 255 255 / 11%), transparent 42%, transparent 72%, rgb(255 255 255 / 6%)), rgb(46 30 60 / 52%);
+  --water-edge: 0 8px 26px rgb(0 0 0 / 40%), inset 0 0 0 1px rgb(255 255 255 / 15%), inset 0 1.5px 2px rgb(255 255 255 / 38%);
+  --water-solid: rgb(44 30 57);
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) {
+  --water: linear-gradient(rgb(255 255 255 / 11%), transparent 42%, transparent 72%, rgb(255 255 255 / 6%)), rgb(46 30 60 / 52%);
+  --water-edge: 0 8px 26px rgb(0 0 0 / 40%), inset 0 0 0 1px rgb(255 255 255 / 15%), inset 0 1.5px 2px rgb(255 255 255 / 38%);
+  --water-solid: rgb(44 30 57);
+} }
+/* Թույլ սարքում և «քիչ թափանցիկություն» կարգավորումով՝ նույն ձևը, անթափանց */
+:root[data-gfx="off"] { --water-blur: none; --water: var(--water-solid); }
+@media (prefers-reduced-transparency: reduce) { :root:root:root { --water-blur: none; --water: var(--water-solid); } }
+
+.water-glass { border: 0; background: var(--water); box-shadow: var(--water-edge); -webkit-backdrop-filter: var(--water-blur); backdrop-filter: var(--water-blur); }
+
+/* Ինչ է անում այս ֆայլը. լողացող տողերի ջրի ապակին. միացնում են մենյուի կոճակը, Կարգերի վերևի տողը և բաժինների կոճակները, Պատարագամատույցի ներքևի գոտին։
+   Նույն ֆայլը երեք ճյուղում է (feat/menu-glass, feat/church-design, feat/pataragamatuyc-s0nmy0). փոխելիս՝ բոլորում։ */
