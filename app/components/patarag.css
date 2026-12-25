@@ -1,9 +1,9 @@
-/* Ներքևի գոտին. էջի թղթի գույնը (ոչ մանուշակագույն), բարակ ոսկե եզր, պատկերակը և բառը՝ մեկ տողում */
-.patarag-bar { --bar: #fffaf0; --bar-edge: rgb(154 106 32 / 38%); --bar-line: rgb(154 106 32 / 18%); --bar-press: rgb(154 106 32 / 12%);
+/* Ներքևի գոտին. ջրի ապակի, ինչպես մենյուի կոճակը (գույները՝ water-glass.css), պատկերակը և բառը՝ մեկ տողում */
+.patarag-bar { --bar-line: rgb(154 106 32 / 18%); --bar-press: rgb(154 106 32 / 12%);
   position: fixed; right: 86px; bottom: calc(var(--tg-inset-bottom, 0px) + 18px); left: 12px; z-index: 20; display: flex; width: fit-content; max-width: calc(100% - 98px); margin-inline: auto; padding: 4px;
-  border: 1px solid var(--bar-edge); border-radius: 999px; background: var(--bar); color: var(--ink); box-shadow: 0 6px 22px rgb(60 38 12 / 18%); transition: transform .3s ease, opacity .3s ease; }
-:root[data-theme="dark"] .patarag-bar { --bar: #1c1519; --bar-edge: rgb(217 181 111 / 42%); --bar-line: rgb(217 181 111 / 16%); --bar-press: rgb(217 181 111 / 14%); box-shadow: 0 8px 26px rgb(0 0 0 / 45%); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme]) .patarag-bar { --bar: #1c1519; --bar-edge: rgb(217 181 111 / 42%); --bar-line: rgb(217 181 111 / 16%); --bar-press: rgb(217 181 111 / 14%); box-shadow: 0 8px 26px rgb(0 0 0 / 45%); } }
+  border-radius: 999px; color: var(--ink); transition: transform .3s ease, opacity .3s ease; }
+:root[data-theme="dark"] .patarag-bar { --bar-line: rgb(217 181 111 / 20%); --bar-press: rgb(217 181 111 / 14%); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .patarag-bar { --bar-line: rgb(217 181 111 / 20%); --bar-press: rgb(217 181 111 / 14%); } }
 .patarag-bar[data-hidden] { opacity: 0; transform: translateY(calc(100% + 40px)); }
 .patarag-bar button { position: relative; display: flex; min-width: 0; min-height: 2.75rem; flex: 0 1 auto; align-items: center; justify-content: center; gap: .4rem; padding: 0 .8rem; border: 0; border-radius: 999px; background: none; color: inherit; font-size: .8125rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
 .patarag-bar button + button::before { position: absolute; top: 30%; bottom: 30%; left: 0; width: 1px; background: var(--bar-line); content: ""; }
