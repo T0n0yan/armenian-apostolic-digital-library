@@ -7,6 +7,14 @@ const GOOD = 3; // այսքան լավ ոլորումից հետո այլևս չ
 
 const turnOff = () => { document.documentElement.dataset.glass = "off"; };
 
+/** Էկրանին հիմա մեծ կենդանի նկար կա՞ (3D, սլայդեր). այդ դեպքում դանդաղեցնողը ապակին չէ։ Թաքնվածը և էկրանից դուրսը չեն հաշվվում։ */
+function bigCanvasOnScreen() {
+  return [...document.querySelectorAll("canvas")].some((canvas) => {
+    const { width, top, bottom } = canvas.getBoundingClientRect();
+    return width >= innerWidth / 2 && bottom > 0 && top < innerHeight && getComputedStyle(canvas).visibility === "visible";
+  });
+}
+
 /** Ապակու պահապանը. առաջին մի քանի ոլորումը չափում է, և եթե հեռախոսը երկու անգամ չի հասցնում, մշուշն անջատում է (water-glass.css)։ */
 export function useGlassGuard() {
   useEffect(() => {
@@ -21,7 +29,7 @@ export function useGlassGuard() {
     const stop = () => { cancelAnimationFrame(frame); frame = 0; window.removeEventListener("scroll", onScroll); };
     const judge = () => {
       const slow = isSlow(moving, rest);
-      if (slow === null) return;
+      if (slow === null || bigCanvasOnScreen()) return;
       if (slow) bad += 1; else good += 1;
       if (bad >= 2) { turnOff(); try { localStorage.setItem(KEY, String(Date.now())); } catch { /* գաղտնի ռեժիմ */ } }
       if (bad >= 2 || good >= GOOD) stop();
@@ -37,8 +45,7 @@ export function useGlassGuard() {
     };
     const onScroll = () => {
       scrolled = performance.now();
-      // 3D-ով էջում դանդաղեցնողը ապակին չէ
-      if (frame || document.querySelector("canvas")) return;
+      if (frame || bigCanvasOnScreen()) return;
       moving = []; rest = []; before = 0;
       frame = requestAnimationFrame(tick);
     };
