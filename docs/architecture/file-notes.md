@@ -289,7 +289,6 @@
 - `app/components/material-media.tsx` — Նյութի մեդիան. ձայնի և տեսանյութի նվագարկիչ, նկարներ։
 - `app/components/material-result-card.tsx` — Որոնման արդյունքի քարտը։
 - `app/components/material-skeleton.tsx` — Ցանկի կմախքը բեռնվելիս։
-- `app/components/menu-button.css` — Մենյուի կոճակի ջրի կաթիլի տեսքը։
 - `app/components/menu-button.tsx` — Մենյուի կլոր կոճակը (ամբողջ կայքում)։
 - `app/components/my-year-links.tsx` — «Իմ ամիսը / Իմ տարին» հղումները։
 - `app/components/navigation-progress.tsx` — Էջից էջ անցնելիս վերևի գիծը և կմախքը։
