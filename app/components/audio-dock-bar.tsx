@@ -41,7 +41,7 @@ export function AudioDockBar() {
   if (!docked || !audio) return null;
   const progress = duration > 0 ? Math.min(100, (time / duration) * 100) : 0;
   return (
-    <div className="audio-dock" role="region" aria-label="Լսում եք">
+    <div className="audio-dock water-glass" role="region" aria-label="Լսում եք">
       <span className="now-bars" data-paused={playing ? undefined : ""} aria-hidden="true"><i /><i /><i /></span>
       <Link className="audio-dock-title" to={docked.href} aria-label={`Բացել՝ ${docked.title}`}>
         <small className="tabular-nums">{countdown ? `Հաջորդը · ${countdown.seconds}` : playing ? "Լսում եք" : "Կանգնած է"}</small>

@@ -1,6 +1,6 @@
 ## Ֆայլերի ցուցակ
 
-Կայքի բոլոր 1069 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
+Կայքի բոլոր 1075 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
 
 > Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 268։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
 
@@ -238,7 +238,7 @@
 - **`app/data/visitors.server.ts`** — Իրական այցելուների (օրերով) և ռոբոտների էջերի գրառումն ու թվերը։ Օգտագործում են (3)՝ `data/presence.server.ts`, `routes/presence.ts`, `workers/app.ts`. Աղյուսակներ՝ `bot_hits`, `visitor_days`։
 - **`app/data/web-push.server.ts`** — Բրաուզերի ծանուցումներ ուղարկելը (Web Push, գաղտնագրումով)։ Օգտագործում են (4)՝ `data/reminders/send.server.ts`, `data/sunday-notify.server.ts`, `workers/chat-room/notify.ts`, `workers/clock.ts`. Թեստ՝ `tests/web-push.test.ts`։
 
-### Էկրանի մասեր (app/components) · 128
+### Էկրանի մասեր (app/components) · 132
 
 - **`app/components/admin-rights-dialog.tsx`** — Ադմինի իրավունքների ընտրության պատուհանը։ Օգտագործում են (1)՝ `routes/admin.tsx`։
 - **`app/components/answer-extras.tsx`** — Պատասխանի տակի հղումները և տեսանյութը («Հարց ու պատասխան»)։ Օգտագործում են (2)՝ `church-v3/asks.tsx`, `components/guide-parts.tsx`։
@@ -276,6 +276,8 @@
 - **`app/components/guide-parts.tsx`** — Ուղեցույցի մասերը (բլոկներ, նախորդ/հաջորդ)։ Օգտագործում են (4)՝ `church-v3/sections.tsx`, `church-v3/topics.tsx`, `components/church/situation-steps.tsx`, `routes/church-guide.tsx`։
 - **`app/components/help-video-sheet.tsx`** — Օգնության տեսանյութի պատուհանը։ Օգտագործում են (2)՝ `routes/admin-help.tsx`, `routes/help.tsx`։
 - **`app/components/highlight-layer.tsx`** — Տեքստում նշումները ցույց տալը և նոր նշում անելը։ Օգտագործում են (1)՝ `root.tsx`։
+- **`app/components/highlight-layer.tsx`** — Տեքստում նշումները ցույց տալը և նոր նշում անելը։ Օգտագործում են (1)՝ `root.tsx`։
+- **`app/components/highlight-layer.tsx`** — Տեքստում նշումները ցույց տալը և նոր նշում անելը։ Օգտագործում են (1)՝ `root.tsx`։
 - **`app/components/highlight-sheet.tsx`** — Նշման պատուհանը (պահել խոսքը, հարց տալ)։ Օգտագործում են (2)՝ `components/highlight-layer.tsx`, `components/notes-panel.tsx`։
 - **`app/components/home-title.tsx`** — Գլխավոր էջի վերնագիրը և կնիքը։ Օգտագործում են (2)՝ `components/page-skeleton.tsx`, `routes/home.tsx`։
 - **`app/components/infinite-load-controls.tsx`** — «Բեռնել ավելին» և ոլորելիս ավտոմատ բեռնում։ Օգտագործում են (2)՝ `routes/category.tsx`, `routes/search.tsx`։
@@ -291,6 +293,8 @@
 - **`app/components/my-year-links.tsx`** — «Իմ ամիսը / Իմ տարին» հղումները։ Օգտագործում են (1)՝ `routes/saved.tsx`։
 - **`app/components/navigation-progress.tsx`** — Էջից էջ անցնելիս վերևի գիծը և կմախքը։ Օգտագործում են (1)՝ `root.tsx`։
 - **`app/components/notes-panel.tsx`** — «Իմ նշումները» ներդիրը։ Օգտագործում են (1)՝ `routes/saved.tsx`։
+- **`app/components/offline-bar.tsx`** — «Համացանց չկա» գոտին։ Օգտագործում են (1)՝ `root.tsx`։
+- **`app/components/offline-bar.tsx`** — «Համացանց չկա» գոտին։ Օգտագործում են (1)՝ `root.tsx`։
 - **`app/components/offline-bar.tsx`** — «Համացանց չկա» գոտին։ Օգտագործում են (1)՝ `root.tsx`։
 - **`app/components/page-find.tsx`** — Էջի ներսում որոնում (ցանկը նեղացնում է)։ Օգտագործում են (1)՝ `components/page-layout.tsx`։
 - **`app/components/page-layout.tsx`** — Էջի ընդհանուր շրջանակ, վերնագիր, դատարկ վիճակ։ Օգտագործում են (41)՝ `church-v3/find.tsx`, `components/error-page.tsx`, `components/page-skeleton.tsx`, `components/section-header.tsx` և ևս 37։
@@ -869,7 +873,7 @@
 - **`.github/workflows/staging-reset.yml`** — Staging-ը դարձնում է փոքր և մաքուր կայք։ Երբ՝ push-ից հետո։
 - **`.github/workflows/storage-report.yml`** — Պահեստի և բազայի ծավալի հաշվետվություն։ Երբ՝ ձեռքով կամ Worker-ի կանչով (workflow_dispatch)։
 
-### Բազայի migration-ներ (migrations) · 133
+### Բազայի migration-ներ (migrations) · 134
 
 - **`migrations/0001_initial_library.sql`** — Բազայի փոփոխություն («initial library»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Ստեղծում է՝ `categories`, `materials`։
 - **`migrations/0002_telegram_json_imports.sql`** — Բազայի փոփոխություն («telegram json imports»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Ստեղծում է՝ `telegram_sources`, `telegram_topics`, `telegram_imports`. Փոխում է՝ `materials`։
@@ -1004,8 +1008,9 @@
 - **`migrations/0131_sacraments_title.sql`** — Բազայի փոփոխություն («sacraments title»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Լցնում/ուղղում է՝ `guides`։
 - **`migrations/0132_baptism_self_link.sql`** — Բազայի փոփոխություն («baptism self link»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Լցնում/ուղղում է՝ `guides`։
 - **`migrations/0133_stepped_basilica_type.sql`** — Բազայի փոփոխություն («stepped basilica type»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Լցնում/ուղղում է՝ `guides`։
+- **`migrations/0134_priest_third_marriage.sql`** — Բազայի փոփոխություն («priest third marriage»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Լցնում/ուղղում է՝ `guides`, `guide_questions`, `content_edits`։
 
-### Թեստեր (tests) · 109
+### Թեստեր (tests) · 110
 
 - **`tests/account-links.test.ts`** — Ստուգում է `data/account-links.server.ts`-ը։
 - **`tests/async-lifecycle.test.ts`** — Ստուգում է `shared/async-lifecycle.ts`-ը։
@@ -1082,6 +1087,7 @@
 - **`tests/places.test.ts`** — Ստուգում է `utils/places.ts`-ը։
 - **`tests/prayer-groups.test.ts`** — Ստուգում է `utils/prayer-groups.ts`-ը։
 - **`tests/prayer-layout.test.ts`** — Ստուգում է `utils/prayer-layout.ts`-ը։
+- **`tests/priest-answers.test.ts`** — Ավտոմատ ստուգում։
 - **`tests/private-chat.test.ts`** — Ստուգում է `utils/private-chat.ts`-ը։
 - **`tests/private-letter.test.ts`** — Ստուգում է `utils/private-letter.ts`-ը։
 - **`tests/public-cache.test.ts`** — Ստուգում է `data/content-version.server.ts`, `data/memory-cache.server.ts`, `data/site-refresh.server.ts`-ը։
@@ -1114,7 +1120,7 @@
 - **`tests/worker-auth.test.ts`** — Ավտոմատ ստուգում։
 - **`tests/worker-permissions.test.ts`** — Ավտոմատ ստուգում։
 - **`tests/worker-personal-api.test.ts`** — Ավտոմատ ստուգում։
-- **`tests/worker-setup.ts`** — Ավտոմատ ստուգում։ Թեստ՝ `tests/async-lifecycle.test.ts`, `tests/library-load.test.ts`, `tests/library-worker.ts` և ևս 4։
+- **`tests/worker-setup.ts`** — Ավտոմատ ստուգում։ Թեստ՝ `tests/async-lifecycle.test.ts`, `tests/library-load.test.ts`, `tests/library-worker.ts` և ևս 5։
 - **`tests/worker-webhook.test.ts`** — Ավտոմատ ստուգում։
 
 ### Այլ · 4
