@@ -11,6 +11,7 @@ from mastara import mastara
 from narekatsi import narekatsi
 from slim import slim
 from surb_khach import surb_khach
+from tsitsernavank import tsitsernavank
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "../../app/church3d/models")
@@ -49,7 +50,7 @@ def zvartnots():
     return c
 
 
-CHURCHES = {"etchmiadzin": etchmiadzin, "narekatsi": narekatsi, "surb-khach": surb_khach, "gayane": gayane, "mastara": mastara, "hripsime": hripsime, "zvartnots": zvartnots}
+CHURCHES = {"etchmiadzin": etchmiadzin, "narekatsi": narekatsi, "surb-khach": surb_khach, "tsitsernavank": tsitsernavank, "gayane": gayane, "mastara": mastara, "hripsime": hripsime, "zvartnots": zvartnots}
 
 
 def make(key):

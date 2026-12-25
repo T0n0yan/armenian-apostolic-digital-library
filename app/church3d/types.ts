@@ -18,6 +18,7 @@ export const CHURCH_TYPES: readonly ChurchType[] = [
   { id: "etchmiadzin", name: "Մայր Տաճար", word: "Մայր Տաճար", outside: { dome: [0, 0, 23], belfry: [0, -18.1, 15] } },
   { id: "narekatsi", name: "Սուրբ Գրիգոր Նարեկացի", where: "Արմավիր", word: "Բազիլիկ՝", outside: { belfry: [10.1, 0, 9.5] } },
   { id: "surb-khach", name: "Սուրբ Խաչ", where: "Ապարան", word: "Բազիլիկ՝", outside: {} },
+  { id: "tsitsernavank", name: "Ծիծեռնավանք", where: "Քաշաթաղ", word: "Եռաստիճան տանիքով", outside: { belfry: [0, 9.5, 13] } },
   { id: "gayane", name: "Սուրբ Գայանե", word: "Գայանե", outside: { dome: [0, 0, 18], narthex: [0, -14.6, 3.5] } },
   { id: "hripsime", name: "Սուրբ Հռիփսիմե", word: "Հռիփսիմե", outside: { dome: [0, 0, 18.5], belfry: [0, -14.2, 8] } },
   { id: "mastara", name: "Մաստարայի Սուրբ Հովհաննես", word: "Մաստարա", outside: { dome: [0, 0, 14], belfry: [0, -8.35, 11] } },
