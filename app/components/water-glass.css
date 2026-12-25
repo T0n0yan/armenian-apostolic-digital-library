@@ -1,13 +1,26 @@
-/* Ջրի ապակի՝ էջի վրա լողացող տողերի և կոճակների համար, նույնը, ինչ մենյուի կոճակը (տիրոջ խնդրանք, 2026-12-25)։
-   Մեջտեղը խիտ է, որ գրությունը կարդացվի, վերևի ու ներքևի եզրերը՝ թափանցիկ։ Միայն գույներ և ստվերներ.
-   backdrop-filter չդնել, ոլորելիս ամեն կադր նորից է հաշվվում (docs/DESIGN.md) */
+/* Ջրի ապակի, ինչպես Apple-ինը (տիրոջ ընտրությունը, 2026-12-25). տակի գույներն անցնում են միջով, տառերը մշուշվում են, եզրին լույսի գիծ է։
+   Մշուշումը ոլորելիս նորից է հաշվվում, դրա համար միայն փոքր լողացող տողերին ու կոճակներին, ոչ երբեք քարտի կամ մեծ պատուհանի (docs/DESIGN.md) */
 :root {
-  --water-drop: rgb(255 250 238 / 98%); --water-thin: rgb(255 244 220 / 38%); --water-deep: rgb(122 80 26 / 40%); --water-glow: rgb(255 255 255); --water-warm: rgb(255 255 255 / 90%); --water-fall: 0 8px 24px rgb(92 64 30 / 24%);
-  --water: radial-gradient(18px 4.5px at 32px 7px, var(--water-glow), transparent), radial-gradient(7px 3px at calc(100% - 26px) calc(100% - 7px), var(--water-glow), transparent), linear-gradient(var(--water-thin), var(--water-drop) 24%, var(--water-drop) 78%, var(--water-thin));
-  --water-edge: var(--water-fall), inset 0 4px 8px -3px var(--water-deep), inset 0 -6px 8px -4px var(--water-warm);
+  --water-blur: blur(5px) saturate(180%);
+  --water: linear-gradient(rgb(255 255 255 / 34%), transparent 42%, transparent 70%, rgb(255 255 255 / 22%)), rgb(250 241 222 / 52%);
+  --water-edge: 0 8px 24px rgb(70 45 15 / 20%), inset 0 0 0 1px rgb(255 255 255 / 60%), inset 0 1.5px 2px rgb(255 255 255);
+  --water-solid: rgb(252 246 232);
 }
-:root[data-theme="dark"] { --water-drop: rgb(50 33 65 / 98%); --water-thin: rgb(96 70 118 / 38%); --water-deep: rgb(8 2 14 / 60%); --water-glow: rgb(255 255 255 / 62%); --water-warm: rgb(240 205 255 / 34%); --water-fall: 0 8px 26px rgb(8 2 14 / 42%); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme]) { --water-drop: rgb(50 33 65 / 98%); --water-thin: rgb(96 70 118 / 38%); --water-deep: rgb(8 2 14 / 60%); --water-glow: rgb(255 255 255 / 62%); --water-warm: rgb(240 205 255 / 34%); --water-fall: 0 8px 26px rgb(8 2 14 / 42%); } }
-.water-glass { border: 0; background: var(--water); box-shadow: var(--water-edge); }
+:root[data-theme="dark"] {
+  --water: linear-gradient(rgb(255 255 255 / 11%), transparent 42%, transparent 72%, rgb(255 255 255 / 6%)), rgb(46 30 60 / 52%);
+  --water-edge: 0 8px 26px rgb(0 0 0 / 40%), inset 0 0 0 1px rgb(255 255 255 / 15%), inset 0 1.5px 2px rgb(255 255 255 / 38%);
+  --water-solid: rgb(44 30 57);
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) {
+  --water: linear-gradient(rgb(255 255 255 / 11%), transparent 42%, transparent 72%, rgb(255 255 255 / 6%)), rgb(46 30 60 / 52%);
+  --water-edge: 0 8px 26px rgb(0 0 0 / 40%), inset 0 0 0 1px rgb(255 255 255 / 15%), inset 0 1.5px 2px rgb(255 255 255 / 38%);
+  --water-solid: rgb(44 30 57);
+} }
+/* Թույլ սարքում և «քիչ թափանցիկություն» կարգավորումով՝ նույն ձևը, անթափանց */
+:root[data-gfx="off"] { --water-blur: none; --water: var(--water-solid); }
+@media (prefers-reduced-transparency: reduce) { :root:root:root { --water-blur: none; --water: var(--water-solid); } }
 
-/* Ինչ է անում այս ֆայլը. լողացող տողերի ջրի ապակին. միացնում են Կարգերի վերևի տողը և բաժինների կոճակները, Պատարագամատույցի ներքևի գոտին։ */
+.water-glass { border: 0; background: var(--water); box-shadow: var(--water-edge); -webkit-backdrop-filter: var(--water-blur); backdrop-filter: var(--water-blur); }
+
+/* Ինչ է անում այս ֆայլը. լողացող տողերի ջրի ապակին. միացնում են մենյուի կոճակը, Կարգերի վերևի տողը և բաժինների կոճակները, Պատարագամատույցի ներքևի գոտին։
+   Նույն ֆայլը երեք ճյուղում է (feat/menu-glass, feat/church-design, feat/pataragamatuyc-s0nmy0). փոխելիս՝ բոլորում։ */
