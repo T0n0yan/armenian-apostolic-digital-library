@@ -47,11 +47,14 @@
 .v3-part[data-solo] > details:not([open]) > summary > svg { display: none; }
 .v3-part[data-solo] > .v3-subs { position: absolute; top: .5rem; right: .75rem; padding: 0; }
 
-/* Աստվածաշնչի խոսքը՝ կամարի տակ (այս և կարճ էջերում նույնն է) */
-.v3-verse { position: relative; padding: 3.5rem 1.1rem 1.35rem; border-radius: 50% 50% var(--radius-button) var(--radius-button) / 5rem 5rem var(--radius-button) var(--radius-button); background: linear-gradient(var(--soft), transparent 14rem); box-shadow: inset 0 0 0 1px rgb(217 181 111 / 40%); }
-.v3-verse::before { content: ""; position: absolute; top: 1.15rem; left: calc(50% - .55rem); width: 1.1rem; height: 1.6rem; background: linear-gradient(var(--gold), var(--gold)) 50% 0 / 2px 100% no-repeat, linear-gradient(var(--gold), var(--gold)) 0 32% / 100% 2px no-repeat; }
-.v3-verse [data-word] { margin-top: .5rem; font-family: var(--font-noto); font-weight: 600; }
-.v3-verse [data-word]:first-child { margin-top: 0; }
+/* Աստվածաշնչի խոսքը՝ թռչնատառով, տակը տեղը և բացատրությունը (այս և կարճ էջերում նույնն է) */
+.v3-verses { display: grid; gap: 1.5rem; }
+.v3-verses > * { margin: 0; }
+.v3-verses > * + * { padding-top: 1.5rem; border-top: 1px solid var(--edge); }
+.v3-verses blockquote { min-height: 4.1rem; margin: 0; color: var(--ink); font-family: var(--font-noto); font-size: 1.1875rem; font-weight: 600; line-height: 1.6; }
+.v3-verses .ornate-initial { margin: .04em .16em 0 0; font-size: 4.25rem; }
+.v3-verses figcaption { clear: left; margin-top: .4rem; color: var(--gold-bright); font-size: .9375rem; font-weight: 600; }
+.v3-verses figure p { margin: .45rem 0 0; color: var(--muted); font-size: 1.0625rem; line-height: 1.65; }
 
 /* Երեք կոճակը՝ մենյուի կոճակի (62px) կողքին, նույն բարձրությամբ. ոսկե ֆոնը սահում է ընտրվածի տակ */
 .v3-bar { position: fixed; right: calc(var(--tg-inset-right, 0px) + 82px); bottom: calc(var(--tg-inset-bottom, 0px) + 12px); left: 12px; z-index: 30; display: grid; max-width: 27rem; height: 62px; grid-template-columns: repeat(var(--n), 1fr); margin-left: auto; padding: 6px; border-radius: 999px; }

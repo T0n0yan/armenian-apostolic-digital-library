@@ -13,7 +13,7 @@ import { Columns } from "./columns";
 import { detailParts } from "./detail-parts";
 import { isShort, type Section } from "./groups";
 import { asks, blank, blockSection, Folds, pieces, situationParts, situationSection, text, unsaid } from "./sections";
-import { prose, Prose } from "./prose";
+import { prose, Prose, Verses } from "./prose";
 import { hasStructureStage, Structure } from "./structure";
 import { Tabs } from "./tabs";
 import type { DetailTopic, GuideTopic, RulesTopic, SituationTopic, Slide, Topic } from "./types";
@@ -68,7 +68,7 @@ function DetailText({ topic: { block, more, situations, draft, slug }, slide }: 
   const { tag, when } = blockSection(empty, "", draft);
   const parts = detailParts(block, more).map((part, index): Section => ({
     id: part.id, title: part.title, name: part.title, group: part.group, ...(index ? {} : { tag, when, first: true }),
-    body: "own" in part ? <BlockParts block={{ ...empty, ...part.own }} bare /> : <Prose text={part.text} verse={part.verse} />,
+    body: "own" in part ? <BlockParts block={{ ...empty, ...part.own }} bare /> : part.verse ? <Verses text={part.text} /> : <Prose text={part.text} />,
   }));
   const sources = more.sources.map(sourceName).join("; ");
   return <Body after={<>{sources ? <p className="v3-source">Աղբյուր. {sources}</p> : null}<EditLink to={`/admin/guides/${slug}`} label="Խմբագրել ուղեցույցը" /></>}

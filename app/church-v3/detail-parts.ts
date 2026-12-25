@@ -14,7 +14,7 @@ const SAME: Record<"text" | "prepare" | "steps" | "why", RegExp> = {
 const DOING = /^Երեք քայլը$|^Ի՞նչ է պետք|^Ո՞վ կարող է|^Որքա՞ն հաճախ/u;
 
 type Named = { id: string; title: string; group?: GroupKey };
-/** `verse`՝ Աստվածաշնչի խոսքերի մասը, ունի իր կամարը (tabs.css)։ */
+/** `verse`՝ Աստվածաշնչի խոսքերի մասը, գրվում են թռչնատառով (prose.tsx)։ */
 export type DetailPart = (Named & { text: string; verse?: boolean }) | (Named & { own: Partial<GuideBlock> });
 
 /** Խորհրդի կամ կարգի էջի մասերը. ամեն բան գրված է մեկ անգամ (տիրոջ որոշում, 2026-12-23)։ */
