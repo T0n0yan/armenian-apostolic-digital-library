@@ -7,9 +7,9 @@ const url = (source?: string) => (source ? `url(${source})` : "none");
 
 /** Բաժնի նկարը CSS-ի համար. բաց և մութ, մշուշոտ և իսկական, և որ մասն է երևում կտրելիս։ */
 export function pictureVars(slug: string, wide = true) {
-  const { full, small } = sourcesOf(slug);
+  const { full, phone, small } = sourcesOf(slug);
   const { card, page } = focusOf(slug);
-  return { "--day": url(small?.[0]), "--night": url(small?.[1]), "--day-full": url(full[0]), "--night-full": url(full[1]), "--focus": wide ? `50% ${page * 100}%` : `${card * 100}% 50%` } as CSSProperties;
+  return { "--day": url(small?.[0]), "--night": url(small?.[1]), "--day-full": url(full[0]), "--night-full": url(full[1]), "--day-phone": url(phone[0]), "--night-phone": url(phone[1]), "--focus": wide ? `50% ${page * 100}%` : `${card * 100}% 50%` } as CSSProperties;
 }
 
 /**

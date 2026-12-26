@@ -1,11 +1,14 @@
 /* Նկարի մշուշոտ պատկերը, մինչև իսկականը բեռնվի (veil.tsx)։ Կանգնած է, շարժման մեջ մշուշ չկա, միայն մարում է */
-.v3-veil { --small: var(--day); --full: var(--day-full); position: absolute; top: var(--cy); left: var(--cx); width: var(--cw); height: var(--ch); margin: calc(var(--ch) / -2) 0 0 calc(var(--cw) / -2); overflow: hidden; border-radius: var(--round); transform: matrix(1, -.021, -.122, 1, 0, 0); filter: blur(7px); pointer-events: none; transition: opacity .7s ease-out, visibility 0s .7s; }
+/* Հեռախոսում՝ նույն նկարի թեթև տարբերակը (pictures.ts, նույն սահմանը) */
+.v3-veil, .v3-read-art { --day-pic: var(--day-full); --night-pic: var(--night-full); }
+@media (max-width: 767.98px) { .v3-veil, .v3-read-art { --day-pic: var(--day-phone); --night-pic: var(--night-phone); } }
+.v3-veil { --small: var(--day); --full: var(--day-pic); position: absolute; top: var(--cy); left: var(--cx); width: var(--cw); height: var(--ch); margin: calc(var(--ch) / -2) 0 0 calc(var(--cw) / -2); overflow: hidden; border-radius: var(--round); transform: matrix(1, -.021, -.122, 1, 0, 0); filter: blur(7px); pointer-events: none; transition: opacity .7s ease-out, visibility 0s .7s; }
 .v3-veil::before, .v3-veil::after { content: ""; position: absolute; inset: 0; background: var(--small) var(--focus) / cover no-repeat; }
 /* Իսկական նկարը. այստեղ միայն սկսում է բեռնվել, ցույց է տալիս շարժիչը։ Առանց JavaScript-ի երևում է հենց սա */
 .v3-veil::after { background-image: var(--full); opacity: 0; }
 @media (scripting: none) { .v3-veil { filter: none; } .v3-veil::after { opacity: 1; } }
-:root[data-theme="dark"] .v3-veil { --small: var(--night); --full: var(--night-full); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme]) .v3-veil { --small: var(--night); --full: var(--night-full); } }
+:root[data-theme="dark"] .v3-veil { --small: var(--night); --full: var(--night-pic); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .v3-veil { --small: var(--night); --full: var(--night-pic); } }
 .v3-veil[data-gone], .v3-hero-picture[data-ready] + .v3-veil { opacity: 0; visibility: hidden; }
 .v3-hero-picture[data-ready="now"] + .v3-veil { display: none; }
 

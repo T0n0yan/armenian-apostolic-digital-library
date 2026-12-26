@@ -25,7 +25,7 @@ function AskBox() {
   const fetcher = useFetcher<{ ok: boolean; error?: string }>({ key: `ask-${turn}` });
   const sent = fetcher.data?.ok === true;
   return <section className="paper-panel mt-10 grid gap-2.5 rounded-card px-4 py-4" id="ask">
-    <h2 className="flex items-center gap-2 font-noto text-lg font-semibold text-gold-bright"><MessageCircleQuestion aria-hidden="true" size={19} />Չգտա՞ք․ հարցրեք</h2>
+    <h2 className="flex items-center gap-2 font-noto text-lg font-semibold text-gold-bright"><MessageCircleQuestion aria-hidden="true" size={19} />Չգտա՞ք. հարցրեք</h2>
     {sent ? <div className="grid justify-items-start gap-2.5" role="status">
       <p className="m-0 text-sm leading-relaxed text-ink">Շնորհակալություն, հարցը ստացանք։ Պատասխանը կավելացնենք այս էջում։</p>
       <button className="pill-link cursor-pointer" type="button" onClick={() => setTurn(turn + 1)}>Գրել ևս մեկ հարց</button>

@@ -6,11 +6,11 @@
 @media (max-width: 767.98px) and (max-aspect-ratio: 20/21), (min-width: 768px) and (max-aspect-ratio: 19/20) {
   .v3-read-head[data-face] { padding-top: var(--rf); }
   .v3-read-art { position: absolute; top: var(--hy, 0px); right: 0; left: 0; z-index: -1; display: block; overflow: hidden; height: var(--ra); mask-image: linear-gradient(#000 45%, transparent); }
-  .v3-read-art i { --small: var(--day); --full: var(--day-full); position: absolute; inset: 0 -7%; background: var(--full) var(--focus) / cover no-repeat, var(--small) var(--focus) / cover no-repeat; }
-  :root[data-theme="dark"] .v3-read-art i { --small: var(--night); --full: var(--night-full); }
+  .v3-read-art i { --small: var(--day); --full: var(--day-pic); position: absolute; inset: 0 -7%; background: var(--full) var(--focus) / cover no-repeat, var(--small) var(--focus) / cover no-repeat; }
+  :root[data-theme="dark"] .v3-read-art i { --small: var(--night); --full: var(--night-pic); }
   .v3:not([data-upright]) { --ra: min(56vw, 320px); --rf: calc(var(--hy, 0px) + var(--ra) - 2.25rem); }
 }
-@media (prefers-color-scheme: dark) { :root:not([data-theme]) .v3-read-art i { --small: var(--night); --full: var(--night-full); } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .v3-read-art i { --small: var(--night); --full: var(--night-pic); } }
 .v3-body { padding: 1.25rem var(--side) 1rem; color: var(--ink); }
 /* Մինչև տեքստը գա՝ տեղը պահած, որ վերջի քարտը չցատկի. պատրաստ կարճ էջում դատարկ տեղ չի մնում */
 .v3-body:is(:empty, :has(> [aria-busy])) { min-height: 60vh; }

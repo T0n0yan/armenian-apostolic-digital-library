@@ -1,35 +1,49 @@
 /// <reference types="vite/client" />
 import conductNight from "./pictures/conduct-night.webp";
+import conductNightPhone from "./pictures/conduct-night-phone.webp";
 import conduct from "./pictures/conduct.webp";
+import conductPhone from "./pictures/conduct-phone.webp";
 import knowNight from "./pictures/know-night.webp";
+import knowNightPhone from "./pictures/know-night-phone.webp";
 import know from "./pictures/know.webp";
+import knowPhone from "./pictures/know-phone.webp";
 import liturgyNight from "./pictures/liturgy-night.webp";
+import liturgyNightPhone from "./pictures/liturgy-night-phone.webp";
 import liturgy from "./pictures/liturgy.webp";
+import liturgyPhone from "./pictures/liturgy-phone.webp";
 import ritesNight from "./pictures/rites-night.webp";
+import ritesNightPhone from "./pictures/rites-night-phone.webp";
 import rites from "./pictures/rites.webp";
+import ritesPhone from "./pictures/rites-phone.webp";
 import sacramentsNight from "./pictures/sacraments-night.webp";
+import sacramentsNightPhone from "./pictures/sacraments-night-phone.webp";
 import sacraments from "./pictures/sacraments.webp";
+import sacramentsPhone from "./pictures/sacraments-phone.webp";
 import yearNight from "./pictures/year-night.webp";
+import yearNightPhone from "./pictures/year-night-phone.webp";
 import year from "./pictures/year.webp";
+import yearPhone from "./pictures/year-phone.webp";
 import type { ChurchSectionKey } from "../data/church-sections";
 import { PREVIEWS } from "./previews";
 
-/** `night`՝ նույն նկարը մութ թեմայի համար։ */
-type Picture = { src: string; night?: string };
+/** [բաց թեմա, մութ թեմա]. `phone`՝ նույն նկարը 900 px լայնությամբ, կիսով չափ թեթև։ */
+type Picture = { full: [string, string]; phone: [string, string] };
 /** Լայնությունը 1200 է, երևում է մեջտեղի 742 px բարձրությունը (PICTURE, layout.ts)։ Բոլորը տիրոջ նկարներն են։ */
 const PICTURES: Record<ChurchSectionKey, Picture> = {
-  sacraments: { src: sacraments, night: sacramentsNight },
-  rites: { src: rites, night: ritesNight },
-  liturgy: { src: liturgy, night: liturgyNight },
-  year: { src: year, night: yearNight },
-  conduct: { src: conduct, night: conductNight },
-  know: { src: know, night: knowNight },
+  sacraments: { full: [sacraments, sacramentsNight], phone: [sacramentsPhone, sacramentsNightPhone] },
+  rites: { full: [rites, ritesNight], phone: [ritesPhone, ritesNightPhone] },
+  liturgy: { full: [liturgy, liturgyNight], phone: [liturgyPhone, liturgyNightPhone] },
+  year: { full: [year, yearNight], phone: [yearPhone, yearNightPhone] },
+  conduct: { full: [conduct, conductNight], phone: [conductPhone, conductNightPhone] },
+  know: { full: [know, knowNight], phone: [knowPhone, knowNightPhone] },
 };
 const find = (slug: string): Picture | undefined => PICTURES[slug as ChurchSectionKey];
-const fileOf = (slug: string, night: boolean) => { const picture = find(slug); return (night && picture?.night) || picture?.src; };
+/** Հեռախոս է (նույն սահմանը՝ veil.css և read.css)։ */
+const phone = () => matchMedia("(max-width: 767.98px)").matches;
+const fileOf = (slug: string, night: boolean) => find(slug)?.[phone() ? "phone" : "full"][night ? 1 : 0];
 
 /** Նկարի հասցեները և մշուշոտ նախապատկերները CSS-ի համար (veil.tsx). [բաց, մութ]։ */
-export const sourcesOf = (slug: string) => ({ full: [fileOf(slug, false), fileOf(slug, true)], small: PREVIEWS[slug as ChurchSectionKey] });
+export const sourcesOf = (slug: string) => ({ full: find(slug)?.full ?? [], phone: find(slug)?.phone ?? [], small: PREVIEWS[slug as ChurchSectionKey] });
 
 /** Մշուշոտ նախապատկերները՝ canvas-ի վրա նկարելու համար. կոդի մեջ են, պատրաստ են լինում մի քանի մվ-ում։ */
 const small = new Map<string, HTMLImageElement>();

@@ -33,7 +33,7 @@ export function Ending({ view, decks, go, share, source }: { view: View; decks: 
   return <nav className="v3-end" aria-label="Այլ թեմաներ">
     <div>
       <GoLink className="v3-end-go v3-end-before" to={before} decks={decks} go={go} aria-label={`Նախորդը՝ ${slideOf(before, decks).title}`}><ArrowLeft aria-hidden="true" size={18} /><small>Նախորդը</small><strong>{slideOf(before, decks).title}</strong></GoLink>
-      {share ? <ShareButton className="v3-end-round" pageUrl={share} exact /> : null}
+      {share ? <ShareButton className="v3-end-round" pageUrl={share} exact here /> : null}
     </div>
     {source ? <p className="v3-source">Աղբյուր. {source}</p> : null}
     <GoLink className="v3-end-go v3-end-next" to={next} decks={decks} go={go}><small>Հաջորդը</small><strong>{slideOf(next, decks).title}</strong><ArrowRight aria-hidden="true" size={18} />
