@@ -9,6 +9,11 @@ import { slideIn, useSwipe } from "./use-swipe";
 const wide = () => matchMedia("(min-width: 960px)").matches;
 const smooth = () => (matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
 const partOf = (id: string) => document.getElementById(id);
+/** Հասցեում գրել բացված մասը, որ էջը թարմացնելիս կամ կիսվելիս բացվի հենց այն (պատմությանը նոր քայլ չի ավելանում)։ */
+const mark = (id: string | null) => {
+  const { pathname, search, hash } = window.location;
+  if (hash !== (id ? `#${id}` : "")) window.history.replaceState(window.history.state, "", `${pathname}${search}${id ? `#${id}` : ""}`);
+};
 
 /** Երկար թեմայի էջի վիճակը. որ բաժինն է բաց, որ մասն է բացված, և բոլոր սեղմումները։ */
 export function useTabs(groups: Group[]) {
@@ -36,9 +41,17 @@ export function useTabs(groups: Group[]) {
     places.current[at] = window.scrollY;
     const inside = window.scrollY > top();
     flushSync(() => { setAt(to); setNow(null); });
+    mark(groups[to].loose && to !== firstGroup(groups) ? groups[to].sections[0].id : null);
     if (inside) { holdHead(); window.scrollTo({ top: Math.max(top(), places.current[to] ?? 0), behavior: "instant" }); }
     slideIn(panels.current, to > at ? 1 : -1);
   }, [at, groups]);
+
+  /** Մասը բացվեց առանց մեր սեղմելու (հղումով, որոնումով). մյուս բացը փակել։ */
+  const seen = useCallback((id: string) => {
+    const part = partOf(id);
+    if (part) only(part);
+    setNow(id);
+  }, [only]);
 
   /** Հեռախոսում՝ տողը սեղմեցին։ Բացելիս վերնագիրը գնում է էկրանի վերև, որ տեքստը սկզբից կարդան։ */
   const toggle = useCallback((id: string) => {
@@ -48,6 +61,7 @@ export function useTabs(groups: Group[]) {
     if (opening) only(part);
     toggleDetails(part, opening);
     setNow(opening ? id : null);
+    mark(opening ? id : null);
     if (opening || part.getBoundingClientRect().top < 0) { holdHead(); part.scrollIntoView({ block: "start", behavior: smooth() }); }
   }, [only]);
 
@@ -55,6 +69,7 @@ export function useTabs(groups: Group[]) {
   const reveal = useCallback((id: string, sub?: string) => {
     const index = groups.findIndex((group) => group.sections.some((section) => section.id === id));
     flushSync(() => { setAt(index); setNow(id); });
+    mark(id);
     const part = partOf(id);
     if (!part) return;
     if (part instanceof HTMLDetailsElement) { only(part); part.open = true; }
@@ -92,7 +107,7 @@ export function useTabs(groups: Group[]) {
   }, [at]);
 
   useSwipe(panels, (by) => !wide() && Boolean(groups[at + by]), (by) => turn(at + by));
-  return { root, panels, at, now, setNow, turn, toggle, reveal };
+  return { root, panels, at, now, seen, turn, toggle, reveal };
 }
 
 // Ինչ է անում այս ֆայլը. երկար թեմայի էջի վարքը (բաժին փոխել, մաս բացել, ենթավերնագրին գնալ, որոնումից գալ). կանչում է tabs.tsx-ը։

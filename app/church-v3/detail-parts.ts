@@ -15,13 +15,13 @@ const DOING = /^Երեք քայլը$|^Ի՞նչ է պետք|^Ո՞վ կարող է
 
 type Named = { id: string; title: string; group?: GroupKey };
 /** `verse`՝ Աստվածաշնչի խոսքերի մասը, գրվում են թռչնատառով (prose.tsx)։ */
-export type DetailPart = (Named & { text: string; verse?: boolean }) | (Named & { own: Partial<GuideBlock> });
+export type DetailPart = (Named & { text: string; verse?: boolean; /** Այս մասի տակ են բլոկի հղումները։ */ links?: boolean }) | (Named & { own: Partial<GuideBlock> });
 
 /** Խորհրդի կամ կարգի էջի մասերը. ամեն բան գրված է մեկ անգամ (տիրոջ որոշում, 2026-12-23)։ */
 export function detailParts(block: GuideBlock, more: GuideMore): DetailPart[] {
   const long = more.sections.map((section, index): DetailPart => {
     const title = tidyTitle(section.title) || "Մանրամասն";
-    return { id: `part-${index}`, title, text: section.text, group: DOING.test(title) ? "do" : undefined, verse: title.startsWith("Աստվածաշնչում") || undefined };
+    return { id: `part-${index}`, title, text: section.text, group: DOING.test(title) ? "do" : undefined, links: SAME.prepare.test(title) || undefined, verse: title.startsWith("Աստվածաշնչում") || undefined };
   });
   const told = (key: keyof typeof SAME) => long.some((part) => SAME[key].test(part.title));
   const short = (key: keyof typeof SAME, title: string, own: Partial<GuideBlock>): DetailPart[] => block[key] && !told(key) ? [{ id: key, title, own, group: key === "prepare" || key === "steps" ? "do" : undefined }] : [];

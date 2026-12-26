@@ -25,6 +25,12 @@ const files = async (db: D1Database, prefix: string) => {
   return Object.fromEntries([...media].map(([id, file]) => [id.slice(prefix.length), file.url]));
 };
 
+/**
+ * Հարցեր, որոնց պատասխանը կա իրենց թեմայի էջում. բաժնի ցանկի տակ չեն կրկնվում (տիրոջ որոշում, 2026-12-26)։
+ * «Բոլոր հարցերը» էջում (/church/questions) կան բոլորը։
+ */
+const TOLD = new Set([12, 13, 15, 17, 19, 21, 23, 28, 29, 30]);
+
 /** Այն, ինչ պետք է բոլոր էկրաններին. սլայդերը, «Ի՞նչ անել, երբ…»-ը, այսօրը, բաժինների հարցերը։ */
 export async function loadFrame(db: D1Database) {
   const day = yerevanDay();
@@ -43,7 +49,7 @@ export async function loadFrame(db: D1Database) {
     asks[section.key] = [
       ...(home?.body.faq ?? []).map((item, index): Ask => ({ id: `faq-${index}`, q: item.q, a: item.a })),
       ...(section.key === "conduct" ? popular() : []),
-      ...section.topics.flatMap((topic) => questions.filter((item) => item.topic === topic)).map((item): Ask => ({ id: `ask-${item.id}`, q: item.question, a: clean(item.answer), to: `/church/questions#q-${item.id}` })),
+      ...section.topics.flatMap((topic) => questions.filter((item) => item.topic === topic && !TOLD.has(item.id))).map((item): Ask => ({ id: `ask-${item.id}`, q: item.question, a: clean(item.answer), to: `/church/questions#q-${item.id}` })),
     ];
   }
   const extras: Extras = { today: getTodayAndNext(day, overrides.flat()), asks };

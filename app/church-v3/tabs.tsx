@@ -56,7 +56,7 @@ function Contents({ groups, at, now, reveal }: { groups: Group[]; at: number; no
 /** Երկար թեմայի էջը. հեռախոսում՝ երեք բաժին ներքևի կոճակներով, համակարգչում՝ ձախում վերնագրերը, աջում՝ ընտրված մասը։ */
 export function Tabs({ sections, after }: { sections: Section[]; after?: ReactNode }) {
   const groups = useMemo(() => groupsOf(sections), [sections]);
-  const { root, panels, at, now, setNow, turn, toggle, reveal } = useTabs(groups);
+  const { root, panels, at, now, seen, turn, toggle, reveal } = useTabs(groups);
   // Սկզբում բաց մասը դնում է սերվերը, հետո `details`-ը ինքն է պահում իր վիճակը
   const opened = useMemo(() => new Set(groups.flatMap((group, index) => index === at && now && !group.loose ? [now] : [])), []); // eslint-disable-line react-hooks/exhaustive-deps
   return <div className="v3-columns v3-tabs" data-at={at} data-many ref={root}>
@@ -64,7 +64,7 @@ export function Tabs({ sections, after }: { sections: Section[]; after?: ReactNo
     <div className="v3-items">
       <div className="v3-panels" ref={panels}>
         {groups.map((group, index) => <div key={group.key} className="v3-panel" data-panel={index} {...untilFound(index !== at)}>
-          <div className="v3-parts paper-card">{group.sections.map((section) => <Part key={section.id} section={section} loose={group.loose} open={opened.has(section.id)} toggle={toggle} reveal={reveal} seen={setNow} />)}</div>
+          <div className="v3-parts paper-card">{group.sections.map((section) => <Part key={section.id} section={section} loose={group.loose} open={opened.has(section.id)} toggle={toggle} reveal={reveal} seen={seen} />)}</div>
         </div>)}
       </div>
       {after}
