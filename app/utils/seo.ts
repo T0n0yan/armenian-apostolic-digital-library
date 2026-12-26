@@ -117,8 +117,8 @@ export function seoMeta({ title, description, path, canonicalPath = path, image,
     { property: "og:description", content: description },
     { property: "og:url", content: url },
     { property: "og:image", content: picture },
-    // The drawn cards (/og/card/…) are 1200×630 JPEGs; saying so lets WhatsApp show them large.
-    ...(/\/og\/(?:card|vessels)\//u.test(picture) ? [
+    // Նկարված քարտերը 1200×630 JPEG են. չափը նշված լինելիս WhatsApp-ը դրանք մեծ է ցույց տալիս, առանց դրա՝ փոքր քառակուսի։
+    ...(/\/og\/(?:card|vessels|churches)\//u.test(picture) ? [
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
       { property: "og:image:type", content: "image/jpeg" },
@@ -184,3 +184,5 @@ export function mediaJsonLd(material: { title: string; publishedAt: string | nul
     return [];
   });
 }
+
+// Ինչ է անում այս ֆայլը. էջերի վերնագիրը, նկարագրությունը և հղման քարտը (Telegram, WhatsApp, որոնիչներ). կանչում են էջերի meta-ները։
