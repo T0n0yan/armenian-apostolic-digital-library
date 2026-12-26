@@ -43,6 +43,17 @@ test("v3. հին հասցեները բացում են նոր էջերը", () => 
   for (const block of rites.body.blocks) if (block.id !== "burial") assert.ok(viewFromPath(`/church/rites/${block.id}`, decks), block.id);
 });
 
+test("v3. վերնագրի տակ չի կրկնվում այն, ինչ գրված է էջի առաջին տողում", () => {
+  const when = {
+    "blessing-of-water": "Սուրբ Ծննդյան և Աստվածահայտնության տոնին (հունվարի 6), Սուրբ Պատարագից անմիջապես հետո։", // շարունակվում է
+    "blessing-of-grapes": "Աստվածածնի Վերափոխման տոնին։", // նույնն է. քարտից հանում է unsaid-ը, վերնագրի տակ մնում է
+  } as Record<string, string>;
+  const now = guides.map((guide) => guide.slug !== "rites" ? guide
+    : { ...guide, body: { ...guide.body, blocks: guide.body.blocks.map((block) => ({ ...block, when: when[block.id] ?? block.when })) } });
+  const said = buildDecks(CHURCH_SECTIONS, now).rites.filter((slide) => slide.said).map((slide) => slide.to);
+  assert.deepEqual(said, ["/church/rites/blessing-of-water"]);
+});
+
 test("v3. «Հաջորդը» երբեք չի տանում դուրս և անցնում է բոլոր էջերով", () => {
   const seen = new Set<string>();
   let view = viewFromPath("/church/sacraments/intro", decks)!;

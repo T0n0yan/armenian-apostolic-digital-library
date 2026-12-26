@@ -12,8 +12,8 @@ const whenLabel = (days: number) => (days === 0 ? "այսօր" : days === 1 ? "�
 const fastLabel = (fast: string) => (fast === "Չորեքշաբթի" || fast === "Ուրբաթ" ? "Պահքի օր" : fast);
 
 /**
- * «Այսօր» քարտը երեք մասով. ամսաթիվ + այսօրվա տոնը/պահքը, հաջորդ տոնը, կոճակներ («Ինչ չենք ուտում», «Տոնացույց»)։
- * Լայն էկրանին՝ երեք սյունակ, բարակ բաժանարարով (կոճակները՝ իրար տակ), հեռախոսում՝ իրար տակ։ Օրացույցի միակ մուտքը «Կարգեր և վարքեր» էջում։
+ * «Այսօր» քարտը երեք մասով. ամսաթիվ + այսօրվա տոնը/պահքը, հաջորդ տոնը, պահքի օրը՝ «Ինչ չենք ուտում» կոճակը։
+ * Լայն էկրանին՝ սյունակներով, բարակ բաժանարարով, հեռախոսում՝ իրար տակ։ «Տոնացույց»-ի հղումը քարտում չկա, հենց տակի ցանկի առաջին տողն է։
  */
 export function TodayCard({ today }: { today: TodayAndNext }) {
   const title = today.feasts.join(" · ");
@@ -43,10 +43,7 @@ export function TodayCard({ today }: { today: TodayAndNext }) {
         </Link>
         </div>
       ) : <span aria-hidden="true" />}
-      <div className="flex flex-wrap gap-2 @min-[44rem]:flex-col @min-[44rem]:items-stretch">
-        {today.fast ? <Link className="pill-link justify-center" to="/church/fasting#what">Ինչ չենք ուտում</Link> : null}
-        <Link className="pill-link justify-center" to="/church/calendar">Տոնացույց</Link>
-      </div>
+      {today.fast ? <Link className="pill-link justify-self-start" to="/church/fasting#what">Ինչ չենք ուտում</Link> : null}
     </section>
     </div>
   );

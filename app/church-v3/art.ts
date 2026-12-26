@@ -18,7 +18,8 @@ export function paintTitle(canvas: HTMLCanvasElement, slide: Slide, layout: Layo
   const pen = softPen(canvas)!;
   const font = `700 ${size}px ${FONT}`;
   pen.font = font;
-  const measure = (text: string) => pen.measureText(text).width + text.length * spacing;
+  // Տառ առ տառ, առանց kerning-ի. տառատեսակը «՞»-ը նստեցնում է կողքի տառի վրա («Ինչի՞ն»)։ HTML-ում նույնը՝ v3.css, font-kerning
+  const measure = (text: string) => [...text].reduce((sum, letter) => sum + pen.measureText(letter).width + spacing, 0);
   const lines: string[] = [];
   for (const word of slide.title.split(/\s+/)) {
     const joined = lines.length ? `${lines[lines.length - 1]} ${word}` : word;
@@ -37,7 +38,7 @@ export function paintTitle(canvas: HTMLCanvasElement, slide: Slide, layout: Layo
   lines.forEach((line, row) => {
     const y = pad + row * lineHeight + (lineHeight - rise - fall) / 2 + rise;
     [...line].forEach((letter, at) => {
-      pen.fillText(letter, pad + pen.measureText(line.slice(0, at)).width + at * spacing, y);
+      pen.fillText(letter, pad + measure(line.slice(0, at)), y);
     });
   });
   return art;

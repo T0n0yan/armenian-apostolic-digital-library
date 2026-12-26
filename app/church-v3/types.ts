@@ -12,6 +12,8 @@ export type Slide = {
   slug: string;
   title: string;
   text: string;
+  /** `text`-ը թեմայի էջի առաջին տողի սկիզբն է. վերնագրի տակ չենք կրկնում։ */
+  said?: true;
   /** Էջի հասցեն։ */
   to: string;
   /** Հին հասցեն (#-ով), որը պիտի բացի այս էջը։ */
