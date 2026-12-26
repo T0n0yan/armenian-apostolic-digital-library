@@ -3,6 +3,7 @@ import { env } from "cloudflare:workers";
 import { useEffect, useRef } from "react";
 import { redirect, useLocation, useNavigate, type ShouldRevalidateFunctionArgs } from "react-router";
 import type { Route } from "./+types/church-v3";
+import { churchCard } from "../church-v3/church-share";
 import { loadFrame, loadTopic } from "../church-v3/content.server";
 import { Experience } from "../church-v3/experience";
 import { slideOf } from "../church-v3/parts";
@@ -82,6 +83,8 @@ export function meta({ loaderData, location }: Route.MetaArgs) {
   if (view.kind === "list") return page(section.title, section.text, [{ name: section.title, path }]);
   const vessel = vesselCard(path, location.search, loaderData.origin);
   if (vessel) return seoMeta({ ...vessel, origin: loaderData.origin, title: pageTitle(vessel.title, CHURCH_TITLE), canonicalPath: path, jsonLd: [breadcrumbJsonLd([...home, { name: section.title, path: section.to }, { name: vessel.title, path: vessel.path }])] });
+  const church = churchCard(path, location.search, loaderData.origin, topic?.value?.kind === "guide" ? topic.value.blocks : []);
+  if (church) return seoMeta({ title: pageTitle(church.title, CHURCH_TITLE), description: church.description, path: church.path, image: church.image, origin: loaderData.origin, canonicalPath: path, jsonLd: [breadcrumbJsonLd([...home, { name: section.title, path: section.to }, { name: church.title, path: church.path }])] });
   const slide = slideOf(view, decks);
   const value = topic?.path.split("?")[0] === path ? topic.value : null;
   // Հարց ու պատասխանը՝ որոնողական համակարգերի համար (օր.՝ «գունավոր մոմեր»)

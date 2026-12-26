@@ -8,6 +8,7 @@ import { hashId } from "../utils/hash-id";
 import { onSummaryClick } from "../utils/smooth-details";
 import { untilFound } from "../utils/until-found";
 import { churchKinds } from "./church-kinds";
+import { churchLink, rememberChurch, sharedChurch } from "./church-share";
 import { SectionCard } from "./columns";
 import type { Section } from "./groups";
 import "./structure.css";
@@ -34,7 +35,8 @@ export function Structure({ sections, typesText, summary, after }: { sections: S
   const all = sections.filter((section) => section !== types);
   const { intro, kinds, others } = churchKinds(typesText);
   const kindOf = (item: Church) => kinds.find((kind) => kind.church.includes(item.name));
-  const [id, setId] = useState(CHURCHES[0].id);
+  const { hash, search, key } = useLocation();
+  const [id, setId] = useState(sharedChurch(search) ?? CHURCHES[0].id);
   const [inside, setInside] = useState(false);
   /** Ընտրված մասը, կամ null՝ ամբողջ եկեղեցին։ */
   const [part, setPart] = useState<string | null>(null);
@@ -46,14 +48,21 @@ export function Structure({ sections, typesText, summary, after }: { sections: S
   const pick = useCallback((next: string) => { setPart(next); mark(next); }, []);
   const whole = useCallback(() => { setPart(null); mark(""); }, []);
   /** Ուրիշ եկեղեցի. ընտրված մասը մնում է, եթե այնտեղ էլ կա։ */
-  const enter = (next: Church) => { setId(next.id); if (part && !(part in next.outside)) whole(); };
+  const enter = (next: Church) => {
+    const stays = part && part in next.outside ? part : null;
+    setId(next.id);
+    rememberChurch(next.id);
+    setPart(stays);
+    if (stays) mark(stays);
+  };
   /** Դրսից ↔ ներսից՝ միշտ ամբողջ տեսքից սկսած։ */
   const turn = (next: boolean) => { if (next !== inside) { setInside(next); whole(); } };
   /** Տեսակը ցանկից. բացում ենք նրա եկեղեցին և բարձրանում մոդելին։ */
   const show = (next: Church) => {
     setInside(false);
     setId(next.id);
-    whole();
+    rememberChurch(next.id);
+    setPart(null);
     box.current?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   };
   /** Մասը հղումից կամ որոնումից. բացում ենք այն տեսքը, որտեղ մասը կա (նախ՝ ներսը, այնտեղ մասերի մեծ մասն է)։ */
@@ -64,12 +73,18 @@ export function Structure({ sections, typesText, summary, after }: { sections: S
     setPart(next);
   }, []);
 
-  const { hash, key } = useLocation();
   const known = all.map((section) => section.id).join();
   useEffect(() => {
     const next = hashId(hash);
     if (next && known.split(",").includes(next)) reveal(next);
   }, [hash, key, known, reveal]);
+  // Եկեղեցու հղումը, երբ էջն արդեն բաց է
+  useEffect(() => {
+    const next = sharedChurch(search);
+    if (!next) return;
+    setInside(false);
+    setId(next);
+  }, [search, key]);
 
   // Բրաուզերի կամ կայքի որոնումը բառը գտավ թաքնված մասում. բացում ենք այն
   useEffect(() => {
@@ -110,7 +125,7 @@ export function Structure({ sections, typesText, summary, after }: { sections: S
     {CHURCHES.map((item) => {
       const about = kindOf(item);
       return <div key={item.id} data-church={item.id} {...untilFound(inside || item !== church || part !== null)}>
-        <SectionCard section={{ id: `church-${item.id}`, title: item.where ? `${item.name} (${item.where})` : item.name, name: item.name, body: <>
+        <SectionCard section={{ id: `church-${item.id}`, title: item.where ? `${item.name} (${item.where})` : item.name, name: item.name, share: () => churchLink(item.id), body: <>
           {about ? <h3 className="v3-sub">{about.kind}</h3> : null}
           {about?.facts.map(({ label, text }) => <div key={text} className="v3-fact">
             {label ? <h4>{label}</h4> : null}
