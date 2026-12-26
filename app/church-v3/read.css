@@ -2,14 +2,12 @@
 .v3-read-head { position: relative; padding: var(--ry, 8rem) var(--side) 0; }
 .v3-read-art { display: none; }
 .v3-read-head .v3-text { min-height: 0; margin-top: .5rem; max-width: 46rem; }
-/* Հեռախոսում վերևում բաժնի նկարն է, վերնագիրը՝ դրա մարող մասի վրա (չափերը՝ layout.ts, read)։ Բաժինը փոխելիս նկարը մեղմ տեղաշարժվում է */
+/* Հեռախոսում վերևում բաժնի նկարն է, վերնագիրը՝ դրա մարող մասի վրա (չափերը՝ layout.ts, read)։ Նկարը չի շարժվում, ներդիրը փոխելիս էլ (տիրոջ որոշում, 2026-12-26) */
 @media (max-width: 767.98px) and (max-aspect-ratio: 20/21), (min-width: 768px) and (max-aspect-ratio: 19/20) {
   .v3-read-head[data-face] { padding-top: var(--rf); }
   .v3-read-art { position: absolute; top: var(--hy, 0px); right: 0; left: 0; z-index: -1; display: block; overflow: hidden; height: var(--ra); mask-image: linear-gradient(#000 45%, transparent); }
-  .v3-read-art i { --small: var(--day); --full: var(--day-full); position: absolute; inset: 0 -7%; background: var(--full) var(--focus) / cover no-repeat, var(--small) var(--focus) / cover no-repeat; transition: transform 1s cubic-bezier(.2, .7, .2, 1); }
+  .v3-read-art i { --small: var(--day); --full: var(--day-full); position: absolute; inset: 0 -7%; background: var(--full) var(--focus) / cover no-repeat, var(--small) var(--focus) / cover no-repeat; }
   :root[data-theme="dark"] .v3-read-art i { --small: var(--night); --full: var(--night-full); }
-  .v3-page:has(.v3-tabs[data-at="1"]) .v3-read-art i { transform: translateX(-4%); }
-  .v3-page:has(.v3-tabs[data-at="2"]) .v3-read-art i { transform: translateX(4%); }
   .v3:not([data-upright]) { --ra: min(56vw, 320px); --rf: calc(var(--hy, 0px) + var(--ra) - 2.25rem); }
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme]) .v3-read-art i { --small: var(--night); --full: var(--night-full); } }
