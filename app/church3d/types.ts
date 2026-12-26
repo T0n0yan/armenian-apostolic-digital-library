@@ -16,7 +16,8 @@ export type ChurchType = {
 export const CHURCH_TYPES: readonly ChurchType[] = [
   { id: "etchmiadzin", name: "Մայր Տաճար", outside: { dome: [0, 0, 20], belfry: [0, -17.3, 15] } },
   { id: "narekatsi", name: "Սուրբ Գրիգոր Նարեկացի", where: "Արմավիր", outside: { belfry: [10.1, 0, 9.5] } },
-  { id: "surb-khach", name: "Սուրբ Խաչ", where: "Ապարան", outside: {} },
+  // Ժամանակավոր թաքցված է (տիրոջ որոշում, 2026-12-26)՝ միանա՞վ է, թե՞ եռանավ, պետք է ճշտել։ Վերադարձնելու համար բացել այս տողը. մոդելը, լամպերը և քարտերը տեղում են։
+  // { id: "surb-khach", name: "Սուրբ Խաչ", where: "Ապարան", outside: {} },
   { id: "tsitsernavank", name: "Ծիծեռնավանք", where: "Քաշաթաղ", outside: { belfry: [0, 9.5, 13] } },
   { id: "gayane", name: "Սուրբ Գայանե", outside: { dome: [0, 0, 18], narthex: [0, -14.6, 3.5] } },
   { id: "hripsime", name: "Սուրբ Հռիփսիմե", outside: { dome: [0, 0, 18.5], belfry: [0, -14.2, 8] } },
