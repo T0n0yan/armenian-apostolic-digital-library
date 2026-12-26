@@ -13,7 +13,7 @@ export type Weather = {
   fog: number;
 };
 
-const RAIN: readonly Rgb[] = [[111, 127, 146], [169, 179, 189]], SNOW: readonly Rgb[] = [[169, 182, 200], [223, 229, 238]], FOG: readonly Rgb[] = [[176, 184, 192], [214, 218, 221]];
+const DULL: readonly Rgb[] = [[164, 179, 196], [214, 220, 225]], RAIN: readonly Rgb[] = [[111, 127, 146], [169, 179, 189]], SNOW: readonly Rgb[] = [[169, 182, 200], [223, 229, 238]], FOG: readonly Rgb[] = [[176, 184, 192], [214, 218, 221]];
 const NIGHT: readonly Rgb[] = [[26, 24, 36], [48, 42, 56]], AIR: Rgb = [207, 217, 230];
 const mix = (a: Rgb, b: Rgb, part: number) => a.map((value, i) => value + (b[i] - value) * part) as unknown as Rgb;
 /** Որքան ցերեկ է. 0՝ գիշեր, 1՝ ցերեկ (մթնշաղին՝ արանքում)։ */
@@ -24,7 +24,7 @@ export function skyLight(height: number, weather: Weather | null): Daylight {
   const clear = daylight(height);
   if (!weather) return clear;
   const day = dayShare(height), cloud = Math.max(weather.cloud, weather.fog);
-  const [top, low] = weather.fog > 0.5 ? FOG : weather.snow > 0 ? SNOW : RAIN;
+  const [top, low] = weather.fog > 0.5 ? FOG : weather.snow > 0 ? SNOW : weather.rain > 0 ? RAIN : DULL;
   return {
     ...mixLight(clear, { ...clear, top: mix(NIGHT[0], top, day), low: mix(NIGHT[1], low, day), air: mix(clear.air, AIR, day * 0.8) }, cloud * 0.9),
     sunPower: clear.sunPower * (1 - 0.9 * cloud),
