@@ -30,7 +30,7 @@ export function LinkedQuestions({ groups, query }: { groups: LinkedGroup[]; quer
                 </summary>
                 <div className="grid gap-2 px-3 pb-3">
                   <TextWithLists className="reading-body text-sm leading-[1.65] text-ink" text={item.a} />
-                  <Link className="w-fit text-sm font-semibold text-gold-bright" to={item.href}>Կարդալ էջում →</Link>
+                  <Link className="relative w-fit text-sm font-semibold text-gold-bright after:absolute after:-inset-3 after:content-['']" to={item.href}>Կարդալ էջում →</Link>
                 </div>
               </details>
             ))}
