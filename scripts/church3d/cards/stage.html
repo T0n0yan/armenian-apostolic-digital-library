@@ -12,8 +12,11 @@
 import { createTypesViewer } from "/app/church3d/types-viewer.ts";
 import { CHURCH_TYPES } from "/app/church3d/types.ts";
 const query = new URLSearchParams(location.search);
-document.documentElement.dataset.theme = query.get("t") === "night" ? "dark" : "light";
 window.churches = CHURCH_TYPES;
-if (query.get("id")) await createTypesViewer(document.querySelector("#host"), () => {}).show(query.get("id"));
+if (query.get("id")) {
+  const viewer = createTypesViewer(document.querySelector("#host"), () => {});
+  viewer.setNight(query.get("t") === "night");
+  await viewer.show(query.get("id"));
+}
 window.ready = true;
 </script>

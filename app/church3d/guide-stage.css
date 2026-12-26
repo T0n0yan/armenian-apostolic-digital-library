@@ -1,5 +1,7 @@
 /* «Եկեղեցու կառուցվածքը» էջի 3D պատուհանը (guide-stage.tsx, types-stage.tsx) */
 .guide-stage { position: absolute; inset: 0; overflow: hidden; }
+/* Պատուհանը կայքի թեմայից տարբեր լույսով է (stage-mood.ts). գույները՝ app.css-ի data-mood-ից */
+.guide-stage[data-mood] { background: var(--sheet-bg); color: var(--ink); }
 .guide-stage-host { position: absolute; inset: 0; opacity: 0; transition: opacity .35s ease-out; }
 .guide-stage-host[data-ready="on"] { opacity: 1; }
 .guide-stage-view { position: absolute; inset: 0; }
