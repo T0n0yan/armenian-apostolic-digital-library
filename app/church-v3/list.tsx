@@ -11,11 +11,11 @@ import { useFindFlash } from "../utils/find-flash";
 import { Shared, useAnchor } from "./topic";
 import { EditLink } from "./topics";
 import type { Ask, Decks, Slide, View } from "./types";
+import "../components/water-glass.css";
 import "./list.css";
 
 const RowInner = ({ topic }: { topic: Slide }) => <>
-  <b aria-hidden="true">{topic.letter}</b>
-  <span><strong>{topic.title}</strong>{topic.text ? <small>{topic.text}</small> : null}</span>
+  <strong>{topic.title}</strong>
   <ChevronRight aria-hidden="true" size={17} />
 </>;
 
@@ -42,8 +42,8 @@ export function ListContent({ view, decks, go, live }: { view: View; decks: Deck
     <Hero slide={section} />
     <div className="v3-contents">
     {view.deck === "year" && shared ? <TodayCard today={shared.extras.today} /> : null}
-    <ol className="v3-rows paper-card">
-      {topics.map((topic, index) => <li key={topic.id} style={{ "--at": index } as React.CSSProperties}>
+    <ol className="v3-rows">
+      {topics.map((topic, index) => <li key={topic.id}>
         {topic.out ? <Link className="v3-row" to={topic.to}><RowInner topic={topic} /></Link>
           : <GoLink className="v3-row" to={{ kind: "read", deck: view.deck, index }} decks={decks} go={go}><RowInner topic={topic} /></GoLink>}
       </li>)}
