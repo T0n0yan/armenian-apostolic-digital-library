@@ -5,7 +5,7 @@ import { CHURCH_PLACES } from "../app/church3d/sky/places";
 import { clockAt, HORIZON, horizonTime, otherTime, phaseOf, sunOver, travel } from "../app/church3d/sky/sun-path";
 import { skyLight } from "../app/church3d/sky/weather";
 import { CHURCH_TYPES } from "../app/church3d/types";
-import { toWeather } from "../app/data/church-weather.server";
+import { churchWeather, toWeather } from "../app/data/church-weather.server";
 import { sunPosition } from "../shared/sun";
 import { sunTimes } from "../shared/theme";
 
@@ -84,6 +84,30 @@ test("Եղանակի կոդերը. պարզ և քիչ ամպամած օրը ոչ
   assert.ok(toWeather({ weather_code: 73, cloud_cover: 100, snow_depth: 0 })!.lying > 0.3);
   assert.ok(toWeather({ weather_code: 0, cloud_cover: 0, snow_depth: 0.1 })!.lying === 1);
   assert.ok(toWeather({ weather_code: 45, cloud_cover: 100, snow_depth: 0 })!.fog > 0);
+});
+
+test("Եղանակի ծառայությունը հարցվում է կես ժամը մեկ. չաշխատելիս մնում է վերջին եղանակը, հետո՝ պարզ", async (t) => {
+  let stored: Response | undefined, calls = 0, works = true, now = Date.parse("2026-12-27T10:00:00Z");
+  const kept = { caches: Object.getOwnPropertyDescriptor(globalThis, "caches"), fetch: globalThis.fetch };
+  t.after(() => { globalThis.fetch = kept.fetch; if (kept.caches) Object.defineProperty(globalThis, "caches", kept.caches); else delete (globalThis as { caches?: unknown }).caches; });
+  Object.defineProperty(globalThis, "caches", { configurable: true, value: { default: { match: async () => stored?.clone(), put: async (_: string, next: Response) => { stored = next; } } } });
+  t.mock.method(Date, "now", () => now);
+  t.mock.method(console, "error", () => undefined);
+  globalThis.fetch = (async (url: string) => {
+    calls++;
+    if (!works) return new Response("{}", { status: 429 });
+    assert.equal(new URL(url).searchParams.get("latitude")?.split(",").length, CHURCH_TYPES.length);
+    return Response.json(CHURCH_TYPES.map(({ id }) => ({ current: { weather_code: id === "gayane" ? 63 : 0, cloud_cover: 0, snow_depth: 0 } })));
+  }) as typeof fetch;
+  const ask = async (minutes: number) => { now += minutes * 60_000; const answer = await churchWeather(() => undefined); return [Object.keys(answer).join(), calls]; };
+  assert.deepEqual(await Promise.all([ask(0), ask(0)]), [["gayane", 1], ["gayane", 1]]);
+  assert.deepEqual(await ask(20), ["gayane", 1]);
+  assert.deepEqual(await ask(11), ["gayane", 2]);
+  works = false;
+  assert.deepEqual(await ask(31), ["gayane", 3]);
+  assert.deepEqual(await ask(2), ["gayane", 3]); // սխալից հետո հինգ րոպե չի հարցնում
+  assert.deepEqual(await ask(4), ["gayane", 4]);
+  assert.deepEqual(await ask(160), ["", 5]);
 });
 
 // Ինչ է անում այս ֆայլը. ստուգում է եկեղեցու պատուհանի ժամը, արևը, լույսը և եղանակը (app/church3d/sky/, shared/sun.ts)։
