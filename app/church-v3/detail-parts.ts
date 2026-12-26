@@ -36,4 +36,7 @@ export function detailParts(block: GuideBlock, more: GuideMore): DetailPart[] {
   ];
 }
 
+/** Տեքստը՝ առանց վերջի կետի կամ «…»-ի, համեմատելու համար։ */
+export const ending = (value = "") => value.replace(/[։.…\s]+$/u, "");
+
 // Ինչ է անում այս ֆայլը. խորհրդի և կարգի էջը բաժանում է մասերի առանց կրկնության (կարճ տեքստը չի երևում, եթե նույնը երկար մասում կա). կանչում է topics.tsx-ը։

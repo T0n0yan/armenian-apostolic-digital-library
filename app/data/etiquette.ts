@@ -35,7 +35,6 @@ export const POPULAR_QUESTIONS: Array<[string, string, string]> = [
   ["Ի՞նչ հագնել եկեղեցի գնալիս", "appearance", "clothes"],
   ["Ե՞րբ կանգնել Պատարագի ժամանակ", "liturgy", "stand"],
   ["Ինչպե՞ս վառել մոմը", "candles", "prayer"],
-  ["Ինչպե՞ս դիմել քահանային", "clergy", "titles"],
   ["Ինչպե՞ս պատրաստվել Հաղորդությանը", "liturgy", "confession"],
 ];
 

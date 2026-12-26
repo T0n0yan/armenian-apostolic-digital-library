@@ -7,6 +7,7 @@ import { parseGuideMore, tidyTitle } from "../utils/guide-more";
 import { GUIDE_TAGS, type GuideBlock } from "../utils/guides";
 import { onSummaryClick } from "../utils/smooth-details";
 import type { Section } from "./groups";
+import { ending } from "./detail-parts";
 import { prose, Prose } from "./prose";
 import type { OpenSituation, Slide } from "./types";
 
@@ -48,7 +49,6 @@ export function blockSection(block: GuideBlock, path: string, draft: boolean, vi
 }
 
 /** «Երբ»-ը, որ արդեն գրված է վերնագրի տակ, քարտում չենք կրկնում։ */
-const ending = (value = "") => value.replace(/[։.…\s]+$/u, "");
 export const unsaid = (block: GuideBlock, slide: Slide): GuideBlock => ending(block.when) === ending(slide.text) ? { ...block, when: undefined } : block;
 export const blank = (block: GuideBlock): GuideBlock => ({ ...block, text: "", prepare: "", steps: "", prayer: "", why: "", address: "", links: undefined, more: undefined });
 

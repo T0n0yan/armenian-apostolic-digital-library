@@ -3,6 +3,7 @@ import type { ChurchSection, ChurchSectionItem } from "../data/church-sections";
 import { churchSectionPath } from "../data/church-sections";
 import { inSituationList, situationHref, type Situation } from "../data/situations";
 import type { Guide } from "../utils/guides";
+import { ending } from "./detail-parts";
 import { newAddress, viewFromPath } from "./path";
 import type { Decks, Moment, Slide } from "./types";
 
@@ -24,6 +25,13 @@ function restOfHome(section: ChurchSection, guides: Guide[]): ChurchSectionItem[
     .map((block) => ({ title: block.title, text: firstLine(block.when || block.text), to: `${section.home}#${block.id}` }));
 }
 
+/** Էջի «երբ»-ը սկսվում է նույն տողով և շարունակվում է (Անդաստան, Ջրօրհնեք)։ Բառացի նույնը քարտից հանում է `unsaid`-ը։ */
+function repeats(item: ChurchSectionItem, guides: Guide[]) {
+  const [slug, id] = pageAddress(item.to).split("/").slice(2);
+  const when = ending(guides.find((guide) => guide.slug === slug)?.body.blocks.find((block) => block.id === id)?.when);
+  return Boolean(item.text) && when !== ending(item.text) && when.startsWith(ending(item.text));
+}
+
 export function buildDecks(sections: ChurchSection[], guides: Guide[] = []): Decks {
   const decks: Decks = { "": [] };
   sections.forEach((section) => {
@@ -33,6 +41,7 @@ export function buildDecks(sections: ChurchSection[], guides: Guide[] = []): Dec
     });
     decks[section.key] = items.map((item, index): Slide => ({
       id: `${section.key}/${index}`, slug: "", title: item.title, text: item.text, to: pageAddress(item.to),
+      ...(repeats(item, guides) ? { said: true as const } : {}),
       ...(item.to.includes("#") ? { alias: item.to } : section.home && item.to.startsWith(`${section.home}/`) ? { alias: item.to.replace(/\/([^/]+)$/, "#$1") } : {}),
       ...(item.to.startsWith("/church/") ? {} : { out: true as const }),
     }));

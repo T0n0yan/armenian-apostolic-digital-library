@@ -26,6 +26,8 @@ html:not([data-tg-fullscreen="true"]) body:has(.v3)::before { bottom: auto; heig
 /* Վերևի տող */
 .v3-head { position: absolute; inset: calc(var(--top) + var(--head)) var(--side) auto; display: flex; min-height: 2.75rem; align-items: center; gap: .5rem; }
 @media (hover: hover) { .v3-go:hover svg { transform: translateX(4px); } }
+/* Նոտո տառատեսակի kerning-ը «՞»-ը նստեցնում է կողքի տառի վրա («Ինչի՞ն») */
+.v3 :is(h1, h2, h3, h4, strong, b, summary, .font-noto) { font-kerning: none; }
 .v3 h1:focus { outline: none; }
 .v3 :is(a, button):focus-visible { outline: 3px solid currentcolor; outline-offset: 3px; border-radius: 4px; }
 

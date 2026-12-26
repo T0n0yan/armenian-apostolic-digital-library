@@ -58,7 +58,7 @@ export function Picture({ slide, hero = false }: { slide: Slide; hero?: boolean 
 /** Թեմայի էջի սկիզբը. վերնագիր և մեկ տող բացատրություն, հեռախոսում վերևում՝ բաժնի նկարը (read.css)։ */
 export function ReadHead({ slide, section }: { slide: Slide; /** Բաժնի բանալին (sacraments, rites…)։ */ section: string }) {
   const face = hasFace(slide.to);
-  return <section className="v3-read-head" data-face={face || undefined}>{face ? <div className="v3-read-art" style={pictureVars(section)} aria-hidden="true"><i /></div> : null}<PaintedTitle slide={slide} />{slide.text ? <p className="v3-text">{slide.text}</p> : null}</section>;
+  return <section className="v3-read-head" data-face={face || undefined}>{face ? <div className="v3-read-art" style={pictureVars(section)} aria-hidden="true"><i /></div> : null}<PaintedTitle slide={slide} />{slide.text && !slide.said ? <p className="v3-text">{slide.text}</p> : null}</section>;
 }
 
 /** Բաժնի ցանկի սկիզբը. վերևում նկարը՝ եզրից եզր, վրան վերնագիրը և մեկ տող բացատրությունը։ */
