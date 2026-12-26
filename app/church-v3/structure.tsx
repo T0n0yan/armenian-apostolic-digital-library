@@ -132,7 +132,7 @@ export function Structure({ sections, typesText, summary, after }: { sections: S
         {summary ? <p className="reading-body m-0 whitespace-pre-line text-ink">{summary}</p> : null}
         {intro ? <p className="reading-body m-0 whitespace-pre-line text-ink">{intro}</p> : null}
         <ul className="v3-kinds">
-          {CHURCHES.map((item) => <li key={item.id}><button type="button" onClick={() => show(item)}><b>{kindOf(item)?.kind}</b><span>{item.name}</span></button></li>)}
+          {CHURCHES.filter(kindOf).map((item) => <li key={item.id}><button type="button" onClick={() => show(item)}><b>{kindOf(item)?.kind}</b><span>{item.name}</span></button></li>)}
           {others.map((line) => <li key={line} className="reading-body text-ink">{line}</li>)}
         </ul>
       </div>
