@@ -46,6 +46,13 @@ export function useTabs(groups: Group[]) {
     slideIn(panels.current, to > at ? 1 : -1);
   }, [at, groups]);
 
+  /** Մասը բացվեց առանց մեր սեղմելու (հղումով, որոնումով). մյուս բացը փակել։ */
+  const seen = useCallback((id: string) => {
+    const part = partOf(id);
+    if (part) only(part);
+    setNow(id);
+  }, [only]);
+
   /** Հեռախոսում՝ տողը սեղմեցին։ Բացելիս վերնագիրը գնում է էկրանի վերև, որ տեքստը սկզբից կարդան։ */
   const toggle = useCallback((id: string) => {
     const part = partOf(id);
@@ -100,7 +107,7 @@ export function useTabs(groups: Group[]) {
   }, [at]);
 
   useSwipe(panels, (by) => !wide() && Boolean(groups[at + by]), (by) => turn(at + by));
-  return { root, panels, at, now, setNow, turn, toggle, reveal };
+  return { root, panels, at, now, seen, turn, toggle, reveal };
 }
 
 // Ինչ է անում այս ֆայլը. երկար թեմայի էջի վարքը (բաժին փոխել, մաս բացել, ենթավերնագրին գնալ, որոնումից գալ). կանչում է tabs.tsx-ը։

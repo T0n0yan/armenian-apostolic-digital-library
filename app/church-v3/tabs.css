@@ -25,6 +25,7 @@
 .v3-part h3 { scroll-margin-top: calc(var(--top) + 5.25rem); }
 .v3-part-body { display: grid; gap: .9rem; padding: .9rem 1.1rem 1.4rem; }
 .v3-part-body > * { min-width: 0; margin: 0; }
+.v3-prose > .v3-sub:not(:first-child) { margin: .5rem 0 -.2rem; }
 .v3-part .v3-sub { margin: .35rem 0 .4rem; color: var(--gold-bright); font-family: var(--font-noto); font-size: 1.0625rem; font-weight: 700; line-height: 1.35; }
 .v3-part[data-loose] { padding: 1.05rem 1.1rem 1.35rem; }
 .v3-part[data-loose] > h2 { margin: 0 0 .75rem; font-family: var(--font-noto); font-size: 1.1875rem; line-height: 1.3; }
