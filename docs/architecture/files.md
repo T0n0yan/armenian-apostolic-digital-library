@@ -1,8 +1,8 @@
 ## Ֆայլերի ցուցակ
 
-Կայքի բոլոր 1117 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
+Կայքի բոլոր 1130 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
 
-> Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 297։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
+> Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 311։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
 
 ### Արմատ. կարգավորումներ · 16
 
@@ -23,7 +23,7 @@
 - **`vite.config.ts`** — Կայքը հավաքելու (build) կարգավորումը. React Router, Tailwind, Cloudflare։
 - **`wrangler.jsonc`** — Cloudflare-ի կարգավորումը. Worker-ի անունը, բազաները (D1), պահեստները (R2), cron-ները, Durable Object-ները, staging և production միջավայրերը։
 
-### Էջեր և API-ներ (app/routes) · 99
+### Էջեր և API-ներ (app/routes) · 100
 
 - **`app/routes.ts`** — Հասցեների ցուցակը. որ հասցեն որ ֆայլն է բացում։ Նոր էջը նախ գրվում է այստեղ։
 - **`app/routes/about.tsx`** — «Մեր մասին» էջը։ Հասցե՝ `/mer-masin`։
@@ -70,6 +70,7 @@
 - **`app/routes/church-v3-old.ts`** — ⚠ Բացատրություն դեռ չկա։ Հասցե՝ `/church/v3/*`։
 - **`app/routes/church-v3-topic.ts`** — ⚠ Բացատրություն դեռ չկա։ Հասցե՝ `/api/church-v3-topic`։
 - **`app/routes/church-v3.tsx`** — ⚠ Բացատրություն դեռ չկա։ Հասցե՝ `/church/:section?/:page?`։
+- **`app/routes/church-weather.ts`** — ⚠ Բացատրություն դեռ չկա։ Հասցե՝ `/api/church-weather`։
 - **`app/routes/client-error.ts`** — API. բրաուզերում եղած սխալների անանուն հաղորդումը։ Հասցե՝ `/api/client-error`։
 - **`app/routes/contact.tsx`** — «Կապ» էջը (էլ. հասցեներ, Telegram)։ Հասցե՝ `/kap`։
 - **`app/routes/content-version.ts`** — API. բովանդակության տարբերակը. հեռախոսը սրանով է իմանում, որ նոր նյութ կա։ Հասցե՝ `/api/content-version`։
@@ -125,7 +126,7 @@
 - **`app/routes/telegram-webhook.ts`** — Բոտի «դուռը». Telegram-ը այստեղ է ուղարկում խմբի նոր գրառումները և բոտին գրած հաղորդագրությունները։ Հասցե՝ `/telegram/webhook`։
 - **`app/routes/verse.tsx`** — Սաղմոսի մեկ համարի էջը (կիսվելու և հղման նախադիտման համար)։ Հասցե՝ `/:section/:item/:verse`։
 
-### Տվյալներ և սերվերի տրամաբանություն (app/data) · 110
+### Տվյալներ և սերվերի տրամաբանություն (app/data) · 111
 
 - **`app/data/account-links.server.ts`** — Google և Telegram հաշիվները միացնելը մեկ մարդու տակ (տեղափոխում է պահածներ, նշումներ…)։ Օգտագործում են (2)՝ `routes/auth-google-callback.ts`, `routes/auth-telegram.tsx`. Աղյուսակներ՝ `account_links`, `app_users`, `reading_reminders`. Թեստ՝ `tests/account-links.test.ts`։
 - **`app/data/calendar.server.ts`** — Տոնացույցի ձեռքով ուղղումները բազայում։ Օգտագործում են (4)՝ `church-v3/content.server.ts`, `data/church-index.server.ts`, `routes/admin-calendar.tsx`, `routes/home.tsx`. Աղյուսակներ՝ `calendar_days`։
@@ -138,6 +139,7 @@
 - **`app/data/church-models.server.ts`** — Սրբավայրերի 3D մոդելները. սևագիր, հրապարակված տարբերակ, պատմություն։ Օգտագործում են (3)՝ `routes/admin-church-model.tsx`, `routes/church-3d.tsx`, `routes/place.tsx`. Աղյուսակներ՝ `church_model_versions`, `church_models`, `places`. Թեստ՝ `tests/church-model.test.ts`։
 - **`app/data/church-sections.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (8)՝ `church-v3/content.server.ts`, `church-v3/decks.server.ts`, `church-v3/pictures.ts`, `church-v3/previews.ts` և ևս 4. Թեստ՝ `tests/church-v3.test.ts`, `tests/guides.test.ts`։
 - **`app/data/church-sitemap.server.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `routes/sitemap.ts`։
+- **`app/data/church-weather.server.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `routes/church-weather.ts`. Թեստ՝ `tests/church-sky.test.ts`։
 - **`app/data/church.ts`** — «Կարգեր և վարքեր»-ի վերնագրերը և ենթաբաժինների ցանկը։ Օգտագործում են (2)՝ `routes/church-guide.tsx`, `routes/church-v3.tsx`։
 - **`app/data/clergy-questions-notify.server.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `data/reader-question.server.ts`. Աղյուսակներ՝ `site_settings`։
 - **`app/data/client-errors.server.ts`** — Բրաուզերի սխալների անանուն պահպանում և ամփոփում ադմինի համար։ Օգտագործում են (2)՝ `routes/admin-usage.tsx`, `routes/client-error.ts`. Աղյուսակներ՝ `client_errors`. Թեստ՝ `tests/client-errors.test.ts`։
@@ -537,7 +539,7 @@
 - **`app/hooks/use-saved-materials.ts`** — Պահված նյութերի վիճակը էջում։ Օգտագործում են (4)՝ `routes/category.tsx`, `routes/material.tsx`, `routes/saved.tsx`, `routes/search.tsx`։
 - **`app/hooks/use-search-submit.ts`** — Որոնումը սկսվում է միայն սեղմելիս։ Օգտագործում են (2)՝ `components/section-header.tsx`, `routes/search.tsx`։
 
-### 3D (app/church3d, app/vessels3d) · 94
+### 3D (app/church3d, app/vessels3d) · 105
 
 - **`app/church3d/blocks.ts`** — 3D եկեղեցու կառուցման բլոկները (դահլիճ, գմբեթ, զանգակատուն…)։ Օգտագործում են (4)՝ `church3d/editor.tsx`, `church3d/prompt.ts`, `church3d/templates.ts`, `data/church-models.server.ts`. Թեստ՝ `tests/church-model.test.ts`։
 - **`app/church3d/build.ts`** — Եկեղեցու նկարագրությունից (JSON) կառուցում է 3D մոդելը։ Օգտագործում են (2)՝ `church3d/scene.ts`, `church3d/viewer.ts`։
@@ -550,24 +552,35 @@
 - **`app/church3d/guide-stage.tsx`** — ⚠ Բացատրություն դեռ չկա։
 - **`app/church3d/icon-crop.tsx`** — Սրբապատկերի նկարի կտրում 3D-ի համար։ Օգտագործում են (1)՝ `church3d/editor.tsx`։
 - **`app/church3d/info.ts`** — Եկեղեցու մասերի և պարագաների անուններն ու բացատրությունները։ Օգտագործում են (3)՝ `church3d/blocks.ts`, `church3d/model.ts`, `routes/church-3d.tsx`։
-- **`app/church3d/inside-stage.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `church3d/guide-stage.tsx`, `church3d/types-stage.tsx`։
+- **`app/church3d/inside-stage.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/guide-stage.tsx`։
 - **`app/church3d/model.ts`** — Եկեղեցու «անձնագիրը»՝ մոդելի նկարագրությունը տվյալներով։ Օգտագործում են (13)՝ `church3d/blocks.ts`, `church3d/build.ts`, `church3d/church-plan.tsx`, `church3d/editor.tsx` և ևս 9. Թեստ՝ `tests/church-model.test.ts`, `tests/church-types.test.ts`։
 - **`app/church3d/night-lamps.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/night.ts`. Թեստ՝ `tests/church-types.test.ts`։
 - **`app/church3d/night.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/types-light.ts`։
 - **`app/church3d/prompt.ts`** — AI-ի հրահանգը եկեղեցու նկարներից JSON ստանալու համար։ Օգտագործում են (1)՝ `church3d/editor.tsx`։
 - **`app/church3d/scene.ts`** — 3D տեսարանը (լույս, տեսախցիկ, պտտում)։ Օգտագործում են (3)՝ `church3d/editor.tsx`, `church3d/inside-stage.tsx`, `routes/church-3d.tsx`։
 - **`app/church3d/share.ts`** — ⚠ Բացատրություն դեռ չկա։ Թեստ՝ `tests/church-share.test.ts`։
-- **`app/church3d/stage-mood.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/guide-stage.tsx`։
+- **`app/church3d/sky/backdrop.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/types-light.ts`։
+- **`app/church3d/sky/clock.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (3)՝ `church3d/guide-stage.tsx`, `church3d/sky/sky-label.tsx`, `church3d/types-stage.tsx`։
+- **`app/church3d/sky/coat.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/sky/weather-scene.ts`։
+- **`app/church3d/sky/cover.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/sky/weather-scene.ts`։
+- **`app/church3d/sky/daylight.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (6)՝ `church3d/sky/backdrop.ts`, `church3d/sky/clock.ts`, `church3d/sky/fall.ts`, `church3d/sky/weather-scene.ts` և ևս 2. Թեստ՝ `tests/church-sky.test.ts`։
+- **`app/church3d/sky/fall.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/sky/weather-scene.ts`։
+- **`app/church3d/sky/places.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `church3d/sky/sun-path.ts`, `data/church-weather.server.ts`. Թեստ՝ `tests/church-sky.test.ts`։
+- **`app/church3d/sky/sky-label.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/guide-stage.tsx`։
+- **`app/church3d/sky/sun-path.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (4)՝ `church3d/sky/backdrop.ts`, `church3d/sky/clock.ts`, `church3d/types-light.ts`, `church3d/types-viewer.ts`. Թեստ՝ `tests/church-sky.test.ts`։
+- **`app/church3d/sky/weather-scene.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/types-light.ts`։
+- **`app/church3d/sky/weather.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (5)՝ `church3d/sky/clock.ts`, `church3d/sky/weather-scene.ts`, `church3d/types-light.ts`, `church3d/types-viewer.ts` և ևս 1. Թեստ՝ `tests/church-sky.test.ts`։
 - **`app/church3d/stage-notice.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `church3d/inside-stage.tsx`, `church3d/types-stage.tsx`։
 - **`app/church3d/stone.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/types-models.ts`։
 - **`app/church3d/strata.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/stone.ts`։
 - **`app/church3d/templates.ts`** — Եկեղեցու պատրաստի ձևանմուշներ։ Օգտագործում են (4)՝ `church3d/editor.tsx`, `church3d/inside-stage.tsx`, `data/church-candles.server.ts`, `routes/church-3d.tsx`. Թեստ՝ `tests/church-inside-vessels.test.ts`, `tests/church-model.test.ts`, `tests/church-types.test.ts`։
-- **`app/church3d/types-camera.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/types-viewer.ts`։
+- **`app/church3d/types-camera.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `church3d/types-moves.ts`, `church3d/types-viewer.ts`։
 - **`app/church3d/types-light.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/types-viewer.ts`։
 - **`app/church3d/types-models.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/types-viewer.ts`։
+- **`app/church3d/types-moves.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/types-viewer.ts`։
 - **`app/church3d/types-stage.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/guide-stage.tsx`։
-- **`app/church3d/types-viewer.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/types-stage.tsx`։
-- **`app/church3d/types.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (4)՝ `church3d/guide-stage.tsx`, `church3d/share.ts`, `church3d/types-stage.tsx`, `church3d/types-viewer.ts`. Թեստ՝ `tests/church-inside-vessels.test.ts`, `tests/church-share.test.ts`, `tests/church-types.test.ts`։
+- **`app/church3d/types-viewer.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `church3d/guide-stage.tsx`, `church3d/types-stage.tsx`։
+- **`app/church3d/types.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (5)՝ `church3d/guide-stage.tsx`, `church3d/share.ts`, `church3d/types-stage.tsx`, `church3d/types-viewer.ts` և ևս 1. Թեստ՝ `tests/church-inside-vessels.test.ts`, `tests/church-share.test.ts`, `tests/church-sky.test.ts` և ևս 1։
 - **`app/church3d/vessel-card.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/inside-stage.tsx`։
 - **`app/church3d/vessel-info.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `church3d/inside-stage.tsx`, `church3d/vessel-card.tsx`։
 - **`app/church3d/vessel-places.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `church3d/inside-stage.tsx`, `church3d/vessels.ts`. Թեստ՝ `tests/church-inside-vessels.test.ts`։
@@ -634,10 +647,8 @@
 - **`app/vessels3d/viewer.ts`** — Սպասքի 3D դիտիչը։ Օգտագործում են (1)՝ `vessels3d/gallery.tsx`։
 - **`app/vessels3d/words.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `routes/glossary-api.ts`. Թեստ՝ `tests/vessel-words.test.ts`։
 
-### Կայքի կմախք և ոճեր (app/*) · 81
+### Կայքի կմախք և ոճեր (app/*) · 79
 
-- **`app/app.css`** — Կայքի բոլոր ոճերը (գույներ, տառատեսակներ, քարտեր, անիմացիաներ) Tailwind-ով։ Օգտագործում են (1)՝ `root.tsx`։
-- **`app/app.css`** — Կայքի բոլոր ոճերը (գույներ, տառատեսակներ, քարտեր, անիմացիաներ) Tailwind-ով։ Օգտագործում են (1)՝ `root.tsx`։
 - **`app/app.css`** — Կայքի բոլոր ոճերը (գույներ, տառատեսակներ, քարտեր, անիմացիաներ) Tailwind-ով։ Օգտագործում են (1)՝ `root.tsx`։
 - **`app/assets/fonts/ArianGrqi-License.txt`** — Arian Grqi տառատեսակի լիցենզիան (օգտագործելու թույլտվությունը)։
 - **`app/assets/responsive.ts`** — Մեծ նկարները չորս չափով, որ հեռախոսը բեռնի իրեն պետք չափը։ Օգտագործում են (1)՝ `components/art-image.tsx`։
@@ -738,13 +749,14 @@
 - **`workers/chat-room/state.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (5)՝ `workers/chat-room.ts`, `workers/chat-room/client-events.ts`, `workers/chat-room/messages.ts`, `workers/chat-room/notify.ts` և ևս 1։
 - **`workers/clock.ts`** — «Ժամացույցը» (Durable Object). սինքը սկսում է վերջին գրառումից 15 րոպե հետո, հիշեցումները ուղարկում ժամին։ Օգտագործում են (2)՝ `data/clock.server.ts`, `workers/app.ts`։
 
-### Ընդհանուր կոդ (shared) · 19
+### Ընդհանուր կոդ (shared) · 20
 
 - **`shared/async-lifecycle.ts`** — Միաժամանակյա հարցումների միավորում և ժամանակավոր քեշ։ Օգտագործում են (1)՝ `bridge/gramjs-adapter/chat.ts`. Թեստ՝ `tests/async-lifecycle.test.ts`։
 - **`shared/audio-optimize.ts`** — Ձայնագրությունների սեղմման կանոնները։ Օգտագործում են (1)՝ `scripts/optimize-videos.ts`. Թեստ՝ `tests/audio-optimize.test.ts`։
 - **`shared/navigation-state.ts`** — Արդյոք էջի անցում է ընթանում։ Օգտագործում են (3)՝ `components/category-cards.tsx`, `components/material-result-card.tsx`, `routes/home.tsx`. Թեստ՝ `tests/navigation-client.test.ts`։
 - **`shared/search-correction.ts`** — «Գուցե նկատի ունեիք…». սխալ գրված բառի ուղղում։ Օգտագործում են (3)՝ `data/search-correction.server.ts`, `routes/search.tsx`, `shared/search-foreign.ts`. Թեստ՝ `tests/search-correction.test.ts`։
 - **`shared/search-foreign.ts`** — Այլ լեզուներով (անգլերեն, ռուսերեն…) որոնում։ Օգտագործում են (2)՝ `utils/church-query.ts`, `utils/local-search.ts`։
+- **`shared/sun.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `church3d/sky/sun-path.ts`, `shared/theme.ts`. Թեստ՝ `tests/church-sky.test.ts`։
 - **`shared/telegram-bridge-contract.ts`** — Կայքի և Telegram կամրջի ընդհանուր տիպերը (բաժիններ, գրառումներ)։ Օգտագործում են (67)՝ `components/category-icon.tsx`, `components/material-result-card.tsx`, `components/page-skeleton.tsx`, `components/section-header.tsx` և ևս 63. Թեստ՝ `tests/cloud-library-seed.ts`, `tests/cloud-sync-import.test.ts`, `tests/cloud-sync-policy.test.ts` և ևս 2։
 - **`shared/telegram-bridge-contract/categories.ts`** — Կայքի 6 բաժինը և Telegram-ի թեմայից բաժին գտնելը։ Օգտագործում են (3)՝ `shared/telegram-bridge-contract.ts`, `shared/telegram-bridge-contract/content.ts`, `shared/telegram-bridge-contract/post.ts`։
 - **`shared/telegram-bridge-contract/content.ts`** — Գրառման մասերի տիպերը (ֆայլ, տեքստ, հարցում, վայր)։ Օգտագործում են (2)՝ `shared/telegram-bridge-contract.ts`, `shared/telegram-bridge-contract/post.ts`։
@@ -757,7 +769,7 @@
 - **`shared/telegram-search/locate.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `shared/telegram-search.ts`, `shared/telegram-search/match.ts`։
 - **`shared/telegram-search/match.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `shared/telegram-search.ts`։
 - **`shared/telegram-search/spelling.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (3)՝ `shared/telegram-search.ts`, `shared/telegram-search/locate.ts`, `shared/telegram-search/match.ts`։
-- **`shared/theme.ts`** — Թեմայի և տառաչափի տիպերը և սահմանները։ Օգտագործում են (3)՝ `church3d/share.ts`, `components/settings-panel.tsx`, `utils/theme.ts`. Թեստ՝ `tests/navigation-client.test.ts`, `tests/search-quality.test.ts`։
+- **`shared/theme.ts`** — Թեմայի և տառաչափի տիպերը և սահմանները։ Օգտագործում են (3)՝ `church3d/share.ts`, `components/settings-panel.tsx`, `utils/theme.ts`. Թեստ՝ `tests/church-sky.test.ts`, `tests/navigation-client.test.ts`, `tests/search-quality.test.ts`։
 - **`shared/video-optimize.ts`** — Տեսանյութերի սեղմման կանոնները։ Օգտագործում են (2)՝ `scripts/optimize-videos.ts`, `shared/audio-optimize.ts`. Թեստ՝ `tests/video-optimize.test.ts`։
 
 ### Telegram-ի կամուրջ (services/telegram-bridge) · 38
@@ -1046,7 +1058,7 @@
 - **`migrations/0142_sacraments_list.sql`** — Բազայի փոփոխություն («sacraments list»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Լցնում/ուղղում է՝ `guides`։
 - **`migrations/0143_sacraments_texts.sql`** — Բազայի փոփոխություն («sacraments texts»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Լցնում/ուղղում է՝ `guides`։
 
-### Թեստեր (tests) · 116
+### Թեստեր (tests) · 117
 
 - **`tests/account-links.test.ts`** — Ստուգում է `data/account-links.server.ts`-ը։
 - **`tests/armenian-font.test.ts`** — Ստուգում է `utils/armenian-font.ts`-ը։
@@ -1068,6 +1080,7 @@
 - **`tests/church-parts.test.ts`** — Ստուգում է `church-v3/detail-parts.ts`, `utils/guide-more.ts`, `utils/guides.ts` և ևս 4-ը։
 - **`tests/church-query.test.ts`** — Ստուգում է `data/church-docs.ts`, `utils/church-find-core.ts`, `utils/church-find.ts` և ևս 4-ը։
 - **`tests/church-share.test.ts`** — Ստուգում է `church3d/types.ts`-ը։
+- **`tests/church-sky.test.ts`** — Ստուգում է `church3d/sky/daylight.ts`, `church3d/sky/places.ts`, `church3d/sky/sun-path.ts` և ևս 5-ը։
 - **`tests/church-tabs.test.ts`** — Ստուգում է `church-v3/groups.ts`-ը։
 - **`tests/church-today.test.ts`** — Ստուգում է `utils/church-calendar.ts`, `utils/liturgy.ts`-ը։
 - **`tests/church-types.test.ts`** — Ստուգում է `church3d/model.ts`, `church3d/night-lamps.ts`, `church3d/templates.ts` և ևս 1-ը։
