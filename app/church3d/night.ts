@@ -1,4 +1,4 @@
-// Եկեղեցիների գիշերային լույսը (մուգ թեմա)՝ ներքևից և կողքերից լուսավորող լամպեր, որոնք հաշվում է շեյդերը։
+// Եկեղեցիների գիշերային լույսը՝ ներքևից և կողքերից լուսավորող լամպեր, որոնք հաշվում է շեյդերը։
 import {
   AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, CircleGeometry, Color, Mesh, Points, PointsMaterial, Raycaster,
   ShaderMaterial, Vector3, Vector4, type Group, type MeshStandardMaterial,
@@ -63,7 +63,7 @@ export function createNight() {
     lampAt: { value: Array.from({ length: MOST }, () => new Vector4()) },
     lampTo: { value: Array.from({ length: MOST }, () => new Vector4()) },
     lampCount: { value: 0 },
-    lampColor: { value: WARM },
+    lampColor: { value: WARM.clone() },
   };
   const shine = new Points(new BufferGeometry(), new PointsMaterial({ map: glow(), size: 1.5, transparent: true, depthWrite: false, blending: AdditiveBlending }));
   // Լույսի հետքը գետնին՝ լամպերի շուրջը
@@ -75,18 +75,20 @@ export function createNight() {
   pool.rotation.x = -Math.PI / 2;
   pool.position.y = 0.02;
   shine.frustumCulled = false;
-  let count = 0, on = false, shown: Group | null = null;
+  let count = 0, power = 1, shown: Group | null = null;
 
   const update = () => {
-    uniforms.lampCount.value = on ? count : 0;
-    shine.visible = pool.visible = on;
+    uniforms.lampCount.value = power > 0 ? count : 0; // ցերեկը շեյդերը լամպերը չի հաշվում
+    uniforms.lampColor.value.copy(WARM).multiplyScalar(power);
+    shine.material.opacity = Math.min(1, power * 1.6);
+    shine.visible = pool.visible = power > 0;
     shown?.traverse((node) => {
       if (!(node instanceof Mesh)) return;
       const material = node.material as MeshStandardMaterial;
       const pane = PANES.test(material.name);
       if (!pane && !CROSSES.test(material.name)) return;
       material.emissive.copy(pane ? PANE : WARM);
-      material.emissiveIntensity = on ? 0.3 : 0;
+      material.emissiveIntensity = 0.3 * Math.min(1, power * 1.5);
     });
   };
 
@@ -111,7 +113,8 @@ export function createNight() {
       pool.scale.setScalar(reach);
       update();
     },
-    turn(next: boolean) { on = next; update(); },
+    /** Լամպերի ուժը (0՝ անջատված, 1՝ լրիվ). մթնշաղին դանդաղ վառվում են։ */
+    power(next: number) { if (next !== power) { power = next; update(); } },
     dispose() {
       for (const { geometry, material } of [shine, pool]) { geometry.dispose(); (material as ShaderMaterial).dispose(); }
       shine.material.map?.dispose();
@@ -119,4 +122,4 @@ export function createNight() {
   };
 }
 
-// Ինչ է անում այս ֆայլը. լուսավորում է եկեղեցիները մուգ թեմայում. լամպերի տեղերը՝ night-lamps.ts-ում. կանչում են types-viewer.ts-ը և types-models.ts-ը։
+// Ինչ է անում այս ֆայլը. լուսավորում է եկեղեցիները մթնելիս. լամպերի տեղերը՝ night-lamps.ts-ում. կանչում է types-light.ts-ը։

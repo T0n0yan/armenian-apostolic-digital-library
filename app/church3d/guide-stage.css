@@ -1,6 +1,6 @@
 /* «Եկեղեցու կառուցվածքը» էջի 3D պատուհանը (guide-stage.tsx, types-stage.tsx) */
 .guide-stage { position: absolute; inset: 0; overflow: hidden; }
-/* Պատուհանը կայքի թեմայից տարբեր լույսով է (stage-mood.ts). գույները՝ app.css-ի data-mood-ից */
+/* Պատուհանը իր ժամի լույսով է, ոչ թե կայքի թեմայի (sky/clock.ts). գույները՝ app.css-ի data-mood-ից */
 .guide-stage[data-mood] { background: var(--sheet-bg); color: var(--ink); }
 .guide-stage-host { position: absolute; inset: 0; opacity: 0; transition: opacity .35s ease-out; }
 .guide-stage-host[data-ready="on"] { opacity: 1; }
@@ -17,6 +17,8 @@
 .guide-stage-look { position: absolute; bottom: .6rem; left: .6rem; display: flex; gap: .2rem; padding: .2rem; border: 1px solid var(--edge); border-radius: var(--radius-control); background: var(--sheet-bg); box-shadow: 0 2px 8px rgb(60 40 20 / 14%); }
 .guide-stage-look button { min-height: 2.25rem; padding: 0 .7rem; border: 0; border-radius: var(--radius-chip); background: none; color: var(--muted); font-size: .875rem; font-weight: 700; cursor: pointer; }
 .guide-stage-look button[aria-pressed="true"] { background: rgb(217 181 111 / 28%); color: var(--gold-bright); }
+/* Եկեղեցու մոտի ժամը */
+.guide-stage > p.guide-stage-hour { position: absolute; bottom: .6rem; left: .9rem; margin: 0; padding: 0; color: var(--ink); font-size: .875rem; font-variant-numeric: tabular-nums; line-height: 2.5rem; pointer-events: none; }
 .guide-stage-tools { position: absolute; right: .6rem; bottom: .6rem; display: flex; gap: .4rem; }
 .guide-stage-tools button { width: 2.5rem; height: 2.5rem; }
 /* Սեղմած սպասքի պատուհանը՝ կոճակների վերևում */
