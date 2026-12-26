@@ -1,0 +1,56 @@
+<!doctype html>
+<meta charset="utf-8">
+<!-- Սպասքի մոդելը կառուցում է կայքի նույն կոդով (app/vessels3d) և տալիս GLB։ Բացում է export.mjs-ը։ -->
+<script type="module">
+import * as T from "three";
+import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
+import { buildVessel } from "/app/vessels3d/models/build.ts";
+
+const renderer = new T.WebGLRenderer();
+const keep = ["position", "normal", "uv", "color"];
+
+/** Ներսի կողմից երևացող մակերեսը (BackSide) glTF-ում չկա. շրջում ենք եռանկյունները։ */
+function turnInsideOut(mesh) {
+  const g = (mesh.geometry = mesh.geometry.clone()); // երկրաչափությունը կարող է ընդհանուր լինել
+  if (!g.index) g.setIndex([...Array(g.attributes.position.count).keys()]);
+  const x = g.index, n = g.attributes.normal;
+  for (let i = 0; i < x.count; i += 3) { const k = x.getX(i); x.setX(i, x.getX(i + 1)); x.setX(i + 1, k); }
+  for (let i = 0; i < n.array.length; i++) n.array[i] *= -1;
+}
+const isWax = (m) => m.emissiveIntensity > 0 && m.emissive.getHex() > 0 && m.metalness === 0;
+const plain = (m, turned) => new T.MeshStandardMaterial({
+  map: isWax(m) ? null : m.map, color: isWax(m) ? 0xf4ead2 : m.color, side: turned ? T.FrontSide : m.side,
+  alphaTest: m.alphaTest || (m.transparent ? 0.5 : 0), vertexColors: m.vertexColors,
+});
+
+window.make = async (id) => {
+  const root = new T.Group(), loader = new T.TextureLoader();
+  await buildVessel({
+    renderer, root, camera: new T.PerspectiveCamera(32, 1, 0.02, 60), light: true, disposables: [], tick: [], pending: [], target: new T.Vector3(), distance: 4,
+    controls: { getAzimuthalAngle: () => 0, getPolarAngle: () => 1, addEventListener() {}, target: new T.Vector3() },
+    wake() {}, fit: () => 4, segs: (n) => Math.max(8, Math.round(n / 24) * 8),
+    loadTexture: async (url) => { const t = await loader.loadAsync(url); t.colorSpace = T.SRGBColorSpace; return t; },
+    photoMaterial: (map, extra = {}) => new T.MeshStandardMaterial({ map, ...extra }),
+  }, id);
+  root.updateMatrixWorld(true);
+  // Բոցը, ծուխը, ստվերի թերթիկը պետք չեն
+  const drop = [];
+  root.traverse((o) => {
+    if (o.isGroup) return;
+    const m = Array.isArray(o.material) ? o.material[0] : o.material;
+    if (!o.isMesh || !m.isMeshStandardMaterial || !o.visible || (m.transparent && (o.geometry.index?.count ?? 9) <= 6)) drop.push(o);
+  });
+  for (const o of drop) o.parent.remove(o);
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    const many = Array.isArray(o.material), first = many ? o.material[0] : o.material, turned = first.side === T.BackSide;
+    if (turned) turnInsideOut(o);
+    o.material = many ? o.material.map((m) => plain(m, turned)) : plain(first, turned);
+    for (const name of Object.keys(o.geometry.attributes)) if (!keep.includes(name) || (name === "color" && !first.vertexColors)) o.geometry.deleteAttribute(name);
+  });
+  const bytes = new Uint8Array(await new GLTFExporter().parseAsync(root, { binary: true, maxTextureSize: 1024 }));
+  let text = "";
+  for (let i = 0; i < bytes.length; i += 32768) text += String.fromCharCode(...bytes.subarray(i, i + 32768));
+  return btoa(text);
+};
+</script>

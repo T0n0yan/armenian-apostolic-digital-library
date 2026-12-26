@@ -1,9 +1,12 @@
 // Եկեղեցու ներսը «Եկեղեցու կառուցվածքը» էջում. քայլում ես ներսում կամ նայում վերևից, սեղմած մասին տեսախցիկը մոտենում է։
-import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { computeHotspots, defaultView, type Hotspot, type V3 } from "./model";
 import type { ChurchScene } from "./scene";
 import { StageNotice, type StageState } from "./stage-notice";
 import { TEMPLATES } from "./templates";
+import { VesselCard } from "./vessel-card";
+import { loadVesselInfo, type VesselInfo } from "./vessel-info";
+import { furnish, vesselSpots } from "./vessel-places";
 
 export type InsideLook = "walk" | "cutaway";
 /** Ինչ կարող է անել պատուհանի կոճակների շարքը երկու տեսքի հետ էլ (դրսից՝ types-stage.tsx)։ */
@@ -79,16 +82,29 @@ export function InsideStage({ template, parts, part, look, shown, free, handle, 
   }, [model, key]);
   const pick = useRef(onPick);
   useEffect(() => { pick.current = onPick; }, [onPick]);
+  /** Սեղմած սպասքը (կետի id-ն) և բոլորի բացատրությունները։ Մասը կամ տեսքը փոխելիս պատուհանը փակվում է։ */
+  const [vessel, setVessel] = useState<string | null>(null);
+  const [info, setInfo] = useState(new Map<string, VesselInfo>());
+  const opened = vessel ? info.get(vessel.split(":")[1]) : undefined;
+  const close = useCallback(() => setVessel(null), []);
+  const place = `${part}|${look}|${shown}|${again}`, [was, setWas] = useState(place);
+  if (was !== place) { setWas(place); setVessel(null); }
 
   useEffect(() => {
     let live = true;
-    void import("./scene").then(async ({ createChurchScene, webglAvailable }) => {
+    void Promise.all([import("./scene"), import("./vessels"), loadVesselInfo()]).then(async ([{ createChurchScene, webglAvailable }, { placeVessels }, words]) => {
       if (!live) return;
       setPercent(60);
       await new Promise((done) => setTimeout(done, 60)); // գիծը հասցնի երևալ, մինչև կառուցելը զբաղեցնի էջը
       if (!live || !host.current) return;
       if (!webglAvailable()) { setReady("none"); return; }
-      scene.current = createChurchScene(host.current, { model, spots, calm: true, onPick: (id) => pick.current(id), onStuck: () => setReady("failed") });
+      setInfo(words);
+      const { model: room, places } = furnish(model);
+      const choose = (id: string) => { if (!id.startsWith("vessel:")) pick.current(id); else if (words.has(id.split(":")[1])) setVessel(id); };
+      scene.current = createChurchScene(host.current, {
+        model: room, spots: [...spots, ...vesselSpots(model, places, (id) => words.get(id)?.word)], calm: true, onPick: choose, onStuck: () => setReady("failed"),
+        furnish: (tools) => placeVessels(tools, places, choose),
+      });
       handle.current = { reset: () => setAgain((n) => n + 1) };
       setReady("on");
     }).catch(() => { if (live) setReady("failed"); });
@@ -96,6 +112,8 @@ export function InsideStage({ template, parts, part, look, shown, free, handle, 
   }, [model, spots, handle, attempt]);
 
   useEffect(() => { if (ready === "on") scene.current?.setFree(free); }, [ready, free]);
+
+  useEffect(() => { if (ready === "on") scene.current?.select(vessel ?? part); }, [ready, vessel, part]);
 
   // Ընտրված մասին մոտենում ենք. ներսից՝ դիմացը, վերևից՝ օդից։ Մաս չկա՝ ամբողջ եկեղեցին
   useEffect(() => {
@@ -126,6 +144,7 @@ export function InsideStage({ template, parts, part, look, shown, free, handle, 
 
   return <>
     <div className="guide-stage-host" ref={host} data-ready={ready} role="img" aria-label="Եկեղեցու ներսը՝ 3D մոդել" />
+    {opened ? <VesselCard info={opened} onClose={close} /> : null}
     <StageNotice state={ready} percent={percent} onRetry={() => { setReady("wait"); setPercent(0); setAttempt((n) => n + 1); }} />
   </>;
 }
