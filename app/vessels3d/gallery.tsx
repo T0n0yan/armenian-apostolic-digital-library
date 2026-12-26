@@ -148,9 +148,9 @@ export function VesselsGallery({ edits }: { edits?: TextEdits }) {
       <div className="vessel-thumbs flex gap-2 overflow-x-auto px-0.5 pt-1 pb-2" role="tablist" aria-label="Ընտրել առարկան">
         {groups.map((item) => (
           <button key={item.key} type="button" role="tab" aria-selected={item.key === groupKey} onClick={() => pick(item.key)}
-            className={`paper-card grid w-[106px] shrink-0 cursor-pointer justify-items-center gap-1 rounded-button p-1.5 ${item.key === groupKey ? "chip-on -translate-y-0.5 outline-2 -outline-offset-2 outline-gold/75" : ""}`}>
+            className={`paper-card grid w-[116px] shrink-0 cursor-pointer justify-items-center gap-1 rounded-button p-1.5 ${item.key === groupKey ? "chip-on -translate-y-0.5 outline-2 -outline-offset-2 outline-gold/75" : ""}`}>
             <img className="h-[72px] w-full object-contain" src={item.variants[0].thumb} alt="" loading="lazy" decoding="async" />
-            <span className={`line-clamp-2 text-center text-[0.7188rem] leading-tight font-semibold ${item.key === groupKey ? "text-gold-bright" : "text-ink"}`}>{tileName(item.title)}</span>
+            <span className={`line-clamp-2 text-center text-[0.8125rem] leading-tight font-semibold ${item.key === groupKey ? "text-gold-bright" : "text-ink"}`}>{tileName(item.title)}</span>
           </button>
         ))}
       </div>
