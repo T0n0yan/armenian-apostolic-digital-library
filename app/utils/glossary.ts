@@ -9,7 +9,15 @@ export const GLOSSARY_KINDS = { word: "Բառեր", person: "Անձնանուն�
 export type GlossaryKind = keyof typeof GLOSSARY_KINDS;
 export const isGlossaryKind = (value: unknown): value is GlossaryKind => typeof value === "string" && value in GLOSSARY_KINDS;
 
-export type GlossaryTerm = { id: number; word: string; forms: string[]; meaning: string; note: string; verified: boolean; kind: GlossaryKind };
+export type GlossaryTerm = {
+  id: number; word: string; forms: string[]; meaning: string; note: string; verified: boolean; kind: GlossaryKind;
+  /** Միայն `forms`-ի ճշգրիտ ձևերը՝ առանց այլ վերջավորությունների։ */
+  exact?: boolean;
+  /** Միայն այս հասցեներով սկսվող էջերում։ */
+  only?: string[];
+  /** Առարկայի նկարը և էջը (սպասք)։ */
+  picture?: { src: string; to: string };
+};
 
 /** Բառը մեկ ձևի է բերում՝ փոքրատառ, «է»→«ե», «օ»→«ո», «իւ»→«յու», «ւ»→«վ» (բացի «ու»-ից)։ */
 export function normalizeWord(word: string) {
@@ -38,16 +46,17 @@ const VERB_ENDINGS = new Set([
 ]);
 const MIN_STEM = 3;
 
-type Entry = { termId: number; verb: boolean };
+type Entry = { termId: number; verb: boolean; exact?: boolean };
 
 /** Բառարանից կազմում է արագ որոնման աղյուսակ. ձևը (մեկ ձևի բերված) → բառը։ */
 export function buildGlossaryIndex(terms: GlossaryTerm[]) {
   const index = new Map<string, Entry>();
   for (const term of terms) {
-    for (const form of [term.word, ...term.forms]) {
+    for (const form of term.exact ? term.forms : [term.word, ...term.forms]) {
       const key = normalizeWord(form.trim());
       if (key.length < MIN_STEM) continue;
-      if (!index.has(key)) index.set(key, { termId: term.id, verb: false });
+      if (!index.has(key)) index.set(key, { termId: term.id, verb: false, exact: term.exact });
+      if (term.exact) continue;
       // «-ել», «-ալ» բայերի համար նաև արմատը («փառաբանել» → «փառաբան»)։
       const stem = /(ել|ալ)$/u.test(key) ? key.slice(0, -2) : "";
       if (stem.length >= MIN_STEM && !index.has(stem)) index.set(stem, { termId: term.id, verb: true });
@@ -68,7 +77,7 @@ export function lookupWord(index: Map<string, Entry>, word: string): number | nu
 function lookupKey(index: Map<string, Entry>, key: string) {
   for (let length = key.length; length >= MIN_STEM; length -= 1) {
     const entry = index.get(key.slice(0, length));
-    if (!entry) continue;
+    if (!entry || (entry.exact && length < key.length)) continue;
     const ending = key.slice(length);
     if (NOUN_ENDINGS.has(ending) || (entry.verb && VERB_ENDINGS.has(ending))) return entry.termId;
   }
@@ -84,3 +93,5 @@ export function findGlossaryWords(text: string, index: Map<string, Entry>) {
   }
   return found;
 }
+
+// Ինչ է անում այս ֆայլը. բառարանի բառերը գտնում է տեքստի մեջ՝ բոլոր ձևերով. կանչում են glossary-layer.tsx-ը և ադմինի բառարանը։
