@@ -14,8 +14,8 @@ const refreshIfOld = (error: unknown) => {
   if ((error as { response?: Response } | null)?.response?.status === 404) window.dispatchEvent(new Event("vite:preloadError"));
 };
 
-/** `sharp`՝ որքան սուր պահել հյուսվածքը թեք մակերեսներին (սարքի առավելագույնը)։ */
-export function createModels(sharp: number) {
+/** `sharp`՝ որքան սուր պահել հյուսվածքը թեք մակերեսներին (սարքի առավելագույնը), `dress`՝ ինչ ավելացնել ամեն նյութին (գիշերային լույսը)։ */
+export function createModels(sharp: number, dress: (material: MeshStandardMaterial) => void) {
   const loader = new GLTFLoader();
   const ready = new Map<string, Promise<Group>>();
   const maps = new Map<StoneKind, CanvasTexture>();
@@ -46,6 +46,7 @@ export function createModels(sharp: number) {
           node.geometry = wrapStone(node.geometry as BufferGeometry);
           material.map = kind && texture(kind);
           material.flatShading = true;
+          dress(material);
           node.castShadow = true;
           node.receiveShadow = true;
         });

@@ -1,10 +1,8 @@
 // «Տեսակների» իրական եկեղեցիների դիտիչը. պատրաստի GLB-ն (scripts/church3d/churches.py)՝ լույսով, ստվերով և քարաշարով։
-import {
-  NeutralToneMapping, Box3, CircleGeometry, DirectionalLight, HemisphereLight, Mesh, PCFSoftShadowMap,
-  PerspectiveCamera, Scene, ShadowMaterial, Vector3, WebGLRenderer, type Group,
-} from "three";
+import { Box3, NeutralToneMapping, PCFSoftShadowMap, PerspectiveCamera, Scene, Vector3, WebGLRenderer, type Group } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { lowestAngle, wholeView } from "./types-camera";
+import { createLight } from "./types-light";
 import { createModels } from "./types-models";
 import type { Spot } from "./types";
 import { watchContext } from "./webgl";
@@ -26,20 +24,7 @@ export function createTypesViewer(host: HTMLElement, onStuck: () => void): Types
   host.appendChild(renderer.domElement);
 
   const scene = new Scene();
-  scene.add(new HemisphereLight("#eef1f5", "#a58a6c", 2.1));
-  const sun = new DirectionalLight("#fff1dc", 2.7);
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
-  sun.shadow.bias = -0.0006;
-  sun.shadow.normalBias = 0.05;
-  scene.add(sun, sun.target);
-  const ground = new Mesh(new CircleGeometry(1, 48), new ShadowMaterial({ color: "#2a1608", opacity: 0.32 }));
-  ground.rotation.x = -Math.PI / 2;
-  ground.receiveShadow = true;
-  scene.add(ground);
-  // Մուգ թեմայում գետնի ստվերը կեղտոտ բիծ է երևում. այնտեղ այն չկա (տիրոջ խնդրանք, 2026-12-24)
-  const byTheme = () => { ground.visible = document.documentElement.dataset.theme !== "dark"; };
-  byTheme();
+  const light = createLight(scene);
 
   const camera = new PerspectiveCamera(30, 1, 0.5, 400);
   const controls = new OrbitControls(camera, renderer.domElement);
@@ -50,7 +35,7 @@ export function createTypesViewer(host: HTMLElement, onStuck: () => void): Types
   controls.minPolarAngle = 0.5;
   renderer.domElement.style.touchAction = "pan-y";
 
-  const models = createModels(renderer.capabilities.getMaxAnisotropy());
+  const models = createModels(renderer.capabilities.getMaxAnisotropy(), light.dress);
   let now: Group | null = null, shown = "", closed = false, frame = 0, visible = true, turn = 0;
   /** Պտույտը. մեկ լրիվ շրջան և կանգ, որ հեռախոսի մարտկոցը իզուր չծախսվի։ */
   let spin = false, turned = 0, before = 0;
@@ -131,7 +116,7 @@ export function createTypesViewer(host: HTMLElement, onStuck: () => void): Types
   observer.observe(host);
   const eye = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible) request(); });
   eye.observe(host);
-  const theme = new MutationObserver(() => { byTheme(); request(); });
+  const theme = new MutationObserver(() => { light.byTheme(); request(); });
   theme.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   const unwatch = watchContext(renderer.domElement, () => { renderer.shadowMap.needsUpdate = true; request(); }, onStuck);
   resize();
@@ -151,11 +136,7 @@ export function createTypesViewer(host: HTMLElement, onStuck: () => void): Types
       const middle = box.getCenter(new Vector3());
       model.position.set(-middle.x, -box.min.y, -middle.z);
       scene.add(model);
-      const reach = Math.max(size.x, size.y, size.z);
-      ground.scale.setScalar(reach * 1.6);
-      sun.position.set(reach * 0.85, reach * 1.25, reach * 0.8); // հարավ-արևմուտքից. եկեղեցու ճակատն ու հարավային կողմը լույսի մեջ են
-      Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 1, far: reach * 4 });
-      sun.shadow.camera.updateProjectionMatrix();
+      light.fit(id, model, Math.max(size.x, size.y, size.z));
       renderer.shadowMap.needsUpdate = true;
       spot = null;
       controls.autoRotate = spin;
@@ -180,8 +161,7 @@ export function createTypesViewer(host: HTMLElement, onStuck: () => void): Types
       unwatch();
       controls.dispose();
       models.dispose();
-      ground.geometry.dispose();
-      ground.material.dispose();
+      light.dispose();
       renderer.dispose();
       renderer.forceContextLoss(); // հիշողությունը ազատվում է անմիջապես
       renderer.domElement.remove();
