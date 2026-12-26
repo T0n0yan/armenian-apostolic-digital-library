@@ -6,15 +6,15 @@ import { flushSync } from "react-dom";
 import { useLocation } from "react-router";
 import { hashId } from "../utils/hash-id";
 import { onSummaryClick } from "../utils/smooth-details";
-import { textParts } from "../utils/text-parts";
 import { untilFound } from "../utils/until-found";
+import { churchKinds } from "./church-kinds";
 import { SectionCard } from "./columns";
 import type { Section } from "./groups";
 import "./structure.css";
 
 type Part = { id: string; name: string };
 type StageProps = { church: string; inside: boolean; parts: Part[]; part: string | null; onPick: (id: string) => void; onWhole: () => void };
-type Church = { id: string; name: string; where?: string; word: string; outside: Readonly<Record<string, unknown>> };
+type Church = { id: string; name: string; where?: string; outside: Readonly<Record<string, unknown>> };
 type Models = { CHURCH_TYPES: readonly Church[]; INSIDE_PARTS: readonly string[] };
 
 /** 3D-ն իր ճյուղում է (feat/church-3d). երբ այն չկա, էջը բացվում է սովորական քարտերով (topics.tsx)։ */
@@ -25,23 +25,15 @@ export const hasStructureStage = Boolean(Stage && CHURCHES.length);
 
 /** Առաջին ընտրությունը՝ ինչ ենք նայում, և մեկ տող, որ պարզ լինի՝ ինչու։ */
 const SIDES = [
-  { inside: false, icon: ChurchIcon, title: "Եկեղեցիները դրսից", text: "Ընտրեք, թե որը" },
-  { inside: true, icon: DoorOpen, title: "Եկեղեցու ներսը", text: "Մեկ ընդհանուր օրինակ" },
+  { inside: false, icon: ChurchIcon, title: "Եկեղեցիները դրսից", text: "Ճարտարապետական տեսակները՝ իրական օրինակներով" },
+  { inside: true, icon: DoorOpen, title: "Եկեղեցու ներսը", text: "Խորանից մինչև գավիթ՝ ընդհանուր օրինակի վրա" },
 ];
-
-const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
-
-/** Եկեղեցու տեսակը և դրա բացատրությունը՝ «Տեսակները» տեքստի իր տողից (վերջի օրինակները՝ առանց, եկեղեցին արդեն ընտրված է)։ */
-function kindOf(church: Church, lines: string[]) {
-  const line = lines.find((item) => item.includes(church.word))?.replace(/\s*\([^()]*\)\s*$/u, "") ?? "";
-  const cut = line.indexOf("՝");
-  return cut > 0 ? { kind: line.slice(0, cut), about: `${capital(line.slice(cut + 1).trim())}։` } : { kind: "", about: line };
-}
 
 export function Structure({ sections, typesText, summary, after }: { sections: Section[]; typesText: string; summary: string; after?: ReactNode }) {
   const types = sections.find((section) => section.id === "types");
   const all = sections.filter((section) => section !== types);
-  const lines = textParts(typesText).flatMap((item) => item.kind === "list" ? item.items : []);
+  const { intro, kinds, others } = churchKinds(typesText);
+  const kindOf = (item: Church) => kinds.find((kind) => kind.church.includes(item.name));
   const [id, setId] = useState(CHURCHES[0].id);
   const [inside, setInside] = useState(false);
   /** Ընտրված մասը, կամ null՝ ամբողջ եկեղեցին։ */
@@ -57,6 +49,13 @@ export function Structure({ sections, typesText, summary, after }: { sections: S
   const enter = (next: Church) => { setId(next.id); if (part && !(part in next.outside)) whole(); };
   /** Դրսից ↔ ներսից՝ միշտ ամբողջ տեսքից սկսած։ */
   const turn = (next: boolean) => { if (next !== inside) { setInside(next); whole(); } };
+  /** Տեսակը ցանկից. բացում ենք նրա եկեղեցին և բարձրանում մոդելին։ */
+  const show = (next: Church) => {
+    setInside(false);
+    setId(next.id);
+    whole();
+    box.current?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  };
   /** Մասը հղումից կամ որոնումից. բացում ենք այն տեսքը, որտեղ մասը կա (նախ՝ ներսը, այնտեղ մասերի մեծ մասն է)։ */
   const reveal = useCallback((next: string) => {
     const indoors = INSIDE_PARTS.includes(next);
@@ -109,11 +108,14 @@ export function Structure({ sections, typesText, summary, after }: { sections: S
       </nav>
     </div>
     {CHURCHES.map((item) => {
-      const { kind, about } = kindOf(item, lines);
+      const about = kindOf(item);
       return <div key={item.id} data-church={item.id} {...untilFound(inside || item !== church || part !== null)}>
         <SectionCard section={{ id: `church-${item.id}`, title: item.where ? `${item.name} (${item.where})` : item.name, name: item.name, body: <>
-          {kind ? <h3 className="v3-sub">{kind}</h3> : null}
-          {about ? <p className="reading-body m-0 text-ink">{about}</p> : null}
+          {about ? <h3 className="v3-sub">{about.kind}</h3> : null}
+          {about?.facts.map(({ label, text }) => <div key={text} className="v3-fact">
+            {label ? <h4>{label}</h4> : null}
+            <p className="reading-body m-0 text-ink">{text}</p>
+          </div>)}
           <p className="v3-soon">Այս եկեղեցու ներսի մոդելը դեռ պատրաստ չէ։ Եկեղեցու մասերին կարող եք ծանոթանալ ընդհանուր օրինակով՝ <button type="button" onClick={() => turn(true)}>Եկեղեցու ներսը</button></p>
         </> }} />
       </div>;
@@ -128,7 +130,11 @@ export function Structure({ sections, typesText, summary, after }: { sections: S
       <summary onClick={onSummaryClick}><span>{types.title}</span><ChevronDown className="disclosure-chevron" aria-hidden="true" size={18} /></summary>
       <div>
         {summary ? <p className="reading-body m-0 whitespace-pre-line text-ink">{summary}</p> : null}
-        {types.body}
+        {intro ? <p className="reading-body m-0 whitespace-pre-line text-ink">{intro}</p> : null}
+        <ul className="v3-kinds">
+          {CHURCHES.map((item) => <li key={item.id}><button type="button" onClick={() => show(item)}><b>{kindOf(item)?.kind}</b><span>{item.name}</span></button></li>)}
+          {others.map((line) => <li key={line} className="reading-body text-ink">{line}</li>)}
+        </ul>
       </div>
     </details> : null}
     {after}
