@@ -1,11 +1,12 @@
 import type { BufferGeometry } from "three";
+import { drawStrata, STRATA_SIZE } from "./strata";
 
-/** `mixed`՝ մեկ-մեկ մուգ քարերով (Հռիփսիմե, Գայանե), `patch`՝ շատ մեղմ «շախմատ», նարնջագույն և մուգ տուֆ (Նարեկացի, Արմավիր), `tuff`՝ շագանակագույն, կարմիր և մուգ քարեր (Մաստարա), `basalt`՝ սևացած բազալտ (Ապարան), `aged`՝ մեղմ խառը հին քարեր (Մայր Տաճար), `tile`՝ կղմինդր, `knot`՝ հյուսկեն քանդակազարդ գոտի (Մայր Տաճար)։ */
-export type StoneKind = "wall" | "roof" | "mixed" | "patch" | "tuff" | "basalt" | "aged" | "tile" | "knot";
+/** `mixed`՝ մեկ-մեկ մուգ քարերով (Հռիփսիմե, Գայանե), `patch`՝ շատ մեղմ «շախմատ», նարնջագույն և մուգ տուֆ (Նարեկացի, Արմավիր), `tuff`՝ շագանակագույն, կարմիր և մուգ քարեր (Մաստարա), `basalt`՝ սևացած բազալտ (Ապարան), `aged`՝ հավասար քարեր, հազիվ տարբերվող երանգներով (Մայր Տաճար), `strata` և `facade`՝ ըստ բարձրության փոխվող քարեր (Ծիծեռնավանք, strata.ts), `tile`՝ կղմինդր, `knot`՝ հյուսկեն քանդակազարդ գոտի (Մայր Տաճար)։ */
+export type StoneKind = "wall" | "roof" | "mixed" | "patch" | "tuff" | "basalt" | "aged" | "strata" | "facade" | "tile" | "knot";
 
 /** Մոդելի մասի անունից (scripts/church3d) նրա քարաշարը, կամ null՝ հարթ գույն։ */
 export function stoneOf(name: string): StoneKind | null {
-  for (const kind of ["mixed", "patch", "tuff", "basalt", "aged", "tile", "knot"] as const) if (name.startsWith(kind)) return kind;
+  for (const kind of ["mixed", "patch", "tuff", "basalt", "aged", "strata", "facade", "tile", "knot"] as const) if (name.startsWith(kind)) return kind;
   return /walls|tower|trim|base|portal/u.test(name) ? "wall" : /roof/u.test(name) ? "roof" : null;
 }
 
@@ -36,7 +37,7 @@ const TINTS: Partial<Record<StoneKind, readonly (readonly [number, Tint])[]>> = 
   patch: [[0.36, [0.84, 0.89, 0.93]], [1, [1, 1, 1]]],
   tuff: [[0.2, [0.9, 0.71, 0.65]], [0.36, [0.7, 0.72, 0.75]], [0.5, [1, 0.99, 0.94]], [1, [0.86, 0.84, 0.83]]],
   basalt: [[0.36, [0.62, 0.62, 0.64]], [0.41, [1, 0.8, 0.62]], [0.68, [1, 0.98, 0.94]], [1, [0.77, 0.75, 0.73]]],
-  aged: [[0.2, [0.76, 0.76, 0.78]], [0.3, [1, 0.87, 0.79]], [0.58, [1, 0.98, 0.95]], [1, [0.9, 0.88, 0.86]]],
+  aged: [[0.14, [0.91, 0.91, 0.92]], [0.26, [1, 0.96, 0.93]], [1, [1, 1, 1]]],
 };
 
 /** Կղմինդրը՝ կիսակլոր շարքեր, ամեն շարքի ներքևում՝ ստվեր։ */
@@ -74,16 +75,31 @@ function drawKnot(ctx: CanvasRenderingContext2D, full: number) {
   }
 }
 
+/** Տուֆի մանր հատիկները՝ ամբողջ նկարի վրա։ */
+function speckle(canvas: HTMLCanvasElement, next: () => number) {
+  const ctx = canvas.getContext("2d")!, full = canvas.width;
+  for (let k = 0; k < 2600 * (full / 512) ** 2; k++) {
+    ctx.fillStyle = next() > 0.5 ? "rgb(255 255 255 / 7%)" : "rgb(60 30 10 / 8%)";
+    const size = 1 + next() * 5;
+    ctx.fillRect(next() * full, next() * full, size, size);
+  }
+}
+
 /** Քարաշարի (պատ) և սալածածկի (տանիք) նկարը՝ բաց գույնով. իսկական գույնը տալիս է մոդելը։ `repeat`՝ խառը քարերի նկարը երկու անգամ մեծ կտոր է, որ կրկնությունը չերևա։ */
 export function drawStone(kind: StoneKind) {
+  // Նույն նկարը ամեն անգամ՝ պարզ կեղծ պատահական թվերով
+  let seed = kind === "roof" ? 19 : 7;
+  const next = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  if (kind === "strata" || kind === "facade") {
+    const canvas = drawStrata(kind, next);
+    speckle(canvas, next);
+    return { canvas, repeat: TILE / STRATA_SIZE };
+  }
   const tints = TINTS[kind];
   const full = tints ? 1024 : 512;
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = full;
   const ctx = canvas.getContext("2d")!;
-  // Նույն նկարը ամեն անգամ՝ պարզ կեղծ պատահական թվերով
-  let seed = kind === "roof" ? 19 : 7;
-  const next = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   if (kind === "tile" || kind === "knot") {
     if (kind === "tile") drawTile(ctx, full, next); else drawKnot(ctx, full);
     return { canvas, repeat: 1 };
@@ -102,11 +118,7 @@ export function drawStone(kind: StoneKind) {
       for (const x of [k * wide + shift, k * wide + shift - full]) ctx.fillRect(x + gap / 2, row * tall + gap / 2, wide - gap, tall - gap);
     }
   }
-  for (let k = 0; k < 2600 * (full / 512) ** 2; k++) {
-    ctx.fillStyle = next() > 0.5 ? "rgb(255 255 255 / 7%)" : "rgb(60 30 10 / 8%)";
-    const size = 1 + next() * 5;
-    ctx.fillRect(next() * full, next() * full, size, size);
-  }
+  speckle(canvas, next);
   return { canvas, repeat: 512 / full };
 }
 

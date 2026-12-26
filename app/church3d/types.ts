@@ -2,11 +2,10 @@
 export type Spot = readonly [number, number, number];
 export type ChurchType = {
   id: string;
+  /** Նույն անունով է նշված «Եկեղեցիների տեսակները» տեքստում (feat/church-design, church-kinds.ts)։ */
   name: string;
   /** Քաղաքը, եթե նույն անունով ուրիշ եկեղեցիներ էլ կան։ */
   where?: string;
-  /** Ինչ բառով է նշված «Եկեղեցիների տեսակները» տեքստում (տեսակի տողը գտնելու համար)։ */
-  word: string;
   /** Այսօր կանգուն չէ. մոդելը ենթադրական ամբողջականն է։ */
   rebuilt?: boolean;
   /** Դրսից երևացող մասերը (ուղեցույցի բլոկների id-ներ) և նրանց տեղը։ */
@@ -15,14 +14,14 @@ export type ChurchType = {
 
 /** Դրսի տեսքերը։ Նոր եկեղեցի ավելացնելը՝ մեկ տող այստեղ և մեկ GLB (scripts/church3d)։ */
 export const CHURCH_TYPES: readonly ChurchType[] = [
-  { id: "etchmiadzin", name: "Մայր Տաճար", word: "Մայր Տաճար", outside: { dome: [0, 0, 20], belfry: [0, -17.3, 15] } },
-  { id: "narekatsi", name: "Սուրբ Գրիգոր Նարեկացի", where: "Արմավիր", word: "Բազիլիկ՝", outside: { belfry: [10.1, 0, 9.5] } },
-  { id: "surb-khach", name: "Սուրբ Խաչ", where: "Ապարան", word: "Բազիլիկ՝", outside: {} },
-  { id: "tsitsernavank", name: "Ծիծեռնավանք", where: "Քաշաթաղ", word: "Եռաստիճան տանիքով", outside: { belfry: [0, 9.5, 13] } },
-  { id: "gayane", name: "Սուրբ Գայանե", word: "Գայանե", outside: { dome: [0, 0, 18], narthex: [0, -14.6, 3.5] } },
-  { id: "hripsime", name: "Սուրբ Հռիփսիմե", word: "Հռիփսիմե", outside: { dome: [0, 0, 18.5], belfry: [0, -14.2, 8] } },
-  { id: "mastara", name: "Մաստարայի Սուրբ Հովհաննես", word: "Մաստարա", outside: { dome: [0, 0, 14], belfry: [0, -8.35, 11] } },
-  { id: "zvartnots", name: "Զվարթնոց", word: "Զվարթնոց", rebuilt: true, outside: { dome: [0, 0, 32] } },
+  { id: "etchmiadzin", name: "Մայր Տաճար", outside: { dome: [0, 0, 20], belfry: [0, -17.3, 15] } },
+  { id: "narekatsi", name: "Սուրբ Գրիգոր Նարեկացի", where: "Արմավիր", outside: { belfry: [10.1, 0, 9.5] } },
+  { id: "surb-khach", name: "Սուրբ Խաչ", where: "Ապարան", outside: {} },
+  { id: "tsitsernavank", name: "Ծիծեռնավանք", where: "Քաշաթաղ", outside: { belfry: [0, 9.5, 13] } },
+  { id: "gayane", name: "Սուրբ Գայանե", outside: { dome: [0, 0, 18], narthex: [0, -14.6, 3.5] } },
+  { id: "hripsime", name: "Սուրբ Հռիփսիմե", outside: { dome: [0, 0, 18.5], belfry: [0, -14.2, 8] } },
+  { id: "mastara", name: "Մաստարայի Սուրբ Հովհաննես", outside: { dome: [0, 0, 14], belfry: [0, -8.35, 11] } },
+  { id: "zvartnots", name: "Զվարթնոց", rebuilt: true, outside: { dome: [0, 0, 32] } },
 ];
 
 /**
