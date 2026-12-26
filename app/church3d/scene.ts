@@ -1,13 +1,15 @@
 // 3D տեսարանը՝ renderer, տեսախցիկ, կետեր։ Բեռնվում է միայն 3D էջում և միայն բրաուզերում։
 // Էկրանը նկարվում է միայն շարժման պահին (անընդհատ ցիկլ չկա), ստվերներ չկան։
 import {
-  AdditiveBlending, BoxGeometry, BufferGeometry, CanvasTexture, CapsuleGeometry, CylinderGeometry, DirectionalLight,
-  Float32BufferAttribute, Group, HemisphereLight, InstancedMesh, LatheGeometry, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial,
-  MOUSE, Object3D, PerspectiveCamera, Plane, Points, Raycaster, RingGeometry, Scene, ShaderMaterial, SphereGeometry, TorusGeometry, TOUCH, Vector2, Vector3,
-  WebGLRenderer, type Material,
+  BoxGeometry, CapsuleGeometry, CylinderGeometry, DirectionalLight,
+  Group, HemisphereLight, InstancedMesh, LatheGeometry, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial,
+  MOUSE, Object3D, PerspectiveCamera, Plane, Points, Raycaster, RingGeometry, Scene, SphereGeometry, TorusGeometry, TOUCH, Vector2, Vector3,
+  WebGLRenderer, type BufferGeometry, type Material,
 } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { buildChurch, createMaterials } from "./build";
+import { glowPoints, glowTexture, type Flicker } from "./glow";
+import type { Furniture, Room } from "./vessels";
 import { watchContext, webglAvailable } from "./webgl";
 import { candleSlot, computeHotspots, defaultView, edgesOf, insidePolygon, modelBounds, pointOnEdge, polygonOf, type ChurchModel, type Hotspot, type Item, type Person, type Pt, type Role, type TourStep, type V3 } from "./model";
 
@@ -88,50 +90,6 @@ function createPeople() {
   return { make, dispose() { for (const g of geometries) g.dispose(); for (const m of robes.values()) m.dispose(); skin.dispose(); red.dispose(); } };
 }
 
-/** Փափուկ շող (կլոր գրադիենտ)՝ բոցերի և լամպերի համար։ */
-function glowTexture() {
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = 64;
-  const ctx = canvas.getContext("2d")!;
-  const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
-  g.addColorStop(0, "rgba(255,236,190,1)");
-  g.addColorStop(0.25, "rgba(255,200,120,0.55)");
-  g.addColorStop(1, "rgba(255,170,80,0)");
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, 64, 64);
-  return new CanvasTexture(canvas);
-}
-
-/** Բոլոր շողերը՝ մեկ Points-ով (մեկ draw call), առանց իրական լույսի աղբյուրների։ */
-/** Թրթռացող շող. չափը և պայծառությունը փոխվում են GPU-ում (`time`), ամեն կետ՝ իր փուլով։ */
-type Flicker = { time: { value: number }; scale: { value: number } };
-function glowPoints(points: Vector3[], size: number, texture: CanvasTexture, flicker: Flicker, amount: number) {
-  const geometry = new BufferGeometry().setFromPoints(points);
-  geometry.setAttribute("phase", new Float32BufferAttribute(points.map((_, i) => (i * 2.399) % (Math.PI * 2)), 1));
-  const material = new ShaderMaterial({
-    uniforms: { map: { value: texture }, time: flicker.time, scale: flicker.scale, size: { value: size }, amount: { value: amount } },
-    vertexShader: `
-      attribute float phase;
-      uniform float time, scale, size, amount;
-      varying float vFlicker;
-      void main() {
-        vec4 mv = modelViewMatrix * vec4(position, 1.0);
-        vFlicker = 1.0 - amount + amount * (0.6 * sin(time * 6.3 + phase) + 0.4 * sin(time * 11.7 + phase * 1.7));
-        gl_PointSize = size * (0.85 + 0.15 * vFlicker) * scale / -mv.z;
-        gl_Position = projectionMatrix * mv;
-      }`,
-    fragmentShader: `
-      uniform sampler2D map;
-      varying float vFlicker;
-      void main() {
-        vec4 c = texture2D(map, gl_PointCoord);
-        gl_FragColor = vec4(c.rgb, c.a * 0.85 * clamp(vFlicker, 0.0, 1.2));
-      }`,
-    transparent: true, depthWrite: false, blending: AdditiveBlending,
-  });
-  return new Points(geometry, material);
-}
-
 function placePerson(group: Group, person: Person) {
   group.position.set(...person.at);
   group.rotation.y = ((person.rot ?? 0) * Math.PI) / 180;
@@ -158,6 +116,8 @@ export function createChurchScene(host: HTMLElement, options: {
   spots?: Hotspot[];
   /** Տեսարանը տեքստի կողքին է. անիվը և մատի վեր-վար շարժումը ոլորում են էջը, մինչև setFree(true)։ */
   calm?: boolean;
+  /** Կահավորել ներսը պատրաստի մոդելներով (vessels.ts)։ */
+  furnish?: (room: Room) => Furniture;
   /** Հեռախոսը ազատեց 3D-ի հիշողությունը և չվերադարձրեց (webgl.ts, watchContext)։ */
   onStuck?: () => void;
   /** Առաջին անգամ քայլել/նայել է (հուշումը թաքցնելու համար)։ */
@@ -705,7 +665,9 @@ export function createChurchScene(host: HTMLElement, options: {
     if (item) approachItem(item);
     else approachPoint(new Vector3(...at));
   }
+  const furniture = options.furnish?.({ interior, camera, canvas, stone: materials.get("stone")!, glow: texture, flicker, walking: () => mode === "walk", redraw: () => requestRender() });
   function tapWalk(clientX: number, clientY: number) {
+    if (furniture?.tap(clientX, clientY)) return;
     const rect = canvas.getBoundingClientRect();
     pointer.set(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
     raycaster.setFromCamera(pointer, camera);
@@ -878,6 +840,7 @@ export function createChurchScene(host: HTMLElement, options: {
       home(mode);
     },
     dispose() {
+      furniture?.dispose();
       cancelAnimationFrame(frame);
       cancelAnimationFrame(anim);
       stopFlight();
@@ -917,3 +880,5 @@ export function createChurchScene(host: HTMLElement, options: {
     },
   };
 }
+
+// Ինչ է անում այս ֆայլը. եկեղեցու ներսի և խմբագրիչի 3D տեսարանը (քայլել, վերևից, դրսից). կանչում են inside-stage.tsx-ը, editor.tsx-ը և church-3d.tsx-ը։
