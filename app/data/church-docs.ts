@@ -3,9 +3,11 @@ import { CHURCH_ALIASES } from "./church-aliases";
 import { ETIQUETTE_TOPICS } from "./etiquette";
 import { SITUATIONS, situationHref } from "./situations";
 import { VESSEL_GROUPS } from "../vessels3d/items";
+import { detailParts } from "../church-v3/detail-parts";
 import type { FindDoc } from "../utils/church-find-core";
 import { applyTextEdits, type TextEdits } from "../utils/content-edits";
-import { GUIDE_SECTIONS, guidePath, type Guide } from "../utils/guides";
+import { parseGuideMore } from "../utils/guide-more";
+import { GUIDE_SECTIONS, guidePath, type Guide, type GuideBlock } from "../utils/guides";
 
 /** «⚑ Ճշտել» նշումները մնում են ինդեքսում, որ տերը «Ճշտել» կամ «⚑» որոնելով գտնի ստուգելիք տեղերը (տիրոջ որոշում, 2026-12-21)։ */
 const clean = (text = "") => text.trim();
@@ -14,6 +16,18 @@ const words = (href: string) => [...(CHURCH_ALIASES[href]?.aliases ?? []), ...(C
 
 export const WHEN_TITLE = "Ի՞նչ անել, երբ…";
 export const FAQ_TITLE = "Հաճախ տրվող հարցեր";
+
+/** Երկար էջի մասերն ու հարցերը («Ե՞րբ է Եկեղեցին լուծում պսակը»). ամեն մեկը բացվում է իր տեղում (#part-9, #faq-2)։ */
+function detailDocs(block: GuideBlock, page: string): FindDoc[] {
+  if (!block.more) return [];
+  const more = parseGuideMore(block.more);
+  return [
+    ...detailParts(block, more).flatMap((part): FindDoc[] => "text" in part ? [{
+      href: `${page}#${part.id}`, section: block.title, title: part.title, kind: "part", aliases: words(`${page}:${part.title}`), body: clean(part.text.replace(/^### /gmu, "")),
+    }] : []),
+    ...more.faq.map((faq, index): FindDoc => ({ href: `${page}#faq-${index}`, section: block.title, title: faq.q, kind: "faq", summary: clean(faq.a) })),
+  ];
+}
 
 /** Ինդեքսի լրացուցիչ աղբյուրները. տիրոջ խմբագրումները (որ որոնումը ցույց տա նույնը, ինչ էջը)։ */
 export type ChurchExtras = { edits?: TextEdits };
@@ -55,7 +69,7 @@ export function churchDocs(guides: Guide[], questions: Array<{ id: number; quest
       docs.push({
         href, section: guide.title, title: block.title, kind: "block", aliases: words(href), tags: guide.title,
         summary: clean(block.text), body: join(block.when, block.prepare, block.steps, block.why),
-      });
+      }, ...detailDocs(block, `${base}/${block.id}`));
     }
     for (const [index, faq] of guide.body.faq.entries()) docs.push({ href: `${base}#faq-${index}`, section: guide.title, title: faq.q, kind: "faq", summary: clean(faq.a) });
   }
