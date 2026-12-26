@@ -44,7 +44,8 @@
 .guide-stage > p.guide-stage-name[data-inside] { inset: .6rem auto auto .6rem; padding: .35rem .75rem .45rem; border-radius: var(--radius-control); background: var(--sheet-bg); }
 .guide-stage-name b { color: var(--ink); font-family: var(--font-noto); font-size: 1.125rem; }
 .guide-stage-name span { font-size: .8125rem; }
-/* Երկնքի վրա տառերը բարակ լուսապսակ ունեն, որ մթնելիս էլ կարդացվեն */
-.guide-stage[data-mood] .guide-stage-name { color: var(--ink); text-shadow: 0 0 .5em var(--sheet-bg), 0 0 .2em var(--sheet-bg); }
+.guide-stage[data-mood] .guide-stage-name { color: var(--ink); }
+/* Մթնշաղին երկինքը դեռ բաց է. սպիտակ տառերը բարակ ստվեր ունեն */
+.guide-stage[data-mood="night"] .guide-stage-name { text-shadow: 0 0 .35em rgb(20 12 34 / 75%); }
 
 /* Ինչ է անում այս ֆայլը. 3D պատուհանի կոճակները, կետերը, եկեղեցու անունը. ներմուծում է guide-stage.tsx-ը։ */

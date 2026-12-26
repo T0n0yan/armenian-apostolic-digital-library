@@ -66,7 +66,7 @@ test("Լույսը. լամպերը մթնշաղին դանդաղ են վառվո
   assert.equal(daylight(-20).lamps, 1);
   for (let height = 5; height > -20; height -= 0.5) assert.ok(daylight(height - 0.5).lamps >= daylight(height).lamps, String(height));
   const weathers = [null, { cloud: 1, rain: 1, snow: 0, lying: 0, fog: 0 }, { cloud: 0.9, rain: 0, snow: 1, lying: 1, fog: 0 }, { cloud: 0.85, rain: 0, snow: 0, lying: 0, fog: 0.8 }];
-  // app.css-ի --ink-ը ցերեկը և գիշերը։ Մգանալու պահին 4,5-ը հնարավոր չէ ոչ մի գույնով, այդ վայրկյաններին օգնում է տառերի լուսապսակը (guide-stage.css)
+  // app.css-ի --ink-ը ցերեկը և գիշերը։ Մգանալու պահին 4,5-ը հնարավոր չէ ոչ մի գույնով, այդ վայրկյաններին օգնում է տառերի ստվերը (guide-stage.css)
   for (let height = -30; height <= 70; height += 0.5) for (const weather of weathers) {
     const light = skyLight(height, weather), sky = brightness(light.top), ink = isDark(light) ? 0.925 : 0.0166;
     const contrast = (Math.max(sky, ink) + 0.05) / (Math.min(sky, ink) + 0.05);
