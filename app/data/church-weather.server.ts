@@ -46,7 +46,7 @@ let asking: Promise<Stored> | null = null;
 /** Ամեն եկեղեցու եղանակը (պարզ լինելու դեպքում նրա անունը չկա)։ Սխալ չի գցում. վատագույն դեպքում բոլորը պարզ են։ */
 export async function churchWeather(later: (work: Promise<unknown>) => void): Promise<Stored["weather"]> {
   const cache = (caches as CacheStorage & { default: Cache }).default, now = Date.now();
-  const old = await cache.match(KEY).then((hit) => hit?.json<Stored>()).catch(() => undefined);
+  const old = await cache.match(KEY).then((hit) => hit?.json() as Promise<Stored> | undefined).catch(() => undefined);
   if (old && now - old.at < FRESH) return old.weather;
   // Միաժամանակ եկած ընթերցողները սպասում են նույն մեկ հարցմանը
   asking ??= ask().then((weather) => ({ at: now, got: now, weather }), (error: unknown) => {
