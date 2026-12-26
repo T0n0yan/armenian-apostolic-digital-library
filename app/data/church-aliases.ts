@@ -52,6 +52,8 @@ export const CHURCH_ALIASES: Record<string, SearchWords> = {
   "/church/sacraments#penance": { aliases: ["խոստովանություն", "խոստովանվել", "ապաշխարություն", "մեղա", "xostovanutyun"], questions: ["ինչպես խոստովանվել"] },
   "/church/sacraments#communion": { aliases: ["հաղորդություն", "հաղորդվել", "հաղորդ", "haxordutyun", "haghordutyun"], questions: ["ինչպես հաղորդվել"] },
   "/church/sacraments#matrimony": { aliases: ["պսակ", "պսակադրություն", "պսակվել", "ամուսնություն", "հարսանիք", "psak"], questions: ["ինչպես է կատարվում պսակը"] },
+  // Երկար էջի մասը՝ «էջ:վերնագիր» բանալիով
+  "/church/sacraments/matrimony:Ե՞րբ է Եկեղեցին լուծում պսակը": { aliases: ["պսակի լուծում", "պսակալուծություն", "ամուսնալուծություն", "ապահարզան", "բաժանվել"], questions: ["ինչպես լուծել պսակը", "կարելի է բաժանվել"] },
   "/church/sacraments#anointing-of-the-sick": { aliases: ["կարգ հիվանդաց", "հիվանդի օծում", "հիվանդ", "հիվանդության ժամանակ"], questions: ["ինչ անել երբ հարազատը հիվանդ է"] },
   "/church/sacraments#ordination": { aliases: ["ձեռնադրություն", "քահանա դառնալ", "ձեռնադրել"], questions: ["ինչպես են քահանա դառնում"] },
   "/church/remembrance": {
