@@ -1,5 +1,6 @@
 import { BookOpenText, ChevronDown, MapPin, User, X } from "lucide-react";
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { Link } from "react-router";
 
 import type { GlossaryTerm } from "../utils/glossary";
 
@@ -139,7 +140,11 @@ export function GlossaryCard({ open, onClose }: { open: Open; onClose: () => voi
           </div>
           <strong className="font-noto text-[1.375rem] leading-tight font-semibold text-gold-bright">{term.word}</strong>
           <div className="h-px bg-[linear-gradient(90deg,rgb(217_181_111/60%),transparent)]" aria-hidden="true" />
-          <p className="m-0 text-[0.9375rem] leading-relaxed text-ink">{term.meaning}</p>
+          <div className={term.picture ? "grid grid-cols-[5.5rem_1fr] items-center gap-3.5" : undefined}>
+            {term.picture ? <img className="h-26 w-22 rounded-button bg-subtle object-contain p-1" src={term.picture.src} alt="" width={88} height={104} /> : null}
+            <p className="m-0 text-[0.9375rem] leading-relaxed text-ink">{term.meaning}</p>
+          </div>
+          {term.picture ? <Link className="w-fit py-1 text-sm font-semibold text-gold-bright" to={term.picture.to} onClick={onClose}>Դիտել 3D-ով և կարդալ ավելին →</Link> : null}
           {term.note && (!longNote || expanded) ? <p className="m-0 text-[0.8125rem] leading-relaxed text-muted italic">{term.note}</p> : null}
           {longNote && !expanded ? (
             <button className="-my-1 flex w-fit cursor-pointer items-center gap-1 border-0 bg-transparent p-0 py-1 text-[0.8125rem] font-semibold text-gold-bright" type="button" aria-expanded="false" onClick={() => setExpanded(true)}>

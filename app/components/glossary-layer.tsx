@@ -76,7 +76,9 @@ export function GlossaryLayer() {
       const glossary = cachedGlossary();
       const roots = outerBodies();
       if (!roots.length || !glossary) { marks.current = []; highlights?.delete("glossary"); return; }
-      terms.current = new Map(glossary.terms.map((term) => [term.id, term]));
+      // Սպասքի էջում նկարները հենց էջի վրա են, իսկ երկիմաստ բառերը նշվում են միայն եկեղեցական էջերում
+      const here = (term: GlossaryTerm) => (!term.only || term.only.some((path) => location.pathname.startsWith(path))) && !(term.picture && location.pathname === "/church/symbols");
+      terms.current = new Map(glossary.terms.filter(here).map((term) => [term.id, term]));
       const found: Mark[] = [];
       const stars: Array<{ node: Text; at: number }> = [];
       // Ամեն բառ նշվում է միայն առաջին անգամ (ինչպես գրքում). նույն բառի այլ ձևերն էլ նույն termId-ն ունեն։
@@ -85,7 +87,7 @@ export function GlossaryLayer() {
         const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
         for (let node = walker.nextNode(); node; node = walker.nextNode()) {
           for (const word of findGlossaryWords((node as Text).data, glossary.index)) {
-            if (seen.has(word.termId)) continue;
+            if (seen.has(word.termId) || !terms.current.has(word.termId)) continue;
             seen.add(word.termId);
             const range = document.createRange();
             range.setStart(node, word.start);
