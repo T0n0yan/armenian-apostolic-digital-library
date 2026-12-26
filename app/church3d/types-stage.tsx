@@ -1,6 +1,6 @@
 // Եկեղեցին դրսից «Եկեղեցու կառուցվածքը» էջում. մատով պտտվում է, սեղմած մասին (գմբեթ, զանգակատուն) տեսախցիկը մոտենում է։
-import { useEffect, useRef, useState, type RefObject } from "react";
-import type { StageHandle } from "./inside-stage";
+import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
+import type { SkyClock } from "./sky/clock";
 import { StageNotice, type StageState } from "./stage-notice";
 import type { ChurchType } from "./types";
 import type { TypesViewer } from "./types-viewer";
@@ -8,9 +8,9 @@ import type { TypesViewer } from "./types-viewer";
 /** Բեռնման որ մասն է 3D-ի կոդը (%). մնացածը մոդելի ֆայլն է։ */
 const CODE = 30;
 
-type Props = { church: ChurchType; part: string | null; /** Գիշեր՝ լամպերով, թե ցերեկ՝ արևով։ */ night: boolean; /** Ամբողջ էկրանում՝ նաև մոտեցնել և տեղաշարժել։ */ free: boolean; handle: RefObject<StageHandle | null> };
+type Props = { church: ChurchType; part: string | null; /** Որ պահի լույսն է։ */ clock: SkyClock; /** Ամբողջ էկրանում՝ նաև մոտեցնել և տեղաշարժել։ */ free: boolean; handle: RefObject<TypesViewer | null> };
 
-export function TypesStage({ church, part, night, free, handle }: Props) {
+export function TypesStage({ church, part, clock, free, handle }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const viewer = useRef<TypesViewer | null>(null);
   /** Որ եկեղեցին է վերջինը բացվել և ստացվե՞ց։ Մինչև ընտրվածը չբացվի, պատուհանում «Բեռնվում է» է, ոչ թե նախորդ եկեղեցին։ */
@@ -37,6 +37,7 @@ export function TypesStage({ church, part, night, free, handle }: Props) {
           setDone((last) => last && { ...last, ok: false });
         });
         made.setAutoRotate(!matchMedia("(prefers-reduced-motion: reduce)").matches);
+        made.setSky(clock.time(), clock.weather());
         viewer.current = made;
         handle.current = made;
       }
@@ -48,13 +49,21 @@ export function TypesStage({ church, part, night, free, handle }: Props) {
     };
     open().catch(() => { if (live) setDone({ id: church.id, ok: false }); });
     return () => { live = false; };
-  }, [church, part, attempt, handle]);
+  }, [church, part, attempt, handle, clock]);
 
-  useEffect(() => { viewer.current?.setNight(night); }, [night, done]);
+  useEffect(() => {
+    const light = () => viewer.current?.setSky(clock.time(), clock.weather());
+    light();
+    return clock.watch(light);
+  }, [clock, done]);
   useEffect(() => { viewer.current?.setFree(free); }, [free, done]);
   useEffect(() => () => { viewer.current?.dispose(); viewer.current = null; }, []);
 
+  /** 3D-ի տակի երկինքը. պետք է միայն մինչև եկեղեցին երևա, հետո չենք թարմացնում։ */
+  const sky = useSyncExternalStore(clock.watch, () => state === "on" ? undefined : clock.css(), () => undefined);
+
   return <>
+    <div className="guide-stage-sky" style={{ background: sky }} />
     <div className="guide-stage-host" ref={host} data-ready={state} role="img" aria-label={`${church.name}՝ դրսից, 3D մոդել`} />
     <StageNotice state={state} percent={loaded.id === church.id ? loaded.percent : 0} onRetry={() => { setDone(null); setLoaded({ id: "", percent: 0 }); setAttempt((n) => n + 1); }} />
   </>;

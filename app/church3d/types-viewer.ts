@@ -1,30 +1,34 @@
 // «Տեսակների» իրական եկեղեցիների դիտիչը. պատրաստի GLB-ն (scripts/church3d/churches.py)՝ լույսով, ստվերով և քարաշարով։
 import { Box3, NeutralToneMapping, PCFSoftShadowMap, PerspectiveCamera, Scene, Vector3, WebGLRenderer, type Group } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { sunOver } from "./sky/sun-path";
+import type { Weather } from "./sky/weather";
 import { lowestAngle, wholeView } from "./types-camera";
 import { createLight } from "./types-light";
 import { createModels } from "./types-models";
+import { createMoves } from "./types-moves";
 import type { Spot } from "./types";
 import { watchContext } from "./webgl";
 
-export type TypesViewer = { show: (id: string, onShare?: (share: number) => void) => Promise<void>; /** Մոտենալ մասին կամ (`null`) ցույց տալ ամբողջը։ */ look: (spot: Spot | null) => void; setAutoRotate: (on: boolean) => void; /** Գիշեր՝ լամպերով, կամ ցերեկ՝ արևով։ */ setNight: (on: boolean) => void; setFree: (on: boolean) => void; reset: () => void; dispose: () => void };
+export type TypesViewer = { show: (id: string, onShare?: (share: number) => void) => Promise<void>; /** Մոտենալ մասին կամ (`null`) ցույց տալ ամբողջը։ */ look: (spot: Spot | null) => void; setAutoRotate: (on: boolean) => void; /** Որ պահի լույսն է (Unix ms) և ինչ եղանակ է (`null`՝ պարզ)։ */ setSky: (time: number, weather: Weather | null) => void; /** Մայրամուտի կամ արևածագի ժամանակ պտտվել այնպես, որ արևը երևա։ `time`՝ երբ է հորիզոնին, `lasts`՝ անիմացիայի տևողությունը։ */ watchSun: (time: number, lasts: number) => void; setFree: (on: boolean) => void; reset: () => void; dispose: () => void };
 
 /** Պտույտի արագությունը (OrbitControls-ի միավորով. մեկ շրջանը մոտ 65 վայրկյան է)։ */
 const SPEED = 0.9;
-/** `onStuck`՝ հեռախոսը ազատեց 3D-ի հիշողությունը և չվերադարձրեց. պետք է նոր դիտիչ։ */
-export function createTypesViewer(host: HTMLElement, onStuck: () => void): TypesViewer {
+/** `onStuck`՝ հեռախոսը ազատեց 3D-ի հիշողությունը և չվերադարձրեց. պետք է նոր դիտիչ։ `backdrop`՝ նկարե՞լ երկինքը։ */
+export function createTypesViewer(host: HTMLElement, onStuck: () => void, backdrop = true): TypesViewer {
   const renderer = new WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.toneMapping = NeutralToneMapping;
   renderer.toneMappingExposure = 1.5;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFSoftShadowMap;
-  renderer.shadowMap.autoUpdate = false; // եկեղեցին չի շարժվում. ստվերը հաշվում ենք մեկ անգամ՝ ամեն մոդելի համար
+  renderer.shadowMap.autoUpdate = false; // ստվերը հաշվում ենք միայն նոր եկեղեցու կամ արևի շարժվելու դեպքում
   renderer.domElement.className = "church3d-canvas";
   host.appendChild(renderer.domElement);
 
   const scene = new Scene();
-  const light = createLight(scene);
+  const light = createLight(scene, backdrop);
+  let time = Date.now();
 
   const camera = new PerspectiveCamera(30, 1, 0.5, 400);
   const controls = new OrbitControls(camera, renderer.domElement);
@@ -40,17 +44,16 @@ export function createTypesViewer(host: HTMLElement, onStuck: () => void): Types
   /** Պտույտը. մեկ լրիվ շրջան և կանգ, որ հեռախոսի մարտկոցը իզուր չծախսվի։ */
   let spin = false, turned = 0, before = 0;
   let free = false, spot: Spot | null = null;
-  let flight: { from: Vector3; eye: Vector3; look: Vector3; at: Vector3; begin: number } | null = null;
+  const moves = createMoves(camera, controls);
+  /** Տեսախցիկը շարժվում է. ամեն կադրը պետք է։ */
+  let busy = false, weather: Weather | null = null;
 
   const render = () => {
     frame = 0;
     if (closed || !visible) return;
-    if (flight) {
-      const t = Math.min(1, Math.max(0, (performance.now() - flight.begin) / 900)), ease = 1 - (1 - t) ** 3;
-      camera.position.lerpVectors(flight.from, flight.eye, ease);
-      controls.target.lerpVectors(flight.look, flight.at, ease);
-      if (t === 1) flight = null;
-    }
+    // Միայն անձրև կամ ձյուն է շարժվում. վայրկյանում 30 կադրը բավական է, մարտկոցը քիչ է ծախսվում
+    if (!busy && light.falling() && performance.now() - before < 30) { request(); return; }
+    moves.step();
     const at = performance.now(), passed = Math.min(0.1, (at - before) / 1000);
     before = at;
     if (controls.autoRotate) {
@@ -60,14 +63,18 @@ export function createTypesViewer(host: HTMLElement, onStuck: () => void): Types
       if (left <= 0) controls.autoRotate = spin = false;
     }
     controls.maxPolarAngle = lowestAngle(free, controls.target.y, camera.position.distanceTo(controls.target));
-    const moving = controls.update(passed) || flight !== null;
+    const moving = controls.update(passed) || moves.on();
+    light.before(renderer, camera);
     renderer.render(scene, camera);
-    if (controls.autoRotate || moving) request();
+    busy = controls.autoRotate || moving;
+    if (busy || light.falling()) request();
   };
   const request = () => { if (!frame && !closed) frame = requestAnimationFrame(render); };
-  controls.addEventListener("change", request);
-  const stopAuto = () => { controls.autoRotate = spin = false; flight = null; };
+  controls.addEventListener("change", () => { busy = true; request(); });
+  const stopAuto = () => { controls.autoRotate = spin = false; moves.stop(); };
   renderer.domElement.addEventListener("pointerdown", stopAuto);
+
+  const relight = () => { if (light.set(shown, time, weather)) renderer.shadowMap.needsUpdate = true; request(); };
 
   const size = new Vector3(20, 20, 20);
   const whole = () => {
@@ -85,14 +92,14 @@ export function createTypesViewer(host: HTMLElement, onStuck: () => void): Types
     return { eye: eye.sub(at).multiplyScalar(0.55).add(to), at: to };
   };
   const jump = ({ eye, at }: { eye: Vector3; at: Vector3 }) => {
-    flight = null;
+    moves.stop();
     controls.target.copy(at);
     camera.position.copy(eye);
     request();
   };
   const fly = ({ eye, at }: { eye: Vector3; at: Vector3 }) => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) { jump({ eye, at }); return; }
-    flight = { from: camera.position.clone(), eye, look: controls.target.clone(), at, begin: performance.now() };
+    moves.fly({ eye, at });
     request();
   };
   let measured = "";
@@ -107,7 +114,8 @@ export function createTypesViewer(host: HTMLElement, onStuck: () => void): Types
     camera.updateProjectionMatrix();
     if (first) { jump(aim()); return; }
     // Նույն կողմից նույն տեղին ենք նայում, միայն հեռավորությունն է նոր չափով
-    if (flight) jump({ eye: flight.eye, at: flight.at });
+    const goal = moves.goal();
+    if (goal) jump(goal);
     const back = camera.position.clone().sub(controls.target).multiplyScalar(whole().distance / old);
     camera.position.copy(controls.target).add(back);
     request();
@@ -135,14 +143,20 @@ export function createTypesViewer(host: HTMLElement, onStuck: () => void): Types
       model.position.set(-middle.x, -box.min.y, -middle.z);
       scene.add(model);
       light.fit(id, model, Math.max(size.x, size.y, size.z));
-      renderer.shadowMap.needsUpdate = true;
+      relight();
       spot = null;
       controls.autoRotate = spin;
       turned = 0;
       jump(aim());
     },
     setAutoRotate(on) { spin = controls.autoRotate = on; turned = 0; request(); },
-    setNight(on) { light.setNight(on); request(); },
+    setSky(next, air) { time = next; weather = air; relight(); },
+    watchSun(when, lasts) {
+      if (spot || matchMedia("(prefers-reduced-motion: reduce)").matches) return; // մոտեցրած մասից չենք հեռանում
+      controls.autoRotate = false;
+      moves.toSun(sunOver(shown, when).way, lasts, () => { controls.autoRotate = spin; });
+      request();
+    },
     setFree(on) {
       if (on === free) return;
       free = on;

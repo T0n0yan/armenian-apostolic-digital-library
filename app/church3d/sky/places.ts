@@ -1,0 +1,24 @@
+// Որտեղ է կանգնած ամեն եկեղեցին և ուր է նայում խորանը. արևի և եղանակի հաշվարկի համար։
+
+/**
+ * `faces`՝ խորանի ուղղությունը (աստիճան, 90՝ ուղիղ արևելք)։ Տեղերն ու ուղղությունները չափված են OpenStreetMap-ի շենքերի
+ * եզրագծերից (2026-12-27)։ Նարեկացու եզրագիծը քարտեզում չկա, Զվարթնոցինը կլոր է, այդ երկուսը 90 են։
+ */
+export type ChurchPlace = { latitude: number; longitude: number; faces: number };
+
+export const CHURCH_PLACES: Readonly<Record<string, ChurchPlace>> = {
+  etchmiadzin: { latitude: 40.1618, longitude: 44.2911, faces: 86 },
+  narekatsi: { latitude: 40.1473, longitude: 44.0337, faces: 90 },
+  "surb-khach": { latitude: 40.5934, longitude: 44.3567, faces: 107 },
+  tsitsernavank: { latitude: 39.6444, longitude: 46.4079, faces: 88 },
+  gayane: { latitude: 40.1575, longitude: 44.2918, faces: 85 },
+  hripsime: { latitude: 40.167, longitude: 44.3096, faces: 104 },
+  mastara: { latitude: 40.4518, longitude: 43.884, faces: 89 },
+  zvartnots: { latitude: 40.1603, longitude: 44.3366, faces: 90 },
+  lusavorich: { latitude: 40.1721, longitude: 44.5169, faces: 90 },
+};
+
+/** Բոլոր եկեղեցիների մոտ ժամը նույնն է (UTC+4)։ */
+export const CHURCH_ZONE = "Asia/Yerevan";
+
+// Ինչ է անում այս ֆայլը. եկեղեցիների կոորդինատները. կանչում է sun-path.ts-ը։

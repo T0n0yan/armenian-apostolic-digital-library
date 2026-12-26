@@ -14,8 +14,9 @@ import { CHURCH_TYPES } from "/app/church3d/types.ts";
 const query = new URLSearchParams(location.search);
 window.churches = CHURCH_TYPES;
 if (query.get("id")) {
-  const viewer = createTypesViewer(document.querySelector("#host"), () => {});
-  viewer.setNight(query.get("t") === "night");
+  const viewer = createTypesViewer(document.querySelector("#host"), () => {}, false);
+  // Ամառվա կեսօրից հետո (արևը հարավ-արևմուտքից) կամ կեսգիշեր
+  viewer.setSky(Date.parse(query.get("t") === "night" ? "2026-06-21T00:30:00+04:00" : "2026-06-21T15:40:00+04:00"), null);
   await viewer.show(query.get("id"));
 }
 window.ready = true;
