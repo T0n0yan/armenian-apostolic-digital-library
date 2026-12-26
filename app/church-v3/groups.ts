@@ -16,7 +16,7 @@ export type Section = {
   tag?: { label: string; canon: boolean };
   when?: string;
   /** Այս մասի հղումը («Կիսվել»)։ */
-  share?: string;
+  share?: string | (() => string);
   /** Բացվող տողերով քարտ. տողերը գնում են մինչև քարտի եզրը։ */
   rows?: boolean;
   /** Երկար էջի որ բաժնում է (groups.ts). չկա՝ «Իմանալ»։ */

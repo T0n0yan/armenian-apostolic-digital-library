@@ -8,7 +8,8 @@ const StoryEditor = lazy(() => import("./story-editor").then((module) => ({ defa
 
 type ShareButtonProps = {
   /** This page in the library: what readers share and copy. */
-  pageUrl: string;
+  /** Ֆունկցիա՝ երբ հղումը պետք է կազմվի հենց սեղմելու պահին (եկեղեցու ցերեկային կամ գիշերային քարտը)։ */
+  pageUrl: string | (() => string);
   className: string;
   /** Shows a short "Կիսվել" label under the icon (material page toolbar). */
   label?: boolean;
@@ -106,7 +107,8 @@ export function ShareButton({ pageUrl, className, label = false, story = null, e
   const [editing, setEditing] = useState(false);
 
   const share = useCallback(async () => {
-    if (await shareLink(siteUrl(here ? `${pageUrl}${window.location.hash}` : pageUrl, exact)) === "copied") markCopied();
+    const url = typeof pageUrl === "function" ? pageUrl() : pageUrl;
+    if (await shareLink(siteUrl(here ? `${url}${window.location.hash}` : url, exact)) === "copied") markCopied();
   }, [exact, here, markCopied, pageUrl]);
 
   return (
