@@ -3,8 +3,7 @@ import {
   Box3, CanvasTexture, CylinderGeometry, Group, Mesh, MeshLambertMaterial, MeshMatcapMaterial, Raycaster, SRGBColorSpace, Vector2, Vector3,
   type Material, type MeshStandardMaterial, type Object3D, type PerspectiveCamera,
 } from "three";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { createGlbLoader } from "./glb-loader";
 import { glowPoints, type Flicker } from "./glow";
 import { DOVE, type VesselPlace } from "./vessel-places";
 
@@ -36,15 +35,16 @@ function silverShine() {
 
 export function placeVessels(room: Room, places: VesselPlace[], onPick: (spot: string) => void): Furniture {
   const { interior, camera, canvas } = room;
-  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  const shine = silverShine(), silver = new MeshMatcapMaterial({ matcap: shine, color: "#d8d2c8" });
+  const loader = createGlbLoader();
+  const shine = silverShine(), silver = new MeshMatcapMaterial({ matcap: shine, color: "#a8a196" });
   const shown: { place: VesselPlace; group: Group; center: Vector3; tall: number }[] = [];
   let live = true;
 
   const dress = (model: Object3D, vessel: string) => model.traverse((node) => {
     if (!(node instanceof Mesh)) return;
     const { map, color, side, alphaTest, vertexColors } = node.material as MeshStandardMaterial;
-    const look = { map, color, side, alphaTest, vertexColors };
+    // Նկարները մուգ են (սպասքի էջում փայլը տալիս է մեծ լույսը). այստեղ պայծառացնում ենք
+    const look = { map, color: map ? color.clone().multiplyScalar(vessel === "grakal" ? 1.5 : 1.75) : color, side, alphaTest, vertexColors };
     node.material = vessel === "grakal" || (!map && color.r > 0.8 && color.b > 0.6) ? new MeshLambertMaterial(look) : new MeshMatcapMaterial({ ...look, matcap: shine });
   });
   const pole = (radius: number, height: number, y: number, z = 0) => { const mesh = new Mesh(new CylinderGeometry(radius, radius, height, 10), silver); mesh.position.set(0, y + height / 2, z); return mesh; };

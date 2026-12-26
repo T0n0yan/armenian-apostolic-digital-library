@@ -42,7 +42,7 @@ export function vesselSpots(model: ChurchModel, places: VesselPlace[], nameOf: (
     const name = nameOf(place.vessel), base = all.find((spot) => spot.item && spot.item === place.item) ?? font;
     if (!name || !base) return [];
     const [x, y, z] = place.at, top = place.vessel === "kshots" ? 2.5 : place.vessel === "burvar" ? 1.75 : place.height;
-    return [{ ...base, id: place.spot, name, at: [x, y + top + 0.12, z], item: place.item, near: 12 }];
+    return [{ ...base, id: place.spot, name, at: [x, y + top + 0.12, z], item: undefined, near: 12 }];
   });
 }
 

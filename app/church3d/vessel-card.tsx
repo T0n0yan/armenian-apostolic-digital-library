@@ -10,7 +10,7 @@ export function VesselCard({ info, onClose }: { info: VesselInfo; onClose: () =>
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   }, [onClose]);
-  return <div className="guide-stage-vessel paper-panel rounded-card" role="dialog" aria-label={`${info.word}՝ բացատրությունը`}>
+  return <div className="guide-stage-vessel rounded-card border border-edge" role="dialog" aria-label={`${info.word}՝ բացատրությունը`}>
     <div className="flex items-start justify-between gap-2">
       <strong className="font-noto text-[1.25rem] leading-tight font-semibold text-gold-bright">{info.word}</strong>
       <button className="-mt-1.5 -mr-2 grid size-9 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-faint hover:text-ink" type="button" onClick={onClose} aria-label="Փակել"><X aria-hidden="true" size={17} /></button>

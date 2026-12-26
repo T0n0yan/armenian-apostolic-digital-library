@@ -9,7 +9,7 @@ export async function loadVesselInfo(): Promise<Map<string, VesselInfo>> {
     const { terms } = await (await fetch("/api/glossary")).json() as { terms: Partial<VesselInfo>[] };
     for (const { word, meaning, picture } of terms) {
       const id = picture && new URLSearchParams(picture.to.split("?")[1]).get("item");
-      if (id && word && meaning) found.set(id, { word, meaning, picture });
+      if (id && word && meaning) found.set(id, { word: word[0].toUpperCase() + word.slice(1), meaning, picture });
     }
   } catch { /* կապ չկա՝ մոդելները երևում են, բացատրությունը՝ ոչ */ }
   return found;
