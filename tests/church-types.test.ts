@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { computeHotspots } from "../app/church3d/model";
 import { TEMPLATES } from "../app/church3d/templates";
+import { NIGHT_LAMPS } from "../app/church3d/night-lamps";
 import { CHURCH_TYPES, INSIDE_MODEL, INSIDE_PARTS } from "../app/church3d/types";
 
 /** Նույն կապը, ինչ inside-stage.tsx-ի INSIDE_SPOT-ը (այն .tsx է և բեռնում է React)։ */
@@ -10,6 +11,14 @@ const INSIDE = { altar: "khoran", bema: "bem", curtain: "varaguyr", dask: "das",
 
 test("Ամեն եկեղեցի ունի դրսի մոդել", () => {
   for (const church of CHURCH_TYPES) assert.ok(existsSync(`app/church3d/models/${church.id}.glb`), church.id);
+});
+
+test("Ամեն եկեղեցի գիշերը լուսավորված է, և լամպերը չեն անցնում shader-ի սահմանը", () => {
+  const most = Number(/const MOST = (\d+)/u.exec(readFileSync("app/church3d/night.ts", "utf8"))?.[1]);
+  for (const { id } of CHURCH_TYPES) {
+    const count = (NIGHT_LAMPS[id] ?? []).reduce((sum, row) => sum + row.a.length * (row.u?.length ?? 1), 0);
+    assert.ok(count > 0 && count <= most, `${id}: ${count}`);
+  }
 });
 
 test("Ներսի ցանկի ամեն մասը երևում է ընդհանուր մոդելի վրա", () => {

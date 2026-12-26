@@ -1,8 +1,8 @@
 ## Ֆայլերի ցուցակ
 
-Կայքի բոլոր 1079 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
+Կայքի բոլոր 1085 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
 
-> Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 272։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
+> Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 278։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
 
 ### Արմատ. կարգավորումներ · 16
 
@@ -534,7 +534,7 @@
 - **`app/hooks/use-saved-materials.ts`** — Պահված նյութերի վիճակը էջում։ Օգտագործում են (4)՝ `routes/category.tsx`, `routes/material.tsx`, `routes/saved.tsx`, `routes/search.tsx`։
 - **`app/hooks/use-search-submit.ts`** — Որոնումը սկսվում է միայն սեղմելիս։ Օգտագործում են (2)՝ `components/section-header.tsx`, `routes/search.tsx`։
 
-### 3D (app/church3d, app/vessels3d) · 82
+### 3D (app/church3d, app/vessels3d) · 85
 
 - **`app/church3d/blocks.ts`** — 3D եկեղեցու կառուցման բլոկները (դահլիճ, գմբեթ, զանգակատուն…)։ Օգտագործում են (4)՝ `church3d/editor.tsx`, `church3d/prompt.ts`, `church3d/templates.ts`, `data/church-models.server.ts`. Թեստ՝ `tests/church-model.test.ts`։
 - **`app/church3d/build.ts`** — Եկեղեցու նկարագրությունից (JSON) կառուցում է 3D մոդելը։ Օգտագործում են (2)՝ `church3d/scene.ts`, `church3d/viewer.ts`։
@@ -547,6 +547,8 @@
 - **`app/church3d/info.ts`** — Եկեղեցու մասերի և պարագաների անուններն ու բացատրությունները։ Օգտագործում են (3)՝ `church3d/blocks.ts`, `church3d/model.ts`, `routes/church-3d.tsx`։
 - **`app/church3d/inside-stage.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `church3d/guide-stage.tsx`, `church3d/types-stage.tsx`։
 - **`app/church3d/model.ts`** — Եկեղեցու «անձնագիրը»՝ մոդելի նկարագրությունը տվյալներով։ Օգտագործում են (12)՝ `church3d/blocks.ts`, `church3d/build.ts`, `church3d/church-plan.tsx`, `church3d/editor.tsx` և ևս 8. Թեստ՝ `tests/church-model.test.ts`, `tests/church-types.test.ts`։
+- **`app/church3d/night-lamps.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/night.ts`. Թեստ՝ `tests/church-types.test.ts`։
+- **`app/church3d/night.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/types-light.ts`։
 - **`app/church3d/prompt.ts`** — AI-ի հրահանգը եկեղեցու նկարներից JSON ստանալու համար։ Օգտագործում են (1)՝ `church3d/editor.tsx`։
 - **`app/church3d/scene.ts`** — 3D տեսարանը (լույս, տեսախցիկ, պտտում)։ Օգտագործում են (3)՝ `church3d/editor.tsx`, `church3d/inside-stage.tsx`, `routes/church-3d.tsx`։
 - **`app/church3d/stage-notice.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `church3d/inside-stage.tsx`, `church3d/types-stage.tsx`։
@@ -554,6 +556,7 @@
 - **`app/church3d/strata.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/stone.ts`։
 - **`app/church3d/templates.ts`** — Եկեղեցու պատրաստի ձևանմուշներ։ Օգտագործում են (4)՝ `church3d/editor.tsx`, `church3d/inside-stage.tsx`, `data/church-candles.server.ts`, `routes/church-3d.tsx`. Թեստ՝ `tests/church-model.test.ts`, `tests/church-types.test.ts`։
 - **`app/church3d/types-camera.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/types-viewer.ts`։
+- **`app/church3d/types-light.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/types-viewer.ts`։
 - **`app/church3d/types-models.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/types-viewer.ts`։
 - **`app/church3d/types-stage.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/guide-stage.tsx`։
 - **`app/church3d/types-viewer.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/types-stage.tsx`։
@@ -783,7 +786,7 @@
 - **`services/telegram-bridge/src/wrangler-cloud-target/wrangler.ts`** — Wrangler-ի կանչը կրկնությամբ, SQL արժեքներ։ Օգտագործում են (4)՝ `bridge/wrangler-cloud-target.ts`, `bridge/wrangler-cloud-target/material-sql.ts`, `bridge/wrangler-cloud-target/records.ts`, `bridge/wrangler-cloud-target/target.ts`։
 - **`services/telegram-bridge/tsconfig.json`** — Կամրջի TypeScript կարգավորումը։
 
-### Սկրիպտներ (scripts) · 74
+### Սկրիպտներ (scripts) · 77
 
 - **`scripts/architecture-page.template.html`** — Քարտեզի էջի ձևանմուշը (ոճեր, որոնում, սխեմաների անիմացիա)։
 - **`scripts/browser-media-smoke.mjs`** — Բրաուզերում մեդիայի նվագարկման ստուգում։
@@ -803,6 +806,9 @@
 - **`scripts/church3d/gayane.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/hidden.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/hripsime.py`** — ⚠ Բացատրություն դեռ չկա։
+- **`scripts/church3d/lusavorich.py`** — ⚠ Բացատրություն դեռ չկա։
+- **`scripts/church3d/lusavorich_front.py`** — ⚠ Բացատրություն դեռ չկա։
+- **`scripts/church3d/lusavorich_parts.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/mastara.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/narekatsi.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/slim.py`** — ⚠ Բացատրություն դեռ չկա։
@@ -1033,7 +1039,7 @@
 - **`tests/church-query.test.ts`** — Ստուգում է `data/church-docs.ts`, `utils/church-find-core.ts`, `utils/church-find.ts` և ևս 4-ը։
 - **`tests/church-tabs.test.ts`** — Ստուգում է `church-v3/groups.ts`-ը։
 - **`tests/church-today.test.ts`** — Ստուգում է `utils/church-calendar.ts`, `utils/liturgy.ts`-ը։
-- **`tests/church-types.test.ts`** — Ստուգում է `church3d/model.ts`, `church3d/templates.ts`, `church3d/types.ts`-ը։
+- **`tests/church-types.test.ts`** — Ստուգում է `church3d/model.ts`, `church3d/night-lamps.ts`, `church3d/templates.ts` և ևս 1-ը։
 - **`tests/church-v3-layout.test.ts`** — Ստուգում է `church-v3/layout.ts`, `church-v3/surface.ts`-ը։
 - **`tests/church-v3.test.ts`** — Ստուգում է `church-v3/decks.server.ts`, `church-v3/layout.ts`, `church-v3/motion.ts` և ևս 5-ը։
 - **`tests/church-verses.test.ts`** — Ստուգում է `church-v3/verses.ts`-ը։

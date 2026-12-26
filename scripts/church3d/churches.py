@@ -7,6 +7,7 @@ from church_kit import Church, n, p3, rad, rect
 from etchmiadzin import etchmiadzin
 from gayane import gayane
 from hripsime import hripsime
+from lusavorich import lusavorich
 from mastara import mastara
 from narekatsi import narekatsi
 from slim import slim
@@ -50,7 +51,7 @@ def zvartnots():
     return c
 
 
-CHURCHES = {"etchmiadzin": etchmiadzin, "narekatsi": narekatsi, "surb-khach": surb_khach, "tsitsernavank": tsitsernavank, "gayane": gayane, "mastara": mastara, "hripsime": hripsime, "zvartnots": zvartnots}
+CHURCHES = {"etchmiadzin": etchmiadzin, "narekatsi": narekatsi, "surb-khach": surb_khach, "tsitsernavank": tsitsernavank, "gayane": gayane, "mastara": mastara, "hripsime": hripsime, "zvartnots": zvartnots, "lusavorich": lusavorich}
 
 
 def make(key):

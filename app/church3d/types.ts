@@ -22,6 +22,7 @@ export const CHURCH_TYPES: readonly ChurchType[] = [
   { id: "hripsime", name: "Սուրբ Հռիփսիմե", outside: { dome: [0, 0, 18.5], belfry: [0, -14.2, 8] } },
   { id: "mastara", name: "Մաստարայի Սուրբ Հովհաննես", outside: { dome: [0, 0, 14], belfry: [0, -8.35, 11] } },
   { id: "zvartnots", name: "Զվարթնոց", rebuilt: true, outside: { dome: [0, 0, 32] } },
+  { id: "lusavorich", name: "Սուրբ Գրիգոր Լուսավորիչ", where: "Երևան", outside: { dome: [0, 0, 36], belfry: [0, -51, 17] } },
 ];
 
 /**
