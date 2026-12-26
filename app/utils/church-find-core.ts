@@ -63,7 +63,7 @@ const ARMENIAN = /\p{Script=Armenian}/u;
 const CYRILLIC = /\p{Script=Cyrillic}/u;
 
 
-function token(word: string, start: number, end: number): Token {
+export function token(word: string, start: number, end: number): Token {
   if (ARMENIAN.test(word)) {
     const norm = foldWord(word);
     const root = stem(norm);
@@ -133,12 +133,15 @@ export function quality(item: Token, query: Term): number {
   if (query.stop || query.length < 3) return 0;
   for (const norm of query.norms) if (norm.length >= 3 && item.norm.startsWith(norm)) return 0.7;
   for (const coarse of query.coarses) if (coarse.length >= 3 && item.coarse.startsWith(coarse)) return 0.68;
-  const limit = fuzzyLimit(query.length);
-  if (!limit) return 0;
+  // Տառասխալի չափը՝ կարճ բառով. «կնքահայր»-ի հոմանիշ «քավոր»-ին 2 սխալ թույլ տալիս «կարող»-ն էլ էր գտնվում
+  const near = (word: string, form: string) => {
+    const limit = fuzzyLimit(Math.min(query.length, form.length));
+    return limit > 0 && distance(word, form, limit) <= limit;
+  };
   if (query.armenian) {
-    for (const norm of query.norms) if (distance(item.norm, norm, limit) <= limit) return 0.55;
+    for (const norm of query.norms) if (near(item.norm, norm)) return 0.55;
   }
-  for (const coarse of query.coarses) if (coarse.length >= 4 && distance(item.coarse, coarse, limit) <= limit) return 0.5;
+  for (const coarse of query.coarses) if (coarse.length >= 4 && near(item.coarse, coarse)) return 0.5;
   return 0;
 }
 

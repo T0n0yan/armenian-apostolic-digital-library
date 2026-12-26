@@ -4,7 +4,7 @@ import test from "node:test";
 
 import { churchDocs } from "../app/data/church-docs";
 import { findInChurch } from "../app/utils/church-find";
-import { buildFindIndex } from "../app/utils/church-find-core";
+import { buildFindIndex, quality, term, token } from "../app/utils/church-find-core";
 import { churchQuery } from "../app/utils/church-query";
 import { suggestQuery } from "../app/utils/church-suggest";
 import { guideFromRow, type GuideRow } from "../app/utils/guides";
@@ -73,3 +73,10 @@ test("որոնում. միայն ընդհանուր բառեր («Ի՞նչ ան�
 });
 
 // Ինչ է անում այս ֆայլը. ստուգում է Կարգերի որոնման հարցման թարգմանությունը (app/utils/church-query.ts) և «Գուցե նկատի ունեիք»-ը (church-suggest.ts)։
+
+test("հոմանիշ. «կնքահայր»-ը չի գտնում «կարող» բառը", () => {
+  const query = term("կնքահայր");
+  const word = (text: string) => quality(token(text, 0, text.length), query);
+  assert.equal(word("կարող"), 0);
+  assert.ok(word("քավոր") > 0 && word("կնքահոր") > 0 && word("կնքահյար") > 0);
+});
