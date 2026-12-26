@@ -7,7 +7,7 @@ import { createModels } from "./types-models";
 import type { Spot } from "./types";
 import { watchContext } from "./webgl";
 
-export type TypesViewer = { show: (id: string, onShare?: (share: number) => void) => Promise<void>; /** Մոտենալ մասին կամ (`null`) ցույց տալ ամբողջը։ */ look: (spot: Spot | null) => void; setAutoRotate: (on: boolean) => void; setFree: (on: boolean) => void; reset: () => void; dispose: () => void };
+export type TypesViewer = { show: (id: string, onShare?: (share: number) => void) => Promise<void>; /** Մոտենալ մասին կամ (`null`) ցույց տալ ամբողջը։ */ look: (spot: Spot | null) => void; setAutoRotate: (on: boolean) => void; /** Գիշեր՝ լամպերով, կամ ցերեկ՝ արևով։ */ setNight: (on: boolean) => void; setFree: (on: boolean) => void; reset: () => void; dispose: () => void };
 
 /** Պտույտի արագությունը (OrbitControls-ի միավորով. մեկ շրջանը մոտ 65 վայրկյան է)։ */
 const SPEED = 0.9;
@@ -116,8 +116,6 @@ export function createTypesViewer(host: HTMLElement, onStuck: () => void): Types
   observer.observe(host);
   const eye = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible) request(); });
   eye.observe(host);
-  const theme = new MutationObserver(() => { light.byTheme(); request(); });
-  theme.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   const unwatch = watchContext(renderer.domElement, () => { renderer.shadowMap.needsUpdate = true; request(); }, onStuck);
   resize();
 
@@ -144,6 +142,7 @@ export function createTypesViewer(host: HTMLElement, onStuck: () => void): Types
       jump(aim());
     },
     setAutoRotate(on) { spin = controls.autoRotate = on; turned = 0; request(); },
+    setNight(on) { light.setNight(on); request(); },
     setFree(on) {
       if (on === free) return;
       free = on;
@@ -157,7 +156,6 @@ export function createTypesViewer(host: HTMLElement, onStuck: () => void): Types
       cancelAnimationFrame(frame);
       observer.disconnect();
       eye.disconnect();
-      theme.disconnect();
       unwatch();
       controls.dispose();
       models.dispose();

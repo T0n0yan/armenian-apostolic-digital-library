@@ -8,9 +8,9 @@ import type { TypesViewer } from "./types-viewer";
 /** Բեռնման որ մասն է 3D-ի կոդը (%). մնացածը մոդելի ֆայլն է։ */
 const CODE = 30;
 
-type Props = { church: ChurchType; part: string | null; /** Ամբողջ էկրանում՝ նաև մոտեցնել և տեղաշարժել։ */ free: boolean; handle: RefObject<StageHandle | null> };
+type Props = { church: ChurchType; part: string | null; /** Գիշեր՝ լամպերով, թե ցերեկ՝ արևով։ */ night: boolean; /** Ամբողջ էկրանում՝ նաև մոտեցնել և տեղաշարժել։ */ free: boolean; handle: RefObject<StageHandle | null> };
 
-export function TypesStage({ church, part, free, handle }: Props) {
+export function TypesStage({ church, part, night, free, handle }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const viewer = useRef<TypesViewer | null>(null);
   /** Որ եկեղեցին է վերջինը բացվել և ստացվե՞ց։ Մինչև ընտրվածը չբացվի, պատուհանում «Բեռնվում է» է, ոչ թե նախորդ եկեղեցին։ */
@@ -50,6 +50,7 @@ export function TypesStage({ church, part, free, handle }: Props) {
     return () => { live = false; };
   }, [church, part, attempt, handle]);
 
+  useEffect(() => { viewer.current?.setNight(night); }, [night, done]);
   useEffect(() => { viewer.current?.setFree(free); }, [free, done]);
   useEffect(() => () => { viewer.current?.dispose(); viewer.current = null; }, []);
 

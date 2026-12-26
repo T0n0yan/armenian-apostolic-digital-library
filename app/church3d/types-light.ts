@@ -1,4 +1,4 @@
-// Եկեղեցիների դրսի տեսքի լույսը՝ ցերեկ (բաց թեմա) կամ գիշեր (մուգ թեմա)։
+// Եկեղեցիների դրսի տեսքի լույսը՝ ցերեկ կամ գիշեր (ընտրում է guide-stage.tsx-ը)։
 import { CircleGeometry, DirectionalLight, HemisphereLight, Mesh, ShadowMaterial, type Group, type Scene } from "three";
 import { createNight } from "./night";
 
@@ -14,8 +14,7 @@ export function createLight(scene: Scene) {
   scene.add(sky, sun, sun.target, ground, ...night.objects);
 
   /** Ցերեկը՝ արև և ստվեր։ Գիշերը՝ թույլ լուսնի լույս և եկեղեցու լամպերը, գետնին ստվեր չկա (տիրոջ խնդրանք, 2026-12-26)։ */
-  const byTheme = () => {
-    const dark = document.documentElement.dataset.theme === "dark";
+  const setNight = (dark: boolean) => {
     ground.visible = !dark;
     sky.color.set(dark ? "#8f97c2" : "#eef1f5");
     sky.groundColor.set(dark ? "#4a3440" : "#a58a6c");
@@ -24,10 +23,10 @@ export function createLight(scene: Scene) {
     sun.intensity = dark ? 0.45 : 2.7;
     night.turn(dark);
   };
-  byTheme();
+  setNight(false);
 
   return {
-    byTheme,
+    setNight,
     /** Գիշերային լամպերի լույսն ավելացնում է մոդելի նյութին։ */
     dress: night.light,
     /** Նոր եկեղեցի. `reach`՝ նրա ամենամեծ չափը։ */

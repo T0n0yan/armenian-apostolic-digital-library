@@ -126,7 +126,7 @@
   outline-offset: 2px;
 }
 
-:root {
+:root, [data-mood="day"] {
   /* Light theme: warm parchment, so the gold ornaments and icons sit naturally on it. */
   color-scheme: light;
   --ink: #2e2116;
@@ -164,7 +164,7 @@
   --tile-bg-hover: rgb(255 255 255 / 52%);
 }
 
-:root[data-theme="dark"] {
+:root[data-theme="dark"], [data-mood="night"] {
   color-scheme: dark;
   --ink: #fbf6ee;
   --muted: #bdb0c4;
