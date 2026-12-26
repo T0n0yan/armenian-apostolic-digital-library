@@ -1,0 +1,89 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { brightness, daylight, isDark } from "../app/church3d/sky/daylight";
+import { CHURCH_PLACES } from "../app/church3d/sky/places";
+import { clockAt, HORIZON, horizonTime, otherTime, phaseOf, sunOver, travel } from "../app/church3d/sky/sun-path";
+import { skyLight } from "../app/church3d/sky/weather";
+import { CHURCH_TYPES } from "../app/church3d/types";
+import { toWeather } from "../app/data/church-weather.server";
+import { sunPosition } from "../shared/sun";
+import { sunTimes } from "../shared/theme";
+
+const at = (text: string) => Date.parse(`${text}:00+04:00`);
+
+test("Ամեն եկեղեցի ունի իր տեղը Հայաստանի և Արցախի սահմաններում, խորանը՝ դեպի արևելք", () => {
+  for (const { id } of CHURCH_TYPES) {
+    const place = CHURCH_PLACES[id];
+    assert.ok(place, id);
+    assert.ok(place.latitude > 38.8 && place.latitude < 41.4 && place.longitude > 43.4 && place.longitude < 47, id);
+    assert.ok(Math.abs(place.faces - 90) < 25, id);
+  }
+});
+
+test("Արևի դիրքը. կեսօրին հարավում է, ծագում և մայր է մտնում նույն պահին, ինչ կայքի թեման է հաշվում", () => {
+  const { latitude, longitude } = CHURCH_PLACES.etchmiadzin;
+  const noon = sunPosition(new Date("2026-06-21T09:05:00Z"), latitude, longitude);
+  assert.ok(Math.abs(noon.azimuth - 180) < 3 && Math.abs(noon.height - (90 - latitude + 23.44)) < 0.5, JSON.stringify(noon));
+  for (const day of ["2026-06-21T08:00:00Z", "2026-12-27T08:00:00Z"]) {
+    const times = sunTimes(new Date(day), latitude, longitude);
+    assert.ok(times);
+    for (const time of [times.sunrise, times.sunset]) assert.ok(Math.abs(sunPosition(time, latitude, longitude).height - HORIZON) < 0.3, time.toISOString());
+  }
+});
+
+test("Մոդելի առանցքներով արևը կեսօրին հարավից է, երեկոյան՝ արևմուտքից", () => {
+  assert.ok(sunOver("zvartnots", at("2026-12-27T13:00")).way[0] > 0.8);
+  assert.ok(sunOver("zvartnots", at("2026-06-21T20:00")).way[2] > 0.8);
+  assert.ok(sunOver("zvartnots", at("2026-06-21T06:30")).way[2] < -0.8);
+});
+
+test("Կոճակը ցերեկից տանում է մութ գիշեր, գիշերից՝ ցերեկ, ժամանակը միշտ առաջ է գնում", () => {
+  for (const { id } of CHURCH_TYPES) for (const day of ["2026-06-21", "2026-12-27"]) for (const hour of ["00:30", "05:00", "09:00", "14:00", "17:45", "20:40", "23:00"]) {
+    const now = at(`${day}T${hour}`), other = otherTime(id, now), name = `${id} ${day} ${hour}`;
+    assert.ok(other > now, name);
+    assert.equal(sunOver(id, now).height >= HORIZON, sunOver(id, other).height < -15, name);
+    const path = travel(id, now, other), horizon = horizonTime(id, now);
+    assert.ok(horizon > now && horizon < other, name);
+    for (let last = now, i = 0; i <= 50; i++) { const time = path(i / 50); assert.ok(time >= last, name); last = time; }
+    assert.ok(Math.abs(path(0) - now) < 1000 && Math.abs(path(1) - other) < 1000, name);
+    const back = travel(id, other, now)(1);
+    assert.equal((back - now) % 86_400_000, 0, name);
+  }
+});
+
+test("Պահի անունն ու ժամը", () => {
+  assert.equal(phaseOf("gayane", at("2026-12-27T13:00")), "ցերեկ");
+  assert.equal(phaseOf("gayane", at("2026-12-27T17:20")), "մայրամուտ");
+  assert.equal(phaseOf("gayane", at("2026-12-27T18:00")), "մթնշաղ");
+  assert.equal(phaseOf("gayane", at("2026-12-27T23:00")), "գիշեր");
+  assert.equal(phaseOf("gayane", at("2026-12-27T08:10")), "արշալույս");
+  assert.equal(phaseOf("gayane", at("2026-12-27T08:40")), "արևածագ");
+  assert.equal(clockAt(at("2026-12-27T17:20")), "17:20");
+});
+
+test("Լույսը. լամպերը մթնշաղին դանդաղ են վառվում, վրայի գրությունը միշտ կարդացվում է", () => {
+  assert.equal(daylight(20).lamps, 0);
+  assert.equal(daylight(-20).lamps, 1);
+  for (let height = 5; height > -20; height -= 0.5) assert.ok(daylight(height - 0.5).lamps >= daylight(height).lamps, String(height));
+  const weathers = [null, { cloud: 1, rain: 1, snow: 0, lying: 0, fog: 0 }, { cloud: 0.9, rain: 0, snow: 1, lying: 1, fog: 0 }, { cloud: 0.85, rain: 0, snow: 0, lying: 0, fog: 0.8 }];
+  // app.css-ի --ink-ը ցերեկը և գիշերը։ Մգանալու պահին 4,5-ը հնարավոր չէ ոչ մի գույնով, այդ վայրկյաններին օգնում է տառերի լուսապսակը (guide-stage.css)
+  for (let height = -30; height <= 70; height += 0.5) for (const weather of weathers) {
+    const light = skyLight(height, weather), sky = brightness(light.top), ink = isDark(light) ? 0.925 : 0.0166;
+    const contrast = (Math.max(sky, ink) + 0.05) / (Math.min(sky, ink) + 0.05);
+    assert.ok(contrast >= 3.75, `${height} ${JSON.stringify(weather)}: ${contrast.toFixed(2)}`);
+  }
+});
+
+test("Եղանակի կոդերը. պարզ և քիչ ամպամած օրը ոչինչ չի փոխում", () => {
+  assert.equal(toWeather(undefined), null);
+  assert.equal(toWeather({ cloud_cover: 90 }), null);
+  assert.equal(toWeather({ weather_code: 0, cloud_cover: 0, snow_depth: 0 }), null);
+  assert.equal(toWeather({ weather_code: 2, cloud_cover: 55, snow_depth: null }), null);
+  assert.deepEqual(toWeather({ weather_code: 3, cloud_cover: 100, snow_depth: 0 }), { cloud: 1, rain: 0, snow: 0, lying: 0, fog: 0 });
+  assert.ok(toWeather({ weather_code: 63, cloud_cover: 80, snow_depth: 0 })!.rain > 0.5);
+  assert.ok(toWeather({ weather_code: 73, cloud_cover: 100, snow_depth: 0 })!.lying > 0.3);
+  assert.ok(toWeather({ weather_code: 0, cloud_cover: 0, snow_depth: 0.1 })!.lying === 1);
+  assert.ok(toWeather({ weather_code: 45, cloud_cover: 100, snow_depth: 0 })!.fog > 0);
+});
+
+// Ինչ է անում այս ֆայլը. ստուգում է եկեղեցու պատուհանի ժամը, արևը, լույսը և եղանակը (app/church3d/sky/, shared/sun.ts)։

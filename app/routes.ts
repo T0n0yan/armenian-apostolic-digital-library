@@ -31,6 +31,7 @@ export default [
   route("api/saved-verses", "routes/saved-verses.ts"),
   route("api/highlights", "routes/highlights-api.ts"),
   route("api/church-points", "routes/church-points.ts"),
+  route("api/church-weather", "routes/church-weather.ts"),
   route("api/reading-log", "routes/reading-log.ts"),
   route("api/presence", "routes/presence.ts"),
   route("api/client-error", "routes/client-error.ts"),

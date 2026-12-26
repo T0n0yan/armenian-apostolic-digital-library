@@ -1,9 +1,11 @@
 // Եկեղեցիների դրսի տեսքի լույսը՝ ըստ ժամի. արև կամ լուսին, երկինք, գետնի ստվեր և գիշերային լամպեր։
-import { CircleGeometry, Color, DirectionalLight, HemisphereLight, Mesh, ShadowMaterial, SRGBColorSpace, Vector3, type Group, type PerspectiveCamera, type Scene } from "three";
+import { CircleGeometry, Color, DirectionalLight, HemisphereLight, Mesh, ShadowMaterial, SRGBColorSpace, Vector3, type Group, type MeshStandardMaterial, type PerspectiveCamera, type Scene, type WebGLRenderer } from "three";
 import { createNight } from "./night";
 import { createBackdrop } from "./sky/backdrop";
-import { daylight, type Rgb } from "./sky/daylight";
+import type { Rgb } from "./sky/daylight";
 import { sunOver } from "./sky/sun-path";
+import { skyLight, type Weather } from "./sky/weather";
+import { createWeather } from "./sky/weather-scene";
 
 /** Գիշերվա լույսի կողմը՝ հարավ-արևմուտքից, վերևից։ */
 const MOON = new Vector3(0.85, 1.25, 0.8).normalize();
@@ -26,7 +28,7 @@ function shadowOnGround() {
 
 /** `backdrop`՝ նկարե՞լ երկինքը (քարտերի գործիքին պետք է թափանցիկ ֆոն)։ */
 export function createLight(scene: Scene, backdrop: boolean) {
-  const air = new HemisphereLight(), sun = new DirectionalLight(), night = createNight(), sky = backdrop ? createBackdrop() : null;
+  const air = new HemisphereLight(), sun = new DirectionalLight(), night = createNight(), outside = createWeather(scene), sky = backdrop ? createBackdrop() : null;
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.bias = -0.0006;
@@ -38,9 +40,9 @@ export function createLight(scene: Scene, backdrop: boolean) {
   let far = 40;
 
   return {
-    /** Տվյալ եկեղեցու լույսը տվյալ պահին. `true`՝ ստվերը պետք է նորից հաշվել։ */
-    setTime(id: string, time: number) {
-      const at = sunOver(id, time), light = daylight(at.height);
+    /** Տվյալ եկեղեցու լույսը տվյալ պահին և եղանակին. `true`՝ ստվերը պետք է նորից հաշվել։ */
+    set(id: string, time: number, weather: Weather | null) {
+      const at = sunOver(id, time), light = skyLight(at.height, weather);
       way.fromArray(at.way);
       way.y = Math.max(way.y, 0.04); // մայր մտնելիս էլ լույսը գետնի տակից չի գալիս
       if (at.height < -1.5) way.lerp(MOON, Math.min(1, (-1.5 - at.height) / 6));
@@ -53,15 +55,17 @@ export function createLight(scene: Scene, backdrop: boolean) {
       ground.material.opacity = 0.34 * light.shadow;
       ground.visible = light.shadow > 0; // գիշերը գետնին ստվեր չկա (տիրոջ խնդրանք, 2026-12-26)
       night.power(light.lamps);
-      sky?.paint(light, at, 0);
+      outside.set(weather, at.height, light);
+      sky?.paint(light, at, Math.max(weather?.cloud ?? 0, weather?.fog ?? 0));
       if (way.dot(cast) > SHIFT) return false;
       cast.copy(way);
       return true;
     },
     /** Ամեն կադրից առաջ. արևի տեղը երկնքում կախված է նրանից, թե որ կողմ ենք նայում։ */
-    aim(camera: PerspectiveCamera) { sky?.aim(camera); },
-    /** Գիշերային լամպերի լույսն ավելացնում է մոդելի նյութին։ */
-    dress: night.light,
+    before(renderer: WebGLRenderer, camera: PerspectiveCamera) { outside.tick(renderer); sky?.aim(camera); },
+    falling: outside.falling,
+    /** Գիշերային լամպերի լույսն ու եղանակի հետքն ավելացնում է մոդելի նյութին։ */
+    dress(material: MeshStandardMaterial) { night.light(material); outside.dress(material); },
     /** Նոր եկեղեցի. `reach`՝ նրա ամենամեծ չափը։ */
     fit(id: string, model: Group, reach: number) {
       ground.scale.setScalar(reach * 1.6);
@@ -70,9 +74,11 @@ export function createLight(scene: Scene, backdrop: boolean) {
       Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 1, far: reach * 4 });
       sun.shadow.camera.updateProjectionMatrix();
       night.show(id, model, reach);
+      outside.fit(model, reach);
     },
     dispose() {
       night.dispose();
+      outside.dispose();
       sky?.dispose();
       ground.geometry.dispose();
       ground.material.dispose();

@@ -51,7 +51,7 @@ export const brightness = (color: Rgb) => color.reduce((sum, value, i) => {
   return sum + [0.2126, 0.7152, 0.0722][i] * (part <= 0.03928 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4);
 }, 0);
 /** Երկինքը մո՞ւգ է, որ վրայի գրությունը բաց գույնի լինի։ */
-export const isDark = ({ top }: Daylight) => brightness(top) < 0.2;
+export const isDark = ({ top }: Daylight) => brightness(top) < 0.206;
 
 const css = (color: Rgb) => `rgb(${color.map(Math.round).join(" ")})`;
 /** Նույն երկինքը CSS-ով. երևում է, մինչև 3D-ն բեռնվի։ */

@@ -1,5 +1,5 @@
 // Եկեղեցին դրսից «Եկեղեցու կառուցվածքը» էջում. մատով պտտվում է, սեղմած մասին (գմբեթ, զանգակատուն) տեսախցիկը մոտենում է։
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 import type { SkyClock } from "./sky/clock";
 import { StageNotice, type StageState } from "./stage-notice";
 import type { ChurchType } from "./types";
@@ -37,7 +37,7 @@ export function TypesStage({ church, part, clock, free, handle }: Props) {
           setDone((last) => last && { ...last, ok: false });
         });
         made.setAutoRotate(!matchMedia("(prefers-reduced-motion: reduce)").matches);
-        made.setTime(clock.time());
+        made.setSky(clock.time(), clock.weather());
         viewer.current = made;
         handle.current = made;
       }
@@ -52,14 +52,18 @@ export function TypesStage({ church, part, clock, free, handle }: Props) {
   }, [church, part, attempt, handle, clock]);
 
   useEffect(() => {
-    const light = () => viewer.current?.setTime(clock.time());
+    const light = () => viewer.current?.setSky(clock.time(), clock.weather());
     light();
     return clock.watch(light);
   }, [clock, done]);
   useEffect(() => { viewer.current?.setFree(free); }, [free, done]);
   useEffect(() => () => { viewer.current?.dispose(); viewer.current = null; }, []);
 
+  /** 3D-ի տակի երկինքը. պետք է միայն մինչև եկեղեցին երևա, հետո չենք թարմացնում։ */
+  const sky = useSyncExternalStore(clock.watch, () => state === "on" ? undefined : clock.css(), () => undefined);
+
   return <>
+    <div className="guide-stage-sky" style={{ background: sky }} />
     <div className="guide-stage-host" ref={host} data-ready={state} role="img" aria-label={`${church.name}՝ դրսից, 3D մոդել`} />
     <StageNotice state={state} percent={loaded.id === church.id ? loaded.percent : 0} onRetry={() => { setDone(null); setLoaded({ id: "", percent: 0 }); setAttempt((n) => n + 1); }} />
   </>;
