@@ -638,7 +638,7 @@
 - **`app/church-v3/columns.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (3)՝ `church-v3/asks.tsx`, `church-v3/structure.tsx`, `church-v3/topics.tsx`։
 - **`app/church-v3/content.server.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (3)՝ `routes/church-v3-old.ts`, `routes/church-v3-topic.ts`, `routes/church-v3.tsx`։
 - **`app/church-v3/decks.server.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `church-v3/content.server.ts`, `data/church-sitemap.server.ts`. Թեստ՝ `tests/church-v3.test.ts`։
-- **`app/church-v3/detail-parts.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church-v3/topics.tsx`. Թեստ՝ `tests/church-parts.test.ts`։
+- **`app/church-v3/detail-parts.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (3)՝ `church-v3/decks.server.ts`, `church-v3/sections.tsx`, `church-v3/topics.tsx`. Թեստ՝ `tests/church-parts.test.ts`։
 - **`app/church-v3/director.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `church-v3/transition.ts`, `church-v3/use-stage.ts`։
 - **`app/church-v3/dots.css`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church-v3/dots.tsx`։
 - **`app/church-v3/dots.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church-v3/parts.tsx`։
