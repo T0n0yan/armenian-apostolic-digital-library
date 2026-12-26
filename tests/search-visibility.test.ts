@@ -36,3 +36,13 @@ test("սաղմոսի համարը մնում է երկար և նկարագրակ
   assert.equal((numbered.match(/Սաղմոս 22/gu) ?? []).length, 1);
   assert.match(materialSeoTitle("Հայր մեր", "", "Աղոթքներ", "/pray/69"), /^Հայր մեր — Աղոթքներ/u);
 });
+
+test("եկեղեցու, սպասքի և նյութի քարտը նշում է նկարի չափը, որ WhatsApp-ը մեծ ցույց տա", () => {
+  for (const image of ["/og/churches/gayane-night.jpg?v=1", "/og/vessels/skih2.jpg?v=6", "/og/card/psalms/47/3"]) {
+    const meta = seoMeta({ title: "Քարտ", description: "Նկարով", path: "/church", image });
+    assert.equal(value(meta, "property", "og:image:width"), "1200", image);
+    assert.equal(value(meta, "property", "og:image:height"), "630", image);
+  }
+});
+
+// Ինչ է անում այս ֆայլը. ստուգում է որոնիչների և հղման քարտի տվյալները (app/utils/seo.ts)։
