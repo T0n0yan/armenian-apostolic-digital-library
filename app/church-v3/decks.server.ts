@@ -6,8 +6,6 @@ import type { Guide } from "../utils/guides";
 import { newAddress, viewFromPath } from "./path";
 import type { Decks, Moment, Slide } from "./types";
 
-const letter = (index: number) => String.fromCharCode(0x531 + index);
-
 /** Հասցեի #մասը դառնում է առանձին էջ. /church/rites#matagh → /church/rites/matagh։ */
 export const pageAddress = (to: string) => to.replace("#when-", "/").replace("#", "/");
 
@@ -28,17 +26,15 @@ function restOfHome(section: ChurchSection, guides: Guide[]): ChurchSectionItem[
 
 export function buildDecks(sections: ChurchSection[], guides: Guide[] = []): Decks {
   const decks: Decks = { "": [] };
-  sections.forEach((section, order) => {
+  sections.forEach((section) => {
     const items = [...section.items, ...restOfHome(section, guides)];
     decks[""].push({
       id: section.key, slug: section.key, title: section.title, text: section.intro, to: churchSectionPath(section.key),
-      letter: letter(order),
     });
     decks[section.key] = items.map((item, index): Slide => ({
       id: `${section.key}/${index}`, slug: "", title: item.title, text: item.text, to: pageAddress(item.to),
       ...(item.to.includes("#") ? { alias: item.to } : section.home && item.to.startsWith(`${section.home}/`) ? { alias: item.to.replace(/\/([^/]+)$/, "#$1") } : {}),
       ...(item.to.startsWith("/church/") ? {} : { out: true as const }),
-      letter: letter(index),
     }));
   });
   return decks;
