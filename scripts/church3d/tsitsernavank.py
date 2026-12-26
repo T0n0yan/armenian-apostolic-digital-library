@@ -50,7 +50,7 @@ def opening(c, x, y, z, a, w, h, arched=True):
 def door(c, x, y, a, wide, high):
     """Ուղղանկյուն մուտք՝ մեծ բարավորով և երկու քարե բռնակով վերևում։"""
     ux, uy, h = math.cos(rad(a)), math.sin(rad(a)), wide / 2
-    c.cuts["walls"].append(c._slot(x, y, B, a, wide, high, 0.85, arch=False))
+    c.cuts["walls"].append(c._slot(x, y, B - 0.04, a, wide, high + 0.04, 0.85, arch=False))  # շեմը հիմքի քարն է, ոչ թե պատինը
     front(c, "wood", [(-h - 0.05, B - 0.05), (h + 0.05, B - 0.05), (h + 0.05, B + high + 0.05), (-h - 0.05, B + high + 0.05)], x - 0.68 * ux, y - 0.68 * uy, 0, a, 0.05)
     front(c, "carved", [(-h - 0.4, B + high), (h + 0.4, B + high), (h + 0.4, B + high + 0.5), (-h - 0.4, B + high + 0.5)], x, y, 0, a, 0.05)
     for s in (-1, 1):
