@@ -92,7 +92,7 @@ def bay(c, x, y, a):
     """Գանձատան պատի մասը՝ զույգ պատուհան, վրան եռանկյուն ճակատ։"""
     ux, uy = -math.sin(rad(a)), math.cos(rad(a))
     for s in (-0.58, 0.58):
-        c.window(x + ux * s, y + uy * s, 4.1, a, 0.62, 2.0, False, "patch_east")
+        c.window(x + ux * s, y + uy * s, 4.1, a, 0.62, 2.0, False, "aged_east")
         band(c, "trim", x + ux * s, y + uy * s, 5.79, a, 0.7, 0.14, 0.08)
     front(c, "trim", [(-1.35, 3.85), (1.35, 3.85), (1.35, 4.0), (-1.35, 4.0)], x, y, 0, a, 0.14)
     front(c, "trim", [(-1.45, 7.0), (1.45, 7.0), (1.45, 7.15), (0, 8.05), (-1.45, 7.15)], x, y, 0, a, 0.2)
@@ -101,7 +101,7 @@ def bay(c, x, y, a):
 
 def treasury(c):
     """Արևելյան գանձատունը (1869)՝ որմնասյուներով, կլոր պատուհաններով և միջին շքամասով։"""
-    part = "patch_east"
+    part = "aged_east"
     along(c, part, [(OLD - 0.1, 0), (EAST, 0), (EAST, 9.6), (OLD - 0.1, 10.1)], -X - 0.04, X + 0.04, "x")
     c.prism(part, ROUND, 0, 9.75)
     for points in (TREASURY, ROUND):
@@ -138,16 +138,16 @@ def dome(c):
     square = lambda h: poly([(-h, -h), (h, -h), (h, h), (-h, h)])
     c.solid["roof"].append(f"loft([(11.6,{square(5.6)}),(14.1,{square(3.9)})])")
     r = 4.25
-    c.drum("patch_drum", r + 0.35, 12, 13.2, 14.2)
+    c.drum("aged_drum", r + 0.35, 12, 13.2, 14.2)
     c.drum("trim", r + 0.42, 12, 14.15, 14.5)
-    c.drum("patch_drum", r, 12, 14.3, 19.8)
+    c.drum("aged_drum", r, 12, 14.3, 19.8)
     flat = r * math.cos(math.pi / 12)
     outer = [(-1.02, 0), (-0.95, 0.55), (-0.62, 1.1), (0, 1.62), (0.62, 1.1), (0.95, 0.55), (1.02, 0)]
     inner = [(x * 0.8, z * 0.82) for x, z in outer]
     for i in range(12):
         a = 30 * i
         x, y = flat * math.cos(rad(a)), flat * math.sin(rad(a))
-        c.window(x, y, 14.6, a, 0.76, 2.2, False, "patch_drum")
+        c.window(x, y, 14.6, a, 0.76, 2.2, False, "aged_drum")
         band(c, "trim", x, y, 16.42, a, 1.16, 0.17, 0.07, 36)
         front(c, "knot", outer + inner[::-1], x, y, 17.2, a, 0.13)
         c.solid["trim"].append(f"(cyl(0.27,0.3,segs=7) | rot(90,0,0) | rot(0,0,{n(a + 90)}) | move({p3(x, y, 17.75)[1:-1]}))")
@@ -160,8 +160,8 @@ def dome(c):
 
 
 def etchmiadzin():
-    c = Church((0.63, 0.55, 0.48), (0.60, 0.50, 0.43), roof=(0.65, 0.54, 0.46), masonry="aged", pane="glass")
-    extra = {"tower": (0.68, 0.55, 0.46), "arcade": (0.64, 0.52, 0.43), "knot": (0.68, 0.57, 0.48), "patch_east": (0.66, 0.56, 0.48), "patch_drum": (0.62, 0.55, 0.47),
+    c = Church((0.695, 0.517, 0.393), (0.60, 0.50, 0.43), roof=(0.65, 0.54, 0.46), masonry="aged", pane="glass")
+    extra = {"tower": (0.68, 0.55, 0.46), "arcade": (0.64, 0.52, 0.43), "knot": (0.68, 0.57, 0.48), "aged_east": (0.68, 0.55, 0.46), "aged_drum": (0.68, 0.55, 0.46),
              "sheet": (0.68, 0.61, 0.56), "rib": (0.60, 0.51, 0.47), "rail": (0.40, 0.20, 0.15), "bell": (0.12, 0.13, 0.12), "plaque": (0.50, 0.33, 0.25)}
     c.colors.update(extra, base=(0.63, 0.52, 0.44), wood=(0.34, 0.20, 0.12), glass=(0.24, 0.27, 0.30))
     for part in extra:

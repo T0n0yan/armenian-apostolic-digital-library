@@ -54,7 +54,7 @@ def body(c):
     for s in (-1, 1):
         room = lambda d, y: quad(s * 2.2, s * (X + d), 6.6, y)
         c.prism("trim", room(0.12, 10.74), 4.62, 4.8)
-        c.solid["roof_moss"].append(f"loft([(4.79,{shape(room(0.1, 10.72))}),(4.86,{shape(room(0.1, 10.72))}),(5.55,{shape(room(-0.1, 6.98))})])")
+        c.solid["roof"].append(f"loft([(4.79,{shape(room(0.1, 10.72))}),(4.86,{shape(room(0.1, 10.72))}),(5.55,{shape(room(-0.1, 6.98))})])")
         c.window(s * 4.9, 10.62, 2.9, 90, 0.22, 0.75, False)
 
 
@@ -117,7 +117,7 @@ def dome(c):
         x, y = turned([(DRUM, 0)], 45 * k)[0]
         lit(c, x, y, 10.75, 45 * k, 0.5, 1.6)
     c.prism("roof_ring", grow(crown, 0.12), 15.18, 15.5)
-    c.solid["roof_moss"].append(f"loft([(15.48,{shape(grow(crown, -0.1))}),(16.75,{shape([(x * 0.62, y * 0.62) for x, y in crown])}),(18.1,{shape([(x * 0.07, y * 0.07) for x, y in crown])})])")
+    c.solid["roof"].append(f"loft([(15.48,{shape(grow(crown, -0.1))}),(16.75,{shape([(x * 0.62, y * 0.62) for x, y in crown])}),(18.1,{shape([(x * 0.07, y * 0.07) for x, y in crown])})])")
     c.cone("roof_ring", 0.75, 16, 17.98, 0.55)
     c.cross(0, 0, 18.6, 1.15)
 
@@ -142,7 +142,7 @@ def belfry(c):
 def mastara():
     c = Church((0.68, 0.54, 0.47), (0.50, 0.40, 0.36), roof=(0.55, 0.50, 0.46), masonry="tuff", pane="glass")
     extra = {BASE: (0.59, 0.46, 0.40), "carved": (0.56, 0.48, 0.42), "eave": (0.20, 0.14, 0.12), "plaster": (0.80, 0.74, 0.64), "panel": (0.42, 0.22, 0.10),
-             "iron": (0.33, 0.18, 0.14), "tin": (0.42, 0.48, 0.50), "bell": (0.30, 0.27, 0.22), "roof_moss": (0.56, 0.52, 0.41), "roof_ring": (0.50, 0.37, 0.32)}
+             "iron": (0.33, 0.18, 0.14), "tin": (0.42, 0.48, 0.50), "bell": (0.30, 0.27, 0.22), "roof_ring": (0.50, 0.37, 0.32)}
     c.colors.update(extra, wood=(0.62, 0.34, 0.14), cross=(0.62, 0.61, 0.58))
     for part in extra:
         c.solid[part], c.cuts[part] = [], []

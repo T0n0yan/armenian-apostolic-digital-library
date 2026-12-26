@@ -4,7 +4,7 @@ import {
   PerspectiveCamera, Scene, ShadowMaterial, Vector3, WebGLRenderer, type Group,
 } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { wholeView } from "./types-camera";
+import { lowestAngle, wholeView } from "./types-camera";
 import { createModels } from "./types-models";
 import type { Spot } from "./types";
 import { watchContext } from "./webgl";
@@ -48,7 +48,6 @@ export function createTypesViewer(host: HTMLElement, onStuck: () => void): Types
   controls.zoomToCursor = true;
   controls.rotateSpeed = 0.7;
   controls.minPolarAngle = 0.5;
-  controls.maxPolarAngle = Math.PI / 2 - 0.03;
   renderer.domElement.style.touchAction = "pan-y";
 
   const models = createModels(renderer.capabilities.getMaxAnisotropy());
@@ -75,6 +74,7 @@ export function createTypesViewer(host: HTMLElement, onStuck: () => void): Types
       turned += (2 * Math.PI / 60) * controls.autoRotateSpeed * passed;
       if (left <= 0) controls.autoRotate = spin = false;
     }
+    controls.maxPolarAngle = lowestAngle(free, controls.target.y, camera.position.distanceTo(controls.target));
     const moving = controls.update(passed) || flight !== null;
     renderer.render(scene, camera);
     if (controls.autoRotate || moving) request();

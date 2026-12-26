@@ -31,4 +31,10 @@ export function wholeView(size: Vector3, camera: PerspectiveCamera, host: HTMLEl
   return { at, distance, eye: at.clone().addScaledVector(SIDE, distance) };
 }
 
+/** Որքան կարելի է իջնել. փոքր պատուհանում՝ մինչև հորիզոն, ամբողջ էկրանում՝ մինչև գետին, որ կարելի լինի նայել ներքևից վեր (օրինակ՝ զանգին)։ */
+export function lowestAngle(free: boolean, height: number, distance: number) {
+  const level = Math.PI / 2 - 0.03;
+  return free ? Math.max(level, Math.acos(Math.min(1, Math.max(-0.999, (0.5 - height) / distance)))) : level;
+}
+
 // Ինչ է անում այս ֆայլը. հաշվում է տեսախցիկի տեղը եկեղեցու դրսի տեսքի համար. կանչում է types-viewer.ts-ը։

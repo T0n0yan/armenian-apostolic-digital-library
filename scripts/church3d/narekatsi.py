@@ -62,19 +62,42 @@ def portal(c):
     c.box("base", 0, WEST - 0.5, 3.6, 1.0, 0.25, 0.6)
 
 
+def grille(c, x, y, a, gate):
+    """Մետաղե ճաղեր կամարի մեջ՝ վերևը կամարաձև։ `gate`՝ դիմացի երկփեղկ դարպասը. մյուս կողմերը փակ են (տիրոջ նկարածով, 2026-12-26)։"""
+    x, y = x - 0.4 * math.cos(rad(a)), y - 0.4 * math.sin(rad(a))
+    top = lambda u: 1.95 + 0.8 * math.sqrt(max(0, 1 - (u / 1.3) ** 2))  # կամարաձև ձողի բարձրությունը
+    bar = lambda u0, u1, z0, z1, thick=0.03: front(c, "iron", [(u0, z0), (u1, z0), (u1, z1), (u0, z1)], x, y, 0, a, thick, thick)
+    for i in range(9):
+        u = -1.16 + 0.29 * i
+        if gate and i == 4:
+            continue  # մեջտեղում փեղկերի ձողերն են
+        front(c, "iron", [(u - 0.022, 0.08), (u + 0.022, 0.08), (u + 0.022, top(u) + 0.2), (u, top(u) + 0.32), (u - 0.022, top(u) + 0.2)], x, y, 0, a, 0.022, 0.022)
+    for z in (0.22, 1.1):
+        bar(-1.2, 1.2, z, z + 0.05)
+    edge = [-1.2 + 0.3 * i for i in range(9)]
+    front(c, "iron", [(u, top(u)) for u in edge] + [(u, top(u) + 0.06) for u in edge[::-1]], x, y, 0, a, 0.03, 0.03)
+    if gate:
+        for s in (-1, 1):  # երկու փեղկի միջնաձողերը և բռնակը
+            bar(*sorted((s * 0.02, s * 0.075)), 0.08, top(0) + 0.1, 0.04)
+            bar(*sorted((s * 0.09, s * 0.2)), 1.2, 1.26, 0.07)
+
+
 def tower(c):
-    """Հարավային մուտքը՝ երեք կողմից բաց կամարներով, վրան ութանիստ զանգակատունը. ներսում՝ եկեղեցու փայտե դուռը։"""
+    """Հարավային մուտքը՝ երեք կողմից բաց կամարներով, ճաղերով փակված, վրան ութանիստ զանգակատունը. ներսում՝ եկեղեցու փայտե դուռը։"""
     x, half = SOUTH + PORCH / 2, PORCH / 2
     c.box("walls", x, PORCH_Y, PORCH, PORCH, 0, 5.4)
     c.box("base", x, PORCH_Y, PORCH + 0.35, PORCH + 0.35, 0, 0.95)
     pitched(c, half, 5.4, 1.75, SOUTH - 0.2, SOUTH + PORCH, "x", PORCH_Y, 0.3, 0.3, 0.16, "eave")
     inner = f"box({n(PORCH - 0.8)},{n(PORCH - 1.6)},5.4,at={p3(SOUTH + PORCH / 2 - 0.4, PORCH_Y, 2.3)})"
-    for part in ("walls", "base"):
-        c.cuts[part].append(inner)
-        for a, px, py in ((0, SOUTH + PORCH, PORCH_Y), (90, x, PORCH_Y + half), (-90, x, PORCH_Y - half)):
-            c.cuts[part].append(c._slot(px, py, -0.4, a, 2.5, 4.6, 1.6))
+    sides = ((0, SOUTH + PORCH, PORCH_Y), (90, x, PORCH_Y + half), (-90, x, PORCH_Y - half))
+    c.cuts["walls"].append(inner)
+    c.cuts["base"].append(f"box({n(PORCH - 0.9)},{n(PORCH - 1.7)},5.4,at={p3(SOUTH + PORCH / 2 - 0.4, PORCH_Y, 2.3)})")
+    for a, px, py in sides:  # հիմքի բացվածքը 5 սմ նեղ է, որ գորշ և կարմիր քարերը նույն հարթության վրա չլինեն
+        c.cuts["walls"].append(c._slot(px, py, -0.4, a, 2.5, 4.6, 1.6))
+        c.cuts["base"].append(c._slot(px, py, -0.4, a, 2.4, 4.6, 1.6))
+        grille(c, px, py, a, gate=a == 0)
     c.box("portal", x, PORCH_Y, PORCH + 0.2, PORCH + 0.2, -0.05, 0.08)
-    for a, px, py in ((0, SOUTH + PORCH, PORCH_Y), (90, x, PORCH_Y + half), (-90, x, PORCH_Y - half)):
+    for a, px, py in sides:
         c.solid["trim"].append(f"({c._slot(px, py, 2.7, a, 3.4, 1.95, 0.1, front=0.07)} | cut({c._slot(px, py, -0.4, a, 2.5, 4.6, 0.6)}))")
     # փայտե դուռը՝ մուգ քարե կամարի տակ
     c.box("wood", SOUTH + 0.04, PORCH_Y, 0.14, 2.0, 0.08, 2.9)
@@ -88,6 +111,10 @@ def tower(c):
     c.columns(x, PORCH_Y, 1.78, 8, 9.4, 10.95, 0.2, "trim", 22.5)
     at = ",".join(p3(x + 1.78 * math.cos(rad(22.5 + 45 * i)), PORCH_Y + 1.78 * math.sin(rad(22.5 + 45 * i)), z) for i in range(8) for z in (9.5, 10.85))
     c.solid["trim"].append(f"cyl(0.28,0.16,segs=10,at=[{at}])")
+    # զանգի տակը բաց է. ներքևից՝ սրահից, զանգը երևում է (տիրոջ ուղղումը, 2026-12-26)
+    shaft = f"extrude2d([{','.join(f'({n(px)},{n(py)})' for px, py in c.ring(1.52, 8, x, PORCH_Y))}],4.5,9.6)"
+    for part in ("walls", "trim", "roof", "eave"):
+        c.cuts[part].append(shaft)
     # մեծ զանգը՝ կախված գերանից
     c.box("wood", x, PORCH_Y, 0.2, 3.3, 10.72, 10.92)
     bell(c, x, PORCH_Y, 9.58)
@@ -100,8 +127,8 @@ def tower(c):
 
 def narekatsi():
     c = Church((0.76, 0.43, 0.29), (0.70, 0.40, 0.27), roof=(0.66, 0.43, 0.35), masonry="patch", pane="glass")
-    c.colors.update(base=(0.52, 0.53, 0.55), portal=(0.70, 0.63, 0.61), carved=(0.80, 0.73, 0.69), khach=(0.64, 0.38, 0.28), wood=(0.58, 0.34, 0.16), panel=(0.36, 0.19, 0.09), bell=(0.72, 0.50, 0.20), eave=(0.36, 0.13, 0.10), cross=(0.60, 0.55, 0.48))
-    for part in ("portal", "eave", "carved", "khach", "panel", "bell"):
+    c.colors.update(base=(0.52, 0.53, 0.55), portal=(0.70, 0.63, 0.61), carved=(0.80, 0.73, 0.69), khach=(0.64, 0.38, 0.28), wood=(0.58, 0.34, 0.16), panel=(0.36, 0.19, 0.09), bell=(0.72, 0.50, 0.20), iron=(0.17, 0.14, 0.13), eave=(0.36, 0.13, 0.10), cross=(0.60, 0.55, 0.48))
+    for part in ("portal", "eave", "carved", "khach", "panel", "bell", "iron"):
         c.solid[part], c.cuts[part] = [], []
     c.box("walls", 0, 0, W, L, 0, EAVE)
     c.box("base", 0, 0, W + 0.36, L + 0.36, 0, 0.95)
