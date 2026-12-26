@@ -16,6 +16,8 @@ type ShareButtonProps = {
   story?: StorySource | null;
   /** Հղումը ուղարկվում է ճիշտ այնպես, ինչպես տրված է (#բլոկ, ?item=), որ ստացողը բացի հենց այդ մասը։ */
   exact?: boolean;
+  /** Հղմանն ավելանում է էջի հիմա բացված մասը (հասցեի #-ը)։ */
+  here?: boolean;
 };
 
 /** Պատճենում է տեքստը։ true՝ միայն երբ իսկապես պատճենվեց։ */
@@ -99,13 +101,13 @@ function siteUrl(pageUrl: string, exact = false) {
  * on and needs no Telegram: the phone's share sheet when there is one (Android Quick Share, iOS
  * share sheet), otherwise the link is copied.
  */
-export function ShareButton({ pageUrl, className, label = false, story = null, exact = false }: ShareButtonProps) {
+export function ShareButton({ pageUrl, className, label = false, story = null, exact = false, here = false }: ShareButtonProps) {
   const [copied, markCopied] = useCopied();
   const [editing, setEditing] = useState(false);
 
   const share = useCallback(async () => {
-    if (await shareLink(siteUrl(pageUrl, exact)) === "copied") markCopied();
-  }, [exact, markCopied, pageUrl]);
+    if (await shareLink(siteUrl(here ? `${pageUrl}${window.location.hash}` : pageUrl, exact)) === "copied") markCopied();
+  }, [exact, here, markCopied, pageUrl]);
 
   return (
     <>

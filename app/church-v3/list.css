@@ -23,10 +23,11 @@
 .v3-list-asks h2 { margin: 0 0 .8rem; color: var(--ink); font-family: var(--font-noto); font-size: 1.25rem; font-weight: 700; line-height: 1.3; }
 .v3-ask-rows { margin: 0; padding: 0; overflow: hidden; border-radius: var(--radius-card); list-style: none; }
 .v3-ask-rows > li + li { border-top: 1px solid var(--edge); }
-.v3-ask-rows summary { display: flex; min-height: 3.5rem; align-items: center; gap: 1rem; padding: .7rem 1rem; font-weight: 600; line-height: 1.4; list-style: none; cursor: pointer; }
+.v3-ask-rows summary { display: flex; min-height: 3.5rem; align-items: center; gap: 1rem; padding: .7rem 1.1rem; font-family: var(--font-noto); font-size: 1.0625rem; font-weight: 600; line-height: 1.35; list-style: none; cursor: pointer; }
+.v3-ask-rows details[open] > summary { color: var(--gold-bright); font-weight: 700; }
 .v3-ask-rows summary::-webkit-details-marker { display: none; }
 .v3-ask-rows summary span { min-width: 0; flex: 1; }
-.v3-ask-rows details > div { padding: 0 1rem 1rem; line-height: 1.65; }
+.v3-ask-rows details > div { padding: 0 1.1rem 1rem; line-height: 1.65; }
 .v3-link-row { display: inline-flex; min-height: 2.75rem; align-items: center; color: var(--gold-bright); font-weight: 600; text-decoration: none; }
 .v3-list-edit { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.25rem; }
 /* Անցման պահին ցանկի տակի մասերը հայտնվում են ցանկից հետո */
