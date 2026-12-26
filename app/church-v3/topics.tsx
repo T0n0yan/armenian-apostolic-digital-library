@@ -2,6 +2,7 @@
 import { Check, Pencil, X } from "lucide-react";
 import { lazy, Suspense, type ComponentType, type ReactNode } from "react";
 import { Link, useRouteLoaderData } from "react-router";
+import { AnswerExtras } from "../components/answer-extras";
 import { EditTextLink } from "../components/edit-text-link";
 import { kindText, PrayerText, RuleItem, RuleMore } from "../components/etiquette-rule";
 import { sourceName } from "../components/etiquette-ui";
@@ -68,7 +69,7 @@ function DetailText({ topic: { block, more, situations, draft, slug }, slide }: 
   const { tag, when } = blockSection(empty, "", draft);
   const parts = detailParts(block, more).map((part, index): Section => ({
     id: part.id, title: part.title, name: part.title, group: part.group, ...(index ? {} : { tag, when, first: true }),
-    body: "own" in part ? <BlockParts block={{ ...empty, ...part.own }} bare /> : part.verse ? <Verses text={part.text} /> : <Prose text={part.text} />,
+    body: "own" in part ? <BlockParts block={{ ...empty, ...part.own }} bare /> : part.verse ? <Verses text={part.text} /> : <><Prose text={part.text} />{part.links ? <AnswerExtras links={block.links} /> : null}</>,
   }));
   return <Body after={<EditLink to={`/admin/guides/${slug}`} label="Խմբագրել ուղեցույցը" />}
     sections={[...situations.map(situationSection), ...parts, ...asks(more.faq, "detail-faq", "Հարցեր և առարկություններ")]} />;
