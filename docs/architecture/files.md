@@ -1,8 +1,8 @@
 ## Ֆայլերի ցուցակ
 
-Կայքի բոլոր 1140 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
+Կայքի բոլոր 1141 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
 
-> Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 319։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
+> Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 320։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
 
 ### Արմատ. կարգավորումներ · 16
 
@@ -237,7 +237,7 @@
 - **`app/data/visitors.server.ts`** — Իրական այցելուների (օրերով) և ռոբոտների էջերի գրառումն ու թվերը։ Օգտագործում են (3)՝ `data/presence.server.ts`, `routes/presence.ts`, `workers/app.ts`. Աղյուսակներ՝ `bot_hits`, `visitor_days`։
 - **`app/data/web-push.server.ts`** — Բրաուզերի ծանուցումներ ուղարկելը (Web Push, գաղտնագրումով)։ Օգտագործում են (4)՝ `data/reminders/send.server.ts`, `data/sunday-notify.server.ts`, `workers/chat-room/notify.ts`, `workers/clock.ts`. Թեստ՝ `tests/web-push.test.ts`։
 
-### Էկրանի մասեր (app/components) · 134
+### Էկրանի մասեր (app/components) · 135
 
 - **`app/components/admin-rights-dialog.tsx`** — Ադմինի իրավունքների ընտրության պատուհանը։ Օգտագործում են (1)՝ `routes/admin.tsx`։
 - **`app/components/answer-extras.tsx`** — Պատասխանի տակի հղումները և տեսանյութը («Հարց ու պատասխան»)։ Օգտագործում են (3)՝ `church-v3/asks.tsx`, `church-v3/topics.tsx`, `components/guide-parts.tsx`։
@@ -247,6 +247,7 @@
 - **`app/components/back-link.tsx`** — «← հետ» կոճակը. միշտ տանում է վրան գրված էջը։ Օգտագործում են (2)՝ `church-v3/head.tsx`, `components/page-layout.tsx`։
 - **`app/components/bottom-sheet.tsx`** — Ներքևից բացվող պատուհանը (շատ տեղերում օգտագործվում է)։ Օգտագործում են (8)՝ `components/glossary-term-sheet.tsx`, `components/highlight-sheet.tsx`, `components/material-action-sheet.tsx`, `components/patarag-editor.tsx` և ևս 4։
 - **`app/components/candle-loader.tsx`** — Առաջին բացման մոմի անիմացիան։ Օգտագործում են (2)՝ `root.tsx`, `routes/auth-telegram.tsx`։
+- **`app/components/card-bar.css`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (7)՝ `church-v3/head.tsx`, `church-v3/list.tsx`, `components/audio-dock-bar.tsx`, `components/highlight-layer.tsx` և ևս 3։
 - **`app/components/category-cards.tsx`** — Բաժինների քարտերը, սաղմոսների ցանցը, բաժնի ներածությունը։ Օգտագործում են (2)՝ `components/page-skeleton.tsx`, `routes/category.tsx`։
 - **`app/components/category-icon.tsx`** — Բաժնի պատկերակը։ Օգտագործում են (6)՝ `components/page-skeleton.tsx`, `components/reminder-alarm.tsx`, `components/reminder-indicator.tsx`, `components/site-nav.tsx` և ևս 2։
 - **`app/components/chalice-art.tsx`** — Ոսկե սկիհի նկարը (կիրակնօրյա պատուհան)։ Օգտագործում են (1)՝ `components/sunday-prompt.tsx`։
@@ -372,7 +373,7 @@
 - **`app/components/visitor-map/bar-list.tsx`** — Այցելուների ցանկերը ոսկեգույն գծերով (առաջին 15-ը և «Այլ»)։ Օգտագործում են (1)՝ `components/visitor-map.tsx`։
 - **`app/components/visitor-stats.tsx`** — Ադմինի «Իրական այցելուներ» և «Ռոբոտներ» բլոկները։ Օգտագործում են (1)՝ `routes/admin.tsx`։
 - **`app/components/water-card.css`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (3)՝ `components/settings-panel.tsx`, `components/site-nav.tsx`, `routes/home.tsx`։
-- **`app/components/water-glass.css`** — Լողացող տողերի և կոճակների ջրի ապակին։ Օգտագործում են (6)՝ `church-v3/head.tsx`, `church-v3/list.tsx`, `components/menu-button.tsx`, `components/patarag-bar.tsx` և ևս 2։
+- **`app/components/water-glass.css`** — Լողացող տողերի և կոճակների ջրի ապակին։ Օգտագործում են (2)՝ `components/menu-button.tsx`, `components/site-nav.tsx`։
 
 ### Օգնական ֆունկցիաներ (app/utils) · 140
 
