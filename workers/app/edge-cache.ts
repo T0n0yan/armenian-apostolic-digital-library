@@ -8,7 +8,7 @@ import { CONTENT_VERSION_KEY } from "../../app/data/site-refresh.server";
  * նույն պատրաստ պատասխանը cache-ից։ Նոր route ավելացնելիս՝ միայն եթե նրա loader-ը .data-ի համար
  * cookie չի կարդում (tests/telegram-bridge.test.ts-ը ստուգում է)։
  */
-const PUBLIC_DATA_ROUTES = new Set(["routes/home", "section", "routes/category", "section-item", "routes/material", "routes/verse"]);
+const PUBLIC_DATA_ROUTES = new Set(["routes/home", "section", "routes/category", "section-item", "routes/material", "routes/verse", "routes/places", "routes/place"]);
 
 export function isPublicRouteData(url: URL) {
   if (!url.pathname.endsWith(".data")) return false;

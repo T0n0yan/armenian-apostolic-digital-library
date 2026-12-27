@@ -87,7 +87,7 @@ export function HelpVideoSheet({ videos, index, onIndex, onClose, mode = "help" 
           <span className="text-[13px] font-bold text-muted tabular-nums">{index + 1} / {videos.length}</span>
           <div className="flex flex-wrap justify-center gap-1.5" aria-hidden="true">
             {videos.map((item, dot) => (
-              <button key={item.id} type="button" tabIndex={-1} onClick={() => onIndex(dot)}
+              <button key={item.id} type="button" tabIndex={-1} onClick={() => onIndex(dot)} aria-label={`Տեսանյութ ${dot + 1}`} aria-current={dot === index ? "true" : undefined}
                 className={`h-2 cursor-pointer rounded-full border-0 p-0 transition-[width,background] duration-200 ${dot === index ? "w-5 bg-gold" : "w-2 bg-[rgb(160_130_90/30%)]"}`} />
             ))}
           </div>
