@@ -8,7 +8,7 @@
 .v3-sheet > .v3-field { box-shadow: inset 0 0 0 1.5px var(--gold); }
 
 /* Արդյունքները՝ խիտ ապակի */
-.v3-find-panel { position: absolute; top: calc(100% + .5rem); right: 0; left: 0; z-index: 2; display: grid; align-content: start; gap: .75rem; padding: 1rem; overflow-y: auto; border-radius: var(--radius-card); background: var(--dense); box-shadow: var(--lip), 0 20px 50px rgb(20 8 24 / 30%); overscroll-behavior: contain; animation: v3-fade .16s ease-out; user-select: text; -webkit-user-select: text; }
+.v3-find-panel { position: absolute; top: calc(100% + .5rem); right: 0; left: 0; z-index: 2; display: grid; align-content: start; gap: .75rem; padding: 1rem; overflow-y: auto; border-radius: var(--radius-card); background: var(--bar); box-shadow: inset 0 0 0 .5px var(--card-edge), 0 20px 50px rgb(20 8 24 / 30%); overscroll-behavior: contain; animation: v3-fade .16s ease-out; user-select: text; -webkit-user-select: text; }
 /* «Հաճախ փնտրում են» բառերը՝ մեր երկրորդ կոճակի գույնով, առանց եզրագծի */
 :is(.v3-find-panel, .v3-sheet-inner) button.search-field { width: auto; border: 0; background: var(--soft); color: var(--soft-ink) !important; }
 

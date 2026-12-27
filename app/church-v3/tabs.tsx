@@ -69,7 +69,7 @@ export function Tabs({ sections, after }: { sections: Section[]; after?: ReactNo
       </div>
       {after}
     </div>
-    {groups.length > 1 ? <nav className="v3-bar water-glass" aria-label="Էջի բաժինները" style={{ "--n": groups.length, "--at": at } as CSSProperties}>
+    {groups.length > 1 ? <nav className="v3-bar card-bar" aria-label="Էջի բաժինները" style={{ "--n": groups.length, "--at": at } as CSSProperties}>
       <i aria-hidden="true" />
       {groups.map(({ key, label }, index) => <button key={key} type="button" aria-current={index === at || undefined} onClick={() => index === at ? panels.current?.scrollIntoView({ block: "start", behavior: "smooth" }) : turn(index)}>{label}</button>)}
     </nav> : null}
