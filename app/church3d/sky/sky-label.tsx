@@ -1,6 +1,7 @@
 // «Հիմա՝ 17:20, մայրամուտ»՝ եկեղեցու պատուհանի անկյունում, վատ եղանակին՝ նաև տվյալների աղբյուրը։
 import { useSyncExternalStore } from "react";
 import type { SkyClock } from "./clock";
+import { WEATHER_ON } from "./weather";
 
 export function SkyLabel({ clock }: { clock: SkyClock }) {
   // Սերվերում ժամը չենք գրում. էջը պահվում է cache-ում և ժամը հին կլիներ
@@ -10,7 +11,7 @@ export function SkyLabel({ clock }: { clock: SkyClock }) {
   return <p className="guide-stage-hour">
     {text}
     {/* Տվյալների աղբյուրը նշելը լիցենզիայի պարտադիր պայմանն է (CC BY 4.0). պարզ եղանակին տվյալ ցույց չենք տալիս, տողն էլ չկա */}
-    {weather ? <small>Մոտավոր եղանակ՝ <a href="https://open-meteo.com/" target="_blank" rel="noopener nofollow">Open-Meteo</a></small> : null}
+    {WEATHER_ON && weather ? <small>Մոտավոր եղանակ՝ <a href="https://open-meteo.com/" target="_blank" rel="noopener nofollow">Open-Meteo</a></small> : null}
   </p>;
 }
 
