@@ -55,4 +55,10 @@ test("«Կարգեր և վարքեր»-ի 6 բաժինը. ամեն ՀՏՀ խու
   for (const section of CHURCH_SECTIONS) for (const item of section.items) assert.ok((item.to.startsWith("/church/") || item.to === "/liturgy") && item.text, `${section.key}: ${item.title}`);
 });
 
+test("«Մանրամասն» տեքստում «// …» տողը մեկնաբանություն է. ո՛չ մասը, ո՛չ նախադասությունը կայքում չեն երևում", async () => {
+  const { parseGuideMore } = await import("../app/utils/guide-more");
+  const more = parseGuideMore("## Ա\nտեքստ\n// թաքնված\nշարունակություն\n\n// ## Թաքնված մաս\n// դրա տեքստը\n\n## Բ\nվերջ");
+  assert.deepEqual(more.sections, [{ title: "Ա", text: "տեքստ\nշարունակություն" }, { title: "Բ", text: "վերջ" }]);
+});
+
 // Ինչ է անում այս ֆայլը. ուղեցույցների (guides) և «Կարգեր և վարքեր»-ի 6 բաժնի թեստերը։

@@ -1,6 +1,6 @@
 ## Ֆայլերի ցուցակ
 
-Կայքի բոլոր 1142 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
+Կայքի բոլոր 1141 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
 
 > Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 316։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
 
@@ -23,7 +23,7 @@
 - **`vite.config.ts`** — Կայքը հավաքելու (build) կարգավորումը. React Router, Tailwind, Cloudflare։
 - **`wrangler.jsonc`** — Cloudflare-ի կարգավորումը. Worker-ի անունը, բազաները (D1), պահեստները (R2), cron-ները, Durable Object-ները, staging և production միջավայրերը։
 
-### Էջեր և API-ներ (app/routes) · 102
+### Էջեր և API-ներ (app/routes) · 100
 
 - **`app/routes.ts`** — Հասցեների ցուցակը. որ հասցեն որ ֆայլն է բացում։ Նոր էջը նախ գրվում է այստեղ։
 - **`app/routes/about.tsx`** — «Մեր մասին» էջը։ Հասցե՝ `/mer-masin`։
@@ -80,8 +80,6 @@
 - **`app/routes/help-videos-api.ts`** — API. օգնության տեսանյութերի ցանկը։ Հասցե՝ `/api/help-videos`։
 - **`app/routes/help.tsx`** — «Օգնություն» էջը (ուսուցողական տեսանյութեր)։ Հասցե՝ `/ognutyun`։
 - **`app/routes/highlights-api.ts`** — API. տեքստում նշումներ (պահված խոսք կամ հարց)։ Հասցե՝ `/api/highlights`։
-- **`app/routes/home.tsx`** — Գլխավոր էջը. օրվա համարը, բաժինները, «Որտեղ էիք կանգնել», կիրակնօրյա հարցը։ Հասցե՝ `/`. Աղյուսակներ՝ `places`։
-- **`app/routes/home.tsx`** — Գլխավոր էջը. օրվա համարը, բաժինները, «Որտեղ էիք կանգնել», կիրակնօրյա հարցը։ Հասցե՝ `/`. Աղյուսակներ՝ `places`։
 - **`app/routes/home.tsx`** — Գլխավոր էջը. օրվա համարը, բաժինները, «Որտեղ էիք կանգնել», կիրակնօրյա հարցը։ Հասցե՝ `/`. Աղյուսակներ՝ `places`։
 - **`app/routes/material-layout-api.ts`** — API. աղոթքի ձևավորումը պահել/ջնջել (ադմին)։ Հասցե՝ `/api/material-layout`։
 - **`app/routes/material.tsx`** — Նյութի էջը (սաղմոս, աղոթք, վարք…). տեքստ, մեդիա, տող առ տող ընթերցում, պահել, կիսվել։ Հասցե՝ `/materials/:materialId`, `/:section/:item`։
@@ -410,7 +408,7 @@
 - **`app/utils/glossary.ts`** — Տեքստում բառարանի բառերը գտնելը (ձևերով և վերջավորություններով)։ Օգտագործում են (6)՝ `components/glossary-card.tsx`, `components/glossary-layer.tsx`, `components/glossary-term-form.tsx`, `data/glossary.server.ts` և ևս 2. Թեստ՝ `tests/glossary.test.ts`, `tests/vessel-words.test.ts`։
 - **`app/utils/graphics-tier.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `vessels3d/gallery.tsx`, `vessels3d/quality.ts`։
 - **`app/utils/guide-input.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `data/guides.server.ts`, `routes/admin-guide.tsx`. Թեստ՝ `tests/guides.test.ts`։
-- **`app/utils/guide-more.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (7)՝ `church-v3/content.server.ts`, `church-v3/detail-parts.ts`, `church-v3/sections.tsx`, `church-v3/types.ts` և ևս 3. Թեստ՝ `tests/church-parts.test.ts`։
+- **`app/utils/guide-more.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (7)՝ `church-v3/content.server.ts`, `church-v3/detail-parts.ts`, `church-v3/sections.tsx`, `church-v3/types.ts` և ևս 3. Թեստ՝ `tests/church-parts.test.ts`, `tests/guides.test.ts`։
 - **`app/utils/guide-old-ids.ts`** — Ուղեցույցների հին id-ները նորերին։ Օգտագործում են (1)՝ `routes/church-v3.tsx`։
 - **`app/utils/guide-view.ts`** — Ուղեցույցի տեքստը մասերի բաժանելը (քայլեր, ցուցակ, մեջբերում)։ Օգտագործում են (2)՝ `components/guide-parts.tsx`, `routes/church-guide.tsx`։
 - **`app/utils/guides.ts`** — Ուղեցույցների տիպերը և կանոնները։ Օգտագործում են (29)՝ `church-v3/content.server.ts`, `church-v3/decks.server.ts`, `church-v3/detail-parts.ts`, `church-v3/sections.tsx` և ևս 25. Թեստ՝ `tests/church-find-parts.test.ts`, `tests/church-find.test.ts`, `tests/church-parts.test.ts` և ևս 3։
@@ -919,7 +917,7 @@
 - **`.github/workflows/staging-reset.yml`** — Staging-ը դարձնում է փոքր և մաքուր կայք։ Երբ՝ push-ից հետո։
 - **`.github/workflows/storage-report.yml`** — Պահեստի և բազայի ծավալի հաշվետվություն։ Երբ՝ ձեռքով կամ Worker-ի կանչով (workflow_dispatch)։
 
-### Բազայի migration-ներ (migrations) · 146
+### Բազայի migration-ներ (migrations) · 147
 
 - **`migrations/0001_initial_library.sql`** — Բազայի փոփոխություն («initial library»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Ստեղծում է՝ `categories`, `materials`։
 - **`migrations/0002_telegram_json_imports.sql`** — Բազայի փոփոխություն («telegram json imports»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Ստեղծում է՝ `telegram_sources`, `telegram_topics`, `telegram_imports`. Փոխում է՝ `materials`։
@@ -1067,6 +1065,7 @@
 - **`migrations/0144_church_owner_review.sql`** — Բազայի փոփոխություն («church owner review»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Լցնում/ուղղում է՝ `guides`, `content_edits`, `guide_questions`։
 - **`migrations/0145_myron_blessing_text.sql`** — Բազայի փոփոխություն («myron blessing text»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Լցնում/ուղղում է՝ `guides`։
 - **`migrations/0146_church_owner_part2.sql`** — Բազայի փոփոխություն («church owner part2»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Լցնում/ուղղում է՝ `guides`, `content_edits`, `guide_questions`։
+- **`migrations/0147_hide_second_marriage.sql`** — Բազայի փոփոխություն («hide second marriage»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Լցնում/ուղղում է՝ `guides`, `guide_questions`։
 
 ### Թեստեր (tests) · 119
 
@@ -1114,7 +1113,7 @@
 - **`tests/github-usage.test.ts`** — Ստուգում է `data/github-usage.server.ts`-ը։
 - **`tests/glass-speed.test.ts`** — Ստուգում է `utils/glass-speed.ts`-ը։
 - **`tests/glossary.test.ts`** — Ստուգում է `utils/glossary.ts`-ը։
-- **`tests/guides.test.ts`** — Ստուգում է `data/church-sections.ts`, `utils/guide-input.ts`, `utils/guides.ts` և ևս 2-ը։
+- **`tests/guides.test.ts`** — Ստուգում է `data/church-sections.ts`, `utils/guide-input.ts`, `utils/guide-more.ts` և ևս 3-ը։
 - **`tests/help-videos.test.ts`** — Ստուգում է `utils/help-videos.ts`-ը։
 - **`tests/highlights.test.ts`** — Ստուգում է `data/highlights.server.ts`, `utils/highlights.ts`, `utils/last-place.ts`-ը։
 - **`tests/image-magic.test.ts`** — Ստուգում է `utils/image-magic.ts`-ը։
