@@ -15,6 +15,7 @@ import {
   buildTextMap, glossaryHit, highlightRegistry, highlightRoot, offsetOf, rangeFor, rangeHit, readingBodies, verseBoundsAt,
 } from "../utils/highlight-dom";
 import { verseLabel } from "../utils/psalm-verses";
+import "./card-bar.css";
 
 // Նկարով կիսվելու խմբագիրը բեռնվում է միայն «Կիսվել» սեղմելիս։
 const StoryEditor = lazy(() => import("./story-editor").then((module) => ({ default: module.StoryEditor })));
@@ -517,7 +518,7 @@ export function HighlightLayer() {
       {toast && !spans.length && !open ? createPortal(
         // Հուշումները վերևից են գալիս, որ չծածկեն էջի ներքևի կոճակները (Կիսվել, Պահել)։
         <div className="pointer-events-none fixed inset-x-0 top-[calc(var(--tg-inset-top,0px)+12px)] z-[2040] flex justify-center px-3" role="status" data-highlight-bar>
-          <div className="highlight-toast pointer-events-auto flex max-w-[440px] items-center gap-2 rounded-full water-glass py-1.5 pr-1.5 pl-4 text-[0.8125rem] text-ink">
+          <div className="highlight-toast pointer-events-auto flex max-w-[440px] items-center gap-2 rounded-full card-bar py-1.5 pr-1.5 pl-4 text-[0.8125rem] text-ink">
             <span className="py-1.5">{toast.text}</span>
             {toast.item ? (
               <button className="inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1 rounded-full border-0 bg-[rgb(217_181_111/16%)] px-3 text-[0.7812rem] font-bold text-gold-bright" type="button"
@@ -541,3 +542,5 @@ export function HighlightLayer() {
     </>
   );
 }
+
+// Ինչ է անում այս ֆայլը. տեքստի նշումները կարդալիս և «նշվեց» հուշումը. կանչում են ընթերցման էջերը։

@@ -412,7 +412,7 @@
 .header-search.is-floating {
   position: fixed; top: calc(var(--tg-inset-top, 0px) + 10px); left: 12px; right: 12px;
   width: auto; max-width: 560px; margin-inline: auto; translate: none; z-index: 35;
-  border-color: transparent; background: var(--water); box-shadow: var(--water-edge);
+  border-color: transparent; background: var(--bar); box-shadow: var(--bar-edge);
   animation: hs-drop 360ms cubic-bezier(.2, 1, .3, 1);
 }
 @keyframes hs-drop { from { transform: translateY(-72px); } }
