@@ -1,8 +1,8 @@
 ## Ֆայլերի ցուցակ
 
-Կայքի բոլոր 1133 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
+Կայքի բոլոր 1138 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
 
-> Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 311։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
+> Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 313։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
 
 ### Արմատ. կարգավորումներ · 16
 
@@ -240,7 +240,7 @@
 - **`app/data/visitors.server.ts`** — Իրական այցելուների (օրերով) և ռոբոտների էջերի գրառումն ու թվերը։ Օգտագործում են (3)՝ `data/presence.server.ts`, `routes/presence.ts`, `workers/app.ts`. Աղյուսակներ՝ `bot_hits`, `visitor_days`։
 - **`app/data/web-push.server.ts`** — Բրաուզերի ծանուցումներ ուղարկելը (Web Push, գաղտնագրումով)։ Օգտագործում են (4)՝ `data/reminders/send.server.ts`, `data/sunday-notify.server.ts`, `workers/chat-room/notify.ts`, `workers/clock.ts`. Թեստ՝ `tests/web-push.test.ts`։
 
-### Էկրանի մասեր (app/components) · 129
+### Էկրանի մասեր (app/components) · 130
 
 - **`app/components/admin-rights-dialog.tsx`** — Ադմինի իրավունքների ընտրության պատուհանը։ Օգտագործում են (1)՝ `routes/admin.tsx`։
 - **`app/components/answer-extras.tsx`** — Պատասխանի տակի հղումները և տեսանյութը («Հարց ու պատասխան»)։ Օգտագործում են (3)՝ `church-v3/asks.tsx`, `church-v3/topics.tsx`, `components/guide-parts.tsx`։
@@ -293,6 +293,7 @@
 - **`app/components/menu-button.tsx`** — Մենյուի կլոր կոճակը (ամբողջ կայքում)։ Օգտագործում են (1)՝ `components/site-nav.tsx`։
 - **`app/components/my-year-links.tsx`** — «Իմ ամիսը / Իմ տարին» հղումները։ Օգտագործում են (1)՝ `routes/saved.tsx`։
 - **`app/components/navigation-progress.tsx`** — Էջից էջ անցնելիս վերևի գիծը և կմախքը։ Օգտագործում են (1)՝ `root.tsx`։
+- **`app/components/new-badge.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (3)՝ `church-v3/list.tsx`, `components/site-nav.tsx`, `routes/home.tsx`։
 - **`app/components/notes-panel.tsx`** — «Իմ նշումները» ներդիրը։ Օգտագործում են (1)՝ `routes/saved.tsx`։
 - **`app/components/offline-bar.tsx`** — «Համացանց չկա» գոտին։ Օգտագործում են (1)՝ `root.tsx`։
 - **`app/components/page-find.tsx`** — Էջի ներսում որոնում (ցանկը նեղացնում է)։ Օգտագործում են (1)՝ `components/page-layout.tsx`։
@@ -372,7 +373,7 @@
 - **`app/components/visitor-stats.tsx`** — Ադմինի «Իրական այցելուներ» և «Ռոբոտներ» բլոկները։ Օգտագործում են (1)՝ `routes/admin.tsx`։
 - **`app/components/water-glass.css`** — Լողացող տողերի և կոճակների ջրի ապակին։ Օգտագործում են (4)՝ `church-v3/head.tsx`, `church-v3/list.tsx`, `components/menu-button.tsx`, `components/patarag-bar.tsx`։
 
-### Օգնական ֆունկցիաներ (app/utils) · 137
+### Օգնական ֆունկցիաներ (app/utils) · 138
 
 - **`app/utils/admin-permissions.ts`** — Ադմինի իրավունքների ցանկը (ինչ կարող է անել տիրոջից բացի մյուս ադմինը)։ Օգտագործում են (4)՝ `auth/admin.server.ts`, `auth/admin/require.server.ts`, `root.tsx`, `routes/admin.tsx`։
 - **`app/utils/adopted-audio.ts`** — Հաջորդ սաղմոսին անցնելիս վերցրած ձայնագրիչի վիճակը փոխանցում է նվագարկչի կոճակին և անտեսում էջի անգործ ձայնագրիչը, որ կոճակը անվերջ չպտտվի (կանչում է `material-media.tsx`-ը)։ Օգտագործում են (1)՝ `components/material-media.tsx`։
@@ -428,6 +429,7 @@
 - **`app/utils/media-playback.ts`** — Նվագարկման վիճակը և պիտակը։ Օգտագործում են (3)՝ `components/material-media.tsx`, `routes/psalm-audio-api.ts`, `utils/adopted-audio.ts`. Թեստ՝ `tests/navigation-client.test.ts`։
 - **`app/utils/my-location.ts`** — «Իմ մոտակայքում». տեղորոշում միայն սեղմելիս։ Օգտագործում են (5)՝ `components/church-nudge.tsx`, `components/location-help.tsx`, `components/notes-panel.tsx`, `components/places/use-near.ts` և ևս 1։
 - **`app/utils/navigation-cache.ts`** — Արդեն բացված էջերի տվյալները հիշում է, որ «հետ»-ը արագ լինի։ Օգտագործում են (5)՝ `hooks/use-saved-materials.ts`, `root.tsx`, `routes/category.tsx`, `routes/material.tsx` և ևս 1. Թեստ՝ `tests/navigation-client.test.ts`։
+- **`app/utils/new-sections.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `components/new-badge.tsx`, `root.tsx`. Թեստ՝ `tests/new-sections.test.ts`։
 - **`app/utils/notice.ts`** — Կարճ ծանուցում էկրանի վերևում։ Օգտագործում են (1)՝ `hooks/use-saved-materials.ts`։
 - **`app/utils/og-card-layout.ts`** — Հղման նախադիտման քարտի դասավորությունը։ Օգտագործում են (3)՝ `data/og-cards.server.ts`, `routes/og-cards-list.ts`, `scripts/og-cards.ts`. Թեստ՝ `tests/og-daily-card.test.ts`։
 - **`app/utils/outside-close.ts`** — Պատուհանը փակվում է դրսում սեղմելիս կամ Escape-ով։ Օգտագործում են (2)՝ `components/install-prompt.tsx`, `components/reminder-alarm.tsx`։
@@ -647,7 +649,7 @@
 - **`app/vessels3d/viewer.ts`** — Սպասքի 3D դիտիչը։ Օգտագործում են (1)՝ `vessels3d/gallery.tsx`։
 - **`app/vessels3d/words.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `routes/glossary-api.ts`. Թեստ՝ `tests/vessel-words.test.ts`։
 
-### Կայքի կմախք և ոճեր (app/*) · 79
+### Կայքի կմախք և ոճեր (app/*) · 81
 
 - **`app/app.css`** — Կայքի բոլոր ոճերը (գույներ, տառատեսակներ, քարտեր, անիմացիաներ) Tailwind-ով։ Օգտագործում են (1)՝ `root.tsx`։
 - **`app/assets/fonts/ArianGrqi-License.txt`** — Arian Grqi տառատեսակի լիցենզիան (օգտագործելու թույլտվությունը)։
@@ -725,6 +727,8 @@
 - **`app/church-v3/when.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church-v3/experience.tsx`։
 - **`app/entry.client.tsx`** — Բրաուզերում կայքի մեկնարկը (React-ը «կենդանացնում» է սերվերից եկած էջը)։
 - **`app/revisit.css`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `utils/revisit.ts`։
+- **`app/root.tsx`** — Կայքի «շրջանակը». ամեն էջի ընդհանուր մասը (մենյու, թեմա, ձայնի գոտի, ծանուցումներ, սխալների էջ)։ Ամեն էջ սրա ներսում է նկարվում։ Օգտագործում են (3)՝ `components/site-nav.tsx`, `routes/help.tsx`, `routes/place.tsx`։
+- **`app/root.tsx`** — Կայքի «շրջանակը». ամեն էջի ընդհանուր մասը (մենյու, թեմա, ձայնի գոտի, ծանուցումներ, սխալների էջ)։ Ամեն էջ սրա ներսում է նկարվում։ Օգտագործում են (3)՝ `components/site-nav.tsx`, `routes/help.tsx`, `routes/place.tsx`։
 - **`app/root.tsx`** — Կայքի «շրջանակը». ամեն էջի ընդհանուր մասը (մենյու, թեմա, ձայնի գոտի, ծանուցումներ, սխալների էջ)։ Ամեն էջ սրա ներսում է նկարվում։ Օգտագործում են (3)՝ `components/site-nav.tsx`, `routes/help.tsx`, `routes/place.tsx`։
 - **`app/text-column.css`** — Երկար տեքստով քարտերի տողի լայնությունը (քարտը լայն է, տողը՝ հարմար կարդալու չափի)։ Օգտագործում են (1)՝ `root.tsx`։
 - **`app/trchnatar-faces.css`** — Թռչնատառ տառատեսակի ամեն տառը առանձին ֆայլից (ստեղծվում է սկրիպտով, ձեռքով չփոխել)։ Օգտագործում են (1)՝ `root.tsx`։
@@ -1061,7 +1065,7 @@
 - **`migrations/0145_myron_blessing_text.sql`** — Բազայի փոփոխություն («myron blessing text»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Լցնում/ուղղում է՝ `guides`։
 - **`migrations/0146_church_owner_part2.sql`** — Բազայի փոփոխություն («church owner part2»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Լցնում/ուղղում է՝ `guides`, `content_edits`, `guide_questions`։
 
-### Թեստեր (tests) · 117
+### Թեստեր (tests) · 118
 
 - **`tests/account-links.test.ts`** — Ստուգում է `data/account-links.server.ts`-ը։
 - **`tests/armenian-font.test.ts`** — Ստուգում է `utils/armenian-font.ts`-ը։
@@ -1126,6 +1130,7 @@
 - **`tests/local-search.test.ts`** — Ստուգում է `utils/local-search.ts`-ը։
 - **`tests/material-path.test.ts`** — Ստուգում է `utils/material-path.ts`, `utils/material-title.ts`, `utils/psalm-verses.ts` և ևս 1-ը։
 - **`tests/navigation-client.test.ts`** — Ստուգում է `utils/media-playback.ts`, `utils/navigation-cache.ts`, `shared/navigation-state.ts` և ևս 1-ը։
+- **`tests/new-sections.test.ts`** — Ստուգում է `utils/new-sections.ts`-ը։
 - **`tests/og-daily-card.test.ts`** — Ստուգում է `utils/og-card-layout.ts`-ը։
 - **`tests/paschal-season.test.ts`** — Ստուգում է `utils/paschal-season.ts`-ը։
 - **`tests/patarag-ashkharhabar.test.ts`** — Ստուգում է `utils/patarag-book.ts`, `utils/patarag-patch-kit.ts`, `utils/patarag-patches-ashkharhabar.ts` և ևս 1-ը։
