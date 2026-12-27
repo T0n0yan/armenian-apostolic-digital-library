@@ -66,7 +66,7 @@ export const CHURCH_ALIASES: Record<string, SearchWords> = {
   "/church/remembrance#seventh-day": { aliases: ["յոթնօրեք", "յոթը", "յոթերորդ օր", "7 օր", "yotnoreq"], questions: ["երբ է յոթը"] },
   "/church/remembrance#fortieth-day": {
     aliases: ["քառասունք", "քառասունքը", "40 օր", "քառասուներորդ օր", "qarasunq"],
-    questions: ["երբ է քառասունքը", "ինչպես հաշվել քառասունքը", "ինչ անել քառասունքին"],
+    questions: ["երբ է քառասունքը", "ինչ անել քառասունքին"],
   },
   "/church/remembrance#anniversary": { aliases: ["տարելից", "տարի", "մեկ տարի մահից հետո", "tarelic"], questions: ["ինչ անել տարելիցին"] },
   "/church/remembrance#requiem": { aliases: ["հոգեհանգիստ", "հոգեհանգստյան կարգ", "հոգեհանգիստ պատվիրել", "hogehangist"], questions: ["ինչպես պատվիրել հոգեհանգիստ"] },
