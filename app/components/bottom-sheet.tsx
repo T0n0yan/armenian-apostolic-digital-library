@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
+import { useDialogFocus } from "../hooks/use-dialog-focus";
 import { useScrollLock } from "../utils/scroll-lock";
 
 const EXIT_MS = 380;
@@ -27,39 +28,9 @@ export function BottomSheet({ open, onClose, label, children, className = "", sw
     return () => window.clearTimeout(timer);
   }, [open, rendered]);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") onClose(); };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [onClose, open]);
-
-  // Ստեղնաշար. բացվելիս focus-ը մտնում է պատուհան, Tab/Shift+Tab-ը մնում է ներսում, փակվելիս
-  // վերադառնում է բացող կոճակին։
+  // Ստեղնաշար. focus-ը ներս, Tab-ը ներսում, Esc-ով փակում, փակվելիս focus-ը՝ բացող կոճակին։
   const panel = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open || !rendered) return;
-    const element = panel.current;
-    if (!element) return;
-    const previous = document.activeElement as HTMLElement | null;
-    const controls = () => Array.from(element.querySelectorAll<HTMLElement>('button:not(:disabled), a[href], input:not(:disabled), select, textarea, [tabindex="0"]'))
-      .filter((item) => item.tabIndex >= 0 && item.getClientRects().length > 0);
-    if (!element.contains(document.activeElement)) element.focus({ preventScroll: true });
-    const onTab = (event: KeyboardEvent) => {
-      if (event.key !== "Tab") return;
-      const items = controls();
-      const first = items[0], last = items.at(-1);
-      if (!first || !last) { event.preventDefault(); element.focus(); return; }
-      const inside = element.contains(document.activeElement) && document.activeElement !== element;
-      if (event.shiftKey && (!inside || document.activeElement === first)) { event.preventDefault(); last.focus(); }
-      else if (!event.shiftKey && (!inside || document.activeElement === last)) { event.preventDefault(); first.focus(); }
-    };
-    document.addEventListener("keydown", onTab);
-    return () => {
-      document.removeEventListener("keydown", onTab);
-      if (previous?.isConnected) previous.focus({ preventScroll: true });
-    };
-  }, [open, rendered]);
+  useDialogFocus(panel, open && rendered, onClose);
 
   // Ներքև քաշել՝ փակելու համար. `translate`-ը չի խառնվում բացվելու անիմացիայի `transform`-ին։
   const [dragY, setDragY] = useState(0);

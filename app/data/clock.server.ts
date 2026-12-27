@@ -4,7 +4,7 @@ import type { Clock } from "../../workers/clock";
 
 type ClockBinding = { CLOCK?: DurableObjectNamespace<Clock> };
 
-function clock(name: "sync" | "reminders") {
+function clock(name: "sync" | "reminders" | "links") {
   const namespace = (env as ClockBinding).CLOCK;
   return namespace ? namespace.get(namespace.idFromName(name)) : null;
 }
@@ -17,4 +17,9 @@ export async function syncSoon() {
 /** A reminder was set, moved or snoozed: the clock wakes at the next one's minute. */
 export async function scheduleReminders() {
   await clock("reminders")?.scheduleReminders();
+}
+
+/** Արտաքին հղումների ստուգումը հիմա (/admin/links էջի կոճակից)։ */
+export async function startLinkCheck() {
+  await clock("links")?.startLinkCheck();
 }

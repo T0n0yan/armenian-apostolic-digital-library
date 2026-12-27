@@ -1,4 +1,5 @@
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
+import { useDialogFocus } from "../hooks/use-dialog-focus";
 import { useScrollLock } from "../utils/scroll-lock";
 import { createPortal } from "react-dom";
 import { useRouteLoaderData } from "react-router";
@@ -42,6 +43,9 @@ export function SundayPrompt() {
       .then((answer) => { if (answer.ask && answer.day) { setDay(answer.day); setFeast(answer.feast); } }).catch(() => undefined);
   }, [signedIn]);
 
+  // Ստեղնաշար/TalkBack. focus-ը պատուհանում է, հետևի էջը հասանելի չէ։
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(dialogRef, Boolean(day));
   if (!day || typeof document === "undefined") return null;
   const send = async (body: Record<string, unknown>) => {
     if (preview) return;
@@ -59,7 +63,7 @@ export function SundayPrompt() {
   const dateLine = `${["ԿԻՐԱԿԻ", "ԵՐԿՈՒՇԱԲԹԻ", "ԵՐԵՔՇԱԲԹԻ", "ՉՈՐԵՔՇԱԲԹԻ", "ՀԻՆԳՇԱԲԹԻ", "ՈՒՐԲԱԹ", "ՇԱԲԱԹ"][date.getUTCDay()]} · ${date.getUTCDate()} ${["ՀՈՒՆՎԱՐԻ", "ՓԵՏՐՎԱՐԻ", "ՄԱՐՏԻ", "ԱՊՐԻԼԻ", "ՄԱՅԻՍԻ", "ՀՈՒՆԻՍԻ", "ՀՈՒԼԻՍԻ", "ՕԳՈՍՏՈՍԻ", "ՍԵՊՏԵՄԲԵՐԻ", "ՀՈԿՏԵՄԲԵՐԻ", "ՆՈՅԵՄԲԵՐԻ", "ԴԵԿՏԵՄԲԵՐԻ"][date.getUTCMonth()]}`;
   return createPortal(
     // «Ուրիշ աշխարհ». ամբողջ էկրան, սկիհը արևի շողերով (app.css՝ .sunday-world)։
-    <div className="sunday-world fixed inset-0 z-[2060] grid grid-rows-[minmax(0,1fr)_auto] overflow-hidden text-center" role="dialog" aria-modal="true" aria-label="Կիրակնօրյա հարց">
+    <div ref={dialogRef} tabIndex={-1} className="sunday-world fixed inset-0 z-[2060] grid grid-rows-[minmax(0,1fr)_auto] overflow-hidden text-center outline-none" role="dialog" aria-modal="true" aria-label="Կիրակնօրյա հարց">
       <div className="sunday-sky" aria-hidden="true">
         <div className="sunday-rays" /><div className="sunday-rays sunday-rays-fine" /><div className="sunday-sun" />
         <div className="sunday-dust">{[8, 22, 36, 50, 64, 78, 92, 15, 85].map((left, index) => <i key={left} style={{ left: `${left}%`, animationDelay: `${index * 0.9}s` }} />)}</div>

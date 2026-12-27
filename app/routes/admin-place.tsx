@@ -318,7 +318,7 @@ function ClergyField({ initial }: { initial: string }) {
         {name.trim() ? <span className="px-1 text-[12.5px] text-muted">Կայքում՝ <strong className="text-ink">{clergyName(role, name)}</strong></span> : null}
         <button type="button" onClick={add} disabled={!name.trim()} className="min-h-10 cursor-pointer rounded-control border border-[rgb(217_181_111/45%)] bg-[rgb(217_181_111/10%)] px-3 text-[13.5px] font-semibold text-gold-bright disabled:cursor-default disabled:opacity-50">+ Ավելացնել ծառայող</button>
       </div>
-      <textarea className={textarea} name="clergy" value={clergy} onChange={(event) => setClergy(event.target.value)} rows={3} placeholder={"Թեմի Առաջնորդ՝ Գերաշնորհ Տ. … արք. …\nԾիսակատար քահանա՝ Արժանապատիվ Տ. … քհն. …\nՍարկավագ՝ Բարեշնորհ … սրկ. …"} />
+      <textarea className={textarea} name="clergy" aria-label="Ծառայողներ" value={clergy} onChange={(event) => setClergy(event.target.value)} rows={3} placeholder={"Թեմի Առաջնորդ՝ Գերաշնորհ Տ. … արք. …\nԾիսակատար քահանա՝ Արժանապատիվ Տ. … քհն. …\nՍարկավագ՝ Բարեշնորհ … սրկ. …"} />
       <span className={fieldHint}>Ձեռքով գրելիս էլ բավական է «Սարկավագ՝ Կարեն Առաքելյան». պահելիս դիմելաձևը կավելանա։</span>
     </div>
   );
@@ -356,7 +356,7 @@ export default function AdminPlace({ loaderData, actionData }: Route.ComponentPr
             <input className={fieldControl} name="coordinates" defaultValue={`${place.latitude}, ${place.longitude}`} required />
             <span className={fieldHint}>«40.1617, 44.2913» կամ Google Maps-ի հղումը։ <a className="text-gold-bright" href={`https://www.google.com/maps?q=${place.latitude},${place.longitude}`} target="_blank" rel="noreferrer">Ստուգել քարտեզում</a></span>
           </label>
-          <div className={fieldLabel}>Պատմություն և տեղեկություն<RichTextField className={textarea} name="description" defaultValue={place.description} /></div>
+          <div className={fieldLabel}>Պատմություն և տեղեկություն<RichTextField label="Պատմություն և տեղեկություն" className={textarea} name="description" defaultValue={place.description} /></div>
           <label className={fieldLabel}>Գործո՞ղ է
             <select className={fieldControl} name="active" defaultValue={place.active}>
               <option value="">Հայտնի չէ</option>

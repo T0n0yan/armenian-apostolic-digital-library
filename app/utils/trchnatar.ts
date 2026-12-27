@@ -23,13 +23,17 @@ export function preloadTrchnatar(letter: string) {
 }
 
 /**
- * Բրաուզերի ազատ պահին բեռնում է բոլոր 38 տառերը (~350 ԿԲ, մեկ անգամ, հետո cache-ից)։ Դրանից հետո ցանկացած
- * էջում զարդատառը հայտնվում է միանգամից։ «Տրաֆիկի խնայողություն» ռեժիմում չի բեռնում։
+ * Բեռնում է բոլոր 38 տառերը (~350 ԿԲ, մեկ անգամ, հետո cache-ից)։ Դրանից հետո ցանկացած էջում զարդատառը հայտնվում է
+ * միանգամից։ Սկսում է էջի լրիվ բեռնվելուց 5 վրկ հետո, որ դանդաղ ինտերնետում էջի նկարներին ու տեքստին չխանգարի։
+ * «Տրաֆիկի խնայողություն» ռեժիմում չի բեռնում։ Վերադարձնում է չեղարկելու ֆունկցիա։
  */
-export function warmTrchnatar() {
-  if (typeof document === "undefined" || !document.fonts?.load) return;
+export function warmTrchnatar(): (() => void) | undefined {
+  if (typeof document === "undefined" || !document.fonts?.load) return undefined;
   const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-  if (connection?.saveData) return;
+  if (connection?.saveData) return undefined;
   const letters = String.fromCodePoint(...[...byCode.keys()]);
-  void document.fonts.load(`16px "${FAMILY}"`, letters).catch(() => undefined);
+  let timer = 0;
+  const later = () => { timer = window.setTimeout(() => { void document.fonts.load(`16px "${FAMILY}"`, letters).catch(() => undefined); }, 5_000); };
+  if (document.readyState === "complete") later(); else window.addEventListener("load", later, { once: true });
+  return () => { window.removeEventListener("load", later); window.clearTimeout(timer); };
 }

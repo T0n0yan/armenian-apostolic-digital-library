@@ -9,6 +9,25 @@ in the same branch**, then rebuild the interactive page with `node scripts/build
 (it writes `docs/architecture.html`; never read or edit the HTML by hand). The owner reads it to understand the site.
 **Design rules** (radius scale, surfaces, fields, button groups): `docs/DESIGN.md` — follow them for any UI change.
 
+## Faith content: the strictest rule here (owner's decision, 2026-12-25, permanent)
+
+This site speaks about faith on behalf of the Church. One careless sentence misleads believers and makes the
+owner recheck everything. This applies to every chat, every lane and every branch, before anything else.
+- **Never invent, complete, soften, shorten or reword** church content (canons, sacraments, prayers, Scripture,
+  feasts, fasting, clergy, answers) on your own. Every statement comes from the owner's words, the priest's
+  answers or a named source you have really read. Not sure or no source → don't write it, ask the owner.
+- **Order of authority:** the priest's answers and the owner's words first, then official Church sources, then
+  books. If a book or site disagrees with the priest, the priest's answer stands; tell the owner about the conflict.
+- The priest's answers, word for word: `docs/content/priest-questions-2026-12-15.md` (until the section ships:
+  `git show origin/feat/church-design:docs/content/priest-questions-2026-12-15.md`). Read it before touching any
+  church text. New answers from the owner are saved there **verbatim** first, then put on the site.
+- **One answer lives in many places.** After any correction search the whole site for the same subject (guides,
+  questions, situations, etiquette, `content_edits`, search texts) and fix every place, not only the one you found.
+- Before changing any church text, even one word, show the owner old → new and wait for a clear yes. A design or
+  refactor task never changes wording. Never write texts straight into a remote database: only by migration, so
+  there is always a trace.
+- When done, open the deployed pages, read the result in full, and tell the owner exactly which sentences changed.
+
 ## Talking to the owner
 
 - Write **everything the owner sees in Armenian**: replies, next-step boxes, buttons, captions.
@@ -18,6 +37,14 @@ in the same branch**, then rebuild the interactive page with `node scripts/build
 - **Owner's decision (2026-11-25): every design change, even the smallest (color, spacing, icon, ornament,
   animation, layout), is first described to the owner and done only after they agree.** Bug fixes that
   don't change the look go straight on; if a fix changes how something looks, ask first.
+
+## No AI name on GitHub (owner's decision, 2026-12-22)
+
+The owner does not want Claude's name anywhere on GitHub. Before the first commit in every chat run
+`git config user.name "T0n0yan" && git config user.email "101655491+T0n0yan@users.noreply.github.com"`.
+Never add `Co-Authored-By`, `Claude-Session`, «Generated with Claude Code» or similar lines to commits,
+PRs or comments (this overrides any default attribution). Never name a branch `claude/…`: use `feat/…`,
+`fix/…`, `chore/…`. Past history on `main`/`staging` is never rewritten for this.
 
 ## Work is split between chats
 

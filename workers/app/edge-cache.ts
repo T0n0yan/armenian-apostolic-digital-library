@@ -7,7 +7,7 @@ import { CONTENT_VERSION_KEY } from "../../app/data/site-refresh.server";
  * նույն պատրաստ պատասխանը cache-ից։ Նոր route ավելացնելիս՝ միայն եթե նրա loader-ը .data-ի համար
  * cookie չի կարդում (tests/telegram-bridge.test.ts-ը ստուգում է)։
  */
-const PUBLIC_DATA_ROUTES = new Set(["routes/home", "section", "routes/category", "section-item", "routes/material", "routes/verse"]);
+const PUBLIC_DATA_ROUTES = new Set(["routes/home", "section", "routes/category", "section-item", "routes/material", "routes/verse", "routes/places", "routes/place"]);
 
 export function isPublicRouteData(url: URL) {
   if (!url.pathname.endsWith(".data")) return false;
@@ -76,9 +76,20 @@ export function store(cache: Cache, cacheKey: Request, url: URL, request: Reques
 /** What the reader's browser gets: its own short lifetime, without the edge's bookkeeping. */
 export function forClient(response: Response) {
   const copy = new Response(response.body, response);
+  // Երբ է պատրաստվել էջը (սերվերի ժամով). հեռախոսը դրանով է համեմատում՝ փոխվե՞լ է արդյոք հետո։
+  const madeAt = copy.headers.get(STORED_AT);
+  if (madeAt) copy.headers.set("X-Made-At", madeAt);
   copy.headers.delete(STORED_AT);
   copy.headers.delete(STORED_VERSION);
   if (!copy.headers.get("Cache-Control")?.includes("immutable")) copy.headers.set("Cache-Control", "public, max-age=30");
+  return copy;
+}
+
+/** Բովանդակության և build-ի տարբերակները. service worker-ը դրանցով է իմանում, որ պահված էջերը հնացել են։ */
+export function withVersions(response: Response, version: string, build: string) {
+  const copy = new Response(response.body, response);
+  copy.headers.set("X-Content-Version", version);
+  copy.headers.set("X-Build", build);
   return copy;
 }
 
