@@ -1,4 +1,6 @@
 import { isLibraryPath } from "../../app/utils/material-path";
+import { bumpCacheEpoch } from "../../app/data/site-refresh.server";
+import { changesChurch, isChurchPage } from "./church-pages";
 import { requestHandler } from "./request-handler";
 import { serveMedia } from "./media";
 import { buildVersion, edgeContentVersion, forClient, FRESH_MS, hasCredentials, isPublicRouteData, KEEP_MS, refreshing, SHARED_JSON, store, STORED_AT, STORED_VERSION, timed, withVersions, yerevanDay } from "./edge-cache";
@@ -24,6 +26,12 @@ export async function handle(request: Request, env: Env, context: ExecutionConte
       }
     }
   }
+  // Տերը փոխեց «Կարգեր և վարքեր»-ի տեքստը, հարցը, տոնացույցը կամ ձայնագրությունը. պահված էջերը նոր են բացվում անմիջապես
+  if (changesChurch(request)) {
+    const saved = await requestHandler(request);
+    if (saved.status < 400) await bumpCacheEpoch(env.DB);
+    return saved;
+  }
   // Only versioned media (?v=…, which changes with the file) is cached at the edge.
   if (request.method === "GET" && new URL(request.url).pathname.startsWith("/media/") && new URL(request.url).searchParams.has("v")) return serveMedia(request, context);
   {
@@ -42,6 +50,7 @@ export async function handle(request: Request, env: Env, context: ExecutionConte
         || page.startsWith("/materials/")
         || isLibraryPath(page)
         || page === "/places" || page.startsWith("/places/")
+        || isChurchPage(page)
         || ["/mer-masin", "/kap", "/privacy", "/liturgy"].includes(page)
         || url.pathname.startsWith("/api/categories/")
         || url.pathname === "/api/search-page"
@@ -74,7 +83,7 @@ export async function handle(request: Request, env: Env, context: ExecutionConte
     const cacheKey = new Request(keyUrl.toString(), { method: "GET" });
     // Only the library's own pages, which the content version covers, may be shown from an older
     // copy while a fresh one is made; places and other pages stay at most five minutes old.
-    const keepStale = isLibraryPath(page) || page === "/" || page.startsWith("/categories/") || page.startsWith("/materials/") || url.pathname.startsWith("/api/categories/");
+    const keepStale = isLibraryPath(page) || isChurchPage(page) || page === "/" || page.startsWith("/categories/") || page.startsWith("/materials/") || url.pathname.startsWith("/api/categories/");
     const cached = await cache.match(cacheKey);
     if (cached) {
       const age = Date.now() - Number(cached.headers.get(STORED_AT) ?? 0);

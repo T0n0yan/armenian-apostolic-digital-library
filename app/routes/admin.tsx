@@ -143,7 +143,7 @@ export async function action({ request }: Route.ActionArgs) {
   return data({ error: "Անհայտ գործողություն։" }, { status: 400 });
 }
 
-const smallButton = "inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-control border border-edge bg-subtle px-3 text-[12px] font-bold text-gold-bright disabled:opacity-60";
+const smallButton = "inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-control border border-edge bg-subtle px-3 text-[0.75rem] font-bold text-gold-bright disabled:opacity-60";
 const row = "flex flex-wrap items-center justify-between gap-2 rounded-button border border-edge bg-subtle px-3 py-2.5";
 
 function ActionButton({ intent, telegramUserId, userId, displayName, children, danger = false }: {
@@ -179,12 +179,12 @@ export default function Admin({ loaderData, actionData }: Route.ComponentProps) 
     <PageShell>
       <SiteNav />
       <PageHeader eyebrow="Միայն ադմինների համար" title="Կառավարում" description="Ով կարող է հրապարակել Telegram խմբից կայք, և ով ունի կառավարման հասանելիություն։" />
-      {error ? <p className="m-0 mb-3 rounded-control border border-[rgb(239_145_136/35%)] bg-[rgb(239_145_136/10%)] px-3 py-2.5 text-[13px] text-danger" role="alert">{error}</p> : null}
+      {error ? <p className="m-0 mb-3 rounded-control border border-[rgb(239_145_136/35%)] bg-[rgb(239_145_136/10%)] px-3 py-2.5 text-[0.8125rem] text-danger" role="alert">{error}</p> : null}
 
       <div className="grid gap-4">
         <section className={panelSection + " grid gap-3"}>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="m-0 flex items-center gap-2 text-[17px]"><RefreshCw aria-hidden="true" size={19} className="text-gold" /> Թարմացնել կայքը</h2>
+            <h2 className="m-0 flex items-center gap-2 text-[1.0625rem]"><RefreshCw aria-hidden="true" size={19} className="text-gold" /> Թարմացնել կայքը</h2>
             <Form method="post">
               <input type="hidden" name="intent" value="refresh-site" />
               <button className={primaryButton} type="submit" disabled={refreshing}>
@@ -192,40 +192,45 @@ export default function Admin({ loaderData, actionData }: Route.ComponentProps) 
               </button>
             </Form>
           </div>
-          <p className="m-0 text-[13px] leading-[1.6] text-muted">
+          <p className="m-0 text-[0.8125rem] leading-[1.6] text-muted">
             Telegram-ում փոփոխություն անելուց հետո սեղմիր. կայքը կվերցնի նոր տվյալները Telegram-ից{canSync ? "" : " (ավտոմատ համաժամեցումը միացված չէ, կթարմանան միայն պահված էջերը)"}, և բոլոր էջերը կթարմանան։
           </p>
           {refreshed ? (
-            <p className="m-0 rounded-control border border-[rgb(74_160_96/40%)] bg-[rgb(74_160_96/10%)] px-3 py-2.5 text-[13px] text-[rgb(52_130_74)]" role="status">
+            <p className="m-0 rounded-control border border-[rgb(74_160_96/40%)] bg-[rgb(74_160_96/10%)] px-3 py-2.5 text-[0.8125rem] text-[rgb(52_130_74)]" role="status">
               {refreshed === "sync" ? "✓ Էջերը թարմացված են։ Telegram-ի համաժամեցումը սկսվեց. նոր փոփոխությունները կհայտնվեն 2–5 րոպեում։" : "✓ Էջերը թարմացված են։"}
             </p>
           ) : null}
         </section>
 
         <Link className={`${panelSection} flex items-center justify-between gap-3 text-inherit no-underline`} to="/admin/places">
-          <span className="flex items-center gap-2 text-[17px] font-bold"><MapPin aria-hidden="true" size={19} className="text-gold" /> Սրբավայրեր</span>
-          <span className="text-[13px] text-gold-bright">Առաջարկներ և քարտեզ →</span>
+          <span className="flex items-center gap-2 text-[1.0625rem] font-bold"><MapPin aria-hidden="true" size={19} className="text-gold" /> Սրբավայրեր</span>
+          <span className="text-[0.8125rem] text-gold-bright">Առաջարկներ և քարտեզ →</span>
         </Link>
 
         <Link className={`${panelSection} flex items-center justify-between gap-3 text-inherit no-underline`} to="/admin/usage">
-          <span className="flex items-center gap-2 text-[17px] font-bold"><Gauge aria-hidden="true" size={19} className="text-gold" /> Կայքի վիճակը</span>
-          <span className="text-[13px] text-gold-bright">Անվճար սահմանաչափեր →</span>
+          <span className="flex items-center gap-2 text-[1.0625rem] font-bold"><Gauge aria-hidden="true" size={19} className="text-gold" /> Կայքի վիճակը</span>
+          <span className="text-[0.8125rem] text-gold-bright">Անվճար սահմանաչափեր →</span>
         </Link>
 
         {/* Ժամանակավոր. կիրակնօրյա պատուհանի նախադիտում (պատասխանը չի պահվում)։ */}
         <a className={`${panelSection} flex items-center justify-between gap-3 text-inherit no-underline`} href="/?sunday=preview">
-          <span className="flex items-center gap-2 text-[17px] font-bold"><Church aria-hidden="true" size={19} className="text-gold" /> Կիրակնօրյա պատուհան</span>
-          <span className="text-[13px] text-gold-bright">Նախադիտում →</span>
+          <span className="flex items-center gap-2 text-[1.0625rem] font-bold"><Church aria-hidden="true" size={19} className="text-gold" /> Կիրակնօրյա պատուհան</span>
+          <span className="text-[0.8125rem] text-gold-bright">Նախադիտում →</span>
         </a>
 
         <Link className={`${panelSection} flex items-center justify-between gap-3 text-inherit no-underline`} to="/admin/glossary">
-          <span className="flex items-center gap-2 text-[17px] font-bold"><BookOpenText aria-hidden="true" size={19} className="text-gold" /> Բառարան</span>
-          <span className="text-[13px] text-gold-bright">Բառեր և բացատրություններ →</span>
+          <span className="flex items-center gap-2 text-[1.0625rem] font-bold"><BookOpenText aria-hidden="true" size={19} className="text-gold" /> Բառարան</span>
+          <span className="text-[0.8125rem] text-gold-bright">Բառեր և բացատրություններ →</span>
+        </Link>
+
+        <Link className={`${panelSection} flex items-center justify-between gap-3 text-inherit no-underline`} to="/admin/guides">
+          <span className="flex items-center gap-2 text-[1.0625rem] font-bold"><Church aria-hidden="true" size={19} className="text-gold" /> Կարգեր և վարքեր</span>
+          <span className="text-[0.8125rem] text-gold-bright">Ուղեցույցներ, ՀՏՀ, տոնացույց →</span>
         </Link>
 
         <Link className={`${panelSection} flex items-center justify-between gap-3 text-inherit no-underline`} to="/admin/help">
-          <span className="flex items-center gap-2 text-[17px] font-bold"><CirclePlay aria-hidden="true" size={19} className="text-gold" /> Օգնության տեսանյութեր</span>
-          <span className="text-[13px] text-gold-bright">Վերբեռնել →</span>
+          <span className="flex items-center gap-2 text-[1.0625rem] font-bold"><CirclePlay aria-hidden="true" size={19} className="text-gold" /> Օգնության տեսանյութեր</span>
+          <span className="text-[0.8125rem] text-gold-bright">Վերբեռնել →</span>
         </Link>
 
         {stats ? <SiteStats stats={stats} /> : null}
@@ -233,35 +238,35 @@ export default function Admin({ loaderData, actionData }: Route.ComponentProps) 
         {bot ? (
           <section className={panelSection + " grid gap-3"}>
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="m-0 flex items-center gap-2 text-[17px]"><Bot aria-hidden="true" size={19} className="text-gold" /> Telegram բոտ</h2>
+              <h2 className="m-0 flex items-center gap-2 text-[1.0625rem]"><Bot aria-hidden="true" size={19} className="text-gold" /> Telegram բոտ</h2>
               <Form method="post">
                 <input type="hidden" name="intent" value="connect-bot" />
                 <button className={primaryButton} type="submit">{bot.connected ? "Կրկին կապել" : "Կապել բոտը"}</button>
               </Form>
             </div>
-            <p className="m-0 text-[13px] leading-[1.6] text-muted">
+            <p className="m-0 text-[0.8125rem] leading-[1.6] text-muted">
               {bot.connected
                 ? "✓ Բոտը կապված է այս կայքին. պատասխանում է /start և /help հրամաններին։"
                 : "Բոտը դեռ կապված չէ. սեղմիր «Կապել բոտը», որ այն պատասխանի /start և /help հրամաններին։"}
               {bot.lastError ? ` Վերջին սխալը՝ ${bot.lastError}` : ""}
             </p>
-            {botMessage ? <p className={`m-0 text-[13px] ${botMessage === "connected" ? "text-[rgb(52_130_74)]" : "text-danger"}`} role="status">{botMessage === "connected" ? "✓ Կապված է։ Գրիր բոտին /start։" : "Չհաջողվեց կապել. ստուգիր TELEGRAM_BOT_TOKEN-ը։"}</p> : null}
+            {botMessage ? <p className={`m-0 text-[0.8125rem] ${botMessage === "connected" ? "text-[rgb(52_130_74)]" : "text-danger"}`} role="status">{botMessage === "connected" ? "✓ Կապված է։ Գրիր բոտին /start։" : "Չհաջողվեց կապել. ստուգիր TELEGRAM_BOT_TOKEN-ը։"}</p> : null}
           </section>
         ) : null}
 
         {bot ? (
           <section id="welcome" className={panelSection + " grid gap-3"}>
-            <h2 className="m-0 flex items-center gap-2 text-[17px]"><Bot aria-hidden="true" size={19} className="text-gold" /> Ողջույն խմբում</h2>
-            <p className="m-0 text-[13px] leading-[1.6] text-muted">
+            <h2 className="m-0 flex items-center gap-2 text-[1.0625rem]"><Bot aria-hidden="true" size={19} className="text-gold" /> Ողջույն խմբում</h2>
+            <p className="m-0 text-[0.8125rem] leading-[1.6] text-muted">
               Բոտը խմբում հրապարակում է այս հաղորդագրությունը «📱 Բացել Telegram-ում», «🌐 Բացել բրաուզերում» և «✉️ Կապ մեզ հետ» կոճակներով և ամրացնում այն՝ առանց ծանուցման։
               Նախ սեղմիր «Նախադիտում». հաղորդագրությունը կգա և կամրացվի միայն Support խմբում։
             </p>
             <Form method="post" className="grid gap-2">
-              <textarea className={`${fieldControl} min-h-[320px] resize-y text-[14px] leading-relaxed`} name="text" defaultValue={welcomeText} key={welcomeText} maxLength={4000} aria-label="Ողջույնի տեքստը" />
-              <p className="m-0 text-[12px] text-faint">Տեքստը փոխեք այստեղ, սեղմեք «Պահել տեքստը», հետո՝ «Նախադիտում»։ Նկարն ու կոճակները ավելանում են ինքնաբերաբար։ Նկարով հաղորդագրությունում տեքստը կարող է լինել մինչև 1024 նիշ. ավելի երկարը կգնա առանց նկարի։</p>
+              <textarea className={`${fieldControl} min-h-[320px] resize-y text-[0.875rem] leading-relaxed`} name="text" defaultValue={welcomeText} key={welcomeText} maxLength={4000} aria-label="Ողջույնի տեքստը" />
+              <p className="m-0 text-[0.75rem] text-faint">Տեքստը փոխեք այստեղ, սեղմեք «Պահել տեքստը», հետո՝ «Նախադիտում»։ Նկարն ու կոճակները ավելանում են ինքնաբերաբար։ Նկարով հաղորդագրությունում տեքստը կարող է լինել մինչև 1024 նիշ. ավելի երկարը կգնա առանց նկարի։</p>
               <div className="flex flex-wrap gap-2">
                 <button className={primaryButton} type="submit" name="intent" value="welcome-save">Պահել տեքստը</button>
-                <button className="inline-flex min-h-[46px] cursor-pointer items-center rounded-button border border-edge bg-subtle px-4 text-[13px] font-semibold text-muted" type="submit" name="intent" value="welcome-reset">Վերադարձնել նախնականը</button>
+                <button className="inline-flex min-h-[46px] cursor-pointer items-center rounded-button border border-edge bg-subtle px-4 text-[0.8125rem] font-semibold text-muted" type="submit" name="intent" value="welcome-reset">Վերադարձնել նախնականը</button>
               </div>
             </Form>
             <div className="flex flex-wrap gap-2">
@@ -271,10 +276,10 @@ export default function Admin({ loaderData, actionData }: Route.ComponentProps) 
                   <input type="hidden" name="intent" value="welcome-post" />
                   <button className={primaryButton} type="submit">Հրապարակել գլխավոր խմբում</button>
                 </Form>
-              ) : <span className="self-center text-[12.5px] text-faint">Գլխավոր խմբում հրապարակել կարելի է միայն apostolic.am-ից։</span>}
+              ) : <span className="self-center text-[0.7812rem] text-faint">Գլխավոր խմբում հրապարակել կարելի է միայն apostolic.am-ից։</span>}
             </div>
             {welcome ? (
-              <p className={`m-0 text-[13px] ${welcome.startsWith("failed") ? "text-danger" : "text-[rgb(52_130_74)]"}`} role="status">
+              <p className={`m-0 text-[0.8125rem] ${welcome.startsWith("failed") ? "text-danger" : "text-[rgb(52_130_74)]"}`} role="status">
                 {welcome === "posted" ? "✓ Հրապարակվեց և ամրացվեց գլխավոր խմբում։" : welcome === "previewed" ? "✓ Նախադիտումը ուղարկվեց Support խումբ։" : welcome === "saved" ? "✓ Տեքստը պահված է։ Հիմա սեղմեք «Նախադիտում»։" : `Չհաջողվեց. ${welcome.slice(7) || "բոտը խմբում ադմին չէ՞"}`}
               </p>
             ) : null}
@@ -282,18 +287,18 @@ export default function Admin({ loaderData, actionData }: Route.ComponentProps) 
         ) : null}
 
         <section className={panelSection + " grid gap-3"}>
-          <h2 className="m-0 flex items-center gap-2 text-[17px]"><ShieldCheck aria-hidden="true" size={19} className="text-gold" /> Հրապարակողներ</h2>
-          <p className="m-0 text-[13px] leading-[1.6] text-muted">
+          <h2 className="m-0 flex items-center gap-2 text-[1.0625rem]"><ShieldCheck aria-hidden="true" size={19} className="text-gold" /> Հրապարակողներ</h2>
+          <p className="m-0 text-[0.8125rem] leading-[1.6] text-muted">
             Կայքում հայտնվում են միայն այս մարդկանց գրառումները։ Telegram խմբի ադմինները ավելանում են ավտոմատ։
             Ուրիշին թույլ տալու համար գրիր նրա Telegram ID-ն կամ ընտրիր ներքևի ցուցակից։ Փոփոխությունը կայքում երևում է մի քանի րոպեում։
           </p>
-          {publishers.length === 0 ? <p className="m-0 text-[13px] text-faint">Դեռ ոչ ոք։ Առաջին համաժամեցումից հետո խմբի ադմինները կհայտնվեն այստեղ։</p> : (
+          {publishers.length === 0 ? <p className="m-0 text-[0.8125rem] text-faint">Դեռ ոչ ոք։ Առաջին համաժամեցումից հետո խմբի ադմինները կհայտնվեն այստեղ։</p> : (
             <ul className="m-0 grid list-none gap-2 p-0">
               {publishers.map((publisher) => (
                 <li className={row} key={publisher.telegramUserId}>
                   <span className="grid gap-0.5">
-                    <strong className="text-[13px]">{publisher.displayName || publisher.telegramUserId}</strong>
-                    <span className="text-[11px] text-faint">
+                    <strong className="text-[0.8125rem]">{publisher.displayName || publisher.telegramUserId}</strong>
+                    <span className="text-[0.6875rem] text-faint">
                       {publisher.username ? `@${publisher.username} · ` : ""}ID {publisher.telegramUserId} · {publisher.status === "blocked" ? "արգելված" : publisher.source === "telegram_admin" ? "Telegram ադմին" : "թույլատրված"}
                     </span>
                   </span>
@@ -316,15 +321,15 @@ export default function Admin({ loaderData, actionData }: Route.ComponentProps) 
         </section>
 
         <section className={panelSection + " grid gap-3"}>
-          <h2 className="m-0 flex items-center gap-2 text-[17px]"><Users aria-hidden="true" size={19} className="text-gold" /> Թաքցված հեղինակներ</h2>
-          <p className="m-0 text-[13px] leading-[1.6] text-muted">Այս մարդիկ գրել են խմբում, բայց նրանց գրառումները կայքում չեն երևում։</p>
-          {withheld.length === 0 ? <p className="m-0 text-[13px] text-faint">Թաքցված գրառումներ չկան։</p> : (
+          <h2 className="m-0 flex items-center gap-2 text-[1.0625rem]"><Users aria-hidden="true" size={19} className="text-gold" /> Թաքցված հեղինակներ</h2>
+          <p className="m-0 text-[0.8125rem] leading-[1.6] text-muted">Այս մարդիկ գրել են խմբում, բայց նրանց գրառումները կայքում չեն երևում։</p>
+          {withheld.length === 0 ? <p className="m-0 text-[0.8125rem] text-faint">Թաքցված գրառումներ չկան։</p> : (
             <ul className="m-0 grid list-none gap-2 p-0">
               {withheld.map((author) => (
                 <li className={row} key={author.telegramUserId}>
                   <span className="grid gap-0.5">
-                    <strong className="text-[13px]">{author.displayName || author.telegramUserId}</strong>
-                    <span className="text-[11px] text-faint">ID {author.telegramUserId} · {author.withheldCount} թաքցված գրառում{author.lastPostAt ? ` · վերջինը՝ ${formatArmenianDate(author.lastPostAt)}` : ""}</span>
+                    <strong className="text-[0.8125rem]">{author.displayName || author.telegramUserId}</strong>
+                    <span className="text-[0.6875rem] text-faint">ID {author.telegramUserId} · {author.withheldCount} թաքցված գրառում{author.lastPostAt ? ` · վերջինը՝ ${formatArmenianDate(author.lastPostAt)}` : ""}</span>
                   </span>
                   <ActionButton intent="publisher-allow" telegramUserId={author.telegramUserId} displayName={author.displayName}><Check aria-hidden="true" size={14} /> Թույլատրել</ActionButton>
                 </li>
@@ -334,8 +339,8 @@ export default function Admin({ loaderData, actionData }: Route.ComponentProps) 
         </section>
 
         <section id="admins" className={panelSection + " grid gap-3"}>
-          <h2 className="m-0 flex items-center gap-2 text-[17px]"><Crown aria-hidden="true" size={19} className="text-gold" /> Կայքի ադմիններ</h2>
-          <p className="m-0 text-[13px] leading-[1.6] text-muted">
+          <h2 className="m-0 flex items-center gap-2 text-[1.0625rem]"><Crown aria-hidden="true" size={19} className="text-gold" /> Կայքի ադմիններ</h2>
+          <p className="m-0 text-[0.8125rem] leading-[1.6] text-muted">
             Այս էջը տեսնում է միայն գլխավոր ադմինը։ Մյուս ադմինները կարող են միայն այն, ինչ նշել եք «Իրավունքներ»-ում։ Ցուցակում են միայն նրանք, ովքեր գոնե մեկ անգամ մտել են կայք։
           </p>
           <ul className="m-0 grid list-none gap-2 p-0">
@@ -344,9 +349,9 @@ export default function Admin({ loaderData, actionData }: Route.ComponentProps) 
               return (
               <li className={row} key={user.id}>
                 <span className="grid min-w-0 gap-0.5">
-                  <strong className="text-[13px]">{user.displayName}{user.role === "admin" ? (user.owner ? " · 👑 գլխավոր ադմին" : " · ադմին") : ""}</strong>
-                  <span className="text-[11px] text-faint">{user.username ? `@${user.username} · ` : ""}ID {user.telegramId}</span>
-                  {user.role === "admin" && !user.owner ? <span className="text-[11.5px] text-muted">{rights.length ? rights.map((id) => ADMIN_PERMISSIONS[id].split("՝")[0].split(" (")[0]).join(" · ") : "Իրավունքներ դեռ չկան"}</span> : null}
+                  <strong className="text-[0.8125rem]">{user.displayName}{user.role === "admin" ? (user.owner ? " · 👑 գլխավոր ադմին" : " · ադմին") : ""}</strong>
+                  <span className="text-[0.6875rem] text-faint">{user.username ? `@${user.username} · ` : ""}ID {user.telegramId}</span>
+                  {user.role === "admin" && !user.owner ? <span className="text-[0.7188rem] text-muted">{rights.length ? rights.map((id) => ADMIN_PERMISSIONS[id].split("՝")[0].split(" (")[0]).join(" · ") : "Իրավունքներ դեռ չկան"}</span> : null}
                 </span>
                 {user.role === "admin" ? (
                   <span className="flex flex-wrap gap-1.5">
@@ -366,10 +371,10 @@ export default function Admin({ loaderData, actionData }: Route.ComponentProps) 
 
         {sync ? (
           <section className={panelSection + " grid gap-2"}>
-            <h2 className="m-0 flex items-center gap-2 text-[17px]"><Activity aria-hidden="true" size={19} className="text-gold" /> Համաժամեցում</h2>
-            <p className="m-0 text-[13px] text-muted">Կայքում՝ {sync.readyMaterials} նյութ{sync.pendingFailures > 0 ? ` · ${sync.pendingFailures} չստացված ֆայլ` : ""}</p>
+            <h2 className="m-0 flex items-center gap-2 text-[1.0625rem]"><Activity aria-hidden="true" size={19} className="text-gold" /> Համաժամեցում</h2>
+            <p className="m-0 text-[0.8125rem] text-muted">Կայքում՝ {sync.readyMaterials} նյութ{sync.pendingFailures > 0 ? ` · ${sync.pendingFailures} չստացված ֆայլ` : ""}</p>
             {sync.lastRun ? (
-              <p className="m-0 text-[13px] text-muted">
+              <p className="m-0 text-[0.8125rem] text-muted">
                 Վերջին համաժամեցումը՝ {formatYerevanDateTime(sync.lastRun.startedAt)} · {sync.lastRun.status === "complete" ? "հաջող" : sync.lastRun.status === "running" ? "ընթացքում" : "սխալներով"}
               </p>
             ) : null}
@@ -385,9 +390,9 @@ const PLATFORM_NAMES: Record<Platform, string> = { ios: "iPhone / iPad", android
 function Stat({ label, value, note }: { label: string; value: number; note?: string }) {
   return (
     <div className="grid gap-0.5 rounded-button border border-edge bg-subtle px-3 py-2.5">
-      <span className="text-[11.5px] text-muted">{label}</span>
-      <strong className="text-[22px] leading-tight text-ink tabular-nums">{value}</strong>
-      {note ? <span className="text-[11px] text-faint">{note}</span> : null}
+      <span className="text-[0.7188rem] text-muted">{label}</span>
+      <strong className="text-[1.375rem] leading-tight text-ink tabular-nums">{value}</strong>
+      {note ? <span className="text-[0.6875rem] text-faint">{note}</span> : null}
     </div>
   );
 }
@@ -398,8 +403,8 @@ function SiteStats({ stats }: { stats: NonNullable<Route.ComponentProps["loaderD
   return (
     <section className={panelSection + " grid gap-4"}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="m-0 flex items-center gap-2 text-[17px]"><Users aria-hidden="true" size={19} className="text-gold" /> Օգտատերեր</h2>
-        <Link className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[rgb(217_181_111/40%)] px-3.5 text-[12.5px] font-bold text-gold-bright no-underline" to="/admin/people">Բոլորը, որոնում, Excel →</Link>
+        <h2 className="m-0 flex items-center gap-2 text-[1.0625rem]"><Users aria-hidden="true" size={19} className="text-gold" /> Օգտատերեր</h2>
+        <Link className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[rgb(217_181_111/40%)] px-3.5 text-[0.7812rem] font-bold text-gold-bright no-underline" to="/admin/people">Բոլորը, որոնում, Excel →</Link>
       </div>
       <div className="grid grid-cols-2 gap-2 min-[620px]:grid-cols-4">
         <Stat label="Գրանցված" value={stats.accounts.total} note={`+${stats.accounts.week} այս շաբաթ`} />
@@ -411,11 +416,11 @@ function SiteStats({ stats }: { stats: NonNullable<Route.ComponentProps["loaderD
       {stats.real ? <RealVisitors stats={stats.real} /> : null}
 
       <div className="grid gap-2">
-        <h3 className="m-0 flex items-center gap-2 text-[14px]"><MonitorSmartphone aria-hidden="true" size={16} className="text-gold" /> Սարքեր</h3>
-        {deviceTotal === 0 ? <p className="m-0 text-[12.5px] text-faint">Դեռ տվյալ չկա։</p> : (
+        <h3 className="m-0 flex items-center gap-2 text-[0.875rem]"><MonitorSmartphone aria-hidden="true" size={16} className="text-gold" /> Սարքեր</h3>
+        {deviceTotal === 0 ? <p className="m-0 text-[0.7812rem] text-faint">Դեռ տվյալ չկա։</p> : (
           <ul className="m-0 grid list-none gap-1.5 p-0">
             {stats.devices.map((row) => (
-              <li key={row.platform} className="grid grid-cols-[110px_1fr_auto] items-center gap-2.5 text-[12.5px]">
+              <li key={row.platform} className="grid grid-cols-[110px_1fr_auto] items-center gap-2.5 text-[0.7812rem]">
                 <span className="text-ink">{PLATFORM_NAMES[row.platform]}</span>
                 <span className="h-2.5 overflow-hidden rounded-full bg-subtle"><span className="block h-full rounded-full bg-[linear-gradient(90deg,#b07d2e,#e2c27e)]" style={{ width: `${Math.max(3, (row.count / deviceTotal) * 100)}%` }} /></span>
                 <span className="tabular-nums text-muted">{row.count} · {Math.round((row.count / deviceTotal) * 100)}%{row.telegram ? ` · ${row.telegram} Telegram-ում` : ""}</span>

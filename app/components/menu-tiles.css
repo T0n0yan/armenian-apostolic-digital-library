@@ -1,0 +1,20 @@
+/* Մենյուի սալիկների գույնը app.css-ից է (.menu-tile), ինչպես պռոդում, առանց ապակու (տիրոջ որոշում, 2026-12-27)։ Այստեղ՝ միայն դասավորությունը */
+
+/* Քանի դեռ մարդը «Կարգեր և վարքեր»-ը չի բացել, այն առաջինն է, հետո՝ իր տեղում, վերջում (boot-script.ts, new-sections.ts) */
+:root[data-church-new] .church-first { order: -1; animation-delay: 380ms !important; }
+
+/* Մեծ տառաչափ. սյուները պակասում են, երբ բառերն այլևս չեն տեղավորվում (rem-ը մեծանում է տառաչափի հետ) */
+.menu-view { container-type: inline-size; }
+.menu-sections { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .375rem; }
+@container (width < 18.8rem) { .menu-sections { grid-template-columns: minmax(0, 1fr); } }
+@container (width < 17.5rem) { .menu-quick.has-four { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Կարգավորումների կոճակները. չորսը կողք կողքի չտեղավորվելիս՝ 2×2, ընտրվածի ֆոնը՝ հենց կոճակինն է */
+.choice-box { container-type: inline-size; }
+@container (width < 17.6rem) {
+  .choice.is-four { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .choice.is-four .tab-glider { display: none; }
+  .choice.is-four [aria-checked="true"] { background: var(--tile-bg-hover); box-shadow: 0 1px 3px rgb(40 20 40 / 12%); }
+}
+
+/* Ինչ է անում այս ֆայլը. մենյուի ու կարգավորումների տեսքը և գլխավորի քարտերի հերթականությունը. միացնում են home.tsx-ը, site-nav.tsx-ը, settings-panel.tsx-ը։ */

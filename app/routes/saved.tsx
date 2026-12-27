@@ -37,6 +37,7 @@ import { NotesPanel } from "../components/notes-panel";
 import { parseMaterialId } from "../../shared/telegram-bridge-contract";
 import { useSavedMaterials } from "../hooks/use-saved-materials";
 import { RouteErrorPage } from "../components/error-page";
+import { onSummaryClick } from "../utils/smooth-details";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -151,14 +152,14 @@ const SavedGroup = memo(function SavedGroup({ group, open, query }: {
 
   return (
     <details className="group overflow-hidden paper-panel animate-rise-in" open={open}>
-      <summary className="grid min-h-[66px] cursor-pointer list-none grid-cols-[34px_minmax(0,1fr)_auto_20px] items-center gap-2.5 px-[13px] py-[11px] outline-none focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-[rgb(217_181_111/42%)]">
+      <summary onClick={onSummaryClick} className="paper-row grid min-h-[66px] cursor-pointer list-none grid-cols-[34px_minmax(0,1fr)_auto_20px] items-center gap-2.5 px-[13px] py-[11px] outline-none focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-[rgb(217_181_111/42%)]">
         <CategoryIcon categoryId={group.categoryId} categoryName={group.categoryName} size={20} strokeWidth={1.8} />
         <span className="grid gap-0.5">
-          <strong className="text-[13px]">{group.categoryName}</strong>
-          <small className="text-[11px] text-faint">{materials.length} պահված նյութ</small>
+          <strong className="text-[0.8125rem]">{group.categoryName}</strong>
+          <small className="text-[0.6875rem] text-faint">{materials.length} պահված նյութ</small>
         </span>
-        <span className="grid h-8 min-w-8 place-items-center rounded-full border border-edge px-2 text-[12px] text-gold-bright tabular-nums">{materials.length}</span>
-        <ChevronDown className="text-gold transition-transform duration-[180ms] group-open:rotate-180" aria-hidden="true" size={18} />
+        <span className="grid h-8 min-w-8 place-items-center rounded-full border border-edge px-2 text-[0.75rem] text-gold-bright tabular-nums">{materials.length}</span>
+        <ChevronDown className="disclosure-chevron" aria-hidden="true" size={18} />
       </summary>
       <ol className="m-0 grid list-none gap-2.5 px-[9px] pb-[9px]">
         {materials.map((material) => (
@@ -206,10 +207,10 @@ function CornerTabs({ tab, onChoose, notes, saved }: { tab: CornerTab; onChoose:
         style={{ transform: `translateX(calc(${CORNER_TABS.findIndex((item) => item.id === tab)} * (100% + 4px)))` }} />
       {CORNER_TABS.map(({ id, label, icon: Icon }) => (
         <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => onChoose(id)}
-          className={`relative z-[1] grid min-h-[58px] cursor-pointer justify-items-center gap-0.5 rounded-button border-0 bg-transparent px-1 py-1.5 text-[12px] leading-tight font-semibold outline-none transition-colors duration-300 focus-visible:ring-3 focus-visible:ring-[rgb(217_181_111/42%)] ${tab === id ? "text-gold-bright" : "text-muted hover:text-ink"}`}>
+          className={`relative z-[1] grid min-h-[58px] cursor-pointer justify-items-center gap-0.5 rounded-button border-0 bg-transparent px-1 py-1.5 text-[0.75rem] leading-tight font-semibold outline-none transition-colors duration-300 focus-visible:ring-3 focus-visible:ring-[rgb(217_181_111/42%)] ${tab === id ? "text-gold-bright" : "text-muted hover:text-ink"}`}>
           <Icon aria-hidden="true" size={18} strokeWidth={1.9} />
           <span>{label}{count[id] ? <span className="ml-1 tabular-nums opacity-70">{count[id]}</span> : null}</span>
-          {id === "notes" && questions ? <span className="absolute top-1 right-1.5 rounded-full bg-[rgb(120_165_230/22%)] px-1.5 text-[10.5px] font-bold text-[rgb(70_120_200)]">❓ {questions}</span> : null}
+          {id === "notes" && questions ? <span className="absolute top-1 right-1.5 rounded-full bg-[rgb(120_165_230/22%)] px-1.5 text-[0.6562rem] font-bold text-[rgb(70_120_200)]">❓ {questions}</span> : null}
         </button>
       ))}
     </div>
@@ -254,37 +255,37 @@ export default function Saved({ loaderData }: Route.ComponentProps) {
         // Sign-in: a centred card whose buttons keep a phone's width on wide screens too.
         <section className="paper-panel grid justify-items-center gap-3 px-5 py-7 text-center min-[560px]:px-10 min-[560px]:py-9">
           <span className="grid size-12 place-items-center rounded-full border border-[rgb(217_181_111/30%)] bg-[rgb(217_181_111/10%)] text-gold-bright"><Bookmark aria-hidden="true" size={24} strokeWidth={1.7} /></span>
-          <h2 className="m-0 max-w-[420px] font-noto text-[17px] leading-snug text-ink">{loaderData.authStatus === "invalid" ? "Մուտքը դադարել է" : "Մուտք «Իմ անկյունը»"}</h2>
-          <p className="m-0 max-w-[420px] text-[13px] leading-[1.6] text-muted">{loaderData.authStatus === "invalid"
+          <h2 className="m-0 max-w-[420px] font-noto text-[1.0625rem] leading-snug text-ink">{loaderData.authStatus === "invalid" ? "Մուտքը դադարել է" : "Մուտք «Իմ անկյունը»"}</h2>
+          <p className="m-0 max-w-[420px] text-[0.8125rem] leading-[1.6] text-muted">{loaderData.authStatus === "invalid"
             // «Ելք բոլոր սարքերից» կամ ժամկետը. նույն կոճակներով նորից մտնել (Mini App-ում մուտքը նորից ավտոմատ է)։
             ? "Դուք դուրս եք եկել (օր.՝ «Ելք բոլոր սարքերից»), կամ մուտքի ժամկետն ավարտվել է։ Մտեք նորից։"
             : loaderData.authStatus === "unavailable"
               ? "Telegram նույնականացումը այս միջավայրում կազմաձևված չէ։"
               : "Մտիր, որ պահես նյութեր և համարներ, գրես նշումներ և դնես հիշեցումներ։ Telegram Mini App-ում մուտքն ավտոմատ է։"}</p>
-          {loaderData.signInFailed ? <p className="m-0 text-[12.5px] text-[#b4472f]" role="alert">Google-ով մուտքը չհաջողվեց։ Փորձիր նորից։</p> : null}
+          {loaderData.signInFailed ? <p className="m-0 text-[0.7812rem] text-[#b4472f]" role="alert">Google-ով մուտքը չհաջողվեց։ Փորձիր նորից։</p> : null}
           {loaderData.authStatus === "guest" || loaderData.authStatus === "invalid" ? (
             <div className="mt-1 grid w-full max-w-[320px] gap-2">
               {loaderData.googleAvailable ? (
-                <a className="flex min-h-12 w-full items-center justify-center gap-3 menu-tile rounded-button px-3.5 text-[14px] font-semibold text-ink no-underline shadow-card" href="/auth/google?return=/saved">
+                <a className="flex min-h-12 w-full items-center justify-center gap-3 menu-tile rounded-button px-3.5 text-[0.875rem] font-semibold text-ink no-underline shadow-card" href="/auth/google?return=/saved">
                   <svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
                   Մուտք Google-ով
                 </a>
               ) : null}
               {/* Telegram's own sign-in page; the same account as in the Mini App. */}
-              <a className="flex min-h-12 w-full items-center justify-center gap-3 menu-tile rounded-button px-3.5 text-[14px] font-semibold text-ink no-underline shadow-card" href="/auth/telegram/start?return=/saved">
+              <a className="flex min-h-12 w-full items-center justify-center gap-3 menu-tile rounded-button px-3.5 text-[0.875rem] font-semibold text-ink no-underline shadow-card" href="/auth/telegram/start?return=/saved">
                   <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#2AABEE" /><path fill="#fff" d="M5.4 11.8l11.6-4.5c.54-.2 1 .13.83.94l-1.98 9.3c-.15.66-.54.82-1.1.51l-3-2.22-1.45 1.4c-.16.16-.3.3-.6.3l.21-3.05 5.56-5.02c.24-.21-.05-.33-.38-.12l-6.87 4.33-2.96-.92c-.64-.2-.66-.64.14-.95z" /></svg>
                   Մուտք Telegram-ով
               </a>
-              {!loaderData.googleAvailable ? <span className="text-[11.5px] text-faint">Google-ով մուտքը շուտով կմիանա։</span> : null}
+              {!loaderData.googleAvailable ? <span className="text-[0.7188rem] text-faint">Google-ով մուտքը շուտով կմիանա։</span> : null}
               <Link className="min-h-11 inline-flex items-center justify-center text-sm text-gold-bright" to="/">Չեղարկել և վերադառնալ գրադարան</Link>
-              <Link className="mt-1 justify-self-center text-[11.5px] text-faint underline" to="/privacy">Գաղտնիության քաղաքականություն</Link>
+              <Link className="mt-1 justify-self-center text-[0.7188rem] text-faint underline" to="/privacy">Գաղտնիության քաղաքականություն</Link>
             </div>
           ) : null}
         </section>
       ) : (
         <section className="grid gap-3" aria-labelledby="saved-title">
           <CornerTabs tab={tab} onChoose={chooseTab} notes={"notes" in loaderData ? loaderData.notes.highlights : []} saved={loaderData.total} />
-          {TAB_HINTS[tab] ? <p className="m-0 -mt-1 px-1 text-[12.5px] leading-snug text-faint">{TAB_HINTS[tab]}</p> : null}
+          {TAB_HINTS[tab] ? <p className="m-0 -mt-1 px-1 text-[0.7812rem] leading-snug text-faint">{TAB_HINTS[tab]}</p> : null}
 
           {tab === "reading" ? (
             <>
@@ -304,12 +305,12 @@ export default function Saved({ loaderData }: Route.ComponentProps) {
           {loaderData.total === 0 && !loaderData.query ? (
             <EmptyState icon={<Bookmark aria-hidden="true" size={28} strokeWidth={1.6} />} title="Դեռ ոչինչ չես պահել">
               <p>Նյութի կողքի նշանը սեղմիր, և այն կհայտնվի այստեղ։</p>
-              <Link className="mt-[7px] inline-flex items-center gap-1.5 rounded-control border border-[rgb(217_181_111/24%)] bg-[rgb(217_181_111/8%)] px-3 py-[9px] text-[12px] font-[720] text-gold-bright no-underline" to="/search">
+              <Link className="mt-[7px] inline-flex items-center gap-1.5 rounded-control border border-[rgb(217_181_111/24%)] bg-[rgb(217_181_111/8%)] px-3 py-[9px] text-[0.75rem] font-[720] text-gold-bright no-underline" to="/search">
                 <Search aria-hidden="true" size={17} /> Գտնել նյութ
               </Link>
             </EmptyState>
           ) : loaderData.groups.length === 0 ? (
-            <div className="grid grid-cols-[44px_minmax(0,1fr)] items-center gap-x-[13px] gap-y-[11px] paper-panel p-4 text-muted [&>a]:col-start-2 [&>a]:w-fit [&>a]:text-[12px] [&>a]:font-[740] [&>a]:text-gold-bright [&>a]:no-underline [&_h2]:m-0 [&_h2]:text-[15px] [&_h2]:leading-[1.45] [&_h2]:text-ink [&_p]:m-0 [&_p]:text-[12px] [&_p]:leading-[1.5]">
+            <div className="grid grid-cols-[44px_minmax(0,1fr)] items-center gap-x-[13px] gap-y-[11px] paper-panel p-4 text-muted [&>a]:col-start-2 [&>a]:w-fit [&>a]:text-[0.75rem] [&>a]:font-[740] [&>a]:text-gold-bright [&>a]:no-underline [&_h2]:m-0 [&_h2]:text-[0.9375rem] [&_h2]:leading-[1.45] [&_h2]:text-ink [&_p]:m-0 [&_p]:text-[0.75rem] [&_p]:leading-[1.5]">
               <span className="grid size-11 place-items-center rounded-button border border-[rgb(217_181_111/22%)] bg-[rgb(217_181_111/8%)] text-gold-bright" aria-hidden="true">
                 <Search size={22} strokeWidth={1.7} />
               </span>
@@ -336,10 +337,10 @@ export default function Saved({ loaderData }: Route.ComponentProps) {
           {loaderData.user?.source === "google" ? (
             // Joining moves this account's saved items to the Telegram account, so the Mini App shows them too.
             <div className="mt-4 grid gap-2 border-t border-edge px-1 pt-4">
-              <a className="flex min-h-11 items-center justify-center gap-2 rounded-button border border-edge bg-subtle px-3 text-[13px] font-bold text-ink no-underline" href="/auth/telegram/start?return=/saved">
+              <a className="flex min-h-11 items-center justify-center gap-2 rounded-button border border-edge bg-subtle px-3 text-[0.8125rem] font-bold text-ink no-underline" href="/auth/telegram/start?return=/saved">
                 Կապել Telegram հաշիվս
               </a>
-              <p className="m-0 text-[11.5px] leading-snug text-faint">Կապելուց հետո պահածներդ, նշումներդ և հիշեցումներդ նույնը կլինեն թե՛ կայքում, թե՛ Telegram-ի Mini App-ում։</p>
+              <p className="m-0 text-[0.7188rem] leading-snug text-faint">Կապելուց հետո պահածներդ, նշումներդ և հիշեցումներդ նույնը կլինեն թե՛ կայքում, թե՛ Telegram-ի Mini App-ում։</p>
             </div>
           ) : null}
         </section>

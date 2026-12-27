@@ -1,6 +1,6 @@
 import type { TelegramUserIdentity } from "../auth/telegram-user.server";
 import { readSubmission, resolvePlaceRegion, teamSummary } from "./place-intake.server";
-import { notifyPlacesTeam } from "./telegram-bot-replies.server";
+import { notifyTeam } from "./telegram-bot-replies.server";
 import { OPEN_LIMIT, PENDING_PHOTOS, pendingFolder, PHOTO_TYPES, WEB_PHOTO_LIMIT, type WebPlace } from "../utils/place-web-form";
 import { sniffImageType } from "../utils/image-magic";
 
@@ -55,7 +55,7 @@ export async function createWebPlace(db: D1Database, bucket: R2Bucket, user: Tel
   const row = await readSubmission(db, inserted.id);
   if (row) {
     const from = `${placeId ? `✏️ Լրացում քարտեզում եղած տեղի համար (${placeId})` : "📍 Սրբավայր կայքից"} · ${user.displayName}${user.username ? ` · @${user.username}` : ""} · ${user.source === "google" ? "Google" : "Telegram"}`;
-    await notifyPlacesTeam(`${from}\n\n${teamSummary(row, 400)}${keys.length ? `\n📷 Նկարներ՝ ${keys.length}` : ""}\n\nԴիտել և հաստատել՝ /admin/places`).catch(() => false);
+    await notifyTeam(`${from}\n\n${teamSummary(row, 400)}${keys.length ? `\n📷 Նկարներ՝ ${keys.length}` : ""}\n\nԴիտել և հաստատել՝ /admin/places`, "places").catch(() => false);
   }
   return { id: inserted.id };
 }

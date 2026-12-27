@@ -7,6 +7,8 @@ export const BOOT_SCRIPT = `(() => {
   try {
     const root = document.documentElement;
     try { if (sessionStorage.getItem("library-loader-seen-v4") === "1" || localStorage.getItem("library-loader-day") === new Date(Date.now() + 144e5).toISOString().slice(0, 10)) root.dataset.introSeen = "true"; } catch {}
+    // «Կարգեր և վարքեր»-ը գլխավորում առաջինն է, մինչև մարդը բացի այն (new-sections.ts, menu-tiles.css)։
+    try { if (new Date() < new Date(2027, 1, 1) && !(localStorage.getItem("library-new-seen") || "").includes('"/church"')) root.dataset.churchNew = "true"; } catch {}
     // Մոմի ներածությունը սեղմելով փակվում է նաև մինչև JavaScript-ի բեռնվելը (candle-loader.tsx)։
     document.addEventListener("click", (event) => {
       const target = event.target;
@@ -51,7 +53,7 @@ export const BOOT_SCRIPT = `(() => {
       if (!root.dataset.motion) root.dataset.motion = matchMedia("(prefers-reduced-motion: reduce)").matches || (navigator.connection && navigator.connection.saveData) ? "reduced" : "full";
       const size = localStorage.getItem("library-text-size-v1");
       const legacy = size === "large" ? 18 : size === "xlarge" ? 20 : Number(size);
-      if (size && legacy >= 12 && legacy <= 20) textSize = Math.round(legacy);
+      if (size && legacy >= 12 && legacy <= 22) textSize = Math.round(legacy);
     } catch {}
     // 3D-ի մակարդակը (graphics-tier.ts). off՝ 3D չկա կամ նախկինում ընդհատվել է, lite՝ թույլ սարք, full՝ լրիվ։
     try {
@@ -68,6 +70,7 @@ export const BOOT_SCRIPT = `(() => {
     root.dataset.themePreference = preference;
     root.dataset.theme = theme;
     root.style.setProperty("--reading-size", textSize + "px");
+    root.style.setProperty("--ui-scale", String(textSize / 16));
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#100817" : "#f4ead6");
   } catch {}
 })();`;

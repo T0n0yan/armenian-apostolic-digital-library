@@ -1,4 +1,5 @@
 import { contentVersion } from "../../app/data/content-version.server";
+import { CHURCH_JSON, CHURCH_ROUTE } from "./church-pages";
 import { editorEnabled } from "../../app/data/patarag-book.server";
 import { CONTENT_VERSION_KEY } from "../../app/data/site-refresh.server";
 
@@ -15,7 +16,7 @@ export function isPublicRouteData(url: URL) {
   const routes = url.searchParams.get("_routes");
   // Պատարագամատույցը ընթերցողին նույնն է. միայն որտեղ խմբագրիչը միացված է (staging), տերը այլ տարբերակ է տեսնում
   if (routes === "routes/patarag") return !editorEnabled();
-  return Boolean(routes) && routes!.split(",").every((id) => PUBLIC_DATA_ROUTES.has(id));
+  return Boolean(routes) && routes!.split(",").every((id) => PUBLIC_DATA_ROUTES.has(id) || id === CHURCH_ROUTE);
 }
 
 export function hasCredentials(request: Request) {
@@ -23,7 +24,7 @@ export function hasCredentials(request: Request) {
 }
 
 /** These JSON endpoints carry no per-user data, so signed-in Mini App users share their cache too. */
-export const SHARED_JSON = new Set(["/api/glossary", "/api/places-search", "/api/search-page", "/api/search-suggestions", "/api/search-index"]);
+export const SHARED_JSON = new Set(["/api/glossary", "/api/places-search", "/api/search-page", "/api/search-suggestions", "/api/search-index", ...CHURCH_JSON]);
 /**
  * Բովանդակության տարբերակը՝ Cloudflare-ի տեղական cache-ից (15 վ)։ Առանց սրա cache-ից տրվող ամեն էջ
  * նախ գնում էր D1 բազա (150–250 մվ). հիմա բազային հարցնում է 15 վայրկյանը մեկ անգամ։

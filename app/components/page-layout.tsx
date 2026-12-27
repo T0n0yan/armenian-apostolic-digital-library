@@ -2,6 +2,7 @@ import {useEffect, useRef, useState, type ReactNode} from "react";
 import {ArrowLeft, Search} from "lucide-react";
 import {Link} from "react-router";
 
+import {BackLink} from "./back-link";
 import {paperPanel} from "./ui-styles";
 import {PageFind} from "./page-find";
 import { preloadTrchnatar } from "../utils/trchnatar";
@@ -36,8 +37,8 @@ export function EmptyState({children, icon, title}: EmptyStateProps) {
     return (<section
         className={`${paperPanel} grid justify-items-start gap-[9px] p-[22px] text-muted min-[560px]:p-[30px] min-[960px]:p-[38px]`}>
         {icon}
-        {title ? <h2 className="m-0 text-[16px] leading-[24px] text-ink">{title}</h2> : null}
-        <div className="text-[13px] leading-[20px] [&>p]:m-0">{children}</div>
+        {title ? <h2 className="m-0 text-[1rem] leading-[1.5rem] text-ink">{title}</h2> : null}
+        <div className="text-[0.8125rem] leading-[1.25rem] [&>p]:m-0">{children}</div>
     </section>);
 }
 
@@ -48,7 +49,7 @@ export function RouteErrorState({
     return (<EmptyState title={title}>
         <p>{description}</p>
         <button
-            className="mt-3 min-h-11 cursor-pointer rounded-control border border-[rgb(217_181_111/24%)] bg-[rgb(217_181_111/9%)] px-4 text-[12px] font-bold text-gold-bright"
+            className="mt-3 min-h-11 cursor-pointer rounded-control border border-[rgb(217_181_111/24%)] bg-[rgb(217_181_111/9%)] px-4 text-[0.75rem] font-bold text-gold-bright"
             type="button"
             onClick={() => window.location.reload()}
         >
@@ -60,11 +61,11 @@ export function RouteErrorState({
 /** Բոլոր էջերի սյունակը նույնն է (1180px, կողքերից 14 / 24 / 32px), որ էջից էջ անցնելիս ոչինչ չտեղաշարժվի (docs/DESIGN.md)։ */
 export function PageShell({children}: PageShellProps) {
     return (<main
-        className="relative mx-auto flex min-h-svh w-full flex-col max-w-[1180px] pt-[calc(var(--tg-inset-top,0px)+12px)] pr-[calc(var(--tg-inset-right,0px)+14px)] pb-[calc(var(--tg-inset-bottom,0px)+88px)] pl-[calc(var(--tg-inset-left,0px)+14px)] min-[560px]:pt-[calc(var(--tg-inset-top,0px)+20px)] min-[560px]:pr-[calc(var(--tg-inset-right,0px)+24px)] min-[560px]:pb-[calc(var(--tg-inset-bottom,0px)+28px)] min-[560px]:pl-[calc(var(--tg-inset-left,0px)+24px)] min-[960px]:pr-[calc(var(--tg-inset-right,0px)+32px)] min-[960px]:pb-[calc(var(--tg-inset-bottom,0px)+28px)] min-[960px]:pl-[calc(var(--tg-inset-left,0px)+32px)] min-[1440px]:pt-[calc(var(--tg-inset-top,0px)+26px)]"
+        className="relative mx-auto flex min-h-svh w-full flex-col max-w-[1180px] pt-[calc(var(--tg-inset-top,0px)+12px)] pr-[calc(var(--tg-inset-right,0px)+14px)] pb-[calc(var(--tg-inset-bottom,0px)+var(--fab-space))] pl-[calc(var(--tg-inset-left,0px)+14px)] min-[560px]:pt-[calc(var(--tg-inset-top,0px)+20px)] min-[560px]:pr-[calc(var(--tg-inset-right,0px)+24px)]  min-[560px]:pl-[calc(var(--tg-inset-left,0px)+24px)] min-[960px]:pr-[calc(var(--tg-inset-right,0px)+32px)]  min-[960px]:pl-[calc(var(--tg-inset-left,0px)+32px)] min-[1440px]:pt-[calc(var(--tg-inset-top,0px)+26px)]"
     >
         {children}
         {/* A quiet line at the very bottom of the page, however short the content: it should not draw the eye. */}
-        <footer className="mt-auto grid pt-12 justify-items-center gap-1 text-center text-[12px] leading-relaxed text-muted">
+        <footer className="mt-auto grid pt-12 justify-items-center gap-1 text-center text-[0.75rem] leading-relaxed text-muted">
             <span>© {new Date().getFullYear()} Apostolic.am։ Բոլոր իրավունքները պաշտպանված են։</span>
             <nav className="flex flex-wrap items-center justify-center gap-x-2" aria-label="Կայքի մասին">
               <Link className="inline-flex min-h-8 items-center text-muted no-underline hover:underline" to="/mer-masin">Մեր մասին</Link>
@@ -115,9 +116,9 @@ export function HeaderSearchLink({onSearch}: { onSearch?: () => void }) {
 /** Long titles (whole questions, feast names) get a calmer size instead of filling the screen. */
 function titleSize(title: ReactNode) {
     const length = typeof title === "string" ? Array.from(title).length : 0;
-    if (length > 90) return "text-[18px] leading-[26px] tracking-[-0.1px] min-[560px]:text-[21px] min-[560px]:leading-[29px]";
-    if (length > 50) return "text-[20px] leading-[28px] tracking-[-0.2px] min-[560px]:text-[24px] min-[560px]:leading-[32px]";
-    return "text-[22px] leading-[30px] tracking-[-0.4px] min-[560px]:text-[28px] min-[560px]:leading-[36px] min-[960px]:text-[34px] min-[960px]:leading-[42px]";
+    if (length > 90) return "text-[1.125rem] leading-[1.625rem] tracking-[-0.1px] min-[560px]:text-[1.3125rem] min-[560px]:leading-[1.8125rem]";
+    if (length > 50) return "text-[1.25rem] leading-[1.75rem] tracking-[-0.2px] min-[560px]:text-[1.5rem] min-[560px]:leading-[2rem]";
+    return "text-[1.375rem] leading-[1.875rem] tracking-[-0.4px] min-[560px]:text-[1.75rem] min-[560px]:leading-[2.25rem] min-[960px]:text-[2.125rem] min-[960px]:leading-[2.625rem]";
 }
 
 export function PageHeader(props: PageHeaderProps) {
@@ -153,9 +154,6 @@ export function ExpandingSearch({open, onOpen, label = "Որոնում", childre
     </div>);
 }
 
-/** «← բաժին» հղումը. բաժնի էջը վերադառնում է սեղմված նյութի մոտ (use-return-anchor.ts)։ */
-const BACK_STATE = { back: true };
-
 function HeaderBar({action, backLabel, backTo, children, description, eyebrow, home = false, onSearch, search, ornate = false, showSearch = true, title}: PageHeaderProps) {
     return (<header
         className="
@@ -175,28 +173,28 @@ function HeaderBar({action, backLabel, backTo, children, description, eyebrow, h
             min-[1440px]:pt-[34px]
             ">
         {(backTo && backLabel) || (showSearch && !home) || action ? (<div className="relative flex min-h-11 w-full items-center gap-2">
-            {backTo && backLabel ? (<Link
-                className="inline-flex min-h-[30px] min-w-0 items-center gap-[7px] rounded-control px-[2px] text-[13px] font-bold text-gold-bright no-underline transition-colors hover:text-ink focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[rgb(217_181_111/42%)]"
+            {backTo && backLabel ? (<BackLink
+                className="inline-flex min-h-11 min-w-0 items-center gap-[7px] rounded-control px-[2px] text-sm font-bold text-gold-bright no-underline transition-colors hover:text-ink"
                 to={backTo}
-                state={BACK_STATE}
             >
                 <ArrowLeft aria-hidden="true" size={17} strokeWidth={2}/>
                 <span className="truncate">{backLabel}</span>
-            </Link>) : null}
+            </BackLink>) : null}
             {showSearch && !home ? (search
                 ? <ExpandingSearch open={search.open} onOpen={search.onOpen} label={search.label}>{search.field}</ExpandingSearch>
                 : <HeaderSearchLink onSearch={onSearch}/>) : null}
             {action ? <div className={`absolute top-1/2 z-20 -translate-y-1/2 ${showSearch && !home ? "right-12" : "right-0"}`}>{action}</div> : null}
         </div>) : null}
 
-        <h1 className={`w-full font-regular text-balance max-w-[860px] ${titleSize(title)}`}>
+        {/* Դատարկ վերնագիր՝ էջը իր h1-ն ինքն է նկարում (օր.՝ նկարով գլխանկար)։ */}
+        {title === "" ? null : <h1 className={`w-full font-regular text-balance max-w-[860px] ${titleSize(title)}`}>
             <PageTitle title={title} ornate={ornate}/>
-        </h1>
-        {eyebrow ? <p className="m-0 text-[8px] font-noto tracking-[1.6px] text-gold min-[960px]:text-[13px]">
+        </h1>}
+        {eyebrow ? <p className="m-0 text-[0.5rem] font-noto tracking-[1.6px] text-gold min-[960px]:text-[0.8125rem]">
             {eyebrow}
         </p> : null}
         {description && (
-            <p className="mt-[14px] mb-0 max-w-[650px] text-[15px] leading-[23px] text-muted min-[960px]:text-[16px] min-[960px]:leading-[26px]">
+            <p className="mt-[14px] mb-0 max-w-[650px] text-[0.9375rem] leading-[1.4375rem] text-muted min-[960px]:text-[1rem] min-[960px]:leading-[1.625rem]">
                 {description}
             </p>)}
         {children}

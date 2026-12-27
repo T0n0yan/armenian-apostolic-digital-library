@@ -8,7 +8,10 @@ import { Form, NavLink, useLocation, useRouteLoaderData } from "react-router";
 import type { loader as rootLoader } from "../root";
 import { CategoryIcon } from "./category-icon";
 import { MenuButton } from "./menu-button";
-import { PlacesIcon } from "./topic-icons";
+import { EtiquetteIcon, PlacesIcon } from "./topic-icons";
+import { SectionTile } from "./section-tile";
+import { placesPosition } from "../utils/section-order";
+import "./menu-tiles.css";
 import { ReminderIndicator, ReminderSheet } from "./reminder-indicator";
 import { useActiveReminders } from "../utils/reminder-store";
 import { INSTALL_REQUEST_EVENT, isInstalledApp, isTelegramMiniApp } from "./install-prompt";
@@ -51,8 +54,6 @@ const smallTileClass = "menu-tile flex min-h-[64px] cursor-pointer flex-col item
 const iconTileClass = "menu-tile grid min-h-12 cursor-pointer place-items-center rounded-control text-gold no-underline outline-none hover:text-gold-bright focus-visible:ring-3 focus-visible:ring-[rgb(217_181_111/34%)]";
 // Ամբողջ լայնությամբ սալիկ՝ պատկերակ և անուն մեկ տողում (կառավարում, մուտք)։
 const rowTileClass = "menu-tile flex min-h-12 items-center justify-center gap-2 rounded-control px-3 text-[0.8125rem] font-semibold no-underline outline-none focus-visible:ring-3 focus-visible:ring-[rgb(217_181_111/34%)]";
-// Բաժնի սալիկ մենյուում (2 սյուն)։
-const tileClass = "menu-tile relative flex min-h-[54px] items-center gap-2 rounded-control px-2 py-2 text-[0.75rem] font-semibold text-muted no-underline outline-none hover:text-ink focus-visible:ring-3 focus-visible:ring-[rgb(217_181_111/34%)]";
 
 export const SiteNav = memo(function SiteNav({ showAdminLink = false }: SiteNavProps) {
   const rootData = useRouteLoaderData<typeof rootLoader>("root");
@@ -169,6 +170,11 @@ export const SiteNav = memo(function SiteNav({ showAdminLink = false }: SiteNavP
     };
   }, [isOpen]);
 
+  const close = () => setIsOpen(false);
+  const placesAt = placesPosition(topicItems);
+  const topicTile = (topic: (typeof topicItems)[number]) => <SectionTile key={topic.id} to={sectionPath(topic)} name={topic.name} emojiId={topic.iconEmojiId} hidden={topic.status === "hidden"}
+    icon={<CategoryIcon categoryId={topic.id} categoryName={topic.name} aria-hidden="true" size={20} strokeWidth={1.8} />} open={isOpen} onPick={close} />;
+
   return (
     <>
       {/* Always mounted so it can fade out; a tap anywhere outside the menu closes it. */}
@@ -189,7 +195,7 @@ export const SiteNav = memo(function SiteNav({ showAdminLink = false }: SiteNavP
         aria-modal={isOpen || undefined}
         role={isOpen ? "dialog" : undefined}
       >
-        <div className="menu-panel mb-3 w-[min(360px,calc(100vw-24px))] overflow-hidden rounded-panel p-3" data-open={isOpen || undefined} data-closing={closing || undefined} aria-hidden={!isOpen}>
+        <div className="menu-panel mb-3 w-[min(360px,calc(100vw-24px))] overflow-hidden rounded-panel p-4" data-open={isOpen || undefined} data-closing={closing || undefined} aria-hidden={!isOpen} inert={!isOpen}>
           <div className="flex items-center justify-between px-2 pt-1 pb-2">
             {view === "settings" ? (
               <button className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border-0 bg-transparent px-1 text-[0.8125rem] font-bold text-gold-bright" type="button" onClick={() => setView("main")}>
@@ -200,11 +206,12 @@ export const SiteNav = memo(function SiteNav({ showAdminLink = false }: SiteNavP
               <X aria-hidden="true" size={18} />
             </button>
           </div>
-          {view === "settings" ? (
-            <div className="menu-view no-scrollbar rounded-card max-h-[min(72svh,660px)] overflow-y-auto overscroll-contain pr-0.5" key="settings"><SettingsPanel /></div>
+          {/* Փակ մենյուի պարունակությունը DOM-ում չկա. նրա h2-ները չեն երևում վերնագրերի ծառում h1-ից առաջ */}
+          {!isOpen && !closing ? null : view === "settings" ? (
+            <div className="menu-view no-scrollbar rounded-control max-h-[min(72svh,660px)] overflow-y-auto overscroll-contain pr-0.5" key="settings"><SettingsPanel /></div>
           ) : (
-          <div className="menu-view no-scrollbar rounded-card grid max-h-[min(72svh,660px)] gap-3 overflow-y-auto overscroll-contain pr-0.5" key="main">
-            <ul className={`m-0 grid list-none gap-1.5 p-0 ${reminderCount ? "grid-cols-4" : "grid-cols-3"}`} aria-label="Հիմնական էջեր">
+          <div className="menu-view no-scrollbar rounded-control grid grid-cols-[minmax(0,1fr)] max-h-[min(72svh,660px)] gap-3 overflow-y-auto overscroll-contain pr-0.5" key="main">
+            <ul className={`menu-quick m-0 grid list-none gap-1.5 p-0 ${reminderCount ? "has-four grid-cols-4" : "grid-cols-3"}`} aria-label="Հիմնական էջեր">
               {quickItems.map(({ to, label, icon: Icon, end }) => (
                 <li key={to}>
                   <NavLink className={({ isActive }) => `${smallTileClass} ${isActive ? "text-gold-bright" : ""}`} to={to} end={end} tabIndex={isOpen ? 0 : -1} onClick={() => setIsOpen(false)}>
@@ -226,43 +233,29 @@ export const SiteNav = memo(function SiteNav({ showAdminLink = false }: SiteNavP
 
             {topicItems.length > 0 ? (
               <section className="grid gap-1" aria-labelledby="menu-topics">
-                <h2 className="m-0 px-2 text-[0.6875rem] font-bold tracking-[1.2px] text-gold uppercase" id="menu-topics">Բաժիններ</h2>
-                <ul className="m-0 grid list-none grid-cols-2 gap-1.5 p-0">
-                  {topicItems.map((topic) => {
-                    return (
-                      <li key={topic.id}>
-                        <NavLink className={({ isActive }) => `${tileClass} ${isActive ? "text-gold-bright" : ""}`} to={sectionPath(topic)} tabIndex={isOpen ? 0 : -1} onClick={() => setIsOpen(false)}>
-                          <span className="grid size-7 shrink-0 place-items-center rounded-full border border-[rgb(217_181_111/38%)] text-gold-bright" data-telegram-emoji-id={topic.iconEmojiId ?? undefined}><CategoryIcon categoryId={topic.id} categoryName={topic.name} aria-hidden="true" size={16} strokeWidth={1.8} /></span>
-                          <span className="line-clamp-2 min-w-0 flex-1 leading-tight">{topic.name}</span>
-                          {/* A closed Telegram topic only means that just admins post there; readers aren't told. */}
-                          {topic.status === "hidden" ? <span className="absolute top-1 right-2 text-[0.5625rem] text-faint">թաքցված</span> : null}
-                        </NavLink>
-                      </li>
-                    );
-                  })}
-                  <li>
-                    <NavLink className={({ isActive }) => `${tileClass} ${isActive ? "text-gold-bright" : ""}`} to="/places" tabIndex={isOpen ? 0 : -1} onClick={() => setIsOpen(false)}>
-                      <span className="grid size-7 shrink-0 place-items-center rounded-full border border-[rgb(217_181_111/38%)] text-gold-bright"><PlacesIcon aria-hidden="true" size={17} /></span>
-                      <span className="line-clamp-2 min-w-0 flex-1 leading-tight">Սրբավայրեր</span>
-                    </NavLink>
-                  </li>
+                <h2 className="m-0 px-2 text-sm font-semibold tracking-normal text-gold" id="menu-topics">Բաժիններ</h2>
+                {/* Հերթականությունը՝ ինչպես գլխավորում (section-order.ts) */}
+                <ul className="menu-sections m-0 list-none p-0">
+                  {topicItems.slice(0, placesAt).map(topicTile)}
+                  <SectionTile to="/places" name="Սրբավայրեր" icon={<PlacesIcon aria-hidden="true" size={20} />} open={isOpen} onPick={close} />
+                  {topicItems.slice(placesAt).map(topicTile)}
+                  <SectionTile to="/church" name="Կարգեր և վարքեր" icon={<EtiquetteIcon aria-hidden="true" size={20} />} open={isOpen} onPick={close} />
                 </ul>
               </section>
             ) : null}
 
             <section className="grid gap-2 border-t border-edge pt-3" aria-label="Կարգավորումներ և օգնություն">
-              {/* Վերնագիրը և նամակների կոճակը մեկ տողում (նամակները՝ միայն երկու կողմին, root-ը ուրիշներին null է տալիս)։ */}
-              <div className="flex min-h-7 items-center justify-between">
-                <h2 className="m-0 px-2 text-[0.6875rem] font-bold tracking-[1.2px] text-gold uppercase">Կարգավորումներ</h2>
-                {/* Չատը փակ է (PRIVATE_CHAT_OPEN), կոճակը թաքցված է։ */}
-                {rootData?.privateChat && PRIVATE_CHAT_OPEN ? (
+              {/* «Կարգավորումներ» վերնագիրը հանված է (տիրոջ որոշում, 2026-12-15), սալիկները մնում են։
+                  Նամակների կոճակը՝ միայն երկու կողմին (root-ը ուրիշներին null է տալիս). չատը փակ է (PRIVATE_CHAT_OPEN)։ */}
+              {rootData?.privateChat && PRIVATE_CHAT_OPEN ? (
+                <div className="flex min-h-7 items-center justify-end">
                   <NavLink className="relative mr-1 grid size-7 place-items-center rounded-full text-faint no-underline hover:text-gold-bright" to="/namak" aria-label="Նամակներ" title="Նամակներ" tabIndex={isOpen ? 0 : -1} onClick={() => setIsOpen(false)}>
                     <Mail aria-hidden="true" size={15} />
                     {chatUnread > 0 ? <span className="absolute right-0.5 top-0.5 size-2 rounded-full bg-gold-bright" /> : null}
                   </NavLink>
-                ) : null}
-              </div>
-              {/* Միայն պատկերակներ (անունը՝ title-ում և էկրանի ընթերցողի համար), նույն ոճով։ */}
+                </div>
+              ) : null}
+              {/* Միայն պատկերակներ (անունը՝ title-ում և էկրանի ընթերցողի համար), նույն ոճով (տիրոջ որոշում, 2026-12-15)։ */}
               <ul className={`m-0 grid list-none gap-1.5 p-0 ${canInstall ? "grid-cols-3" : "grid-cols-2"}`}>
                 <li>
                   <button className={`${iconTileClass} w-full`} type="button" tabIndex={isOpen ? 0 : -1} onClick={() => setView("settings")} aria-label="Լույս, տառատեսակ, տառաչափ" title="Լույս, տառատեսակ, տառաչափ">
@@ -302,7 +295,7 @@ export const SiteNav = memo(function SiteNav({ showAdminLink = false }: SiteNavP
               </NavLink>
             ) : null}
             {account && (account.source === "google" || !inMiniApp) ? (
-              <div className="grid gap-1.5 border-t border-edge px-2 pt-3">
+              <div className="grid grid-cols-[minmax(0,1fr)] gap-1.5 border-t border-edge px-2 pt-3">
                 <Form className="flex items-center justify-between gap-3 text-[0.7812rem] text-muted" method="post" action="/auth/logout" onSubmit={() => { clearPersonalStorage(); setIsOpen(false); }}>
                   <span className="min-w-0 truncate">{account.name || "Իմ հաշիվը"} <span className="text-faint">· {account.source === "google" ? "Google" : "Telegram"}</span></span>
                   <button className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-[rgb(205_70_55/45%)] bg-[rgb(205_70_55/10%)] px-3.5 py-1.5 text-[0.7812rem] font-bold text-[rgb(190_60_45)]" type="submit" tabIndex={isOpen ? 0 : -1}>

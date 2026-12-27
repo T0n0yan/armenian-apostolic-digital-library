@@ -89,7 +89,7 @@ export function UploadTileView({ tile, aspect = "aspect-[4/3]", onRemove, onRetr
           : tile.status === "error"
             ? <span className="grid size-full place-items-center bg-subtle text-faint"><ImageOff aria-hidden="true" size={26} /></span>
             : tile.noPreview
-            ? <span className="grid size-full place-items-center gap-1 bg-subtle text-[11px] text-muted"><ImageIcon aria-hidden="true" size={26} className="text-gold" />HEIC</span>
+            ? <span className="grid size-full place-items-center gap-1 bg-subtle text-[0.6875rem] text-muted"><ImageIcon aria-hidden="true" size={26} className="text-gold" />HEIC</span>
             : <span className="page-bone block size-full" />}
         {!moving ? (
           <button type="button" aria-label="Հանել նկարը" onClick={onRemove}
@@ -98,9 +98,9 @@ export function UploadTileView({ tile, aspect = "aspect-[4/3]", onRemove, onRetr
       </div>
       {tile.status === "error" ? (
         <div className="grid gap-1">
-          <p className="m-0 text-[12px] leading-snug font-semibold text-danger" role="alert">{tile.error}</p>
+          <p className="m-0 text-[0.75rem] leading-snug font-semibold text-danger" role="alert">{tile.error}</p>
           {tile.blob ? (
-            <button type="button" onClick={onRetry} className="inline-flex min-h-8 w-fit cursor-pointer items-center gap-1 rounded-control border border-edge bg-subtle px-2 text-[12px] font-semibold text-ink">
+            <button type="button" onClick={onRetry} className="inline-flex min-h-8 w-fit cursor-pointer items-center gap-1 rounded-control border border-edge bg-subtle px-2 text-[0.75rem] font-semibold text-ink">
               <RotateCw aria-hidden="true" size={12} /> Կրկին փորձել
             </button>
           ) : null}
@@ -110,7 +110,7 @@ export function UploadTileView({ tile, aspect = "aspect-[4/3]", onRemove, onRetr
           <span className="h-1.5 overflow-hidden rounded-full bg-subtle" role="progressbar" aria-label="Վերբեռնում" aria-valuemin={0} aria-valuemax={100} aria-valuenow={tile.status === "done" ? 100 : percent}>
             <span className="block h-full bg-[linear-gradient(90deg,#b07d2e,#e2c27e)] transition-[width] duration-200" style={{ width: `${tile.status === "done" ? 100 : tile.status === "uploading" ? percent : 0}%` }} />
           </span>
-          <span className={`flex items-center gap-1 text-[11.5px] ${tile.status === "done" ? "font-semibold text-[#3f8f5a]" : "text-muted"}`}>
+          <span className={`flex items-center gap-1 text-[0.7188rem] ${tile.status === "done" ? "font-semibold text-[#3f8f5a]" : "text-muted"}`}>
             {tile.status === "done" ? <Check aria-hidden="true" size={12} strokeWidth={3} /> : null}
             {tile.status === "uploading" ? `${percent}%` : STATUS_TEXT[tile.status]}
           </span>

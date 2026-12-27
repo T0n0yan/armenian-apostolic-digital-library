@@ -63,14 +63,14 @@ export default function TelegramSignIn() {
       <section className="paper-panel mt-16 grid justify-items-center gap-3 px-5 py-9 text-center">
         {failed ? (
           <>
-            <h1 className="m-0 font-noto text-[17px] text-ink">Telegram-ով մուտքը չհաջողվեց</h1>
-            <p className="m-0 text-[13px] text-muted">Փորձեք նորից կամ մտեք Google-ով։</p>
+            <h1 className="m-0 font-noto text-[1.0625rem] text-ink">Telegram-ով մուտքը չհաջողվեց</h1>
+            <p className="m-0 text-[0.8125rem] text-muted">Փորձեք նորից կամ մտեք Google-ով։</p>
             <Link className="font-bold text-gold-bright" to="/saved">Վերադառնալ «Իմ անկյունը»</Link>
           </>
         ) : (
           <>
             <CandleLoader />
-            <p className="m-0 text-[13px] text-muted">Մուտք ենք գործում…</p>
+            <p className="m-0 text-[0.8125rem] text-muted">Մուտք ենք գործում…</p>
           </>
         )}
       </section>

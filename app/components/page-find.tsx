@@ -54,7 +54,7 @@ export function PageFind({ onClose, active = true }: { onClose: () => void; acti
   return (
     <>
       <Search aria-hidden="true" size={17} className="shrink-0 text-gold-bright" />
-      <input ref={input} className="min-w-0 flex-1 border-0 bg-transparent text-[15px] text-ink outline-none placeholder:text-faint" type="search" enterKeyHint="search"
+      <input ref={input} className="min-w-0 flex-1 border-0 bg-transparent text-[0.9375rem] text-ink outline-none placeholder:text-faint" type="search" enterKeyHint="search"
         value={query} onChange={(event) => setQuery(event.target.value)}
         onKeyDown={(event) => { if (event.key === "Escape") onClose(); if (event.key === "Enter") event.currentTarget.blur(); }}
         placeholder="Փնտրել այս էջում…" aria-label="Փնտրել այս էջում" />

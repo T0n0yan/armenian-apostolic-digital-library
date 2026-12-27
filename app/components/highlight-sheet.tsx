@@ -31,8 +31,8 @@ function rememberEmoji(emoji: string) {
   return next;
 }
 
-const chip = "inline-flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-control border border-edge bg-subtle px-3 text-[13px] font-semibold text-ink";
-const field = "min-h-[96px] w-full resize-y rounded-button border border-edge bg-control px-3 py-2.5 text-[15px] leading-relaxed text-ink outline-none focus:border-[rgb(217_181_111/60%)]";
+const chip = "inline-flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-control border border-edge bg-subtle px-3 text-[0.8125rem] font-semibold text-ink";
+const field = "min-h-[96px] w-full resize-y rounded-button border border-edge bg-control px-3 py-2.5 text-[0.9375rem] leading-relaxed text-ink outline-none focus:border-[rgb(217_181_111/60%)]";
 
 /**
  * Նշման քարտը. տողը, սմայլիկը, նոթը (կամ հարցը և պատասխանը), հիշեցումը, պատճենել, ջնջել։
@@ -112,29 +112,29 @@ export function HighlightSheet({ item, onClose, onChange, onDelete, showOpen = f
   return (
     <BottomSheet open={Boolean(item)} onClose={close} label={question ? "Հարց" : "Նշում"} className="gap-3 p-4">
       <div className="flex items-start gap-3">
-        <span className={`grid size-10 shrink-0 place-items-center rounded-full border text-[18px] ${question ? "border-[rgb(120_165_230/45%)] bg-[rgb(120_165_230/14%)] text-[rgb(70_120_200)]" : "border-[rgb(217_181_111/40%)] bg-[rgb(217_181_111/12%)] text-gold-bright"}`}>
+        <span className={`grid size-10 shrink-0 place-items-center rounded-full border text-[1.125rem] ${question ? "border-[rgb(120_165_230/45%)] bg-[rgb(120_165_230/14%)] text-[rgb(70_120_200)]" : "border-[rgb(217_181_111/40%)] bg-[rgb(217_181_111/12%)] text-gold-bright"}`}>
           {firstEmoji(current.emoji) || (question ? "❓" : <Highlighter aria-hidden="true" size={18} />)}
         </span>
         <div className="grid min-w-0 flex-1 gap-0.5">
-          <strong className="text-[15px] text-ink">{question ? (answered ? "Հարց · պատասխանված" : "Հարց") : "Պահված խոսք"}</strong>
-          <span className="line-clamp-1 text-[12.5px] text-muted">{current.title}{current.section ? ` · ${current.section}` : ""}</span>
+          <strong className="text-[0.9375rem] text-ink">{question ? (answered ? "Հարց · պատասխանված" : "Հարց") : "Պահված խոսք"}</strong>
+          <span className="line-clamp-1 text-[0.7812rem] text-muted">{current.title}{current.section ? ` · ${current.section}` : ""}</span>
         </div>
         <button className="grid size-9 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-muted" type="button" onClick={close} aria-label="Փակել"><X aria-hidden="true" size={17} /></button>
       </div>
 
-      <blockquote className={`prayer-text m-0 max-h-40 overflow-y-auto rounded-button border-l-4 px-3 py-2 text-[15px] leading-[1.7] whitespace-pre-line text-ink ${question ? "border-[rgb(120_165_230/70%)] bg-[rgb(120_165_230/10%)]" : "border-[rgb(226_190_90/85%)] bg-[rgb(250_214_92/14%)]"}`}>
+      <blockquote className={`prayer-text m-0 max-h-40 overflow-y-auto rounded-button border-l-4 px-3 py-2 text-[0.9375rem] leading-[1.7] whitespace-pre-line text-ink ${question ? "border-[rgb(120_165_230/70%)] bg-[rgb(120_165_230/10%)]" : "border-[rgb(226_190_90/85%)] bg-[rgb(250_214_92/14%)]"}`}>
         {current.quote}
       </blockquote>
 
       {/* Սմայլիկը մարդն է ընտրում (ցանկալի չէ՝ կարող է և չդնել)։ */}
       <div className="grid gap-1.5">
-        <span className="text-[12px] font-bold text-muted">Սմայլիկ (ըստ ցանկության)</span>
+        <span className="text-[0.75rem] font-bold text-muted">Սմայլիկ (ըստ ցանկության)</span>
         <div className="flex flex-wrap items-center gap-1.5">
           {[...myEmojis, ...QUICK_EMOJIS.filter((emoji) => !myEmojis.includes(emoji))].map((emoji) => (
             <button key={emoji} type="button" onClick={() => pickEmoji(emoji)} aria-pressed={current.emoji === emoji}
-              className={`grid size-10 cursor-pointer place-items-center rounded-full border text-[19px] ${current.emoji === emoji ? "border-[rgb(217_181_111/70%)] bg-[rgb(217_181_111/18%)]" : "border-edge bg-subtle"}`}>{emoji}</button>
+              className={`grid size-10 cursor-pointer place-items-center rounded-full border text-[1.1875rem] ${current.emoji === emoji ? "border-[rgb(217_181_111/70%)] bg-[rgb(217_181_111/18%)]" : "border-edge bg-subtle"}`}>{emoji}</button>
           ))}
-          <input className="h-10 w-[74px] rounded-full border border-[var(--field-border)] bg-control px-3 text-center text-[17px] text-ink outline-none focus:border-[rgb(217_181_111/48%)] focus:shadow-[0_0_0_3px_rgb(217_181_111/10%)]" value={customEmoji} inputMode="text" maxLength={16}
+          <input className="h-10 w-[74px] rounded-full border border-[var(--field-border)] bg-control px-3 text-center text-[1.0625rem] text-ink outline-none focus:border-[rgb(217_181_111/48%)] focus:shadow-[0_0_0_3px_rgb(217_181_111/10%)]" value={customEmoji} inputMode="text" maxLength={16}
             placeholder="այլ" aria-label="Ձեր սմայլիկը" onChange={(event) => setCustomEmoji(event.target.value)}
             onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); addEmoji(); } }} />
           {customEmoji ? (
@@ -144,11 +144,11 @@ export function HighlightSheet({ item, onClose, onChange, onDelete, showOpen = f
             </span>
           ) : null}
         </div>
-        {customEmoji && !cleanEmoji(customEmoji) ? <span className="text-[11.5px] text-faint">Գրեք մեկ սմայլիկ։</span> : null}
+        {customEmoji && !cleanEmoji(customEmoji) ? <span className="text-[0.7188rem] text-faint">Գրեք մեկ սմայլիկ։</span> : null}
       </div>
 
       <label className="grid gap-1.5">
-        <span className="text-[12px] font-bold text-muted">{question ? "❓ Ձեր հարցը" : "✎ Ինչ տվեց Ձեզ այս խոսքը"}</span>
+        <span className="text-[0.75rem] font-bold text-muted">{question ? "❓ Ձեր հարցը" : "✎ Ինչ տվեց Ձեզ այս խոսքը"}</span>
         <textarea className={field} value={note} maxLength={NOTE_MAX}
           placeholder={question ? "Օրինակ՝ ինչո՞ւ է այստեղ այսպես ասվում…" : "Ձեր միտքը, աղոթքը կամ ինչը դուր եկավ…"}
           onChange={(event) => { setNote(event.target.value); later({ note: event.target.value }); }} />
@@ -167,7 +167,7 @@ export function HighlightSheet({ item, onClose, onChange, onDelete, showOpen = f
           ) : null}
           {answered ? (
             <label className="grid gap-1.5">
-              <span className="text-[12px] font-bold text-[rgb(52_130_74)]">✓ Պատասխանը</span>
+              <span className="text-[0.75rem] font-bold text-[rgb(52_130_74)]">✓ Պատասխանը</span>
               <textarea className={field} value={answer} maxLength={NOTE_MAX} placeholder="Ինչ ասաց հոգևորականը…"
                 onChange={(event) => { setAnswer(event.target.value); later({ answer: event.target.value }); }} />
             </label>
@@ -191,7 +191,7 @@ export function HighlightSheet({ item, onClose, onChange, onDelete, showOpen = f
         </button>
       </div>
 
-      <p className="m-0 min-h-4 text-center text-[11.5px] text-faint" role="status" aria-live="polite">
+      <p className="m-0 min-h-4 text-center text-[0.7188rem] text-faint" role="status" aria-live="polite">
         {status === "saving" ? "Պահվում է…" : status === "saved" ? "Պահված է ✓" : status === "copied" ? "Պատճենված է ✓" : status === "error" ? "Չհաջողվեց. ստուգեք կապը և փորձեք նորից։" : formatNoteDate(current.createdAt)}
       </p>
     </BottomSheet>

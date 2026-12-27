@@ -42,42 +42,21 @@ import { useSavedMaterials } from "../hooks/use-saved-materials";
 import { loadNavigationData, navigationScope, writeNavigationCache } from "../utils/navigation-cache";
 import { fetchPersonal, isAppHydrated } from "../utils/personal-data";
 import type { CategoryPersonal } from "../data/category-personal.server";
+import { SECTION_IDS, SECTIONS, sectionInfo } from "../utils/sections";
 import { NOINDEX, SITE_NAME, breadcrumbJsonLd, sectionImage, seoMeta } from "../utils/seo";
 import { RouteErrorPage } from "../components/error-page";
+import { onSummaryClick } from "../utils/smooth-details";
 
 type CategoryMaterial = PublicMaterial | SearchMaterial;
 type CategoryLayout = "default" | "psalm-grid" | "portrait" | "text" | "video" | "calendar";
 
 /** Each content category browses in its own layout; search results always use the standard cards. */
 function categoryLayout(category: { id: string; name: string }): CategoryLayout {
-  switch (resolveContentCategoryId(category.id, category.name)) {
-    case "category_psalms": return "psalm-grid";
-    case "category_saints_lives": return "portrait";
-    case "category_prayers":
-    case "category_bible_questions": return "text";
-    case "category_gospel_teachings": return "video";
-    case "category_daily_readings": return "calendar";
-    default: return "default";
-  }
+  return sectionInfo(resolveContentCategoryId(category.id, category.name))?.layout ?? "default";
 }
 
-const CATEGORY_SEARCH_PLACEHOLDERS: Record<string, string> = {
-  category_saints_lives: "Փնտրել սրբի անունով…",
-  category_gospel_teachings: "Փնտրել թեմա կամ հատված…",
-  category_psalms: "Փնտրել սաղմոսի համարով կամ բառով…",
-  category_bible_questions: "Փնտրել հարց կամ թեմա…",
-  category_prayers: "Փնտրել աղոթք…",
-  category_daily_readings: "Փնտրել ընթերցանություն…",
-};
-
-const CATEGORY_DESCRIPTIONS: Record<string, string> = {
-  category_saints_lives: "Սրբերի վարքը՝ հավատքի և ծառայության օրինակներ։",
-  category_gospel_teachings: "Ավետարանի բացատրություններ Եկեղեցու հոգևորականներից։",
-  category_psalms: "Սաղմոսները՝ ըստ համարի և բովանդակության։",
-  category_bible_questions: "Հարցեր և բացատրություններ Աստվածաշնչի շուրջ։",
-  category_prayers: "Աղոթքներ՝ առօրյա, տոնական և անձնական ընթերցման համար։",
-  category_daily_readings: "Օրվա ընթերցումները, տոներն ու հիշատակությունները։",
-};
+const CATEGORY_SEARCH_PLACEHOLDERS: Record<string, string> = Object.fromEntries(SECTION_IDS.map((id) => [id, SECTIONS[id].searchPlaceholder]));
+const CATEGORY_DESCRIPTIONS: Record<string, string> = Object.fromEntries(SECTION_IDS.map((id) => [id, SECTIONS[id].description]));
 
 /** Sections whose introduction the site writes itself, in place of the Telegram topic's intro post. */
 
@@ -284,7 +263,7 @@ const MaterialsList = memo(function MaterialsList({
   );
 });
 
-const chip = "inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-[12.5px] font-semibold transition-colors";
+const chip = "inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-[0.7812rem] font-semibold transition-colors";
 
 /** A row of filter chips with counts; scrolls sideways on narrow screens. */
 function FilterChips<T extends string>({ options, value, onChange, label }: { options: Array<{ id: T; label: string; count: number }>; value: T; onChange: (value: T) => void; label: string }) {
@@ -293,7 +272,7 @@ function FilterChips<T extends string>({ options, value, onChange, label }: { op
       {options.map((option) => (
         <button key={option.id} type="button" role="radio" aria-checked={value === option.id} onClick={() => onChange(option.id)}
           className={`${chip} ${value === option.id ? "border-[rgb(217_181_111/60%)] bg-[rgb(217_181_111/18%)] text-gold-bright" : "border-edge bg-subtle text-muted hover:text-ink"}`}>
-          {option.label}<span className="text-[11px] opacity-70 tabular-nums">{option.count}</span>
+          {option.label}<span className="text-[0.6875rem] opacity-70 tabular-nums">{option.count}</span>
         </button>
       ))}
     </div>
@@ -324,10 +303,10 @@ function GroupedMaterials({ kind, ...props }: ListProps & { kind: string | null 
         {shown.map((group) => (
           <section key={group.id} className="grid gap-2.5" aria-label={group.label}>
             {prayerGroup === "all" ? (
-              <h3 className="m-0 flex items-baseline gap-2 px-1 text-[15px] font-semibold text-ink">
-                {group.label}<span className="text-[11.5px] font-medium text-faint">{group.items.length}</span>
+              <h3 className="m-0 flex items-baseline gap-2 px-1 text-[0.9375rem] font-semibold text-ink">
+                {group.label}<span className="text-[0.7188rem] font-medium text-faint">{group.items.length}</span>
               </h3>
-            ) : group.hint ? <p className="m-0 px-1 text-[12.5px] text-muted">{group.hint}</p> : null}
+            ) : group.hint ? <p className="m-0 px-1 text-[0.7812rem] text-muted">{group.hint}</p> : null}
             <MaterialsList {...props} materials={group.items} />
           </section>
         ))}
@@ -366,7 +345,7 @@ function GroupedMaterials({ kind, ...props }: ListProps & { kind: string | null 
         <FilterChips label="Հարցերի զտիչ" value={quizFilter} onChange={setQuizFilter}
           options={[{ id: "all" as const, label: "Բոլորը", count: props.materials.length }, { id: "open" as const, label: "Չպատասխանած", count: open.length }, { id: "answered" as const, label: "Պատասխանած", count: answered.length }]} />
         {shown.length ? <MaterialsList {...props} materials={shown} /> : (
-          <p className="m-0 rounded-button bg-subtle px-4 py-5 text-center text-[13px] text-muted">{quizFilter === "answered" ? "Դեռ ոչ մի հարցի չեք պատասխանել։" : "Բոլոր հարցերին պատասխանել եք։ 🎉"}</p>
+          <p className="m-0 rounded-button bg-subtle px-4 py-5 text-center text-[0.8125rem] text-muted">{quizFilter === "answered" ? "Դեռ ոչ մի հարցի չեք պատասխանել։" : "Բոլոր հարցերին պատասխանել եք։ 🎉"}</p>
         )}
       </div>
     );
@@ -383,8 +362,8 @@ function QuizProgress({ total, answers }: { total: number; answers: QuizResult[]
   return (
     <div className="paper-panel grid gap-2.5 px-4 py-3.5">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <strong className="text-[13.5px] text-ink">{answers.length === 0 ? "Փորձեք ձեր գիտելիքները" : answers.length === total ? "Բոլոր հարցերին պատասխանել եք" : `Պատասխանել եք ${answers.length} հարցի՝ ${total}-ից`}</strong>
-        {answers.length > 0 ? <span className="text-[12px] font-bold text-[rgb(52_130_74)]">✓ ճիշտ՝ {right}</span> : <span className="text-[12px] text-muted">{total} հարց</span>}
+        <strong className="text-[0.8438rem] text-ink">{answers.length === 0 ? "Փորձեք ձեր գիտելիքները" : answers.length === total ? "Բոլոր հարցերին պատասխանել եք" : `Պատասխանել եք ${answers.length} հարցի՝ ${total}-ից`}</strong>
+        {answers.length > 0 ? <span className="text-[0.75rem] font-bold text-[rgb(52_130_74)]">✓ ճիշտ՝ {right}</span> : <span className="text-[0.75rem] text-muted">{total} հարց</span>}
       </div>
       <div className="h-2 overflow-hidden rounded-full bg-subtle" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={answers.length} aria-label="Պատասխանած հարցեր">
         <div className="h-full rounded-full bg-[linear-gradient(90deg,#e2c27e,#b07d2e)] transition-[width] duration-700" style={{ width: `${share}%` }} />
@@ -609,22 +588,22 @@ export default function Category({ loaderData }: Route.ComponentProps) {
         return (
           <div className="find-bar card-bar text-ink fixed inset-x-3 bottom-[calc(var(--tg-inset-bottom,0px)+86px)] z-40 mx-auto flex max-w-[520px] items-center gap-1.5 overflow-hidden rounded-card py-2 pr-2 pl-3" role="status" aria-live="polite">
             {finding ? (
-              <span className="flex min-w-0 flex-1 items-center gap-2 py-1.5 text-[13px] text-muted"><LoaderCircle className="animate-search-spin shrink-0 text-gold" aria-hidden="true" size={15} /> Փնտրում եմ այս բաժնում…</span>
+              <span className="flex min-w-0 flex-1 items-center gap-2 py-1.5 text-[0.8125rem] text-muted"><LoaderCircle className="animate-search-spin shrink-0 text-gold" aria-hidden="true" size={15} /> Փնտրում եմ այս բաժնում…</span>
             ) : target ? (
               <Link className="group grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] gap-0.5 rounded-control px-1 py-1 text-inherit no-underline" to={target} aria-label={`Բացել՝ ${label}`}>
-                <span className="flex min-w-0 items-center gap-1.5 text-[13px]">
+                <span className="flex min-w-0 items-center gap-1.5 text-[0.8125rem]">
                   <strong className="min-w-0 truncate font-semibold text-gold-bright">{label}</strong>
-                  {count > 1 ? <span className="shrink-0 text-[11.5px] text-faint tabular-nums">{position + 1} / {count}</span> : null}
+                  {count > 1 ? <span className="shrink-0 text-[0.7188rem] text-faint tabular-nums">{position + 1} / {count}</span> : null}
                   <ChevronRight className="shrink-0 text-faint transition-transform group-hover:translate-x-0.5" aria-hidden="true" size={15} />
                 </span>
                 {hit?.searchHit || hit?.excerpt ? (
-                  <span className="block min-w-0 truncate text-[12px] leading-[1.45] text-muted">
+                  <span className="block min-w-0 truncate text-[0.75rem] leading-[1.45] text-muted">
                     <SearchSnippet hit={hit.searchHit} excerpt={hit.excerpt?.replace(new RegExp(`^${label.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&")}\\s*`, "u"), "")} />
                   </span>
                 ) : null}
               </Link>
             ) : (
-              <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 px-1 py-1 text-[13px]">
+              <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 px-1 py-1 text-[0.8125rem]">
                 <span className="text-ink">«{found?.query}» այս բաժնում չկա</span>
                 <Link className="font-semibold text-gold-bright no-underline hover:underline" to={`/search?q=${encodeURIComponent(found?.query ?? "")}`}>Որոնել ամբողջ կայքում</Link>
               </span>
@@ -663,13 +642,13 @@ export default function Category({ loaderData }: Route.ComponentProps) {
               <p>Այս բաժնում չգտնվեց։ Որոնե՞լ ամբողջ կայքում։</p>
               <span className="mt-[9px] flex flex-wrap gap-2">
                 <Link
-                  className="inline-flex min-h-10 items-center gap-1.5 rounded-control bg-[linear-gradient(135deg,#e2c27e,#b07d2e)] px-4 text-[12.5px] font-bold text-[#2a1708] no-underline"
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-control bg-[linear-gradient(135deg,#e2c27e,#b07d2e)] px-4 text-[0.7812rem] font-bold text-[#2a1708] no-underline"
                   to={`/search?q=${encodeURIComponent(loaderData.query)}`}
                 >
                   Որոնել ամբողջ կայքում
                 </Link>
                 <Link
-                  className="inline-flex min-h-10 items-center rounded-control border border-edge px-4 text-[12.5px] font-bold text-gold-bright no-underline"
+                  className="inline-flex min-h-10 items-center rounded-control border border-edge px-4 text-[0.7812rem] font-bold text-gold-bright no-underline"
                   to={sectionPath(category)}
                 >
                   Ցույց տալ բաժնի բոլոր նյութերը
@@ -701,11 +680,11 @@ export default function Category({ loaderData }: Route.ComponentProps) {
         ) : null}
         {loaderData.moreLinks.length ? (
           <details className="group mt-4">
-            <summary className="paper-card flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-[14px] font-semibold text-ink [&::-webkit-details-marker]:hidden">
+            <summary onClick={onSummaryClick} className="paper-card flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-[0.875rem] font-semibold text-ink [&::-webkit-details-marker]:hidden">
               <span>Բաժնի բոլոր նյութերը</span>
-              <span className="shrink-0 text-[12.5px] font-normal text-muted">{loaderData.moreLinks.length} <span className="inline-block transition-transform group-open:rotate-90">›</span></span>
+              <span className="shrink-0 text-[0.7812rem] font-normal text-muted">{loaderData.moreLinks.length} <ChevronDown className="disclosure-chevron inline" aria-hidden="true" size={15} /></span>
             </summary>
-            <ul className="paper-card m-0 mt-2 grid list-none gap-1 p-3 text-[14px] min-[560px]:grid-cols-2">
+            <ul className="paper-card m-0 mt-2 grid list-none gap-1 p-3 text-[0.875rem] min-[560px]:grid-cols-2">
               {loaderData.moreLinks.map((link) => <li key={link.path}><a className="block rounded-control px-2 py-1.5 text-ink no-underline hover:bg-subtle" href={link.path}>{link.title}</a></li>)}
             </ul>
           </details>

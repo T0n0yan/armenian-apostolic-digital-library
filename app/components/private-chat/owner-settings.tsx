@@ -16,13 +16,13 @@ export function OwnerSettings({ recipient, diagnostics, actionData, onClear }: {
           <input className={fieldControl} name="recipient" defaultValue={recipient ?? ""} required maxLength={300} placeholder="anun@gmail.com" autoComplete="off" />
         </label>
         <p className={fieldHint}>Զրույցը տեսնում եք միայն դուք (Ձեր գլխավոր հաշիվներով) և այս մարդը։ Մյուս ադմինները՝ ոչ։ Նամակներ ունենալուց հետո ուրիշի փոխել չի կարելի։</p>
-        {actionData?.error && <p className="m-0 text-[13px] font-semibold text-danger" role="alert">{actionData.error}</p>}
-        {actionData?.saved && <p className="m-0 text-[13px] font-semibold text-gold-bright" role="status">{actionData.saved}</p>}
-        <button type="submit" disabled={busy} className="min-h-11 cursor-pointer rounded-full border border-[rgb(217_181_111/45%)] bg-[rgb(217_181_111/18%)] px-5 text-[14px] font-bold text-gold-bright disabled:opacity-60">
+        {actionData?.error && <p className="m-0 text-[0.8125rem] font-semibold text-danger" role="alert">{actionData.error}</p>}
+        {actionData?.saved && <p className="m-0 text-[0.8125rem] font-semibold text-gold-bright" role="status">{actionData.saved}</p>}
+        <button type="submit" disabled={busy} className="min-h-11 cursor-pointer rounded-full border border-[rgb(217_181_111/45%)] bg-[rgb(217_181_111/18%)] px-5 text-[0.875rem] font-bold text-gold-bright disabled:opacity-60">
           {busy ? "Պահվում է…" : "Պահել ստացողին"}
         </button>
       </Form>
-      <button type="button" className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full border border-[rgb(205_70_55/45%)] bg-[rgb(205_70_55/10%)] px-5 text-[14px] font-bold text-[rgb(190_60_45)]"
+      <button type="button" className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full border border-[rgb(205_70_55/45%)] bg-[rgb(205_70_55/10%)] px-5 text-[0.875rem] font-bold text-[rgb(190_60_45)]"
         onClick={() => {
           const answer = window.prompt("Ամբողջ զրույցը (նամակներ, նկարներ, ձայնագրություններ) կջնջվի երկուսի մոտ էլ, վերադարձնել հնարավոր չի լինի։ Հաստատելու համար գրեք՝ ՋՆՋԵԼ");
           if (answer?.trim().toUpperCase() === "ՋՆՋԵԼ") onClear();
@@ -36,15 +36,15 @@ export function OwnerSettings({ recipient, diagnostics, actionData, onClear }: {
 /** Տիրոջ «Ստուգում»-ը. ✓/✗ տողեր, որ տերը ինքը տեսնի, թե ինչպես է կարգավորված (նամակների տեքստ չկա)։ */
 function ChatCheck({ diagnostics: d }: { diagnostics: ChatDiagnostics }) {
   const line = (ok: boolean | null, text: string, hint?: string) => (
-    <li className="flex gap-2 text-[13px] leading-snug">
+    <li className="flex gap-2 text-[0.8125rem] leading-snug">
       <span aria-hidden="true">{ok === null ? "•" : ok ? "✅" : "⚠️"}</span>
-      <span>{text}{hint ? <span className="block text-[12px] text-muted">{hint}</span> : null}</span>
+      <span>{text}{hint ? <span className="block text-[0.75rem] text-muted">{hint}</span> : null}</span>
     </li>
   );
   const seen = d.recipientLastSeen ? `${dayLabel(d.recipientLastSeen)}, ${timeOf(d.recipientLastSeen)}` : "";
   return (
     <div className="grid gap-2">
-      <strong className="text-[14px]">Ստուգում</strong>
+      <strong className="text-[0.875rem]">Ստուգում</strong>
       <ul className="m-0 grid list-none gap-1.5 p-0">
         {line(d.recipientAccounts.length > 0,
           d.recipientAccounts.length ? `Ստացողը՝ ${d.recipientAccounts.map((account) => `${account.name || "—"} (${account.kind === "google" ? "Google" : "Telegram"}՝ ${account.label})`).join(", ")}` : "Ստացողը նշված չէ",

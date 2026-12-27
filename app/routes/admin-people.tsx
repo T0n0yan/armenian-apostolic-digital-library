@@ -104,8 +104,8 @@ export default function AdminPeople({ loaderData }: Route.ComponentProps) {
   const [exportError, setExportError] = useState(false);
   const total = (tab === "people" ? people?.total : devices?.total) ?? 0;
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const row = "grid gap-0.5 rounded-button border border-edge bg-subtle px-3 py-2.5 text-[12.5px]";
-  const tabClass = (active: boolean) => `inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-control text-[13px] font-bold no-underline ${active ? "chip-on text-gold-bright" : "text-muted"}`;
+  const row = "grid gap-0.5 rounded-button border border-edge bg-subtle px-3 py-2.5 text-[0.7812rem]";
+  const tabClass = (active: boolean) => `inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-control text-[0.8125rem] font-bold no-underline ${active ? "chip-on text-gold-bright" : "text-muted"}`;
 
   const download = async () => {
     setExportError(false);
@@ -134,24 +134,24 @@ export default function AdminPeople({ loaderData }: Route.ComponentProps) {
               {PLATFORMS.map((value) => <option key={value} value={value}>{PLATFORM_NAMES[value]}</option>)}
             </select>
           )}
-          <button className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-control border-0 bg-[linear-gradient(135deg,#e2c27e,#b07d2e)] px-4 text-[13px] font-bold text-[#2a1708]" type="submit">
+          <button className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-control border-0 bg-[linear-gradient(135deg,#e2c27e,#b07d2e)] px-4 text-[0.8125rem] font-bold text-[#2a1708]" type="submit">
             <Search aria-hidden="true" size={16} /> {tab === "people" ? "Գտնել" : "Ցույց տալ"}
           </button>
         </Form>
 
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-[13px] text-muted">{total} {tab === "people" ? "մարդ" : "սարք"}{query ? `՝ «${query}»` : ""}</span>
-          <button className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-[rgb(217_181_111/40%)] bg-transparent px-3.5 text-[12.5px] font-bold text-gold-bright disabled:opacity-60" type="button" onClick={download} disabled={exporting !== null || total === 0}>
+          <span className="text-[0.8125rem] text-muted">{total} {tab === "people" ? "մարդ" : "սարք"}{query ? `՝ «${query}»` : ""}</span>
+          <button className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-[rgb(217_181_111/40%)] bg-transparent px-3.5 text-[0.7812rem] font-bold text-gold-bright disabled:opacity-60" type="button" onClick={download} disabled={exporting !== null || total === 0}>
             {exporting !== null ? <LoaderCircle aria-hidden="true" size={15} className="animate-search-spin" /> : <Download aria-hidden="true" size={15} />}
             {exporting !== null ? `Պատրաստվում է… ${exporting}` : "Ներբեռնել Excel"}
           </button>
         </div>
-        {exportError ? <p className="m-0 text-[12.5px] text-[#b4472f]" role="alert">Չհաջողվեց պատրաստել ֆայլը։ Փորձեք նորից։</p> : null}
+        {exportError ? <p className="m-0 text-[0.7812rem] text-[#b4472f]" role="alert">Չհաջողվեց պատրաստել ֆայլը։ Փորձեք նորից։</p> : null}
 
         <ul className="m-0 grid list-none gap-1.5 p-0">
           {tab === "people" ? people?.people.map((person) => (
             <li className={row} key={person.id}>
-              <strong className="text-[13.5px] text-ink">{person.displayName}{person.role === "admin" ? " · ադմին" : ""}</strong>
+              <strong className="text-[0.8438rem] text-ink">{person.displayName}{person.role === "admin" ? " · ադմին" : ""}</strong>
               <span className="text-faint">
                 {accountKind(person.telegramId)}{person.username ? ` · @${person.username}` : ""}{person.telegramId.startsWith("google:") ? "" : ` · ID ${person.telegramId}`}
               </span>
@@ -159,15 +159,15 @@ export default function AdminPeople({ loaderData }: Route.ComponentProps) {
             </li>
           )) : devices?.devices.map((device, index) => (
             <li className={row} key={`${device.firstSeen}-${index}`}>
-              <strong className="text-[13.5px] text-ink">{PLATFORM_NAMES[device.platform]}{device.inTelegram ? " · Telegram-ից" : ""}</strong>
+              <strong className="text-[0.8438rem] text-ink">{PLATFORM_NAMES[device.platform]}{device.inTelegram ? " · Telegram-ից" : ""}</strong>
               <span className="text-faint">Առաջին այց՝ {yerevanTime(device.firstSeen)}</span>
             </li>
           ))}
-          {total === 0 ? <li className="text-[13px] text-faint">{query ? "Ոչ ոք չգտնվեց։" : "Դեռ ոչ ոք չկա։"}</li> : null}
+          {total === 0 ? <li className="text-[0.8125rem] text-faint">{query ? "Ոչ ոք չգտնվեց։" : "Դեռ ոչ ոք չկա։"}</li> : null}
         </ul>
 
         {pages > 1 ? (
-          <nav className="flex items-center justify-between gap-2 text-[13px]" aria-label="Էջեր">
+          <nav className="flex items-center justify-between gap-2 text-[0.8125rem]" aria-label="Էջեր">
             {page > 1 ? <Link className="font-bold text-gold-bright no-underline" to={pageHref(loaderData, page - 1)}>← Նախորդ</Link> : <span />}
             <span className="text-muted">{page} / {pages}</span>
             {page < pages ? <Link className="font-bold text-gold-bright no-underline" to={pageHref(loaderData, page + 1)}>Հաջորդ →</Link> : <span />}

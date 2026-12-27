@@ -3,8 +3,15 @@ export type ResolvedTheme = "light" | "dark";
 /** Reading text size in CSS pixels. */
 export type TextSizePreference = number;
 export const TEXT_SIZE_MIN = 12;
-export const TEXT_SIZE_MAX = 20;
+export const TEXT_SIZE_MAX = 22;
 export const TEXT_SIZE_DEFAULT = 16;
+
+/**
+ * Ամբողջ UI-ի մասշտաբը (html-ի տառաչափը). 16-ից մեծ արժեքը մեծացնում է rem-ով գրված ամեն ինչ,
+ * 16-ից փոքրը UI-ը չի փոքրացնում (նվազագույնը 14px է), փոքրանում է միայն ընթերցանության տեքստը։
+ */
+// Ամբողջ կայքի տառաչափը հետևում է կարգավորմանը՝ նաև 16-ից փոքր (12–22px), տիրոջ խնդրանք 2026-12-22
+export const uiScale = (size: TextSizePreference) => size / TEXT_SIZE_DEFAULT;
 
 export const THEME_STORAGE_KEY = "library-theme-v1";
 export const TEXT_SIZE_STORAGE_KEY = "library-text-size-v1";

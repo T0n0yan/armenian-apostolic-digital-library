@@ -90,7 +90,7 @@ export function OfflineBar() {
   if (!offline && !notice) return null;
   return (
     <div className="pointer-events-none fixed inset-x-0 top-[calc(var(--tg-inset-top,0px)+8px)] z-[2050] flex justify-center px-3" role="status">
-      <div className="inline-flex max-w-md items-center gap-2 rounded-full card-bar px-3.5 py-1.5 font-sans text-[12.5px] font-semibold text-ink">
+      <div className="inline-flex max-w-md items-center gap-2 rounded-full card-bar px-3.5 py-1.5 font-sans text-[0.7812rem] font-semibold text-ink">
         <WifiOff aria-hidden="true" size={15} className="shrink-0 text-gold-bright" />
         {notice ? "Այս էջը պահված չէ. կբացվի ինտերնետը վերադառնալիս" : "Ինտերնետ չկա · բաց են միայն պահված էջերը"}
       </div>

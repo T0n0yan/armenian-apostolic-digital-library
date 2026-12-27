@@ -286,6 +286,7 @@ self.addEventListener("fetch", (event) => {
     // պահված HTML-ը։ Դրա համար բացված էջի ընդհանուր HTML-ն էլ է պահվում (առանց cookie-ի, մեկ անգամ,
     // մինչև էջը փոխվի)։
     event.waitUntil(keepPublicPage(pageAddress(url)).catch(() => undefined));
+  } else if (/^\/api\/church-(v3-topic|index)$/u.test(url.pathname)) { event.respondWith(pageData(request, event)); // «Կարգեր և վարքեր»-ի տեքստերը
   } else if (request.mode === "navigate" || url.pathname.startsWith("/api/")) {
     event.respondWith(networkFirst(request, event));
   }

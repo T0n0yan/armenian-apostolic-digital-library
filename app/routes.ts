@@ -33,6 +33,9 @@ export default [
   route("api/psalm-timings", "routes/psalm-timings.ts"),
   route("api/psalm-audio/:number", "routes/psalm-audio-api.ts"),
   route("api/material-layout", "routes/material-layout-api.ts"),
+  route("api/church-search", "routes/church-search-api.ts"),
+  route("api/church-v3-topic", "routes/church-v3-topic.ts"),
+  route("api/church-index", "routes/church-index-api.ts"),
   route("api/saved-verses", "routes/saved-verses.ts"),
   route("api/highlights", "routes/highlights-api.ts"),
   route("api/church-points", "routes/church-points.ts"),
@@ -82,6 +85,24 @@ export default [
   route("api/help-videos", "routes/help-videos-api.ts"),
   route("admin/help", "routes/admin-help.tsx"),
   route("admin/help/:id/video", "routes/admin-help-video.ts"),
+  // Ուղեցույցներ («Կարգեր և վարքեր»)՝ խմբագրում
+  route("admin/guides", "routes/admin-guides.tsx"),
+  route("admin/guides/:slug", "routes/admin-guide.tsx"),
+  route("admin/texts", "routes/admin-texts.tsx"),
+  route("admin/texts/export", "routes/admin-texts-export.ts"),
+  route("admin/texts/:key", "routes/admin-text.tsx"),
+  route("admin/questions", "routes/admin-questions.tsx"),
+  route("admin/calendar", "routes/admin-calendar.tsx"),
+  route("admin/hymns", "routes/admin-hymns.tsx"),
+  route("admin/church-audio/:id", "routes/admin-church-audio.ts"),
+  // «Կարգեր և վարքեր» (app/data/church.ts, app/data/etiquette.ts)
+  route("church/v3/*", "routes/church-v3-old.ts"), // նոր դիզայնի փորձնական հասցեները՝ հիմնականին
+  route("church/preview/:section", "routes/church-guide.tsx"), // սևագիր ուղեցույց՝ խմբագրի համար, պարզ էջով
+  route("church-media/:file", "routes/church-media.ts"),
+  route("church/:section?/:page?", "routes/church-v3.tsx"), // բաժինը և նրա բոլոր էջերը (app/church-v3). "church/*"-ին հաղթում էր :section/:item/:verse-ը
+  // Հին հասցեները՝ 301
+  route("etiquette", "routes/etiquette-redirect.ts", { id: "etiquette-old" }),
+  route("etiquette/:topic", "routes/etiquette-redirect.ts", { id: "etiquette-topic-old" }),
   route("sitemap.xml", "routes/sitemap.ts"),
   // Link-preview cards, drawn ahead of time into R2: /og/card/psalms/25, /og/card/psalms/25/8.
   route("og/card/:section/:item/:verse?", "routes/og-card.ts"),

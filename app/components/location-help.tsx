@@ -87,17 +87,17 @@ export function LocationHelp({ failure, lead, onRetry, onClose, retrying = false
   }, [failure, retrying]);
   const steps = failure === "timeout" ? TIMEOUT_STEPS : failure === "unsupported" ? null : STEPS[kind][failure];
   return (
-    <div className="relative grid gap-2 rounded-card border border-[rgb(184_72_62/45%)] bg-[rgb(184_72_62/10%)] px-3.5 py-3 text-[13px] leading-relaxed text-ink" role="alert" aria-busy={retrying}>
+    <div className="relative grid gap-2 rounded-card border border-[rgb(184_72_62/45%)] bg-[rgb(184_72_62/10%)] px-3.5 py-3 text-[0.8125rem] leading-relaxed text-ink" role="alert" aria-busy={retrying}>
       {onClose ? <button type="button" onClick={onClose} aria-label="Փակել" className="absolute top-1.5 right-1.5 grid size-8 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-faint hover:text-ink"><X aria-hidden="true" size={16} /></button> : null}
       <strong className={`text-[#c4574b] ${onClose ? "pr-7" : ""}`}>{message}{lead ? ` ${lead}` : ""}</strong>
       {steps ? (
-        <ol className="m-0 grid gap-1 pl-5 text-[12.5px] text-muted">
+        <ol className="m-0 grid gap-1 pl-5 text-[0.7812rem] text-muted">
           {steps.map((step) => <li key={step}>{step}</li>)}
         </ol>
       ) : null}
       <div className="flex flex-wrap gap-2">
-        {kind === "telegram" ? <button type="button" className="min-h-9 cursor-pointer rounded-control border border-edge bg-subtle px-3 text-[12.5px] font-semibold text-gold-bright" onClick={() => openLocationSettings()}>Բացել կարգավորումները</button> : null}
-        <button type="button" disabled={retrying} className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-control border-0 bg-[linear-gradient(135deg,#e2c27e,#b07d2e)] px-3 text-[12.5px] font-bold text-[#2a1708] disabled:cursor-wait disabled:opacity-80" onClick={onRetry}>
+        {kind === "telegram" ? <button type="button" className="min-h-9 cursor-pointer rounded-control border border-edge bg-subtle px-3 text-[0.7812rem] font-semibold text-gold-bright" onClick={() => openLocationSettings()}>Բացել կարգավորումները</button> : null}
+        <button type="button" disabled={retrying} className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-control border-0 bg-[linear-gradient(135deg,#e2c27e,#b07d2e)] px-3 text-[0.7812rem] font-bold text-[#2a1708] disabled:cursor-wait disabled:opacity-80" onClick={onRetry}>
           {retrying ? <><LoaderCircle className="animate-search-spin" aria-hidden="true" size={15} /> Ստուգում եմ…</> : "Փորձել կրկին"}
         </button>
       </div>

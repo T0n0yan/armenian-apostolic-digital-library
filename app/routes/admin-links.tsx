@@ -58,8 +58,8 @@ function PreviewDialog({ preview, onClose }: { preview: Preview; onClose: () => 
       <div className="paper-sheet grid h-[88svh] w-full max-w-[1100px] grid-rows-[auto_1fr] gap-2 rounded-card border border-edge p-3 shadow-float" onClick={(event) => event.stopPropagation()}>
         <div className="flex items-start justify-between gap-2">
           <div className="grid min-w-0 gap-0.5">
-            <h2 className="m-0 truncate text-[16px] font-bold text-ink" id="preview-title">{preview.title || preview.domain}</h2>
-            <span className="truncate text-[12.5px] text-muted">{src}</span>
+            <h2 className="m-0 truncate text-[1rem] font-bold text-ink" id="preview-title">{preview.title || preview.domain}</h2>
+            <span className="truncate text-[0.7812rem] text-muted">{src}</span>
           </div>
           <button className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-subtle text-muted" type="button" onClick={onClose} aria-label="Փակել"><X aria-hidden="true" size={18} /></button>
         </div>
@@ -105,17 +105,17 @@ export default function AdminLinks({ loaderData }: Route.ComponentProps) {
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <div className="grid min-w-0 gap-0.5">
                   <strong className="break-all">{row.domain}</strong>
-                  {row.page_title && <span className="text-[13px] text-muted">«{row.page_title}»</span>}
+                  {row.page_title && <span className="text-[0.8125rem] text-muted">«{row.page_title}»</span>}
                 </div>
                 <span className={danger ? "text-danger" : row.problem ? "text-gold-bright" : "text-faint"}>{danger ? `⚠ ${problemText(row.problem, row.status)}` : row.problem ? "Նոր կայք. նայեք և հաստատեք" : row.approved ? "✓ Հաստատված" : STATUS_LABELS[row.status]}</span>
               </div>
-              {clean && <p className="m-0 text-[13px] text-[#3f8f5a]">✓ Մաքուր է. ուրիշ տեղ չի տանում, վաճառքի/պոռնո/կազինո նշաններ չկան</p>}
-              {row.target && <p className="m-0 break-all text-[13px]">Տանում է՝ <strong>{row.target}</strong> ({row.detail})</p>}
-              {!row.target && row.detail && !clean && <p className="m-0 break-all text-[13px] text-faint">{row.detail}</p>}
-              <p className="m-0 text-[13px] text-faint">{row.link_count} հղում · վերջին ստուգումը՝ {row.checked_at ? formatYerevanDateTime(row.checked_at) : "դեռ չի եղել"}</p>
+              {clean && <p className="m-0 text-[0.8125rem] text-[#3f8f5a]">✓ Մաքուր է. ուրիշ տեղ չի տանում, վաճառքի/պոռնո/կազինո նշաններ չկան</p>}
+              {row.target && <p className="m-0 break-all text-[0.8125rem]">Տանում է՝ <strong>{row.target}</strong> ({row.detail})</p>}
+              {!row.target && row.detail && !clean && <p className="m-0 break-all text-[0.8125rem] text-faint">{row.detail}</p>}
+              <p className="m-0 text-[0.8125rem] text-faint">{row.link_count} հղում · վերջին ստուգումը՝ {row.checked_at ? formatYerevanDateTime(row.checked_at) : "դեռ չի եղել"}</p>
               <details>
-                <summary className="cursor-pointer text-[13px] text-gold-bright">Որտեղ են հղումները</summary>
-                <ul className="mt-2 grid gap-1 pl-4 text-[13px]">
+                <summary className="cursor-pointer text-[0.8125rem] text-gold-bright">Որտեղ են հղումները</summary>
+                <ul className="mt-2 grid gap-1 pl-4 text-[0.8125rem]">
                   {row.links.map((link) => (
                     <li key={`${link.url}\n${link.source}`} className="break-all">
                       <Link className="text-gold-bright" to={link.path}>{link.title || link.path}</Link> — {danger ? link.url : <a className="text-gold-bright" href={link.url} target="_blank" rel="noopener noreferrer">{link.url} <ExternalLink aria-hidden="true" size={12} className="inline" /></a>}
@@ -124,13 +124,13 @@ export default function AdminLinks({ loaderData }: Route.ComponentProps) {
                 </ul>
               </details>
               <div className="flex flex-wrap items-center gap-4">
-                {!danger && <button className="inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent p-0 text-[13px] text-gold-bright underline" type="button"
+                {!danger && <button className="inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent p-0 text-[0.8125rem] text-gold-bright underline" type="button"
                   onClick={() => setPreview({ domain: row.domain, url: first, title: row.page_title, frameOk: row.frame_ok })}><Eye aria-hidden="true" size={14} />Նայել</button>}
                 <Form method="post">
                   <input type="hidden" name="domain" value={row.domain} />
                   {row.approved && !row.problem
-                    ? <button className="cursor-pointer text-[13px] text-faint underline" type="submit" name="intent" value="unapprove" disabled={busy}>Հանել հաստատումը</button>
-                    : <button className="cursor-pointer text-[13px] text-gold-bright underline" type="submit" name="intent" value="approve" disabled={busy || row.status === "new"}>Հաստատել այս վիճակով</button>}
+                    ? <button className="cursor-pointer text-[0.8125rem] text-faint underline" type="submit" name="intent" value="unapprove" disabled={busy}>Հանել հաստատումը</button>
+                    : <button className="cursor-pointer text-[0.8125rem] text-gold-bright underline" type="submit" name="intent" value="approve" disabled={busy || row.status === "new"}>Հաստատել այս վիճակով</button>}
                 </Form>
               </div>
             </li>

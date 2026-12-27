@@ -352,24 +352,24 @@ function GlossaryCard({ open, onClose }: { open: Open; onClose: () => void }) {
         <div className="grid gap-2 px-4 pt-3 pb-4">
           <div className="flex items-center justify-between gap-2">
             {/* Պիտակը՝ ըստ բաժնի. բառ, անձնանուն կամ տեղանուն։ */}
-            <span className="flex items-center gap-1.5 text-[10.5px] font-bold tracking-[1.4px] text-gold uppercase">
+            <span className="flex items-center gap-1.5 text-sm font-semibold tracking-normal text-gold">
               {term.kind === "person" ? <User aria-hidden="true" size={13} /> : term.kind === "place" ? <MapPin aria-hidden="true" size={13} /> : <BookOpenText aria-hidden="true" size={13} />}
               {term.kind === "person" ? "Անձնանուն" : term.kind === "place" ? "Տեղանուն" : "Բառարան"}
             </span>
             <button className="-mr-1.5 grid size-7 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-faint hover:text-ink" type="button" onClick={onClose} aria-label="Փակել"><X aria-hidden="true" size={15} /></button>
           </div>
-          <strong className="font-noto text-[22px] leading-tight font-semibold text-gold-bright">{term.word}</strong>
+          <strong className="font-noto text-[1.375rem] leading-tight font-semibold text-gold-bright">{term.word}</strong>
           <div className="h-px bg-[linear-gradient(90deg,rgb(217_181_111/60%),transparent)]" aria-hidden="true" />
-          <p className="m-0 text-[15px] leading-relaxed text-ink">{term.meaning}</p>
-          {term.note && (!longNote || expanded) ? <p className="m-0 text-[13px] leading-relaxed text-muted italic">{term.note}</p> : null}
+          <p className="m-0 text-[0.9375rem] leading-relaxed text-ink">{term.meaning}</p>
+          {term.note && (!longNote || expanded) ? <p className="m-0 text-[0.8125rem] leading-relaxed text-muted italic">{term.note}</p> : null}
           {longNote && !expanded ? (
-            <button className="-my-1 flex w-fit cursor-pointer items-center gap-1 border-0 bg-transparent p-0 py-1 text-[13px] font-semibold text-gold-bright" type="button" aria-expanded="false" onClick={() => setExpanded(true)}>
+            <button className="-my-1 flex w-fit cursor-pointer items-center gap-1 border-0 bg-transparent p-0 py-1 text-[0.8125rem] font-semibold text-gold-bright" type="button" aria-expanded="false" onClick={() => setExpanded(true)}>
               Կարդալ ավելին<ChevronDown aria-hidden="true" size={15} />
             </button>
           ) : null}
-          {!term.verified ? <span className="w-fit rounded-full bg-subtle px-2.5 py-0.5 text-[11px] text-faint">⚑ Ճշտել՝ սպասում է հոգևորականի ստուգմանը</span> : null}
+          {!term.verified ? <span className="w-fit rounded-full bg-subtle px-2.5 py-0.5 text-[0.6875rem] text-faint">⚑ Ճշտել՝ սպասում է հոգևորականի ստուգմանը</span> : null}
           {inUserHighlight(open.range) ? (
-            <button className="w-fit cursor-pointer rounded-full border border-[rgb(217_181_111/45%)] bg-[rgb(217_181_111/12%)] px-3 py-1 text-[12px] font-bold text-gold-bright" type="button"
+            <button className="w-fit cursor-pointer rounded-full border border-[rgb(217_181_111/45%)] bg-[rgb(217_181_111/12%)] px-3 py-1 text-[0.75rem] font-bold text-gold-bright" type="button"
               onClick={() => { const range = open.range; onClose(); window.dispatchEvent(new CustomEvent("highlight-open-at", { detail: range })); }}>📌 Այս տողը պահված է՝ բացել նշումը</button>
           ) : null}
         </div>

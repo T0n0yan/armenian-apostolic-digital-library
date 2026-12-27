@@ -140,19 +140,19 @@ export function PsalmReadAlong({ text, materialId, timings: savedTimings, canMar
 
   const barRef = useVerseBar({ lineRefs, verseOf, active, following });
 
-  const button = "inline-flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-control border px-3 text-[12.5px] font-bold disabled:opacity-50";
+  const button = "inline-flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-control border px-3 text-[0.7812rem] font-bold disabled:opacity-50";
   return (
     <div className="grid gap-3">
       {canMark && !marking ? (
         <div className="flex flex-wrap items-center justify-end gap-2 font-sans" data-highlight-skip>
-          <span className="mr-auto text-[11.5px] text-muted">{numbered ? (timings ? "Համարների ժամերը նշված են" : "Համարների ժամերը նշված չեն") : (timings ? "Տողերի ժամերը նշված են" : "Տողերի ժամերը նշված չեն")}</span>
+          <span className="mr-auto text-[0.7188rem] text-muted">{numbered ? (timings ? "Համարների ժամերը նշված են" : "Համարների ժամերը նշված չեն") : (timings ? "Տողերի ժամերը նշված են" : "Տողերի ժամերը նշված չեն")}</span>
           {timings ? <button className={`${button} border-edge bg-transparent text-muted`} type="button" disabled={saving} onClick={() => save(null)}>Ջնջել</button> : null}
           <button className={`${button} border-[rgb(217_181_111/40%)] bg-[rgb(217_181_111/12%)] text-gold-bright`} type="button" onClick={startMarking}>
             <PencilLine aria-hidden="true" size={15} /> {timings ? "Վերանշել" : numbered ? "Նշել համարները" : "Նշել տողերը"}
           </button>
         </div>
       ) : null}
-      {message ? <p className="m-0 text-center font-sans text-[12.5px] text-gold-bright" role="status" data-highlight-skip>{message}</p> : null}
+      {message ? <p className="m-0 text-center font-sans text-[0.7812rem] text-gold-bright" role="status" data-highlight-skip>{message}</p> : null}
 
       <div className="psalm-lines relative grid gap-1" data-psalm-audio={hasAudio ? "1" : undefined} data-psalm-path={numbered ? psalmPath : undefined}>
         <div ref={barRef} aria-hidden="true" className="pointer-events-none absolute top-0 -left-2 w-[3px] bg-[rgb(217_181_111/90%)] opacity-0 transition-[transform,height,opacity] duration-500 ease-[cubic-bezier(.3,.8,.3,1)] motion-reduce:transition-none" />
@@ -164,7 +164,7 @@ export function PsalmReadAlong({ text, materialId, timings: savedTimings, canMar
             data-verse={verseOf[index] >= 0 ? verseNumbers[verseOf[index]] : undefined}
             onClick={() => onLineClick(index)}
           >
-            {marking && verseOf[index] >= 0 && verseOf[index - 1] !== verseOf[index] ? <span className="mr-2 inline-block min-w-[38px] font-sans text-[11px] font-bold text-gold tabular-nums">{typeof draft[verseOf[index]] === "number" ? formatSeconds(draft[verseOf[index]] as number) : "—"}</span> : null}
+            {marking && verseOf[index] >= 0 && verseOf[index - 1] !== verseOf[index] ? <span className="mr-2 inline-block min-w-[38px] font-sans text-[0.6875rem] font-bold text-gold tabular-nums">{typeof draft[verseOf[index]] === "number" ? formatSeconds(draft[verseOf[index]] as number) : "—"}</span> : null}
             {line}
           </p>
         ))}
@@ -173,11 +173,11 @@ export function PsalmReadAlong({ text, materialId, timings: savedTimings, canMar
 
       {marking ? (
         <div data-highlight-skip className="sticky bottom-[calc(var(--tg-inset-bottom,0px)+12px)] z-20 grid gap-2 rounded-card border border-[rgb(217_181_111/45%)] paper-sheet p-3 font-sans shadow-[0_18px_44px_rgb(40_20_10/28%)]">
-          <p className="m-0 text-[12px] leading-snug text-muted">
+          <p className="m-0 text-[0.75rem] leading-snug text-muted">
             Լսեք ձայնագրությունը և սեղմեք <strong className="text-ink">«Հաջորդ համարը»</strong> հենց որ սկսվի նոր համարը (համակարգչում՝ Space)։ Սխալը ուղղելու համար սեղմեք տողի վրա՝ ճիշտ պահին։
           </p>
           <div className="grid grid-cols-[1fr_auto_auto_auto] gap-2">
-            <button className={`${button} min-h-12 border-0 bg-[linear-gradient(135deg,#e2c27e,#b07d2e)] text-[14px] text-[#2a1708]`} type="button" disabled={nextIndex < 0} onClick={markNext}>
+            <button className={`${button} min-h-12 border-0 bg-[linear-gradient(135deg,#e2c27e,#b07d2e)] text-[0.875rem] text-[#2a1708]`} type="button" disabled={nextIndex < 0} onClick={markNext}>
               <SkipForward aria-hidden="true" size={17} /> {nextIndex < 0 ? "Բոլորը նշված են" : `Հաջորդ՝ համար ${verseNumbers[nextIndex]} (${nextIndex + 1}/${verseCount})`}
             </button>
             <button className={`${button} border-edge bg-subtle text-ink`} type="button" onClick={undo} aria-label="Հետարկել վերջին նշումը" title="Հետարկել"><RotateCcw aria-hidden="true" size={16} /></button>

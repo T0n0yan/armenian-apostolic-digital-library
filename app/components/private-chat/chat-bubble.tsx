@@ -39,11 +39,11 @@ export function ChatBubble({ row, side, other, read, otherName, selected, setSel
           )
           : kind === "audio" ? (
             row.kind === "pending"
-              ? <span className="block px-2 py-2 text-[13px] text-muted">🎙 Ուղարկվում է…</span>
+              ? <span className="block px-2 py-2 text-[0.8125rem] text-muted">🎙 Ուղարկվում է…</span>
               : <audio className="block h-10 w-[240px] max-w-full" controls preload="metadata" src={chatFileUrl(message!.fileId!)} onClick={(event) => event.stopPropagation()} />
           )
           : <span className="whitespace-pre-wrap break-words">{row.kind === "pending" ? row.item.body : message!.body}</span>}
-        <span className={`float-right ml-2 mt-1.5 inline-flex translate-y-0.5 items-center gap-0.5 text-[11px] text-faint ${media ? "px-1.5" : ""}`}>
+        <span className={`float-right ml-2 mt-1.5 inline-flex translate-y-0.5 items-center gap-0.5 text-[0.6875rem] text-faint ${media ? "px-1.5" : ""}`}>
           {message?.editedAt && !deleted ? <span className="mr-1 italic">փոփոխված</span> : null}
           {kind === "audio" && message?.meta?.duration ? <span className="mr-1">{duration(message.meta.duration)}</span> : null}
           {timeOf(at)}
@@ -55,16 +55,16 @@ export function ChatBubble({ row, side, other, read, otherName, selected, setSel
         </span>
         {id !== null && selected === id && (
           <span className={`absolute -top-10 z-10 flex gap-1.5 ${mine ? "right-0" : "left-0"}`}>
-            <button type="button" className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-edge bg-[var(--page-bg)] px-3 py-1.5 text-[12.5px] font-bold text-gold-bright shadow-md" onClick={(event) => { event.stopPropagation(); reply(message!); }}>
+            <button type="button" className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-edge bg-[var(--page-bg)] px-3 py-1.5 text-[0.7812rem] font-bold text-gold-bright shadow-md" onClick={(event) => { event.stopPropagation(); reply(message!); }}>
               <CornerUpLeft aria-hidden="true" size={14} /> Պատասխանել
             </button>
             {mine && kind === "text" && (
-              <button type="button" className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-edge bg-[var(--page-bg)] px-3 py-1.5 text-[12.5px] font-bold text-ink shadow-md" onClick={(event) => { event.stopPropagation(); edit(message!); }}>
+              <button type="button" className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-edge bg-[var(--page-bg)] px-3 py-1.5 text-[0.7812rem] font-bold text-ink shadow-md" onClick={(event) => { event.stopPropagation(); edit(message!); }}>
                 <Pencil aria-hidden="true" size={14} /> Փոխել
               </button>
             )}
             {mine && (
-              <button type="button" className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[rgb(205_70_55/45%)] bg-[var(--page-bg)] px-3 py-1.5 text-[12.5px] font-bold text-[rgb(190_60_45)] shadow-md" onClick={(event) => { event.stopPropagation(); remove(id); }}>
+              <button type="button" className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[rgb(205_70_55/45%)] bg-[var(--page-bg)] px-3 py-1.5 text-[0.7812rem] font-bold text-[rgb(190_60_45)] shadow-md" onClick={(event) => { event.stopPropagation(); remove(id); }}>
                 <Trash2 aria-hidden="true" size={14} /> Ջնջել
               </button>
             )}

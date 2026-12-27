@@ -4,6 +4,7 @@ import { useRouteLoaderData } from "react-router";
 
 import divider2 from "../assets/divider2.webp";
 import { CONTENT_CATEGORIES, resolveContentCategoryId } from "../../shared/telegram-bridge-contract";
+import { SECTION_IDS, SECTIONS } from "../utils/sections";
 import { SECTION_SLUGS, currentSection } from "../utils/material-path";
 import { ArmeniaOutline } from "./armenia-outline";
 import { ArtImage } from "./art-image";
@@ -13,7 +14,7 @@ import { DailyVerseCard } from "./daily-verse";
 import { HomeTitle } from "./home-title";
 import { PageHeader } from "./page-layout";
 import { MY_CORNER_IMAGE, getCategoryImage } from "./section-header";
-import { PlacesIcon } from "./topic-icons";
+import { EtiquetteIcon, PlacesIcon } from "./topic-icons";
 import angelLeft from "../assets/angel-left.webp";
 import lastSupper from "../assets/last-supper.webp";
 
@@ -31,16 +32,9 @@ type Kind =
 
 const SECTION_CATEGORY = new Map(Object.entries(SECTION_SLUGS).map(([id, slug]) => [slug, id]));
 /** Բաժինների անունները, ինչպես գրված են կայքում (գլխավոր էջի տվյալները, եթե կան, գերակա են)։ */
-const SECTION_NAMES: Record<string, string> = {
-  category_psalms: "Սաղմոսներ",
-  category_prayers: "Աղոթքներ",
-  category_saints_lives: "Սրբերի վարքը",
-  category_gospel_teachings: "Ավետարանի ուսուցում",
-  category_daily_readings: "Օրվա ընթերցումներ",
-  category_bible_questions: "Հարցեր Աստվածաշնչից",
-};
+const SECTION_NAMES: Record<string, string> = Object.fromEntries(SECTION_IDS.map((id) => [id, SECTIONS[id].title]));
 /** Գլխավոր էջի բաժինների կարգը (Սրբավայրերը՝ Սաղմոսներից հետո)։ */
-const HOME_ORDER = ["category_gospel_teachings", "category_prayers", "category_psalms", "places", "category_saints_lives", "category_daily_readings", "category_bible_questions"];
+const HOME_ORDER = ["category_gospel_teachings", "category_prayers", "category_psalms", "places", "category_saints_lives", "category_daily_readings", "category_bible_questions", "etiquette"];
 
 function sectionOf(slug: string): Section {
   const current = currentSection(slug);
@@ -62,7 +56,7 @@ function kindOf(pathname: string): Kind {
   if (first === "liturgy" || first === "patarag") return { page: "plain" };
   if (first === "ognutyun") return { page: "help" };
   if (first === "places") return { page: parts.length > 1 && second !== "new" ? "place" : parts.length > 1 ? "plain" : "places" };
-  if (["admin", "namak", "auth", "settings", "mer-masin", "kap", "privacy"].includes(first)) return { page: "plain" };
+  if (["admin", "namak", "auth", "settings", "mer-masin", "kap", "privacy", "etiquette", "church"].includes(first)) return { page: "plain" };
   if (first === "materials") return { page: "material", section: "other", psalm: null };
   if (first === "categories") return { page: "section", section: "other" };
   const section = sectionOf(first);
@@ -156,7 +150,7 @@ function TopicIntroBones({ section }: { section: Section }) {
 function ListHeading() {
   return (
     <span className="flex items-center justify-between gap-2.5 px-1">
-      <span className="text-[0.75rem] font-semibold tracking-[1.6px] text-gold uppercase">Նյութեր</span>
+      <span className="text-sm font-semibold tracking-normal text-gold">Նյութեր</span>
       <Bone className="h-3 w-6 rounded-full" />
     </span>
   );
@@ -418,7 +412,7 @@ function MaterialBody({ section, psalm }: { section: Section; psalm: number | nu
 }
 
 function Home() {
-  const order = HOME_ORDER.map((id) => id === "places" ? { id, name: "Սրբավայրեր" } : CONTENT_CATEGORIES.find((category) => category.id === id)!);
+  const order = HOME_ORDER.map((id) => id === "places" ? { id, name: "Սրբավայրեր" } : id === "etiquette" ? { id, name: "Կարգեր և վարքեր" } : CONTENT_CATEGORIES.find((category) => category.id === id)!);
   return (
     <>
       <div className="relative mt-[10px] w-full pt-[12px] min-[560px]:mt-[16px] min-[560px]:pt-[20px]">
@@ -434,12 +428,12 @@ function Home() {
         <span className="search-go"><ArrowRight aria-hidden="true" size={18} /></span>
       </span>
       <div className="mt-4 grid gap-3">
-        <span className="m-0 flex items-center gap-3 px-1 text-[0.75rem] font-semibold tracking-[1.6px] text-gold uppercase">Բաժիններ<span className="h-px flex-1 bg-[linear-gradient(90deg,rgb(217_181_111/45%),transparent)]" /></span>
+        <span className="m-0 flex items-center gap-3 px-1 text-sm font-semibold tracking-normal text-gold">Բաժիններ<span className="h-px flex-1 bg-[linear-gradient(90deg,rgb(217_181_111/45%),transparent)]" /></span>
         <ol className="m-0 grid list-none gap-2.5 p-0 min-[560px]:grid-cols-2 min-[960px]:grid-cols-3">
           {order.map((category) => (
             <li key={category.id} className="paper-card relative flex min-h-[76px] items-center gap-[14px] px-3.5 py-3 min-[560px]:min-h-[88px] min-[560px]:p-[16px]">
               <span className="grid size-[42px] shrink-0 place-items-center rounded-full border border-[rgb(217_181_111/38%)] text-gold-bright">
-                {category.id === "places" ? <PlacesIcon size={24} /> : <CategoryIcon categoryId={category.id} categoryName={category.name} size={24} />}
+                {category.id === "places" ? <PlacesIcon size={24} /> : category.id === "etiquette" ? <EtiquetteIcon size={24} /> : <CategoryIcon categoryId={category.id} categoryName={category.name} size={24} />}
               </span>
               <span className="grid min-w-0 flex-1 gap-1.5">
                 <strong className="font-noto text-[1rem] leading-[1.375rem] font-semibold min-[960px]:text-[1.0625rem] min-[960px]:leading-[1.4375rem]">{SECTION_NAMES[category.id] ?? category.name}</strong>

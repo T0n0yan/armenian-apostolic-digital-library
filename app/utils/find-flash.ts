@@ -1,6 +1,8 @@
 import { useEffect } from "react";
 
 import { foldedMatches } from "../../shared/telegram-search";
+import { hashId } from "./hash-id";
+import { openAround } from "./until-found";
 
 /**
  * Found in a search, then opened: the words searched for light up on the opened page for a few
@@ -27,11 +29,23 @@ export function useRememberFind(query: string) {
   }, [query]);
 }
 
+/** Մի կոնկրետ հղման համար (օր.՝ եկեղեցու որոնման արդյունք). `words`-ը այն է, ինչ վառել բացված էջում։ */
+export function rememberFind(words: string, path: string) {
+  if (!words.trim()) return;
+  try { sessionStorage.setItem(KEY, JSON.stringify({ query: words.trim(), path, at: Date.now() } satisfies Remembered)); } catch { /* private mode */ }
+}
+
 function readRemembered(path: string) {
   try {
     const saved = JSON.parse(sessionStorage.getItem(KEY) ?? "null") as Remembered | null;
     return saved && saved.path === path && Date.now() - saved.at <= FRESH_MS ? saved : null;
   } catch { return null; }
+}
+
+/** Փնտրված բառը հիշվել է հին հասցեով, իսկ էջը հիմա ուրիշ հասցեով է բացվում (app/church-v3/path.ts, newAddress)։ */
+export function moveFind(from: string, to: string) {
+  const saved = readRemembered(from);
+  if (saved) try { sessionStorage.setItem(KEY, JSON.stringify({ ...saved, path: to })); } catch { /* private mode */ }
 }
 
 /** Whether this page was opened from a search that lights its words up (the flash replaces the old block highlight). */
@@ -55,8 +69,20 @@ const STEP_MS = 320;
 /** Lights up the remembered words inside `selector` on arrival at `path`, then fades them away. */
 export function useFindFlash(path: string, selector: string) {
   useEffect(() => {
+    let cleanup: (() => void) | undefined;
+    // Մի պահ սպասել, որ էջը նախ բացի և ցույց տա հասցեի #մասը (բացվող քարտը)
+    const wait = window.setTimeout(() => { cleanup = flash(path, selector); }, 140);
+    return () => { window.clearTimeout(wait); cleanup?.(); };
+  }, [path, selector]);
+}
+
+function flash(path: string, selector: string): (() => void) | undefined {
+  {
     const saved = readRemembered(path);
-    const root = document.querySelector(selector);
+    // Եթե հասցեն ցույց է տալիս կոնկրետ մաս (#…), բառը փնտրվում է հենց այնտեղ
+    const hash = hashId(window.location.hash);
+    const target = hash ? document.getElementById(hash) : null;
+    const root = target ?? document.querySelector(selector);
     if (!saved?.query.trim() || !root) return;
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
       acceptNode: (node) => (node.parentElement?.closest("button, input, textarea, [aria-hidden='true']") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
@@ -72,6 +98,8 @@ export function useFindFlash(path: string, selector: string) {
       }
     }
     if (!ranges.length) { forget(); return; }
+    // Փակ քարտում կամ թաքնված մասում գտնված բառը չի երևա. բացվում են բոլորը
+    openAround(ranges[0].startContainer.parentElement);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const first = ranges[0].getBoundingClientRect();
     window.scrollTo({ top: Math.max(0, window.scrollY + first.top - window.innerHeight / 2), behavior: reduced ? "auto" : "smooth" });
@@ -84,5 +112,5 @@ export function useFindFlash(path: string, selector: string) {
     show(0);
     const timers = names.map((_, step) => window.setTimeout(() => { show(step + 1); if (step === FADE_STEPS) forget(); }, HOLD_MS + step * STEP_MS));
     return () => { timers.forEach(window.clearTimeout); names.forEach((name) => highlights.delete(name)); };
-  }, [path, selector]);
+  }
 }

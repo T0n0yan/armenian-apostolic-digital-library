@@ -348,7 +348,7 @@ export const MaterialResultCard = memo(function MaterialResultCard({
             ) : null}
             <span className="absolute inset-0 bg-[linear-gradient(180deg,transparent_45%,rgb(10_5_14/70%))]" aria-hidden="true" />
             <span className="absolute inset-0 grid place-items-center"><span className="grid size-12 place-items-center rounded-full border border-[rgb(240_211_151/45%)] bg-[rgb(17_8_22/62%)] text-[#f0d397]"><Play aria-hidden="true" size={20} fill="currentColor" className="translate-x-px" /></span></span>
-            {duration ? <span className="absolute right-2 bottom-2 rounded-full bg-[rgb(17_8_22/80%)] px-2 py-1 text-[11px] font-bold text-white tabular-nums">{duration}</span> : null}
+            {duration ? <span className="absolute right-2 bottom-2 rounded-full bg-[rgb(17_8_22/80%)] px-2 py-1 text-[0.6875rem] font-bold text-white tabular-nums">{duration}</span> : null}
           </span>
         ) : variant === "portrait" ? (
           // Saints: the portrait fills the top of the card with the name on it, as in their section.
@@ -359,22 +359,22 @@ export const MaterialResultCard = memo(function MaterialResultCard({
             <span className="absolute inset-0 bg-[linear-gradient(180deg,transparent_40%,rgb(20_10_24/82%))]" aria-hidden="true" />
             <span className="absolute inset-x-0 bottom-0 grid justify-items-center gap-1.5 px-4 pb-3.5 text-center">
               <span className="h-px w-10 bg-[rgb(240_211_151/70%)]" aria-hidden="true" />
-              <strong className="line-clamp-2 font-noto text-[16px] leading-[1.3] font-semibold text-white [text-shadow:0_1px_8px_rgb(0_0_0/50%)]">{highlightText(material.title, highlightPattern)}</strong>
+              <strong className="line-clamp-2 font-noto text-[1rem] leading-[1.3] font-semibold text-white [text-shadow:0_1px_8px_rgb(0_0_0/50%)]">{highlightText(material.title, highlightPattern)}</strong>
             </span>
           </span>
         ) : variant === "text" ? null : variant === "psalm" ? (
           // Սաղմոսներ՝ համարը. առանց համարի սաղմոսը՝ գրքի նշանով (ձայնագրության նկարն այստեղ չի ցուցադրվում)։
           <span className="relative z-1 grid aspect-square w-full place-items-center rounded-button border border-[rgb(217_181_111/40%)] bg-[radial-gradient(circle_at_35%_25%,rgb(240_211_151/22%),rgb(217_181_111/6%)_70%)]">
             <span className="grid justify-items-center leading-none">
-              <span className="text-[9.5px] font-bold tracking-[0.08em] text-gold uppercase">Սաղմոս</span>
-              {psalm ? <span className="mt-1 font-noto text-[28px] font-semibold text-gold-bright tabular-nums">{psalm}</span> : <BookOpen aria-hidden="true" className="mt-1.5 text-gold-bright" size={26} strokeWidth={1.6} />}
+              <span className="text-sm font-semibold tracking-[0.08em] text-gold">Սաղմոս</span>
+              {psalm ? <span className="mt-1 font-noto text-[1.75rem] font-semibold text-gold-bright tabular-nums">{psalm}</span> : <BookOpen aria-hidden="true" className="mt-1.5 text-gold-bright" size={26} strokeWidth={1.6} />}
             </span>
           </span>
         ) : day ? (
           // Daily readings: a calendar leaf with the day and month.
           <span className="relative z-1 grid aspect-square w-full content-center justify-items-center rounded-button border border-[rgb(217_181_111/40%)] bg-[rgb(217_181_111/8%)]">
-            <span className="font-noto text-[28px] leading-none font-semibold text-gold-bright tabular-nums">{day.day}</span>
-            <span className="mt-1.5 max-w-full truncate px-1 text-[9.5px] font-semibold text-muted">{day.month}</span>
+            <span className="font-noto text-[1.75rem] leading-none font-semibold text-gold-bright tabular-nums">{day.day}</span>
+            <span className="mt-1.5 max-w-full truncate px-1 text-[0.5938rem] font-semibold text-muted">{day.month}</span>
           </span>
         ) : (
           <span ref={isVideo ? videoPoster.ref : undefined} className={`reveal-frame relative z-1 block w-full overflow-hidden rounded-control border border-edge bg-subtle aspect-[4/3]`}>
@@ -394,59 +394,59 @@ export const MaterialResultCard = memo(function MaterialResultCard({
               <span className="grid h-full w-full place-items-center text-gold"><TypeIcon aria-hidden="true" size={25} strokeWidth={1.55} /></span>
             )}
             {material.contentType === "video" ? <span className="absolute inset-0 grid place-items-center bg-black/15 text-white"><span className="grid size-9 place-items-center rounded-full bg-black/55"><Play aria-hidden="true" size={18} fill="currentColor" /></span></span> : null}
-            {material.contentType === "album" ? <span className="absolute right-1.5 bottom-1.5 rounded-full bg-[rgb(17_8_22/78%)] px-2 py-1 text-[10px] font-bold text-white">{material.preview.mediaCount} նկար</span> : null}
-            {duration ? <span className="absolute right-1.5 bottom-1.5 rounded-full bg-[rgb(17_8_22/78%)] px-2 py-1 text-[10px] font-bold text-white tabular-nums">{duration}</span> : null}
+            {material.contentType === "album" ? <span className="absolute right-1.5 bottom-1.5 rounded-full bg-[rgb(17_8_22/78%)] px-2 py-1 text-[0.625rem] font-bold text-white">{material.preview.mediaCount} նկար</span> : null}
+            {duration ? <span className="absolute right-1.5 bottom-1.5 rounded-full bg-[rgb(17_8_22/78%)] px-2 py-1 text-[0.625rem] font-bold text-white tabular-nums">{duration}</span> : null}
           </span>
         )}
         <span className={`relative z-1 min-w-0 gap-[6px] ${quizCard ? "flex flex-col" : "grid"}`}>
           <span className={`flex flex-wrap items-center gap-2 ${quizCard ? "empty:hidden" : ""}`}>
-            {variant === "default" || (variant === "text" && material.contentType !== "text" && material.contentType !== typicalType) ? <span className="inline-flex items-center gap-1 rounded-full border border-[rgb(217_181_111/20%)] bg-[rgb(217_181_111/8%)] px-2 py-1 text-[10px] font-bold text-gold-bright"><TypeIcon aria-hidden="true" size={12} />{typeMeta.label}</span> : null}
+            {variant === "default" || (variant === "text" && material.contentType !== "text" && material.contentType !== typicalType) ? <span className="inline-flex items-center gap-1 rounded-full border border-[rgb(217_181_111/20%)] bg-[rgb(217_181_111/8%)] px-2 py-1 text-[0.625rem] font-bold text-gold-bright"><TypeIcon aria-hidden="true" size={12} />{typeMeta.label}</span> : null}
             {extraMatchReason ? (
-              <span className="rounded-full border border-[rgb(123_74_142/22%)] bg-[rgb(123_74_142/9%)] px-2 py-1 text-[10px] font-bold text-plum">
+              <span className="rounded-full border border-[rgb(123_74_142/22%)] bg-[rgb(123_74_142/9%)] px-2 py-1 text-[0.625rem] font-bold text-plum">
                 {matchReasonLabel(extraMatchReason, material)}
               </span>
             ) : null}
             {/* Only daily readings are about a date; elsewhere when a post was added doesn't matter. */}
-            {date && !day && cardVariantFor(material) === "daily" ? <span className="text-[11px] font-[700] text-gold">{date}</span> : null}
+            {date && !day && cardVariantFor(material) === "daily" ? <span className="text-[0.6875rem] font-[700] text-gold">{date}</span> : null}
           </span>
           {material.categoryName ? (
-            <span className="text-[11px] font-[780] tracking-[0.56px] text-plum">{material.categoryName}</span>
+            <span className="text-[0.6875rem] font-[780] tracking-[0.56px] text-plum">{material.categoryName}</span>
           ) : null}
           {quizCard ? (
             // Bible questions: the question, its mark (? / ✓ / ✕) and, at the card's foot, what to do.
             <span className="grid flex-1 grid-cols-[30px_1fr] items-start gap-2.5">
-              <span className={`mt-0.5 grid size-[30px] place-items-center rounded-full border font-noto text-[15px] font-bold ${quizResult === "right" ? "border-[rgb(74_160_96/45%)] bg-[rgb(74_160_96/14%)] text-[rgb(52_130_74)]" : quizResult === "wrong" ? "border-[rgb(205_70_55/40%)] bg-[rgb(205_70_55/12%)] text-[rgb(180_60_45)]" : "border-[rgb(217_181_111/38%)] bg-[rgb(217_181_111/10%)] text-gold-bright"}`} aria-hidden="true">
+              <span className={`mt-0.5 grid size-[30px] place-items-center rounded-full border font-noto text-[0.9375rem] font-bold ${quizResult === "right" ? "border-[rgb(74_160_96/45%)] bg-[rgb(74_160_96/14%)] text-[rgb(52_130_74)]" : quizResult === "wrong" ? "border-[rgb(205_70_55/40%)] bg-[rgb(205_70_55/12%)] text-[rgb(180_60_45)]" : "border-[rgb(217_181_111/38%)] bg-[rgb(217_181_111/10%)] text-gold-bright"}`} aria-hidden="true">
                 {quizResult === "right" ? "✓" : quizResult === "wrong" ? "✕" : quizResult ? "✓" : "?"}
               </span>
               <span className="grid h-full grid-rows-[1fr_auto] gap-2">
-                <strong className="line-clamp-3 font-noto text-[15px] leading-[22px] font-semibold [overflow-wrap:anywhere]">{highlightText(previewTitle || material.title, highlightPattern)}</strong>
-                <span className={`text-[11.5px] font-bold ${quizResult === "right" ? "text-[rgb(52_130_74)]" : quizResult === "wrong" ? "text-[rgb(180_60_45)]" : quizResult ? "text-gold" : "text-gold-bright"}`}>
+                <strong className="line-clamp-3 font-noto text-[0.9375rem] leading-[1.375rem] font-semibold [overflow-wrap:anywhere]">{highlightText(previewTitle || material.title, highlightPattern)}</strong>
+                <span className={`text-[0.7188rem] font-bold ${quizResult === "right" ? "text-[rgb(52_130_74)]" : quizResult === "wrong" ? "text-[rgb(180_60_45)]" : quizResult ? "text-gold" : "text-gold-bright"}`}>
                   {quizResult === "right" ? "Ճիշտ եք պատասխանել" : quizResult === "wrong" ? "Սխալ եք պատասխանել · տեսնել ճիշտը" : quizResult ? "Պատասխանել եք" : "Պատասխանել →"}
                 </span>
               </span>
             </span>
           ) : variant === "portrait" ? null : (
-            <strong className="line-clamp-2 text-[15px] leading-[21px] [overflow-wrap:anywhere] min-[960px]:text-[16px] min-[960px]:leading-[23px]">{highlightText(previewTitle || material.title, highlightPattern)}</strong>
+            <strong className="line-clamp-2 text-[0.9375rem] leading-[1.3125rem] [overflow-wrap:anywhere] min-[960px]:text-[1rem] min-[960px]:leading-[1.4375rem]">{highlightText(previewTitle || material.title, highlightPattern)}</strong>
           )}
           {/* Որոնելիս՝ ո՞ր հոգևորականի տեսանյութն է (թաբերում արդեն երևում է, այնտեղ չենք կրկնում) */}
           {highlightQuery.trim() && material.preview.clergy ? (
-            <span className="text-[12px] leading-[1.4] font-semibold text-gold italic">{material.preview.clergy}</span>
+            <span className="text-[0.75rem] leading-[1.4] font-semibold text-gold italic">{material.preview.clergy}</span>
           ) : null}
           {material.searchHit && !(variant === "portrait" && material.searchHit.source === "title") ? (
             // The line where the words were found, with them highlighted.
-            <span className="line-clamp-2 overflow-hidden text-[12.5px] leading-[1.55] text-muted">{highlightHit(material.searchHit)}</span>
+            <span className="line-clamp-2 overflow-hidden text-[0.7812rem] leading-[1.55] text-muted">{highlightHit(material.searchHit)}</span>
           ) : excerpt || material.preview.performer || material.preview.locationSummary ? (
-            <span className="line-clamp-2 overflow-hidden text-[12px] leading-[1.5] text-muted">
+            <span className="line-clamp-2 overflow-hidden text-[0.75rem] leading-[1.5] text-muted">
               {highlightText(excerpt || material.preview.performer || material.preview.locationSummary || "", highlightPattern)}
             </span>
           ) : null}
           {material.personalNote ? (
-            <span className="flex items-start gap-[7px] rounded-control border border-[rgb(217_181_111/15%)] bg-[rgb(217_181_111/7%)] px-2.5 py-[9px] text-[12px] leading-[1.45] text-gold-bright [&>svg]:mt-px [&>svg]:shrink-0">
+            <span className="flex items-start gap-[7px] rounded-control border border-[rgb(217_181_111/15%)] bg-[rgb(217_181_111/7%)] px-2.5 py-[9px] text-[0.75rem] leading-[1.45] text-gold-bright [&>svg]:mt-px [&>svg]:shrink-0">
               <StickyNote aria-hidden="true" size={14} strokeWidth={1.8} />
               <span><strong className="font-[760]">Իմ նշումից՝ </strong>{highlightText(material.personalNote, highlightPattern)}</span>
             </span>
           ) : null}
-          {isOpening ? <span className="inline-flex items-center gap-2 text-[11px] font-bold text-gold-bright" role="status"><LoaderCircle className="animate-search-spin" aria-hidden="true" size={14} /> Բացվում է…</span> : null}
+          {isOpening ? <span className="inline-flex items-center gap-2 text-[0.6875rem] font-bold text-gold-bright" role="status"><LoaderCircle className="animate-search-spin" aria-hidden="true" size={14} /> Բացվում է…</span> : null}
         </span>
         </Link>
       <MaterialActionSheet
@@ -473,7 +473,7 @@ export const MaterialResultCard = memo(function MaterialResultCard({
           onSubmit={handleNoteSubmit}
           aria-label={`${material.title} — անձնական հուշում`}
         >
-          <label className="text-[12px] font-[760] text-gold-bright" htmlFor={`note-${material.id}`}>Անձնական հուշում</label>
+          <label className="text-[0.75rem] font-[760] text-gold-bright" htmlFor={`note-${material.id}`}>Անձնական հուշում</label>
           <div className="grid grid-cols-[minmax(0,1fr)_38px_38px] gap-[7px]">
             <input
               id={`note-${material.id}`}
@@ -496,7 +496,7 @@ export const MaterialResultCard = memo(function MaterialResultCard({
               <X aria-hidden="true" size={17} strokeWidth={2} />
             </button>
           </div>
-          <small className="text-[10px] leading-[1.4] text-faint">Այս նշումը տեսանելի է միայն քեզ։ Կարող ես թողնել դատարկ։</small>
+          <small className="text-[0.625rem] leading-[1.4] text-faint">Այս նշումը տեսանելի է միայն քեզ։ Կարող ես թողնել դատարկ։</small>
         </form>
           </div>
         </div>
