@@ -72,8 +72,10 @@ test("v3. ներս, հետ, հաջորդը", () => {
   assert.equal(arrivalIndex(when, parentView(when), { "": 4 }, decks), 4);
   const topic = { kind: "read" as const, deck: "sacraments", index: 2 };
   assert.deepEqual(parentView(topic), { kind: "list", deck: "sacraments", index: 2 });
-  const last = { kind: "read" as const, deck: "know", index: decks.know.length - 1 };
-  assert.deepEqual(nextRead(last, decks), { kind: "read", deck: "sacraments", index: 0 });
+  // Վերջին բաժնի վերջին էջից հետո՝ առաջին բաժնի առաջին էջը, ինչ հերթով էլ լինեն բաժինները
+  const [first, end] = [decks[""][0].slug, decks[""].at(-1)!.slug];
+  const last = { kind: "read" as const, deck: end, index: decks[end].length - 1 };
+  assert.deepEqual(nextRead(last, decks), { kind: "read", deck: first, index: decks[first].findIndex((slide) => !slide.out) });
   assert.equal(arrivalIndex(last, parentView(last), {}, decks), last.index);
 });
 
