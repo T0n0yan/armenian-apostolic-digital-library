@@ -1,6 +1,6 @@
 import { searchValidation } from "../utils/search-validation";
 import {env} from "cloudflare:workers";
-import { ArrowRight, LoaderCircle, Search } from "lucide-react";
+import { ArrowRight, ChevronRight, LoaderCircle, Search } from "lucide-react";
 import {memo, useRef, useState} from "react";
 import {Form, Link, useNavigate, useNavigation} from "react-router";
 
@@ -25,7 +25,9 @@ import AngelLeftSmall from "../assets/angel-left-240.webp"
 // Հրեշտակը էկրանի 27%-ն է. փոքր էկրանին բավական է 240px տարբերակը։
 const ANGEL_SRCSET = `${AngelLeftSmall} 240w, ${AngelLeft} 540w`;
 const ANGEL_SIZES = "(max-width: 1180px) 25vw, 300px";
-import {resolveContentCategoryId} from "../../shared/telegram-bridge-contract";
+import {placesPosition} from "../utils/section-order";
+import "../components/water-glass.css";
+import "../components/water-card.css";
 import { organizationJsonLd, seoMeta, websiteJsonLd } from "../utils/seo";
 import { sectionPath } from "../utils/material-path";
 import { RouteErrorPage } from "../components/error-page";
@@ -69,7 +71,7 @@ const CategoryCard = memo(function CategoryCard({category, index}: { category: C
     const isOpening = isPendingNavigation(navigation.state, navigation.location?.pathname, targetPath);
     return (<li className="hero-rise" style={{animationDelay: `${380 + index * 70}ms`}}>
         <Link
-            className={`paper-card relative flex min-h-[76px] items-center gap-[14px] px-3.5 py-3 text-inherit no-underline min-[560px]:min-h-[88px] min-[560px]:p-[16px] ${isOpening ? "is-opening" : ""}`}
+            className={`paper-card water-card relative flex min-h-[76px] items-center gap-[14px] px-3.5 py-3 text-inherit no-underline min-[560px]:min-h-[88px] min-[560px]:p-[16px] ${isOpening ? "is-opening" : ""}`}
             to={targetPath}
             aria-busy={isOpening || undefined}
             // Start the section's picture as soon as a finger or pointer reaches the card.
@@ -83,7 +85,7 @@ const CategoryCard = memo(function CategoryCard({category, index}: { category: C
                 <CategoryIcon categoryId={category.id} categoryName={category.name} size={24}/>
             </span>
             <span className="relative z-1 grid min-w-0 flex-1 gap-0.5">
-                <strong className="font-noto text-[1rem] leading-[1.375rem] font-semibold min-[960px]:text-[1.0625rem] min-[960px]:leading-[1.4375rem]">{category.name}</strong>
+                <strong className="font-noto text-[1.125rem] leading-[1.35] font-semibold">{category.name}</strong>
                 <span className="text-[0.7812rem] text-faint">
                     {category.materialCount === null
                         ? category.messageCount === null
@@ -97,45 +99,42 @@ const CategoryCard = memo(function CategoryCard({category, index}: { category: C
                 </span>
             </span>
             <span className="relative z-1 mr-2 text-gold" aria-hidden="true">
-                {isOpening ? <LoaderCircle className="animate-search-spin" size={19} strokeWidth={1.8}/> : <ArrowRight size={18} strokeWidth={1.8}/>}
+                {isOpening ? <LoaderCircle className="animate-search-spin" size={19} strokeWidth={1.8}/> : <ChevronRight size={18} strokeWidth={1.9}/>}
             </span>
         </Link>
     </li>);
 });
 
 /** Կայքի սեփական բաժիններ (Սրբավայրեր, Վարք եկեղեցում)՝ նույն ձևով, ինչ Telegram-ից եկածները։ */
-function SiteSectionCard({to, title, note, icon, index}: { to: string; title: string; note: string; icon: React.ReactNode; index: number }) {
+function SiteSectionCard({to, title, note, icon, index, className = ""}: { className?: string; to: string; title: string; note: string; icon: React.ReactNode; index: number }) {
     const navigation = useNavigation();
     const isOpening = isPendingNavigation(navigation.state, navigation.location?.pathname, to);
-    return (<li className="hero-rise" style={{animationDelay: `${380 + index * 70}ms`}}>
-        <Link className={`paper-card relative flex min-h-[76px] items-center gap-[14px] px-3.5 py-3 text-inherit no-underline min-[560px]:min-h-[88px] min-[560px]:p-[16px] ${isOpening ? "is-opening" : ""}`}
+    return (<li className={`hero-rise ${className}`} style={{animationDelay: `${380 + index * 70}ms`}}>
+        <Link className={`paper-card water-card relative flex min-h-[76px] items-center gap-[14px] px-3.5 py-3 text-inherit no-underline min-[560px]:min-h-[88px] min-[560px]:p-[16px] ${isOpening ? "is-opening" : ""}`}
             to={to} aria-busy={isOpening || undefined} onClick={(event) => { if (isOpening) event.preventDefault(); }}>
             <span className="topic-icon relative z-1 grid size-[42px] shrink-0 place-items-center rounded-full border border-[rgb(217_181_111/38%)] bg-[radial-gradient(circle_at_35%_30%,rgb(255_255_255/18%),transparent_65%)] text-gold-bright shadow-[inset_0_1px_0_rgb(255_255_255/18%)]"
                 style={{"--ti-delay": `${index * 0.45}s`} as React.CSSProperties} aria-hidden="true">
                 {icon}
             </span>
             <span className="relative z-1 grid min-w-0 flex-1 gap-0.5">
-                <span className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1"><strong className="font-noto text-[1rem] leading-[1.375rem] font-semibold min-[960px]:text-[1.0625rem] min-[960px]:leading-[1.4375rem]">{title}</strong><NewBadge path={to}/></span>
+                <span className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1"><strong className="font-noto text-[1.125rem] leading-[1.35] font-semibold">{title}</strong><NewBadge path={to}/></span>
                 <span className="text-[0.7812rem] text-faint">{note}</span>
             </span>
             <span className="relative z-1 mr-2 text-gold" aria-hidden="true">
-                {isOpening ? <LoaderCircle className="animate-search-spin" size={19} strokeWidth={1.8}/> : <ArrowRight size={18} strokeWidth={1.8}/>}
+                {isOpening ? <LoaderCircle className="animate-search-spin" size={19} strokeWidth={1.8}/> : <ChevronRight size={18} strokeWidth={1.9}/>}
             </span>
         </Link>
     </li>);
 }
 
 const CategoryGrid = memo(function CategoryGrid({categories, places}: { categories: CategorySummary[]; places: number | null }) {
-    // Right after prayers and psalms (whichever comes later), or last when neither is there.
-    const kinds = categories.map((category) => resolveContentCategoryId(category.id, category.name));
-    const after = Math.max(kinds.indexOf("category_prayers"), kinds.indexOf("category_psalms"));
-    const at = after < 0 ? categories.length : after + 1;
+    const at = placesPosition(categories);
     return (<ol className="m-0 grid list-none gap-2.5 p-0 min-[560px]:grid-cols-2 min-[960px]:grid-cols-3">
-        {/* Առաջինը՝ նոր բաժինը (տիրոջ որոշում, 2026-12-27) */}
-        <SiteSectionCard to="/church" title="Կարգեր և վարքեր" note="Արարողություններ, խորհուրդներ, վարվելակարգ" icon={<EtiquetteIcon size={24}/>} index={0}/>
-        {categories.slice(0, at).map((category, index) => (<CategoryCard key={category.id} category={category} index={index + 1}/>))}
-        <SiteSectionCard to="/places" title="Սրբավայրեր" note={places ? `${places} սրբավայր քարտեզում` : "Եկեղեցիներ և վանքեր քարտեզում"} icon={<PlacesIcon size={24}/>} index={at + 1}/>
-        {categories.slice(at).map((category, index) => (<CategoryCard key={category.id} category={category} index={at + 2 + index}/>))}
+        {categories.slice(0, at).map((category, index) => (<CategoryCard key={category.id} category={category} index={index}/>))}
+        <SiteSectionCard to="/places" title="Սրբավայրեր" note={places ? `${places} սրբավայր քարտեզում` : "Եկեղեցիներ և վանքեր քարտեզում"} icon={<PlacesIcon size={24}/>} index={at}/>
+        {categories.slice(at).map((category, index) => (<CategoryCard key={category.id} category={category} index={at + 1 + index}/>))}
+        {/* Իր տեղը վերջինն է. մինչև առաջին անգամ բացելը CSS-ը ցույց է տալիս առաջինը (water-card.css) */}
+        <SiteSectionCard to="/church" title="Կարգեր և վարքեր" note="Արարողություններ, խորհուրդներ, վարվելակարգ" icon={<EtiquetteIcon size={24}/>} index={categories.length + 1} className="church-first"/>
     </ol>);
 });
 
