@@ -53,6 +53,13 @@ export const BOOT_SCRIPT = `(() => {
       const legacy = size === "large" ? 18 : size === "xlarge" ? 20 : Number(size);
       if (size && legacy >= 12 && legacy <= 20) textSize = Math.round(legacy);
     } catch {}
+    // 3D-ի մակարդակը (graphics-tier.ts). off՝ 3D չկա կամ նախկինում ընդհատվել է, lite՝ թույլ սարք, full՝ լրիվ։
+    try {
+      const stored = localStorage.getItem("library-gfx-v1");
+      const memory = navigator.deviceMemory || 8;
+      root.dataset.gfx = !("WebGL2RenderingContext" in window) || stored === "off" || memory < 2 ? "off"
+        : stored === "lite" || memory <= 4 || (navigator.connection && navigator.connection.saveData) ? "lite" : "full";
+    } catch {}
     // "sun" is refined with the real sunrise/sunset after load; until then day is 7:00–19:00.
     const hour = new Date().getHours();
     const theme = preference === "system" ? (telegramTheme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) : preference === "sun" ? (hour >= 7 && hour < 19 ? "light" : "dark") : preference;
@@ -62,3 +69,5 @@ export const BOOT_SCRIPT = `(() => {
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#100817" : "#f4ead6");
   } catch {}
 })();`;
+
+// Ինչ է անում այս ֆայլը. փոքր script, որ աշխատում է մինչև էջի առաջին նկարվելը (թեմա, Telegram, տառաչափ, 3D-ի մակարդակ)։ Կանչում է root.tsx-ը։
