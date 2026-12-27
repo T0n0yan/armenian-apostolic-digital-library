@@ -64,9 +64,9 @@ export const PRIEST_PATCHES: Patch[] = [
     id: "2026-12-27-qahanan-anun",
     note: "Claude. Աշխարհաբար անունը՝ «Քահանան» («Թող մարդասեր Աստված ընդունի…» տողը)",
     apply(rows) {
-      const row = rows.find((item) => item.k === "say" && item.a?.label === "Քահանայն");
+      const row = rows.find((item) => item.k === "say" && text(item).includes("ընկալցի մարդասէրն Աստուած"));
       if (row?.k !== "say" || !row.a) throw new Missing();
-      row.a.label = "Քահանան";
+      if (row.a.label === "Քահանայն") row.a.label = "Քահանան";
     },
   },
 ];
