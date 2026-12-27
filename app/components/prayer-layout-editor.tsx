@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "re
 import { createPortal } from "react-dom";
 import { useRevalidator } from "react-router";
 
+import { useDialogFocus } from "../hooks/use-dialog-focus";
 import { LayoutParagraphView } from "./prayer-layout-view";
 import { lockScroll } from "../utils/scroll-lock";
 import {
@@ -160,6 +161,8 @@ export function PrayerLayoutEditor({ materialId, start, seed, saved, stale, hasA
     if (dirty && !window.confirm("Փոփոխությունները պահված չեն։ Փակե՞լ առանց պահելու։")) return;
     onClose();
   };
+  // Ստեղնաշար/TalkBack. focus-ը խմբագրիչում, Esc-ը՝ նույնը, ինչ «Փակել»-ը (չպահվածի դեպքում հարցնում է)։
+  useDialogFocus(rootRef, true, close);
 
   const send = async (value: PrayerLayout | null) => {
     setStatus("saving");
@@ -191,7 +194,7 @@ export function PrayerLayoutEditor({ materialId, start, seed, saved, stale, hasA
   const nonEmpty = layout.paragraphs.some((paragraph) => paragraph.text.trim());
 
   const editor = (
-    <div className="fixed inset-0 z-[90] flex flex-col bg-[var(--page-bg)] text-ink" role="dialog" aria-modal="true" aria-label="Աղոթքի ձևավորում" ref={rootRef}>
+    <div className="fixed inset-0 z-[90] flex flex-col bg-[var(--page-bg)] text-ink outline-none" role="dialog" aria-modal="true" aria-label="Աղոթքի ձևավորում" ref={rootRef} tabIndex={-1}>
       <header className="flex flex-wrap items-center gap-2 border-b border-edge bg-nav-surface px-3 py-2 min-[560px]:px-5">
         <Chip onClick={close} label="Փակել"><X size={18} aria-hidden="true" /></Chip>
         <h2 className="m-0 mr-auto text-[15px] font-bold">Ձևավորում</h2>

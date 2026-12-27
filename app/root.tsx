@@ -74,6 +74,9 @@ function useIdleReady() {
 // Runs before paint. Inside Telegram the launch hash carries Telegram's theme, which already follows
 // the phone's light/dark setting; elsewhere the browser's prefers-color-scheme does.
 
+/** Այս սարքում մարդը մուտք գործած էր (տես App-ի մուտքի ստուգումը)։ */
+const SIGNED_IN_KEY = "library-signed-in";
+
 export const links: Route.LinksFunction = () => [
   { rel: "icon", href: "/favicon.ico?v=3", sizes: "any" },
   { rel: "icon", type: "image/png", sizes: "64x64", href: "/favicon-64.png?v=3" },
@@ -288,8 +291,6 @@ export default function App({ loaderData }: Route.ComponentProps) {
   useEffect(ensureArmenianFont, []);
   // Guests have no reminders: don't ask the server for them (set before children's effects run).
   setRemindersEnabled(Boolean(loaderData.signedIn), loaderData.navigationCacheScope);
-  // Մուտք չգործածի մոտ այս սարքում անձնական ոչինչ չի մնում (վերջին կարդացածը, սմայլիկները…)։
-  useEffect(() => { if (!loaderData.signedIn) clearPersonalStorage({ session: false }); }, [loaderData.signedIn]);
   // The phone's title search and page keeping follow the content version (utils/local-search.ts).
   setContentVersion(loaderData.contentVersion);
   setRootSearchState({ signedIn: Boolean(loaderData.signedIn), categories: loaderData.categories });
@@ -297,6 +298,21 @@ export default function App({ loaderData }: Route.ComponentProps) {
   setPersonalContext({ signedIn: Boolean(loaderData.signedIn), admin: loaderData.adminPermissions.length > 0 || loaderData.showAdminLink });
   const revalidator = useRevalidator();
   const sessionAttempted = useRef(false);
+  // Հավելվածը վերաբացելիս դանդաղ ցանցում service worker-ը 3 վայրկյանից հետո տալիս է էջի պահված
+  // ընդհանուր (առանց cookie-ի) տարբերակը, որտեղ մարդը «դուրս եկած» է, և այդպես էլ մնում էր, մինչև
+  // «Իմ անկյունը» մտնելը։ Այս սարքում մուտք գործածի մոտ (նշումը՝ localStorage-ում) մուտքը մեկ անգամ
+  // ստուգվում է սերվերով. միայն եթե սերվերն էլ է ասում «դուրս է», անձնականը ջնջվում է։
+  const signInChecked = useRef(false);
+  useEffect(() => {
+    if (revalidator.state !== "idle") return;
+    if (loaderData.signedIn) { try { localStorage.setItem(SIGNED_IN_KEY, "1"); } catch { /* storage may be blocked */ } return; }
+    let remembered = false;
+    try { remembered = localStorage.getItem(SIGNED_IN_KEY) === "1"; } catch { /* storage may be blocked */ }
+    if (remembered && !signInChecked.current) { signInChecked.current = true; void revalidator.revalidate(); return; }
+    try { localStorage.removeItem(SIGNED_IN_KEY); } catch { /* storage may be blocked */ }
+    // Մուտք չգործածի մոտ այս սարքում անձնական ոչինչ չի մնում (վերջին կարդացածը, սմայլիկները…)։
+    clearPersonalStorage({ session: false });
+  }, [loaderData.signedIn, revalidator.state]);
 
   useLayoutEffect(() => {
     setNavigationCacheScope(loaderData.navigationCacheScope);
