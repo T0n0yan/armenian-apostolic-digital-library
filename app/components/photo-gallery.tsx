@@ -1,4 +1,5 @@
 import { ChevronLeft, ChevronRight, Minus, Plus, X } from "lucide-react";
+import { useDialogFocus } from "../hooks/use-dialog-focus";
 import { lockScroll } from "../utils/scroll-lock";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -15,6 +16,9 @@ const clamp = (value: number, low: number, high: number) => Math.min(Math.max(va
  * zoom in and let you drag the photo; ✕, Esc or a tap beside the photo closes.
  */
 export function PhotoGallery({ photos, start, alt, onClose }: { photos: string[]; start: number; alt: string; onClose: () => void }) {
+  // Tab-ը մնում է պատուհանում, փակվելիս focus-ը վերադառնում է բացող նկարին (Esc-ը և սլաքները՝ ներքևում)։
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(dialogRef, true);
   const [index, setIndex] = useState(start);
   const [scale, setScale] = useState(1);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
@@ -114,7 +118,7 @@ export function PhotoGallery({ photos, start, alt, onClose }: { photos: string[]
   const round = "grid size-11 cursor-pointer place-items-center rounded-full border border-white/20 bg-[rgb(17_8_22/72%)] text-white disabled:cursor-default disabled:opacity-40";
   const arrow = "grid size-10 cursor-pointer place-items-center rounded-full text-white active:bg-white/15";
   return createPortal(
-    <div className="fixed inset-0 z-[2100] flex items-center justify-center overflow-hidden bg-[rgb(8_4_10/94%)] p-[max(12px,env(safe-area-inset-top))_12px_max(12px,env(safe-area-inset-bottom))]"
+    <div ref={dialogRef} tabIndex={-1} className="fixed inset-0 z-[2100] flex items-center justify-center overflow-hidden outline-none bg-[rgb(8_4_10/94%)] p-[max(12px,env(safe-area-inset-top))_12px_max(12px,env(safe-area-inset-bottom))]"
       role="dialog" aria-modal="true" aria-label={`${alt}՝ նկարներ`}
       onClick={(event) => { if (event.target === event.currentTarget && scale === 1) onClose(); }}>
       {/* The photo stage fills the screen; the image inside is contained whole, then transformed for zoom/pan. */}
@@ -133,7 +137,7 @@ export function PhotoGallery({ photos, start, alt, onClose }: { photos: string[]
         {count > 1 ? (
           <div className="pointer-events-auto flex items-center gap-1 rounded-full border border-white/15 bg-[rgb(17_8_22/72%)] p-1">
             <button className={arrow} type="button" onClick={(event) => { event.stopPropagation(); go(-1); }} aria-label="Նախորդ նկարը"><ChevronLeft aria-hidden="true" size={20} /></button>
-            <span className="min-w-[52px] text-center text-[13.5px] font-semibold text-white tabular-nums" aria-live="polite">{index + 1} / {count}</span>
+            <span className="min-w-[52px] text-center text-[0.8438rem] font-semibold text-white tabular-nums" aria-live="polite">{index + 1} / {count}</span>
             <button className={arrow} type="button" onClick={(event) => { event.stopPropagation(); go(1); }} aria-label="Հաջորդ նկարը"><ChevronRight aria-hidden="true" size={20} /></button>
           </div>
         ) : null}

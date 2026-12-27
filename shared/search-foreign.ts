@@ -1,3 +1,5 @@
+import { editDistance } from "./search-correction";
+
 /**
  * Այլ լեզուներով որոնում. անգլերեն, ռուսերեն, ֆրանսերեն, իսպաներեն, գերմաներեն, իտալերեն,
  * արաբերեն և պարսկերեն բառերը դառնում են գրադարանի հայերեն բառերը («psalm» → «Սաղմոս»),
@@ -41,6 +43,50 @@ const FOREIGN_TERMS: Array<[string[], string]> = [
   [["gregory the illuminator", "григорий просветитель", "grégoire l'illuminateur", "gregorio el iluminador"], "Սուրբ Գրիգոր Լուսավորիչ"],
   [["narekatsi", "narek", "нарекаци", "нарек"], "Սուրբ Գրիգոր Նարեկացի"],
   [["shnorhali", "шнорали"], "Սուրբ Ներսես Շնորհալի"],
+  // «Կարգեր և վարքեր»-ի բառեր (2026-12-15)
+  [["godfather", "godmother", "godparent", "godparents", "крестный", "крестная", "крестные", "кум", "кума"], "Կնքահայր"],
+  [["wedding", "marriage", "marry", "married", "matrimony", "венчание", "венчаться", "свадьба", "брак", "жениться"], "Պսակ"],
+  [["baptize", "baptise", "christening", "крестить", "окрестить", "крестины"], "Մկրտություն"],
+  [["chrismation", "миропомазание"], "Դրոշմ"],
+  [["candle", "candles", "свеча", "свечи", "свечка"], "Մոմ"],
+  [["priest", "father", "clergy", "священник", "батюшка", "поп"], "Քահանա"],
+  [["deacon", "дьякон", "диакон"], "Սարկավագ"],
+  [["bishop", "епископ"], "Եպիսկոպոս"],
+  [["catholicos", "католикос"], "Կաթողիկոս"],
+  [["funeral", "burial", "bury", "похороны", "отпевание", "хоронить"], "Թաղում"],
+  [["memorial", "requiem", "memorial service", "панихида", "поминки", "поминовение"], "Հոգեհանգիստ"],
+  [["forty days", "40 days", "сорок дней", "сороковины"], "Քառասունք"],
+  [["death", "died", "dead", "смерть", "умер", "умерла", "покойник"], "Մահացել"],
+  [["grave", "cemetery", "могила", "кладбище"], "Գերեզման"],
+  [["icon", "icons", "икона", "иконы"], "Սրբապատկեր"],
+  [["blessing", "bless", "благословение", "освящение", "освятить"], "Օրհնություն"],
+  [["house blessing", "bless the house", "освящение дома", "освятить дом"], "Տնօրհնեք"],
+  [["holy water", "blessing of water", "святая вода", "водосвятие"], "Ջրօրհնեք"],
+  [["sacrifice", "matagh", "жертвоприношение", "курбан"], "Մատաղ"],
+  [["incense", "ладан"], "Խունկ"],
+  [["sin", "sins", "грех", "грехи"], "Մեղք"],
+  [["sacrament", "sacraments", "таинство", "таинства"], "Խորհուրդ"],
+  [["feast", "holiday", "праздник", "праздники"], "Տոն"],
+  [["calendar", "календарь"], "Տոնացույց"],
+  [["wear", "clothes", "dress", "clothing", "надеть", "одеться", "одежда"], "Հագուստ"],
+  [["child", "baby", "newborn", "ребенок", "ребёнок", "младенец"], "Երեխա"],
+  [["sign of the cross", "cross myself", "креститься", "перекреститься"], "Խաչակնքվել"],
+  [["kiss", "целовать"], "Համբուրել"],
+  [["phone", "телефон"], "Հեռախոս"],
+  // «Կարգեր և վարքեր»-ի բառեր (2026-12-20)
+  [["divorce", "divorced", "развод", "развестись", "разведенный"], "Ամուսնալուծություն"],
+  [["hymn", "hymns", "chant", "chants", "гимн", "гимны", "песнопение", "песнопения"], "Շարական"],
+  [["anointing", "unction", "соборование", "елеосвящение"], "Կարգ հիվանդաց"],
+  [["ordination", "рукоположение"], "Ձեռնադրություն"],
+  [["creed", "символ веры"], "Հավատո հանգանակ"],
+  [["trinity", "троица"], "Երրորդություն"],
+  [["chalice", "чаша", "потир"], "Սկիհ"],
+  [["censer", "thurible", "кадило"], "Բուրվառ"],
+  [["altar", "алтарь"], "Խորան"],
+  [["menstruation", "period", "месячные", "менструация"], "Ամսական"],
+  [["hours", "prayer hours", "часы", "богослужение"], "Ժամերգություն"],
+  [["grapes", "виноград"], "Խաղողօրհնեք"],
+  [["presentation", "candlemas", "сретение"], "Տյառնընդառաջ"],
 ];
 
 /** Փոքրատառ, առանց շեշտերի (é → e, ñ → n, й → и), որ «priere»-ն և «prière»-ն նույնը լինեն։ */
@@ -70,6 +116,36 @@ export function cyrillicToLatin(value: string) {
 }
 
 /**
+ * Մեկ բառ կամ արտահայտություն այլ լեզվով՝ հայերեն, կամ null։ Ճշգրիտ, իսկ 5+ տառից՝ նաև նույն արմատով
+ * (ռուսերենի հոլովներ, անգլերենի հոգնակի. «свечу» → «свеча», «церкви» → «церковь»)։
+ */
+export function foreignWord(value: string) {
+  const word = plain(value);
+  const exact = FOREIGN.get(word);
+  if (exact) return exact;
+  if (word.length < 5 || word.includes(" ")) return null;
+  let best: string | null = null, bestCommon = 0;
+  for (const [key, armenian] of FOREIGN) {
+    if (key.length < 5 || key.includes(" ")) continue;
+    let common = 0;
+    while (common < key.length && key[common] === word[common]) common++;
+    if (common >= Math.max(4, Math.min(key.length, word.length) - 2) && common > bestCommon) { best = armenian; bestCommon = common; }
+  }
+  if (best) return best;
+  // Ռուսերենը լատինատառ («svecha») կամ մեկ տառասխալով («weding», «kandle»)
+  for (const [key, armenian] of FOREIGN) {
+    if (key.length < 5 || key.includes(" ")) continue;
+    if (cyrillicToLatin(key) === word || editDistance(word, key, 1) <= 1) return armenian;
+  }
+  return null;
+}
+
+/** Մի քանի բառից արտահայտությունները («holy water»), ամենաերկարից. հարցման մեջ փոխարինելու համար։ */
+export const FOREIGN_PHRASES = [...FOREIGN].filter(([key]) => key.includes(" ")).sort(([left], [right]) => right.length - left.length);
+
+export { plain as foreignPlain };
+
+/**
  * Այլ լեզվով որոնումը՝ հայերեն («Prayer» → «Աղոթք», «молит» → «Աղոթք»)։ Ծանոթ բառ չէ, բայց
  * ռուսատառ է՝ դառնում է լատինատառ, որ կարդացվի որպես հայերեն։ Մնացածը մնում է նույնը։
  */
@@ -83,3 +159,5 @@ export function translateQuery(query: string) {
   if (/\p{Script=Cyrillic}/u.test(value)) return cyrillicToLatin(value);
   return query;
 }
+
+// Ինչ է անում այս ֆայլը. այլ լեզուներով (անգլերեն, ռուսերեն…) բառերը դարձնում է հայերեն. կանչում են local-search.ts-ը (գրադարանի որոնում) և church-query.ts-ը (Կարգերի որոնում)։

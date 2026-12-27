@@ -40,3 +40,9 @@ test("նման բառեր", () => {
 test("անհայտ բառը չի «ուղղվում» պարզ տառադարձությամբ", () => {
   assert.equal(correctSearchQuery("Barekendan", vocabulary).corrected, null);
 });
+
+test("x-ը կարդացվում է նաև Խ, տառասխալով բառի սկիզբը գտնվում է", () => {
+  const church = buildSearchVocabulary(["Գլխաշորով մտնել եկեղեցի", "Խաչակնքվելը"]);
+  assert.equal(correctSearchQuery("glxashorov", church).corrected, "գլխաշորով");
+  assert.ok(correctSearchQuery("գլխաշր", church).similar.includes("գլխաշորով"));
+});

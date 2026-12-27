@@ -106,7 +106,7 @@ function photoBox(size: { width: number; height: number } | undefined) {
   };
 }
 
-const panel = "paper-panel grid gap-2.5 px-5 py-4 text-[0.9062rem] leading-[1.75] text-ink";
+const panel = "text-column paper-panel grid gap-2.5 px-5 py-4 text-[0.9062rem] leading-[1.75] text-ink";
 const heading = "m-0 font-noto text-[1.0625rem] font-semibold text-gold-bright";
 
 /** One church or shrine: its photos, story, clergy, services, video and the way there. */

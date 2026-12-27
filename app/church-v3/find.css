@@ -1,0 +1,39 @@
+/* Որոնման դաշտը (find.tsx)՝ փորված ապակու մեջ, նույնը բոլոր տեղերում */
+.v3-field { display: flex; min-width: 0; align-items: center; gap: .6rem; padding: 0 .4rem 0 1rem; border-radius: var(--radius-button); background: var(--well); box-shadow: var(--well-in); }
+.v3-field input { min-width: 0; flex: 1; border: 0; background: none; color: var(--ink); font-size: 1rem; outline: none; text-overflow: ellipsis; }
+.v3-field input::placeholder { color: var(--muted); opacity: 1; }
+.v3-field input::-webkit-search-cancel-button { display: none; }
+.v3-find-clear { display: grid; width: 2.25rem; height: 2.25rem; flex: none; place-items: center; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: pointer; }
+.v3-find-shade { position: fixed; inset: 0; z-index: 1; border: 0; padding: 0; background: none; cursor: default; }
+.v3-sheet > .v3-field { box-shadow: inset 0 0 0 1.5px var(--gold); }
+
+/* Արդյունքները՝ խիտ ապակի */
+.v3-find-panel { position: absolute; top: calc(100% + .5rem); right: 0; left: 0; z-index: 2; display: grid; align-content: start; gap: .75rem; padding: 1rem; overflow-y: auto; border-radius: var(--radius-card); background: var(--bar); box-shadow: inset 0 0 0 .5px var(--card-edge), 0 20px 50px rgb(20 8 24 / 30%); overscroll-behavior: contain; animation: v3-fade .16s ease-out; user-select: text; -webkit-user-select: text; }
+/* «Հաճախ փնտրում են» բառերը՝ մեր երկրորդ կոճակի գույնով, առանց եզրագծի */
+:is(.v3-find-panel, .v3-sheet-inner) button.search-field { width: auto; border: 0; background: var(--soft); color: var(--soft-ink) !important; }
+
+/* Վերևի տողում կոճակը նախ երկարում է (app.css, .header-search), հետո տակը բացվում են արդյունքները */
+.v3-head > .v3-find-shade { z-index: 4; }
+.v3-head:has(> .is-open) { z-index: 31; }
+.v3-head-find { min-width: 0; flex: 1; }
+.v3-head-find > .v3-field { height: 100%; padding: 0; background: none; box-shadow: none; }
+.v3-head-find > .v3-find-panel { max-height: min(34rem, 100dvh - var(--head-end, 80px) - 2rem); animation: v3-unfold .3s cubic-bezier(.2, .8, .2, 1) .3s backwards; }
+@keyframes v3-unfold { from { opacity: 0; transform: translateY(-10px); } }
+
+/* Սլայդում դաշտը կոճակ է (տեղը՝ layout.ts, find), սեղմելիս արկղը դառնում է որոնում (find-sheet.tsx) */
+.v3-find-button { position: absolute; top: var(--fy); left: var(--fx); display: flex; width: var(--fw); height: var(--fh); align-items: center; gap: .6rem; padding: 0 1rem; border: 0; border-radius: var(--radius-button); background: var(--well); box-shadow: var(--well-in); color: var(--muted); font-size: 1rem; text-align: left; cursor: text; }
+@media (max-height: 520px) and (orientation: landscape) { .v3-find-button { display: none; } }
+.v3-find-button svg { flex: none; color: var(--gold-bright); }
+.v3-find-button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v3-sheet-host { position: fixed; inset: 0; z-index: 90; }
+.v3-sheet-host > .v3-find-shade { background: rgb(12 5 18 / 45%); opacity: 0; transition: opacity .3s ease-out; }
+.v3-sheet-host[data-on] > .v3-find-shade { opacity: 1; }
+.v3-sheet { position: absolute; z-index: 2; display: flex; flex-direction: column; overflow: hidden; background: var(--dense); box-shadow: var(--lip), 0 20px 50px rgb(20 8 24 / 34%); opacity: 0; contain: layout paint; transition: height .3s cubic-bezier(.3, .7, .2, 1), transform .3s cubic-bezier(.3, .7, .2, 1), opacity .16s ease-in .15s; }
+.v3-sheet[data-on] { opacity: 1; transition: height .42s cubic-bezier(.2, .9, .2, 1), transform .34s cubic-bezier(.2, .9, .2, 1), opacity .1s; }
+.v3-sheet-list { min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior: contain; border-radius: 16px; opacity: 0; transition: opacity .12s; }
+.v3-sheet[data-on] > .v3-sheet-list { opacity: 1; transition: opacity .3s ease-out .14s; }
+.v3-sheet-inner { display: grid; gap: .75rem; }
+.v3-sheet > .v3-field { height: var(--row); flex: none; margin-right: var(--aside); transition: margin .36s cubic-bezier(.2, .9, .2, 1); }
+.v3-sheet[data-on] > .v3-field { margin-right: 0; }
+
+/* Ինչ է անում այս ֆայլը. որոնման դաշտերի, արդյունքների և սլայդի որոնման արկղի ոճերը. միացնում է find.tsx-ը։ */

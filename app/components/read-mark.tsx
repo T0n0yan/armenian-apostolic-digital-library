@@ -46,7 +46,7 @@ export function ReadMark({ materialId, kind, marks }: { materialId: string; kind
   const { mark, done: doneText, icon: Icon } = TEXT[kind];
   return (
     <button
-      className={`read-mark flex min-h-[58px] w-full cursor-pointer items-center justify-center gap-3 rounded-card border px-4 py-2 text-[15.5px] font-bold transition-[background,border-color,transform,translate,scale,color,box-shadow] duration-200 active:scale-[.97] ${done ? "is-done" : "action-tile"}`}
+      className={`read-mark flex min-h-[58px] w-full cursor-pointer items-center justify-center gap-3 rounded-card border px-4 py-2 text-[0.9688rem] font-bold transition-[background,border-color,transform,translate,scale,color,box-shadow] duration-200 active:scale-[.97] ${done ? "is-done" : "action-tile"}`}
       type="button"
       onClick={toggle}
       aria-pressed={done}
@@ -59,7 +59,7 @@ export function ReadMark({ materialId, kind, marks }: { materialId: string; kind
           {done ? doneText : mark}
         </span>
         {/* Նշելուց հետո բացատրությունը պետք չէ. նորից սեղմելը պարզապես չեղարկում է։ */}
-        {done ? null : <span className="mt-0.5 text-[11.5px] font-semibold opacity-80">Սեղմեք օրացույցում ավելացնելու համար</span>}
+        {done ? null : <span className="mt-0.5 text-[0.7188rem] font-semibold opacity-80">Սեղմեք օրացույցում ավելացնելու համար</span>}
       </span>
     </button>
   );

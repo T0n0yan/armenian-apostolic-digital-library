@@ -61,13 +61,13 @@ export default function AdminGlossary({ loaderData, actionData }: Route.Componen
   const query = normalizeWord(filter.trim());
   const shown = terms.filter((term) => term.kind === kind).filter((term) => !query || normalizeWord(`${term.word} ${term.forms.join(" ")} ${term.meaning}`).includes(query));
   return (
-    <PageShell width="admin">
+    <PageShell>
       <SiteNav />
       <PageHeader backTo="/admin" backLabel="Կառավարում" title="Բառարան" />
       <div className="mt-4 grid gap-4">
         <section className={`${panelSection} grid gap-3`}>
-          <h2 className="m-0 flex items-center gap-2 text-[17px] font-bold text-ink"><Plus aria-hidden="true" size={18} className="text-gold" /> Նոր բառ</h2>
-          <p className="m-0 text-[13px] text-muted">Բառը կնշվի կայքի բոլոր տեքստերում (սաղմոսներ, աղոթքներ, վարքեր…), իսկ սեղմելիս կբացվի բացատրությունը։</p>
+          <h2 className="m-0 flex items-center gap-2 text-[1.0625rem] font-bold text-ink"><Plus aria-hidden="true" size={18} className="text-gold" /> Նոր բառ</h2>
+          <p className="m-0 text-[0.8125rem] text-muted">Բառը կնշվի կայքի բոլոր տեքստերում (սաղմոսներ, աղոթքներ, վարքեր…), իսկ սեղմելիս կբացվի բացատրությունը։</p>
           <TermForm key={kind} kind={kind} error={actionData && !actionData.id ? actionData.error : undefined} />
         </section>
         <section className={`${panelSection} grid gap-3`}>
@@ -75,7 +75,7 @@ export default function AdminGlossary({ loaderData, actionData }: Route.Componen
           <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Բառարանի բաժիններ">
             {(Object.keys(GLOSSARY_KINDS) as GlossaryKind[]).map((id) => (
               <button key={id} type="button" role="tab" aria-selected={kind === id} onClick={() => setKind(id)}
-                className={`inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-[13.5px] font-semibold ${kind === id ? "border-[rgb(217_181_111/70%)] bg-[rgb(217_181_111/18%)] text-gold-bright" : "border-edge bg-subtle text-muted"}`}>
+                className={`inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-[0.8438rem] font-semibold ${kind === id ? "border-[rgb(217_181_111/70%)] bg-[rgb(217_181_111/18%)] text-gold-bright" : "border-edge bg-subtle text-muted"}`}>
                 {id === "word" ? <BookOpenText aria-hidden="true" size={15} /> : id === "person" ? <User aria-hidden="true" size={15} /> : <MapPin aria-hidden="true" size={15} />}
                 {GLOSSARY_KINDS[id]} · {terms.filter((term) => term.kind === id).length}
               </button>
@@ -88,9 +88,9 @@ export default function AdminGlossary({ loaderData, actionData }: Route.Componen
                 {editing === term.id ? <TermForm term={term} error={actionData?.id === term.id ? actionData.error : undefined} onDone={() => setEditing(null)} /> : (
                   <div className="flex items-start gap-3">
                     <div className="grid min-w-0 flex-1 gap-0.5">
-                      <strong className="font-noto text-[16px] text-gold-bright">{term.word}{term.verified ? <span className="ml-1.5 text-[12px] text-[#3f8f5a]">✓</span> : <span className="ml-1.5 text-[11.5px] font-normal text-muted">⚑ Ճշտել</span>}</strong>
-                      <span className="text-[13.5px] leading-snug text-ink">{term.meaning}</span>
-                      {term.forms.length ? <span className="text-[12px] text-faint">Ձևեր՝ {term.forms.join(", ")}</span> : null}
+                      <strong className="font-noto text-[1rem] text-gold-bright">{term.word}{term.verified ? <span className="ml-1.5 text-[0.75rem] text-[#3f8f5a]">✓</span> : <span className="ml-1.5 text-[0.7188rem] font-normal text-muted">⚑ Ճշտել</span>}</strong>
+                      <span className="text-[0.8438rem] leading-snug text-ink">{term.meaning}</span>
+                      {term.forms.length ? <span className="text-[0.75rem] text-faint">Ձևեր՝ {term.forms.join(", ")}</span> : null}
                     </div>
                     <button className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-control border border-edge bg-subtle text-ink" type="button" onClick={() => setEditing(term.id)} aria-label={`Փոխել «${term.word}»-ը`}><Pencil aria-hidden="true" size={15} /></button>
                     <Form method="post" preventScrollReset onSubmit={(event) => { if (!window.confirm(`Ջնջե՞լ «${term.word}»-ը բառարանից։`)) event.preventDefault(); }}>
@@ -101,7 +101,7 @@ export default function AdminGlossary({ loaderData, actionData }: Route.Componen
                 )}
               </li>
             ))}
-            {shown.length === 0 ? <li className="text-center text-[13px] text-faint">Այդպիսի բառ չկա։</li> : null}
+            {shown.length === 0 ? <li className="text-center text-[0.8125rem] text-faint">Այդպիսի բառ չկա։</li> : null}
           </ul>
         </section>
       </div>
@@ -112,3 +112,5 @@ export default function AdminGlossary({ loaderData, actionData }: Route.Componen
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   return <RouteErrorPage error={error} />;
 }
+
+// Ինչ է անում այս ֆայլը. ադմինի բառարանի էջը՝ բառերի ավելացում և ուղղում։

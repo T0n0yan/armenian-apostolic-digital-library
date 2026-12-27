@@ -1,4 +1,6 @@
 import { isLibraryPath } from "../../app/utils/material-path";
+import { bumpCacheEpoch } from "../../app/data/site-refresh.server";
+import { changesChurch, isChurchPage } from "./church-pages";
 import { requestHandler } from "./request-handler";
 import { serveMedia } from "./media";
 import { buildVersion, edgeContentVersion, forClient, FRESH_MS, hasCredentials, isPublicRouteData, KEEP_MS, refreshing, SHARED_JSON, store, STORED_AT, STORED_VERSION, timed, withVersions, yerevanDay } from "./edge-cache";
@@ -24,14 +26,20 @@ export async function handle(request: Request, env: Env, context: ExecutionConte
       }
     }
   }
+  // Տերը փոխեց «Կարգեր և վարքեր»-ի տեքստը, հարցը, տոնացույցը կամ ձայնագրությունը. պահված էջերը նոր են բացվում անմիջապես
+  if (changesChurch(request)) {
+    const saved = await requestHandler(request);
+    if (saved.status < 400) await bumpCacheEpoch(env.DB);
+    return saved;
+  }
   // Only versioned media (?v=…, which changes with the file) is cached at the edge.
   if (request.method === "GET" && new URL(request.url).pathname.startsWith("/media/") && new URL(request.url).searchParams.has("v")) return serveMedia(request, context);
   {
     const url = new URL(request.url);
-    // Moving between pages inside the site fetches "<page>.data" (the home page: "/_root.data");
+    // Moving between pages inside the site fetches "<page>.data" (the home page: "/_.data");
     // those are cached like the pages themselves, so searching or opening a section from inside
     // the site avoids repeated SSR/SQL work (it still counts as a Worker invocation).
-    const page = url.pathname.replace(/\.data$/u, "").replace(/^\/_root$/u, "/");
+    const page = url.pathname.replace(/\.data$/u, "").replace(/^\/_(root)?$/u, "/");
     const sharedJson = SHARED_JSON.has(url.pathname) || url.pathname.startsWith("/api/categories/");
     const cacheable = request.method === "GET"
       && (sharedJson || isPublicRouteData(url) || !hasCredentials(request))
@@ -42,7 +50,8 @@ export async function handle(request: Request, env: Env, context: ExecutionConte
         || page.startsWith("/materials/")
         || isLibraryPath(page)
         || page === "/places" || page.startsWith("/places/")
-        || ["/mer-masin", "/kap", "/privacy"].includes(page)
+        || isChurchPage(page)
+        || ["/mer-masin", "/kap", "/privacy", "/liturgy"].includes(page)
         || url.pathname.startsWith("/api/categories/")
         || url.pathname === "/api/search-page"
         || url.pathname === "/api/places-search"
@@ -74,7 +83,7 @@ export async function handle(request: Request, env: Env, context: ExecutionConte
     const cacheKey = new Request(keyUrl.toString(), { method: "GET" });
     // Only the library's own pages, which the content version covers, may be shown from an older
     // copy while a fresh one is made; places and other pages stay at most five minutes old.
-    const keepStale = isLibraryPath(page) || page === "/" || page.startsWith("/categories/") || page.startsWith("/materials/") || url.pathname.startsWith("/api/categories/");
+    const keepStale = isLibraryPath(page) || isChurchPage(page) || page === "/" || page.startsWith("/categories/") || page.startsWith("/materials/") || url.pathname.startsWith("/api/categories/");
     const cached = await cache.match(cacheKey);
     if (cached) {
       const age = Date.now() - Number(cached.headers.get(STORED_AT) ?? 0);

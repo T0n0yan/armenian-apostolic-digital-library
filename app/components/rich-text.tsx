@@ -13,7 +13,7 @@ export function RichText({ text }: { text: string }) {
   return (
     <div className="grid gap-3">
       {parseRichText(text).map((block, index) => {
-        if (block.type === "heading") return <h3 key={index} className="m-0 mt-1 font-noto text-[17px] leading-snug font-bold text-gold-bright">{inline(block.text)}</h3>;
+        if (block.type === "heading") return <h3 key={index} className="m-0 mt-1 font-noto text-[1.0625rem] leading-snug font-bold text-gold-bright">{inline(block.text)}</h3>;
         if (block.type === "paragraph") return <p key={index} className="m-0 whitespace-pre-line">{inline(block.text)}</p>;
         const List = block.type === "bullets" ? "ul" : "ol";
         return (
@@ -30,7 +30,7 @@ export function RichText({ text }: { text: string }) {
  * The editor's field for that text: buttons put the marks in at the cursor (a heading, bold, a
  * bulleted or numbered list), and «Նախադիտում» shows it as readers will see it.
  */
-export function RichTextField({ name, defaultValue, className }: { name: string; defaultValue: string; className: string }) {
+export function RichTextField({ name, defaultValue, className, label }: { name: string; defaultValue: string; className: string; label?: string }) {
   const [value, setValue] = useState(defaultValue);
   const [preview, setPreview] = useState(false);
   const field = useRef<HTMLTextAreaElement>(null);
@@ -58,7 +58,7 @@ export function RichTextField({ name, defaultValue, className }: { name: string;
     setValue(next);
     requestAnimationFrame(() => { area.focus(); area.setSelectionRange(caret, caret); });
   };
-  const tool = "inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-chip border border-edge bg-subtle px-2.5 text-[12.5px] font-semibold text-ink";
+  const tool = "inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-chip border border-edge bg-subtle px-2.5 text-[0.7812rem] font-semibold text-ink";
   return (
     <div className="grid gap-1.5">
       <div className="flex flex-wrap gap-1.5" role="toolbar" aria-label="Ձևավորում">
@@ -69,8 +69,8 @@ export function RichTextField({ name, defaultValue, className }: { name: string;
         <button type="button" className={`${tool} ml-auto ${preview ? "border-[rgb(217_181_111/60%)] text-gold-bright" : ""}`} aria-pressed={preview} onClick={() => setPreview(!preview)}>{preview ? "Խմբագրել" : "Նախադիտում"}</button>
       </div>
       {/* The field stays in the form (hidden while previewing) so «Պահել» always sends the text. */}
-      <textarea ref={field} className={`${className} ${preview ? "hidden" : ""}`} name={name} value={value} onChange={(event) => setValue(event.target.value)} rows={8} />
-      {preview ? <div className="rounded-button border border-edge bg-subtle p-3.5 text-[15px] leading-relaxed text-ink">{value.trim() ? <RichText text={value} /> : <span className="text-faint">Դատարկ է</span>}</div> : null}
+      <textarea ref={field} aria-label={label} className={`${className} ${preview ? "hidden" : ""}`} name={name} value={value} onChange={(event) => setValue(event.target.value)} rows={8} />
+      {preview ? <div className="rounded-button border border-edge bg-subtle p-3.5 text-[0.9375rem] leading-relaxed text-ink">{value.trim() ? <RichText text={value} /> : <span className="text-faint">Դատարկ է</span>}</div> : null}
     </div>
   );
 }

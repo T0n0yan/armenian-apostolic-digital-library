@@ -1,0 +1,93 @@
+/* Երկար թեմայի էջը (tabs.tsx)։ Հեռախոսում՝ մեկ քարտ բացվող վերնագրերով և երեք կոճակ ներքևում։
+   Բացված վերնագիրը կարդալիս կպած է վերևում, --stick՝ դրա տեղը */
+.v3-tabs { --stick: calc(var(--top) + .5rem); --jump: var(--stick); }
+.v3-float[data-on] ~ .v3-body .v3-tabs { --stick: calc(var(--top) + 4.5rem); }
+.v3-tabs > .v3-aside { display: none; }
+.v3-panels { min-width: 0; scroll-margin-top: calc(var(--top) + .75rem); touch-action: pan-y; }
+/* clip, ոչ hidden. hidden-ի մեջ կպած վերնագիրը չի աշխատում */
+.v3-parts.paper-card { overflow: clip; border-radius: var(--radius-card); }
+.v3-part { position: relative; min-width: 0; }
+.v3-part + .v3-part { border-top: 1px solid var(--edge); }
+/* Կպած վերնագրի վերևով անցնող տեքստը ծածկում է ::before-ը. clip-ը թույլ չի տալիս, որ այն ծածկի նախորդ տողը */
+.v3-part > details { overflow: clip; }
+.v3-part:first-child > details { border-radius: var(--radius-card) var(--radius-card) 0 0; }
+.v3-part:last-child > details { border-radius: 0 0 var(--radius-card) var(--radius-card); }
+.v3-part:only-child > details { border-radius: var(--radius-card); }
+.v3-part summary { list-style: none; cursor: pointer; }
+.v3-part summary::-webkit-details-marker { display: none; }
+.v3-part > details > summary { display: flex; min-height: 3.5rem; align-items: center; gap: .75rem; padding: .7rem 1.1rem; transition: top .28s ease-out; }
+.v3-part > details > summary h2 { min-width: 0; flex: 1; margin: 0; color: var(--ink); font-family: var(--font-noto); font-size: 1.0625rem; font-weight: 600; line-height: 1.35; }
+.v3-part > details > summary > i { min-width: 1.1rem; color: var(--gold); font-size: .875rem; font-style: normal; font-weight: 700; }
+.v3-part > details[open] > summary { position: sticky; top: var(--stick); z-index: 2; background: var(--dense); box-shadow: 0 1px 0 var(--edge); }
+.v3-part > details[open] > summary::before { content: ""; position: absolute; inset: auto 0 100%; height: 6rem; background: var(--dense); }
+.v3-part > details[open] > summary h2, .v3-part[data-loose] > h2 { color: var(--gold-bright); font-weight: 700; }
+.v3-part > details, .v3-part[data-loose] { scroll-margin-top: calc(var(--top) + .5rem); }
+.v3-part h3 { scroll-margin-top: calc(var(--top) + 5.25rem); }
+.v3-part-body { display: grid; gap: .9rem; padding: .9rem 1.1rem 1.4rem; }
+.v3-part-body > * { min-width: 0; margin: 0; }
+.v3-prose > .v3-sub:not(:first-child) { margin: .5rem 0 -.2rem; }
+.v3-part .v3-sub { margin: .35rem 0 .4rem; color: var(--gold-bright); font-family: var(--font-noto); font-size: 1.0625rem; font-weight: 700; line-height: 1.35; }
+.v3-part[data-loose] { padding: 1.05rem 1.1rem 1.35rem; }
+.v3-part[data-loose] > h2 { margin: 0 0 .75rem; font-family: var(--font-noto); font-size: 1.1875rem; line-height: 1.3; }
+.v3-part[data-loose] > .v3-part-body { padding: 0; }
+.v3-part[data-loose][data-rows] { padding: 0; }
+.v3-part[data-loose][data-rows] .v3-faq > details { padding-inline: 1.1rem; }
+.v3-part[data-loose][data-rows] .v3-faq > details:first-child { border-top: 0; }
+.v3-part-facts { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; }
+.v3-part-facts p { margin: 0; line-height: 1.45; }
+.v3-part-facts .v3-item-share { margin: -.6rem -.75rem -.6rem 0; }
+.v3-part-tag { color: var(--gold-bright); font-size: .875rem; font-weight: 700; }
+.v3-part-tag[data-canon] { color: var(--success); }
+.v3-part-when { display: flex; gap: .4rem; color: var(--muted); font-size: .9375rem; }
+.v3-part-when svg { flex: none; margin-top: .2rem; color: var(--gold); }
+
+/* Ենթավերնագրերը փակ տողի տակ. մեկ հպումով տանում են հենց այդ տեղը */
+.v3-subs { display: flex; flex-wrap: wrap; gap: .4rem; padding: 0 1.1rem .9rem; }
+.v3-part > details[open] + .v3-subs { display: none; }
+.v3-subs button { min-height: 2.5rem; padding: .35rem .9rem; border: 0; border-radius: 999px; background: var(--soft); color: var(--soft-ink); font-size: .875rem; font-weight: 600; line-height: 1.3; text-align: left; cursor: pointer; }
+.v3-part[data-solo] > details:not([open]) > summary { padding-right: 9.75rem; }
+.v3-part[data-solo] > details:not([open]) > summary > svg { display: none; }
+.v3-part[data-solo] > .v3-subs { position: absolute; top: .5rem; right: .75rem; padding: 0; }
+
+/* Աստվածաշնչի խոսքը՝ թռչնատառով, տակը տեղը և բացատրությունը (այս և կարճ էջերում նույնն է) */
+.v3-verses { display: grid; gap: 1.5rem; }
+.v3-verses > * { margin: 0; }
+.v3-verses > * + * { padding-top: 1.5rem; border-top: 1px solid var(--edge); }
+.v3-verses blockquote { min-height: 4.1rem; margin: 0; color: var(--ink); font-family: var(--font-noto); font-size: 1.1875rem; font-weight: 600; line-height: 1.6; }
+.v3-verses .ornate-initial { margin: .04em .16em 0 0; font-size: 4.25rem; }
+.v3-verses figcaption { clear: left; margin-top: .4rem; color: var(--gold-bright); font-size: .9375rem; font-weight: 600; }
+.v3-verses figure p { margin: .45rem 0 0; color: var(--muted); font-size: 1.0625rem; line-height: 1.65; }
+
+/* Երեք կոճակը՝ մենյուի կոճակի (62px) կողքին, նույն բարձրությամբ. ոսկե ֆոնը սահում է ընտրվածի տակ */
+.v3-bar { position: fixed; right: calc(var(--tg-inset-right, 0px) + 82px); bottom: calc(var(--tg-inset-bottom, 0px) + 12px); left: 12px; z-index: 30; display: grid; max-width: 27rem; height: 62px; grid-template-columns: repeat(var(--n), 1fr); margin-left: auto; padding: 6px; border-radius: 999px; }
+.v3-bar i { position: absolute; top: 6px; bottom: 6px; left: 6px; width: calc((100% - 12px) / var(--n)); border-radius: 999px; background: radial-gradient(16px 4px at 26px 7px, rgb(255 255 255 / 85%), transparent), linear-gradient(135deg, #e9cd8d, #b07d2e); box-shadow: inset 0 -5px 8px -4px rgb(255 240 200 / 75%), inset 0 3px 6px -3px rgb(90 55 10 / 45%); transform: translateX(calc(var(--at) * 100%)); transition: transform .32s cubic-bezier(.2, .8, .2, 1); }
+.v3-bar button { position: relative; min-width: 0; padding: 0; border: 0; border-radius: 999px; background: none; color: var(--muted); font-size: min(.9375rem, 3.8vw); font-weight: 600; white-space: nowrap; cursor: pointer; transition: color .2s; }
+.v3-bar button[aria-current] { color: #2a1708; font-weight: 700; }
+.v3 .v3-bar button:focus-visible { outline-offset: -4px; border-radius: 999px; }
+
+@media (max-width: 959.98px) { .v3-columns[data-few] > .v3-aside { display: none; } .v3-columns[data-few] { --jump: calc(var(--top) + .75rem); } }
+/* Համակարգիչ. ձախում բոլոր վերնագրերը, աջում միշտ մեկ մաս */
+@media (min-width: 960px) {
+  .v3-tabs > .v3-aside { display: block; }
+  .v3-tabs { --stick: 0px; }
+  .v3-bar, .v3-tabs .v3-subs, .v3-part > details > summary > .disclosure-chevron { display: none; }
+  .v3-panels { touch-action: auto; }
+  .v3-part:has(> details:not([open])) { display: none; }
+  .v3-panel:not(:has(.v3-part > details[open])) .v3-part:first-child { display: block; }
+  .v3-panel:not(:has(.v3-part > details[open])) .v3-part:first-child > details::details-content { content-visibility: visible; }
+  .v3-part:has(> details) { border-top: 0; }
+  .v3-part > details, .v3-part > details[open] { border-radius: var(--radius-card); }
+  .v3-part > details > summary, .v3-part > details[open] > summary { position: static; padding: 1.35rem 1.75rem 0; background: none; box-shadow: none; cursor: default; pointer-events: none; }
+  .v3-part > details[open] > summary::before { content: none; }
+  .v3-part > details > summary h2, .v3-part[data-loose] > h2 { color: var(--gold-bright); font-size: 1.4375rem; font-weight: 700; }
+  .v3-part-body { padding: 1rem 1.75rem 1.75rem; }
+  .v3-part[data-loose]:not([data-rows]) { padding: 1.35rem 1.75rem 1.75rem; }
+  .v3-part[data-loose][data-rows] .v3-faq > details { padding-inline: 1.75rem; }
+  .v3-part > details, .v3-part[data-loose] { scroll-margin-top: 1.5rem; }
+  .v3-part h3 { scroll-margin-top: 2rem; }
+  .v3-toc-group { display: grid; gap: .1rem; }
+  .v3-toc-group + .v3-toc-group { margin-top: .4rem; padding-top: .4rem; border-top: 1px solid var(--edge); }
+  .v3-toc-group > b { padding: .35rem .75rem .15rem; color: var(--muted); font-size: .8125rem; font-weight: 600; }
+}
+
+/* Ինչ է անում այս ֆայլը. երկար թեմայի էջի ոճերը (բաժիններ, բացվող վերնագրեր, կամար, ներքևի կոճակներ). միացնում է tabs.tsx-ը։ */

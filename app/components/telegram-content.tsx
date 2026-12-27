@@ -201,7 +201,7 @@ function RichBlocks({ blocks, media, hit, prefix = "block", skipFirst = false, o
       const asset = media[block.mediaIndex];
       const captionId = `${blockId}-caption`;
       const captionHit = hit?.blockId === captionId ? hit : undefined;
-      return asset ? <figure className="m-0 grid gap-2" key={key}><MaterialMediaItem asset={asset} priority={index === firstMedia} />{block.caption.length ? <figcaption className="text-[13px] leading-relaxed text-muted" id={`telegram-${captionId}`} tabIndex={captionHit ? -1 : undefined}><RichInlineNodes nodes={block.caption} hit={captionHit} /></figcaption> : null}</figure> : <p className="m-0 rounded-control border border-dashed border-edge p-3 text-[12px] text-muted" key={key}>Մեդիան առայժմ հասանելի չէ։</p>;
+      return asset ? <figure className="m-0 grid gap-2" key={key}><MaterialMediaItem asset={asset} priority={index === firstMedia} />{block.caption.length ? <figcaption className="text-[0.8125rem] leading-relaxed text-muted" id={`telegram-${captionId}`} tabIndex={captionHit ? -1 : undefined}><RichInlineNodes nodes={block.caption} hit={captionHit} /></figcaption> : null}</figure> : <p className="m-0 rounded-control border border-dashed border-edge p-3 text-[0.75rem] text-muted" key={key}>Մեդիան առայժմ հասանելի չէ։</p>;
     }
     if (block.type === "list") {
       const List = block.ordered ? "ol" : "ul";
@@ -210,11 +210,11 @@ function RichBlocks({ blocks, media, hit, prefix = "block", skipFirst = false, o
     if (block.type === "blockquote") {
       const captionId = `${blockId}-caption`;
       const captionHit = hit?.blockId === captionId ? hit : undefined;
-      const body = <><div className="grid gap-2"><RichBlocks blocks={block.blocks} media={media} hit={hit} prefix={blockId} /></div>{block.caption.length ? <footer className="mt-2 text-[12px] text-faint" id={`telegram-${captionId}`} tabIndex={captionHit ? -1 : undefined}><RichInlineNodes nodes={block.caption} hit={captionHit} /></footer> : null}</>;
+      const body = <><div className="grid gap-2"><RichBlocks blocks={block.blocks} media={media} hit={hit} prefix={blockId} /></div>{block.caption.length ? <footer className="mt-2 text-[0.75rem] text-faint" id={`telegram-${captionId}`} tabIndex={captionHit ? -1 : undefined}><RichInlineNodes nodes={block.caption} hit={captionHit} /></footer> : null}</>;
       // Telegram's collapsed ("expandable") quotes hold the day's readings: shown open, like any quote.
       return <blockquote className="m-0 rounded-r-button border-l-2 border-gold/45 bg-subtle px-4 py-3 text-muted" key={key}>{body}</blockquote>;
     }
-    return <p className="m-0 rounded-control border border-dashed border-edge p-3 text-[11px] text-muted" key={key}>Այս հատվածի ձևաչափը դեռ ամբողջությամբ չի աջակցվում։</p>;
+    return <p className="m-0 rounded-control border border-dashed border-edge p-3 text-[0.6875rem] text-muted" key={key}>Այս հատվածի ձևաչափը դեռ ամբողջությամբ չի աջակցվում։</p>;
   });
 }
 
@@ -222,7 +222,7 @@ export function TelegramRichMessage({ value, media, hit, title, ornateInitial = 
   const skipFirst = title ? richContentStartsWithTitle(value, title) : false;
   // A fresh marker per render: only the first paragraph's first letter becomes the initial.
   const ornate = ornateInitial ? { done: false } : undefined;
-  return <section className="reading-body grid gap-4 paper-panel px-4 py-5 text-[length:var(--reading-size)] leading-[1.85] text-ink shadow-card min-[560px]:gap-5 min-[560px]:px-7 min-[560px]:py-7" aria-label="Telegram ձևաչափված նյութ"><RichBlocks blocks={value.blocks} media={media} hit={hit} skipFirst={skipFirst} ornate={ornate} />{value.partial ? <p className="m-0 rounded-control border border-edge bg-subtle p-3 text-[11px] text-muted">Telegram-ը փոխանցել է նյութի մասնակի տարբերակը։</p> : null}</section>;
+  return <section className="reading-body grid gap-4 paper-panel px-4 py-5 text-[length:var(--reading-size)] leading-[1.85] text-ink shadow-card min-[560px]:gap-5 min-[560px]:px-7 min-[560px]:py-7" aria-label="Telegram ձևաչափված նյութ"><RichBlocks blocks={value.blocks} media={media} hit={hit} skipFirst={skipFirst} ornate={ornate} />{value.partial ? <p className="m-0 rounded-control border border-edge bg-subtle p-3 text-[0.6875rem] text-muted">Telegram-ը փոխանցել է նյութի մասնակի տարբերակը։</p> : null}</section>;
 }
 
 export function FormattedTelegramText({ value, hit, from = 0, to, ornateInitial = false }: { value: BridgeFormattedText; hit?: BridgeSearchHit; from?: number; to?: number; ornateInitial?: boolean }) {
@@ -289,8 +289,8 @@ export function TelegramPollCard({ poll, title, materialId, votes, canVote = fal
       <header className="flex items-start gap-3">
         <BarChart3 className="mt-0.5 shrink-0 text-gold" aria-hidden="true" size={21} />
         <div className="grid gap-1">
-          {repeatsTitle ? <h2 className="m-0 text-[13px] font-semibold tracking-[0.3px] text-gold-bright">{poll.quiz ? "Վիկտորինա" : "Հարցում"}</h2> : <h2 className="m-0 text-[16px] leading-[1.5] text-ink"><FormattedTelegramText value={poll.question} /></h2>}
-          <p className="m-0 text-[11.5px] text-faint">
+          {repeatsTitle ? <h2 className="m-0 text-[0.8125rem] font-semibold tracking-[0.3px] text-gold-bright">{poll.quiz ? "Վիկտորինա" : "Հարցում"}</h2> : <h2 className="m-0 text-[1rem] leading-[1.5] text-ink"><FormattedTelegramText value={poll.question} /></h2>}
+          <p className="m-0 text-[0.7188rem] text-faint">
             {failed && canAnswer ? "Չհաջողվեց պահել պատասխանը։ Ընտրեք նորից։" : canAnswer ? "Ընտրեք պատասխանը" : answered ? (correctIndex < 0 ? "Ձեր պատասխանը պահված է" : mine === correctIndex ? "Ճիշտ է, ապրեք 🙏" : "Սխալ է. ճիշտ պատասխանը նշված է կանաչով") : poll.closed ? "Հարցումը փակված է" : "Պատասխանելու համար մուտք գործեք"}
           </p>
         </div>
@@ -302,9 +302,9 @@ export function TelegramPollCard({ poll, title, materialId, votes, canVote = fal
           const wrong = answered && chosen && correctIndex >= 0 && index !== correctIndex;
           const tone = right ? "border-[rgb(74_160_96/60%)] bg-[rgb(74_160_96/14%)]" : wrong ? "border-[rgb(205_70_55/60%)] bg-[rgb(205_70_55/12%)]" : chosen ? "border-[rgb(217_181_111/60%)] bg-[rgb(217_181_111/14%)]" : "border-edge bg-subtle";
           const content = (
-            <span className="flex items-center justify-between gap-3 text-[14px] leading-snug text-ink">
+            <span className="flex items-center justify-between gap-3 text-[0.875rem] leading-snug text-ink">
               <span><FormattedTelegramText value={option.text} /></span>
-              {right ? <span className="grid size-6 shrink-0 place-items-center rounded-full bg-[rgb(74_160_96)] text-[13px] font-bold text-white" aria-label="Ճիշտ պատասխան">✓</span> : wrong ? <span className="grid size-6 shrink-0 place-items-center rounded-full bg-[rgb(205_70_55)] text-[13px] font-bold text-white" aria-label="Սխալ պատասխան">✕</span> : null}
+              {right ? <span className="grid size-6 shrink-0 place-items-center rounded-full bg-[rgb(74_160_96)] text-[0.8125rem] font-bold text-white" aria-label="Ճիշտ պատասխան">✓</span> : wrong ? <span className="grid size-6 shrink-0 place-items-center rounded-full bg-[rgb(205_70_55)] text-[0.8125rem] font-bold text-white" aria-label="Սխալ պատասխան">✕</span> : null}
             </span>
           );
           return (
@@ -322,7 +322,7 @@ export function TelegramPollCard({ poll, title, materialId, votes, canVote = fal
       {poll.quiz && poll.solution ? (
         <div className={`grid transition-[grid-template-rows,opacity] duration-500 ease-[cubic-bezier(.2,.8,.2,1)] ${answered ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`} aria-hidden={!answered}>
           <div className="overflow-hidden">
-            <p className="m-0 rounded-control border border-[rgb(217_181_111/30%)] bg-[rgb(217_181_111/8%)] px-4 py-3 text-[13.5px] leading-[1.65] text-ink whitespace-pre-line"><strong className="mb-1 block text-[11.5px] tracking-[0.4px] text-gold uppercase">Բացատրություն</strong>{poll.solution}</p>
+            <p className="m-0 rounded-control border border-[rgb(217_181_111/30%)] bg-[rgb(217_181_111/8%)] px-4 py-3 text-[0.8438rem] leading-[1.65] text-ink whitespace-pre-line"><strong className="mb-1 block text-sm tracking-normal text-gold">Բացատրություն</strong>{poll.solution}</p>
           </div>
         </div>
       ) : null}
@@ -334,9 +334,9 @@ export function TelegramLocationCard({ location }: { location: BridgeLocation })
   const mapUrl = `https://www.openstreetmap.org/?mlat=${encodeURIComponent(location.latitude)}&mlon=${encodeURIComponent(location.longitude)}#map=16/${encodeURIComponent(location.latitude)}/${encodeURIComponent(location.longitude)}`;
   return (
     <section className="grid gap-3 paper-panel p-5 shadow-card" aria-label="Telegram տեղադրություն">
-      <header className="flex items-start gap-3"><MapPin className="mt-0.5 shrink-0 text-gold" aria-hidden="true" size={22} /><div><h2 className="m-0 text-[16px] leading-[1.5] text-ink">{location.title || "Տեղադրություն"}</h2>{location.address ? <p className="mt-1 mb-0 text-[13px] leading-[1.55] text-muted">{location.address}</p> : null}</div></header>
-      <p className="m-0 font-mono text-[11px] text-faint">{location.latitude.toFixed(6)}, {location.longitude.toFixed(6)}{location.live ? " · live location" : ""}</p>
-      <a className="inline-flex min-h-11 w-fit items-center gap-2 rounded-control border border-edge bg-subtle px-4 text-[12px] font-bold text-gold-bright no-underline" href={mapUrl} target="_blank" rel="noreferrer"><ExternalLink aria-hidden="true" size={16} /> Բացել քարտեզում</a>
+      <header className="flex items-start gap-3"><MapPin className="mt-0.5 shrink-0 text-gold" aria-hidden="true" size={22} /><div><h2 className="m-0 text-[1rem] leading-[1.5] text-ink">{location.title || "Տեղադրություն"}</h2>{location.address ? <p className="mt-1 mb-0 text-[0.8125rem] leading-[1.55] text-muted">{location.address}</p> : null}</div></header>
+      <p className="m-0 font-mono text-[0.6875rem] text-faint">{location.latitude.toFixed(6)}, {location.longitude.toFixed(6)}{location.live ? " · live location" : ""}</p>
+      <a className="inline-flex min-h-11 w-fit items-center gap-2 rounded-control border border-edge bg-subtle px-4 text-[0.75rem] font-bold text-gold-bright no-underline" href={mapUrl} target="_blank" rel="noreferrer"><ExternalLink aria-hidden="true" size={16} /> Բացել քարտեզում</a>
     </section>
   );
 }
@@ -344,9 +344,9 @@ export function TelegramLocationCard({ location }: { location: BridgeLocation })
 export function TelegramUnsupportedCard({ telegramUrl }: { type: string | null; telegramUrl: string }) {
   return (
     <section className="grid gap-3 rounded-card border border-dashed border-[rgb(217_181_111/28%)] bg-subtle p-5 text-muted" aria-label="Չաջակցվող Telegram նյութ">
-      <span className="flex items-center gap-2 text-[13px] font-bold text-ink"><TriangleAlert className="text-gold" aria-hidden="true" size={19} /> Այս նյութի տեսակը դեռ չի ցուցադրվում հավելվածում</span>
-      <span className="text-[11px]">Telegram-ում հասանելի հավելված կամ ձևաչափ</span>
-      <a className="inline-flex min-h-11 w-fit items-center gap-2 rounded-control border border-edge bg-surface px-4 text-[12px] font-bold text-gold-bright no-underline" href={telegramUrl} target="_blank" rel="noreferrer"><ExternalLink aria-hidden="true" size={16} /> Բացել Telegram-ում</a>
+      <span className="flex items-center gap-2 text-[0.8125rem] font-bold text-ink"><TriangleAlert className="text-gold" aria-hidden="true" size={19} /> Այս նյութի տեսակը դեռ չի ցուցադրվում հավելվածում</span>
+      <span className="text-[0.6875rem]">Telegram-ում հասանելի հավելված կամ ձևաչափ</span>
+      <a className="inline-flex min-h-11 w-fit items-center gap-2 rounded-control border border-edge bg-surface px-4 text-[0.75rem] font-bold text-gold-bright no-underline" href={telegramUrl} target="_blank" rel="noreferrer"><ExternalLink aria-hidden="true" size={16} /> Բացել Telegram-ում</a>
     </section>
   );
 }

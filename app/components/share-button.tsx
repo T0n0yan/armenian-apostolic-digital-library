@@ -8,12 +8,17 @@ const StoryEditor = lazy(() => import("./story-editor").then((module) => ({ defa
 
 type ShareButtonProps = {
   /** This page in the library: what readers share and copy. */
-  pageUrl: string;
+  /** Ֆունկցիա՝ երբ հղումը պետք է կազմվի հենց սեղմելու պահին (եկեղեցու ցերեկային կամ գիշերային քարտը)։ */
+  pageUrl: string | (() => string);
   className: string;
   /** Shows a short "Կիսվել" label under the icon (material page toolbar). */
   label?: boolean;
   /** Տեքստ ունեցող նյութը (աղոթք, սաղմոս, համար) կարելի է կիսվել նաև նկարով (story)։ */
   story?: StorySource | null;
+  /** Հղումը ուղարկվում է ճիշտ այնպես, ինչպես տրված է (#բլոկ, ?item=), որ ստացողը բացի հենց այդ մասը։ */
+  exact?: boolean;
+  /** Հղմանն ավելանում է էջի հիմա բացված մասը (հասցեի #-ը)։ */
+  here?: boolean;
 };
 
 /** Պատճենում է տեքստը։ true՝ միայն երբ իսկապես պատճենվեց։ */
@@ -84,8 +89,9 @@ export function useCopied() {
 }
 
 /** The page's address without search/marking parameters, absolute. */
-function siteUrl(pageUrl: string) {
+function siteUrl(pageUrl: string, exact = false) {
   const address = new URL(pageUrl, window.location.origin);
+  if (exact) return address.toString();
   address.search = "";
   address.hash = "";
   return address.toString();
@@ -96,13 +102,14 @@ function siteUrl(pageUrl: string) {
  * on and needs no Telegram: the phone's share sheet when there is one (Android Quick Share, iOS
  * share sheet), otherwise the link is copied.
  */
-export function ShareButton({ pageUrl, className, label = false, story = null }: ShareButtonProps) {
+export function ShareButton({ pageUrl, className, label = false, story = null, exact = false, here = false }: ShareButtonProps) {
   const [copied, markCopied] = useCopied();
   const [editing, setEditing] = useState(false);
 
   const share = useCallback(async () => {
-    if (await shareLink(siteUrl(pageUrl)) === "copied") markCopied();
-  }, [markCopied, pageUrl]);
+    const url = typeof pageUrl === "function" ? pageUrl() : pageUrl;
+    if (await shareLink(siteUrl(here ? `${url}${window.location.hash}` : url, exact)) === "copied") markCopied();
+  }, [exact, here, markCopied, pageUrl]);
 
   return (
     <>
@@ -121,4 +128,4 @@ export function ShareButton({ pageUrl, className, label = false, story = null }:
 }
 
 // Ինչ է անում այս ֆայլը. «Կիսվել» կոճակը (հղման պատճենում կամ համակարգի կիսվելու պատուհան, տողի պատկեր)։
-// Կանչում են սրբավայրի քարտը (places-map), place.tsx-ը, verse.tsx-ը և material-action-sheet-ը։
+// Կանչում են սրբավայրի քարտը (places-map), place.tsx-ը, verse.tsx-ը, material-action-sheet-ը և Կարգերի բլոկները (exact՝ #խարսխով)։

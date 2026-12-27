@@ -46,9 +46,10 @@ type Phase = "unlit" | "lit" | "hidden" | "removed";
 
 const styles = `
 html[data-intro-seen] .candle-loader{display:none}
-html:not([data-intro-seen]):not([data-intro-skip]):has(.candle-loader:not([data-phase="hidden"])){overflow:hidden}
-.candle-loader{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;background:#07040a;transition:opacity .8s ease 1.1s}
-.candle-loader[data-phase="hidden"]{opacity:0;pointer-events:none}
+html:not([data-intro-seen]):not([data-intro-skip]):has(.candle-loader){overflow:hidden;overscroll-behavior:none}
+.candle-loader{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;background:#07040a;transition:opacity .8s ease 1.1s;touch-action:none;overscroll-behavior:none}
+.candle-loader[data-phase="hidden"]{opacity:0}
+.candle-loader[data-skip]{pointer-events:none}
 .candle-loader[data-skip],html[data-intro-skip] .candle-loader{transition:opacity .35s ease}
 html[data-intro-skip] .candle-loader{opacity:0;pointer-events:none}
 .candle-loader[data-phase="hidden"] .candle-loader__light{scale:3.4}
@@ -89,7 +90,7 @@ html[data-intro-skip] .candle-loader{opacity:0;pointer-events:none}
   0%{opacity:0;transform:translateY(.35em) scale(.9);filter:blur(6px);color:#fff6dc;text-shadow:0 0 22px rgb(255 214 140/90%)}
   45%{opacity:1;color:#fff1c8;text-shadow:0 0 18px rgb(255 206 120/75%)}
   100%{opacity:1;transform:none;filter:blur(0);color:#e6c27a;text-shadow:0 0 14px rgb(255 196 110/28%)}}
-.candle-loader__ref{display:block;margin-top:10px;font-family:"Noto Serif Armenian",Georgia,serif;font-size:13px;letter-spacing:.22em;color:#a8874f;opacity:0}
+.candle-loader__ref{display:block;margin-top:10px;font-family:"Noto Serif Armenian",Georgia,serif;font-size:0.8125rem;letter-spacing:.22em;color:#a8874f;opacity:0}
 .candle-loader[data-phase]:not([data-phase="unlit"]) .candle-loader__ref{animation:verse-ref .9s ease both}
 @keyframes verse-ref{from{opacity:0;transform:translateY(4px)}to{opacity:.85;transform:none}}
 @media(prefers-reduced-motion:reduce){.candle-loader__flame,.candle-loader__glow,.candle-loader__light{animation:none}}
@@ -107,9 +108,11 @@ export function CandleLoader() {
   const [phase, setPhase] = useState<Phase>("unlit");
   const [skipped, setSkipped] = useState(false);
   const skippedRef = useRef(false);
+  const releaseRef = useRef<() => void>(() => {});
   const skip = () => {
     if (phase === "hidden" || phase === "removed") return;
     skippedRef.current = true;
+    releaseRef.current();
     markSeen();
     setSkipped(true);
     setPhase("hidden");
@@ -128,15 +131,41 @@ export function CandleLoader() {
       return () => { active = false; timers.forEach(clearTimeout); };
     }
     setPhase("unlit");
+    // Մինչև ներածության ավարտը (լույսի ալիքն էլ ներառյալ) էջը չի ոլորվում. iPhone-ում և որոշ
+    // Android-ներում միայն overflow:hidden-ը բավական չէ, ու էջը ոլորվում էր տառերը գրվելու ընթացքում։
+    const block = (event: Event) => { if (!skippedRef.current && event.cancelable) event.preventDefault(); };
+    const top = window.scrollY;
+    const hold = () => { if (!skippedRef.current && window.scrollY !== top) window.scrollTo(0, top); };
+    window.addEventListener("touchmove", block, { passive: false });
+    window.addEventListener("wheel", block, { passive: false });
+    window.addEventListener("scroll", hold, { passive: true });
+    const release = () => {
+      window.removeEventListener("touchmove", block);
+      window.removeEventListener("wheel", block);
+      window.removeEventListener("scroll", hold);
+    };
+    releaseRef.current = release;
     later(() => setPhase("lit"), LIGHT_AT_MS);
     // Intro only: fonts, images and network requests never prolong it.
     later(() => {
       markSeen();
       setPhase("hidden");
-      later(() => setPhase("removed"), EXIT_MS);
+      later(() => { release(); setPhase("removed"); }, EXIT_MS);
     }, MINIMUM_VISIBLE_MS);
-    return () => { active = false; timers.forEach(clearTimeout); };
+    return () => { active = false; timers.forEach(clearTimeout); release(); };
   }, []);
+
+  // Ստեղնաշարով. Esc, Enter կամ բացատ՝ նույնը, ինչ սեղմելը (բաց թողնել ներածությունը)։
+  useEffect(() => {
+    if (phase === "hidden" || phase === "removed") return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" && event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      skip();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  });
 
   if (phase === "removed") return null;
   return (

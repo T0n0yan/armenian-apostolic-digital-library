@@ -1,4 +1,5 @@
 import { AlertCircle, ChevronLeft, ChevronRight, FileText, Headphones, ImageIcon, LoaderCircle, Pause, Play, RotateCcw, RotateCw, SkipForward, Video, X } from "lucide-react";
+import { useDialogFocus } from "../hooks/use-dialog-focus";
 import { lockScroll } from "../utils/scroll-lock";
 import { followAdoptedAudio, onlyActive } from "../utils/adopted-audio";
 import { createContext, memo, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type SyntheticEvent } from "react";
@@ -61,7 +62,7 @@ function PlaybackStatus({ state, onRetry }: { state: MediaPlaybackState; onRetry
   return (
     <div
       hidden={!visible}
-      className="flex min-h-10 items-center justify-between gap-3 border-t border-white/10 bg-[rgb(10_7_12/88%)] px-3 py-2 text-[11px] text-white/78"
+      className="flex min-h-10 items-center justify-between gap-3 border-t border-white/10 bg-[rgb(10_7_12/88%)] px-3 py-2 text-[0.6875rem] text-white/78"
       data-media-state={state}
       aria-busy={busy}
     >
@@ -139,8 +140,17 @@ function AudioControls({ elementRef, state, fallbackDuration, audio }: {
           onChange={(event) => seekTo(Number(event.currentTarget.value))}
           style={{ "--progress": `${progress}%` } as React.CSSProperties}
           aria-label="Նվագարկման դիրք"
+          // TalkBack-ը կարդում է «1:05 / 3:40», ոչ թե «65.3»։
+          aria-valuetext={`${clock(time)} / ${clock(duration)}`}
+          // Սլաքներով՝ 5 վայրկյան (step-ը 0.1 է, որ մատով քաշելը սահուն լինի)։
+          onKeyDown={(event) => {
+            const delta = event.key === "ArrowRight" || event.key === "ArrowUp" ? 5 : event.key === "ArrowLeft" || event.key === "ArrowDown" ? -5 : 0;
+            if (!delta || !duration) return;
+            event.preventDefault();
+            seekTo(Math.min(duration, Math.max(0, time + delta)));
+          }}
         />
-        <div className="flex justify-between text-[11px] text-faint tabular-nums">
+        <div className="flex justify-between text-[0.6875rem] text-faint tabular-nums">
           <span>{clock(time)}</span>
           <span>−{clock(Math.max(0, duration - time))}</span>
         </div>
@@ -169,9 +179,9 @@ function AudioControls({ elementRef, state, fallbackDuration, audio }: {
       </div>
       {countdown ? (
         // div, ոչ p. սաղմոսի էջում p-երը աղոթքագրքի տառատեսակով են (.prayer-text)։
-        <div className="flex items-center justify-center gap-3 font-sans text-[13px] text-muted" role="status">
+        <div className="flex items-center justify-center gap-3 font-sans text-[0.8125rem] text-muted" role="status">
           <span className="tabular-nums">Հաջորդը՝ <strong className="font-semibold text-gold-bright">Սաղմոս {countdown.next}</strong> · {countdown.seconds}</span>
-          <button className="min-h-9 cursor-pointer rounded-control border border-edge bg-subtle px-3 text-[12px] font-bold text-gold-bright" type="button" onClick={cancelPsalmCountdown}>Չեղարկել</button>
+          <button className="min-h-9 cursor-pointer rounded-control border border-edge bg-subtle px-3 text-[0.75rem] font-bold text-gold-bright" type="button" onClick={cancelPsalmCountdown}>Չեղարկել</button>
         </div>
       ) : null}
     </div>
@@ -419,7 +429,7 @@ function PendingMedia({ asset }: { asset: MaterialMedia }) {
     <div className="grid min-h-[180px] place-items-center rounded-card border border-dashed border-edge bg-subtle p-6 text-center text-muted">
       <span className="grid justify-items-center gap-3">
         <Icon aria-hidden="true" className="text-gold" size={30} strokeWidth={1.5} />
-        <span className="max-w-[280px] text-[12px] leading-[1.6]">{message}</span>
+        <span className="max-w-[280px] text-[0.75rem] leading-[1.6]">{message}</span>
       </span>
     </div>
   );
@@ -427,6 +437,9 @@ function PendingMedia({ asset }: { asset: MaterialMedia }) {
 
 /** A picture over the whole screen; a tap anywhere, the close button or Esc closes it. */
 function PhotoViewer({ source, fallback, alt, onClose }: { source: string; fallback?: string; alt: string; onClose: () => void }) {
+  // Tab-ը մնում է պատուհանում, փակվելիս focus-ը վերադառնում է նկարին (Esc-ը արդեն կա ներքևում)։
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(dialogRef, true);
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") onClose(); };
     const unlock = lockScroll();
@@ -434,7 +447,7 @@ function PhotoViewer({ source, fallback, alt, onClose }: { source: string; fallb
     return () => { window.removeEventListener("keydown", onKey); unlock(); };
   }, [onClose]);
   return createPortal(
-    <div className="fixed inset-0 z-[90] grid place-items-center bg-[rgb(8_4_10/94%)] p-[max(12px,env(safe-area-inset-top))_12px_max(12px,env(safe-area-inset-bottom))]" role="dialog" aria-modal="true" aria-label="Նկարը ամբողջ էկրանով" onClick={onClose}>
+    <div ref={dialogRef} tabIndex={-1} className="fixed inset-0 z-[90] grid place-items-center bg-[rgb(8_4_10/94%)] p-[max(12px,env(safe-area-inset-top))_12px_max(12px,env(safe-area-inset-bottom))] outline-none" role="dialog" aria-modal="true" aria-label="Նկարը ամբողջ էկրանով" onClick={onClose}>
       <img className="max-h-full max-w-full object-contain" src={source} alt={alt} onError={(event) => { if (fallback && event.currentTarget.getAttribute("src") !== fallback) event.currentTarget.src = fallback; }} />
       <button className="absolute top-[max(12px,env(safe-area-inset-top))] right-3 grid size-11 cursor-pointer place-items-center rounded-full border border-white/20 bg-[rgb(17_8_22/72%)] text-white" type="button" onClick={onClose} aria-label="Փակել" autoFocus>
         <X aria-hidden="true" size={20} />
@@ -474,8 +487,8 @@ function PhotoMedia({ asset, priority }: { asset: MaterialMedia; priority: boole
       <div className="grid min-h-[180px] place-items-center rounded-card border border-dashed border-edge bg-subtle p-6 text-center text-muted">
         <span className="grid justify-items-center gap-3">
           <AlertCircle aria-hidden="true" className="text-gold" size={28} strokeWidth={1.6} />
-          <span className="text-[12px]">Նկարը չբեռնվեց, սակայն մյուս մեդիան շարունակում է աշխատել։</span>
-          <button className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-control border border-edge bg-surface px-3 text-[12px] font-bold text-gold-bright" type="button" onClick={() => { setFailed(false); setAttempt((current) => current + 1); setSourceIndex(0); }}>
+          <span className="text-[0.75rem]">Նկարը չբեռնվեց, սակայն մյուս մեդիան շարունակում է աշխատել։</span>
+          <button className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-control border border-edge bg-surface px-3 text-[0.75rem] font-bold text-gold-bright" type="button" onClick={() => { setFailed(false); setAttempt((current) => current + 1); setSourceIndex(0); }}>
             <RotateCw aria-hidden="true" size={15} /> Կրկին փորձել
           </button>
         </span>
@@ -538,9 +551,9 @@ export function MaterialMediaItem({ asset, priority = false }: { asset: Material
         <div className={psalm && psalmNav ? "grid w-full grid-cols-[44px_1fr_44px] items-center gap-2" : "contents"}>
         {psalm && psalmNav ? <PsalmStep link={psalmNav.previous} direction="previous" /> : null}
         <div className="grid gap-1">
-          <strong className="font-noto text-[19px] leading-tight font-semibold text-gold-bright">{asset.title || asset.fileName || (asset.kind === "voice" ? "Ձայնային հաղորդագրություն" : "Աուդիո")}</strong>
+          <strong className="font-noto text-[1.1875rem] leading-tight font-semibold text-gold-bright">{asset.title || asset.fileName || (asset.kind === "voice" ? "Ձայնային հաղորդագրություն" : "Աուդիո")}</strong>
           {performer || durationLabel(asset.duration) ? (
-            <span className="text-[12px] text-muted">{[performer, durationLabel(asset.duration)].filter(Boolean).join(" · ")}</span>
+            <span className="text-[0.75rem] text-muted">{[performer, durationLabel(asset.duration)].filter(Boolean).join(" · ")}</span>
           ) : null}
         </div>
         {psalm && psalmNav ? <PsalmStep link={psalmNav.next} direction="next" /> : null}
@@ -552,7 +565,7 @@ export function MaterialMediaItem({ asset, priority = false }: { asset: Material
   }
 
   return (
-    <a className="flex min-h-14 items-center gap-3 rounded-button border border-edge bg-subtle px-4 text-[13px] font-bold text-gold-bright no-underline" href={asset.url} download={asset.fileName ?? undefined}>
+    <a className="flex min-h-14 items-center gap-3 rounded-button border border-edge bg-subtle px-4 text-[0.8125rem] font-bold text-gold-bright no-underline" href={asset.url} download={asset.fileName ?? undefined}>
       <FileText aria-hidden="true" size={20} />
       <span>{asset.fileName || "Բեռնել ֆայլը"}</span>
     </a>
@@ -568,7 +581,7 @@ export const MaterialMediaGallery = memo(function MaterialMediaGallery({ media }
         {media.map((asset, index) => <div className="min-w-0 snap-center" key={asset.id}><MaterialMediaItem asset={asset} priority={index === 0} /></div>)}
       </div>
       {hasUnavailable ? (
-        <p className="m-0 flex items-start gap-2 rounded-control border border-[rgb(217_181_111/18%)] bg-[rgb(217_181_111/7%)] px-3 py-2.5 text-[11px] leading-[1.55] text-muted">
+        <p className="m-0 flex items-start gap-2 rounded-control border border-[rgb(217_181_111/18%)] bg-[rgb(217_181_111/7%)] px-3 py-2.5 text-[0.6875rem] leading-[1.55] text-muted">
           <AlertCircle aria-hidden="true" className="mt-0.5 shrink-0 text-gold" size={15} />
           Մեդիայի մի մասը Telegram-ից առայժմ հասանելի չէ։ Ամբողջական նյութը կարող ես բացել Telegram-ում։
         </p>

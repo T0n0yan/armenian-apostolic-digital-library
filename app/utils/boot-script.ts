@@ -7,6 +7,8 @@ export const BOOT_SCRIPT = `(() => {
   try {
     const root = document.documentElement;
     try { if (sessionStorage.getItem("library-loader-seen-v4") === "1" || localStorage.getItem("library-loader-day") === new Date(Date.now() + 144e5).toISOString().slice(0, 10)) root.dataset.introSeen = "true"; } catch {}
+    // «Կարգեր և վարքեր»-ը գլխավորում առաջինն է, մինչև մարդը բացի այն (new-sections.ts, menu-tiles.css)։
+    try { if (new Date() < new Date(2027, 1, 1) && !(localStorage.getItem("library-new-seen") || "").includes('"/church"')) root.dataset.churchNew = "true"; } catch {}
     // Մոմի ներածությունը սեղմելով փակվում է նաև մինչև JavaScript-ի բեռնվելը (candle-loader.tsx)։
     document.addEventListener("click", (event) => {
       const target = event.target;
@@ -51,14 +53,26 @@ export const BOOT_SCRIPT = `(() => {
       if (!root.dataset.motion) root.dataset.motion = matchMedia("(prefers-reduced-motion: reduce)").matches || (navigator.connection && navigator.connection.saveData) ? "reduced" : "full";
       const size = localStorage.getItem("library-text-size-v1");
       const legacy = size === "large" ? 18 : size === "xlarge" ? 20 : Number(size);
-      if (size && legacy >= 12 && legacy <= 20) textSize = Math.round(legacy);
+      if (size && legacy >= 12 && legacy <= 22) textSize = Math.round(legacy);
+    } catch {}
+    // 3D-ի մակարդակը (graphics-tier.ts). off՝ 3D չկա կամ նախկինում ընդհատվել է, lite՝ թույլ սարք, full՝ լրիվ։
+    try {
+      const stored = localStorage.getItem("library-gfx-v1");
+      const memory = navigator.deviceMemory || 8;
+      root.dataset.gfx = !("WebGL2RenderingContext" in window) || stored === "off" || memory < 2 ? "off"
+        : stored === "lite" || memory <= 4 || (navigator.connection && navigator.connection.saveData) ? "lite" : "full";
     } catch {}
     // "sun" is refined with the real sunrise/sunset after load; until then day is 7:00–19:00.
     const hour = new Date().getHours();
+    // Կիրակի 08:00–18:00՝ Պատարագի քարտը գլխավորում առաջին կադրից (liturgy-now.ts, liturgy-today-card.css)։
+    if (new Date().getDay() === 0 && hour >= 8 && hour < 18) root.dataset.liturgy = "on";
     const theme = preference === "system" ? (telegramTheme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) : preference === "sun" ? (hour >= 7 && hour < 19 ? "light" : "dark") : preference;
     root.dataset.themePreference = preference;
     root.dataset.theme = theme;
     root.style.setProperty("--reading-size", textSize + "px");
+    root.style.setProperty("--ui-scale", String(textSize / 16));
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#100817" : "#f4ead6");
   } catch {}
 })();`;
+
+// Ինչ է անում այս ֆայլը. փոքր script, որ աշխատում է մինչև էջի առաջին նկարվելը (թեմա, Telegram, տառաչափ, 3D-ի մակարդակ)։ Կանչում է root.tsx-ը։

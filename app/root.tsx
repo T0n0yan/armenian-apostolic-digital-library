@@ -1,4 +1,6 @@
 import { BOOT_SCRIPT } from "./utils/boot-script";
+import { STYLE_GUARD_SCRIPT, useReloadAfterDeploy } from "./utils/update-guard";
+import { markSectionSeen } from "./utils/new-sections";
 import {env} from "cloudflare:workers";
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
@@ -45,7 +47,9 @@ import { markPlayingCards } from "./utils/audio-dock";
 import { AudioDockBar } from "./components/audio-dock-bar";
 import "./app.css";
 import "./trchnatar-faces.css";
+import "./text-column.css";
 import { warmTrchnatar } from "./utils/trchnatar";
+import { ensureArmenianFont } from "./utils/armenian-font";
 
 // Այս շերտերը էջի առաջին պատկերին պետք չեն. բեռնվում են առանձին ֆայլով, երբ բրաուզերը ազատ է
 // (հին հեռախոսներում էջը ավելի շուտ է բացվում)։
@@ -71,6 +75,9 @@ function useIdleReady() {
 
 // Runs before paint. Inside Telegram the launch hash carries Telegram's theme, which already follows
 // the phone's light/dark setting; elsewhere the browser's prefers-color-scheme does.
+
+/** Այս սարքում մարդը մուտք գործած էր (տես App-ի մուտքի ստուգումը)։ */
+const SIGNED_IN_KEY = "library-signed-in";
 
 export const links: Route.LinksFunction = () => [
   { rel: "icon", href: "/favicon.ico?v=3", sizes: "any" },
@@ -258,6 +265,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <meta name="theme-color" content="#f4ead6" />
         <Meta />
+        <script dangerouslySetInnerHTML={{ __html: STYLE_GUARD_SCRIPT }} />
         <Links />
         <noscript><style>{"html{overflow:auto!important}.reveal-img{opacity:1!important}"}</style></noscript>
         <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
@@ -275,17 +283,17 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
 export default function App({ loaderData }: Route.ComponentProps) {
   // Անձնական չատում ոչ մի պատուհան չի բացվում (կիրակնօրյա հարց, ուղեցույց, «Ավելացնել էկրանին»…)։
-  const quiet = useLocation().pathname === "/namak";
+  const { pathname: here } = useLocation();
+  const quiet = here === "/namak" || here === "/church" || here.startsWith("/church/"); // լիաէկրան էջեր՝ առանց լողացող հուշումների
   // Մոմի ներածությունը՝ միայն երբ այցը սկսվում է գլխավոր էջից. որոնումից կամ հղումով ներքին էջ
   // (սաղմոս, աղոթք) եկողը անմիջապես տեսնում է իր փնտրածը։
   const [introHere] = useState(useLocation().pathname === "/");
   const idle = useIdleReady();
   // Ազատ պահին՝ թռչնատառի բոլոր տառերը, որ ցանկացած էջում զարդատառը հայտնվի միանգամից։
-  useEffect(() => { if (idle) warmTrchnatar(); }, [idle]);
+  useEffect(() => (idle ? warmTrchnatar() : undefined), [idle]);
+  useEffect(ensureArmenianFont, []);
   // Guests have no reminders: don't ask the server for them (set before children's effects run).
   setRemindersEnabled(Boolean(loaderData.signedIn), loaderData.navigationCacheScope);
-  // Մուտք չգործածի մոտ այս սարքում անձնական ոչինչ չի մնում (վերջին կարդացածը, սմայլիկները…)։
-  useEffect(() => { if (!loaderData.signedIn) clearPersonalStorage({ session: false }); }, [loaderData.signedIn]);
   // The phone's title search and page keeping follow the content version (utils/local-search.ts).
   setContentVersion(loaderData.contentVersion);
   setRootSearchState({ signedIn: Boolean(loaderData.signedIn), categories: loaderData.categories });
@@ -293,6 +301,21 @@ export default function App({ loaderData }: Route.ComponentProps) {
   setPersonalContext({ signedIn: Boolean(loaderData.signedIn), admin: loaderData.adminPermissions.length > 0 || loaderData.showAdminLink });
   const revalidator = useRevalidator();
   const sessionAttempted = useRef(false);
+  // Հավելվածը վերաբացելիս դանդաղ ցանցում service worker-ը 3 վայրկյանից հետո տալիս է էջի պահված
+  // ընդհանուր (առանց cookie-ի) տարբերակը, որտեղ մարդը «դուրս եկած» է, և այդպես էլ մնում էր, մինչև
+  // «Իմ անկյունը» մտնելը։ Այս սարքում մուտք գործածի մոտ (նշումը՝ localStorage-ում) մուտքը մեկ անգամ
+  // ստուգվում է սերվերով. միայն եթե սերվերն էլ է ասում «դուրս է», անձնականը ջնջվում է։
+  const signInChecked = useRef(false);
+  useEffect(() => {
+    if (revalidator.state !== "idle") return;
+    if (loaderData.signedIn) { try { localStorage.setItem(SIGNED_IN_KEY, "1"); } catch { /* storage may be blocked */ } return; }
+    let remembered = false;
+    try { remembered = localStorage.getItem(SIGNED_IN_KEY) === "1"; } catch { /* storage may be blocked */ }
+    if (remembered && !signInChecked.current) { signInChecked.current = true; void revalidator.revalidate(); return; }
+    try { localStorage.removeItem(SIGNED_IN_KEY); } catch { /* storage may be blocked */ }
+    // Մուտք չգործածի մոտ այս սարքում անձնական ոչինչ չի մնում (վերջին կարդացածը, սմայլիկները…)։
+    clearPersonalStorage({ session: false });
+  }, [loaderData.signedIn, revalidator.state]);
 
   useLayoutEffect(() => {
     setNavigationCacheScope(loaderData.navigationCacheScope);
@@ -325,6 +348,8 @@ export default function App({ loaderData }: Route.ComponentProps) {
   // Անկյան տեսանյութին սեղմելիս՝ նրա էջը (video-dock.ts). նոր էջում նվագողի քարտը նշվում և երևում է։
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  // «Նոր» նշանը կորում է, երբ մարդը բացել է բաժինը (utils/new-sections.ts)։
+  useEffect(() => { markSectionSeen(pathname); }, [pathname]);
   useEffect(() => {
     const onNavigate = (event: Event) => {
       const href = (event as CustomEvent<string>).detail;
@@ -379,23 +404,7 @@ export default function App({ loaderData }: Route.ComponentProps) {
     return stop;
   }, []);
 
-  // After a new deploy, an open page may ask for scripts that no longer exist; reload it once
-  // instead of leaving it broken.
-  useEffect(() => {
-    const KEY = "library-reloaded-for-update";
-    const reload = () => {
-      try { if (sessionStorage.getItem(KEY) === "1") return; sessionStorage.setItem(KEY, "1"); } catch { /* reload anyway */ }
-      window.location.reload();
-    };
-    const onRejection = (event: PromiseRejectionEvent) => {
-      const message = String((event.reason as { message?: string } | null)?.message ?? event.reason ?? "");
-      if (/dynamically imported module|Importing a module script failed|error loading dynamically imported module|Failed to fetch/iu.test(message) && /module|import/iu.test(message)) reload();
-    };
-    window.addEventListener("vite:preloadError", reload);
-    window.addEventListener("unhandledrejection", onRejection);
-    const clear = window.setTimeout(() => { try { sessionStorage.removeItem(KEY); } catch { /* ignore */ } }, 10_000);
-    return () => { window.removeEventListener("vite:preloadError", reload); window.removeEventListener("unhandledrejection", onRejection); window.clearTimeout(clear); };
-  }, []);
+  useReloadAfterDeploy();
 
   // Check freshness on return to an open tab; never wake a background tab to poll.
   useEffect(() => {
@@ -513,3 +522,6 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   if (import.meta.env.DEV && error instanceof Error) console.error(error);
   return <RouteErrorPage error={error} />;
 }
+
+// Ինչ է անում այս ֆայլը. ամբողջ կայքի շրջանակը՝ <html>/<head>, ընդհանուր տվյալները (loader), մենյուն, հուշումները և սխալի էջը։
+// Կանչում է React Router-ը՝ ամեն էջի շուրջը։

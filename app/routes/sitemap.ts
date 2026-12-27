@@ -1,3 +1,4 @@
+import { churchSitemapPaths } from "../data/church-sitemap.server";
 import { listPublicPlaceSummaries } from "../data/places.server";
 import { env } from "cloudflare:workers";
 
@@ -37,12 +38,16 @@ export async function loader() {
       entry("/places", null, "0.7"),
       // Միայն բովանդակություն ունեցող սրբավայրերը. դատարկները noindex են (place.tsx)։
       ...(await listPublicPlaceSummaries(env.DB)).filter(placeHasContent).map((place) => entry(`/places/${place.id}`, place.updatedAt)),
+      ...(await churchSitemapPaths(env.DB)).map((item) => entry(item.path, item.changed, item.priority)),
       entry("/mer-masin", null, "0.3"),
       entry("/kap", null, "0.3"),
       entry("/ognutyun", null, "0.4"),
+      entry("/liturgy", null, "0.6"),
       entry("/privacy", null, "0.2"),
       "</urlset>",
     ].join("\n");
   });
   return new Response(xml, { headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
 }
+
+// Ինչ է անում այս ֆայլը. /sitemap.xml՝ որոնիչների համար կայքի բոլոր հասցեները (Կարգերինը՝ church-sitemap.server.ts)։

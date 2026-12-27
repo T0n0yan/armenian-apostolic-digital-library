@@ -4,9 +4,11 @@ import { nextReminderTime, sendDueReminders } from "../app/data/reminders.server
 import { pushKeysFrom } from "../app/data/web-push.server";
 import { dispatchCloudSync } from "../app/data/site-refresh.server";
 import { sendSundayBatch } from "../app/data/sunday-notify.server";
-import { sundayToAsk } from "../app/utils/liturgy";
 import { checkSite, collectLinks, notifyNewProblems, saveCheck, saveLinks, SITES_PER_RUN } from "../app/data/link-guard.server";
 import { notifyOwner } from "../app/data/telegram-bot-replies/telegram.server";
+import { writeMisses } from "../app/data/search-misses.server";
+import { addMiss, nextMidnight, type Misses, type MissSource } from "../app/utils/search-misses";
+import { sundayToAsk, yerevanDay } from "../app/utils/liturgy";
 
 /** How long after the last new post in the group the sync starts (posts often come in a row). */
 export const SYNC_DELAY_MS = 15 * 60_000;
@@ -30,8 +32,21 @@ type ClockEnv = {
  * - "reminders": set to the next reminder's minute; it sends what is due and sets itself again;
  * - "sunday": կիրակի 13:00-ին ուղարկում է կիրակնօրյա ծանուցումը խմբերով (sendSundayBatch)։
  * - "links": կիրակի օրը ստուգում է արտաքին հղումների կայքերը, 6-ական (app/data/link-guard.server.ts)։
+ * - "misses": «փնտրեցին ու չգտան» բառերը մեկ օր հավաքվում են այստեղ և կեսգիշերին (Երևան) մեկ խմբով գնում բազա։
  */
 export class Clock extends DurableObject<ClockEnv> {
+  private misses: Misses | null = null;
+
+  /** Չգտնված բառ։ Պահում ենք միայն նոր բառի դեպքում. կրկնվածի թիվն աճում է հիշողության մեջ։ */
+  async noteMiss(query: string, source: MissSource) {
+    this.misses ??= await this.ctx.storage.get<Misses>("misses") ?? {};
+    if (!addMiss(this.misses, query, source).fresh) return;
+    await this.ctx.storage.put("misses", this.misses);
+    if (await this.ctx.storage.getAlarm() !== null) return;
+    await this.ctx.storage.put("job", "misses");
+    await this.ctx.storage.setAlarm(nextMidnight());
+  }
+
   /** Starts the sync 15 minutes after the latest call. */
   async syncSoon() {
     await this.ctx.storage.put("job", "sync");
@@ -88,6 +103,15 @@ export class Clock extends DurableObject<ClockEnv> {
   async alarm() {
     const job = await this.ctx.storage.get<string>("job");
     if (job === "links") { await this.linkStep(); return; }
+    if (job === "misses") {
+      // Եթե բազան չպատասխանի, alarm-ը սխալից հետո ինքը կկրկնվի. ցուցակը ջնջվում է միայն գրվելուց հետո
+      const day = this.misses ?? await this.ctx.storage.get<Misses>("misses") ?? {};
+      this.misses = {};
+      try { await writeMisses(this.env.DB, day, yerevanDay(Date.now() - 60 * 60_000)); } catch (error) { this.misses = day; throw error; }
+      await this.ctx.storage.put("misses", this.misses);
+      if (Object.keys(this.misses).length) await this.ctx.storage.setAlarm(nextMidnight());
+      return;
+    }
     if (job === "sunday") {
       const day = await this.ctx.storage.get<string>("sundayDay");
       if (!day || !this.env.PUBLIC_URL) return;
@@ -127,3 +151,5 @@ export class Clock extends DurableObject<ClockEnv> {
     if (next !== null) await this.ctx.storage.setAlarm(Math.max(Date.now() + 1_000, next));
   }
 }
+
+// Ինչ է անում այս ֆայլը. կայքի զարթուցիչը (Durable Object). համաժամեցում, հիշեցումներ, կիրակնօրյա ծանուցում, չգտնված բառերի գիշերային գրանցում։

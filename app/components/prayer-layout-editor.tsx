@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "re
 import { createPortal } from "react-dom";
 import { useRevalidator } from "react-router";
 
+import { useDialogFocus } from "../hooks/use-dialog-focus";
 import { LayoutParagraphView } from "./prayer-layout-view";
 import { lockScroll } from "../utils/scroll-lock";
 import {
@@ -49,7 +50,7 @@ function Chip({ active = false, onClick, label, children, disabled = false }: { 
   return (
     <button
       type="button"
-      className={`inline-flex min-h-9 min-w-9 cursor-pointer items-center justify-center gap-1 rounded-control border px-2 text-[12px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${active ? "border-gold/70 bg-[rgb(217_181_111/22%)] text-gold-bright" : "border-edge bg-subtle text-ink hover:bg-[rgb(217_181_111/12%)]"}`}
+      className={`inline-flex min-h-9 min-w-9 cursor-pointer items-center justify-center gap-1 rounded-control border px-2 text-[0.75rem] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${active ? "border-gold/70 bg-[rgb(217_181_111/22%)] text-gold-bright" : "border-edge bg-subtle text-ink hover:bg-[rgb(217_181_111/12%)]"}`}
       aria-pressed={active}
       aria-label={label}
       title={label}
@@ -160,6 +161,8 @@ export function PrayerLayoutEditor({ materialId, start, seed, saved, stale, hasA
     if (dirty && !window.confirm("Փոփոխությունները պահված չեն։ Փակե՞լ առանց պահելու։")) return;
     onClose();
   };
+  // Ստեղնաշար/TalkBack. focus-ը խմբագրիչում, Esc-ը՝ նույնը, ինչ «Փակել»-ը (չպահվածի դեպքում հարցնում է)։
+  useDialogFocus(rootRef, true, close);
 
   const send = async (value: PrayerLayout | null) => {
     setStatus("saving");
@@ -191,14 +194,14 @@ export function PrayerLayoutEditor({ materialId, start, seed, saved, stale, hasA
   const nonEmpty = layout.paragraphs.some((paragraph) => paragraph.text.trim());
 
   const editor = (
-    <div className="fixed inset-0 z-[90] flex flex-col bg-[var(--page-bg)] text-ink" role="dialog" aria-modal="true" aria-label="Աղոթքի ձևավորում" ref={rootRef}>
+    <div className="fixed inset-0 z-[90] flex flex-col bg-[var(--page-bg)] text-ink outline-none" role="dialog" aria-modal="true" aria-label="Աղոթքի ձևավորում" ref={rootRef} tabIndex={-1}>
       <header className="flex flex-wrap items-center gap-2 border-b border-edge bg-nav-surface px-3 py-2 min-[560px]:px-5">
         <Chip onClick={close} label="Փակել"><X size={18} aria-hidden="true" /></Chip>
-        <h2 className="m-0 mr-auto text-[15px] font-bold">Ձևավորում</h2>
+        <h2 className="m-0 mr-auto text-[0.9375rem] font-bold">Ձևավորում</h2>
         <Chip onClick={undo} label="Հետարկել" disabled={!dirty}><Undo2 size={17} aria-hidden="true" /></Chip>
         <button
           type="button"
-          className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-control bg-gold px-3.5 text-[13px] font-bold text-[#1d1022] disabled:opacity-50"
+          className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-control bg-gold px-3.5 text-[0.8125rem] font-bold text-[#1d1022] disabled:opacity-50"
           disabled={status === "saving" || !nonEmpty}
           onClick={() => void send(layout)}
         >
@@ -208,14 +211,14 @@ export function PrayerLayoutEditor({ materialId, start, seed, saved, stale, hasA
 
       <div className="flex-1 overflow-y-auto overscroll-contain px-3 pt-3 pb-40 min-[560px]:px-5">
         <div className="mx-auto grid max-w-[760px] gap-3">
-          {status === "error" ? <p className="m-0 rounded-control border border-[rgb(205_70_55/50%)] bg-[rgb(205_70_55/10%)] p-3 text-[13px]">Չհաջողվեց պահել։ Ստուգեք կապը և նորից փորձեք։</p> : null}
+          {status === "error" ? <p className="m-0 rounded-control border border-[rgb(205_70_55/50%)] bg-[rgb(205_70_55/10%)] p-3 text-[0.8125rem]">Չհաջողվեց պահել։ Ստուգեք կապը և նորից փորձեք։</p> : null}
           {stale ? (
-            <div className="grid gap-2 rounded-control border border-gold/50 bg-[rgb(217_181_111/12%)] p-3 text-[13px] leading-snug">
+            <div className="grid gap-2 rounded-control border border-gold/50 bg-[rgb(217_181_111/12%)] p-3 text-[0.8125rem] leading-snug">
               <span className="flex items-start gap-2"><TriangleAlert className="mt-0.5 shrink-0 text-gold" size={17} aria-hidden="true" /> Telegram-ում այս աղոթքի տեքստը փոխվել է ձևավորելուց հետո։ Էջը դեռ ցույց է տալիս ձեր ձևավորածը։</span>
               <span><Chip onClick={restartFromSeed} label="Սկսել Telegram-ի նոր տեքստից"><RotateCcw size={15} aria-hidden="true" /> Սկսել Telegram-ի նոր տեքստից</Chip></span>
             </div>
           ) : null}
-          <p className="m-0 text-[12.5px] leading-relaxed text-muted">
+          <p className="m-0 text-[0.7812rem] leading-relaxed text-muted">
             Ամեն պարբերության համար ընտրեք տեսակը, դիրքը, չափը, տառատեսակը և թռչնատառը։ «Աղոթք» նշանը ցույց է տալիս, որ պարբերությունը բուն աղոթքն է (ընթերցողը այն չի տեսնում. պետք է աղոթքը առանձին կիսվելու համար)։ Բառերը կամ տառերը ձևավորելու համար ընտրեք դրանք տեքստում (մկնիկով կամ մատը պահելով). ներքևում կհայտնվեն կոճակները։
             {hasAudio ? " Ձևավորված աղոթքում տեքստը ձայնի հետ տող առ տող չի ընդգծվի։" : ""}
           </p>
@@ -240,7 +243,7 @@ export function PrayerLayoutEditor({ materialId, start, seed, saved, stale, hasA
                 ))}
                 <span className="mx-0.5 h-6 w-px bg-edge" aria-hidden="true" />
                 <Chip active={paragraph.initial && paragraph.kind === "text"} disabled={paragraph.kind !== "text"} label="Թռչնատառ" onClick={() => setParagraph(index, (item) => ({ ...item, initial: !item.initial }))}>
-                  <span className="font-trchnatar text-[18px] leading-none" aria-hidden="true">Ա</span> Թռչնատառ
+                  <span className="font-trchnatar text-[1.125rem] leading-none" aria-hidden="true">Ա</span> Թռչնատառ
                 </Chip>
                 <Chip active={paragraph.prayer} label="Բուն աղոթքի մաս (ընթերցողին չի երևում)" onClick={() => setParagraph(index, (item) => ({ ...item, prayer: !item.prayer }))}>
                   <HandHeart size={15} aria-hidden="true" /> Աղոթք
@@ -248,7 +251,7 @@ export function PrayerLayoutEditor({ materialId, start, seed, saved, stale, hasA
               </div>
               <div className="flex flex-wrap items-center gap-1.5">
                 <select
-                  className="min-h-9 rounded-control border border-edge bg-subtle px-2 text-[12px] font-semibold text-ink"
+                  className="min-h-9 rounded-control border border-edge bg-subtle px-2 text-[0.75rem] font-semibold text-ink"
                   aria-label="Պարբերության չափը"
                   value={paragraph.size}
                   onChange={(event) => setParagraph(index, (item) => ({ ...item, size: event.target.value as LayoutSize }))}
@@ -256,7 +259,7 @@ export function PrayerLayoutEditor({ materialId, start, seed, saved, stale, hasA
                   {sizeLabels.map(([size, label]) => <option key={size} value={size}>{label}</option>)}
                 </select>
                 <select
-                  className="min-h-9 rounded-control border border-edge bg-subtle px-2 text-[12px] font-semibold text-ink"
+                  className="min-h-9 rounded-control border border-edge bg-subtle px-2 text-[0.75rem] font-semibold text-ink"
                   aria-label="Պարբերության տառատեսակը"
                   value={paragraph.font}
                   onChange={(event) => setParagraph(index, (item) => ({ ...item, font: event.target.value as LayoutFont }))}
@@ -278,20 +281,20 @@ export function PrayerLayoutEditor({ materialId, start, seed, saved, stale, hasA
               {editing === index && active === index ? (
                 <div className="grid gap-1.5">
                   <textarea
-                    className="min-h-32 w-full resize-y rounded-control border border-edge bg-subtle p-2.5 font-[inherit] text-[15px] leading-relaxed text-ink"
+                    className="min-h-32 w-full resize-y rounded-control border border-edge bg-subtle p-2.5 font-[inherit] text-[0.9375rem] leading-relaxed text-ink"
                     value={paragraph.text}
                     // eslint-disable-next-line jsx-a11y/no-autofocus
                     autoFocus
                     aria-label="Պարբերության տեքստը"
                     onChange={(event) => { const value = event.target.value; setParagraph(index, (item) => editText(item, value), `text-${index}`); }}
                   />
-                  <span className="text-[11.5px] text-muted">Դատարկ տողը (երկու Enter) պարբերությունը կբաժանի երկուսի։ Ձևավորված բառերը պահում են իրենց ձևը։</span>
+                  <span className="text-[0.7188rem] text-muted">Դատարկ տողը (երկու Enter) պարբերությունը կբաժանի երկուսի։ Ձևավորված բառերը պահում են իրենց ձևը։</span>
                   <span><Chip label="Պատրաստ" onClick={() => { setEditing(null); setParagraph(index, splitOnBlankLines); }}><Check size={15} aria-hidden="true" /> Պատրաստ</Chip></span>
                 </div>
               ) : null}
 
               {/* Միայն խմբագրում. ընթերցողը այս նշանը չի տեսնում։ */}
-              {paragraph.prayer && paragraph.text.trim() ? <span className="inline-flex items-center gap-1 justify-self-start rounded-full bg-[rgb(217_181_111/18%)] px-2 py-0.5 text-[10.5px] font-bold text-gold-bright"><HandHeart size={12} aria-hidden="true" /> Աղոթք</span> : null}
+              {paragraph.prayer && paragraph.text.trim() ? <span className="inline-flex items-center gap-1 justify-self-start rounded-full bg-[rgb(217_181_111/18%)] px-2 py-0.5 text-[0.6562rem] font-bold text-gold-bright"><HandHeart size={12} aria-hidden="true" /> Աղոթք</span> : null}
               {/* Նախադիտում՝ ինչպես էջում. այստեղ ընտրվում են բառերը։ */}
               <div className="prayer-text">
                 <div className="reading-body-preview prayer-layout rounded-control bg-subtle px-3 py-2.5 text-[length:var(--reading-size)] leading-[1.85] select-text">
@@ -312,15 +315,15 @@ export function PrayerLayoutEditor({ materialId, start, seed, saved, stale, hasA
       {selection && selected && current ? (
         <div className="absolute inset-x-0 bottom-0 border-t border-edge bg-nav-surface px-3 pt-2 pb-[max(10px,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgb(0_0_0/18%)]">
           <div className="mx-auto grid max-w-[760px] gap-1.5">
-            <span className="truncate text-[11.5px] text-muted">Ընտրված՝ «{selected.text.slice(selection.from, selection.to)}»</span>
+            <span className="truncate text-[0.7188rem] text-muted">Ընտրված՝ «{selected.text.slice(selection.from, selection.to)}»</span>
             <div className="flex flex-wrap items-center gap-1.5">
               <Chip active={current.bold} label="Թավ" onClick={() => styleSelection({ type: "bold" })}><Bold size={15} aria-hidden="true" /></Chip>
               <Chip active={current.italic} label="Շեղ" onClick={() => styleSelection({ type: "italic" })}><Italic size={15} aria-hidden="true" /></Chip>
               <Chip active={current.color === "gold"} label="Ոսկեգույն" onClick={() => styleSelection({ type: "color", color: "gold" })}><span className="size-3.5 rounded-full bg-gold-bright" aria-hidden="true" /> Ոսկի</Chip>
               <Chip active={current.color === "red"} label="Կարմիր" onClick={() => styleSelection({ type: "color", color: "red" })}><span className="size-3.5 rounded-full bg-[rgb(168_38_30)]" aria-hidden="true" /> Կարմիր</Chip>
-              <Chip active={current.size === "sm"} label="Փոքր տառեր" onClick={() => styleSelection({ type: "size", size: "sm" })}><span className="text-[11px]">Ա</span></Chip>
-              <Chip active={current.size === "lg"} label="Մեծ տառեր" onClick={() => styleSelection({ type: "size", size: "lg" })}><span className="text-[15px]">Ա</span></Chip>
-              <Chip active={current.size === "xl"} label="Շատ մեծ տառեր" onClick={() => styleSelection({ type: "size", size: "xl" })}><span className="text-[19px] leading-none">Ա</span></Chip>
+              <Chip active={current.size === "sm"} label="Փոքր տառեր" onClick={() => styleSelection({ type: "size", size: "sm" })}><span className="text-[0.6875rem]">Ա</span></Chip>
+              <Chip active={current.size === "lg"} label="Մեծ տառեր" onClick={() => styleSelection({ type: "size", size: "lg" })}><span className="text-[0.9375rem]">Ա</span></Chip>
+              <Chip active={current.size === "xl"} label="Շատ մեծ տառեր" onClick={() => styleSelection({ type: "size", size: "xl" })}><span className="text-[1.1875rem] leading-none">Ա</span></Chip>
               <span className="mx-0.5 h-6 w-px bg-edge" aria-hidden="true" />
               {fontLabels.map(([font, label, className]) => (
                 <Chip key={font} active={current.font === font} label={`Տառատեսակ՝ ${label}`} onClick={() => styleSelection({ type: "font", font })}><span className={className}>{label}</span></Chip>

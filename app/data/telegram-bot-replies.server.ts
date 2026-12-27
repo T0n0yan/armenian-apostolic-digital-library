@@ -1,5 +1,5 @@
 // Բոտի պատասխանների մուտքի կետ. մասերը՝ app/data/telegram-bot-replies/ թղթապանակում (`telegram`, `answer`, `group-welcome`, `webhook`)։
-export { callTelegram, notifyPlacesTeam, webhookSecret } from "./telegram-bot-replies/telegram.server";
+export { callTelegram, notifyTeam, webhookSecret } from "./telegram-bot-replies/telegram.server";
 export { answerUpdate } from "./telegram-bot-replies/answer.server";
 export { GROUP_WELCOME, readGroupWelcome, saveGroupWelcome, postGroupWelcome } from "./telegram-bot-replies/group-welcome.server";
 export { WEBHOOK_UPDATES, connectBot, ensureWebhookUpdates, botStatus } from "./telegram-bot-replies/webhook.server";

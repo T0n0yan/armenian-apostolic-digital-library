@@ -1,4 +1,7 @@
 @import "tailwindcss" source(".");
+/* group-open՝ միայն <details>-ի [open]-ով։ Tailwind-ի սովորականը (:popover-open, :open) Chrome-ում ցանկացած
+   քարտ բացելիս ամբողջ էջի ոճն էր վերահաշվում (1100+ տարր), և բացվելը կտրտվում էր (2026-11-30)։ */
+@custom-variant group-open (&:is(:where(.group)[open] *));
 
 @font-face {
   font-family: "Noto Serif Armenian";
@@ -59,11 +62,29 @@
 
 @theme inline {
   --spacing: 4px;
-  --text-sm: 14px;
+  /*
+   * Տառաչափերի սանդղակը (rem, որ բրաուզերի մեծացումն աշխատի). caption-ը ամենափոքրն է՝ 14px։
+   * text-sm = caption, text-base = body, text-lg = title-sm, text-xl = title, text-2xl = h2, text-3xl = h1։
+   */
+  --text-caption: 0.875rem;
+  --text-caption--line-height: 1.25rem;
+  --text-body-sm: 0.9375rem;
+  --text-body-sm--line-height: 1.4rem;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5rem;
+  --text-title-sm: 1.125rem;
+  --text-title-sm--line-height: 1.625rem;
+  --text-title: 1.25rem;
+  --text-title--line-height: 1.75rem;
+  --text-h2: 1.5rem;
+  --text-h2--line-height: 2rem;
+  --text-h1: 1.875rem;
+  --text-h1--line-height: 2.375rem;
+  --text-sm: 0.875rem;
   --text-sm--line-height: 1.25rem;
-  --text-base: 16px;
+  --text-base: 1rem;
   --text-base--line-height: 1.5rem;
-  --text-lg: 18px;
+  --text-lg: 1.125rem;
   --text-lg--line-height: 1.625rem;
   --radius-sm: 4px;
   --radius-md: 6px;
@@ -94,14 +115,26 @@
   --animate-search-spin: search-spin 900ms linear infinite;
 }
 
+:root {
+  /* FAB-ի (մենյուի կլոր կոճակ) տեղը էջի ներքևում՝ 62px + 12px հեռավորություն + 16px, որ ոչինչ չծածկի */
+  --fab-space: 90px;
+}
+
+/* Մեկ focus ոճ ամբողջ կայքում (ստեղնաշարով անցնելիս). */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
 :root, [data-mood="day"] {
   /* Light theme: warm parchment, so the gold ornaments and icons sit naturally on it. */
   color-scheme: light;
   --ink: #2e2116;
-  --muted: #6c5a45;
-  --faint: #8b7860;
-  --gold: #9a6a20;
+  --muted: #6a5844; /* WCAG AA ≥4,5:1 (2026-12) */
+  --faint: #685a48;
+  --gold: #7a5419;
   --gold-bright: #7a5010;
+  --focus-ring: rgb(122 80 16 / 70%);
   --plum: #7d3c56;
   --danger: #b2483f;
   --page-bg: #ecdfc2;
@@ -121,8 +154,8 @@
   --fab-border: rgb(168 120 50 / 38%);
   --fab-shadow: 0 10px 30px rgb(92 64 30 / 22%);
   /* Մակերեսներ (docs/DESIGN.md). քարտ ու վահանակ՝ կիսաթափանց թուղթ, մենյու ու պատուհան՝ անթափանց։ */
-  --card-bg: rgb(255 252 244 / 56%);
-  --card-bg-hover: rgb(255 252 244 / 72%);
+  --card-bg: rgb(255 252 244 / 88%); /* անթափանց, որ ֆոնի տեքստուրան տեքստին չխանգարի */
+  --card-bg-hover: rgb(255 252 244 / 94%);
   --card-edge: rgb(255 255 255 / 62%);
   --soft-shadow: 0 1px 2px rgb(92 64 30 / 8%), 0 8px 22px rgb(92 64 30 / 10%);
   --menu-bg: rgb(242 231 206);
@@ -138,6 +171,7 @@
   --faint: #8e8197;
   --gold: #d9b56f;
   --gold-bright: #f0d397;
+  --focus-ring: rgb(240 211 151 / 70%);
   --plum: #7c4a8f;
   --danger: #ef9188;
   --page-bg: #100817;
@@ -177,6 +211,7 @@
     --faint: #8e8197;
     --gold: #d9b56f;
     --gold-bright: #f0d397;
+    --focus-ring: rgb(240 211 151 / 70%);
     --plum: #7c4a8f;
     --danger: #ef9188;
     --page-bg: #100817;
@@ -208,7 +243,8 @@
 
 @layer base {
   *, *::before, *::after { box-sizing: border-box; }
-  html { min-width: 320px; min-height: 100%; background: var(--page-bg); }
+  /* «Տառաչափ» կարգավորումը մեծացնում է ամբողջ UI-ը (rem-ով գրվածը), 100%-ը՝ բրաուզերի տառաչափից */
+  html { min-width: 320px; min-height: 100%; background: var(--page-bg); font-size: calc(100% * var(--ui-scale, 1)); }
   body { min-width: 320px; min-height: 100%; margin: 0; overflow-x: hidden; background: var(--body-background); color: var(--ink); font-family: var(--font-sans); font-synthesis: none; text-rendering: optimizeLegibility; }
   h1, h2, h3 { font-family: var(--font-noto); }
   a, button, input, select, textarea, summary { -webkit-tap-highlight-color: transparent; }
@@ -306,7 +342,6 @@
 .menu-tile:active { transform: scale(.96); }
 .menu-tile[aria-current="page"] { background: rgb(217 181 111 / 16%); border-color: rgb(217 181 111 / 42%); }
 /* Մենյուի կլոր կոճակը։ */
-.paper-fab { background: var(--fab-bg); box-shadow: var(--fab-shadow); }
 /* Ներքևից բացվող և փոքր պատուհաններ (BottomSheet, բառարան, նշումներ)։ */
 .paper-sheet { background: var(--sheet-bg); border-color: var(--card-edge); box-shadow: 0 20px 50px rgb(20 8 24 / 30%); color: var(--ink); }
 /* Պատուհանի ներսի բացարձակ դիրքով տարրերը հաշվվում են պատուհանից։ */
@@ -328,7 +363,9 @@
   box-shadow: 0 1px 2px rgb(40 20 40 / 6%);
   transition: border-color 160ms ease, box-shadow 160ms ease;
 }
-.search-field:focus-within, .search-field.is-open { border-color: rgb(217 181 111 / 55%); box-shadow: 0 0 0 3px rgb(217 181 111 / 14%); }
+/* Գրելիս դաշտի եզրը միայն ոսկեգույն է դառնում. դրսի հաստ շրջանակ չկա (տիրոջ որոշում, 2026-12-23) */
+.search-field input:focus-visible { outline: none; }
+.search-field:focus-within, .search-field.is-open { border-color: var(--gold); }
 .search-go {
   display: grid; place-items: center; flex-shrink: 0; width: 40px; height: 40px; padding: 0;
   border: 0; border-radius: 999px; cursor: pointer;
@@ -369,17 +406,23 @@
 }
 .header-search.is-open .hs-field { opacity: 1; pointer-events: auto; transition: opacity 260ms ease 140ms; }
 .hs-field .search-go { width: 32px; height: 32px; }
+/* Բաց դաշտի շուրջ արդեն ոսկե օղակ կա. ներսի input-ը երկրորդ քառակուսի եզր չի ստանում։ */
+.hs-field input:focus-visible { outline: none; }
 /* Էջն իջնելիս բաց որոնումը կպչում է էկրանի վերևին, մինչև փակվի։ */
 .header-search.is-floating {
   position: fixed; top: calc(var(--tg-inset-top, 0px) + 10px); left: 12px; right: 12px;
   width: auto; max-width: 560px; margin-inline: auto; translate: none; z-index: 35;
-  background: var(--sheet-bg);
-  box-shadow: 0 10px 30px rgb(20 8 24 / 28%);
+  border-color: transparent; background: var(--bar); box-shadow: var(--bar-edge);
   animation: hs-drop 360ms cubic-bezier(.2, 1, .3, 1);
 }
-@keyframes hs-drop { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
+@keyframes hs-drop { from { transform: translateY(-72px); } }
 @media (prefers-reduced-motion: reduce) { .header-search.is-floating { animation: none; } }
-.hs-note { position: absolute; top: calc(100% + 6px); left: 12px; right: 12px; margin: 0; text-align: center; font-size: 0.7812rem; color: var(--muted); }
+/* «Չգտնվեց» նշումը՝ անթափանց ֆոնով, որ էջը ոլորելիս տեքստի վրա չխառնվի։ */
+.hs-note {
+  position: absolute; top: calc(100% + 6px); left: 12px; right: 12px; margin: 0; padding: 6px 10px;
+  border: 1px solid var(--edge); border-radius: var(--radius-control); background: var(--sheet-bg);
+  box-shadow: 0 6px 18px rgb(20 8 24 / 16%); text-align: center; font-size: 0.7812rem; color: var(--muted);
+}
 /* Բացված որոնման տակ «Հետ» հղումը թաքնվում է։ */
 :has(> .header-search) > a { transition: opacity 200ms ease; }
 :has(> .header-search.is-open) > a { opacity: 0; pointer-events: none; }
@@ -439,14 +482,33 @@
   border-radius: var(--radius-card);
   transition: transform 260ms cubic-bezier(.2, .8, .2, 1);
 }
-.paper-card:hover { background: var(--card-bg-hover); transform: translateY(-1px); }
-.paper-card:active { transform: scale(.982); }
-.paper-card:focus-visible { outline: 3px solid rgb(217 181 111 / 45%); outline-offset: 2px; }
+/* Հովեր՝ միայն սեղմվող քարտին (հղում, կոճակ)։ Ցուցակի ընդհանուր բլոկը (ul, section) չի շարժվում.
+   նրա ներսում լուսավորվում է միայն մկնիկի տակի տողը (`paper-row`)։ */
+:is(a, button, label, summary).paper-card:hover { background: var(--card-bg-hover); transform: translateY(-1px); }
+:is(a, button, label, summary).paper-card:active { transform: scale(.982); }
+/* Ցուցակի տող կամ բացվող հարցի վերնագիր. թեթև ոսկեգույն ֆոն, սլաքը (`row-arrow`) սահում է աջ։ */
+.paper-row { transition: background-color 200ms ease; }
+@media (hover: hover) {
+  .paper-row:hover { background-color: rgb(217 181 111 / 10%); }
+  :is(.paper-row, a.paper-card):hover .row-arrow { transform: translateX(2px); }
+}
+.row-arrow { transition: transform 200ms ease; }
+/* Բացվող բլոկի սլաքը՝ ամբողջ կայքում նույնը. պտտվում է նույն 0,34 վրկ-ով, ինչ բացվելը (smooth-details.ts)։ */
+.disclosure-chevron { flex-shrink: 0; color: var(--color-gold); transition: transform 340ms cubic-bezier(.33, 1, .68, 1); }
+details[open]:not([data-closing]) > summary .disclosure-chevron { transform: rotate(180deg); }
+/* Փոքր կլոր կոճակ քարտի ներսում (օր.՝ «Տոնացույց»)։ */
+.pill-link { display: inline-flex; min-height: 2.75rem; align-items: center; gap: .375rem; padding-inline: 1rem; border-radius: 9999px; border: 1px solid rgb(217 181 111 / 38%); color: var(--color-gold-bright); font-size: var(--text-sm); font-weight: 600; text-decoration: none; transition: background-color 200ms ease, border-color 200ms ease; }
+@media (hover: hover) { .pill-link:hover { background-color: rgb(217 181 111 / 12%); border-color: rgb(217 181 111 / 60%); } }
+.paper-card:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
 .paper-card.is-opening { background: var(--card-bg-hover); border-color: rgb(217 181 111 / 45%); }
 /* Սաղմոսի սալիկ. վերևից թեթև ոսկեգույն լույս, ներսում բարակ շրջանակ (ստատիկ, առանց անիմացիայի)։ */
 .psalm-tile { background-image: radial-gradient(120% 80% at 50% 0%, rgb(226 194 126 / 13%), transparent 62%); }
 .psalm-tile::before { content: ""; position: absolute; inset: 4px; z-index: -1; border: 0.5px solid rgb(217 181 111 / 26%); border-radius: calc(var(--radius-control) - 4px); pointer-events: none; }
 .paper-panel { border-radius: var(--radius-panel); }
+/* Ուղեցույցի փակ քարտի տեքստը դասավորվում է էջը բացվելիս (մեկ անգամ), ոչ թե սեղմելու պահին.
+   այդպես բացելը 30 անգամ ավելի թեթև է, և սահելը չի կտրտվում (smooth-details.ts)։ Թաքուն մասը չի կարդացվում և Tab-ով չի ընտրվում։ */
+.guide-card::details-content { display: block; content-visibility: visible; block-size: 0; overflow: clip; visibility: hidden; }
+.guide-card[open]::details-content { block-size: auto; visibility: visible; }
 }
 
 
@@ -733,7 +795,7 @@ a[data-found="current"] { outline-color: rgb(240 211 151 / 95%); box-shadow: 0 0
 .no-scrollbar::-webkit-scrollbar { display: none; }
 /* A section's find bar rises in softly and steps aside while the menu is open. */
 .find-bar { animation: find-bar-in 360ms cubic-bezier(.2, .9, .3, 1) backwards; transition: opacity .25s ease, translate .25s ease; }
-@keyframes find-bar-in { from { opacity: 0; translate: 0 14px; scale: .98; } to { opacity: 1; translate: 0 0; scale: 1; } }
+@keyframes find-bar-in { from { translate: 0 24px; scale: .98; } }
 body:has(nav[aria-modal="true"]) .find-bar { opacity: 0; translate: 0 12px; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .find-bar { animation: none; } }
 
@@ -875,7 +937,7 @@ html[data-motion="reduced"] .sunday-letter, html[data-motion="reduced"] .sunday-
 }
 /* Նշումների հուշումը իջնում է վերևից։ */
 .highlight-toast { animation: highlight-toast-in 320ms cubic-bezier(.2, .8, .2, 1); }
-@keyframes highlight-toast-in { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
+@keyframes highlight-toast-in { from { transform: translateY(-72px); } }
 /* Պատուհանը «դուրս է գալիս» նախադասության վերջից (transform-origin՝ սլաքի կետը) և հետ է «մտնում» այնտեղ։ */
 /* Նշելու պատուհանը բացվում է բառարանի քարտի պես. միայն opacity/transform (առանց blur-ի, որը ամեն
    կադրում վերանկարում էր ստվերով պատուհանը և թույլ հեռախոսներում կտրտում էր)։ */
@@ -1099,11 +1161,7 @@ html[data-offline] a[data-offline-missing] { opacity: .45; filter: grayscale(.6)
   min-height: 62px;
   padding: 8px 8px 10px 14px;
   overflow: hidden;
-  border: 1px solid var(--edge);
   border-radius: var(--radius-card);
-  /* Թափանցիկ չէ, որ հետևի տեքստը չխանգարի (blur կայքում չի օգտագործվում)։ */
-  background: linear-gradient(180deg, rgb(217 181 111 / 12%), rgb(217 181 111 / 4%)), var(--page-bg);
-  box-shadow: 0 -6px 24px rgb(0 0 0 / 22%), var(--card-shadow);
   animation: audio-dock-in 260ms ease-out;
 }
 @media (min-width: 960px) {
@@ -1113,7 +1171,7 @@ html[data-offline] a[data-offline-missing] { opacity: .45; filter: grayscale(.6)
     width: 440px;
   }
 }
-@keyframes audio-dock-in { from { opacity: 0; translate: 0 12px; } }
+@keyframes audio-dock-in { from { translate: 0 24px; } }
 body[data-audio-dock] main { padding-bottom: 84px; }
 .audio-dock-title {
   display: grid;
@@ -1142,7 +1200,7 @@ body[data-audio-dock] main { padding-bottom: 84px; }
 .audio-dock-button:hover { background: rgb(217 181 111 / 14%); }
 .audio-dock-main { width: 42px; height: 42px; border: 1px solid rgb(217 181 111 / 45%); background: rgb(217 181 111 / 12%); }
 .audio-dock-progress { position: absolute; left: 14px; right: 14px; bottom: 5px; height: 2px; border-radius: 2px; background: rgb(217 181 111 / 18%); }
-.audio-dock-progress > span { display: block; height: 100%; border-radius: inherit; background: var(--gold); transition: width 250ms linear; }
+.audio-dock-progress > span { display: block; height: 100%; border-radius: inherit; background: var(--gold); }
 
 /* Երեք ոսկեգույն գիծ՝ «լսում/դիտում եք» (կանգնածի դեպքում և «Նվազեցնել շարժումները»-ի դեպքում՝ անշարժ)։ */
 .now-bars { display: inline-flex; flex: none; align-items: flex-end; gap: 2px; width: 14px; height: 14px; color: var(--gold); }
@@ -1150,6 +1208,10 @@ body[data-audio-dock] main { padding-bottom: 84px; }
 .now-bars > i:nth-child(2) { animation-delay: -300ms; }
 .now-bars > i:nth-child(3) { animation-delay: -600ms; }
 .now-bars[data-paused] > i { animation-play-state: paused; }
+/* Ապակու մեջ գծիկները քայլերով են շարժվում, այլապես մշուշը ամեն կադր նորից կհաշվվեր */
+.audio-dock .now-bars > i { animation-timing-function: steps(4); }
+.audio-dock .now-bars > i:nth-child(2) { animation-delay: -337.5ms; }
+.audio-dock .now-bars > i:nth-child(3) { animation-delay: -675ms; }
 @keyframes now-bar { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
 @media (prefers-reduced-motion: reduce) { .now-bars > i { animation: none; transform: scaleY(0.7); } }
 
@@ -1207,6 +1269,16 @@ html.church3d-lock, html.church3d-lock body { overflow: hidden; overscroll-behav
 }
 .church3d-dot[aria-pressed="true"] > span { display: block; }
 
+/* Տեքստի մեջ փոքր հղման սեղմման տարածքը՝ 44px բարձրություն, առանց տեսքը փոխելու */
+.hit-44 { position: relative; }
+.hit-44::after { content: ""; position: absolute; inset-inline: 0; top: 50%; height: 44px; transform: translateY(-50%); }
+
+/* Օրացույց. հասցեով (#2026-12-06) եկած տողը 2 վրկ նուրբ ընդգծվում է, առանց անիմացիայի՝ պարզապես ֆոնով */
+.calendar-flash { background-color: rgb(217 181 111 / 30%); animation: calendar-flash 2s ease-out; }
+@keyframes calendar-flash { from { background-color: rgb(217 181 111 / 45%); } to { background-color: rgb(217 181 111 / 14%); } }
+@media (prefers-reduced-motion: reduce) { .calendar-flash { animation: none; } }
+html[data-motion="reduced"] .calendar-flash { animation: none; }
+
 /* Հաջորդ սաղմոսի հաշվարկը. օղակը լցվում է կոճակի շուրջը (components/psalm-countdown.tsx)։ */
 .psalm-ring { position: absolute; inset: -6px; width: calc(100% + 12px); height: calc(100% + 12px); rotate: -90deg; pointer-events: none; overflow: visible; }
 .psalm-ring circle { fill: none; stroke-width: 3; vector-effect: non-scaling-stroke; }
@@ -1214,6 +1286,7 @@ html.church3d-lock, html.church3d-lock body { overflow: hidden; overscroll-behav
 .psalm-ring-fill { stroke: var(--gold-bright); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; animation: psalm-ring var(--ring-ms, 3s) linear forwards; }
 @keyframes psalm-ring { to { stroke-dashoffset: 0; } }
 @media (prefers-reduced-motion: reduce) { .psalm-ring { display: none; } }
+html[data-motion="reduced"] .psalm-ring { display: none; }
 
 /* Ինչ է անում այս ֆայլը. կայքի ընդհանուր ոճերը (գույներ, քարտեր, քարտեզ, սաղմոսներ և այլն)։
    Միացնում է app/root.tsx-ը։ Համակարգչում սրբավայրերի քարտեզը ունի բարակ շրջանակ և սահմանափակ բարձրություն։ */

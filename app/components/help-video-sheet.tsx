@@ -60,18 +60,18 @@ export function HelpVideoSheet({ videos, index, onIndex, onClose, mode = "help" 
   useEffect(() => { player.current?.play().catch(() => undefined); }, [index]);
 
   if (!video?.url) return null;
-  const step = "inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-button border text-[14px] font-bold disabled:cursor-default disabled:opacity-35";
+  const step = "inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-button border text-[0.875rem] font-bold disabled:cursor-default disabled:opacity-35";
   return (
     <div ref={dialog} tabIndex={-1} className="fixed inset-0 z-[2100] grid place-items-center bg-[rgb(20_12_6/62%)] p-3 animate-rise-in" role="dialog" aria-modal="true" aria-label={video.title}
       onClick={(event) => { if (event.target === event.currentTarget && mode === "help") onClose(); }}>
       <div className="grid w-full max-w-[400px] gap-3 rounded-panel border border-[rgb(217_181_111/45%)] paper-sheet p-3 shadow-[0_24px_60px_rgb(20_10_4/45%)]">
         <div className="flex items-start gap-2 px-1 pt-1">
           <div className="grid min-w-0 flex-1 gap-0.5">
-            <span className="text-[11.5px] font-bold tracking-[1.2px] text-gold uppercase">{mode === "onboarding" ? "Ինչպես օգտվել կայքից" : "Օգնություն"}</span>
-            <strong className="font-noto text-[16.5px] leading-snug text-ink">{video.title}</strong>
+            <span className="text-sm font-semibold tracking-normal text-gold">{mode === "onboarding" ? "Ինչպես օգտվել կայքից" : "Օգնություն"}</span>
+            <strong className="font-noto text-[1.0312rem] leading-snug text-ink">{video.title}</strong>
           </div>
           {mode === "onboarding" ? (
-            <button className="min-h-9 shrink-0 cursor-pointer rounded-full border border-edge bg-subtle px-3 text-[13px] font-bold text-muted" type="button" onClick={onClose}>Բաց թողնել</button>
+            <button className="min-h-9 shrink-0 cursor-pointer rounded-full border border-edge bg-subtle px-3 text-[0.8125rem] font-bold text-muted" type="button" onClick={onClose}>Բաց թողնել</button>
           ) : (
             <button className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-muted" type="button" onClick={onClose} aria-label="Փակել"><X aria-hidden="true" size={18} /></button>
           )}
@@ -84,10 +84,10 @@ export function HelpVideoSheet({ videos, index, onIndex, onClose, mode = "help" 
         </div>
         {/* Քանի տեսանյութ կա և որերորդն է */}
         <div className="grid justify-items-center gap-1.5">
-          <span className="text-[13px] font-bold text-muted tabular-nums">{index + 1} / {videos.length}</span>
+          <span className="text-[0.8125rem] font-bold text-muted tabular-nums">{index + 1} / {videos.length}</span>
           <div className="flex flex-wrap justify-center gap-1.5" aria-hidden="true">
             {videos.map((item, dot) => (
-              <button key={item.id} type="button" tabIndex={-1} onClick={() => onIndex(dot)}
+              <button key={item.id} type="button" tabIndex={-1} onClick={() => onIndex(dot)} aria-label={`Տեսանյութ ${dot + 1}`} aria-current={dot === index ? "true" : undefined}
                 className={`h-2 cursor-pointer rounded-full border-0 p-0 transition-[width,background] duration-200 ${dot === index ? "w-5 bg-gold" : "w-2 bg-[rgb(160_130_90/30%)]"}`} />
             ))}
           </div>

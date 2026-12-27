@@ -114,8 +114,8 @@ async function performAction({ request }: Route.ActionArgs) {
 }
 
 const card = "paper-card grid gap-3 p-4";
-const tab = (active: boolean) => `inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-[12.5px] font-semibold ${active ? "border-[rgb(217_181_111/60%)] bg-[rgb(217_181_111/18%)] text-gold-bright" : "border-edge bg-subtle text-muted"}`;
-const smallButton = "inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-control border border-edge bg-subtle px-3 text-[13px] font-semibold text-ink";
+const tab = (active: boolean) => `inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-[0.7812rem] font-semibold ${active ? "border-[rgb(217_181_111/60%)] bg-[rgb(217_181_111/18%)] text-gold-bright" : "border-edge bg-subtle text-muted"}`;
+const smallButton = "inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-control border border-edge bg-subtle px-3 text-[0.8125rem] font-semibold text-ink";
 
 /** Readers' /place submissions waiting for a decision, and every place on the map. */
 const OSM_TYPES: Record<string, string> = { n: "node", w: "way", r: "relation" };
@@ -166,7 +166,7 @@ function ConvertAllPhotos({ places }: { places: { id: string; photos: string[] }
     void revalidator.revalidate();
   };
   return (
-    <button className="inline-flex min-h-9 w-fit cursor-pointer items-center gap-1.5 rounded-control border border-edge bg-subtle px-2.5 text-[12.5px] font-semibold text-ink disabled:opacity-60" type="button" disabled={working || !total} onClick={() => void run()}>
+    <button className="inline-flex min-h-9 w-fit cursor-pointer items-center gap-1.5 rounded-control border border-edge bg-subtle px-2.5 text-[0.7812rem] font-semibold text-ink disabled:opacity-60" type="button" disabled={working || !total} onClick={() => void run()}>
       {progress ?? `Բոլոր նկարները դարձնել WebP (${total} նկար)`}
     </button>
   );
@@ -195,19 +195,19 @@ export default function AdminPlaces({ loaderData, actionData }: Route.ComponentP
   const provinces = [...places.reduce((counts, place) => counts.set(provinceOf(place), (counts.get(provinceOf(place)) ?? 0) + 1), new Map<string, number>())]
     .sort(([a], [b]) => (a === "Երևան" ? -1 : b === "Երևան" ? 1 : a.localeCompare(b, "hy")));
   return (
-    <PageShell width="admin">
+    <PageShell>
       <SiteNav />
       <PageHeader backTo={isOwner ? "/admin" : "/places"} backLabel={isOwner ? "Կառավարում" : "Քարտեզ"} title="Սրբավայրեր" onSearch={focusFilter} />
       <div className="mt-4 grid gap-5">
         <section className={`${panelSection} grid gap-3`}>
-          <h2 className="m-0 text-[17px] font-bold text-ink">Նոր առաջարկներ{submissions.length ? ` (${submissions.length})` : ""}</h2>
-          <p className="m-0 text-[13px] text-muted">Ինչ մարդիկ ուղարկել են բոտին /place հրամանով կամ կայքի «Ավելացնել սրբավայր» ձևով։ «Ստեղծել տեղ»-ը նկարները բերում է կայք, տեղը պատրաստում է, բայց չի հրապարակում։</p>
-          {submissions.length === 0 ? <p className="m-0 text-[13px] text-faint">Նոր առաջարկ չկա։</p> : null}
+          <h2 className="m-0 text-[1.0625rem] font-bold text-ink">Նոր առաջարկներ{submissions.length ? ` (${submissions.length})` : ""}</h2>
+          <p className="m-0 text-[0.8125rem] text-muted">Ինչ մարդիկ ուղարկել են բոտին /place հրամանով կամ կայքի «Ավելացնել սրբավայր» ձևով։ «Ստեղծել տեղ»-ը նկարները բերում է կայք, տեղը պատրաստում է, բայց չի հրապարակում։</p>
+          {submissions.length === 0 ? <p className="m-0 text-[0.8125rem] text-faint">Նոր առաջարկ չկա։</p> : null}
           {submissions.map((submission) => (
             <article key={submission.id} className={card}>
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <strong className="text-[15px] text-ink">{submission.placeId ? "✏️ Լրացում · " : ""}{submission.placeName ? `«${submission.placeName}» · ` : ""}{submission.senderName}{submission.fromSite ? " · 🌐 կայքից" : " · ✈️ բոտից"}</strong>
-                <span className="text-[12px] text-faint">
+                <strong className="text-[0.9375rem] text-ink">{submission.placeId ? "✏️ Լրացում · " : ""}{submission.placeName ? `«${submission.placeName}» · ` : ""}{submission.senderName}{submission.fromSite ? " · 🌐 կայքից" : " · ✈️ բոտից"}</strong>
+                <span className="text-[0.75rem] text-faint">
                   {formatArmenianDate(submission.createdAt)} · {submission.credit === null ? "անունը նշելու մասին չի պատասխանել" : submission.credit ? `կայքում նշել «${submission.creditName || submission.senderName}»` : "անանուն"}
                 </span>
               </div>
@@ -220,24 +220,24 @@ export default function AdminPlaces({ loaderData, actionData }: Route.ComponentP
                     </a>
                   ))}
                 </div>
-              ) : <p className="m-0 flex items-center gap-1.5 text-[13px] text-faint"><ImageOff aria-hidden="true" size={15} /> Նկար չկա</p>}
-              {submission.videos.length ? <p className="m-0 text-[13px] text-muted">🎬 Տեսանյութ՝ {submission.videos.length}</p> : null}
+              ) : <p className="m-0 flex items-center gap-1.5 text-[0.8125rem] text-faint"><ImageOff aria-hidden="true" size={15} /> Նկար չկա</p>}
+              {submission.videos.length ? <p className="m-0 text-[0.8125rem] text-muted">🎬 Տեսանյութ՝ {submission.videos.length}</p> : null}
               {([["Տեսակը", isPlaceKind(submission.kind) ? PLACE_KINDS[submission.kind] : submission.kindNote], ["Մարզը", submission.region], ["Գործո՞ղ է", ACTIVE_LABELS[submission.active] ?? ""], ["Սուրբ Պատարագ", submission.liturgy], ["Ժամերգություններ", submission.services], ["Ծառայողներ", submission.clergy], ["Բաց է", submission.openHours], ["Ճանապարհը և մուտքը", submission.accessibility ? `\n${accessText(submission.accessibility)}` : ""], ["Պատմությունը", submission.notes]] as const).map(([label, value]) => value ? (
-                <p key={label} className="m-0 whitespace-pre-line text-[14px] leading-relaxed text-ink"><span className="font-semibold text-muted">{label}՝ </span>{value}</p>
+                <p key={label} className="m-0 whitespace-pre-line text-[0.875rem] leading-relaxed text-ink"><span className="font-semibold text-muted">{label}՝ </span>{value}</p>
               ) : null)}
               {submission.latitude !== null && submission.longitude !== null ? (
-                <a className="flex w-fit items-center gap-1.5 text-[13px] text-gold-bright" href={`https://www.google.com/maps?q=${submission.latitude},${submission.longitude}`} target="_blank" rel="noreferrer">
+                <a className="flex w-fit items-center gap-1.5 text-[0.8125rem] text-gold-bright" href={`https://www.google.com/maps?q=${submission.latitude},${submission.longitude}`} target="_blank" rel="noreferrer">
                   <MapPin aria-hidden="true" size={15} /> {submission.latitude.toFixed(5)}, {submission.longitude.toFixed(5)}
                 </a>
-              ) : <p className="m-0 text-[13px] font-semibold text-danger">Տեղադրություն չի ուղարկվել. տեղադրեք ներքևում։</p>}
+              ) : <p className="m-0 text-[0.8125rem] font-semibold text-danger">Տեղադրություն չի ուղարկվել. տեղադրեք ներքևում։</p>}
               <Form method="post" preventScrollReset className="grid gap-2 min-[560px]:grid-cols-[1fr_auto]">
                 <input type="hidden" name="submissionId" value={submission.id} />
                 {submission.placeId ? (
-                  <p className="m-0 text-[13px] text-muted">Սա լրացում է քարտեզում արդեն եղած տեղի համար՝ <a className="text-gold-bright" href={`/admin/places/${submission.placeId}`}>{submission.placeId}</a>։ «Ավելացնել տեղին»-ը լրացված դաշտերը կդնի տեղի մեջ, պատմությունն ու նկարները կավելացնի եղածներին։</p>
+                  <p className="m-0 text-[0.8125rem] text-muted">Սա լրացում է քարտեզում արդեն եղած տեղի համար՝ <a className="text-gold-bright" href={`/admin/places/${submission.placeId}`}>{submission.placeId}</a>։ «Ավելացնել տեղին»-ը լրացված դաշտերը կդնի տեղի մեջ, պատմությունն ու նկարները կավելացնի եղածներին։</p>
                 ) : (
                 <div className="grid gap-2">
-                  <input className={fieldControl} name="name" placeholder="Տեղի անունը, օր.՝ Սուրբ Գրիգոր Լուսավորիչ" defaultValue={submission.placeName || submission.notes.split("\n")[0].replace(/^\d+\.\s*/u, "").slice(0, 80)} required />
-                  {submission.latitude === null ? <input className={fieldControl} name="coordinates" placeholder="40.1617, 44.2913 կամ Google Maps-ի հղում" /> : null}
+                  <input className={fieldControl} name="name" aria-label="Տեղի անունը" placeholder="Տեղի անունը, օր.՝ Սուրբ Գրիգոր Լուսավորիչ" defaultValue={submission.placeName || submission.notes.split("\n")[0].replace(/^\d+\.\s*/u, "").slice(0, 80)} required />
+                  {submission.latitude === null ? <input className={fieldControl} name="coordinates" aria-label="Կոորդինատներ կամ Google Maps-ի հղում" placeholder="40.1617, 44.2913 կամ Google Maps-ի հղում" /> : null}
                 </div>
                 )}
                 <div className="flex flex-wrap items-start gap-2">
@@ -246,7 +246,7 @@ export default function AdminPlaces({ loaderData, actionData }: Route.ComponentP
                     : <button className={primaryButton} type="submit" name="intent" value="from-submission" disabled={busy}><Check aria-hidden="true" size={16} /> Ստեղծել տեղ</button>}
                   <button className={smallButton} type="submit" name="intent" value="dismiss" formNoValidate disabled={busy}><X aria-hidden="true" size={15} /> Մերժել</button>
                 </div>
-                {actionData?.error && actionData.submissionId === submission.id ? <p className="m-0 text-[13px] text-danger">{actionData.error}</p> : null}
+                {actionData?.error && actionData.submissionId === submission.id ? <p className="m-0 text-[0.8125rem] text-danger">{actionData.error}</p> : null}
               </Form>
             </article>
           ))}
@@ -256,16 +256,16 @@ export default function AdminPlaces({ loaderData, actionData }: Route.ComponentP
 
         <section className={`${panelSection} grid gap-3`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="m-0 text-[17px] font-bold text-ink">Տեղեր ({visibleCount} ցուցադրված · {places.length - visibleCount} թաքցված)</h2>
-            <Link className="text-[13px] text-gold-bright" to="/places">Բացել քարտեզը →</Link>
+            <h2 className="m-0 text-[1.0625rem] font-bold text-ink">Տեղեր ({visibleCount} ցուցադրված · {places.length - visibleCount} թաքցված)</h2>
+            <Link className="text-[0.8125rem] text-gold-bright" to="/places">Բացել քարտեզը →</Link>
           </div>
-          <p className="m-0 text-[13px] text-muted">Քարտեզում երևում են միայն «ցուցադրված» տեղերը։ Թաքցվածները (օր.՝ OpenStreetMap-ից բերվածները) սպասում են ձեր որոշմանը. ցուցադրեք մեկ-մեկ կամ ամբողջ տեսակը միանգամից։</p>
+          <p className="m-0 text-[0.8125rem] text-muted">Քարտեզում երևում են միայն «ցուցադրված» տեղերը։ Թաքցվածները (օր.՝ OpenStreetMap-ից բերվածները) սպասում են ձեր որոշմանը. ցուցադրեք մեկ-մեկ կամ ամբողջ տեսակը միանգամից։</p>
           {kinds.length ? (
             <div className="grid gap-2 min-[700px]:grid-cols-2">
               {kinds.map((entry) => (
                 <Form key={entry.id} method="post" className="paper-card flex flex-wrap items-center justify-between gap-2 px-3 py-2.5">
                   <input type="hidden" name="kind" value={entry.id} />
-                  <span className="text-[14px] text-ink"><strong>{PLACE_KINDS[entry.id]}</strong> <span className="text-muted">· {entry.visible} / {entry.total} ցուցադրված</span></span>
+                  <span className="text-[0.875rem] text-ink"><strong>{PLACE_KINDS[entry.id]}</strong> <span className="text-muted">· {entry.visible} / {entry.total} ցուցադրված</span></span>
                   <span className="flex gap-1.5">
                     {entry.visible < entry.total ? <button className={smallButton} type="submit" name="intent" value="show" disabled={busy}><Eye aria-hidden="true" size={15} /> Ցուցադրել բոլորը</button> : null}
                     {entry.visible > 0 ? <button className={smallButton} type="submit" name="intent" value="hide" disabled={busy}><EyeOff aria-hidden="true" size={15} /> Թաքցնել բոլորը</button> : null}
@@ -305,11 +305,11 @@ export default function AdminPlaces({ loaderData, actionData }: Route.ComponentP
                   {place.icon ? <img className="size-full object-contain" src={placeMediaUrl(place.icon)} alt="" /> : place.photos[0] ? <img className="size-full object-cover" src={placeMediaUrl(place.photos[0])} alt="" /> : <MapPin aria-hidden="true" size={20} className="text-faint" />}
                 </span>
                 <span className="grid min-w-0 flex-1 gap-0.5">
-                  <strong className="truncate text-[14.5px] text-ink">{place.name}</strong>
-                  <span className="text-[12px] text-muted">
+                  <strong className="truncate text-[0.9062rem] text-ink">{place.name}</strong>
+                  <span className="text-[0.75rem] text-muted">
                     {PLACE_KINDS[place.kind]}{place.region ? ` · ${place.region}` : ""}{place.verified ? "" : " · ⚑ Ճշտել"}{place.icon ? "" : " · գծանկար չկա"}
                   </span>
-                  {blocked.length ? <span className="text-[12px] font-semibold text-danger">Սև ցուցակ՝ «{blocked.join("», «")}». կայքում չի երևում</span> : null}
+                  {blocked.length ? <span className="text-[0.75rem] font-semibold text-danger">Սև ցուցակ՝ «{blocked.join("», «")}». կայքում չի երևում</span> : null}
                 </span>
               </Link>
               <Form method="post" preventScrollReset className="flex shrink-0 flex-wrap gap-1.5" onSubmit={(event) => {
@@ -328,14 +328,14 @@ export default function AdminPlaces({ loaderData, actionData }: Route.ComponentP
               </div>
               );
             })}
-            {shown.length === 0 ? <p className="m-0 text-center text-[13px] text-faint">Այս ֆիլտրով տեղ չկա։</p> : null}
-            {shown.length > 150 ? <p className="m-0 text-center text-[12.5px] text-faint">Ցույց է տրված 150-ը {shown.length}-ից. նեղացրեք ֆիլտրը կամ գրեք անունը։ Ներբեռնումը և պատճենումը ներառում են բոլոր {shown.length}-ը։</p> : null}
+            {shown.length === 0 ? <p className="m-0 text-center text-[0.8125rem] text-faint">Այս ֆիլտրով տեղ չկա։</p> : null}
+            {shown.length > 150 ? <p className="m-0 text-center text-[0.7812rem] text-faint">Ցույց է տրված 150-ը {shown.length}-ից. նեղացրեք ֆիլտրը կամ գրեք անունը։ Ներբեռնումը և պատճենումը ներառում են բոլոր {shown.length}-ը։</p> : null}
           </div>
           <Form method="post" preventScrollReset className="grid gap-2 border-t border-edge pt-3 min-[560px]:grid-cols-[1fr_1fr_auto]">
-            <input className={fieldControl} name="name" placeholder="Նոր տեղի անունը" required />
-            <input className={fieldControl} name="coordinates" placeholder="40.1617, 44.2913 կամ Google Maps-ի հղում" required />
+            <input className={fieldControl} name="name" aria-label="Նոր տեղի անունը" placeholder="Նոր տեղի անունը" required />
+            <input className={fieldControl} name="coordinates" aria-label="Նոր տեղի կոորդինատները կամ Google Maps-ի հղումը" placeholder="40.1617, 44.2913 կամ Google Maps-ի հղում" required />
             <button className={primaryButton} type="submit" name="intent" value="new" disabled={busy}><Plus aria-hidden="true" size={16} /> Ավելացնել</button>
-            {actionData?.error && actionData.submissionId === 0 ? <p className="m-0 text-[13px] text-danger min-[560px]:col-span-3">{actionData.error}</p> : null}
+            {actionData?.error && actionData.submissionId === 0 ? <p className="m-0 text-[0.8125rem] text-danger min-[560px]:col-span-3">{actionData.error}</p> : null}
           </Form>
         </section>
       </div>
@@ -346,7 +346,7 @@ export default function AdminPlaces({ loaderData, actionData }: Route.ComponentP
 function FilterRow({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="grid gap-1.5 min-[700px]:grid-cols-[96px_1fr] min-[700px]:items-start">
-      <span className="pt-2 text-[12px] font-semibold text-faint">{label}</span>
+      <span className="pt-2 text-[0.75rem] font-semibold text-faint">{label}</span>
       <div className="flex flex-wrap gap-1.5" role="group" aria-label={label}>{children}</div>
     </div>
   );
@@ -362,12 +362,12 @@ function ExportPanel({ places, visited }: { places: Place[]; visited: Set<string
   return (
     <div className="grid gap-2 rounded-button border border-[rgb(217_181_111/35%)] bg-[rgb(217_181_111/7%)] p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <strong className="text-[14px] text-ink">Ցանկը դուրս բերել՝ {places.length} տեղ</strong>
+        <strong className="text-[0.875rem] text-ink">Ցանկը դուրս բերել՝ {places.length} տեղ</strong>
         <button className={smallButton} type="button" disabled={!places.length} onClick={() => downloadCsv(places, visited)}><Download aria-hidden="true" size={15} /> Ներբեռնել (Excel)</button>
       </div>
       {chunks.length ? (
         <>
-          <p className="m-0 text-[12.5px] text-muted">Պատճենել {CHUNK}-ական. ամեն մասը առանձին հաղորդագրությամբ։</p>
+          <p className="m-0 text-[0.7812rem] text-muted">Պատճենել {CHUNK}-ական. ամեն մասը առանձին հաղորդագրությամբ։</p>
           <div className="flex flex-wrap gap-1.5">
             {chunks.map((from) => (
               <button key={from} className={smallButton} type="button" onClick={() => void copy(from)}>
@@ -388,30 +388,30 @@ function BlocklistSection({ blocklist, places, busy, error, canEdit }: { blockli
   const countFor = (word: string) => places.filter((place) => blockedWords(place.name, [word]).length).length;
   return (
     <section className={`${panelSection} grid gap-3`}>
-      <h2 className="m-0 flex items-center gap-2 text-[17px] font-bold text-ink"><Ban aria-hidden="true" size={18} className="text-danger" /> Սև ցուցակ</h2>
-      <p className="m-0 text-[13px] text-muted">
+      <h2 className="m-0 flex items-center gap-2 text-[1.0625rem] font-bold text-ink"><Ban aria-hidden="true" size={18} className="text-danger" /> Սև ցուցակ</h2>
+      <p className="m-0 text-[0.8125rem] text-muted">
         Եթե տեղի անվան մեջ կա այս բառերից մեկը (օր.՝ «Բեթել», «ավետարանական»), այն կայքում չի երևում, նույնիսկ եթե ցուցադրված է, և նոր ներմուծումը այն չի բերի։
         Մեծատառ-փոքրատառը նշանակություն չունի։ Մի ավելացրեք «Կաթողիկե» բառը առանձին. Առաքելական Մայր տաճարներն էլ են այդպես կոչվում։
       </p>
       <div className="flex flex-wrap gap-1.5">
         {blocklist.map((word) => (
-          <Form key={word} method="post" className="inline-flex items-center gap-1 rounded-full border border-edge bg-subtle py-1 pr-1 pl-3 text-[13px] text-ink">
+          <Form key={word} method="post" className="inline-flex items-center gap-1 rounded-full border border-edge bg-subtle py-1 pr-1 pl-3 text-[0.8125rem] text-ink">
             <input type="hidden" name="word" value={word} />
-            {word}{countFor(word) ? <span className="text-[11.5px] font-semibold text-danger">· {countFor(word)}</span> : null}
+            {word}{countFor(word) ? <span className="text-[0.7188rem] font-semibold text-danger">· {countFor(word)}</span> : null}
             {canEdit ? <button className="grid size-6 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-faint hover:text-danger" type="submit" name="intent" value="block-remove" disabled={busy} aria-label={`Հանել «${word}»-ը`}><X aria-hidden="true" size={14} /></button> : <span className="w-2" />}
           </Form>
         ))}
-        {blocklist.length === 0 ? <span className="text-[13px] text-faint">Ցուցակը դատարկ է։</span> : null}
+        {blocklist.length === 0 ? <span className="text-[0.8125rem] text-faint">Ցուցակը դատարկ է։</span> : null}
       </div>
       {canEdit ? <Form method="post" preventScrollReset className="flex flex-wrap gap-2">
-        <input className={`${fieldControl} min-w-0 flex-1`} name="word" placeholder="Նոր բառ կամ անուն, օր.՝ Բեթել" required minLength={2} maxLength={60} />
+        <input className={`${fieldControl} min-w-0 flex-1`} name="word" aria-label="Նոր բառ կամ անուն" placeholder="Նոր բառ կամ անուն, օր.՝ Բեթել" required minLength={2} maxLength={60} />
         <button className={primaryButton} type="submit" name="intent" value="block-add" disabled={busy}><Plus aria-hidden="true" size={16} /> Ավելացնել</button>
       </Form> : null}
-      {error ? <p className="m-0 text-[13px] text-danger">{error}</p> : null}
+      {error ? <p className="m-0 text-[0.8125rem] text-danger">{error}</p> : null}
       {caught.length && canEdit ? (
         <Form method="post" preventScrollReset className="flex flex-wrap items-center justify-between gap-2 rounded-button bg-[rgb(184_72_62/10%)] px-3 py-2.5"
           onSubmit={(event) => { if (!confirm(`Ջնջե՞լ ${caught.length} տեղ, որոնց անունը սև ցուցակում է։\n\n${caught.slice(0, 20).map((place) => `• ${place.name}`).join("\n")}`)) event.preventDefault(); }}>
-          <span className="text-[13px] text-ink">Սև ցուցակով բռնված է {caught.length} տեղ (տե՛ս «Սև ցուցակով» ֆիլտրը ներքևում)։</span>
+          <span className="text-[0.8125rem] text-ink">Սև ցուցակով բռնված է {caught.length} տեղ (տե՛ս «Սև ցուցակով» ֆիլտրը ներքևում)։</span>
           <button className={`${smallButton} text-danger`} type="submit" name="intent" value="delete-blocked" disabled={busy}><Trash2 aria-hidden="true" size={15} /> Ջնջել բոլորը</button>
         </Form>
       ) : null}
@@ -428,3 +428,5 @@ export async function action(args: Route.ActionArgs) {
   if (response instanceof Response && response.status >= 300 && response.status < 400) await bumpCacheEpoch(env.DB);
   return response;
 }
+
+// Ինչ է անում այս ֆայլը. ադմինի սրբավայրերի ցանկը (/admin/places)։

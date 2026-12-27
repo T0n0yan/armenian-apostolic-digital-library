@@ -3,21 +3,14 @@
  * and Twitter cards, and structured data (JSON-LD) Google uses for rich results. Staging and old
  * addresses are kept out of search by an X-Robots-Tag header (workers/app.ts).
  */
-import { resolveContentCategoryId, type ContentCategoryId } from "../../shared/telegram-bridge-contract";
+import { resolveContentCategoryId } from "../../shared/telegram-bridge-contract";
+import { SECTIONS } from "./sections";
 
 export const SITE_URL = "https://apostolic.am";
 export const SITE_NAME = "Apostolic.am";
 export const SITE_IMAGE = `${SITE_URL}/og-image.png?v=4`;
 const ALTERNATE_NAMES = ["Apostolic", "apostolic.am", "Հոգևոր ժառանգություն", "Armenian Apostolic Church Library"];
 
-const SECTION_IMAGES: Record<ContentCategoryId, string> = {
-  category_psalms: "psalms",
-  category_prayers: "prayers",
-  category_bible_questions: "bible-questions",
-  category_gospel_teachings: "gospel-teachings",
-  category_saints_lives: "saints-lives",
-  category_daily_readings: "daily-readings",
-};
 
 /**
  * A section's link-preview picture (public/og, made by scripts/make-og-images.py): used for its
@@ -25,7 +18,7 @@ const SECTION_IMAGES: Record<ContentCategoryId, string> = {
  */
 export function sectionImage(categoryId: string | null | undefined, categoryName?: string | null) {
   const id = resolveContentCategoryId(categoryId, categoryName);
-  return id ? `/og/${SECTION_IMAGES[id]}.jpg` : null;
+  return id ? `/og/${SECTIONS[id].og}.jpg` : null;
 }
 
 /**
@@ -58,8 +51,15 @@ export function describe(text: string | null | undefined, fallback: string, titl
     .trim();
   // Պահեստային տեքստն էլ է կտրվում (երկար հարցի վերնագիրը նկարագրությունը 220 նիշ էր դարձնում)։
   if (!clean) clean = fallback.replace(/\s+/gu, " ").trim();
+  return cutAtWord(clean);
+}
+
+/** Նկարագրությունը մինչև 160 նիշ. կտրվում է նախադասության վերջում, իսկ եթե նախադասությունը երկար է՝ բառի վրա։ */
+export function cutAtWord(text: string) {
+  const clean = text.replace(/\s+/gu, " ").trim();
   if (clean.length <= 160) return clean;
-  return `${clean.slice(0, 157).replace(/\s+\S*$/u, "")}…`;
+  const sentence = clean.slice(0, 160).match(/^.{70,}[։!?](?=\s|$)/u)?.[0];
+  return sentence ?? `${clean.slice(0, 157).replace(/[\s,՝․.]+\S*$/u, "")}…`;
 }
 
 /**
@@ -117,8 +117,8 @@ export function seoMeta({ title, description, path, canonicalPath = path, image,
     { property: "og:description", content: description },
     { property: "og:url", content: url },
     { property: "og:image", content: picture },
-    // The drawn cards (/og/card/…) are 1200×630 JPEGs; saying so lets WhatsApp show them large.
-    ...(picture.includes("/og/card/") ? [
+    // Նկարված քարտերը 1200×630 JPEG են. չափը նշված լինելիս WhatsApp-ը դրանք մեծ է ցույց տալիս, առանց դրա՝ փոքր քառակուսի։
+    ...(/\/og\/(?:card|vessels|churches)\//u.test(picture) ? [
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
       { property: "og:image:type", content: "image/jpeg" },
@@ -184,3 +184,5 @@ export function mediaJsonLd(material: { title: string; publishedAt: string | nul
     return [];
   });
 }
+
+// Ինչ է անում այս ֆայլը. էջերի վերնագիրը, նկարագրությունը և հղման քարտը (Telegram, WhatsApp, որոնիչներ). կանչում են էջերի meta-ները։

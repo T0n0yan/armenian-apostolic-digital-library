@@ -1,6 +1,6 @@
 import { env } from "cloudflare:workers";
 import { Check, ImagePlus, LoaderCircle, LocateFixed, LogIn, MapPin, Plus, Send, Trash2 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { data, Link, useActionData, useNavigation, useSubmit } from "react-router";
 
 import { UploadTileView, usePhotoUploads } from "../components/photo-upload-tiles";
@@ -67,29 +67,36 @@ const LOCATION_FAILURES: Record<LocationFailure, string> = {
 };
 
 /** One numbered block of the form, with its question and an optional note. */
+/** Քայլի վերնագրի id-ն. դաշտերը և ընտրությունները դրանով են անվանվում (TalkBack-ը կարդում է «Անունը, դաշտ»)։ */
+const StepTitle = createContext<string | undefined>(undefined);
+
 function Step({ number, title, note, required, children }: { number: number; title: string; note?: string; required?: boolean; children: ReactNode }) {
+  const titleId = useId();
   return (
-    <section className={`${panelSection} grid gap-3`}>
+    <StepTitle.Provider value={titleId}>
+    <section className={`${panelSection} grid gap-3`} aria-labelledby={titleId}>
       <div className="flex items-start gap-3">
-        <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[linear-gradient(135deg,#e2c27e,#b07d2e)] text-[13px] font-bold text-[#2a1708]">{number}</span>
+        <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[linear-gradient(135deg,#e2c27e,#b07d2e)] text-[0.8125rem] font-bold text-[#2a1708]">{number}</span>
         <div className="grid gap-0.5">
-          <h2 className="m-0 text-[16px] font-bold text-ink">{title}{required ? <span className="text-danger"> *</span> : null}</h2>
+          <h2 id={titleId} className="m-0 text-[1rem] font-bold text-ink">{title}{required ? <span className="text-danger"> *</span> : null}</h2>
           {note ? <p className={fieldHint}>{note}</p> : null}
         </div>
       </div>
       {children}
     </section>
+    </StepTitle.Provider>
   );
 }
 
 /** Buttons that act as one choice (a radio group), the picked one gold. */
-function Choices({ name, options, value, onChange }: { name: string; options: Array<[string, string]>; value: string; onChange: (value: string) => void }) {
+function Choices({ name, options, value, onChange, label }: { name: string; options: Array<[string, string]>; value: string; onChange: (value: string) => void; label?: string }) {
+  const stepTitle = useContext(StepTitle);
   return (
-    <div className="flex flex-wrap gap-1.5" role="radiogroup">
+    <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={label} aria-labelledby={label ? undefined : stepTitle}>
       <input type="hidden" name={name} value={value} />
       {options.map(([id, label]) => (
         <button key={id} type="button" role="radio" aria-checked={value === id} onClick={() => onChange(value === id ? "" : id)}
-          className={`inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-[13.5px] font-semibold transition-colors ${value === id ? "border-[rgb(217_181_111/70%)] bg-[rgb(217_181_111/18%)] text-gold-bright" : "border-edge bg-subtle text-muted"}`}>
+          className={`inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-[0.8438rem] font-semibold transition-colors ${value === id ? "border-[rgb(217_181_111/70%)] bg-[rgb(217_181_111/18%)] text-gold-bright" : "border-edge bg-subtle text-muted"}`}>
           {value === id ? <Check aria-hidden="true" size={14} strokeWidth={3} /> : null}{label}
         </button>
       ))}
@@ -97,7 +104,9 @@ function Choices({ name, options, value, onChange }: { name: string; options: Ar
   );
 }
 
-const problem = (text?: string) => (text ? <p className="m-0 text-[13px] font-semibold text-danger" role="alert">{text}</p> : null);
+const problem = (text?: string, id?: string) => (text ? <p id={id} className="m-0 text-[0.8125rem] font-semibold text-danger" role="alert">{text}</p> : null);
+/** Սխալ ունեցող դաշտը. screen reader-ը կարդում է «սխալ» և սխալի տեքստը։ */
+const invalid = (text: string | undefined, id: string) => (text ? { "aria-invalid": true, "aria-describedby": id } : {});
 
 /**
  * «Ավելացնել սրբավայր»: the bot's /place questions on one page, for readers without Telegram
@@ -131,7 +140,7 @@ export default function PlaceNew({ loaderData }: Route.ComponentProps) {
         <PageHeader backTo="/places" backLabel="Սրբավայրեր" title={loaderData.target ? "Լրացնել տվյալները" : "Ավելացնել սրբավայր"} />
         <section className={`${panelSection} mx-auto mt-4 grid max-w-[520px] justify-items-center gap-3 text-center`}>
           <MapPin aria-hidden="true" size={30} className="text-gold" />
-          <p className="m-0 text-[15px] leading-relaxed text-ink">Եկեղեցի կամ սրբավայր ավելացնելու համար մուտք գործեք <strong>Google</strong>-ով կամ <strong>Telegram</strong>-ով։ Այդպես թիմը կկարողանա կապվել Ձեզ հետ, եթե հարց լինի։</p>
+          <p className="m-0 text-[0.9375rem] leading-relaxed text-ink">Եկեղեցի կամ սրբավայր ավելացնելու համար մուտք գործեք <strong>Google</strong>-ով կամ <strong>Telegram</strong>-ով։ Այդպես թիմը կկարողանա կապվել Ձեզ հետ, եթե հարց լինի։</p>
           <Link className={primaryButton} to={`/saved`}><LogIn aria-hidden="true" size={17} /> Մուտք գործել</Link>
         </section>
       </PageShell>
@@ -145,10 +154,10 @@ export default function PlaceNew({ loaderData }: Route.ComponentProps) {
         <PageHeader backTo="/places" backLabel="Սրբավայրեր" title="Շնորհակալություն 🙏" />
         <section className={`${panelSection} mx-auto mt-4 grid max-w-[560px] justify-items-center gap-3 text-center`}>
           <span className="grid size-14 place-items-center rounded-full bg-[rgb(63_143_90/14%)] text-[#3f8f5a]"><Check aria-hidden="true" size={28} strokeWidth={2.6} /></span>
-          <p className="m-0 text-[15px] leading-relaxed text-ink">{target ? `Ուղարկված է։ Թիմը կստուգի տեղեկությունը, և հաստատելուց հետո այն կավելանա «${target.name}»-ի էջում։` : "Ուղարկված է։ Թիմը կստուգի տեղեկությունը, և հաստատելուց հետո սրբավայրը կհայտնվի քարտեզում։"}</p>
+          <p className="m-0 text-[0.9375rem] leading-relaxed text-ink">{target ? `Ուղարկված է։ Թիմը կստուգի տեղեկությունը, և հաստատելուց հետո այն կավելանա «${target.name}»-ի էջում։` : "Ուղարկված է։ Թիմը կստուգի տեղեկությունը, և հաստատելուց հետո սրբավայրը կհայտնվի քարտեզում։"}</p>
           <div className="flex flex-wrap justify-center gap-2">
             <Link className={primaryButton} to="/places">Քարտեզ</Link>
-            <a className="inline-flex min-h-11 items-center rounded-button border border-[rgb(217_181_111/40%)] px-4 text-[14px] font-semibold text-gold-bright no-underline" href="/places/new">Ավելացնել ևս մեկը</a>
+            <a className="inline-flex min-h-11 items-center rounded-button border border-[rgb(217_181_111/40%)] px-4 text-[0.875rem] font-semibold text-gold-bright no-underline" href="/places/new">Ավելացնել ևս մեկը</a>
           </div>
         </section>
       </PageShell>
@@ -181,17 +190,17 @@ export default function PlaceNew({ loaderData }: Route.ComponentProps) {
       <SiteNav />
       <div ref={top} />
       <PageHeader backTo={target ? `/places/${target.id}` : "/places"} backLabel={target ? target.name : "Սրբավայրեր"} title={target ? "Լրացնել տվյալները" : "Ավելացնել սրբավայր"} />
-      <p className="mx-auto mt-1 mb-4 max-w-[600px] text-center text-[14px] leading-relaxed text-muted">
+      <p className="mx-auto mt-1 mb-4 max-w-[600px] text-center text-[0.875rem] leading-relaxed text-muted">
         {target
           ? <>«{target.name}»-ն արդեն քարտեզում է։ Գրեք այն, ինչ գիտեք՝ Պատարագի ժամը, ծառայողները, նկարներ, պատմությունը։ Թիմը կստուգի և կավելացնի այս եկեղեցու էջում։</>
           : <>Պատմեք եկեղեցու, վանքի կամ մատուռի մասին։ Պարտադիր են միայն <span className="text-danger">*</span> նշվածները, մնացածը՝ ինչ գիտեք։ Թիմը կստուգի, հետո այն կհայտնվի քարտեզում։</>}
       </p>
-      {errors.form ? <p className="mx-auto mb-3 max-w-[600px] rounded-button bg-[rgb(184_72_62/10%)] px-4 py-3 text-center text-[14px] font-semibold text-danger" role="alert">{errors.form}</p> : null}
+      {errors.form ? <p className="mx-auto mb-3 max-w-[600px] rounded-button bg-[rgb(184_72_62/10%)] px-4 py-3 text-center text-[0.875rem] font-semibold text-danger" role="alert">{errors.form}</p> : null}
       <form method="post" encType="multipart/form-data" onSubmit={send} className="mx-auto grid w-full max-w-[680px] gap-4" noValidate>
         {target ? <input type="hidden" name="placeId" value={target.id} /> : null}
         <Step number={1} title="Անունը" required>
-          <input className={fieldControl} name="name" placeholder="Օր.՝ Սուրբ Գրիգոր Նարեկացի եկեղեցի" maxLength={120} required defaultValue={target?.name} />
-          {problem(errors.name)}
+          <input className={fieldControl} name="name" aria-label="Անունը" {...invalid(errors.name, "place-error-name")} placeholder="Օր.՝ Սուրբ Գրիգոր Նարեկացի եկեղեցի" maxLength={120} required defaultValue={target?.name} />
+          {problem(errors.name, "place-error-name")}
         </Step>
 
         <Step number={2} title="Տեսակը" required>
@@ -201,13 +210,13 @@ export default function PlaceNew({ loaderData }: Route.ComponentProps) {
 
         <Step number={3} title="Որտեղ է" required note="Եթե հիմա այնտեղ եք, սեղմեք «Ես այնտեղ եմ»։ Կամ բացեք Google Maps-ը, գտեք եկեղեցին, պատճենեք հղումը և տեղադրեք այստեղ։">
           <button type="button" onClick={() => void locate()} disabled={locating === "busy"}
-            className="inline-flex min-h-11 w-fit cursor-pointer items-center gap-2 rounded-button border border-[rgb(217_181_111/45%)] bg-[rgb(217_181_111/10%)] px-4 text-[14px] font-semibold text-gold-bright disabled:cursor-wait">
+            className="inline-flex min-h-11 w-fit cursor-pointer items-center gap-2 rounded-button border border-[rgb(217_181_111/45%)] bg-[rgb(217_181_111/10%)] px-4 text-[0.875rem] font-semibold text-gold-bright disabled:cursor-wait">
             {locating === "busy" ? <LoaderCircle aria-hidden="true" size={17} className="animate-search-spin" /> : <LocateFixed aria-hidden="true" size={17} />} Ես այնտեղ եմ
           </button>
           {locating !== "idle" && locating !== "busy" ? <p className={fieldHint}>{LOCATION_FAILURES[locating]}</p> : null}
-          <input className={fieldControl} name="location" value={location} onChange={(event) => setLocation(event.target.value)} placeholder="Google Maps-ի հղում կամ 40.1617, 44.2913" />
+          <input className={fieldControl} name="location" aria-label="Տեղը՝ Google Maps-ի հղում կամ կոորդինատներ" {...invalid(errors.location, "place-error-location")} value={location} onChange={(event) => setLocation(event.target.value)} placeholder="Google Maps-ի հղում կամ 40.1617, 44.2913" />
           {point ? (
-            <a className="flex w-fit items-center gap-1.5 text-[13px] font-semibold text-[#3f8f5a] no-underline" href={`https://www.google.com/maps?q=${point.latitude},${point.longitude}`} target="_blank" rel="noreferrer">
+            <a className="flex w-fit items-center gap-1.5 text-[0.8125rem] font-semibold text-[#3f8f5a] no-underline" href={`https://www.google.com/maps?q=${point.latitude},${point.longitude}`} target="_blank" rel="noreferrer">
               <Check aria-hidden="true" size={15} /> Տեղը գտնված է՝ {point.latitude.toFixed(5)}, {point.longitude.toFixed(5)} · ստուգել քարտեզում ↗
             </a>
           ) : null}
@@ -219,7 +228,7 @@ export default function PlaceNew({ loaderData }: Route.ComponentProps) {
             </select>
             <input className={fieldControl} name="settlement" placeholder="Բնակավայր (ոչ պարտադիր)" maxLength={80} defaultValue={target ? splitRegion(target.region).settlement : ""} aria-label="Բնակավայր" />
           </div>
-          {problem(errors.location)}
+          {problem(errors.location, "place-error-location")}
         </Step>
 
         <Step number={4} title="Նկարներ" note={`Մինչև ${WEB_PHOTO_LIMIT} նկար։ Լավագույնն է, երբ ամբողջ շենքը երևում է։`}>
@@ -230,7 +239,7 @@ export default function PlaceNew({ loaderData }: Route.ComponentProps) {
           ) : null}
           {uploads.tiles.filter((tile) => tile.status === "done" && tile.key).map((tile) => <input key={tile.id} type="hidden" name="photoKeys" value={tile.key} />)}
           {room > 0 ? (
-            <label className="inline-flex min-h-11 w-fit cursor-pointer items-center gap-2 rounded-button border border-dashed border-[rgb(217_181_111/55%)] px-4 text-[14px] font-semibold text-gold-bright">
+            <label className="inline-flex min-h-11 w-fit cursor-pointer items-center gap-2 rounded-button border border-dashed border-[rgb(217_181_111/55%)] px-4 text-[0.875rem] font-semibold text-gold-bright">
               <ImagePlus aria-hidden="true" size={17} /> {uploads.tiles.length ? "Ավելացնել ևս" : "Ընտրել նկարներ"}
               <input className="sr-only" type="file" accept="image/*" multiple onChange={(event) => { const input = event.currentTarget; uploads.add([...(input.files ?? [])].slice(0, room)); input.value = ""; }} />
             </label>
@@ -243,25 +252,25 @@ export default function PlaceNew({ loaderData }: Route.ComponentProps) {
             <Choices name="active" value={active} onChange={setActive} options={Object.entries(ACTIVE_LABELS)} />
             {active === "yes" ? (
               <div className="grid gap-3 border-t border-edge pt-3">
-                <label className="grid gap-1.5 text-[13.5px] font-semibold text-ink">Սուրբ Պատարագ<input className={fieldControl} name="liturgy" placeholder="Օր.՝ Կիրակի 10:00" maxLength={300} /></label>
-                <label className="grid gap-1.5 text-[13.5px] font-semibold text-ink">Ժամերգություններ<input className={fieldControl} name="services" placeholder="Օր.՝ Ամեն օր 09:30 և 17:00" maxLength={500} /></label>
+                <label className="grid gap-1.5 text-[0.8438rem] font-semibold text-ink">Սուրբ Պատարագ<input className={fieldControl} name="liturgy" placeholder="Օր.՝ Կիրակի 10:00" maxLength={300} /></label>
+                <label className="grid gap-1.5 text-[0.8438rem] font-semibold text-ink">Ժամերգություններ<input className={fieldControl} name="services" placeholder="Օր.՝ Ամեն օր 09:30 և 17:00" maxLength={500} /></label>
                 <div className="grid gap-2">
-                  <span className="text-[13.5px] font-semibold text-ink">Ծառայողներ</span>
+                  <span className="text-[0.8438rem] font-semibold text-ink">Ծառայողներ</span>
                   {clergy.map((person, index) => (
                     <div key={index} className="grid gap-1.5 rounded-button bg-subtle p-2.5">
                       <div className="grid gap-2 min-[560px]:grid-cols-[200px_1fr_auto]">
-                        <select className={fieldControl} name="clergyRole" value={person.role} onChange={(event) => setClergy(clergy.map((item, at) => (at === index ? { ...item, role: event.target.value } : item)))}>
+                        <select className={fieldControl} name="clergyRole" aria-label={`Ծառայող ${index + 1}՝ կոչում`} value={person.role} onChange={(event) => setClergy(clergy.map((item, at) => (at === index ? { ...item, role: event.target.value } : item)))}>
                           {CLERGY_RANKS.map((rank) => <option key={rank.role} value={rank.role}>{rank.role}</option>)}
                         </select>
-                        <input className={fieldControl} name="clergyName" value={person.name} placeholder="Անուն Ազգանուն" maxLength={160}
+                        <input className={fieldControl} name="clergyName" aria-label={`Ծառայող ${index + 1}՝ անուն ազգանուն`} value={person.name} placeholder="Անուն Ազգանուն" maxLength={160}
                           onChange={(event) => setClergy(clergy.map((item, at) => (at === index ? { ...item, name: event.target.value } : item)))} />
                         <button type="button" aria-label="Հանել" onClick={() => setClergy(clergy.filter((_, at) => at !== index))} className="grid size-11 cursor-pointer place-items-center rounded-control border border-edge bg-transparent text-faint"><Trash2 aria-hidden="true" size={16} /></button>
                       </div>
-                      {person.name.trim() ? <span className="px-1 text-[12.5px] text-muted">Կայքում՝ <strong className="text-ink">{clergyName(person.role, person.name)}</strong></span> : null}
+                      {person.name.trim() ? <span className="px-1 text-[0.7812rem] text-muted">Կայքում՝ <strong className="text-ink">{clergyName(person.role, person.name)}</strong></span> : null}
                     </div>
                   ))}
                   <button type="button" onClick={() => setClergy([...clergy, { role: CLERGY_RANKS[6].role, name: "" }])}
-                    className="inline-flex min-h-10 w-fit cursor-pointer items-center gap-1.5 rounded-control border border-edge bg-subtle px-3 text-[13px] font-semibold text-ink"><Plus aria-hidden="true" size={15} /> Ավելացնել ծառայող</button>
+                    className="inline-flex min-h-10 w-fit cursor-pointer items-center gap-1.5 rounded-control border border-edge bg-subtle px-3 text-[0.8125rem] font-semibold text-ink"><Plus aria-hidden="true" size={15} /> Ավելացնել ծառայող</button>
                 </div>
               </div>
             ) : null}
@@ -269,31 +278,31 @@ export default function PlaceNew({ loaderData }: Route.ComponentProps) {
         ) : null}
 
         <Step number={serving ? 6 : 5} title="Այցելություն">
-          {active !== "renovation" ? <label className="grid gap-1.5 text-[13.5px] font-semibold text-ink">Բաց է<input className={fieldControl} name="openHours" placeholder="Օր.՝ Ամեն օր 09:00–18:00" maxLength={300} /></label> : null}
+          {active !== "renovation" ? <label className="grid gap-1.5 text-[0.8438rem] font-semibold text-ink">Բաց է<input className={fieldControl} name="openHours" placeholder="Օր.՝ Ամեն օր 09:00–18:00" maxLength={300} /></label> : null}
           {/* Ճանապարհը և մուտքը՝ 4 հարց, ինչպես բոտում։ */}
           {ACCESS_PARTS.map((part) => (
             <div key={part.key} className="grid gap-1.5">
-              <span className="text-[13.5px] font-semibold text-ink">{part.icon} {part.label}</span>
-              <Choices name={`access-${part.key}`} value={access[part.key] ?? ""} onChange={(value) => setAccess({ ...access, [part.key]: value })}
+              <span className="text-[0.8438rem] font-semibold text-ink">{part.icon} {part.label}</span>
+              <Choices name={`access-${part.key}`} label={part.label} value={access[part.key] ?? ""} onChange={(value) => setAccess({ ...access, [part.key]: value })}
                 options={part.options.map((option) => [option, accessButton(option)])} />
             </div>
           ))}
         </Step>
 
         <Step number={serving ? 7 : 6} title="Պատմություն և այն, ինչ գիտեք" note="Կառուցման տարին, հիշարժան դեպքեր, խաչքարեր, ավանդություններ։">
-          <textarea className={`${fieldControl} min-h-[140px] resize-y leading-relaxed`} name="notes" maxLength={1500} />
+          <textarea className={`${fieldControl} min-h-[140px] resize-y leading-relaxed`} name="notes" aria-label="Պատմություն և այն, ինչ գիտեք" maxLength={1500} />
         </Step>
 
         <Step number={serving ? 8 : 7} title="Ձեր անունը կայքում">
           <Choices name="credit" value={credit} onChange={(value) => setCredit((value || "name") as "name" | "anonymous")} options={[["name", "Նշել իմ անունը"], ["anonymous", "Անանուն"]]} />
-          {credit === "name" ? <input className={fieldControl} name="creditName" defaultValue={loaderData.name} maxLength={80} placeholder="Անունը, ինչպես երևա կայքում" /> : null}
+          {credit === "name" ? <input className={fieldControl} name="creditName" aria-label="Անունը, ինչպես երևա կայքում" defaultValue={loaderData.name} maxLength={80} placeholder="Անունը, ինչպես երևա կայքում" /> : null}
         </Step>
 
-        <button className={`${primaryButton} min-h-12 justify-self-center px-8 text-[15px]`} type="submit" disabled={sending || uploads.busy}>
+        <button className={`${primaryButton} min-h-12 justify-self-center px-8 text-[0.9375rem]`} type="submit" disabled={sending || uploads.busy}>
           {sending || uploads.busy ? <LoaderCircle aria-hidden="true" size={18} className="animate-search-spin" /> : <Send aria-hidden="true" size={18} />}
           {uploads.busy ? "Նկարները վերբեռնվում են…" : sending ? "Ուղարկվում է…" : "Ուղարկել"}
         </button>
-        {loaderData.waiting ? <p className="m-0 text-center text-[12.5px] text-faint">Ձեր ուղարկածներից {loaderData.waiting}-ը դեռ դիտվում է թիմի կողմից։</p> : null}
+        {loaderData.waiting ? <p className="m-0 text-center text-[0.7812rem] text-faint">Ձեր ուղարկածներից {loaderData.waiting}-ը դեռ դիտվում է թիմի կողմից։</p> : null}
       </form>
     </PageShell>
   );
