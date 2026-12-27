@@ -145,7 +145,7 @@ export const SectionHeader = memo(function SectionHeader({
       {/*min-[768px]:grid-cols-[minmax(0,0.92fr)_minmax(320px,1.08fr)] min-[768px]:gap-[28px]*/}
       <div className="grid items-center gap-[10px] ">
         {/*[190px] min-[960px]:h-full*/}
-        <div className="flex min-h-[160px] w-full items-center justify-center min-[390px]:min-h-[180px] min-[768px]:h-full">
+        <div className="mx-auto flex min-h-[160px] w-full max-w-[876px] items-center justify-center min-[390px]:min-h-[180px] min-[768px]:h-full">
           <ArtImage
             className="block h-full w-full object-cover"
             src={imageSrc}
@@ -172,3 +172,5 @@ export const SectionHeader = memo(function SectionHeader({
     </header>
   );
 });
+
+// Ինչ է անում այս ֆայլը. բաժնի էջի սկիզբը՝ «հետ», որոնումը, մեծ նկարը և անունը։ Կանչում են category.tsx-ը և saved.tsx-ը։

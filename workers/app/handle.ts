@@ -36,10 +36,10 @@ export async function handle(request: Request, env: Env, context: ExecutionConte
   if (request.method === "GET" && new URL(request.url).pathname.startsWith("/media/") && new URL(request.url).searchParams.has("v")) return serveMedia(request, context);
   {
     const url = new URL(request.url);
-    // Moving between pages inside the site fetches "<page>.data" (the home page: "/_root.data");
+    // Moving between pages inside the site fetches "<page>.data" (the home page: "/_.data");
     // those are cached like the pages themselves, so searching or opening a section from inside
     // the site avoids repeated SSR/SQL work (it still counts as a Worker invocation).
-    const page = url.pathname.replace(/\.data$/u, "").replace(/^\/_root$/u, "/");
+    const page = url.pathname.replace(/\.data$/u, "").replace(/^\/_(root)?$/u, "/");
     const sharedJson = SHARED_JSON.has(url.pathname) || url.pathname.startsWith("/api/categories/");
     const cacheable = request.method === "GET"
       && (sharedJson || isPublicRouteData(url) || !hasCredentials(request))
@@ -51,7 +51,7 @@ export async function handle(request: Request, env: Env, context: ExecutionConte
         || isLibraryPath(page)
         || page === "/places" || page.startsWith("/places/")
         || isChurchPage(page)
-        || ["/mer-masin", "/kap", "/privacy"].includes(page)
+        || ["/mer-masin", "/kap", "/privacy", "/liturgy"].includes(page)
         || url.pathname.startsWith("/api/categories/")
         || url.pathname === "/api/search-page"
         || url.pathname === "/api/places-search"

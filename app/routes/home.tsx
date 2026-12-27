@@ -12,6 +12,7 @@ import {SiteNav} from "../components/site-nav";
 import {DailyVerseCard} from "../components/daily-verse";
 import {HomeTitle} from "../components/home-title";
 import {NewBadge} from "../components/new-badge";
+import {LiturgyTodayCard} from "../components/liturgy-today-card";
 import {SearchSuggestions} from "../components/search-suggestions";
 import type {CategorySummary} from "../data/categories.server";
 import {listActiveCategories} from "../data/categories.server";
@@ -159,7 +160,7 @@ function HomeSearch() {
 }
 
 export default function Home({loaderData}: Route.ComponentProps) {
-    return (<PageShell width="library">
+    return (<PageShell>
         <div className="relative mt-[10px] w-full pt-[12px] min-[560px]:mt-[16px] min-[560px]:pt-[20px]">
             <div className="absolute top-[12px] -left-[4%] z-4 w-[25%] min-[560px]:top-[20px]">
                 <img className="reveal-img block h-auto w-full" src={AngelLeft} srcSet={ANGEL_SRCSET} sizes={ANGEL_SIZES} alt="" width={540} height={728} decoding="async" fetchPriority="low"/>
@@ -180,6 +181,7 @@ export default function Home({loaderData}: Route.ComponentProps) {
         </div>
         <HomeTitle/>
         <TodayLine today={loaderData.today}/>
+        <LiturgyTodayCard/>
         <div className="hero-rise hero-rise-delay-2 mt-1"><DailyVerseCard/></div>
         <HomeSearch/>
         <section className="mt-4 grid gap-3" aria-labelledby="categories-title">

@@ -1,5 +1,6 @@
 import { Check, ChevronLeft, ChevronRight, Download, Image as ImageIcon, Link2, Minus, Plus, RotateCcw, Send, Share2, SlidersHorizontal, Type, Heading, X } from "lucide-react";
 import { useBackToClose } from "../hooks/use-back-to-close";
+import { useDialogFocus } from "../hooks/use-dialog-focus";
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
@@ -146,6 +147,9 @@ function snap(center: number, target: number) {
 export function StoryEditor({ source, onClose, onLink }: { source: StorySource; onClose: () => void; onLink: () => void }) {
   // Հեռախոսի «հետ»-ը փակում է պատուհանը (առաջ ետևի էջն էր փոխվում, իսկ պատուհանը մնում էր վրան)։
   useBackToClose(onClose);
+  // Ստեղնաշար/TalkBack. focus-ը պատուհանում, Esc-ը՝ նույնը, ինչ «Փակել»-ը։
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(dialogRef, true, onClose);
   useScrollLock(true);
   const saved = useMemo(() => readJson<Saved>(SETTINGS_KEY, {}), []);
   const [design, setDesign] = useState(() => saved.design ?? STORY_DESIGNS[0].id);
@@ -480,7 +484,7 @@ export function StoryEditor({ source, onClose, onLink }: { source: StorySource; 
 
   if (typeof document === "undefined") return null;
   return createPortal(
-    <div className="fixed inset-0 z-[95] flex flex-col bg-[var(--page-bg)] pt-[var(--tg-inset-top,0px)] pb-[var(--tg-inset-bottom,0px)]" role="dialog" aria-modal="true" aria-label="Կիսվել նկարով">
+    <div ref={dialogRef} tabIndex={-1} className="fixed inset-0 z-[95] flex flex-col bg-[var(--page-bg)] pt-[var(--tg-inset-top,0px)] pb-[var(--tg-inset-bottom,0px)] outline-none" role="dialog" aria-modal="true" aria-label="Կիսվել նկարով">
       <header className="flex items-center gap-2 px-3 py-2">
         <button className="inline-flex size-10 cursor-pointer items-center justify-center rounded-full border-0 bg-subtle text-ink" type="button" aria-label="Փակել" onClick={onClose}><X size={20} aria-hidden="true" /></button>
         <strong className="flex-1 text-center font-noto text-[0.9688rem] text-ink">{editing ? "Ձևավորել" : "Կիսվել նկարով"}</strong>

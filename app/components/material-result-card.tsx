@@ -471,7 +471,6 @@ export const MaterialResultCard = memo(function MaterialResultCard({
         <form
           className={`grid gap-[8px] rounded-button transition-transform duration-[420ms] ease-[cubic-bezier(.2,.8,.2,1)] ${isNoteExpanded ? "translate-y-0 scale-100" : "-translate-y-2 scale-[.98]"} border border-[rgb(217_181_111/24%)] bg-[linear-gradient(145deg,rgb(255_255_255/9%),transparent_50%),var(--nav-surface)] p-[12px] shadow-card`}
           onSubmit={handleNoteSubmit}
-          role="dialog"
           aria-label={`${material.title} — անձնական հուշում`}
         >
           <label className="text-[0.75rem] font-[760] text-gold-bright" htmlFor={`note-${material.id}`}>Անձնական հուշում</label>

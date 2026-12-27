@@ -6,10 +6,9 @@ import {BackLink} from "./back-link";
 import {paperPanel} from "./ui-styles";
 import {PageFind} from "./page-find";
 import { preloadTrchnatar } from "../utils/trchnatar";
+import "./card-bar.css";
 
-type PageShellProps = {
-    children: ReactNode; width?: "admin" | "content" | "library";
-};
+type PageShellProps = { children: ReactNode };
 type PageHeaderProps = {
     backLabel?: ReactNode;
     backTo?: string;
@@ -59,11 +58,10 @@ export function RouteErrorState({
     </EmptyState>);
 }
 
-export function PageShell({children, width = "content"}: PageShellProps) {
-    const maxWidth = width === "library" ? "max-w-[1180px]" : width === "admin" ? "max-w-[1160px]" : "max-w-[940px]";
-
+/** Բոլոր էջերի սյունակը նույնն է (1180px, կողքերից 14 / 24 / 32px), որ էջից էջ անցնելիս ոչինչ չտեղաշարժվի (docs/DESIGN.md)։ */
+export function PageShell({children}: PageShellProps) {
     return (<main
-        className={`relative mx-auto flex min-h-svh w-full flex-col ${maxWidth} pt-[calc(var(--tg-inset-top,0px)+12px)] pr-[calc(var(--tg-inset-right,0px)+14px)] pb-[calc(var(--tg-inset-bottom,0px)+var(--fab-space))] pl-[calc(var(--tg-inset-left,0px)+14px)] min-[560px]:pt-[calc(var(--tg-inset-top,0px)+20px)] min-[560px]:pr-[calc(var(--tg-inset-right,0px)+24px)]  min-[560px]:pl-[calc(var(--tg-inset-left,0px)+24px)] min-[960px]:pr-[calc(var(--tg-inset-right,0px)+32px)]  min-[960px]:pl-[calc(var(--tg-inset-left,0px)+32px)] min-[1440px]:pt-[calc(var(--tg-inset-top,0px)+26px)]`}
+        className="relative mx-auto flex min-h-svh w-full flex-col max-w-[1180px] pt-[calc(var(--tg-inset-top,0px)+12px)] pr-[calc(var(--tg-inset-right,0px)+14px)] pb-[calc(var(--tg-inset-bottom,0px)+var(--fab-space))] pl-[calc(var(--tg-inset-left,0px)+14px)] min-[560px]:pt-[calc(var(--tg-inset-top,0px)+20px)] min-[560px]:pr-[calc(var(--tg-inset-right,0px)+24px)]  min-[560px]:pl-[calc(var(--tg-inset-left,0px)+24px)] min-[960px]:pr-[calc(var(--tg-inset-right,0px)+32px)]  min-[960px]:pl-[calc(var(--tg-inset-left,0px)+32px)] min-[1440px]:pt-[calc(var(--tg-inset-top,0px)+26px)]"
     >
         {children}
         {/* A quiet line at the very bottom of the page, however short the content: it should not draw the eye. */}
@@ -148,7 +146,7 @@ export function ExpandingSearch({open, onOpen, label = "Որոնում", childre
         observer.observe(row);
         return () => observer.disconnect();
     }, [open]);
-    return (<div ref={box} className={`header-search ${open ? "is-open" : ""} ${open && !rowVisible ? "is-floating" : ""}`}>
+    return (<div ref={box} className={`header-search ${open ? "is-open" : ""} ${open && !rowVisible ? "is-floating card-bar" : ""}`}>
         <button type="button" className="hs-toggle" onClick={onOpen} aria-label={label} title={label} aria-expanded={open} tabIndex={open ? -1 : 0}>
             <Search aria-hidden="true" size={17} strokeWidth={2}/>
         </button>
@@ -166,13 +164,10 @@ function HeaderBar({action, backLabel, backTo, children, description, eyebrow, h
             justify-center
             text-center
             rounded-control
-            px-[2px]
             py-[5px]
             min-[560px]:gap-2
-            min-[560px]:px-[6px]
             min-[560px]:pt-[24px]
             min-[560px]:pb-[20px]
-            min-[960px]:px-[10px]
             min-[960px]:pt-[30px]
             min-[960px]:pb-[24px]
             min-[1440px]:pt-[34px]

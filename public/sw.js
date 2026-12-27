@@ -93,7 +93,10 @@ function madeAt(response) {
 /** A copy to keep, marked with the time it was made. */
 async function stamped(response) {
   const headers = new Headers(response.headers);
-  headers.set("x-sw-at", String(madeAt(response)));
+  const at = madeAt(response);
+  headers.set("x-sw-at", String(at)); headers.set("x-sw-got", String(Date.now()));
+  // Կայքը տվել է իր հին օրինակը և նորը պատրաստում է հետևում. հաջորդ բացումը նորից կհարցնի
+  if (Date.parse(response.headers.get("date") || "") - at > 6 * 60_000) headers.set("x-sw-old", "1");
   return new Response(await response.clone().arrayBuffer(), { status: response.status, statusText: response.statusText, headers });
 }
 
@@ -111,14 +114,14 @@ function keptUntilChanged(path) {
 /** May the kept copy be shown without asking the site? */
 function isFresh(cached, path, current) {
   const at = Number(cached.headers.get("x-sw-at") || 0);
-  if (!current.version || !at || at <= current.resetAt) return false;
-  if (!keptUntilChanged(path)) return sameDay(at, Date.now());
+  if (!current.version || !at || Number(cached.headers.get("x-sw-got") || at) <= current.resetAt) return false;
+  if (!keptUntilChanged(path)) return sameDay(at, Date.now()) && !cached.headers.has("x-sw-old");
   return at >= current.from && !((current.changes[path] || 0) > at);
 }
 
-/** The page a request belongs to: `/psalms/22.data?_routes=…` and `/psalms/22` → `/psalms/22`. */
+/** The page a request belongs to: `/psalms/22.data?_routes=…` → `/psalms/22`, the home page: `/_.data` → `/`. */
 function pagePath(url) {
-  return url.pathname === "/_root.data" ? "/" : url.pathname.replace(/\.data$/u, "");
+  return /^\/_(root)?\.data$/u.test(url.pathname) ? "/" : url.pathname.replace(/\.data$/u, "");
 }
 
 /**
@@ -244,7 +247,7 @@ function pageAddress(url) {
   const params = new URLSearchParams(url.search);
   params.delete("_routes");
   params.delete("index");
-  const path = url.pathname === "/_root.data" ? "/" : url.pathname.replace(/\.data$/u, "");
+  const path = /^\/_(root)?\.data$/u.test(url.pathname) ? "/" : url.pathname.replace(/\.data$/u, "");
   const query = params.toString();
   return `${url.origin}${path}${query ? `?${query}` : ""}`;
 }
@@ -295,9 +298,7 @@ self.addEventListener("push", (event) => {
   // Անձնական չատի ծանուցումը. առանց ձայնի, առանց թրթռոցի, առանց տեքստի, և էջին չի ասում զանգել։
   if (data.kind === "quiet") {
     event.waitUntil(self.registration.showNotification(data.title || "Apostolic.am", {
-      body: data.body || "Նոր ծանուցում",
-      icon: "/icon-192.png",
-      badge: "/badge-64.png",
+      body: data.body || "Նոր ծանուցում", icon: "/icon-192.png", badge: "/badge-64.png",
       tag: data.tag === "presence" ? "presence" : "quiet",
       silent: true,
       data: { url: data.url || "/" },
@@ -312,8 +313,7 @@ self.addEventListener("push", (event) => {
   }));
   event.waitUntil(self.registration.showNotification(data.title || "🔔 Ժամանակն է կարդալու", {
     body: data.body || "Apostolic.am",
-    icon: "/icon-192.png",
-    badge: "/badge-64.png",
+    icon: "/icon-192.png", badge: "/badge-64.png",
     tag: data.tag || "reminder",
     renotify: true,
     requireInteraction: true,
@@ -337,3 +337,6 @@ self.addEventListener("notificationclick", (event) => {
     await self.clients.openWindow(url);
   })());
 });
+
+// Ինչ է անում այս ֆայլը. service worker՝ պահում է բացված էջերը, նկարներն ու ձայնագրությունները հեռախոսում, ցույց է տալիս ծանուցումները։
+// Գրանցում է app/root.tsx-ը։

@@ -1,6 +1,7 @@
 import { Crown, X } from "lucide-react";
 import { useScrollLock } from "../utils/scroll-lock";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import { useDialogFocus } from "../hooks/use-dialog-focus";
 import { createPortal } from "react-dom";
 import { Form, useNavigation } from "react-router";
 
@@ -17,6 +18,9 @@ export function AdminRightsDialog({ person, permissions, onClose }: {
 }) {
   const busy = useNavigation().state !== "idle";
   useScrollLock(true);
+  // Tab-ը մնում է պատուհանում, փակվելիս focus-ը վերադառնում է բացող կոճակին։
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(dialogRef, true);
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") onClose(); };
     window.addEventListener("keydown", onKey);
@@ -24,7 +28,7 @@ export function AdminRightsDialog({ person, permissions, onClose }: {
   }, [onClose]);
   const box = "flex cursor-pointer items-start gap-3 rounded-button border border-edge bg-subtle px-3 py-2.5 text-[0.875rem] text-ink";
   return createPortal(
-    <div className="fixed inset-0 z-[2100] grid place-items-center bg-[rgb(8_4_10/70%)] p-4" role="dialog" aria-modal="true" aria-labelledby="rights-title" onClick={onClose}>
+    <div ref={dialogRef} tabIndex={-1} className="fixed inset-0 z-[2100] grid place-items-center bg-[rgb(8_4_10/70%)] p-4 outline-none" role="dialog" aria-modal="true" aria-labelledby="rights-title" onClick={onClose}>
       <Form method="post" preventScrollReset className="grid max-h-[90svh] border border-edge paper-sheet w-full max-w-[460px] gap-3 overflow-y-auto rounded-card p-4 shadow-float" onClick={(event) => event.stopPropagation()}>
         <input type="hidden" name="intent" value="admin-rights" />
         <input type="hidden" name="userId" value={person.id} />

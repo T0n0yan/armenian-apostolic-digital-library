@@ -342,7 +342,6 @@
 .menu-tile:active { transform: scale(.96); }
 .menu-tile[aria-current="page"] { background: rgb(217 181 111 / 16%); border-color: rgb(217 181 111 / 42%); }
 /* Մենյուի կլոր կոճակը։ */
-.paper-fab { background: var(--fab-bg); box-shadow: var(--fab-shadow); }
 /* Ներքևից բացվող և փոքր պատուհաններ (BottomSheet, բառարան, նշումներ)։ */
 .paper-sheet { background: var(--sheet-bg); border-color: var(--card-edge); box-shadow: 0 20px 50px rgb(20 8 24 / 30%); color: var(--ink); }
 /* Պատուհանի ներսի բացարձակ դիրքով տարրերը հաշվվում են պատուհանից։ */
@@ -407,17 +406,23 @@
 }
 .header-search.is-open .hs-field { opacity: 1; pointer-events: auto; transition: opacity 260ms ease 140ms; }
 .hs-field .search-go { width: 32px; height: 32px; }
+/* Բաց դաշտի շուրջ արդեն ոսկե օղակ կա. ներսի input-ը երկրորդ քառակուսի եզր չի ստանում։ */
+.hs-field input:focus-visible { outline: none; }
 /* Էջն իջնելիս բաց որոնումը կպչում է էկրանի վերևին, մինչև փակվի։ */
 .header-search.is-floating {
   position: fixed; top: calc(var(--tg-inset-top, 0px) + 10px); left: 12px; right: 12px;
   width: auto; max-width: 560px; margin-inline: auto; translate: none; z-index: 35;
-  background: var(--sheet-bg);
-  box-shadow: 0 10px 30px rgb(20 8 24 / 28%);
+  border-color: transparent; background: var(--bar); box-shadow: var(--bar-edge);
   animation: hs-drop 360ms cubic-bezier(.2, 1, .3, 1);
 }
-@keyframes hs-drop { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
+@keyframes hs-drop { from { transform: translateY(-72px); } }
 @media (prefers-reduced-motion: reduce) { .header-search.is-floating { animation: none; } }
-.hs-note { position: absolute; top: calc(100% + 6px); left: 12px; right: 12px; margin: 0; text-align: center; font-size: 0.7812rem; color: var(--muted); }
+/* «Չգտնվեց» նշումը՝ անթափանց ֆոնով, որ էջը ոլորելիս տեքստի վրա չխառնվի։ */
+.hs-note {
+  position: absolute; top: calc(100% + 6px); left: 12px; right: 12px; margin: 0; padding: 6px 10px;
+  border: 1px solid var(--edge); border-radius: var(--radius-control); background: var(--sheet-bg);
+  box-shadow: 0 6px 18px rgb(20 8 24 / 16%); text-align: center; font-size: 0.7812rem; color: var(--muted);
+}
 /* Բացված որոնման տակ «Հետ» հղումը թաքնվում է։ */
 :has(> .header-search) > a { transition: opacity 200ms ease; }
 :has(> .header-search.is-open) > a { opacity: 0; pointer-events: none; }
@@ -790,7 +795,7 @@ a[data-found="current"] { outline-color: rgb(240 211 151 / 95%); box-shadow: 0 0
 .no-scrollbar::-webkit-scrollbar { display: none; }
 /* A section's find bar rises in softly and steps aside while the menu is open. */
 .find-bar { animation: find-bar-in 360ms cubic-bezier(.2, .9, .3, 1) backwards; transition: opacity .25s ease, translate .25s ease; }
-@keyframes find-bar-in { from { opacity: 0; translate: 0 14px; scale: .98; } to { opacity: 1; translate: 0 0; scale: 1; } }
+@keyframes find-bar-in { from { translate: 0 24px; scale: .98; } }
 body:has(nav[aria-modal="true"]) .find-bar { opacity: 0; translate: 0 12px; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .find-bar { animation: none; } }
 
@@ -932,7 +937,7 @@ html[data-motion="reduced"] .sunday-letter, html[data-motion="reduced"] .sunday-
 }
 /* Նշումների հուշումը իջնում է վերևից։ */
 .highlight-toast { animation: highlight-toast-in 320ms cubic-bezier(.2, .8, .2, 1); }
-@keyframes highlight-toast-in { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
+@keyframes highlight-toast-in { from { transform: translateY(-72px); } }
 /* Պատուհանը «դուրս է գալիս» նախադասության վերջից (transform-origin՝ սլաքի կետը) և հետ է «մտնում» այնտեղ։ */
 /* Նշելու պատուհանը բացվում է բառարանի քարտի պես. միայն opacity/transform (առանց blur-ի, որը ամեն
    կադրում վերանկարում էր ստվերով պատուհանը և թույլ հեռախոսներում կտրտում էր)։ */
@@ -1156,11 +1161,7 @@ html[data-offline] a[data-offline-missing] { opacity: .45; filter: grayscale(.6)
   min-height: 62px;
   padding: 8px 8px 10px 14px;
   overflow: hidden;
-  border: 1px solid var(--edge);
   border-radius: var(--radius-card);
-  /* Թափանցիկ չէ, որ հետևի տեքստը չխանգարի (blur կայքում չի օգտագործվում)։ */
-  background: linear-gradient(180deg, rgb(217 181 111 / 12%), rgb(217 181 111 / 4%)), var(--page-bg);
-  box-shadow: 0 -6px 24px rgb(0 0 0 / 22%), var(--card-shadow);
   animation: audio-dock-in 260ms ease-out;
 }
 @media (min-width: 960px) {
@@ -1170,7 +1171,7 @@ html[data-offline] a[data-offline-missing] { opacity: .45; filter: grayscale(.6)
     width: 440px;
   }
 }
-@keyframes audio-dock-in { from { opacity: 0; translate: 0 12px; } }
+@keyframes audio-dock-in { from { translate: 0 24px; } }
 body[data-audio-dock] main { padding-bottom: 84px; }
 .audio-dock-title {
   display: grid;
@@ -1199,7 +1200,7 @@ body[data-audio-dock] main { padding-bottom: 84px; }
 .audio-dock-button:hover { background: rgb(217 181 111 / 14%); }
 .audio-dock-main { width: 42px; height: 42px; border: 1px solid rgb(217 181 111 / 45%); background: rgb(217 181 111 / 12%); }
 .audio-dock-progress { position: absolute; left: 14px; right: 14px; bottom: 5px; height: 2px; border-radius: 2px; background: rgb(217 181 111 / 18%); }
-.audio-dock-progress > span { display: block; height: 100%; border-radius: inherit; background: var(--gold); transition: width 250ms linear; }
+.audio-dock-progress > span { display: block; height: 100%; border-radius: inherit; background: var(--gold); }
 
 /* Երեք ոսկեգույն գիծ՝ «լսում/դիտում եք» (կանգնածի դեպքում և «Նվազեցնել շարժումները»-ի դեպքում՝ անշարժ)։ */
 .now-bars { display: inline-flex; flex: none; align-items: flex-end; gap: 2px; width: 14px; height: 14px; color: var(--gold); }
@@ -1207,6 +1208,10 @@ body[data-audio-dock] main { padding-bottom: 84px; }
 .now-bars > i:nth-child(2) { animation-delay: -300ms; }
 .now-bars > i:nth-child(3) { animation-delay: -600ms; }
 .now-bars[data-paused] > i { animation-play-state: paused; }
+/* Ապակու մեջ գծիկները քայլերով են շարժվում, այլապես մշուշը ամեն կադր նորից կհաշվվեր */
+.audio-dock .now-bars > i { animation-timing-function: steps(4); }
+.audio-dock .now-bars > i:nth-child(2) { animation-delay: -337.5ms; }
+.audio-dock .now-bars > i:nth-child(3) { animation-delay: -675ms; }
 @keyframes now-bar { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
 @media (prefers-reduced-motion: reduce) { .now-bars > i { animation: none; transform: scaleY(0.7); } }
 

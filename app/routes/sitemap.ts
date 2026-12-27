@@ -42,6 +42,7 @@ export async function loader() {
       entry("/mer-masin", null, "0.3"),
       entry("/kap", null, "0.3"),
       entry("/ognutyun", null, "0.4"),
+      entry("/liturgy", null, "0.6"),
       entry("/privacy", null, "0.2"),
       "</urlset>",
     ].join("\n");

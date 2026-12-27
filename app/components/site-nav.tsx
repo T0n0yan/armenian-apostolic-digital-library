@@ -5,11 +5,9 @@ import { PRIVATE_CHAT_OPEN } from "../utils/private-chat";
 import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Form, NavLink, useLocation, useRouteLoaderData } from "react-router";
 
-import ArmenianEternity from "../assets/armenian-eternity.svg";
-import CrownWreath from "../assets/crown-olive-wreath.webp";
-import CrownWreathSmall from "../assets/crown-olive-wreath-112.webp";
 import type { loader as rootLoader } from "../root";
 import { CategoryIcon } from "./category-icon";
+import { MenuButton } from "./menu-button";
 import { EtiquetteIcon, PlacesIcon } from "./topic-icons";
 import { SectionTile } from "./section-tile";
 import { placesPosition } from "../utils/section-order";
@@ -25,7 +23,9 @@ import { preloadArt } from "./art-image";
 // Սերվերում useLayoutEffect չկա (glossary-layer.tsx-ի նման)։
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
-type SiteNavProps = { showAdminLink?: boolean };
+type SiteNavProps = {
+  showAdminLink?: boolean;
+};
 
 /** Երբ է վերջին անգամ բերվել բաժնի տվյալը. բրաուզերը այն պահում է 30 վրկ (`workers/app.ts`, `forClient`)։ */
 const warmedAt = new Map<string, number>();
@@ -245,17 +245,16 @@ export const SiteNav = memo(function SiteNav({ showAdminLink = false }: SiteNavP
             ) : null}
 
             <section className="grid gap-2 border-t border-edge pt-3" aria-label="Կարգավորումներ և օգնություն">
-              {/* Վերնագիրը և նամակների կոճակը մեկ տողում (նամակները՝ միայն երկու կողմին, root-ը ուրիշներին null է տալիս)։ */}
-              <div className="flex min-h-7 items-center justify-between">
-                <h2 className="m-0 px-2 text-sm font-semibold tracking-normal text-gold">Կարգավորումներ</h2>
-                {/* Չատը փակ է (PRIVATE_CHAT_OPEN), կոճակը թաքցված է։ */}
-                {rootData?.privateChat && PRIVATE_CHAT_OPEN ? (
+              {/* «Կարգավորումներ» վերնագիրը հանված է (տիրոջ որոշում, 2026-12-15), սալիկները մնում են։
+                  Նամակների կոճակը՝ միայն երկու կողմին (root-ը ուրիշներին null է տալիս). չատը փակ է (PRIVATE_CHAT_OPEN)։ */}
+              {rootData?.privateChat && PRIVATE_CHAT_OPEN ? (
+                <div className="flex min-h-7 items-center justify-end">
                   <NavLink className="relative mr-1 grid size-7 place-items-center rounded-full text-faint no-underline hover:text-gold-bright" to="/namak" aria-label="Նամակներ" title="Նամակներ" tabIndex={isOpen ? 0 : -1} onClick={() => setIsOpen(false)}>
                     <Mail aria-hidden="true" size={15} />
                     {chatUnread > 0 ? <span className="absolute right-0.5 top-0.5 size-2 rounded-full bg-gold-bright" /> : null}
                   </NavLink>
-                ) : null}
-              </div>
+                </div>
+              ) : null}
               {/* Միայն պատկերակներ (անունը՝ title-ում և էկրանի ընթերցողի համար), նույն ոճով (տիրոջ որոշում, 2026-12-15)։ */}
               <ul className={`m-0 grid list-none gap-1.5 p-0 ${canInstall ? "grid-cols-3" : "grid-cols-2"}`}>
                 <li>
@@ -315,23 +314,11 @@ export const SiteNav = memo(function SiteNav({ showAdminLink = false }: SiteNavP
 
         {/* Զանգը թաքնված է նաև փակվելու ընթացքում. առաջ անմիջապես հայտնվում էր ու մենյուն վեր էր հրում։ */}
         <ReminderIndicator hidden={isOpen || closing} onOpen={() => setRemindersOpen(true)} />
-        <button
-          ref={triggerRef}
-          className={`relative grid size-[62px] cursor-pointer place-items-center paper-fab rounded-full p-0 outline-none transition-transform duration-200 focus-visible:ring-4 focus-visible:ring-[rgb(217_181_111/26%)] active:scale-95 pointer-events-auto hover:-translate-y-0.5`}
-          type="button"
-          aria-label={isOpen ? "Փակել մենյուն" : "Բացել մենյուն"}
-          aria-expanded={isOpen}
-          onClick={() => setIsOpen((open) => !open)}
-        >
-          {/* Պսակը պտտվում է միայն մենյուն բացելիս/փակելիս. առաջ անընդհատ էր պտտվում, ու հեռախոսը ամեն էջում
-              վայրկյանում 60 անգամ նորից էր նկարում էկրանը, նույնիսկ երբ ոչինչ չէր կատարվում (տաքանում և դանդաղում էր)։ */}
-          <img className={`pointer-events-none absolute size-[56px] object-contain opacity-90 transition-transform duration-700 ease-out ${isOpen ? "rotate-[120deg]" : ""}`} src={CrownWreathSmall} srcSet={`${CrownWreathSmall} 112w, ${CrownWreath} 168w`} sizes="56px" fetchPriority="low" width={168} height={168} alt="" aria-hidden="true" />
-          <span className="gold-mark pointer-events-none relative size-[25px]" style={{ "--mark": `url(${ArmenianEternity})` } as React.CSSProperties} aria-hidden="true" />
-          {/* Փոքր կետ՝ անձնական չատում չկարդացված կա (միայն երկու կողմին)։ */}
-          {chatUnread > 0 && !isOpen ? <span className="pointer-events-none absolute right-2.5 top-2.5 size-2.5 rounded-full bg-gold-bright" aria-hidden="true" /> : null}
-        </button>
+        <MenuButton ref={triggerRef} open={isOpen} unread={chatUnread > 0} onClick={() => setIsOpen((open) => !open)} />
       </nav>
       <ReminderSheet open={remindersOpen} onClose={() => setRemindersOpen(false)} />
     </>
   );
 });
+
+// Ինչ է անում այս ֆայլը. կայքի լողացող մենյուն (գլխավոր էջեր, բաժիններ, լույս և տառեր, օգնություն, կառավարում, մուտք և ելք). կանչում են բոլոր էջերը։
