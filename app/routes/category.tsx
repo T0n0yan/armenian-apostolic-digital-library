@@ -607,7 +607,7 @@ export default function Category({ loaderData }: Route.ComponentProps) {
         // A quiet bar at the bottom: it rises in, stays one tap away however far the page scrolls,
         // steps through the matches, and opens the match when tapped. It hides while the menu is open.
         return (
-          <div className="find-bar water-glass text-ink fixed inset-x-3 bottom-[calc(var(--tg-inset-bottom,0px)+86px)] z-40 mx-auto flex max-w-[520px] items-center gap-1.5 overflow-hidden rounded-card py-2 pr-2 pl-3" role="status" aria-live="polite">
+          <div className="find-bar card-bar text-ink fixed inset-x-3 bottom-[calc(var(--tg-inset-bottom,0px)+86px)] z-40 mx-auto flex max-w-[520px] items-center gap-1.5 overflow-hidden rounded-card py-2 pr-2 pl-3" role="status" aria-live="polite">
             {finding ? (
               <span className="flex min-w-0 flex-1 items-center gap-2 py-1.5 text-[13px] text-muted"><LoaderCircle className="animate-search-spin shrink-0 text-gold" aria-hidden="true" size={15} /> Փնտրում եմ այս բաժնում…</span>
             ) : target ? (
@@ -718,3 +718,5 @@ export default function Category({ loaderData }: Route.ComponentProps) {
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   return <RouteErrorPage error={error} notFoundTitle="Բաժինը չի գտնվել" />;
 }
+
+// Ինչ է անում այս ֆայլը. բաժնի էջը (ցուցակ, ընթերցում, գտածների գոտի)՝ տվյալների բեռնումն ու տեսքը։
