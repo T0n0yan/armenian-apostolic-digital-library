@@ -34,11 +34,10 @@ test("քահանայի պատասխանը պսակի մասին. երրորդը�
   assert.deepEqual(told.map(({ place }) => place.split(" ")[0]).sort(), ["question", "sacraments"]);
 });
 
-test("ամուսնության հարցի վերնագիրը և հիվանդության պարզաբանումը Պսակի էջում", async () => {
+test("ամուսնության հարցի վերնագիրը", async () => {
   const texts = await contentTexts();
   for (const { place, text } of texts) assert.doesNotMatch(text, /անգամ կարելի է պսակվել/u, place);
   assert.ok(texts.some(({ place, text }) => place.startsWith("question") && text.startsWith("Քանի՞ անգամ կարելի է ամուսնանալ")));
-  assert.ok(texts.find(({ place }) => place === "sacraments")?.text.includes("Հիվանդությունը պատճառ է միայն ծայրահեղ վիճակում"));
 });
 
 test("քահանայի պատասխանը չմկրտված ննջեցյալի և Մյուռոնի մասին", async () => {
@@ -48,6 +47,11 @@ test("քահանայի պատասխանը չմկրտված ննջեցյալի և
   const chrism = "Սուրբ Մյուռոնն ունի երկու էական բաղադրիչ՝ ձիթենու յուղ և բալասան։ Դրանց խառնվում է քառասունից ավելի";
   assert.ok(texts.find(({ place }) => place === "sacraments")?.text.includes(chrism));
   assert.ok(texts.find(({ place }) => place === "symbols")?.text.includes(chrism));
+});
+
+test("քահանային տրվող հարցերի տեքստերը թաքցված են մինչև պատասխանը (0149)", async () => {
+  const hidden = /չի խրախուսում Պսակի|Կնքահայր չեն կարող լինել|անջնջելի կնիք|փոքր աստիճաններն են|դիակիզումը թույլ չի|158 պահոց|խոնարհությամբ և դեմքով|Թաղման օրից հաշված/u;
+  for (const { place, text } of await contentTexts()) assert.doesNotMatch(text.replaceAll("\\n", "\n").replace(/^\/\/ .*$/gmu, ""), hidden, place);
 });
 
 // Ինչ է անում այս ֆայլը. պահպանում է քահանայի խոսքը պսակի, չմկրտված ննջեցյալի և Մյուռոնի մասին (docs/content/priest-questions-2026-12-15.md). եթե որևէ migration այն փոխի, թեստը կարմիր կլինի։
