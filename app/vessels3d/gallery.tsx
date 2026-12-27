@@ -39,6 +39,7 @@ export function VesselsGallery({ edits }: { edits?: TextEdits }) {
   const [spin, setSpin] = useState(true);
   const [lidOpen, setLidOpen] = useState(true);
   const cardRef = useRef<HTMLDivElement>(null);
+  const stripRef = useRef<HTMLDivElement>(null);
   const hostRef = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<VesselViewer | null>(null);
   const group = groups.find((item) => item.key === groupKey) ?? groups[0];
@@ -62,6 +63,14 @@ export function VesselsGallery({ edits }: { edits?: TextEdits }) {
     setId(target);
     cardRef.current?.scrollIntoView({ block: "center" });
   }, [hash, search, key]);
+
+  // Ընտրվածը միշտ երևում է տակի շարքում, մեջտեղում (եկեղեցու ներսից, հղումից կամ սլաքով եկած առարկան էլ)
+  useEffect(() => {
+    const strip = stripRef.current, tile = strip?.querySelector("[aria-selected='true']");
+    if (!strip || !tile) return;
+    const box = strip.getBoundingClientRect(), own = tile.getBoundingClientRect();
+    strip.scrollBy({ left: own.left + own.width / 2 - box.left - box.width / 2, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }, [groupKey]);
 
   useEffect(() => {
     let cancelled = false;
@@ -145,7 +154,7 @@ export function VesselsGallery({ edits }: { edits?: TextEdits }) {
         </div>
       ) : null}
 
-      <div className="vessel-thumbs flex gap-2 overflow-x-auto px-0.5 pt-1 pb-2" role="tablist" aria-label="Ընտրել առարկան">
+      <div ref={stripRef} className="vessel-thumbs flex gap-2 overflow-x-auto px-0.5 pt-1 pb-2" role="tablist" aria-label="Ընտրել առարկան">
         {groups.map((item) => (
           <button key={item.key} type="button" role="tab" aria-selected={item.key === groupKey} onClick={() => pick(item.key)}
             className={`paper-card grid w-[116px] shrink-0 cursor-pointer justify-items-center gap-1 rounded-button p-1.5 ${item.key === groupKey ? "chip-on -translate-y-0.5 outline-2 -outline-offset-2 outline-gold/75" : ""}`}>
