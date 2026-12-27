@@ -1,0 +1,31 @@
+/* Գլխավորի շաբաթը. այսօրը օրացույցի թերթիկ է, կողքի օրերը՝ պարզ թվեր */
+.home-week { container-type: inline-size; width: 100%; max-width: 26rem; margin: 1rem auto 0; text-align: center; }
+.home-week-days { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) 4.25rem repeat(3, minmax(0, 1fr)); align-items: center; }
+.home-week button { display: grid; min-height: 3.5rem; align-content: center; justify-items: center; gap: .3rem; padding: 0; border: 0; border-radius: var(--radius-control); background: none; color: var(--ink); cursor: pointer; }
+.home-week small { color: var(--muted); font-size: clamp(.6875rem, 3.5cqi, .8125rem); line-height: 1.15; }
+.home-week b { padding: 0 .1rem .15rem; border-bottom: 1.5px solid transparent; font-family: var(--font-noto); font-size: 1.0625rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.home-week [data-feast] b { border-color: var(--gold); color: var(--gold-bright); }
+.home-week button[aria-pressed="true"]:not([data-today]) { background: color-mix(in srgb, var(--gold) 12%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 55%, transparent); }
+.home-week button:focus-visible, .home-week a:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+
+/* Թերթիկը երկու թեմայում էլ բաց թուղթ է, տակից երևում է հաջորդ էջի եզրը */
+.home-week button[data-today] { width: 3.5rem; min-height: 4.125rem; justify-self: center; align-content: start; gap: 0; border-radius: var(--radius-control); background: linear-gradient(180deg, #fffdf6, #f5e9cf); box-shadow: 0 0 0 1px rgb(150 108 42 / 45%), 0 3px 0 -1px #dcc594, 0 4px 0 -1px rgb(150 108 42 / 55%), 0 9px 18px rgb(20 8 24 / 28%); }
+.home-week [data-today] small { display: grid; width: 100%; height: 1.375rem; place-items: center; border-radius: var(--radius-control) var(--radius-control) 0 0; background: linear-gradient(135deg, #e2c27e, #b07d2e); color: #2a1708; font-size: .8125rem; font-weight: 700; }
+.home-week button[data-today] b { padding: 0; border: 0; color: #2a1708; font-size: 1.625rem; line-height: 2.6875rem; }
+
+.home-week p { margin: .5rem 0 0; }
+.home-week a { display: inline-grid; min-height: 2.75rem; align-content: center; padding: 0 .5rem; color: var(--gold-bright); font-family: var(--font-noto); font-size: 1.125rem; font-weight: 600; line-height: 1.4; text-decoration: none; text-wrap: balance; }
+.home-week a span + span { margin-top: .15rem; font-size: 1rem; }
+.home-week a[data-plain] { color: var(--muted); }
+
+@media (hover: hover) {
+  .home-week button:not([data-today], [aria-pressed="true"]):hover { background: rgb(217 181 111 / 10%); }
+  .home-week a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; }
+}
+/* Շատ մեծ տառաչափ նեղ հեռախոսում. ծայրի երկու օրը թաքնվում են, որ թվերը չկպչեն */
+@container (max-width: 15rem) {
+  .home-week-days { grid-template-columns: repeat(2, minmax(0, 1fr)) 4.25rem repeat(2, minmax(0, 1fr)); }
+  .home-week-days > :is(:first-child, :last-child) { display: none; }
+}
+
+/* Ինչ է անում այս ֆայլը. գլխավոր էջի շաբաթվա օրերի տեսքը. կանչում է home-week.tsx-ը։ */
