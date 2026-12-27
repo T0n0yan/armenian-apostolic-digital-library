@@ -38,6 +38,7 @@ export function markSectionSeen(pathname: string) {
   const fresh = sectionsOf(pathname.replace(/\/+$/, "")).filter((path) => isNewSection(path));
   if (!fresh.length) return;
   for (const path of fresh) seen.add(path);
+  if (seen.has("/church") && typeof document !== "undefined") delete document.documentElement.dataset.churchNew;
   try { localStorage.setItem(KEY, JSON.stringify([...seen])); } catch { /* պահեստը փակ է */ }
   for (const listener of listeners) listener();
 }

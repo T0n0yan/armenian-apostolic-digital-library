@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { BOOT_SCRIPT } from "../app/utils/boot-script";
 import { isNewSection, markSectionSeen, NEW_SECTIONS, sectionsOf } from "../app/utils/new-sections";
 
 const day = new Date(2026, 11, 28);
@@ -23,4 +24,10 @@ test("opening a section removes its badge, not the others", () => {
   assert.equal(isNewSection("/church", day), false);
   assert.equal(isNewSection("/church/symbols", day), true);
   assert.equal(isNewSection("/liturgy", day), true);
+});
+
+test("the boot script ends on the same day as the badge", () => {
+  assert.equal(NEW_SECTIONS["/church"], "2027-01-31");
+  assert.ok(BOOT_SCRIPT.includes("new Date() < new Date(2027, 1, 1)"));
+  assert.ok(BOOT_SCRIPT.includes('"library-new-seen"'));
 });

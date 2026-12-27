@@ -6,6 +6,7 @@ import {
   applyTextSize, applyThemePreference, readStoredTextSize, readStoredThemePreference,
   TEXT_SIZE_MAX, TEXT_SIZE_MIN, TEXT_SIZE_STORAGE_KEY, THEME_STORAGE_KEY, writeStorage, type ThemePreference,
 } from "../utils/theme";
+import "./water-card.css";
 import { readPreference, readSunPlace, saveSunPlace, setPreference, type Motion, type ReadingFont, type TitleSize, type Toggle } from "../utils/preferences";
 import { sunTimes } from "../../shared/theme";
 import { formatClock } from "../utils/armenian-date";
@@ -15,7 +16,7 @@ function Choice<T extends string>({ value, options, onChange, columns = 3 }: {
 }) {
   const index = options.findIndex((option) => option.value === value);
   return (
-    <div className="relative grid gap-1 rounded-card border border-edge bg-subtle p-1.5" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }} role="radiogroup">
+    <div className="choice-box"><div className={`choice relative grid gap-1 rounded-card border border-edge bg-subtle p-1.5 ${columns === 4 ? "is-four" : ""}`} style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }} role="radiogroup">
       {/* Ընտրվածի ֆոնը սահում է (ինչպես «Իմ անկյունը»-ի ներդիրները)։ */}
       {index >= 0 ? (
         <span aria-hidden="true" className="tab-glider pointer-events-none absolute top-1.5 bottom-1.5 left-1.5 rounded-button"
@@ -26,7 +27,7 @@ function Choice<T extends string>({ value, options, onChange, columns = 3 }: {
         return (
           <button
             key={option.value}
-            className={`relative z-[1] grid h-[58px] min-w-0 cursor-pointer justify-items-center content-center gap-1 rounded-button border-0 bg-transparent px-0 py-2 text-[0.6875rem] font-semibold outline-none transition-colors duration-300 focus-visible:ring-3 focus-visible:ring-[rgb(217_181_111/42%)] ${active ? "text-gold-bright" : "text-muted hover:text-ink"}`}
+            className={`relative z-[1] grid min-h-[58px] min-w-0 cursor-pointer justify-items-center content-center gap-1 rounded-button border-0 bg-transparent px-0 py-2 text-[0.6875rem] font-semibold outline-none transition-colors duration-300 focus-visible:ring-3 focus-visible:ring-[rgb(217_181_111/42%)] ${active ? "text-gold-bright" : "text-muted hover:text-ink"}`}
             type="button" role="radio" aria-checked={active} onClick={() => onChange(option.value)}
           >
             {option.sample ?? option.icon}
@@ -35,7 +36,7 @@ function Choice<T extends string>({ value, options, onChange, columns = 3 }: {
           </button>
         );
       })}
-    </div>
+    </div></div>
   );
 }
 
@@ -58,7 +59,7 @@ function Setting({ icon, title, hint, children }: { icon: ReactNode; title: stri
 function Switch({ checked, onChange, label }: { checked: boolean; onChange: (value: boolean) => void; label: string }) {
   const id = useId();
   return (
-    <button className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-control border border-edge bg-subtle px-3.5 text-left text-sm font-semibold text-ink" type="button" role="switch" aria-checked={checked} aria-labelledby={id} onClick={() => onChange(!checked)}>
+    <button className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-control border border-edge bg-subtle px-3.5 py-2 text-left text-sm leading-snug font-semibold text-ink" type="button" role="switch" aria-checked={checked} aria-labelledby={id} onClick={() => onChange(!checked)}>
       <span id={id}>{label}</span>
       <span aria-hidden="true" className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${checked ? "bg-[linear-gradient(135deg,#e2c27e,#b07d2e)]" : "bg-[rgb(120_100_80/30%)]"}`}>
         <span className={`absolute top-0.5 size-5 rounded-full bg-white shadow transition-[left] duration-200 ${checked ? "left-[22px]" : "left-0.5"}`} />
@@ -135,6 +136,13 @@ export function SettingsPanel() {
 
   return (
       <div className="grid gap-3">
+        {/* Առաջինը՝ տառաչափը. վահանակի վերևում է, որ շարժելիս սահիչը մատի տակից չփախչի */}
+        <Setting icon={<Type aria-hidden="true" size={18} />} title="Տառաչափ" hint={`${textSize} px`}>
+          <input className="w-full accent-[#b07d2e]" type="range" min={TEXT_SIZE_MIN} max={TEXT_SIZE_MAX} step={1} value={textSize} aria-label="Տառաչափ"
+            onChange={(event) => { const next = Number(event.target.value); setTextSize(next); writeStorage(TEXT_SIZE_STORAGE_KEY, String(next)); applyTextSize(next); }} />
+          <div className="flex justify-between text-faint"><span className="text-[0.75rem]">Աա</span><span className="text-[1.25rem]">Աա</span></div>
+        </Setting>
+
         <Setting icon={<SunMoon aria-hidden="true" size={18} />} title="Կայքի լուսավորություն" hint={
           // Բոլոր բացատրությունները նույն տեղում են (երևում է միայն ընտրվածը), որ բաժնի բարձրությունը
           // չփոխվի և թեման փոխելիս վահանակը չցատկի։
@@ -149,7 +157,7 @@ export function SettingsPanel() {
                       <LocateFixed aria-hidden="true" size={14} /> {hasSunPlace ? "Թարմացնել իմ վայրը" : "Օգտագործել իմ վայրը"}
                     </button>
                   </>
-                ) : option === "system" ? "Ինչպես Ձեր հեռախոսում (կամ Telegram-ում)" : "«Ըստ ժամի»՝ ցերեկը բաց, երեկոյից մուգ, ըստ արևածագի ու մայրամուտի"}
+                ) : option === "system" ? "Ինչպես Ձեր հեռախոսում (կամ Telegram-ում)" : option === "light" ? "Միշտ բաց" : "Միշտ մուգ"}
               </span>
             ))}
           </span>
@@ -170,12 +178,6 @@ export function SettingsPanel() {
             { value: "sans", label: "Պարզ", sample: <span className="font-sans text-[1.125rem] leading-none">Աա</span> },
           ]} />
           <p className={`m-0 rounded-control bg-subtle px-3.5 py-2.5 text-center text-ink ${font === "book" ? "font-book" : font === "serif" ? "font-noto" : "font-sans"}`} style={{ fontSize: textSize + 1, lineHeight: 1.7 }}>{sample}</p>
-        </Setting>
-
-        <Setting icon={<Type aria-hidden="true" size={18} />} title="Տառաչափ" hint={`${textSize} px`}>
-          <input className="w-full accent-[#b07d2e]" type="range" min={TEXT_SIZE_MIN} max={TEXT_SIZE_MAX} step={1} value={textSize} aria-label="Տառաչափ"
-            onChange={(event) => { const next = Number(event.target.value); setTextSize(next); writeStorage(TEXT_SIZE_STORAGE_KEY, String(next)); applyTextSize(next); }} />
-          <div className="flex justify-between text-faint"><span className="text-[0.75rem]">Աա</span><span className="text-[1.25rem]">Աա</span></div>
         </Setting>
 
         <Setting icon={<span className="font-noto text-[0.9375rem] font-bold">Ա</span>} title="Վերնագրերի չափ">
