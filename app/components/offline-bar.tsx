@@ -1,6 +1,7 @@
 import { WifiOff } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useLocation, useRevalidator } from "react-router";
+import "./card-bar.css";
 
 const PAGES_CACHE = /^pages-/u;
 
@@ -89,10 +90,12 @@ export function OfflineBar() {
   if (!offline && !notice) return null;
   return (
     <div className="pointer-events-none fixed inset-x-0 top-[calc(var(--tg-inset-top,0px)+8px)] z-[2050] flex justify-center px-3" role="status">
-      <div className="inline-flex max-w-md items-center gap-2 rounded-full border border-[rgb(217_181_111/45%)] bg-[var(--nav-surface)] px-3.5 py-1.5 font-sans text-[12.5px] font-semibold text-ink shadow-[0_6px_18px_rgb(20_8_24/22%)]">
+      <div className="inline-flex max-w-md items-center gap-2 rounded-full card-bar px-3.5 py-1.5 font-sans text-[12.5px] font-semibold text-ink">
         <WifiOff aria-hidden="true" size={15} className="shrink-0 text-gold-bright" />
         {notice ? "Այս էջը պահված չէ. կբացվի ինտերնետը վերադառնալիս" : "Ինտերնետ չկա · բաց են միայն պահված էջերը"}
       </div>
     </div>
   );
 }
+
+// Ինչ է անում այս ֆայլը. «Ինտերնետ չկա» հուշումը և պահված չեղած հղումների աղոտացումը. կանչում է root.tsx-ը։
