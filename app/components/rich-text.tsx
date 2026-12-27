@@ -30,7 +30,7 @@ export function RichText({ text }: { text: string }) {
  * The editor's field for that text: buttons put the marks in at the cursor (a heading, bold, a
  * bulleted or numbered list), and «Նախադիտում» shows it as readers will see it.
  */
-export function RichTextField({ name, defaultValue, className }: { name: string; defaultValue: string; className: string }) {
+export function RichTextField({ name, defaultValue, className, label }: { name: string; defaultValue: string; className: string; label?: string }) {
   const [value, setValue] = useState(defaultValue);
   const [preview, setPreview] = useState(false);
   const field = useRef<HTMLTextAreaElement>(null);
@@ -69,7 +69,7 @@ export function RichTextField({ name, defaultValue, className }: { name: string;
         <button type="button" className={`${tool} ml-auto ${preview ? "border-[rgb(217_181_111/60%)] text-gold-bright" : ""}`} aria-pressed={preview} onClick={() => setPreview(!preview)}>{preview ? "Խմբագրել" : "Նախադիտում"}</button>
       </div>
       {/* The field stays in the form (hidden while previewing) so «Պահել» always sends the text. */}
-      <textarea ref={field} className={`${className} ${preview ? "hidden" : ""}`} name={name} value={value} onChange={(event) => setValue(event.target.value)} rows={8} />
+      <textarea ref={field} aria-label={label} className={`${className} ${preview ? "hidden" : ""}`} name={name} value={value} onChange={(event) => setValue(event.target.value)} rows={8} />
       {preview ? <div className="rounded-button border border-edge bg-subtle p-3.5 text-[15px] leading-relaxed text-ink">{value.trim() ? <RichText text={value} /> : <span className="text-faint">Դատարկ է</span>}</div> : null}
     </div>
   );

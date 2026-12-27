@@ -368,6 +368,8 @@
 }
 .header-search.is-open .hs-field { opacity: 1; pointer-events: auto; transition: opacity 260ms ease 140ms; }
 .hs-field .search-go { width: 32px; height: 32px; }
+/* Բաց դաշտի շուրջ արդեն ոսկե օղակ կա. ներսի input-ը երկրորդ քառակուսի եզր չի ստանում։ */
+.hs-field input:focus-visible { outline: none; }
 /* Էջն իջնելիս բաց որոնումը կպչում է էկրանի վերևին, մինչև փակվի։ */
 .header-search.is-floating {
   position: fixed; top: calc(var(--tg-inset-top, 0px) + 10px); left: 12px; right: 12px;
@@ -377,7 +379,12 @@
 }
 @keyframes hs-drop { from { transform: translateY(-72px); } }
 @media (prefers-reduced-motion: reduce) { .header-search.is-floating { animation: none; } }
-.hs-note { position: absolute; top: calc(100% + 6px); left: 12px; right: 12px; margin: 0; text-align: center; font-size: 12.5px; color: var(--muted); }
+/* «Չգտնվեց» նշումը՝ անթափանց ֆոնով, որ էջը ոլորելիս տեքստի վրա չխառնվի։ */
+.hs-note {
+  position: absolute; top: calc(100% + 6px); left: 12px; right: 12px; margin: 0; padding: 6px 10px;
+  border: 1px solid var(--edge); border-radius: var(--radius-control); background: var(--sheet-bg);
+  box-shadow: 0 6px 18px rgb(20 8 24 / 16%); text-align: center; font-size: 12.5px; color: var(--muted);
+}
 /* Բացված որոնման տակ «Հետ» հղումը թաքնվում է։ */
 :has(> .header-search) > a { transition: opacity 200ms ease; }
 :has(> .header-search.is-open) > a { opacity: 0; pointer-events: none; }
