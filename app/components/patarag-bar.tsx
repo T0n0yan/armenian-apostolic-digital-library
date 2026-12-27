@@ -1,7 +1,7 @@
 import { ALargeSmall, History, ListOrdered, Pencil, Search } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import "./patarag.css";
-import "./water-glass.css";
+import "./card-bar.css";
 
 /** Էջն իջնելիս գոտին թաքնվում է (տեքստը չի ծածկում), բարձրանալիս կամ էջի սկզբում՝ երևում։ */
 function useShownOnScrollUp() {
@@ -35,7 +35,7 @@ export function PataragBar({ onContents, onSearch, onLook, editor }: Props) {
     <button type="button" onClick={onClick} aria-label={extra.full} title={extra.full} aria-pressed={extra.pressed}>{icon}<span>{label}</span></button>
   );
   return (
-    <nav className="patarag-bar water-glass" aria-label="Պատարագամատույցի գործիքներ" data-hidden={shown ? undefined : ""} data-editor={editor ? "" : undefined}>
+    <nav className="patarag-bar card-bar" aria-label="Պատարագամատույցի գործիքներ" data-hidden={shown ? undefined : ""} data-editor={editor ? "" : undefined}>
       {button("Մասերը", <ListOrdered aria-hidden="true" size={18} />, onContents)}
       {button("Որոնել", <Search aria-hidden="true" size={18} />, onSearch)}
       {button("Տեսքը", <ALargeSmall aria-hidden="true" size={21} />, onLook, { full: "Տեսքը. լեզու, տառաչափ, էկրան" })}
@@ -46,4 +46,4 @@ export function PataragBar({ onContents, onSearch, onLook, editor }: Props) {
 }
 
 // Ինչ է անում այս ֆայլը. Պատարագամատույցի (/liturgy) ներքևի գործիքագոտին՝ Մասերը, Որոնել, Տեսքը, խմբագրին՝ Խմբագրել և Պատմություն։
-// Ձևը՝ patarag.css, ապակին՝ water-glass.css։ Կանչում է app/routes/patarag.tsx-ը։
+// Ձևը՝ patarag.css, քարտի տեսքը՝ card-bar.css։ Կանչում է app/routes/patarag.tsx-ը։
