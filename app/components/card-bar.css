@@ -3,7 +3,7 @@
 :root {
   --bar: linear-gradient(var(--card-bg) 0 0), var(--page-bg);
   --bar-hover: linear-gradient(var(--card-bg-hover) 0 0), var(--page-bg);
-  --bar-edge: inset 0 0 0 .5px var(--card-edge), var(--soft-shadow);
+  --bar-edge: inset 0 0 0 1px var(--card-edge), var(--soft-shadow);
 }
 .card-bar { border: 0; background: var(--bar); box-shadow: var(--bar-edge); }
 
