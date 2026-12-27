@@ -16,6 +16,7 @@ export const CHURCH_PLACES: Readonly<Record<string, ChurchPlace>> = {
   mastara: { latitude: 40.4518, longitude: 43.884, faces: 89 },
   zvartnots: { latitude: 40.1603, longitude: 44.3366, faces: 90 },
   lusavorich: { latitude: 40.1721, longitude: 44.5169, faces: 90 },
+  tegher: { latitude: 40.3453, longitude: 44.2399, faces: 91 },
 };
 
 /** Բոլոր եկեղեցիների մոտ ժամը նույնն է (UTC+4)։ */
