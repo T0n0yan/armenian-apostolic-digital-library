@@ -1,4 +1,5 @@
 import { BOOT_SCRIPT } from "./utils/boot-script";
+import { markSectionSeen } from "./utils/new-sections";
 import {env} from "cloudflare:workers";
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
@@ -326,6 +327,8 @@ export default function App({ loaderData }: Route.ComponentProps) {
   // Անկյան տեսանյութին սեղմելիս՝ նրա էջը (video-dock.ts). նոր էջում նվագողի քարտը նշվում և երևում է։
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  // «Նոր» նշանը կորում է, երբ մարդը բացել է բաժինը (utils/new-sections.ts)։
+  useEffect(() => { markSectionSeen(pathname); }, [pathname]);
   useEffect(() => {
     const onNavigate = (event: Event) => {
       const href = (event as CustomEvent<string>).detail;

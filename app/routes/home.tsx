@@ -11,6 +11,7 @@ import { PageShell } from "../components/page-layout";
 import {SiteNav} from "../components/site-nav";
 import {DailyVerseCard} from "../components/daily-verse";
 import {HomeTitle} from "../components/home-title";
+import {NewBadge} from "../components/new-badge";
 import {SearchSuggestions} from "../components/search-suggestions";
 import type {CategorySummary} from "../data/categories.server";
 import {listActiveCategories} from "../data/categories.server";
@@ -113,7 +114,7 @@ function SiteSectionCard({to, title, note, icon, index}: { to: string; title: st
                 {icon}
             </span>
             <span className="relative z-1 grid min-w-0 flex-1 gap-0.5">
-                <strong className="font-noto text-[1rem] leading-[1.375rem] font-semibold min-[960px]:text-[1.0625rem] min-[960px]:leading-[1.4375rem]">{title}</strong>
+                <span className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1"><strong className="font-noto text-[1rem] leading-[1.375rem] font-semibold min-[960px]:text-[1.0625rem] min-[960px]:leading-[1.4375rem]">{title}</strong><NewBadge path={to}/></span>
                 <span className="text-[0.7812rem] text-faint">{note}</span>
             </span>
             <span className="relative z-1 mr-2 text-gold" aria-hidden="true">
@@ -129,10 +130,11 @@ const CategoryGrid = memo(function CategoryGrid({categories, places}: { categori
     const after = Math.max(kinds.indexOf("category_prayers"), kinds.indexOf("category_psalms"));
     const at = after < 0 ? categories.length : after + 1;
     return (<ol className="m-0 grid list-none gap-2.5 p-0 min-[560px]:grid-cols-2 min-[960px]:grid-cols-3">
-        {categories.slice(0, at).map((category, index) => (<CategoryCard key={category.id} category={category} index={index}/>))}
-        <SiteSectionCard to="/places" title="Սրբավայրեր" note={places ? `${places} սրբավայր քարտեզում` : "Եկեղեցիներ և վանքեր քարտեզում"} icon={<PlacesIcon size={24}/>} index={at}/>
-        {categories.slice(at).map((category, index) => (<CategoryCard key={category.id} category={category} index={at + 1 + index}/>))}
-        <SiteSectionCard to="/church" title="Կարգեր և վարքեր" note="Արարողություններ, խորհուրդներ, վարվելակարգ" icon={<EtiquetteIcon size={24}/>} index={categories.length + 1}/>
+        {/* Առաջինը՝ նոր բաժինը (տիրոջ որոշում, 2026-12-27) */}
+        <SiteSectionCard to="/church" title="Կարգեր և վարքեր" note="Արարողություններ, խորհուրդներ, վարվելակարգ" icon={<EtiquetteIcon size={24}/>} index={0}/>
+        {categories.slice(0, at).map((category, index) => (<CategoryCard key={category.id} category={category} index={index + 1}/>))}
+        <SiteSectionCard to="/places" title="Սրբավայրեր" note={places ? `${places} սրբավայր քարտեզում` : "Եկեղեցիներ և վանքեր քարտեզում"} icon={<PlacesIcon size={24}/>} index={at + 1}/>
+        {categories.slice(at).map((category, index) => (<CategoryCard key={category.id} category={category} index={at + 2 + index}/>))}
     </ol>);
 });
 
