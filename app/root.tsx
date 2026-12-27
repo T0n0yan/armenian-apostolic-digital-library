@@ -47,6 +47,7 @@ import { AudioDockBar } from "./components/audio-dock-bar";
 import "./app.css";
 import "./trchnatar-faces.css";
 import { warmTrchnatar } from "./utils/trchnatar";
+import { ensureArmenianFont } from "./utils/armenian-font";
 
 // Այս շերտերը էջի առաջին պատկերին պետք չեն. բեռնվում են առանձին ֆայլով, երբ բրաուզերը ազատ է
 // (հին հեռախոսներում էջը ավելի շուտ է բացվում)։
@@ -283,7 +284,8 @@ export default function App({ loaderData }: Route.ComponentProps) {
   const [introHere] = useState(useLocation().pathname === "/");
   const idle = useIdleReady();
   // Ազատ պահին՝ թռչնատառի բոլոր տառերը, որ ցանկացած էջում զարդատառը հայտնվի միանգամից։
-  useEffect(() => { if (idle) warmTrchnatar(); }, [idle]);
+  useEffect(() => (idle ? warmTrchnatar() : undefined), [idle]);
+  useEffect(ensureArmenianFont, []);
   // Guests have no reminders: don't ask the server for them (set before children's effects run).
   setRemindersEnabled(Boolean(loaderData.signedIn), loaderData.navigationCacheScope);
   // Մուտք չգործածի մոտ այս սարքում անձնական ոչինչ չի մնում (վերջին կարդացածը, սմայլիկները…)։
