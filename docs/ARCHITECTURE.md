@@ -379,6 +379,9 @@ Sitemap-ը բաց է թողնում բաժնի ներածական գրառում
 
 **IndexNow**. նոր էջերը Bing-ին, Yandex-ին և մյուսներին հայտնվում են ավտոմատ (`indexnow.yml`)։ Google-ը IndexNow չի ընդունում, նա կարդում է Search Console-ում ավելացված sitemap-ը։ Staging-ը չի ինդեքսավորվում (`X-Robots-Tag: noindex`, `workers/app.ts`)։
 
+**Էջի լայնությունը** բոլոր էջերում նույնն է (`PageShell`, `app/components/page-layout.tsx`, մինչև 1180px). երկար տեքստի տողը
+պահում է `app/text-column.css`-ը։ Կանոնը՝ `docs/DESIGN.md` «Էջի լայնությունը»։
+
 ## 6. Մուտք և հաշիվներ
 
 ```mermaid

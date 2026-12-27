@@ -81,7 +81,7 @@ export default function AdminLinks({ loaderData }: Route.ComponentProps) {
   const problems = loaderData.domains.filter((row) => row.problem && row.problem !== "unapproved").length;
   const cleanNew = loaderData.domains.filter((row) => row.problem === "unapproved").length;
   return (
-    <PageShell width="admin">
+    <PageShell>
       <SiteNav />
       <PageHeader backTo="/admin/usage" backLabel="Կայքի վիճակը" title="Արտաքին հղումներ" />
       <div className="my-4 grid gap-3">
@@ -141,3 +141,5 @@ export default function AdminLinks({ loaderData }: Route.ComponentProps) {
     </PageShell>
   );
 }
+
+// Ինչ է անում այս ֆայլը. ադմինի /admin/links էջը՝ արտաքին հղումների ստուգման արդյունքը։

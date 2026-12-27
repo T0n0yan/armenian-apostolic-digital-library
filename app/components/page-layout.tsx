@@ -6,9 +6,7 @@ import {paperPanel} from "./ui-styles";
 import {PageFind} from "./page-find";
 import { preloadTrchnatar } from "../utils/trchnatar";
 
-type PageShellProps = {
-    children: ReactNode; width?: "admin" | "content" | "library";
-};
+type PageShellProps = { children: ReactNode };
 type PageHeaderProps = {
     backLabel?: ReactNode;
     backTo?: string;
@@ -58,11 +56,10 @@ export function RouteErrorState({
     </EmptyState>);
 }
 
-export function PageShell({children, width = "content"}: PageShellProps) {
-    const maxWidth = width === "library" ? "max-w-[1180px]" : width === "admin" ? "max-w-[1160px]" : "max-w-[940px]";
-
+/** Բոլոր էջերի սյունակը նույնն է (1180px, կողքերից 14 / 24 / 32px), որ էջից էջ անցնելիս ոչինչ չտեղաշարժվի (docs/DESIGN.md)։ */
+export function PageShell({children}: PageShellProps) {
     return (<main
-        className={`relative mx-auto flex min-h-svh w-full flex-col ${maxWidth} pt-[calc(var(--tg-inset-top,0px)+12px)] pr-[calc(var(--tg-inset-right,0px)+14px)] pb-[calc(var(--tg-inset-bottom,0px)+88px)] pl-[calc(var(--tg-inset-left,0px)+14px)] min-[560px]:pt-[calc(var(--tg-inset-top,0px)+20px)] min-[560px]:pr-[calc(var(--tg-inset-right,0px)+24px)] min-[560px]:pb-[calc(var(--tg-inset-bottom,0px)+28px)] min-[560px]:pl-[calc(var(--tg-inset-left,0px)+24px)] min-[960px]:pr-[calc(var(--tg-inset-right,0px)+32px)] min-[960px]:pb-[calc(var(--tg-inset-bottom,0px)+28px)] min-[960px]:pl-[calc(var(--tg-inset-left,0px)+32px)] min-[1440px]:pt-[calc(var(--tg-inset-top,0px)+26px)]`}
+        className="relative mx-auto flex min-h-svh w-full flex-col max-w-[1180px] pt-[calc(var(--tg-inset-top,0px)+12px)] pr-[calc(var(--tg-inset-right,0px)+14px)] pb-[calc(var(--tg-inset-bottom,0px)+88px)] pl-[calc(var(--tg-inset-left,0px)+14px)] min-[560px]:pt-[calc(var(--tg-inset-top,0px)+20px)] min-[560px]:pr-[calc(var(--tg-inset-right,0px)+24px)] min-[560px]:pb-[calc(var(--tg-inset-bottom,0px)+28px)] min-[560px]:pl-[calc(var(--tg-inset-left,0px)+24px)] min-[960px]:pr-[calc(var(--tg-inset-right,0px)+32px)] min-[960px]:pb-[calc(var(--tg-inset-bottom,0px)+28px)] min-[960px]:pl-[calc(var(--tg-inset-left,0px)+32px)] min-[1440px]:pt-[calc(var(--tg-inset-top,0px)+26px)]"
     >
         {children}
         {/* A quiet line at the very bottom of the page, however short the content: it should not draw the eye. */}
@@ -168,13 +165,10 @@ function HeaderBar({action, backLabel, backTo, children, description, eyebrow, h
             justify-center
             text-center
             rounded-control
-            px-[2px]
             py-[5px]
             min-[560px]:gap-2
-            min-[560px]:px-[6px]
             min-[560px]:pt-[24px]
             min-[560px]:pb-[20px]
-            min-[960px]:px-[10px]
             min-[960px]:pt-[30px]
             min-[960px]:pb-[24px]
             min-[1440px]:pt-[34px]
@@ -207,3 +201,6 @@ function HeaderBar({action, backLabel, backTo, children, description, eyebrow, h
         {children}
     </header>);
 }
+
+// Ինչ է անում այս ֆայլը. էջի ընդհանուր շրջանակը (PageShell՝ լայնություն, հեռավորություններ, ներքևի ստորագիր), վերնագիրը «← Հետ»-ով
+// և որոնման կոճակը։ Կանչում են գրեթե բոլոր էջերը (app/routes/*)։
