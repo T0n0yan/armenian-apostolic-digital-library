@@ -26,6 +26,8 @@ test("պահքի օրեր", () => {
   assert.equal(fastOn("2026-05-15"), "Ուրբաթ");             // Համբարձումից հետո, մինչև Հոգեգալուստ՝ պահք (տիրոջ որոշում, 2026-12-27)
   assert.equal(fastOn("2026-05-20"), "Չորեքշաբթի");
   assert.equal(fastOn("2026-06-03"), "Չորեքշաբթի");         // Հոգեգալուստից հետո
+  for (const day of ["2026-08-19", "2026-08-21"]) assert.equal(fastOn(day), null, day); // Վերափոխման ինը օրը՝ մինչև տիրոջ պատասխանը
+  assert.equal(fastOn("2026-08-26"), "Չորեքշաբթի");
   assert.equal(fastOn("2026-01-09"), null);                 // Ծննդից հետո ութ օր
   assert.equal(fastOn("2026-01-03"), "Սուրբ Ծննդյան պահք");
   assert.ok(fastPeriods(2026).every((period) => period.from <= period.to));
