@@ -1,0 +1,51 @@
+/* «Եկեղեցու կառուցվածքը» էջի 3D պատուհանը (guide-stage.tsx, types-stage.tsx) */
+.guide-stage { position: absolute; inset: 0; overflow: hidden; }
+/* Պատուհանը իր ժամի լույսով է, ոչ թե կայքի թեմայի (sky/clock.ts). գույները՝ app.css-ի data-mood-ից */
+.guide-stage[data-mood] { background: var(--sheet-bg); color: var(--ink); }
+.guide-stage-sky { position: absolute; inset: 0; }
+.guide-stage-host { position: absolute; inset: 0; opacity: 0; transition: opacity .35s ease-out; }
+.guide-stage-host[data-ready="on"] { opacity: 1; }
+.guide-stage-view { position: absolute; inset: 0; }
+.guide-stage-notice { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: .75rem; padding: 3.5rem 1rem; color: var(--muted); text-align: center; }
+.guide-stage-notice p { margin: 0; }
+.guide-stage-notice svg { color: var(--gold); }
+.guide-stage-load { width: min(15rem, 60vw); height: 5px; overflow: hidden; border-radius: 999px; background: rgb(150 110 50 / 22%); }
+.guide-stage-load > span { display: block; height: 100%; background: var(--gold); transform-origin: left; transition: transform .25s ease-out; }
+.guide-stage-notice .guide-stage-percent { font-size: .875rem; font-variant-numeric: tabular-nums; }
+/* Արագ բեռնվելիս «Բեռնվում է»-ն չի թարթում */
+.guide-stage-notice[data-wait] { align-content: end; padding-bottom: 4.5rem; pointer-events: none; animation: guide-stage-wait .2s .3s ease-out backwards; }
+@keyframes guide-stage-wait { from { opacity: 0; } }
+.guide-stage-look { position: absolute; bottom: .6rem; left: .6rem; display: flex; gap: .2rem; padding: .2rem; border: 1px solid var(--edge); border-radius: var(--radius-control); background: var(--sheet-bg); box-shadow: 0 2px 8px rgb(60 40 20 / 14%); }
+.guide-stage-look button { min-height: 2.25rem; padding: 0 .7rem; border: 0; border-radius: var(--radius-chip); background: none; color: var(--muted); font-size: .875rem; font-weight: 700; cursor: pointer; }
+.guide-stage-look button[aria-pressed="true"] { background: rgb(217 181 111 / 28%); color: var(--gold-bright); }
+/* Եկեղեցու մոտի ժամը. իր ֆոնն ունի, որովհետև երկնքի ներքևը մայրամուտին շատ է փոխվում */
+.guide-stage > p.guide-stage-hour { position: absolute; bottom: .6rem; left: .6rem; margin: 0; max-width: calc(100% - 10.5rem); padding: .3rem .75rem; border: 1px solid var(--edge); border-radius: var(--radius-control); background: var(--sheet-bg); color: var(--ink); font-size: .875rem; font-variant-numeric: tabular-nums; line-height: 1.75; text-align: left; pointer-events: none; }
+.guide-stage-hour small { display: block; color: var(--muted); font-size: .75rem; line-height: 1.35; }
+.guide-stage-hour a { color: inherit; white-space: nowrap; pointer-events: auto; }
+.guide-stage-tools { position: absolute; right: .6rem; bottom: .6rem; display: flex; gap: .4rem; }
+.guide-stage-tools button { width: 2.5rem; height: 2.5rem; }
+/* Սեղմած սպասքի պատուհանը՝ կոճակների վերևում */
+.guide-stage-vessel { position: absolute; z-index: 3; bottom: 4.1rem; left: .6rem; display: grid; gap: .5rem; width: min(21rem, calc(100% - 1.2rem)); max-height: calc(100% - 4.7rem); overflow-y: auto; padding: .85rem 1rem; background: var(--sheet-bg); animation: guide-stage-wait .18s ease-out; }
+/* Հեռախոսում պատուհանը ցածր է և փոքր, որ առարկան ինքը երևա */
+@media (max-width: 560px) {
+  .guide-stage-view:has(.guide-stage-vessel) { z-index: 3; }
+  .guide-stage-vessel { bottom: .5rem; left: .5rem; gap: .15rem; width: calc(100% - 1rem); max-height: calc(100% - 1rem); padding: .55rem .8rem .4rem; }
+  .guide-stage-vessel img { width: 3.5rem; height: 4rem; }
+  .guide-stage-vessel p { font-size: .875rem; line-height: 1.35; }
+  .guide-stage-vessel > div:nth-child(2) { grid-template-columns: 3.5rem 1fr; }
+}
+/* Ընտրված մասը՝ մուգ պիտակով, մյուս կետերը՝ փոքր */
+.guide-stage .church3d-dot { width: 16px; height: 16px; margin: -8px 0 0 -8px; }
+.guide-stage .church3d-dot[aria-pressed="true"] { z-index: 2; border-color: #fff; box-shadow: 0 0 0 6px rgb(176 125 46 / 30%); }
+.guide-stage .church3d-dot > span { bottom: calc(100% + 10px); padding: .3rem .8rem; border-radius: 999px; background: #2b1a0c; color: #fff6e2; font-size: .875rem; }
+.guide-stage:is(:fullscreen, .church3d-full) { background: var(--sheet-bg); }
+/* Եկեղեցու անունը՝ վերևի անկյունում */
+.guide-stage > p.guide-stage-name { position: absolute; margin: 0; color: var(--muted); inset: .75rem auto auto .9rem; display: grid; padding: 0; place-items: start; text-align: left; pointer-events: none; }
+.guide-stage > p.guide-stage-name[data-inside] { inset: .6rem auto auto .6rem; padding: .35rem .75rem .45rem; border-radius: var(--radius-control); background: var(--sheet-bg); }
+.guide-stage-name b { color: var(--ink); font-family: var(--font-noto); font-size: 1.125rem; }
+.guide-stage-name span { font-size: .8125rem; }
+.guide-stage[data-mood] .guide-stage-name { color: var(--ink); }
+/* Մթնշաղին երկինքը դեռ բաց է. սպիտակ տառերը բարակ ստվեր ունեն */
+.guide-stage[data-mood="night"] .guide-stage-name { text-shadow: 0 0 .35em rgb(20 12 34 / 75%); }
+
+/* Ինչ է անում այս ֆայլը. 3D պատուհանի կոճակները, կետերը, եկեղեցու անունը. ներմուծում է guide-stage.tsx-ը։ */

@@ -205,4 +205,4 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   return <RouteErrorPage error={error} notFoundTitle="Այս սրբավայրը չի գտնվել" />;
 }
 
-// Ինչ է անում այս ֆայլը. մեկ սրբավայրի էջը (/places/:id)՝ քարտեզ, պատմություն, հասցե, կապ։
+// Ինչ է անում այս ֆայլը. մեկ սրբավայրի էջը (/places/:id)՝ նկարներ, նկարագրություն, քարտեզ, ինչպես հասնել. բացվում է քարտեզից և ցանկից։

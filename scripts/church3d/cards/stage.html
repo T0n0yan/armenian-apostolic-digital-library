@@ -1,0 +1,23 @@
+<!doctype html>
+<meta charset="utf-8">
+<!-- Մեկ եկեղեցի՝ կայքի նույն դիտիչով, թափանցիկ ֆոնին (?id=gayane&t=night)։ Բացում է cards.mjs-ը։ -->
+<style>
+  @font-face { font-family: "Noto Serif Armenian"; font-weight: 400; src: url("/app/assets/fonts/NotoSerifArmenian-Regular.woff2"); }
+  @font-face { font-family: "Noto Serif Armenian"; font-weight: 600; src: url("/app/assets/fonts/NotoSerifArmenian-SemiBold.woff2"); }
+  html, body { margin: 0; overflow: hidden; background: none; }
+  #host { width: 100vw; height: 100vh; }
+</style>
+<div id="host"></div>
+<script type="module">
+import { createTypesViewer } from "/app/church3d/types-viewer.ts";
+import { CHURCH_TYPES } from "/app/church3d/types.ts";
+const query = new URLSearchParams(location.search);
+window.churches = CHURCH_TYPES;
+if (query.get("id")) {
+  const viewer = createTypesViewer(document.querySelector("#host"), () => {}, false);
+  // Ամառվա կեսօրից հետո (արևը հարավ-արևմուտքից) կամ կեսգիշեր
+  viewer.setSky(Date.parse(query.get("t") === "night" ? "2026-06-21T00:30:00+04:00" : "2026-06-21T15:40:00+04:00"), null);
+  await viewer.show(query.get("id"));
+}
+window.ready = true;
+</script>

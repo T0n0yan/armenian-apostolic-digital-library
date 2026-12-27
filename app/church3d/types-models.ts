@@ -1,0 +1,66 @@
+// Եկեղեցիների դրսի պատրաստի մոդելները (GLB, scripts/church3d)՝ բեռնել, քարաշարը դնել, մաքրել։
+import { CanvasTexture, Mesh, RepeatWrapping, SRGBColorSpace, type BufferGeometry, type Group, type MeshStandardMaterial, type Object3D } from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { drawStone, stoneOf, wrapStone, type StoneKind } from "./stone";
+
+/**
+ * Մոդելների հասցեները. ամեն տարբերակ իր անունն ունի (`/assets/narekatsi-….glb`), ուստի հին բաց էջը նոր մոդել չի ստանում
+ * (2026-12-25. հին կոդը նոր քարաշարը չէր ճանաչում, և պատերը հարթ էին)։
+ */
+const URLS = import.meta.glob<string>("./models/*.glb", { eager: true, query: "?url", import: "default" });
+
+/** Ֆայլն այլևս չկա՝ կայքը թարմացվել է, իսկ էջը հին է. root.tsx-ը այն մեկ անգամ վերաբեռնում է։ */
+const refreshIfOld = (error: unknown) => {
+  if ((error as { response?: Response } | null)?.response?.status === 404) window.dispatchEvent(new Event("vite:preloadError"));
+};
+
+/** `sharp`՝ որքան սուր պահել հյուսվածքը թեք մակերեսներին (սարքի առավելագույնը), `dress`՝ ինչ ավելացնել ամեն նյութին (գիշերային լույսը)։ */
+export function createModels(sharp: number, dress: (material: MeshStandardMaterial) => void) {
+  const loader = new GLTFLoader();
+  const ready = new Map<string, Promise<Group>>();
+  const maps = new Map<StoneKind, CanvasTexture>();
+
+  const texture = (kind: StoneKind) => {
+    const old = maps.get(kind);
+    if (old) return old;
+    const { canvas, repeat } = drawStone(kind);
+    const map = new CanvasTexture(canvas);
+    map.wrapS = map.wrapT = RepeatWrapping;
+    map.repeat.setScalar(repeat);
+    map.colorSpace = SRGBColorSpace;
+    map.anisotropy = Math.min(8, sharp);
+    maps.set(kind, map);
+    return map;
+  };
+
+  return {
+    /** `onShare`՝ ֆայլի որ մասն է արդեն եկել (0–1)։ */
+    load(id: string, onShare?: (share: number) => void) {
+      const old = ready.get(id);
+      if (old) return old;
+      const next = loader.loadAsync(URLS[`./models/${id}.glb`], (event) => { if (event.lengthComputable) onShare?.(Math.min(1, event.loaded / event.total)); }).then(({ scene: model }) => {
+        model.traverse((node: Object3D) => {
+          if (!(node instanceof Mesh)) return;
+          const material = node.material as MeshStandardMaterial;
+          const kind = stoneOf(material.name || node.name);
+          node.geometry = wrapStone(node.geometry as BufferGeometry);
+          material.map = kind && texture(kind);
+          material.flatShading = true;
+          dress(material);
+          node.castShadow = true;
+          node.receiveShadow = true;
+        });
+        return model;
+      });
+      ready.set(id, next);
+      next.catch((error) => { ready.delete(id); refreshIfOld(error); });
+      return next;
+    },
+    dispose() {
+      for (const item of ready.values()) void item.then((model) => model.traverse((node) => { if (node instanceof Mesh) { node.geometry.dispose(); (node.material as MeshStandardMaterial).dispose(); } })).catch(() => undefined);
+      for (const map of maps.values()) map.dispose();
+    },
+  };
+}
+
+// Ինչ է անում այս ֆայլը. բեռնում է եկեղեցիների դրսի մոդելները և հագցնում քարաշարը. կանչում է types-viewer.ts-ը։

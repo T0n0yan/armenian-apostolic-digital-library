@@ -16,8 +16,9 @@ export function Corner({ at, children }: { at: "top-left" | "top-right" | "botto
  * Ամբողջ էկրան՝ canvas-ի քարտի համար։ Որտեղ բրաուզերը չունի Fullscreen API (iPhone-ի Safari), քարտը CSS-ով
  * ծածկում է ամբողջ էջը (`.church3d-full`), էջի ոլորումը կանգնում է, Escape-ը կամ կոճակը վերադարձնում են։
  */
-export function FullscreenButton({ target }: { target: RefObject<HTMLElement | null> }) {
+export function FullscreenButton({ target, onChange }: { target: RefObject<HTMLElement | null>; onChange?: (on: boolean) => void }) {
   const [on, setOn] = useState(false);
+  useEffect(() => { onChange?.(on); }, [on, onChange]);
   useEffect(() => {
     const update = () => setOn(Boolean(target.current?.classList.contains("church3d-full")) || document.fullscreenElement === target.current);
     document.addEventListener("fullscreenchange", update);

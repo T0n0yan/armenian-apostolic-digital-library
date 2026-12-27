@@ -39,6 +39,7 @@ export default [
   route("api/saved-verses", "routes/saved-verses.ts"),
   route("api/highlights", "routes/highlights-api.ts"),
   route("api/church-points", "routes/church-points.ts"),
+  route("api/church-weather", "routes/church-weather.ts"),
   route("api/reading-log", "routes/reading-log.ts"),
   route("api/presence", "routes/presence.ts"),
   route("api/client-error", "routes/client-error.ts"),
@@ -64,6 +65,7 @@ export default [
   route("admin/places", "routes/admin-places.tsx"),
   route("admin/places/:id", "routes/admin-place.tsx"),
   route("admin/places/:id/video", "routes/admin-place-video.ts"),
+  route("admin/places/:id/3d", "routes/admin-church-model.tsx"),
   route("admin/places/:id/photo", "routes/admin-place-photo.ts"),
   route("admin/telegram-file/:fileId", "routes/admin-telegram-file.ts"),
   // Sacred places: the map, one place, and their pictures from R2.
@@ -103,6 +105,8 @@ export default [
   // Հին հասցեները՝ 301
   route("etiquette", "routes/etiquette-redirect.ts", { id: "etiquette-old" }),
   route("etiquette/:topic", "routes/etiquette-redirect.ts", { id: "etiquette-topic-old" }),
+  // Փորձնական 3D եկեղեցի (թաքնված էջ, միայն staging)
+  route("api/church-icon", "routes/church-icon-upload.ts"),
   route("sitemap.xml", "routes/sitemap.ts"),
   // Link-preview cards, drawn ahead of time into R2: /og/card/psalms/25, /og/card/psalms/25/8.
   route("og/card/:section/:item/:verse?", "routes/og-card.ts"),
