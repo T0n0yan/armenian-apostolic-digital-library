@@ -12,7 +12,7 @@ import { useFindFlash } from "../utils/find-flash";
 import { Shared, useAnchor } from "./topic";
 import { EditLink } from "./topics";
 import type { Ask, Decks, Slide, View } from "./types";
-import "../components/water-glass.css";
+import "../components/card-bar.css";
 import "./list.css";
 
 const RowInner = ({ topic }: { topic: Slide }) => <>

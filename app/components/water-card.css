@@ -1,15 +1,13 @@
-/* Գլխավորի քարտերը և մենյուի սալիկները՝ նույն ապակին, ինչ «Կարգեր և վարքեր»-ի տողերը (church-v3/list.css)։
+/* Մենյուի սալիկների ապակին։ Գլխավորի քարտերը և Կարգերի տողերը պռոդի քարտի տեսքով են (paper-card, card-bar.css)։
    Գույներն ու եզրը water-glass.css-ից են, առանց մշուշման (backdrop-filter), որ ոլորելիս հեռախոսը չծանրանա (տիրոջ որոշում, 2026-12-27) */
 :root { --water-tile-edge: 0 2px 8px rgb(70 45 15 / 9%), inset 0 0 0 1px rgb(255 255 255 / 60%), inset 0 1.5px 2px rgb(255 255 255); }
 :root[data-theme="dark"] { --water-tile-edge: 0 2px 8px rgb(0 0 0 / 24%), inset 0 0 0 1px rgb(255 255 255 / 13%), inset 0 1.5px 2px rgb(255 255 255 / 26%); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme]) { --water-tile-edge: 0 2px 8px rgb(0 0 0 / 24%), inset 0 0 0 1px rgb(255 255 255 / 13%), inset 0 1.5px 2px rgb(255 255 255 / 26%); } }
 
-.paper-card.water-card { border: 0; background: var(--water); box-shadow: var(--water-edge); }
-.paper-card.water-card:is(:active, .is-opening) { background: linear-gradient(rgb(176 125 46 / 16%) 0 0), var(--water); }
 .menu-panel .menu-tile { border: 0; background: var(--water); box-shadow: var(--water-tile-edge); }
 .menu-panel .menu-tile[aria-current="page"] { background: linear-gradient(rgb(200 150 62 / 24%) 0 0), var(--water); }
 @media (hover: hover) {
-  .paper-card.water-card:hover, .menu-panel .menu-tile:hover { background: linear-gradient(rgb(176 125 46 / 12%) 0 0), var(--water); }
+  .menu-panel .menu-tile:hover { background: linear-gradient(rgb(176 125 46 / 12%) 0 0), var(--water); }
 }
 
 /* Քանի դեռ մարդը «Կարգեր և վարքեր»-ը չի բացել, այն առաջինն է, հետո՝ իր տեղում, վերջում (boot-script.ts, new-sections.ts) */
@@ -29,4 +27,4 @@
   .choice.is-four [aria-checked="true"] { background: var(--tile-bg-hover); box-shadow: 0 1px 3px rgb(40 20 40 / 12%); }
 }
 
-/* Ինչ է անում այս ֆայլը. գլխավորի քարտերի, մենյուի և կարգավորումների ընդհանուր տեսքը. միացնում են home.tsx-ը, site-nav.tsx-ը, settings-panel.tsx-ը։ */
+/* Ինչ է անում այս ֆայլը. մենյուի ու կարգավորումների տեսքը և գլխավորի քարտերի հերթականությունը. միացնում են home.tsx-ը, site-nav.tsx-ը, settings-panel.tsx-ը։ */

@@ -23,7 +23,7 @@
 
 /* Մասերի ցանկը հեռախոսում՝ մեկ տող, որը մատով տանում են կողք */
 .v3-aside { position: sticky; top: calc(var(--top) + .5rem); z-index: 5; min-width: 0; pointer-events: none; transition: top .28s ease-out; }
-.v3-aside > div { overflow: hidden; border-radius: 999px; background: var(--water); box-shadow: var(--water-edge); -webkit-backdrop-filter: var(--water-blur); backdrop-filter: var(--water-blur); pointer-events: auto; }
+.v3-aside > div { overflow: hidden; border-radius: 999px; background: var(--bar); box-shadow: var(--bar-edge); pointer-events: auto; }
 .v3-aside .v3-toc { border: 0; border-radius: 0; background: none; box-shadow: none; }
 .v3-toc { position: relative; display: flex; gap: .4rem; overflow-x: auto; padding: .55rem; overscroll-behavior-x: contain; scrollbar-width: none; }
 .v3-toc::-webkit-scrollbar { display: none; }
@@ -43,7 +43,7 @@
   .v3-item[data-rows] { padding: 1.35rem 0 .35rem; }
   .v3-item[data-rows] > :is(header, p), .v3-item[data-rows] .v3-rule > * { padding-inline: 1.5rem; }
   .v3-aside { top: 1.5rem; }
-  .v3-aside > div { display: grid; overflow: visible; gap: .75rem; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .v3-aside > div { display: grid; overflow: visible; gap: .75rem; border-radius: 0; background: none; box-shadow: none; }
   .v3-aside .v3-toc { border: 1px solid var(--card-edge) !important; border-radius: var(--radius-card); background: var(--card-bg); }
   .v3-toc { display: grid; max-height: calc(100vh - 3rem); align-content: start; gap: .1rem; overflow: hidden auto; padding: .5rem; overscroll-behavior: auto; }
   .v3-toc a { min-height: 2.6rem; padding: .3rem .75rem; border: 0; border-radius: var(--radius-control); font-weight: 500; }
