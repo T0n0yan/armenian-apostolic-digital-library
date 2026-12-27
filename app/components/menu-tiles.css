@@ -1,14 +1,4 @@
-/* Մենյուի սալիկների ապակին։ Գլխավորի քարտերը և Կարգերի տողերը պռոդի քարտի տեսքով են (paper-card, card-bar.css)։
-   Գույներն ու եզրը water-glass.css-ից են, առանց մշուշման (backdrop-filter), որ ոլորելիս հեռախոսը չծանրանա (տիրոջ որոշում, 2026-12-27) */
-:root { --water-tile-edge: 0 2px 8px rgb(70 45 15 / 9%), inset 0 0 0 1px rgb(255 255 255 / 60%), inset 0 1.5px 2px rgb(255 255 255); }
-:root[data-theme="dark"] { --water-tile-edge: 0 2px 8px rgb(0 0 0 / 24%), inset 0 0 0 1px rgb(255 255 255 / 13%), inset 0 1.5px 2px rgb(255 255 255 / 26%); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme]) { --water-tile-edge: 0 2px 8px rgb(0 0 0 / 24%), inset 0 0 0 1px rgb(255 255 255 / 13%), inset 0 1.5px 2px rgb(255 255 255 / 26%); } }
-
-.menu-panel .menu-tile { border: 0; background: var(--water); box-shadow: var(--water-tile-edge); }
-.menu-panel .menu-tile[aria-current="page"] { background: linear-gradient(rgb(200 150 62 / 24%) 0 0), var(--water); }
-@media (hover: hover) {
-  .menu-panel .menu-tile:hover { background: linear-gradient(rgb(176 125 46 / 12%) 0 0), var(--water); }
-}
+/* Մենյուի սալիկների գույնը app.css-ից է (.menu-tile), ինչպես պռոդում, առանց ապակու (տիրոջ որոշում, 2026-12-27)։ Այստեղ՝ միայն դասավորությունը */
 
 /* Քանի դեռ մարդը «Կարգեր և վարքեր»-ը չի բացել, այն առաջինն է, հետո՝ իր տեղում, վերջում (boot-script.ts, new-sections.ts) */
 :root[data-church-new] .church-first { order: -1; animation-delay: 380ms !important; }

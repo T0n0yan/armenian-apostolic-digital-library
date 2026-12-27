@@ -27,7 +27,7 @@ const ANGEL_SIZES = "(max-width: 1180px) 25vw, 300px";
 import { resolveContentCategoryId } from "../../shared/telegram-bridge-contract";
 import { sectionInfo } from "../utils/sections";
 import {placesPosition} from "../utils/section-order";
-import "../components/water-card.css";
+import "../components/menu-tiles.css";
 import { organizationJsonLd, seoMeta, websiteJsonLd } from "../utils/seo";
 import { sectionPath } from "../utils/material-path";
 import { RouteErrorPage } from "../components/error-page";
@@ -128,7 +128,7 @@ const CategoryGrid = memo(function CategoryGrid({categories}: { categories: Cate
         {categories.slice(0, at).map((category, index) => (<CategoryCard key={category.id} category={category} index={index}/>))}
         <SiteSectionCard to="/places" title="Սրբավայրեր" note="Վանքեր, եկեղեցիներ, մատուռներ" icon={<PlacesIcon size={24}/>} index={at}/>
         {categories.slice(at).map((category, index) => (<CategoryCard key={category.id} category={category} index={at + 1 + index}/>))}
-        {/* Իր տեղը վերջինն է. մինչև առաջին անգամ բացելը CSS-ը ցույց է տալիս առաջինը (water-card.css) */}
+        {/* Իր տեղը վերջինն է. մինչև առաջին անգամ բացելը CSS-ը ցույց է տալիս առաջինը (menu-tiles.css) */}
         <SiteSectionCard to="/church" title="Կարգեր և վարքեր" note="Խորհուրդներ, ծեսեր, վարվելակարգ" icon={<EtiquetteIcon size={24}/>} index={categories.length + 1} className="church-first"/>
     </ol>);
 });

@@ -6,7 +6,7 @@ import {
   applyTextSize, applyThemePreference, readStoredTextSize, readStoredThemePreference,
   TEXT_SIZE_MAX, TEXT_SIZE_MIN, TEXT_SIZE_STORAGE_KEY, THEME_STORAGE_KEY, writeStorage, type ThemePreference,
 } from "../utils/theme";
-import "./water-card.css";
+import "./menu-tiles.css";
 import { readPreference, readSunPlace, saveSunPlace, setPreference, type Motion, type ReadingFont, type TitleSize, type Toggle } from "../utils/preferences";
 import { sunTimes } from "../../shared/theme";
 import { formatClock } from "../utils/armenian-date";
