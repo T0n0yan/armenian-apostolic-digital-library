@@ -1,5 +1,5 @@
 // «Տեսակների» իրական եկեղեցիների դիտիչը. պատրաստի GLB-ն (scripts/church3d/churches.py)՝ լույսով, ստվերով և քարաշարով։
-import { Box3, NeutralToneMapping, PCFSoftShadowMap, PerspectiveCamera, Scene, Vector3, WebGLRenderer, type Group } from "three";
+import { Box3, NeutralToneMapping, PCFShadowMap, PerspectiveCamera, Scene, Vector3, WebGLRenderer, type Group } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type { Weather } from "./sky/weather";
 import { lowestAngle, wholeView } from "./types-camera";
@@ -20,7 +20,7 @@ export function createTypesViewer(host: HTMLElement, onStuck: () => void, backdr
   renderer.toneMapping = NeutralToneMapping;
   renderer.toneMappingExposure = 1.5;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = PCFSoftShadowMap;
+  renderer.shadowMap.type = PCFShadowMap; // եզրի մեղմությունը՝ types-light.ts-ում (shadow.radius)
   renderer.shadowMap.autoUpdate = false; // ստվերը հաշվում ենք միայն նոր եկեղեցու կամ արևի շարժվելու դեպքում
   renderer.domElement.className = "church3d-canvas";
   host.appendChild(renderer.domElement);

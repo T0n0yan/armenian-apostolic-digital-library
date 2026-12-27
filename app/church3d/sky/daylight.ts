@@ -24,7 +24,7 @@ const STEPS = [
   row(-9, "#1a1836", "#463252", "#a9b9ea", 0.35, "#8a97d6", 0.9, "#4d3a50", 0.85, 0),
   row(-5, "#293868", "#97698a", "#b9aed0", 0.22, "#93a6e6", 1.15, "#6a5068", 0.45, 0),
   row(-2, "#45609e", "#e8986e", "#ff8f55", 0.3, "#a9b6ea", 1.35, "#8a6470", 0.12, 0),
-  row(1, "#7894c8", "#ffbd80", "#ff8b3d", 1.9, "#c0c4e6", 1.4, "#a07866", 0, 0.5),
+  row(1, "#7894c8", "#ffbd80", "#ff8b3d", 1.9, "#c0c4e6", 1.4, "#a07866", 0, 0.7),
   row(7, "#a3c1e4", "#ffdfac", "#ffb469", 3, "#d6dcec", 1.65, "#a58a6c", 0, 0.9),
   row(18, "#aed1ef", "#f8eed6", "#ffe2b4", 3, "#e2eaf6", 1.95, "#a58a6c", 0, 1),
   row(40, "#a2ccee", "#f4f0e0", "#fff1dc", 2.7, "#eef1f5", 2.1, "#a58a6c", 0, 1),
@@ -43,6 +43,12 @@ export function daylight(height: number): Daylight {
   return mixLight(a.light, b.light, (height - a.height) / (b.height - a.height));
 }
 
+/** Որքան է աչքի համար տարբեր երկու պահի լույսը (երկինքը, լամպերը, արևը)։ */
+export const lightShift = (a: Daylight, b: Daylight) => {
+  const far = (one: Rgb, two: Rgb) => Math.hypot(...one.map((value, i) => (value - two[i]) / 255));
+  return far(a.top, b.top) + far(a.low, b.low) + Math.abs(a.lamps - b.lamps) + 0.3 * Math.abs(a.sunPower - b.sunPower);
+};
+
 /** Գույնի պայծառությունը 0–1 (WCAG)։ */
 export const brightness = (color: Rgb) => color.reduce((sum, value, i) => {
   const part = value / 255;
@@ -55,4 +61,4 @@ const css = (color: Rgb) => `rgb(${color.map(Math.round).join(" ")})`;
 /** Նույն երկինքը CSS-ով. երևում է, մինչև 3D-ն բեռնվի։ */
 export const skyCss = ({ top, low }: Daylight) => `linear-gradient(${css(top)}, ${css(low)} 85%)`;
 
-// Ինչ է անում այս ֆայլը. լույսի աղյուսակը. կանչում են sky-director.ts-ը (3D) և use-sky.ts-ը (պատուհանի ֆոնը, գրության գույնը)։
+// Ինչ է անում այս ֆայլը. լույսի աղյուսակը. կանչում են weather.ts-ը, sun-path.ts-ը և clock.ts-ը։

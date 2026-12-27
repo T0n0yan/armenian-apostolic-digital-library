@@ -32,8 +32,9 @@ export function createSkyClock(id: string) {
     const at = travel(church, time, to), begin = performance.now();
     const step = (now: number) => {
       const part = Math.min(1, Math.max(0, (now - begin) / LASTS));
-      frame = part < 1 ? requestAnimationFrame(step) : 0;
-      set(part < 1 ? at(part) : to);
+      if (part === 1) { frame = 0; set(to); return; }
+      set(at(part)); // նախ լույսը, հետո հաջորդ քայլը. հակառակ դեպքում մոդելը նկարվում է երկու կադրը մեկ
+      frame = requestAnimationFrame(step);
     };
     frame = requestAnimationFrame(step);
   };

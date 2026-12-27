@@ -1,5 +1,6 @@
 // Արևը եկեղեցու վրա. որտեղ է տվյալ պահին, ինչպես է կոչվում այդ պահը, և ինչպես անցնել ցերեկից գիշեր ու հետ։
 import { sunPosition } from "../../../shared/sun";
+import { daylight, lightShift } from "./daylight";
 import { CHURCH_PLACES, CHURCH_ZONE } from "./places";
 
 const RAD = Math.PI / 180, HOUR = 3_600_000, DAY = 24 * HOUR;
@@ -18,6 +19,15 @@ export function sunOver(id: string, time: number): Sun {
   const { height, azimuth } = sunPosition(new Date(time), latitude, longitude);
   const turn = (azimuth - (faces - 90)) * RAD, flat = Math.cos(height * RAD);
   return { height, way: [-Math.cos(turn) * flat, Math.sin(height * RAD), -Math.sin(turn) * flat] };
+}
+
+/**
+ * Լույսի կողմը եկեղեցու վրա։ Հորիզոնական ուղղությունն արևինն է, բայց ցածր արևը մի քիչ բարձրացնում ենք (0° → 28°, 43°-ից
+ * վեր՝ իրականը). իրական երկար ստվերը գնում էր կադրից դուրս, և չէր հասկացվում, որ եկեղեցունն է (տիրոջ խնդրանք, 2026-12-27)։
+ */
+export function shadeWay({ height, way: [x, , z] }: Sun): [number, number, number] {
+  const lifted = Math.max(height, 28 + Math.max(0, height) * 0.35) * RAD, flat = Math.hypot(x, z) || 1;
+  return [x / flat * Math.cos(lifted), Math.sin(lifted), z / flat * Math.cos(lifted)];
 }
 
 const heightAt = (id: string, time: number) => sunOver(id, time).height;
@@ -40,15 +50,19 @@ export function otherTime(id: string, now: number) {
 }
 
 /**
- * Ժամանակի ճանապարհը `from`-ից `to` (միշտ առաջ)՝ 0–1։ Մայրամուտն ու արևածագը դանդաղ են անցնում, խոր գիշերը և
- * կեսօրը՝ արագ, որ մի քանի վայրկյանում հենց գեղեցիկ պահը երևա։
+ * Ժամանակի ճանապարհը `from`-ից `to` (միշտ առաջ)՝ 0–1։ Ընթանում է ըստ լույսի փոփոխության. մայրամուտն ու արևածագը
+ * դանդաղ են անցնում, խոր գիշերը՝ արագ, և ոչ մի կադրում գույնը կտրուկ չի ցատկում։ Ցերեկը հաշվում ենք նաև ստվերի
+ * շարժումը, որ այն հանգիստ պտտվի։
  */
 export function travel(id: string, from: number, to: number) {
   while (to <= from) to += DAY;
-  const count = 160, sums = [0];
+  const count = 480, sums = [0];
+  let last = daylight(heightAt(id, from)), shade = shadeWay(sunOver(id, from));
   for (let i = 0; i < count; i++) {
-    const height = heightAt(id, from + (to - from) * (i + 0.5) / count);
-    sums.push(sums[i] + 0.12 + 3.4 * Math.exp(-(((height - 0.5) / 5.5) ** 2)));
+    const sun = sunOver(id, from + (to - from) * (i + 1) / count), next = daylight(sun.height), way = shadeWay(sun);
+    sums.push(sums[i] + 0.0008 + lightShift(last, next) + next.shadow * Math.hypot(...way.map((part, k) => part - shade[k])));
+    last = next;
+    shade = way;
   }
   return (part: number) => {
     const eased = part * part * (3 - 2 * part), goal = eased * sums[count];
@@ -72,4 +86,4 @@ const CLOCK = new Intl.DateTimeFormat("hy-AM", { hour: "2-digit", minute: "2-dig
 /** Ժամը եկեղեցու մոտ («17:20»)։ */
 export const clockAt = (time: number) => CLOCK.format(time);
 
-// Ինչ է անում այս ֆայլը. արևի ճանապարհը եկեղեցու վրայով. կանչում են sky-director.ts-ը և use-sky.ts-ը։
+// Ինչ է անում այս ֆայլը. արևի ճանապարհը եկեղեցու վրայով. կանչում են clock.ts-ը և types-light.ts-ը։

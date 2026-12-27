@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { brightness, daylight, isDark } from "../app/church3d/sky/daylight";
 import { CHURCH_PLACES } from "../app/church3d/sky/places";
-import { clockAt, HORIZON, otherTime, phaseOf, sunOver, travel } from "../app/church3d/sky/sun-path";
+import { clockAt, HORIZON, otherTime, phaseOf, shadeWay, sunOver, travel } from "../app/church3d/sky/sun-path";
 import { skyLight } from "../app/church3d/sky/weather";
 import { CHURCH_TYPES } from "../app/church3d/types";
 import { churchWeather, toWeather } from "../app/data/church-weather.server";
@@ -107,6 +107,16 @@ test("Եղանակի ծառայությունը հարցվում է կես ժա�
   assert.deepEqual(await ask(2), ["gayane", 3]); // սխալից հետո հինգ րոպե չի հարցնում
   assert.deepEqual(await ask(4), ["gayane", 4]);
   assert.deepEqual(await ask(160), ["", 5]);
+});
+
+test("Ստվերը գնում է արևի ուղղությամբ, բայց ցածր արևից եկեղեցուց երկու բարձրությունից հեռու չի ընկնում", () => {
+  for (const { id } of CHURCH_TYPES) for (const day of ["2026-12-21", "2026-06-21"]) for (let hour = 5; hour < 22; hour++) {
+    const sun = sunOver(id, at(`${day}T${String(hour).padStart(2, "0")}:00`)), [x, y, z] = shadeWay(sun);
+    assert.ok(Math.abs(Math.hypot(x, y, z) - 1) < 1e-9);
+    assert.ok(Math.hypot(x, z) / y < 2, `${id} ${day} ${hour}`);
+    assert.ok(Math.abs(x * sun.way[2] - z * sun.way[0]) < 1e-9 && x * sun.way[0] + z * sun.way[2] > 0);
+    if (sun.height > 45) assert.ok(Math.abs(y - sun.way[1]) < 1e-9); // բարձր արևն իրականն է
+  }
 });
 
 // Ինչ է անում այս ֆայլը. ստուգում է եկեղեցու պատուհանի ժամը, արևը, լույսը և եղանակը (app/church3d/sky/, shared/sun.ts)։
