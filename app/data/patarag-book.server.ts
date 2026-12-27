@@ -8,7 +8,7 @@ import { checkBook, diffRows, undoChange } from "../utils/patarag-edit";
 import { applyPatches } from "../utils/patarag-patches";
 
 /**
- * Տիրոջ ստուգած և հաստատած տարբերակը (staging-ի խմբագրիչից, 2026-12-11, `patarag-saved.json`)։ Production-ը միայն սա է
+ * Տիրոջ ստուգած և հաստատած տարբերակը (staging-ի խմբագրիչից, 2026-12-27, `patarag-saved.json`)։ Production-ը միայն սա է
  * ցույց տալիս, staging-ը՝ սա, քանի դեռ խմբագրիչում նոր տարբերակ չկա։ Կապույտ գրքի հիմքը (`patarag-book.json`)
  * մնում է միայն թեստերի և `scripts/build-pataragamatuyc.mjs`-ի համար։ Production-ից առաջ նորից արտահանել staging-ից։
  */
