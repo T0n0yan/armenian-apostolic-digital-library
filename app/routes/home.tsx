@@ -113,9 +113,10 @@ function SiteSectionCard({to, title, note, icon, index, className = ""}: { class
                 {icon}
             </span>
             <span className="relative z-1 grid min-w-0 flex-1 gap-0.5">
-                <span className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1"><strong className="font-noto text-[1.125rem] leading-[1.35] font-semibold">{title}</strong><NewBadge path={to}/></span>
+                <strong className="font-noto text-[1.125rem] leading-[1.35] font-semibold">{title}</strong>
                 <span className="text-[0.7812rem] text-faint">{note}</span>
             </span>
+            <NewBadge path={to} className="relative z-1"/>
             <span className="relative z-1 mr-2 text-gold" aria-hidden="true">
                 {isOpening ? <LoaderCircle className="animate-search-spin" size={19} strokeWidth={1.8}/> : <ChevronRight size={18} strokeWidth={1.9}/>}
             </span>
