@@ -1,6 +1,6 @@
 ## Ֆայլերի ցուցակ
 
-Կայքի բոլոր 1141 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
+Կայքի բոլոր 1143 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
 
 > Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 320։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
 
@@ -444,7 +444,7 @@
 - **`app/utils/patarag-grqouyk.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (3)՝ `utils/patarag-grqouyk-text.ts`, `utils/patarag-patch-kit.ts`, `utils/patarag-patches.ts`. Թեստ՝ `tests/patarag-grqouyk.test.ts`։
 - **`app/utils/patarag-patch-kit.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (3)՝ `utils/patarag-patches-ashkharhabar.ts`, `utils/patarag-patches-priest.ts`, `utils/patarag-patches.ts`. Թեստ՝ `tests/patarag-ashkharhabar.test.ts`։
 - **`app/utils/patarag-patches-ashkharhabar.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `utils/patarag-patches.ts`. Թեստ՝ `tests/patarag-ashkharhabar.test.ts`, `tests/patarag-grqouyk.test.ts`։
-- **`app/utils/patarag-patches-priest.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `utils/patarag-patches.ts`։
+- **`app/utils/patarag-patches-priest.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `utils/patarag-patches.ts`. Թեստ՝ `tests/patarag-owner.test.ts`։
 - **`app/utils/patarag-patches.ts`** — Claude-ի փոփոխությունները Պատարագամատույցում՝ տիրոջ խմբագրածի վրա, մեկ անգամ։ Օգտագործում են (1)՝ `data/patarag-book.server.ts`. Թեստ՝ `tests/patarag-ashkharhabar.test.ts`, `tests/patarag-book.test.ts`, `tests/patarag-grqouyk.test.ts` և ևս 2։
 - **`app/utils/patarag-questions.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `routes/patarag.tsx`. Թեստ՝ `tests/patarag-search.test.ts`։
 - **`app/utils/patarag-search.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `components/patarag-search.tsx`. Թեստ՝ `tests/patarag-search.test.ts`։
@@ -916,7 +916,7 @@
 - **`.github/workflows/staging-reset.yml`** — Staging-ը դարձնում է փոքր և մաքուր կայք։ Երբ՝ push-ից հետո։
 - **`.github/workflows/storage-report.yml`** — Պահեստի և բազայի ծավալի հաշվետվություն։ Երբ՝ ձեռքով կամ Worker-ի կանչով (workflow_dispatch)։
 
-### Բազայի migration-ներ (migrations) · 147
+### Բազայի migration-ներ (migrations) · 149
 
 - **`migrations/0001_initial_library.sql`** — Բազայի փոփոխություն («initial library»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Ստեղծում է՝ `categories`, `materials`։
 - **`migrations/0002_telegram_json_imports.sql`** — Բազայի փոփոխություն («telegram json imports»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Ստեղծում է՝ `telegram_sources`, `telegram_topics`, `telegram_imports`. Փոխում է՝ `materials`։
@@ -1065,6 +1065,8 @@
 - **`migrations/0145_myron_blessing_text.sql`** — Բազայի փոփոխություն («myron blessing text»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Լցնում/ուղղում է՝ `guides`։
 - **`migrations/0146_church_owner_part2.sql`** — Բազայի փոփոխություն («church owner part2»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Լցնում/ուղղում է՝ `guides`, `content_edits`, `guide_questions`։
 - **`migrations/0147_hide_second_marriage.sql`** — Բազայի փոփոխություն («hide second marriage»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Լցնում/ուղղում է՝ `guides`, `guide_questions`։
+- **`migrations/0148_owner_texts.sql`** — Բազայի փոփոխություն («owner texts»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Լցնում/ուղղում է՝ `guides`, `guide_questions`, `content_edits`։
+- **`migrations/0149_hide_open_questions.sql`** — Բազայի փոփոխություն («hide open questions»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Լցնում/ուղղում է՝ `guides`, `guide_questions`, `content_edits`։
 
 ### Թեստեր (tests) · 120
 
@@ -1138,7 +1140,7 @@
 - **`tests/patarag-ashkharhabar.test.ts`** — Ստուգում է `utils/patarag-book.ts`, `utils/patarag-patch-kit.ts`, `utils/patarag-patches-ashkharhabar.ts` և ևս 1-ը։
 - **`tests/patarag-book.test.ts`** — Ստուգում է `utils/patarag-book.ts`, `utils/patarag-day.ts`, `utils/patarag-edit.ts` և ևս 1-ը։
 - **`tests/patarag-grqouyk.test.ts`** — Ստուգում է `utils/patarag-book.ts`, `utils/patarag-edit.ts`, `utils/patarag-grqouyk.ts` և ևս 2-ը։
-- **`tests/patarag-owner.test.ts`** — Ստուգում է `utils/patarag-book.ts`, `utils/patarag-day.ts`, `utils/patarag-patches.ts`-ը։
+- **`tests/patarag-owner.test.ts`** — Ստուգում է `utils/patarag-book.ts`, `utils/patarag-day.ts`, `utils/patarag-patches-priest.ts` և ևս 1-ը։
 - **`tests/patarag-search.test.ts`** — Ստուգում է `utils/patarag-book.ts`, `utils/patarag-patches.ts`, `utils/patarag-questions.ts` և ևս 1-ը։
 - **`tests/phone-cache.test.ts`** — Ավտոմատ ստուգում։
 - **`tests/place-intake.test.ts`** — Ստուգում է `data/place-intake.server.ts`, `data/retention.server.ts`, `utils/place-answers.ts` և ևս 2-ը։

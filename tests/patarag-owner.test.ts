@@ -5,11 +5,14 @@ import test from "node:test";
 import type { PataragBook } from "../app/utils/patarag-book";
 import { dayVariant, liturgyDay } from "../app/utils/patarag-day";
 import { applyPatches } from "../app/utils/patarag-patches";
+import { PRIEST_PATCHES } from "../app/utils/patarag-patches-priest";
 
 test("Պատարագամատույց. ինչ գրքերում չկա, կայքում էլ չկա («Նոր ծաղիկ», եպիսկոպոսի նախադասությունը)", () => {
   // patarag-book.json-ը ստուգում է patarag-book.test.ts-ը (այն նույն պահին նորից է գրում ֆայլը)
-  const { book, notes } = applyPatches(JSON.parse(readFileSync("app/data/patarag-saved.json", "utf8")) as PataragBook);
-  assert.ok(notes.some((note) => note.includes("գրքերում չկա") && !note.includes("չկիրառվեց")), notes.join("\n"));
+  // 2026-12-27-ի արտահանման մեջ այս փոփոխությունն արդեն կիրառված է, ուստի ստուգվում է արդյունքը, ոչ թե գրառումը
+  const { book } = applyPatches(JSON.parse(readFileSync("app/data/patarag-saved.json", "utf8")) as PataragBook);
+  const priest = PRIEST_PATCHES.filter((patch) => patch.note.includes("գրքերում չկա"));
+  assert.ok(priest.length > 0 && priest.every((patch) => book.patches?.includes(patch.id)));
   const all = JSON.stringify([book.rows, book.music, book.landmarks]);
   assert.doesNotMatch(all, /Նոր ծաղիկ|nor-tsaghik|Րենական|Երբ Պատարագին ներկա է եպիսկոպոսը/u);
   // Գրքերում եղածը մնում է

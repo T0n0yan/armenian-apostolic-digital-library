@@ -143,6 +143,9 @@ export function fastOn(day: string, periods = fastPeriods(Number(day.slice(0, 4)
   const easter = easterDay(year);
   if (day >= easter && day <= addDays(easter, 39)) return null;
   if (day >= `${year}-01-06` && day <= `${year}-01-13`) return null;
+  // Հարց 9. Վերափոխման ինը օրը պահքի նշան չկա՝ մինչև տիրոջ պատասխանը (docs/content/priest-questions-2026-12-27.md)
+  const assumption = nearestSunday(year, 8, 15);
+  if (day >= assumption && day <= addDays(assumption, 8)) return null;
   const week = weekday(day);
   return week === 3 ? "Չորեքշաբթի" : week === 5 ? "Ուրբաթ" : null;
 }

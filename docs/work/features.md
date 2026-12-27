@@ -24,6 +24,7 @@
   2026-12-22. քայլ 1՝ միասնական տեսք (ChurchHero, 3 աստիճանի քարտեր, ծալված քայլեր, տառաչափ) staging-ում է։ Քայլ 2՝ «հետաքրքիր» դիզայն (տիրոջ հետ)։
 
 ## Հերթ
+- Խոստովանության կարգը («Խոստովանութիւնն եւ Արձակումն», մայր ֆայլը՝ `docs/pataragamatuyc/grabar/048–049.md`)՝ առանձին էջում, աղոթքով (տիրոջ որոշում, 2026-12-08)։
 
 ### Կարգեր և վարքեր + Հոգևոր ուղեցույց (staging, `feat/spiritual-guide`)
 Արված staging-ում. բաժինների մեկ ցանկ (`app/utils/sections.ts`), «Ուղեցույցներ» աղյուսակ և ադմին (`/admin/guides`, իրավունք `guides`),
@@ -91,6 +92,7 @@ Main-ից, միայն իր ֆայլերով + `claude/epic-dirac-eps7ml`-ի «ս
 ## Կարևոր մյուսների համար
 - 2026-12-27 — Migration 0144–0147 զբաղված են (`feat/church-design`)։ Աստվածաշնչի մեջբերումները վերցնել բառացի bible.com-ի «Նոր Էջմիածին»-ից (2860)։
 - 2026-12-25 — Migration 0128–0132 զբաղված են (`feat/church-design`)։ Նորը՝ 0133-ից։ `/church/symbols`-ի անունը «Սրբություններ և սպասք» է (հասցեն նույնն է)։ `ChurchSearchSheet`-ը և `.search-popup`-ը 12-24-ին հանվել են, փոխարենը՝ `church-v3/use-find.ts`։
+- 2026-12-27 — Նոր բաժին ավելացնելիս «Նոր» նշանի համար մեկ տող `app/utils/new-sections.ts`-ում (`feat/church-design`, staging)։ `home.tsx`-ը փոխված է և՛ այդ, և՛ `feat/pataragamatuyc-s0nmy0` ճյուղում. միացնելիս երկու կողմն էլ պահել։
 - 2026-12-23 — Կարգեր և վարքեր. հին էջերի ֆայլերը (`church.tsx`, `church-section.tsx`, `church-guide-detail.tsx`, `church-calendar.tsx`, `church-questions.tsx`, `church-when*.tsx`, `etiquette*.tsx`) staging-ում այլևս չկան, նրանց տեղը `routes/church-v3.tsx` + `app/church-v3/` է։ Հասցեները նույնն են։ Բաժինը շարունակել `feat/church-design`-ից, ոչ թե `feat/spiritual-guide`-ից։
 - 2026-12-22 — «Տառաչափ» կարգավորումը (12–22px) staging-ում փոխում է ամբողջ կայքը, նաև 16-ից ներքև (`uiScale`, `feat/spiritual-guide`)։ Կոդում **px տառաչափ չգրել** (`text-[15px]`, `leading-[24px]`, CSS `font-size: 13px`). միայն սանդղակ կամ rem, այլապես տեքստը չի հետևի կարգավորմանը։ Px-ը rem դարձված է Կարգերի, Սպասքի, Պատարագամատույցի և 3D եկեղեցիների ճյուղերում։
 - 2026-12-21. Telegram-ը staging-ի բոտի token-ը մերժում է («Unauthorized»). staging-ից ոչ մի բոտի նամակ չի գնում (նաև գրանցման)։ Նոր token՝ Cloudflare-ում (Ինտեգրացիաներ)։ Արտաքին հղումների պահակի նամակը՝ `notifyOwner` (`telegram.server.ts`)։

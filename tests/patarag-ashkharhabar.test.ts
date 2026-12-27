@@ -39,8 +39,8 @@ test("Գրքույկի նշումները նորից կիրառելը չի ջն�
   const { book } = applyPatches(saved());
   const again = structuredClone(book.rows);
   regrqouyk(again);
-  const mine = (rows: BookRow[]) => JSON.stringify(rows.filter((row) => row.k === "say" && row.only === "short"));
-  assert.equal(mine(again), mine(book.rows));
+  const mine = (rows: BookRow[]) => rows.filter((row) => row.k === "say" && row.only === "short");
+  assert.deepEqual(mine(again), mine(book.rows)); // բովանդակությունը, ոչ թե JSON-ի դաշտերի հերթականությունը
   // staging-ի վիճակը. տիրոջ տեքստի տեղում հինն է
   const lost = structuredClone(saved().rows);
   for (const item of ownerRows) for (const row of lost) {
