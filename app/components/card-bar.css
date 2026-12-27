@@ -5,8 +5,6 @@
   --bar-hover: linear-gradient(var(--card-bg-hover) 0 0), var(--page-bg);
   --bar-edge: inset 0 0 0 1px var(--card-edge), var(--soft-shadow);
 }
-/* Եզրը նույն հաստությամբ է, ինչ քարտինը. խիտ էկրանին՝ կես կետ */
-@media (min-resolution: 2dppx) { :root { --bar-edge: inset 0 0 0 .5px var(--card-edge), var(--soft-shadow); } }
 .card-bar { border: 0; background: var(--bar); box-shadow: var(--bar-edge); }
 
 /* Ինչ է անում այս ֆայլը. քարտի տեսքը այն տարրերին, որոնք paper-card չեն. Կարգերի կոճակները, Պատարագամատույցի գոտին, ձայնի տողը, հաղորդումները։
