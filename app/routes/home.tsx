@@ -24,6 +24,8 @@ import AngelLeftSmall from "../assets/angel-left-240.webp"
 // Հրեշտակը էկրանի 27%-ն է. փոքր էկրանին բավական է 240px տարբերակը։
 const ANGEL_SRCSET = `${AngelLeftSmall} 240w, ${AngelLeft} 540w`;
 const ANGEL_SIZES = "(max-width: 1180px) 25vw, 300px";
+import { resolveContentCategoryId } from "../../shared/telegram-bridge-contract";
+import { sectionInfo } from "../utils/sections";
 import {placesPosition} from "../utils/section-order";
 import "../components/water-glass.css";
 import "../components/water-card.css";
@@ -46,14 +48,12 @@ export function meta({}: Route.MetaArgs) {
 export async function loader({request}: Route.LoaderArgs) {
     const refresh = new URL(request.url).searchParams.get("refresh") === "1";
     const day = yerevanDay();
-    const [categories, places, overrides] = await Promise.all([
+    const [categories, overrides] = await Promise.all([
         listActiveCategories(env.DB, refresh, request.signal),
-        // The sacred places map is a section of its own, next to prayers and psalms.
-        env.DB.prepare("SELECT COUNT(*) AS count FROM places WHERE published = 1").first<{ count: number }>().then((row) => row?.count ?? 0).catch(() => null),
         // «Այսօր» տողի ձեռքով ուղղումները (տոնացույց)
         remember(env.DB, `calendar-${day.slice(0, 4)}`, 600_000, () => listOverrides(env.DB, Number(day.slice(0, 4)))).catch(() => []),
     ]);
-    return {categories, places, today: todayLine(day, overrides)};
+    return {categories, today: todayLine(day, overrides)};
 }
 /** «Այսօր»՝ տոնը և պահքը (տոնացույցից), եթե կան։ */
 function TodayLine({today}: { today: ReturnType<typeof todayLine> }) {
@@ -67,6 +67,7 @@ function TodayLine({today}: { today: ReturnType<typeof todayLine> }) {
 const CategoryCard = memo(function CategoryCard({category, index}: { category: CategorySummary; index: number }) {
     const navigation = useNavigation();
     const targetPath = sectionPath(category);
+    const note = category.materialCount === 0 ? undefined : sectionInfo(resolveContentCategoryId(category.id, category.name))?.cardNote;
     const isOpening = isPendingNavigation(navigation.state, navigation.location?.pathname, targetPath);
     return (<li className="hero-rise" style={{animationDelay: `${380 + index * 70}ms`}}>
         <Link
@@ -86,13 +87,9 @@ const CategoryCard = memo(function CategoryCard({category, index}: { category: C
             <span className="relative z-1 grid min-w-0 flex-1 gap-0.5">
                 <strong className="font-noto text-[1.125rem] leading-[1.35] font-semibold">{category.name}</strong>
                 <span className="text-[0.7812rem] text-faint">
-                    {category.materialCount === null
-                        ? category.messageCount === null
-                            ? "Բացել թեման"
-                            : `${category.messageCount} հաղորդագրություն`
-                        : category.materialCount === 0
-                            ? "Դեռ նյութ չկա"
-                            : `${category.materialCount} նյութ`}
+                    {note ?? (category.materialCount === 0 ? "Դեռ նյութ չկա"
+                        : category.materialCount !== null ? `${category.materialCount} նյութ`
+                        : category.messageCount !== null ? `${category.messageCount} հաղորդագրություն` : "Բացել թեման")}
                     {/* A closed Telegram topic only means that just admins post there; readers aren't told. */}
                     {category.status === "hidden" ? " · թաքցված" : ""}
                 </span>
@@ -126,14 +123,14 @@ function SiteSectionCard({to, title, note, icon, index, className = ""}: { class
     </li>);
 }
 
-const CategoryGrid = memo(function CategoryGrid({categories, places}: { categories: CategorySummary[]; places: number | null }) {
+const CategoryGrid = memo(function CategoryGrid({categories}: { categories: CategorySummary[] }) {
     const at = placesPosition(categories);
     return (<ol className="m-0 grid list-none gap-2.5 p-0 min-[560px]:grid-cols-2 min-[960px]:grid-cols-3">
         {categories.slice(0, at).map((category, index) => (<CategoryCard key={category.id} category={category} index={index}/>))}
-        <SiteSectionCard to="/places" title="Սրբավայրեր" note={places ? `${places} սրբավայր քարտեզում` : "Եկեղեցիներ և վանքեր քարտեզում"} icon={<PlacesIcon size={24}/>} index={at}/>
+        <SiteSectionCard to="/places" title="Սրբավայրեր" note="Վանքեր, եկեղեցիներ, մատուռներ" icon={<PlacesIcon size={24}/>} index={at}/>
         {categories.slice(at).map((category, index) => (<CategoryCard key={category.id} category={category} index={at + 1 + index}/>))}
         {/* Իր տեղը վերջինն է. մինչև առաջին անգամ բացելը CSS-ը ցույց է տալիս առաջինը (water-card.css) */}
-        <SiteSectionCard to="/church" title="Կարգեր և վարքեր" note="Արարողություններ, խորհուրդներ, վարվելակարգ" icon={<EtiquetteIcon size={24}/>} index={categories.length + 1} className="church-first"/>
+        <SiteSectionCard to="/church" title="Կարգեր և վարքեր" note="Խորհուրդներ, ծեսեր, վարվելակարգ" icon={<EtiquetteIcon size={24}/>} index={categories.length + 1} className="church-first"/>
     </ol>);
 });
 
@@ -190,7 +187,7 @@ export default function Home({loaderData}: Route.ComponentProps) {
                 Բաժիններ
                 <span className="h-px flex-1 bg-[linear-gradient(90deg,rgb(217_181_111/45%),transparent)]" aria-hidden="true"/>
             </h2>
-            <CategoryGrid categories={loaderData.categories} places={loaderData.places}/>
+            <CategoryGrid categories={loaderData.categories}/>
         </section>
         <SiteNav/>
     </PageShell>);

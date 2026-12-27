@@ -16,6 +16,8 @@ export type SectionInfo = {
   /** Անունը կայքում։ */
   title: string;
   description: string;
+  /** Գլխավոր էջի քարտի տակի կարճ տողը (տիրոջ հաստատած). առանց դրա՝ նյութերի քանակը։ */
+  cardNote?: string;
   searchPlaceholder: string;
   layout: SectionLayout;
   /** Խառը ցուցակներում (որոնում, պահվածներ) քարտի տեսքը։ */
@@ -34,30 +36,35 @@ export const SECTIONS: Record<ContentCategoryId, SectionInfo> = {
   category_psalms: {
     slug: "psalms", oldSlug: "saghmosner", title: "Սաղմոսներ",
     description: "Սաղմոսները՝ ըստ համարի և բովանդակության։",
+    cardNote: "Տեքստեր և ձայնագրություններ",
     searchPlaceholder: "Փնտրել սաղմոսի համարով կամ բառով…",
     layout: "psalm-grid", card: "psalm", og: "psalms", feed: { whole: true, order: "desc" }, reading: "prayer-text psalm-text", intro: true,
   },
   category_prayers: {
     slug: "pray", oldSlug: "aghotkner", title: "Աղոթքներ",
     description: "Աղոթքներ՝ առօրյա, տոնական և անձնական ընթերցման համար։",
+    cardNote: "Առավոտյան, երեկոյան, ամենօրյա",
     searchPlaceholder: "Փնտրել աղոթք…",
     layout: "text", card: "text", og: "prayers", feed: { whole: true, order: "asc" }, reading: "prayer-text", intro: true,
   },
   category_saints_lives: {
     slug: "saints", oldSlug: "srberi-varq", title: "Սրբերի վարքը",
     description: "Սրբերի վարքը՝ հավատքի և ծառայության օրինակներ։",
+    cardNote: "Կյանք, ծառայություն, նահատակություն",
     searchPlaceholder: "Փնտրել սրբի անունով…",
     layout: "portrait", card: "portrait", og: "saints-lives", feed: { whole: false, order: "asc" }, reading: "sacred-text", intro: true,
   },
   category_gospel_teachings: {
     slug: "gospel", oldSlug: "avetarani-usutsum", title: "Ավետարանի ուսուցում",
     description: "Ավետարանի բացատրություններ Եկեղեցու հոգևորականներից։",
+    cardNote: "Հոգևորականների մեկնություններ",
     searchPlaceholder: "Փնտրել թեմա կամ հատված…",
     layout: "video", card: "video", og: "gospel-teachings", feed: { whole: true, order: "desc" }, reading: "", intro: false,
   },
   category_daily_readings: {
     slug: "daily", oldSlug: "orva-entertsumner", title: "Օրվա ընթերցումներ",
     description: "Օրվա ընթերցումները, տոներն ու հիշատակությունները։",
+    cardNote: "Սուրբ Գիրք՝ ըստ տոնացույցի",
     searchPlaceholder: "Փնտրել ընթերցանություն…",
     layout: "calendar", card: "daily", og: "daily-readings", feed: { whole: false, order: "desc" }, reading: "sacred-text", intro: false,
   },
@@ -74,3 +81,6 @@ export const SECTION_IDS = Object.keys(SECTIONS) as ContentCategoryId[];
 export function sectionInfo(id: string | null | undefined): SectionInfo | null {
   return id && id in SECTIONS ? SECTIONS[id as ContentCategoryId] : null;
 }
+
+// Ինչ է անում այս ֆայլը. բաժինների մեկ ցանկը (հասցե, անուն, նկարագրություն, գլխավորի քարտի տողը, դասավորություն)։
+// Կարդում են գլխավոր էջը, բաժնի էջը, որոնումը և հասցեների օգնականները։
