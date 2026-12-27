@@ -39,7 +39,7 @@ function ShowList({ months, periods, show }: { months: CalendarMonth[]; periods:
   return <section className="cal-list paper-card" data-kind={show}>
     <h3>{show === "fasts" ? "Պահոց շրջանները" : show === "feasts" ? "Հինգ տաղավար տոները" : "Հիշատակի օրեր և Բարեկենդաններ"}</h3>
     <ul>{rows.map((row) => <li key={row.key}><Link to={calendarLink(year, row.at)} preventScrollReset viewTransition><b>{row.title}</b><span>{row.when}</span></Link></li>)}</ul>
-    {show === "fasts" ? <p>Պահք է նաև ամեն չորեքշաբթի և ուրբաթ՝ բացի Զատկից Հոգեգալուստ ընկած օրերից և Սուրբ Ծննդից հետո ութ օրից։ <Link to="/church/fasting">Ինչ է պահքը →</Link></p> : null}
+    {show === "fasts" ? <p>Պահք է նաև ամեն չորեքշաբթի և ուրբաթ՝ բացի Զատկից Համբարձում ընկած օրերից և Սուրբ Ծննդից հետո ութ օրից։ <Link to="/church/fasting">Ինչ է պահքը →</Link></p> : null}
   </section>;
 }
 

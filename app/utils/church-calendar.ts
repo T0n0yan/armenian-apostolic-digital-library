@@ -135,13 +135,13 @@ export function fastPeriods(year: number): FastPeriod[] {
   ];
 }
 
-/** Պահքի օր է, թե ոչ, և ինչու։ Չորեքշաբթի/ուրբաթը պահք չէ Զատկից Հոգեգալուստ և Ծննդից ութ օր։ */
+/** Պահքի օր է, թե ոչ, և ինչու։ Չորեքշաբթի/ուրբաթը պահք չէ Զատկից Համբարձում (տիրոջ որոշում, 2026-12-27) և Ծննդից ութ օր։ */
 export function fastOn(day: string, periods = fastPeriods(Number(day.slice(0, 4)))): string | null {
   const period = periods.find((item) => item.from <= day && day <= item.to);
   if (period) return period.title;
   const year = Number(day.slice(0, 4));
   const easter = easterDay(year);
-  if (day >= easter && day <= addDays(easter, 49)) return null;
+  if (day >= easter && day <= addDays(easter, 39)) return null;
   if (day >= `${year}-01-06` && day <= `${year}-01-13`) return null;
   const week = weekday(day);
   return week === 3 ? "Չորեքշաբթի" : week === 5 ? "Ուրբաթ" : null;
