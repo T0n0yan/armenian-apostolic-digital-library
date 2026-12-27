@@ -17,4 +17,4 @@ export function SectionTile({ to, name, icon, open, onPick, emojiId, hidden = fa
   </li>;
 }
 
-// Ինչ է անում այս ֆայլը. մենյուի «Բաժիններ»-ի մեկ սալիկը. կանչում է site-nav.tsx-ը, տեսքը՝ water-card.css։
+// Ինչ է անում այս ֆայլը. մենյուի «Բաժիններ»-ի մեկ սալիկը. կանչում է site-nav.tsx-ը, տեսքը՝ menu-tiles.css։

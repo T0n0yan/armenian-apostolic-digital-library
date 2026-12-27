@@ -291,6 +291,7 @@
 - **`app/components/material-result-card.tsx`** — Որոնման արդյունքի քարտը։ Օգտագործում են (3)՝ `routes/category.tsx`, `routes/saved.tsx`, `routes/search.tsx`։
 - **`app/components/material-skeleton.tsx`** — Ցանկի կմախքը բեռնվելիս։ Օգտագործում են (3)՝ `components/infinite-load-controls.tsx`, `routes/category.tsx`, `routes/search.tsx`։
 - **`app/components/menu-button.tsx`** — Մենյուի կլոր կոճակը (ամբողջ կայքում)։ Օգտագործում են (1)՝ `components/site-nav.tsx`։
+- **`app/components/menu-tiles.css`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (3)՝ `components/settings-panel.tsx`, `components/site-nav.tsx`, `routes/home.tsx`։
 - **`app/components/my-year-links.tsx`** — «Իմ ամիսը / Իմ տարին» հղումները։ Օգտագործում են (1)՝ `routes/saved.tsx`։
 - **`app/components/navigation-progress.tsx`** — Էջից էջ անցնելիս վերևի գիծը և կմախքը։ Օգտագործում են (1)՝ `root.tsx`։
 - **`app/components/new-badge.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (3)՝ `church-v3/list.tsx`, `components/section-tile.tsx`, `routes/home.tsx`։
@@ -372,8 +373,7 @@
 - **`app/components/visitor-map.tsx`** — Ադմինի «Որտեղից են մտնում» քարտեզը. Հայաստան (մարզեր, քաղաքներ) և Աշխարհ, տակը՝ ցանկեր։ Օգտագործում են (1)՝ `routes/admin.tsx`։
 - **`app/components/visitor-map/bar-list.tsx`** — Այցելուների ցանկերը ոսկեգույն գծերով (առաջին 15-ը և «Այլ»)։ Օգտագործում են (1)՝ `components/visitor-map.tsx`։
 - **`app/components/visitor-stats.tsx`** — Ադմինի «Իրական այցելուներ» և «Ռոբոտներ» բլոկները։ Օգտագործում են (1)՝ `routes/admin.tsx`։
-- **`app/components/water-card.css`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (3)՝ `components/settings-panel.tsx`, `components/site-nav.tsx`, `routes/home.tsx`։
-- **`app/components/water-glass.css`** — Լողացող տողերի և կոճակների ջրի ապակին։ Օգտագործում են (2)՝ `components/menu-button.tsx`, `components/site-nav.tsx`։
+- **`app/components/water-glass.css`** — Լողացող տողերի և կոճակների ջրի ապակին։ Օգտագործում են (1)՝ `components/menu-button.tsx`։
 
 ### Օգնական ֆունկցիաներ (app/utils) · 140
 
