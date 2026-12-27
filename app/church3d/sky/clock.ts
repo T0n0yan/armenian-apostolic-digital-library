@@ -1,7 +1,7 @@
 // Պատուհանի ժամը. սովորաբար եկեղեցու մոտի իրական ժամն է, կոճակով սահուն անցնում է գիշերվա կամ ցերեկվա և հետ։
 import { isDark, skyCss } from "./daylight";
 import { clockAt, HORIZON, horizonTime, otherTime, phaseOf, sunOver, travel } from "./sun-path";
-import { loadWeather, skyLight, type Weather } from "./weather";
+import { loadWeather, skyLight, WEATHER_ON, type Weather } from "./weather";
 
 /** Մայրամուտի կամ արևածագի տևողությունը (մվ)։ */
 export const LASTS = 7000;
@@ -15,7 +15,7 @@ export function createSkyClock(id: string) {
   const tell = () => { for (const listener of listeners) listener(); };
   let weather: Record<string, Weather> = {};
   /** Եղանակը խնդրում ենք մեր սերվերից. weather.ts-ը 15 րոպեում մեկից հաճախ չի հարցնում։ */
-  const ask = () => void loadWeather().then((next) => { if (next !== weather) { weather = next; tell(); } });
+  const ask = () => void (WEATHER_ON && loadWeather().then((next) => { if (next !== weather) { weather = next; tell(); } }));
   const light = () => skyLight(sunOver(church, time).height, weather[church] ?? null);
   const set = (next: number) => { time = next; tell(); };
 

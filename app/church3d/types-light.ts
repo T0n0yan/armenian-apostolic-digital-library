@@ -4,7 +4,7 @@ import { createNight } from "./night";
 import { createBackdrop } from "./sky/backdrop";
 import type { Rgb } from "./sky/daylight";
 import { sunOver } from "./sky/sun-path";
-import { skyLight, type Weather } from "./sky/weather";
+import { skyLight, WEATHER_ON, type Weather } from "./sky/weather";
 import { createWeather } from "./sky/weather-scene";
 
 /** Գիշերվա լույսի կողմը՝ հարավ-արևմուտքից, վերևից։ */
@@ -28,7 +28,7 @@ function shadowOnGround() {
 
 /** `backdrop`՝ նկարե՞լ երկինքը (քարտերի գործիքին պետք է թափանցիկ ֆոն)։ */
 export function createLight(scene: Scene, backdrop: boolean) {
-  const air = new HemisphereLight(), sun = new DirectionalLight(), night = createNight(), outside = createWeather(scene), sky = backdrop ? createBackdrop() : null;
+  const air = new HemisphereLight(), sun = new DirectionalLight(), night = createNight(), outside = WEATHER_ON ? createWeather(scene) : null, sky = backdrop ? createBackdrop() : null;
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.bias = -0.0006;
@@ -55,17 +55,17 @@ export function createLight(scene: Scene, backdrop: boolean) {
       ground.material.opacity = 0.34 * light.shadow;
       ground.visible = light.shadow > 0; // գիշերը գետնին ստվեր չկա (տիրոջ խնդրանք, 2026-12-26)
       night.power(light.lamps);
-      outside.set(weather, at.height, light);
+      outside?.set(weather, at.height, light);
       sky?.paint(light, at, Math.max(weather?.cloud ?? 0, weather?.fog ?? 0));
       if (way.dot(cast) > SHIFT) return false;
       cast.copy(way);
       return true;
     },
     /** Ամեն կադրից առաջ. արևի տեղը երկնքում կախված է նրանից, թե որ կողմ ենք նայում։ */
-    before(renderer: WebGLRenderer, camera: PerspectiveCamera) { outside.tick(renderer); sky?.aim(camera); },
-    falling: outside.falling,
+    before(renderer: WebGLRenderer, camera: PerspectiveCamera) { outside?.tick(renderer); sky?.aim(camera); },
+    falling: () => outside?.falling() ?? false,
     /** Գիշերային լամպերի լույսն ու եղանակի հետքն ավելացնում է մոդելի նյութին։ */
-    dress(material: MeshStandardMaterial) { night.light(material); outside.dress(material); },
+    dress(material: MeshStandardMaterial) { night.light(material); outside?.dress(material); },
     /** Նոր եկեղեցի. `reach`՝ նրա ամենամեծ չափը։ */
     fit(id: string, model: Group, reach: number) {
       ground.scale.setScalar(reach * 1.6);
@@ -74,11 +74,11 @@ export function createLight(scene: Scene, backdrop: boolean) {
       Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 1, far: reach * 4 });
       sun.shadow.camera.updateProjectionMatrix();
       night.show(id, model, reach);
-      outside.fit(model, reach);
+      outside?.fit(model, reach);
     },
     dispose() {
       night.dispose();
-      outside.dispose();
+      outside?.dispose();
       sky?.dispose();
       ground.geometry.dispose();
       ground.material.dispose();
