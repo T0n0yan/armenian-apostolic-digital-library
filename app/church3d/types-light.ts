@@ -3,7 +3,7 @@ import { CircleGeometry, Color, DirectionalLight, HemisphereLight, Mesh, ShadowM
 import { createNight } from "./night";
 import { createBackdrop } from "./sky/backdrop";
 import type { Rgb } from "./sky/daylight";
-import { sunOver } from "./sky/sun-path";
+import { shadeWay, sunOver } from "./sky/sun-path";
 import { skyLight, WEATHER_ON, type Weather } from "./sky/weather";
 import { createWeather } from "./sky/weather-scene";
 
@@ -13,12 +13,12 @@ const MOON = new Vector3(0.85, 1.25, 0.8).normalize();
 const SHIFT = Math.cos((0.4 * Math.PI) / 180);
 const paint = (to: Color, [r, g, b]: Rgb) => to.setRGB(r / 255, g / 255, b / 255, SRGBColorSpace);
 
-/** Գետնի ստվերը. հեռվում մեղմ մարում է, որ ցածր արևի երկար ստվերը կտրուկ եզր չունենա։ */
+/** Գետնի ստվերը. մոտիկը հստակ է, միայն ամենահեռու եզրն է մեղմ մարում։ */
 function shadowOnGround() {
   const material = new ShadowMaterial({ color: "#1c1420" });
   material.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vFromMiddle;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvFromMiddle = position.xy;");
-    shader.fragmentShader = shader.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec2 vFromMiddle;").replace("#include <tonemapping_fragment>", "gl_FragColor.a *= smoothstep(0.92, 0.3, length(vFromMiddle));\n#include <tonemapping_fragment>");
+    shader.fragmentShader = shader.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec2 vFromMiddle;").replace("#include <tonemapping_fragment>", "gl_FragColor.a *= smoothstep(1.0, 0.62, length(vFromMiddle));\n#include <tonemapping_fragment>");
   };
   const ground = new Mesh(new CircleGeometry(1, 48), material);
   ground.rotation.x = -Math.PI / 2;
@@ -31,6 +31,7 @@ export function createLight(scene: Scene, backdrop: boolean) {
   const air = new HemisphereLight(), sun = new DirectionalLight(), night = createNight(), outside = WEATHER_ON ? createWeather(scene) : null, sky = backdrop ? createBackdrop() : null;
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.radius = 2.2; // առանց սրա ստվերի եզրն աստիճանաձև է
   sun.shadow.bias = -0.0006;
   sun.shadow.normalBias = 0.05;
   const ground = shadowOnGround();
@@ -43,8 +44,7 @@ export function createLight(scene: Scene, backdrop: boolean) {
     /** Տվյալ եկեղեցու լույսը տվյալ պահին և եղանակին. `true`՝ ստվերը պետք է նորից հաշվել։ */
     set(id: string, time: number, weather: Weather | null) {
       const at = sunOver(id, time), light = skyLight(at.height, weather);
-      way.fromArray(at.way);
-      way.y = Math.max(way.y, 0.04); // մայր մտնելիս էլ լույսը գետնի տակից չի գալիս
+      way.fromArray(shadeWay(at));
       if (at.height < -1.5) way.lerp(MOON, Math.min(1, (-1.5 - at.height) / 6));
       sun.position.copy(way.normalize()).multiplyScalar(far);
       paint(sun.color, light.sun);
@@ -52,7 +52,7 @@ export function createLight(scene: Scene, backdrop: boolean) {
       paint(air.color, light.air);
       paint(air.groundColor, light.earth);
       air.intensity = light.airPower;
-      ground.material.opacity = 0.34 * light.shadow;
+      ground.material.opacity = 0.46 * light.shadow;
       ground.visible = light.shadow > 0; // գիշերը գետնին ստվեր չկա (տիրոջ խնդրանք, 2026-12-26)
       night.power(light.lamps);
       outside?.set(weather, at.height, light);

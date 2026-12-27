@@ -563,7 +563,7 @@
 - **`app/church3d/sky/clock.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (3)՝ `church3d/guide-stage.tsx`, `church3d/sky/sky-label.tsx`, `church3d/types-stage.tsx`։
 - **`app/church3d/sky/coat.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/sky/weather-scene.ts`։
 - **`app/church3d/sky/cover.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/sky/weather-scene.ts`։
-- **`app/church3d/sky/daylight.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (6)՝ `church3d/sky/backdrop.ts`, `church3d/sky/clock.ts`, `church3d/sky/fall.ts`, `church3d/sky/weather-scene.ts` և ևս 2. Թեստ՝ `tests/church-sky.test.ts`։
+- **`app/church3d/sky/daylight.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (7)՝ `church3d/sky/backdrop.ts`, `church3d/sky/clock.ts`, `church3d/sky/fall.ts`, `church3d/sky/sun-path.ts` և ևս 3. Թեստ՝ `tests/church-sky.test.ts`։
 - **`app/church3d/sky/fall.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/sky/weather-scene.ts`։
 - **`app/church3d/sky/places.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `church3d/sky/sun-path.ts`, `data/church-weather.server.ts`. Թեստ՝ `tests/church-sky.test.ts`։
 - **`app/church3d/sky/sky-label.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/guide-stage.tsx`։
