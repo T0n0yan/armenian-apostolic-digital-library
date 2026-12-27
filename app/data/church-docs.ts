@@ -2,6 +2,7 @@
 import { CHURCH_ALIASES } from "./church-aliases";
 import { ETIQUETTE_TOPICS } from "./etiquette";
 import { SITUATIONS, situationHref } from "./situations";
+import { VESSEL_GROUPS } from "../vessels3d/items";
 import { detailParts } from "../church-v3/detail-parts";
 import type { FindDoc } from "../utils/church-find-core";
 import { applyTextEdits, type TextEdits } from "../utils/content-edits";
@@ -57,7 +58,13 @@ export function churchDocs(guides: Guide[], questions: Array<{ id: number; quest
       kind: "guide", aliases: words(base), summary: join(guide.description, guide.summary),
     });
     if (guide.kind !== "guide" || guide.slug === "when") continue;
-    for (const block of guide.body.blocks) {
+    // Սպասքի էջում բլոկներ չկան, միայն 3D առարկաներ. ամեն մեկը՝ իր հղումով (?item=)
+    if (guide.slug === "symbols") {
+      for (const vessel of applyTextEdits(VESSEL_GROUPS, extras.edits, "vessel:", (item) => item.key)) {
+        docs.push({ href: `${base}?item=${vessel.key}`, section: guide.title, title: vessel.title, kind: "block", tags: guide.title, summary: clean(vessel.text) });
+      }
+    }
+    for (const block of guide.slug === "symbols" ? [] : guide.body.blocks) {
       const href = `${base}#${block.id}`;
       docs.push({
         href, section: guide.title, title: block.title, kind: "block", aliases: words(href), tags: guide.title,

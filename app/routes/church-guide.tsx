@@ -24,6 +24,8 @@ import { onSummaryClick } from "../utils/smooth-details";
 import { listChurchAudio } from "../data/liturgy-text.server";
 import { guidePath, isGuideSlug, type Guide } from "../utils/guides";
 import { breadcrumbJsonLd, NOINDEX, seoMeta } from "../utils/seo";
+import { VesselsGallery } from "../vessels3d/gallery";
+import { vesselCard } from "../vessels3d/share";
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   const guide = isGuideSlug(params.section) ? await getGuide(env.DB, params.section) : null;
@@ -39,18 +41,23 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   const group = (await listGuides(env.DB).catch(() => [] as Guide[])).filter((item) => item.section === guide.section);
   const at = group.findIndex((item) => item.slug === guide.slug);
   const near = (item?: Guide): GuideNeighbor => item ? { title: item.title, path: guidePath(item) } : null;
-  const textEdits = await loadTextEdits(env.DB, "situation:");
-  return { textEdits, guide, editor, videos, prev: at > 0 ? near(group[at - 1]) : null, next: at >= 0 ? near(group[at + 1]) : null };
+  const textEdits = await loadTextEdits(env.DB, "situation:", "vessel:");
+  return { origin: new URL(request.url).origin, textEdits, guide, editor, videos, prev: at > 0 ? near(group[at - 1]) : null, next: at >= 0 ? near(group[at + 1]) : null };
 }
 
-export function meta({ loaderData }: Route.MetaArgs) {
+export function meta({ loaderData, location }: Route.MetaArgs) {
   const guide = loaderData?.guide;
   if (!guide) return [{ title: `${CHURCH_TITLE} — Apostolic.am` }];
   const path = `/church/${guide.slug}`;
+  // Կոնկրետ 3D առարկայի հղումը՝ իր անունով և իր քարտով
+  const vessel = guide.slug === "symbols" ? vesselCard(location.search, loaderData.origin) : null;
   const tags = seoMeta({
-    title: `${guide.title}. ${CHURCH_TITLE} — Apostolic.am`,
-    description: guide.summary || guide.description,
-    path,
+    title: `${vessel?.title ?? guide.title}. ${CHURCH_TITLE} — Apostolic.am`,
+    description: vessel?.description ?? (guide.summary || guide.description),
+    path: vessel?.path ?? path,
+    canonicalPath: path,
+    image: vessel?.image,
+    origin: loaderData.origin,
     jsonLd: [breadcrumbJsonLd([{ name: "Գլխավոր", path: "/" }, { name: CHURCH_TITLE, path: "/church" }, { name: guide.title, path }])],
   });
   return guide.status === "draft" ? [...tags, ...NOINDEX] : tags;
@@ -76,7 +83,8 @@ export default function ChurchGuide({ loaderData }: Route.ComponentProps) {
   // Որոնումից եկած՝ գտնված բառը մի պահ վառվում է և մարում (utils/find-flash.ts)
   useFindFlash(location.pathname, "main");
   const checked = guide.status === "published";
-  const blocks = guide.body.blocks;
+  // Սպասքի էջում միայն 3D ցուցափեղկն է. առարկայի նկարագրությունը գալիս է իր մոդելի հետ, 3D չունեցողը չի երևում (տիրոջ որոշում, 2026-12-21)
+  const blocks = guide.slug === "symbols" ? [] : guide.body.blocks;
   const faq = guide.body.faq;
   const path = `/church/${guide.slug}`;
   const situations = applyTextEdits(SITUATIONS, textEdits, "situation:", (item) => item.id).filter((item) => item.home?.startsWith(`${path}#`));
@@ -87,6 +95,8 @@ export default function ChurchGuide({ loaderData }: Route.ComponentProps) {
       <PageHeader backTo="/church" backLabel={CHURCH_TITLE} title="" />
       <ChurchHero title={guide.title} intro={guide.summary || undefined} />
 
+      {/* Եկեղեցական սպասք՝ 3D (առայժմ միայն staging-ում) */}
+      {guide.slug === "symbols" ? <VesselsGallery edits={textEdits} /> : null}
 
       {/* «Ի՞նչ անել, երբ…»՝ այս էջի իրավիճակները (օր. «Մարդ է մահացել»՝ Թաղման էջում) */}
       {situations.map((item) => <div key={item.id} className="mt-6"><SituationSteps item={item} /></div>)}

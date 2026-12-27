@@ -1246,6 +1246,11 @@ li[data-audio-playing] > a:not(.aspect-square)::after {
 /* Գլխավոր էջի բաժնի քարտում՝ սլաքից ձախ, մեջտեղում։ */
 li[data-audio-playing] > a.paper-card.flex::after { top: 50%; right: 46px; translate: 0 -50%; }
 
+/* Ամբողջ էկրան. բնիկ (Fullscreen API) կամ, որտեղ չկա (iPhone Safari), քարտը ծածկում է էջը։ */
+.church3d-full { position: fixed !important; inset: 0 !important; z-index: 80; height: 100dvh !important; min-height: 0 !important; border-radius: 0 !important; margin: 0 !important; }
+.church3d-full, :fullscreen.paper-card { background-color: var(--sheet-bg); border-radius: 0; }
+html.church3d-lock, html.church3d-lock body { overflow: hidden; overscroll-behavior: none; }
+
 /* Տեքստի մեջ փոքր հղման սեղմման տարածքը՝ 44px բարձրություն, առանց տեսքը փոխելու */
 .hit-44 { position: relative; }
 .hit-44::after { content: ""; position: absolute; inset-inline: 0; top: 50%; height: 44px; transform: translateY(-50%); }

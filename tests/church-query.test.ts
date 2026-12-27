@@ -72,7 +72,21 @@ test("որոնում. միայն ընդհանուր բառեր («Ի՞նչ ան�
   assert.equal(findInChurch(buildFindIndex(docs, []), "Հայր մեր").hits[0]?.doc.href, "/b");
 });
 
+test("որոնում. Սպասքի առարկան՝ իր ?item= հղումով, 3D չունեցողը (սրբապատկեր)՝ ոչ", async () => {
+  const docs = churchDocs(content.guides.map(guideFromRow), []);
+  const find = (query: string) => findInChurch(buildFindIndex(docs, []), query).hits.map((hit) => hit.doc.href);
+  assert.equal(find("Խաչվառ")[0], "/church/symbols?item=khachvar-khachelutyun");
+  assert.equal(find("Գրակալ")[0], "/church/symbols?item=grakal");
+  assert.ok(!find("Սրբապատկեր").some((href) => href === "/church/symbols" || href.startsWith("/church/symbols#")));
+});
+
 // Ինչ է անում այս ֆայլը. ստուգում է Կարգերի որոնման հարցման թարգմանությունը (app/utils/church-query.ts) և «Գուցե նկատի ունեիք»-ը (church-suggest.ts)։
+
+test("որոնում. սպասքի բլոկների հղումները բացում են գոյություն ունեցող 3D առարկա կամ էջը", async () => {
+  const { BLOCK_VESSEL, VESSEL_GROUPS } = await import("../app/vessels3d/items");
+  const ids = new Set(VESSEL_GROUPS.flatMap((group) => group.variants.map((variant) => variant.id)));
+  for (const id of Object.values(BLOCK_VESSEL)) assert.ok(ids.has(id), id);
+});
 
 test("հոմանիշ. «կնքահայր»-ը չի գտնում «կարող» բառը", () => {
   const query = term("կնքահայր");
