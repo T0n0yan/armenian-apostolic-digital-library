@@ -11,6 +11,7 @@ import { PageShell } from "../components/page-layout";
 import {SiteNav} from "../components/site-nav";
 import {DailyVerseCard} from "../components/daily-verse";
 import {HomeTitle} from "../components/home-title";
+import {LiturgyTodayCard} from "../components/liturgy-today-card";
 import {SearchSuggestions} from "../components/search-suggestions";
 import type {CategorySummary} from "../data/categories.server";
 import {listActiveCategories} from "../data/categories.server";
@@ -164,6 +165,7 @@ export default function Home({loaderData}: Route.ComponentProps) {
             </div>
         </div>
         <HomeTitle/>
+        <LiturgyTodayCard/>
         <div className="hero-rise hero-rise-delay-2 mt-1"><DailyVerseCard/></div>
         <HomeSearch/>
         <section className="mt-4 grid gap-3" aria-labelledby="categories-title">
