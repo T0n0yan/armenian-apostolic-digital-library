@@ -59,7 +59,12 @@ test("գլխավոր էջ. բաժինները, էջի cache-ը և որոնման
   }
   assert.doesNotMatch(home.html, />General</u);
   // Երկրորդ այցը տրվում է cache-ից, իսկ ներքին նշումը (X-Stored-At) բրաուզերին չի հասնում։
-  const again = await site.page("/");
+  // Պահումն ավարտվում է պատասխանից հետո (waitUntil), ուստի սպասում ենք մինչև 2 վրկ, ոչ թե անմիջապես ստուգում։
+  let again = await site.page("/");
+  for (let attempt = 0; attempt < 20 && !/desc="hit"/u.test(again.headers.get("server-timing") ?? ""); attempt++) {
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    again = await site.page("/");
+  }
   assert.match(again.headers.get("server-timing") ?? "", /edge;desc="hit"/u);
   assert.equal(again.headers.get("x-stored-at"), null);
   assert.equal(again.headers.get("cache-control"), "public, max-age=30");
