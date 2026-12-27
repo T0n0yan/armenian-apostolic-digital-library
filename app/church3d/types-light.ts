@@ -3,12 +3,12 @@ import { CircleGeometry, Color, DirectionalLight, HemisphereLight, Mesh, ShadowM
 import { createNight } from "./night";
 import { createBackdrop } from "./sky/backdrop";
 import type { Rgb } from "./sky/daylight";
-import { sunOver } from "./sky/sun-path";
+import { DEEP, sunOver } from "./sky/sun-path";
 import { skyLight, WEATHER_ON, type Weather } from "./sky/weather";
 import { createWeather } from "./sky/weather-scene";
 
 /** Գիշերվա լույսի կողմը՝ հարավ-արևմուտքից, վերևից։ */
-const MOON = new Vector3(0.85, 1.25, 0.8).normalize();
+const MOON = new Vector3(0.85, 1.25, 0.8).normalize().toArray();
 /** Որքան պետք է շարժվի արևը, որ ստվերը նորից հաշվենք (0,4°). ամեն կադրին հաշվելը հեռախոսի համար ծանր է։ */
 const SHIFT = Math.cos((0.4 * Math.PI) / 180);
 const paint = (to: Color, [r, g, b]: Rgb) => to.setRGB(r / 255, g / 255, b / 255, SRGBColorSpace);
@@ -40,15 +40,14 @@ export function createLight(scene: Scene, backdrop: boolean) {
   let far = 40;
 
   return {
-    /** Տվյալ եկեղեցու լույսը տվյալ պահին և եղանակին. `true`՝ ստվերը պետք է նորից հաշվել։ */
-    set(id: string, time: number, weather: Weather | null) {
+    /** Տվյալ եկեղեցու լույսը տվյալ պահին և եղանակին. `sunTime`՝ որ պահի արևից է ստվերը (clock.ts)։ `true`՝ ստվերը պետք է նորից հաշվել։ */
+    set(id: string, time: number, sunTime: number, weather: Weather | null) {
       const at = sunOver(id, time), light = skyLight(at.height, weather);
-      way.fromArray(at.way);
+      way.fromArray(at.height < DEEP ? MOON : sunOver(id, sunTime).way);
       way.y = Math.max(way.y, 0.04); // մայր մտնելիս էլ լույսը գետնի տակից չի գալիս
-      if (at.height < -1.5) way.lerp(MOON, Math.min(1, (-1.5 - at.height) / 6));
       sun.position.copy(way.normalize()).multiplyScalar(far);
       paint(sun.color, light.sun);
-      sun.intensity = light.sunPower;
+      sun.intensity = light.sunPower * Math.min(1, Math.abs(at.height - DEEP) / 3);
       paint(air.color, light.air);
       paint(air.groundColor, light.earth);
       air.intensity = light.airPower;

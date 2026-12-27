@@ -9,7 +9,7 @@ import { createMoves } from "./types-moves";
 import type { Spot } from "./types";
 import { watchContext } from "./webgl";
 
-export type TypesViewer = { show: (id: string, onShare?: (share: number) => void) => Promise<void>; /** Մոտենալ մասին կամ (`null`) ցույց տալ ամբողջը։ */ look: (spot: Spot | null) => void; setAutoRotate: (on: boolean) => void; /** Որ պահի լույսն է (Unix ms) և ինչ եղանակ է (`null`՝ պարզ)։ */ setSky: (time: number, weather: Weather | null) => void; setFree: (on: boolean) => void; reset: () => void; dispose: () => void };
+export type TypesViewer = { show: (id: string, onShare?: (share: number) => void) => Promise<void>; /** Մոտենալ մասին կամ (`null`) ցույց տալ ամբողջը։ */ look: (spot: Spot | null) => void; setAutoRotate: (on: boolean) => void; /** Որ պահի լույսն է (Unix ms) ինչ եղանակ է (`null`՝ պարզ) և որ պահի արևից է ստվերը։ */ setSky: (time: number, weather: Weather | null, sunTime?: number) => void; setFree: (on: boolean) => void; reset: () => void; dispose: () => void };
 
 /** Պտույտի արագությունը (OrbitControls-ի միավորով. մեկ շրջանը մոտ 65 վայրկյան է)։ */
 const SPEED = 0.9;
@@ -27,7 +27,7 @@ export function createTypesViewer(host: HTMLElement, onStuck: () => void, backdr
 
   const scene = new Scene();
   const light = createLight(scene, backdrop);
-  let time = Date.now();
+  let time = Date.now(), sunTime = time;
 
   const camera = new PerspectiveCamera(30, 1, 0.5, 400);
   const controls = new OrbitControls(camera, renderer.domElement);
@@ -73,7 +73,7 @@ export function createTypesViewer(host: HTMLElement, onStuck: () => void, backdr
   const stopAuto = () => { controls.autoRotate = spin = false; moves.stop(); };
   renderer.domElement.addEventListener("pointerdown", stopAuto);
 
-  const relight = () => { if (light.set(shown, time, weather)) renderer.shadowMap.needsUpdate = true; request(); };
+  const relight = () => { if (light.set(shown, time, sunTime, weather)) renderer.shadowMap.needsUpdate = true; request(); };
 
   const size = new Vector3(20, 20, 20);
   const whole = () => {
@@ -149,7 +149,7 @@ export function createTypesViewer(host: HTMLElement, onStuck: () => void, backdr
       jump(aim());
     },
     setAutoRotate(on) { spin = controls.autoRotate = on; turned = 0; request(); },
-    setSky(next, air) { time = next; weather = air; relight(); },
+    setSky(next, air, shade = next) { time = next; sunTime = shade; weather = air; relight(); },
     setFree(on) {
       if (on === free) return;
       free = on;

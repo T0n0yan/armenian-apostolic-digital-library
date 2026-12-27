@@ -1,6 +1,6 @@
 // Պատուհանի ժամը. սովորաբար եկեղեցու մոտի իրական ժամն է, կոճակով սահուն անցնում է գիշերվա կամ ցերեկվա և հետ։
 import { isDark, skyCss } from "./daylight";
-import { clockAt, HORIZON, otherTime, phaseOf, sunOver, travel } from "./sun-path";
+import { clockAt, DEEP, HORIZON, otherTime, phaseOf, sunOver, travel } from "./sun-path";
 import { loadWeather, skyLight, WEATHER_ON, type Weather } from "./weather";
 
 /** Մայրամուտի կամ արևածագի տևողությունը (մվ)։ */
@@ -17,23 +17,32 @@ export function createSkyClock(id: string) {
   /** Եղանակը խնդրում ենք մեր սերվերից. weather.ts-ը 15 րոպեում մեկից հաճախ չի հարցնում։ */
   const ask = () => void (WEATHER_ON && loadWeather().then((next) => { if (next !== weather) { weather = next; tell(); } }));
   const light = () => skyLight(sunOver(church, time).height, weather[church] ?? null);
+  /**
+   * Որ պահի արևից է ընկնում ստվերը։ Անցման ընթացքում չի փոխվում, որ ստվերները գետնով ու պատերով չսահեն (տիրոջ
+   * խնդրանք, 2026-12-27). հինը տեղում մարում է, նորը հայտնվում է իր տեղում, իսկ փոխարինումը լինում է մթության մեջ։
+   */
+  let sunTime = time;
   const set = (next: number) => { time = next; tell(); };
+  const jump = (next: number) => { sunTime = next; set(next); };
 
   /** Իրական ժամը շարունակվում է. րոպեն մեկ, և երբ էջը նորից բացում են։ */
   const follow = () => {
     if (document.hidden) return;
     ask();
-    if (!other && !frame) set(Date.now());
+    if (!other && !frame) jump(Date.now());
   };
   const go = (to: number) => {
     cancelAnimationFrame(frame);
     frame = 0;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { set(to); return; }
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { jump(to); return; }
     const at = travel(church, time, to), begin = performance.now();
     const step = (now: number) => {
       const part = Math.min(1, Math.max(0, (now - begin) / LASTS));
       frame = part < 1 ? requestAnimationFrame(step) : 0;
-      set(part < 1 ? at(part) : to);
+      if (part === 1) { jump(to); return; }
+      const next = at(part);
+      if (sunOver(church, next).height < DEEP) sunTime = to;
+      set(next);
     };
     frame = requestAnimationFrame(step);
   };
@@ -60,6 +69,7 @@ export function createSkyClock(id: string) {
     /** Ցերեկից գիշեր կամ գիշերից ցերեկ, երկրորդ սեղմումով՝ հետ իրական ժամին։ */
     turn() { other = !other; go(other ? otherTime(church, Date.now()) : Date.now()); },
     time: () => time,
+    sunTime: () => sunTime,
     /** Վերջում ցերե՞կ կլինի (կոճակի պատկերի համար, փոխվում է սեղմելուն պես)։ */
     day: () => (sunOver(church, Date.now()).height >= HORIZON) !== other,
     /** Երկինքը մո՞ւգ է հիմա (գրության գույնի համար)։ */

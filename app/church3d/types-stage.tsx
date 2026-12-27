@@ -38,7 +38,7 @@ export function TypesStage({ church, part, clock, free, handle }: Props) {
           setDone((last) => last && { ...last, ok: false });
         });
         made.setAutoRotate(!matchMedia("(prefers-reduced-motion: reduce)").matches);
-        made.setSky(clock.time(), clock.weather());
+        made.setSky(clock.time(), clock.weather(), clock.sunTime());
         viewer.current = made;
         handle.current = made;
       }
@@ -53,7 +53,7 @@ export function TypesStage({ church, part, clock, free, handle }: Props) {
   }, [church, part, attempt, handle, clock]);
 
   useEffect(() => {
-    const light = () => viewer.current?.setSky(clock.time(), clock.weather());
+    const light = () => viewer.current?.setSky(clock.time(), clock.weather(), clock.sunTime());
     light();
     return clock.watch(light);
   }, [clock, done]);

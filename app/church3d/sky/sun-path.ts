@@ -1,10 +1,13 @@
 // Արևը եկեղեցու վրա. որտեղ է տվյալ պահին, ինչպես է կոչվում այդ պահը, և ինչպես անցնել ցերեկից գիշեր ու հետ։
 import { sunPosition } from "../../../shared/sun";
+import { daylight, lightShift } from "./daylight";
 import { CHURCH_PLACES, CHURCH_ZONE } from "./places";
 
 const RAD = Math.PI / 180, HOUR = 3_600_000, DAY = 24 * HOUR;
 /** Արևը ծագած է համարվում, երբ վերին եզրը երևում է հորիզոնին։ */
 export const HORIZON = -0.833;
+/** Այստեղ արևի լույսն արդեն չկա, իսկ լուսնինը դեռ չի սկսվել. կողմը փոխվում է աննկատ։ */
+export const DEEP = -6;
 
 export type Sun = {
   /** Հորիզոնից, աստիճան։ */
@@ -40,15 +43,17 @@ export function otherTime(id: string, now: number) {
 }
 
 /**
- * Ժամանակի ճանապարհը `from`-ից `to` (միշտ առաջ)՝ 0–1։ Մայրամուտն ու արևածագը դանդաղ են անցնում, խոր գիշերը և
- * կեսօրը՝ արագ, որ մի քանի վայրկյանում հենց գեղեցիկ պահը երևա։
+ * Ժամանակի ճանապարհը `from`-ից `to` (միշտ առաջ)՝ 0–1։ Ընթանում է ըստ լույսի փոփոխության. մայրամուտն ու արևածագը
+ * դանդաղ են անցնում, խոր գիշերը և կեսօրը՝ արագ, և ոչ մի կադրում գույնը կտրուկ չի ցատկում։
  */
 export function travel(id: string, from: number, to: number) {
   while (to <= from) to += DAY;
-  const count = 160, sums = [0];
+  const count = 480, sums = [0];
+  let last = daylight(heightAt(id, from));
   for (let i = 0; i < count; i++) {
-    const height = heightAt(id, from + (to - from) * (i + 0.5) / count);
-    sums.push(sums[i] + 0.12 + 3.4 * Math.exp(-(((height - 0.5) / 5.5) ** 2)));
+    const next = daylight(heightAt(id, from + (to - from) * (i + 1) / count));
+    sums.push(sums[i] + 0.002 + lightShift(last, next));
+    last = next;
   }
   return (part: number) => {
     const eased = part * part * (3 - 2 * part), goal = eased * sums[count];
@@ -72,4 +77,4 @@ const CLOCK = new Intl.DateTimeFormat("hy-AM", { hour: "2-digit", minute: "2-dig
 /** Ժամը եկեղեցու մոտ («17:20»)։ */
 export const clockAt = (time: number) => CLOCK.format(time);
 
-// Ինչ է անում այս ֆայլը. արևի ճանապարհը եկեղեցու վրայով. կանչում են sky-director.ts-ը և use-sky.ts-ը։
+// Ինչ է անում այս ֆայլը. արևի ճանապարհը եկեղեցու վրայով. կանչում են clock.ts-ը և types-light.ts-ը։

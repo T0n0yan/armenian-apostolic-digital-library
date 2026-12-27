@@ -43,6 +43,12 @@ export function daylight(height: number): Daylight {
   return mixLight(a.light, b.light, (height - a.height) / (b.height - a.height));
 }
 
+/** Որքան է աչքի համար տարբեր երկու պահի լույսը (երկինքը, լամպերը, արևը)։ */
+export const lightShift = (a: Daylight, b: Daylight) => {
+  const far = (one: Rgb, two: Rgb) => Math.hypot(...one.map((value, i) => (value - two[i]) / 255));
+  return far(a.top, b.top) + far(a.low, b.low) + Math.abs(a.lamps - b.lamps) + 0.3 * Math.abs(a.sunPower - b.sunPower);
+};
+
 /** Գույնի պայծառությունը 0–1 (WCAG)։ */
 export const brightness = (color: Rgb) => color.reduce((sum, value, i) => {
   const part = value / 255;
@@ -55,4 +61,4 @@ const css = (color: Rgb) => `rgb(${color.map(Math.round).join(" ")})`;
 /** Նույն երկինքը CSS-ով. երևում է, մինչև 3D-ն բեռնվի։ */
 export const skyCss = ({ top, low }: Daylight) => `linear-gradient(${css(top)}, ${css(low)} 85%)`;
 
-// Ինչ է անում այս ֆայլը. լույսի աղյուսակը. կանչում են sky-director.ts-ը (3D) և use-sky.ts-ը (պատուհանի ֆոնը, գրության գույնը)։
+// Ինչ է անում այս ֆայլը. լույսի աղյուսակը. կանչում են weather.ts-ը, sun-path.ts-ը և clock.ts-ը։
