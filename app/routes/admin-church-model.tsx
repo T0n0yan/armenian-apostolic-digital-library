@@ -1,5 +1,5 @@
 import { env } from "cloudflare:workers";
-import { data, Form, Link, redirect, useFetcher, useNavigation } from "react-router";
+import { data, Form, redirect, useFetcher, useNavigation } from "react-router";
 
 import type { Route } from "./+types/admin-church-model";
 import { requirePermission, requireSameOrigin } from "../auth/admin.server";
@@ -87,7 +87,6 @@ export default function AdminChurchModel({ loaderData }: Route.ComponentProps) {
               : record.draft ? "Սևագիր է, կայքում դեռ չի երևում։" : "Մոդել դեռ չկա. սկսվում է «Խաչաձև գմբեթավոր» ձևանմուշից։"}
           </p>
           <div className="flex flex-wrap gap-2">
-            {record.published && place.published ? <Link className={small} to={`/church-3d?place=${place.id}`}>Բացել կայքում →</Link> : null}
             {isOwner ? (
               <>
                 <Form method="post"><input type="hidden" name="intent" value="publish" /><button className={small} disabled={busy || !record.draft || (!record.changed && Boolean(record.published))}>Հրապարակել</button></Form>
@@ -122,3 +121,5 @@ export default function AdminChurchModel({ loaderData }: Route.ComponentProps) {
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   return <RouteErrorPage error={error} />;
 }
+
+// Ինչ է անում այս ֆայլը. /admin/places/:id/3d. սրբավայրի 3D մոդելի խմբագրիչի էջը (սևագիր, տարբերակներ, հրապարակում). բացվում է admin-place.tsx-ից։
