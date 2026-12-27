@@ -1,6 +1,6 @@
 ## Ֆայլերի ցուցակ
 
-Կայքի բոլոր 1130 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
+Կայքի բոլոր 1131 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
 
 > Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 311։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
 
@@ -148,7 +148,7 @@
 - **`app/data/cloud-media.server.ts`** — Մեդիա ֆայլը R2-ից տալիս է բրաուզերին (մաս-մաս՝ range-ով, որ ձայնը առաջ տալ լինի)։ Օգտագործում են (1)՝ `routes/media.ts`. Աղյուսակներ՝ `library_materials`, `library_media`, `library_topics`, `material_attachments`. Թեստ՝ `tests/cloud-media.test.ts`, `tests/image-thumbnails.test.ts`։
 - **`app/data/cloudflare-usage.server.ts`** — Cloudflare-ի օգտագործման թվերը (հարցումներ, բազա, պահեստ) ադմինի էջի համար։ Օգտագործում են (1)՝ `routes/admin-usage.tsx`. Թեստ՝ `tests/cloudflare-usage.test.ts`։
 - **`app/data/content-edit-groups.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `routes/admin-text.tsx`, `routes/admin-texts.tsx`։
-- **`app/data/content-edits.server.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (7)՝ `church-v3/content.server.ts`, `data/church-index.server.ts`, `routes/admin-text.tsx`, `routes/admin-texts-export.ts` և ևս 3. Աղյուսակներ՝ `content_edits`։
+- **`app/data/content-edits.server.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (8)՝ `church-v3/content.server.ts`, `data/church-index.server.ts`, `data/linked-questions.server.ts`, `routes/admin-text.tsx` և ևս 4. Աղյուսակներ՝ `content_edits`։
 - **`app/data/content-version.server.ts`** — Բովանդակության տարբերակը (վերջին փոփոխության ժամը + epoch). քեշի բանալին։ Օգտագործում են (5)՝ `root.tsx`, `routes/content-version.ts`, `routes/offline-changes.ts`, `routes/search-index.ts` և ևս 1. Աղյուսակներ՝ `library_materials`. Թեստ՝ `tests/public-cache.test.ts`։
 - **`app/data/daily-verses.ts`** — Գլխավոր էջի «Աստվածաշունչն ասում է…» համարները՝ օրը մեկը։ Օգտագործում են (1)՝ `components/daily-verse.tsx`։
 - **`app/data/email.server.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `data/reader-question.server.ts`։
@@ -396,7 +396,7 @@
 - **`app/utils/church-suggest.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `components/church/search-hooks.ts`. Թեստ՝ `tests/church-query.test.ts`։
 - **`app/utils/clergy-titles.ts`** — Հոգևորականների կոչումները։ Օգտագործում են (6)՝ `data/place-intake/questions.server.ts`, `routes/admin-place.tsx`, `routes/place-new.tsx`, `routes/place.tsx` և ևս 2. Թեստ՝ `tests/clergy-titles.test.ts`։
 - **`app/utils/contact.ts`** — Կայքի էլ. հասցեները։ Օգտագործում են (4)՝ `components/error-page.tsx`, `data/telegram-bot-replies/answer.server.ts`, `routes/contact.tsx`, `routes/privacy.tsx`։
-- **`app/utils/content-edits.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (8)՝ `church-v3/content.server.ts`, `church-v3/topics.tsx`, `data/church-docs.ts`, `data/content-edits.server.ts` և ևս 4. Թեստ՝ `tests/content-edits.test.ts`։
+- **`app/utils/content-edits.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (9)՝ `church-v3/content.server.ts`, `church-v3/topics.tsx`, `data/church-docs.ts`, `data/content-edits.server.ts` և ևս 5. Թեստ՝ `tests/content-edits.test.ts`։
 - **`app/utils/daily-reading.ts`** — Օրվա ընթերցումների ամփոփում (տոնի տողը)։ Օգտագործում են (3)՝ `components/category-cards.tsx`, `components/material-result-card.tsx`, `data/materials.server.ts`։
 - **`app/utils/etiquette-search.ts`** — «Կարգեր և վարքեր»-ի արդյունքը ընդհանուր որոնման էջում։ Օգտագործում են (3)՝ `components/church/search-hooks.ts`, `components/church/search-marks.tsx`, `routes/church-search-api.ts`։
 - **`app/utils/find-flash.ts`** — Որոնված բառը բացված էջում մի պահ լուսավորվում է։ Օգտագործում են (10)՝ `church-v3/asks.tsx`, `church-v3/list.tsx`, `church-v3/reading.tsx`, `church-v3/when.tsx` և ևս 6։
@@ -552,7 +552,7 @@
 - **`app/church3d/guide-stage.tsx`** — ⚠ Բացատրություն դեռ չկա։
 - **`app/church3d/icon-crop.tsx`** — Սրբապատկերի նկարի կտրում 3D-ի համար։ Օգտագործում են (1)՝ `church3d/editor.tsx`։
 - **`app/church3d/info.ts`** — Եկեղեցու մասերի և պարագաների անուններն ու բացատրությունները։ Օգտագործում են (3)՝ `church3d/blocks.ts`, `church3d/model.ts`, `routes/church-3d.tsx`։
-- **`app/church3d/inside-stage.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/guide-stage.tsx`։
+- **`app/church3d/inside-stage.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `church3d/guide-stage.tsx`, `church3d/types-stage.tsx`։
 - **`app/church3d/model.ts`** — Եկեղեցու «անձնագիրը»՝ մոդելի նկարագրությունը տվյալներով։ Օգտագործում են (13)՝ `church3d/blocks.ts`, `church3d/build.ts`, `church3d/church-plan.tsx`, `church3d/editor.tsx` և ևս 9. Թեստ՝ `tests/church-model.test.ts`, `tests/church-types.test.ts`։
 - **`app/church3d/night-lamps.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/night.ts`. Թեստ՝ `tests/church-types.test.ts`։
 - **`app/church3d/night.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/types-light.ts`։
@@ -567,19 +567,19 @@
 - **`app/church3d/sky/fall.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/sky/weather-scene.ts`։
 - **`app/church3d/sky/places.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `church3d/sky/sun-path.ts`, `data/church-weather.server.ts`. Թեստ՝ `tests/church-sky.test.ts`։
 - **`app/church3d/sky/sky-label.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/guide-stage.tsx`։
-- **`app/church3d/sky/sun-path.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (4)՝ `church3d/sky/backdrop.ts`, `church3d/sky/clock.ts`, `church3d/types-light.ts`, `church3d/types-viewer.ts`. Թեստ՝ `tests/church-sky.test.ts`։
+- **`app/church3d/sky/sun-path.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `church3d/sky/clock.ts`, `church3d/types-light.ts`. Թեստ՝ `tests/church-sky.test.ts`։
 - **`app/church3d/sky/weather-scene.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/types-light.ts`։
 - **`app/church3d/sky/weather.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (7)՝ `church3d/sky/clock.ts`, `church3d/sky/sky-label.tsx`, `church3d/sky/weather-scene.ts`, `church3d/types-light.ts` և ևս 3. Թեստ՝ `tests/church-sky.test.ts`։
 - **`app/church3d/stage-notice.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `church3d/inside-stage.tsx`, `church3d/types-stage.tsx`։
 - **`app/church3d/stone.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/types-models.ts`։
 - **`app/church3d/strata.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/stone.ts`։
 - **`app/church3d/templates.ts`** — Եկեղեցու պատրաստի ձևանմուշներ։ Օգտագործում են (4)՝ `church3d/editor.tsx`, `church3d/inside-stage.tsx`, `data/church-candles.server.ts`, `routes/church-3d.tsx`. Թեստ՝ `tests/church-inside-vessels.test.ts`, `tests/church-model.test.ts`, `tests/church-types.test.ts`։
-- **`app/church3d/types-camera.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `church3d/types-moves.ts`, `church3d/types-viewer.ts`։
+- **`app/church3d/types-camera.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/types-viewer.ts`։
 - **`app/church3d/types-light.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/types-viewer.ts`։
 - **`app/church3d/types-models.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/types-viewer.ts`։
 - **`app/church3d/types-moves.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/types-viewer.ts`։
 - **`app/church3d/types-stage.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/guide-stage.tsx`։
-- **`app/church3d/types-viewer.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `church3d/guide-stage.tsx`, `church3d/types-stage.tsx`։
+- **`app/church3d/types-viewer.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/types-stage.tsx`։
 - **`app/church3d/types.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (5)՝ `church3d/guide-stage.tsx`, `church3d/share.ts`, `church3d/types-stage.tsx`, `church3d/types-viewer.ts` և ևս 1. Թեստ՝ `tests/church-inside-vessels.test.ts`, `tests/church-share.test.ts`, `tests/church-sky.test.ts` և ևս 1։
 - **`app/church3d/vessel-card.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/inside-stage.tsx`։
 - **`app/church3d/vessel-info.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `church3d/inside-stage.tsx`, `church3d/vessel-card.tsx`։
@@ -912,7 +912,7 @@
 - **`.github/workflows/staging-reset.yml`** — Staging-ը դարձնում է փոքր և մաքուր կայք։ Երբ՝ push-ից հետո։
 - **`.github/workflows/storage-report.yml`** — Պահեստի և բազայի ծավալի հաշվետվություն։ Երբ՝ ձեռքով կամ Worker-ի կանչով (workflow_dispatch)։
 
-### Բազայի migration-ներ (migrations) · 143
+### Բազայի migration-ներ (migrations) · 144
 
 - **`migrations/0001_initial_library.sql`** — Բազայի փոփոխություն («initial library»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Ստեղծում է՝ `categories`, `materials`։
 - **`migrations/0002_telegram_json_imports.sql`** — Բազայի փոփոխություն («telegram json imports»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Ստեղծում է՝ `telegram_sources`, `telegram_topics`, `telegram_imports`. Փոխում է՝ `materials`։
@@ -1057,6 +1057,7 @@
 - **`migrations/0141_burvar_meaning.sql`** — Բազայի փոփոխություն («burvar meaning»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Լցնում/ուղղում է՝ `glossary_terms`։
 - **`migrations/0142_sacraments_list.sql`** — Բազայի փոփոխություն («sacraments list»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Լցնում/ուղղում է՝ `guides`։
 - **`migrations/0143_sacraments_texts.sql`** — Բազայի փոփոխություն («sacraments texts»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Լցնում/ուղղում է՝ `guides`։
+- **`migrations/0144_church_owner_review.sql`** — Բազայի փոփոխություն («church owner review»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Լցնում/ուղղում է՝ `guides`, `content_edits`, `guide_questions`։
 
 ### Թեստեր (tests) · 117
 

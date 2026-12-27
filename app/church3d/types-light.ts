@@ -56,13 +56,13 @@ export function createLight(scene: Scene, backdrop: boolean) {
       ground.visible = light.shadow > 0; // գիշերը գետնին ստվեր չկա (տիրոջ խնդրանք, 2026-12-26)
       night.power(light.lamps);
       outside?.set(weather, at.height, light);
-      sky?.paint(light, at, Math.max(weather?.cloud ?? 0, weather?.fog ?? 0));
+      sky?.paint(light, Math.max(weather?.cloud ?? 0, weather?.fog ?? 0));
       if (way.dot(cast) > SHIFT) return false;
       cast.copy(way);
       return true;
     },
-    /** Ամեն կադրից առաջ. արևի տեղը երկնքում կախված է նրանից, թե որ կողմ ենք նայում։ */
-    before(renderer: WebGLRenderer, camera: PerspectiveCamera) { outside?.tick(renderer); sky?.aim(camera); },
+    /** Ամեն կադրից առաջ։ */
+    before(renderer: WebGLRenderer, camera: PerspectiveCamera) { outside?.tick(renderer); sky?.fit(camera); },
     falling: () => outside?.falling() ?? false,
     /** Գիշերային լամպերի լույսն ու եղանակի հետքն ավելացնում է մոդելի նյութին։ */
     dress(material: MeshStandardMaterial) { night.light(material); outside?.dress(material); },

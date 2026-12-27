@@ -1,6 +1,7 @@
 // Եկեղեցին դրսից «Եկեղեցու կառուցվածքը» էջում. մատով պտտվում է, սեղմած մասին (գմբեթ, զանգակատուն) տեսախցիկը մոտենում է։
 import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 import type { SkyClock } from "./sky/clock";
+import type { StageHandle } from "./inside-stage";
 import { StageNotice, type StageState } from "./stage-notice";
 import type { ChurchType } from "./types";
 import type { TypesViewer } from "./types-viewer";
@@ -8,7 +9,7 @@ import type { TypesViewer } from "./types-viewer";
 /** Բեռնման որ մասն է 3D-ի կոդը (%). մնացածը մոդելի ֆայլն է։ */
 const CODE = 30;
 
-type Props = { church: ChurchType; part: string | null; /** Որ պահի լույսն է։ */ clock: SkyClock; /** Ամբողջ էկրանում՝ նաև մոտեցնել և տեղաշարժել։ */ free: boolean; handle: RefObject<TypesViewer | null> };
+type Props = { church: ChurchType; part: string | null; /** Որ պահի լույսն է։ */ clock: SkyClock; /** Ամբողջ էկրանում՝ նաև մոտեցնել և տեղաշարժել։ */ free: boolean; handle: RefObject<StageHandle | null> };
 
 export function TypesStage({ church, part, clock, free, handle }: Props) {
   const host = useRef<HTMLDivElement>(null);

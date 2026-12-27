@@ -1,7 +1,6 @@
 // «Տեսակների» իրական եկեղեցիների դիտիչը. պատրաստի GLB-ն (scripts/church3d/churches.py)՝ լույսով, ստվերով և քարաշարով։
 import { Box3, NeutralToneMapping, PCFSoftShadowMap, PerspectiveCamera, Scene, Vector3, WebGLRenderer, type Group } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { sunOver } from "./sky/sun-path";
 import type { Weather } from "./sky/weather";
 import { lowestAngle, wholeView } from "./types-camera";
 import { createLight } from "./types-light";
@@ -10,7 +9,7 @@ import { createMoves } from "./types-moves";
 import type { Spot } from "./types";
 import { watchContext } from "./webgl";
 
-export type TypesViewer = { show: (id: string, onShare?: (share: number) => void) => Promise<void>; /** Մոտենալ մասին կամ (`null`) ցույց տալ ամբողջը։ */ look: (spot: Spot | null) => void; setAutoRotate: (on: boolean) => void; /** Որ պահի լույսն է (Unix ms) և ինչ եղանակ է (`null`՝ պարզ)։ */ setSky: (time: number, weather: Weather | null) => void; /** Մայրամուտի կամ արևածագի ժամանակ պտտվել այնպես, որ արևը երևա։ `time`՝ երբ է հորիզոնին, `lasts`՝ անիմացիայի տևողությունը։ */ watchSun: (time: number, lasts: number) => void; setFree: (on: boolean) => void; reset: () => void; dispose: () => void };
+export type TypesViewer = { show: (id: string, onShare?: (share: number) => void) => Promise<void>; /** Մոտենալ մասին կամ (`null`) ցույց տալ ամբողջը։ */ look: (spot: Spot | null) => void; setAutoRotate: (on: boolean) => void; /** Որ պահի լույսն է (Unix ms) և ինչ եղանակ է (`null`՝ պարզ)։ */ setSky: (time: number, weather: Weather | null) => void; setFree: (on: boolean) => void; reset: () => void; dispose: () => void };
 
 /** Պտույտի արագությունը (OrbitControls-ի միավորով. մեկ շրջանը մոտ 65 վայրկյան է)։ */
 const SPEED = 0.9;
@@ -151,12 +150,6 @@ export function createTypesViewer(host: HTMLElement, onStuck: () => void, backdr
     },
     setAutoRotate(on) { spin = controls.autoRotate = on; turned = 0; request(); },
     setSky(next, air) { time = next; weather = air; relight(); },
-    watchSun(when, lasts) {
-      if (spot || matchMedia("(prefers-reduced-motion: reduce)").matches) return; // մոտեցրած մասից չենք հեռանում
-      controls.autoRotate = false;
-      moves.toSun(sunOver(shown, when).way, lasts, () => { controls.autoRotate = spin; });
-      request();
-    },
     setFree(on) {
       if (on === free) return;
       free = on;

@@ -3,11 +3,10 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Moon, RotateCcw, Sun } from "lucide-react";
 import { canvasButton, FullscreenButton } from "./canvas-tools";
 import { InsideStage, type InsideLook, type StageHandle } from "./inside-stage";
-import { createSkyClock, LASTS } from "./sky/clock";
+import { createSkyClock } from "./sky/clock";
 import { SkyLabel } from "./sky/sky-label";
 import { CHURCH_TYPES, INSIDE_MODEL } from "./types";
 import { TypesStage } from "./types-stage";
-import type { TypesViewer } from "./types-viewer";
 import "./guide-stage.css";
 
 type Props = {
@@ -23,7 +22,7 @@ const LOOKS: [InsideLook, string][] = [["cutaway", "Վերևից"], ["walk", "Ն
 
 export function GuideStage({ church: id, inside, parts, part, onPick, onWhole }: Props) {
   const root = useRef<HTMLDivElement>(null);
-  const outsideView = useRef<TypesViewer>(null), insideView = useRef<StageHandle>(null);
+  const outsideView = useRef<StageHandle>(null), insideView = useRef<StageHandle>(null);
   const church = CHURCH_TYPES.find((item) => item.id === id) ?? CHURCH_TYPES[0];
   const [look, setLook] = useState<InsideLook>("cutaway");
   /** Մեկ անգամ բացված տեսքը մնում է, որ հետ գալիս նորից չբեռնվի։ */
@@ -41,11 +40,6 @@ export function GuideStage({ church: id, inside, parts, part, onPick, onWhole }:
   const dark = useSyncExternalStore(clock.watch, clock.dark, () => null);
   const light = day ? "Տեսնել գիշերը" : "Տեսնել ցերեկը";
 
-  const turn = () => {
-    // Պտույտը մի քիչ շուտ է ավարտվում, որ արևի վերջին պահը հանգիստ երևա
-    outsideView.current?.watchSun(clock.horizon(), LASTS * 0.6);
-    clock.turn();
-  };
   const again = () => { if (part) onWhole(); else (inside ? insideView : outsideView).current?.reset(); };
   const note = inside ? "Ընդհանուր օրինակ՝ ծանոթության համար" : [church.where, church.rebuilt ? "Պարզեցված մոդել, վերակազմված տեսքով" : "Պարզեցված մոդել"].filter(Boolean).join(" · ");
   return <div className="guide-stage" ref={root} data-mood={inside || dark === null ? undefined : dark ? "night" : "day"}>
@@ -57,7 +51,7 @@ export function GuideStage({ church: id, inside, parts, part, onPick, onWhole }:
     </div> : null}
     {inside ? null : <SkyLabel clock={clock} />}
     <div className="guide-stage-tools">
-      {inside ? null : <button type="button" className={canvasButton} onClick={turn} aria-label={light} title={light}>{day ? <Moon aria-hidden="true" size={16} /> : <Sun aria-hidden="true" size={16} />}</button>}
+      {inside ? null : <button type="button" className={canvasButton} onClick={clock.turn} aria-label={light} title={light}>{day ? <Moon aria-hidden="true" size={16} /> : <Sun aria-hidden="true" size={16} />}</button>}
       <button type="button" className={canvasButton} onClick={again} aria-label="Ցույց տալ ամբողջ եկեղեցին" title="Ցույց տալ ամբողջ եկեղեցին"><RotateCcw aria-hidden="true" size={16} /></button>
       <FullscreenButton target={root} onChange={setFree} />
     </div>

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { brightness, daylight, isDark } from "../app/church3d/sky/daylight";
 import { CHURCH_PLACES } from "../app/church3d/sky/places";
-import { clockAt, HORIZON, horizonTime, otherTime, phaseOf, sunOver, travel } from "../app/church3d/sky/sun-path";
+import { clockAt, HORIZON, otherTime, phaseOf, sunOver, travel } from "../app/church3d/sky/sun-path";
 import { skyLight } from "../app/church3d/sky/weather";
 import { CHURCH_TYPES } from "../app/church3d/types";
 import { churchWeather, toWeather } from "../app/data/church-weather.server";
@@ -42,8 +42,7 @@ test("Կոճակը ցերեկից տանում է մութ գիշեր, գիշե�
     const now = at(`${day}T${hour}`), other = otherTime(id, now), name = `${id} ${day} ${hour}`;
     assert.ok(other > now, name);
     assert.equal(sunOver(id, now).height >= HORIZON, sunOver(id, other).height < -15, name);
-    const path = travel(id, now, other), horizon = horizonTime(id, now);
-    assert.ok(horizon > now && horizon < other, name);
+    const path = travel(id, now, other);
     for (let last = now, i = 0; i <= 50; i++) { const time = path(i / 50); assert.ok(time >= last, name); last = time; }
     assert.ok(Math.abs(path(0) - now) < 1000 && Math.abs(path(1) - other) < 1000, name);
     const back = travel(id, other, now)(1);

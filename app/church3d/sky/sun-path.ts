@@ -32,9 +32,6 @@ function crossing(id: string, from: number, level: number, up: boolean) {
   return high;
 }
 
-/** Մոտակա արևածագը կամ մայրամուտը `from`-ից հետո։ */
-export const horizonTime = (id: string, from: number) => crossing(id, from, HORIZON, heightAt(id, from) < HORIZON);
-
 /** Հակառակ տեսքի պահը. ցերեկը՝ այս երեկո լրիվ մութը, գիշերը՝ մոտակա օրվա կեսօրից հետոն (արևն այդ ժամին ճակատի կողմից է)։ */
 export function otherTime(id: string, now: number) {
   if (heightAt(id, now) >= HORIZON) return crossing(id, now, -16, false);
