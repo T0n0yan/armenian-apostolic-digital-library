@@ -3,6 +3,7 @@ import { useContext } from "react";
 import { Link } from "react-router";
 import { TodayCard } from "../components/church-hub";
 import { EditTextLink } from "../components/edit-text-link";
+import { NewBadge } from "../components/new-badge";
 import { TextWithLists } from "../components/text-with-lists";
 import { onSummaryClick } from "../utils/smooth-details";
 import { GoLink, Hero, type Go } from "./parts";
@@ -16,6 +17,7 @@ import "./list.css";
 
 const RowInner = ({ topic }: { topic: Slide }) => <>
   <strong>{topic.title}</strong>
+  <NewBadge path={topic.to} />
   <ChevronRight aria-hidden="true" size={17} />
 </>;
 

@@ -11,6 +11,7 @@ import CrownWreathSmall from "../assets/crown-olive-wreath-112.webp";
 import type { loader as rootLoader } from "../root";
 import { CategoryIcon } from "./category-icon";
 import { EtiquetteIcon, PlacesIcon } from "./topic-icons";
+import { NewBadge } from "./new-badge";
 import { ReminderIndicator, ReminderSheet } from "./reminder-indicator";
 import { useActiveReminders } from "../utils/reminder-store";
 import { INSTALL_REQUEST_EVENT, isInstalledApp, isTelegramMiniApp } from "./install-prompt";
@@ -229,6 +230,13 @@ export const SiteNav = memo(function SiteNav({ showAdminLink = false }: SiteNavP
               <section className="grid gap-1" aria-labelledby="menu-topics">
                 <h2 className="m-0 px-2 text-sm font-semibold tracking-normal text-gold" id="menu-topics">Բաժիններ</h2>
                 <ul className="m-0 grid list-none grid-cols-2 gap-1.5 p-0">
+                  <li>
+                    <NavLink className={({ isActive }) => `${tileClass} ${isActive ? "text-gold-bright" : ""}`} to="/church" tabIndex={isOpen ? 0 : -1} onClick={() => setIsOpen(false)}>
+                      <span className="grid size-7 shrink-0 place-items-center rounded-full border border-[rgb(217_181_111/38%)] text-gold-bright"><EtiquetteIcon aria-hidden="true" size={17} /></span>
+                      <span className="line-clamp-2 min-w-0 flex-1 leading-tight">Կարգեր և վարքեր</span>
+                      <NewBadge path="/church" className="absolute -top-1 right-1.5" />
+                    </NavLink>
+                  </li>
                   {topicItems.map((topic) => {
                     return (
                       <li key={topic.id}>
@@ -245,12 +253,6 @@ export const SiteNav = memo(function SiteNav({ showAdminLink = false }: SiteNavP
                     <NavLink className={({ isActive }) => `${tileClass} ${isActive ? "text-gold-bright" : ""}`} to="/places" tabIndex={isOpen ? 0 : -1} onClick={() => setIsOpen(false)}>
                       <span className="grid size-7 shrink-0 place-items-center rounded-full border border-[rgb(217_181_111/38%)] text-gold-bright"><PlacesIcon aria-hidden="true" size={17} /></span>
                       <span className="line-clamp-2 min-w-0 flex-1 leading-tight">Սրբավայրեր</span>
-                    </NavLink>
-                  </li>
-                  <li>
-                    <NavLink className={({ isActive }) => `${tileClass} ${isActive ? "text-gold-bright" : ""}`} to="/church" tabIndex={isOpen ? 0 : -1} onClick={() => setIsOpen(false)}>
-                      <span className="grid size-7 shrink-0 place-items-center rounded-full border border-[rgb(217_181_111/38%)] text-gold-bright"><EtiquetteIcon aria-hidden="true" size={17} /></span>
-                      <span className="line-clamp-2 min-w-0 flex-1 leading-tight">Կարգեր և վարքեր</span>
                     </NavLink>
                   </li>
                 </ul>
