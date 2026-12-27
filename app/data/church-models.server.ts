@@ -45,10 +45,6 @@ export async function getPublishedModel(db: D1Database, placeId: string) {
   return row && model ? { name: row.name, model } : null;
 }
 
-export async function hasPublishedModel(db: D1Database, placeId: string) {
-  return Boolean(await db.prepare("SELECT 1 FROM church_models WHERE place_id = ? AND published_json IS NOT NULL").bind(placeId).first());
-}
-
 async function trimVersions(db: D1Database, placeId: string) {
   await db.prepare(
     "DELETE FROM church_model_versions WHERE place_id = ? AND id NOT IN (SELECT id FROM church_model_versions WHERE place_id = ? ORDER BY id DESC LIMIT ?)",
@@ -96,3 +92,5 @@ export async function restoreVersion(db: D1Database, placeId: string, versionId:
   const row = await db.prepare("SELECT model_json FROM church_model_versions WHERE id = ? AND place_id = ?").bind(versionId, placeId).first<{ model_json: string }>();
   return row ? saveDraft(db, placeId, row.model_json, by) : { ok: false as const, errors: ["Տարբերակը չգտնվեց"] };
 }
+
+// Ինչ է անում այս ֆայլը. կարդում և պահում է սրբավայրերի 3D մոդելները (church_models). կանչում է admin-church-model.tsx-ը։

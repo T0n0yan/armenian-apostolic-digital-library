@@ -372,7 +372,6 @@ flowchart LR
   HOME --> SET["/settings"]
   HOME --> INFO["/mer-masin · /kap · /privacy"]
   HOME --> HELP["/ognutyun Օգնություն՝ տեսանյութեր"]
-  HOME -.-> C3D["/church-3d 3D եկեղեցի (թաքնված փորձ)"]
   HOME --> ADM["/admin Կառավարում"]
   ADM --> A1["/admin/people"]
   ADM --> A2["/admin/places"]
@@ -471,7 +470,7 @@ flowchart TD
 `/api/search-page`, `/api/search-suggestions`, `/api/search-index`, `/api/content-version`, `/api/reading-log`,
 `/api/reminders`, `/api/calendar`, `/api/push`, `/api/saved-verses`, `/api/poll-vote`, `/api/psalm-timings`, `/api/material-layout`,
 `/api/presence`, `/api/highlights`, `/api/church-points`, `/api/church-weather`, `/api/place-visits`, `/api/places-search`, `/api/glossary`, `/api/sunday`, `/api/my-summary`,
-`/api/telegram-link`, `/api/og-cards`, `/api/categories/:slug/posts`, `/api/help-videos`, `/api/church-candles`, `/api/church-search`։
+`/api/telegram-link`, `/api/og-cards`, `/api/categories/:slug/posts`, `/api/help-videos`, `/api/church-icon`, `/api/church-search`։
 **Ֆայլեր**. `/media/...` (R2-ի պահուստային ճանապարհ), `/place-media/...`, `/help-media/...`, `/church-media/...`, `/og/card/...`, `/sitemap.xml`։
 
 **Որոնիչների համար (SEO)**. Ամեն էջի վերնագիրը, նկարագրությունը և structured data-ն տալիս է `seoMeta()`-ն (`app/utils/seo.ts`). վերնագիրը մինչև 65 նիշ է (`pageTitle()`), սեփական structured data չունեցող էջը ստանում է «Գլխավոր → էջ» ճանապարհը։ Սրբավայրի էջը մտնում է որոնման և sitemap-ի մեջ միայն երբ բովանդակություն ունի (`placeHasContent()`՝ պատմություն ≥ 80 նիշ, նկար, արարողություններ կամ ծառայողներ). դատարկները `noindex, follow` են, լրացվելուն պես ինքնուրույն բացվում են։ `/places`-ում և «ավելին»-ով բեռնվող բաժիններում (`/daily`, `/gospel`) բոլոր էջերի հղումները HTML-ում են՝ օգտատիրոջը հասանելի `<details>` ցանկերով։ Մոմի ներածությունը ցուցադրվում է միայն երբ այցը սկսվում է գլխավոր էջից (`root.tsx`)։ Սրբավայրի նկարը էջում՝ `?w=1200` (WebP, R2-ում պահվող), նախադիտման մեջ՝ `?w=1200&f=jpg` (JPEG)։ `/places`-ում ամեն մարզ մեկ բացվող քարտ է (`<details>`). փակ վիճակում ներսում պարզ հղումներ են, բացելիս՝ նկարներով ցանկը։ Սրբավայրի նկարների չափերը պահվում են `place_photo_sizes`-ում (migration 0053, լրացվում է ինքնուրույն՝ `placePhotoSizes()`), որ նկարի տեղը նախապես պահվի և էջը չցատկի։ Բոլոր պատկերակները (lucide) build-ում մեկ `icons` ֆայլում են (`vite.config.ts`)՝ էջը տասնյակ JS հարցում պակաս է անում։
@@ -693,9 +692,10 @@ flowchart TD
   Քայլերը՝ ըստ սարքի (`deviceKind`. Telegram, iPhone, Android, Mac, Windows). համակարգչում՝ «Համակարգչի տեղորոշումը…»
   և System Settings / Windows Settings-ի ճանապարհը։ Վահանակը փակվում է ✕-ով («Իմ մոտակայքում»-ը անջատվում է)։
 
-### 3D եկեղեցի (`/church-3d`, փորձ)
 
-Թաքնված էջ (ոչ մի տեղից հղված չէ, `noindex`, sitemap-ում չկա)՝ եկեղեցու կառուցվածքը ներսից, դրսից և հատակագծով։
+### 3D եկեղեցի (ներսը և խմբագրիչը)
+
+Առանձին `/church-3d` էջը, նրա «Վառել մոմ»-ը և հատակագիծը հանված են (տիրոջ որոշում, 2026-12-27)։ 3D-ն բացվում է «Եկեղեցու կառուցվածքը» էջում (`guide-stage.tsx`)։
 Պատրաստ 3D ֆայլ և նկարներ չկան. եկեղեցին կառուցվում է կոդով (three.js)՝ **անձնագրից** (`ChurchModel`, JSON)։
 
 ```mermaid
@@ -706,9 +706,8 @@ flowchart LR
   INFO["app/church3d/info.ts<br/>մասերի անուններ և բացատրություններ"] --> MODEL
   M --> BUILD["app/church3d/build.ts<br/>անձնագիր → 3D"]
   BUILD --> SCENE["app/church3d/scene.ts<br/>renderer, տեսախցիկ, կետեր, մարդուկ"]
-  MODEL --> SVG["app/church3d/church-plan.tsx<br/>հատակագիծ SVG (նաև առանց WebGL)"]
-  SCENE --> PAGE["app/routes/church-3d.tsx"]
-  SVG --> PAGE
+  SCENE --> INSIDE["app/church3d/inside-stage.tsx<br/>«Եկեղեցու կառուցվածքը» էջի ներսի տեսքը"]
+  SCENE --> EDITOR["app/church3d/editor.tsx<br/>/admin/places/:id/3d"]
 ```
 
 **Անձնագիր v2՝ բլոկներից** (`app/church3d/blocks.ts`, 2-րդ փուլ). եկեղեցին հավաքվում է բլոկներից, ամեն բլոկ ունի կայուն
@@ -750,8 +749,7 @@ flowchart LR
   `dome`՝ թմբուկ + գմբեթ (առագաստներով քառակուսի՝ `bay`), `bema` (առջևի եզրը՝ ուրվագծի առաջին պատը, ատյան, վարագույր),
   `balconies`՝ երկրորդ հարկ (բազրիք, սյուներ, սանդուղք), `items`՝ պարագաներ (Սուրբ Սեղան, գրակալ, ավազան, մոմավառության
   սեղան, ջահ, դաս, սրբապատկեր՝ միայն շրջանակ և խաչ, նստարան, սյուն, սկիհ, Ավետարան, բուրվառ, քշոց, աշտանակ,
-  թափորի սրբապատկեր)։ Ամեն պարագա կառուցվում է `itemParts(item, detail)`-ով. եկեղեցում՝ պարզ, իսկ սեղմելիս
-  `viewer.ts`-ը բացում է նույն պարագայի մանրամասն 3D-ն (առանձին փոքր canvas, բեռնվում է միայն բացելիս)։
+  թափորի սրբապատկեր)։ Ամեն պարագա կառուցվում է `itemParts(item, detail)`-ով. եկեղեցում՝ պարզ, մանրամասն ձևը՝ `detail`-ով։
 - Բոցերի և ջահերի շողը՝ մեկ `Points` (մեկ draw call, առանց իրական լույսի)։ Մանր պարագաների կետերը երևում են միայն մոտիկից
   (`PART_INFO[...].near`)։ Մարդուկներ՝ `priest`, `deacon` (ուրարով), `dpir`, `believer`. տեսարանի քայլում՝ `people`։
 - `masses`՝ դրսի ծավալներ (պատեր + տանիք՝ հարթ, երկթեք, վրանաձև), `belfry`՝ զանգակատուն։
@@ -762,10 +760,7 @@ flowchart LR
   ցանկացած եկեղեցու համար, ավանդատուն չունեցողում զգեստավորման քայլերը բաց են թողնվում։
 - **Բոցերի թրթռոց** (տիրոջ թույլտվությամբ)՝ GPU-ում (`ShaderMaterial`, `time`), ~12 կադր/վրկ, միայն երբ 3D-ն էկրանին է,
   էջը բաց է, ներսի տեսքն է և «քիչ շարժում» միացված չէ (`scene.ts`, `shouldFlicker`)։
-- **«Վառել մոմ»**՝ `/api/church-candles` (GET ?church=…, POST { church, token })։ Անանուն. սարքի պատահական նշանը
-  (`localStorage`) + օր + եկեղեցի → hash, օրը մեկ մոմ ամեն սարքից, մինչև Երևանի օրվա վերջ։ Աղյուսակներ՝ `church_candles`,
-  `church_candle_totals` (migration 0054), սեղանին 60 տեղ (`candleSlot`), նորերը փոխարինում են ամենահներին։
-  Եկեղեցու նշանը՝ `template:<id>` կամ `place:<id>`։ Մաքրում՝ 3 օրից հին (`retention.server.ts`)։
+- **«Վառել մոմ»-ը** հանված է էջի հետ (2026-12-27)։ Աղյուսակները (`church_candles`, `church_candle_totals`, migration 0054) մնում են դատարկ, հին տողերը մաքրում է `retention.server.ts`-ը։
 - **Ադմինի խմբագրիչ**՝ `/admin/places/:id/3d` (`admin-church-model.tsx` + `app/church3d/editor.tsx`, «places» թույլտվություն)։
   Հատակագծում քաշվում են սենյակների կետերն ու պարագաները, կողքին 3D նախադիտում, դաշտերով՝ պատուհաններ, դռներ,
   բարձրություններ, պատի կորություն, «JSON / GPT» ներդիր՝ JSON խմբագրում և GPT-ի հրահանգ (`prompt.ts`). AI-ն մեզ ոչինչ չարժե։
@@ -777,7 +772,6 @@ flowchart LR
   Որմնախորշ (`rooms[].niches`)՝ իսկական փոս պատի մեջ (կամարով կամ ուղիղ), «Պատի մեջ» կոճակը պարագան դնում է ներսը։
   Պահվում է սևագիր, հրապարակում է միայն տերը։ Աղյուսակներ՝ `church_models` (draft/published), `church_model_versions`
   (վերջին 20-ը, «Վերադարձնել որպես սևագիր»), migration 0055։ Ամեն պահում ստուգվում է `validateModel`-ով (սխալները հայերեն, տեղով)։
-- **Սրբավայրի էջում** «Դիտել 3D-ով» կոճակ, երբ մոդելը հրապարակված է → `/church-3d?place=<id>` (սխեմատիկ մոդել, «Վառել մոմ»)։
 - **Տեսքեր և կառավարում** (2026-11-27, `scene.ts`)՝ «Ներսից» (`walk`, սկզբնական)՝ մարդու աչքի բարձրությունից, մուտքից մի քանի
   քայլ ներս. մատը սահեցնել՝ տեսախցիկը պտտվում է իր տեղում, երկու մատ/անիվ՝ տեսադաշտ, հպում հատակին՝ գնում է այնտեղ
   (ոսկե շրջան), հպում պարագային/սրբապատկերին/կետին՝ կանգնում է դիմացը, պատին՝ մոտենում է։ Պատերի և սյուների միջով չի

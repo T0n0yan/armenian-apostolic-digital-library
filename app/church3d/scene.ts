@@ -881,4 +881,4 @@ export function createChurchScene(host: HTMLElement, options: {
   };
 }
 
-// Ինչ է անում այս ֆայլը. եկեղեցու ներսի և խմբագրիչի 3D տեսարանը (քայլել, վերևից, դրսից). կանչում են inside-stage.tsx-ը, editor.tsx-ը և church-3d.tsx-ը։
+// Ինչ է անում այս ֆայլը. եկեղեցու ներսի և խմբագրիչի 3D տեսարանը (քայլել, վերևից, դրսից). կանչում են inside-stage.tsx-ը և editor.tsx-ը։
