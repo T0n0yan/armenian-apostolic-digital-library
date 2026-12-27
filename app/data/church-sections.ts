@@ -37,7 +37,7 @@ export const CHURCH_SECTIONS: ChurchSection[] = [
       { title: "Ապաշխարություն (Խոստովանություն)", text: "Ինչպե՞ս խոստովանվել", to: "/church/sacraments/penance" },
       { title: "Հաղորդություն", text: "Ինչպե՞ս պատրաստվել և հաղորդվել", to: "/church/sacraments/communion" },
       { title: "Պսակ", text: "Ամուսնությունը եկեղեցում", to: "/church/sacraments/matrimony" },
-      { title: "Կարգ հիվանդաց", text: "Աղոթք և օրհնություն ծանր հիվանդի համար", to: "/church/sacraments/anointing-of-the-sick" },
+      { title: "Կարգ հիվանդաց", text: "Աղոթք և օրհնություն հիվանդի համար", to: "/church/sacraments/anointing-of-the-sick" },
       { title: "Ձեռնադրություն", text: "Ինչպե՞ս է մարդը դառնում հոգևորական", to: "/church/sacraments/ordination" },
     ],
   }),

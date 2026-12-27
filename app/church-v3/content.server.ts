@@ -1,7 +1,7 @@
 import { listOverrides } from "../data/calendar.server";
 import { CHURCH_SECTIONS } from "../data/church-sections";
 import { loadTextEdits } from "../data/content-edits.server";
-import { etiquetteTopic, POPULAR_QUESTIONS } from "../data/etiquette";
+import { ETIQUETTE_TOPICS, etiquetteTopic, POPULAR_QUESTIONS } from "../data/etiquette";
 import { getGuide, listGuides } from "../data/guides.server";
 import { listLinkedQuestions } from "../data/linked-questions.server";
 import { listChurchAudio } from "../data/liturgy-text.server";
@@ -9,7 +9,7 @@ import { remember } from "../data/memory-cache.server";
 import { listQuestions } from "../data/questions.server";
 import { SITUATIONS, type Situation } from "../data/situations";
 import { fastPeriods, getTodayAndNext, todayLine, yearFeasts } from "../utils/church-calendar";
-import { applyTextEdit, applyTextEdits } from "../utils/content-edits";
+import { applyTextEdit, applyTextEdits, type TextEdits } from "../utils/content-edits";
 import { parseGuideMore } from "../utils/guide-more";
 import { isGuideSlug, type Guide, type GuideBlock } from "../utils/guides";
 import { yerevanDay } from "../utils/liturgy";
@@ -35,7 +35,7 @@ const TOLD = new Set([12, 13, 15, 17, 19, 21, 23, 28, 29, 30]);
 export async function loadFrame(db: D1Database) {
   const day = yerevanDay();
   const [edits, guides, questions, ...overrides] = await Promise.all([
-    loadTextEdits(db, "section:", "situation:"),
+    loadTextEdits(db, "section:", "situation:", "etiquette:"),
     remember(db, "church-guides", 60_000, () => listGuides(db)).catch(() => [] as Guide[]),
     remember(db, "church-questions", 60_000, () => listQuestions(db)).catch(() => []),
     // Այս և հաջորդ տարվա ուղղումները՝ նույնը, ինչ օրացույցն է ցույց տալիս («Հաջորդը»-ն էլ համընկնում է)
@@ -48,7 +48,7 @@ export async function loadFrame(db: D1Database) {
     const home = guides.find((guide) => guide.kind === "guide" && section.home === `/church/${guide.slug}`);
     asks[section.key] = [
       ...(home?.body.faq ?? []).map((item, index): Ask => ({ id: `faq-${index}`, q: item.q, a: item.a })),
-      ...(section.key === "conduct" ? popular() : []),
+      ...(section.key === "conduct" ? popular(edits) : []),
       ...section.topics.flatMap((topic) => questions.filter((item) => item.topic === topic && !TOLD.has(item.id))).map((item): Ask => ({ id: `ask-${item.id}`, q: item.question, a: clean(item.answer), to: `/church/questions#q-${item.id}` })),
     ];
   }
@@ -56,9 +56,9 @@ export async function loadFrame(db: D1Database) {
   return { decks, extras, moments: buildMoments(applyTextEdits(SITUATIONS, edits, "situation:", (item) => item.id), decks) };
 }
 
-/** «Վարք եկեղեցում»-ի հաճախ տրվող հարցերը. պատասխանը կանոնի տեքստն է։ */
-const popular = (): Ask[] => POPULAR_QUESTIONS.flatMap(([q, slug, id]) => {
-  const rule = etiquetteTopic(slug)?.rules.find((item) => item.id === id);
+/** «Վարք եկեղեցում»-ի հաճախ տրվող հարցերը. պատասխանը կանոնի տեքստն է՝ տիրոջ խմբագրումներով (նույնը, ինչ թեմայի էջում)։ */
+const popular = (edits: TextEdits): Ask[] => POPULAR_QUESTIONS.flatMap(([q, slug, id]) => {
+  const rule = applyTextEdits(ETIQUETTE_TOPICS, edits, "etiquette:", (topic) => topic.slug).find((topic) => topic.slug === slug)?.rules.find((item) => item.id === id);
   return rule ? [{ id: `rule-${id}`, q, a: rule.what, to: `/church/etiquette/${slug}#${id}` }] : [];
 });
 
