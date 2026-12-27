@@ -2,7 +2,7 @@
 Եկեղեցին՝ խաչաձև տանիքով և ութանիստ գմբեթով, արևմուտքում՝ երեք կամարով սրահը, սրահի ծայրերին՝ երկու մատուռ։"""
 import math
 
-from church_details import along, front, hood, khachkar_cross, lean, pitched
+from church_details import along, front, hood, khachkar_cross, lean, pitched, rib
 from church_kit import Church, n, p3, rad
 
 X, WEST, EAST = 8.6, -9.2, 13.3  # գմբեթի կենտրոնը (0,0) է
@@ -89,13 +89,6 @@ def dome(c):
         rib(c, a + 22.5, eave, 0, 0.985, z + 0.12, high)
     c.solid["cross"].append(f"sphere(0.36,segs=14,rings=8,at={p3(0, 0, z + high + 0.15)})")
     c.cross(0, 0, z + high + 0.5, 1.9)
-
-
-def rib(c, a, reach, off, part, z, high):
-    """Կող գմբեթի նիստի վրա՝ քիվից վեր։ `part`՝ բարձրության որ մասն է անցնում։"""
-    long = part * math.hypot(reach, high)
-    tilt = math.degrees(math.atan2(high, reach))
-    c.solid["rib"].append(f"(box({n(long)},0.15,0.16) | rot(0,{n(tilt)},0) | move({n(reach * (1 - part / 2))},{n(off)},{n(z + high * part / 2)}) | rot(0,0,{n(a)}))")
 
 
 def ring(c, x, y, z, a, w, band, deep=0.1, out=0.1, part="arch"):

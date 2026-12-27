@@ -43,7 +43,7 @@ export function createModels(sharp: number, dress: (material: MeshStandardMateri
           if (!(node instanceof Mesh)) return;
           const material = node.material as MeshStandardMaterial;
           const kind = stoneOf(material.name || node.name);
-          node.geometry = wrapStone(node.geometry as BufferGeometry);
+          node.geometry = wrapStone(node.geometry as BufferGeometry, kind === "black");
           material.map = kind && texture(kind);
           material.flatShading = true;
           dress(material);

@@ -1,20 +1,20 @@
 import type { BufferGeometry } from "three";
 import { drawStrata, STRATA_SIZE } from "./strata";
 
-/** `mixed`՝ մեկ-մեկ մուգ քարերով (Հռիփսիմե, Գայանե), `patch`՝ շատ մեղմ «շախմատ», նարնջագույն և մուգ տուֆ (Նարեկացի, Արմավիր), `tuff`՝ շագանակագույն, կարմիր և մուգ քարեր (Մաստարա), `basalt`՝ սևացած բազալտ (Ապարան), `aged`՝ հավասար քարեր, հազիվ տարբերվող երանգներով (Մայր Տաճար), `strata` և `facade`՝ ըստ բարձրության փոխվող քարեր (Ծիծեռնավանք, strata.ts), `tile`՝ կղմինդր, `knot`՝ հյուսկեն քանդակազարդ գոտի (Մայր Տաճար)։ */
-export type StoneKind = "wall" | "roof" | "mixed" | "patch" | "tuff" | "basalt" | "aged" | "strata" | "facade" | "tile" | "knot";
+/** `mixed`՝ մեկ-մեկ մուգ քարերով (Հռիփսիմե, Գայանե), `patch`՝ շատ մեղմ «շախմատ», նարնջագույն և մուգ տուֆ (Նարեկացի, Արմավիր), `tuff`՝ շագանակագույն, կարմիր և մուգ քարեր (Մաստարա), `basalt`՝ սևացած բազալտ (Ապարան), `black`՝ մուգ սև քար, մեկ-մեկ ավելի բաց (Տեղեր), `aged`՝ հավասար քարեր, հազիվ տարբերվող երանգներով (Մայր Տաճար), `strata` և `facade`՝ ըստ բարձրության փոխվող քարեր (Ծիծեռնավանք, strata.ts), `tile`՝ կղմինդր, `knot`՝ հյուսկեն քանդակազարդ գոտի (Մայր Տաճար)։ */
+export type StoneKind = "wall" | "roof" | "mixed" | "patch" | "tuff" | "basalt" | "black" | "aged" | "strata" | "facade" | "tile" | "knot";
 
 /** Մոդելի մասի անունից (scripts/church3d) նրա քարաշարը, կամ null՝ հարթ գույն։ */
 export function stoneOf(name: string): StoneKind | null {
-  for (const kind of ["mixed", "patch", "tuff", "basalt", "aged", "strata", "facade", "tile", "knot"] as const) if (name.startsWith(kind)) return kind;
+  for (const kind of ["mixed", "patch", "tuff", "basalt", "black", "aged", "strata", "facade", "tile", "knot"] as const) if (name.startsWith(kind)) return kind;
   return /walls|tower|trim|base|portal/u.test(name) ? "wall" : /roof/u.test(name) ? "roof" : null;
 }
 
 /** Պատի մեկ կտորը (մետր), որի վրա տեղավորվում է քարաշարի նկարը։ */
 const TILE = 4.8;
 
-/** GLB-ում քարաշարի կոորդինատներ չկան. դնում ենք ըստ պատի ուղղության։ */
-export function wrapStone(geometry: BufferGeometry) {
+/** GLB-ում քարաշարի կոորդինատներ չկան. դնում ենք ըստ պատի ուղղության։ `around`՝ կլոր թմբուկին շարքը շարունակվում է նիստից նիստ։ */
+export function wrapStone(geometry: BufferGeometry, around = false) {
   const flat = geometry.index ? geometry.toNonIndexed() : geometry;
   flat.computeVertexNormals();
   const at = flat.attributes.position, normal = flat.attributes.normal;
@@ -23,7 +23,7 @@ export function wrapStone(geometry: BufferGeometry) {
     const [x, y, z, nx, nz] = [at.getX(i), at.getY(i), at.getZ(i), normal.getX(i), normal.getZ(i)];
     const side = Math.hypot(nx, nz);
     // Պատին՝ հորիզոնական շարքեր իր երկայնքով, հարթ մակերեսին՝ վերևից
-    uv[i * 2] = (side > 0.3 ? (x * nz - z * nx) / side : x) / TILE;
+    uv[i * 2] = (side > 0.3 ? (x * nz - z * nx) / side + (around ? ((x * nx + z * nz) / side) * Math.atan2(nx, nz) : 0) : x) / TILE;
     uv[i * 2 + 1] = (side > 0.3 ? y / Math.max(0.35, side) : z) / TILE;
   }
   flat.setAttribute("uv", new (at.constructor as new (array: Float32Array, size: number) => typeof at)(uv, 2));
@@ -37,6 +37,7 @@ const TINTS: Partial<Record<StoneKind, readonly (readonly [number, Tint])[]>> = 
   patch: [[0.36, [0.84, 0.89, 0.93]], [1, [1, 1, 1]]],
   tuff: [[0.2, [0.9, 0.71, 0.65]], [0.36, [0.7, 0.72, 0.75]], [0.5, [1, 0.99, 0.94]], [1, [0.86, 0.84, 0.83]]],
   basalt: [[0.36, [0.62, 0.62, 0.64]], [0.41, [1, 0.8, 0.62]], [0.68, [1, 0.98, 0.94]], [1, [0.77, 0.75, 0.73]]],
+  black: [[0.28, [0.74, 0.76, 0.79]], [0.36, [1, 0.97, 0.94]], [0.68, [0.9, 0.91, 0.94]], [1, [0.82, 0.83, 0.86]]],
   aged: [[0.14, [0.91, 0.91, 0.92]], [0.26, [1, 0.96, 0.93]], [1, [1, 1, 1]]],
 };
 
