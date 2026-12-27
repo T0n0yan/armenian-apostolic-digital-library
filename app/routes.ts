@@ -13,6 +13,11 @@ export default [
   route("privacy", "routes/privacy.tsx"),
   route("mer-masin", "routes/about.tsx"),
   route("kap", "routes/contact.tsx"),
+  // Պատարագամատույց (app/data/patarag-saved.json)
+  route("liturgy", "routes/patarag.tsx"),
+  // Պատարագամատույցի խմբագրիչ (միայն staging, PATARAG_EDITOR) և նրա նկարները
+  route("patarag-edit", "routes/patarag-edit.ts"),
+  route("patarag-media/:file", "routes/patarag-media.ts"),
   route("settings", "routes/settings.tsx"),
   route("telegram/session", "routes/telegram-session.ts"),
   route("telegram/webhook", "routes/telegram-webhook.ts"),
@@ -84,3 +89,5 @@ export default [
   // A section (/psalms) or an old short address (/pray_364, redirected); static routes win.
   route(":section", "routes/category.tsx", { id: "section" }),
 ] satisfies RouteConfig;
+
+// Ինչ է անում այս ֆայլը. կայքի բոլոր հասցեները (route) և նրանց ֆայլերը. կարդում է React Router-ը։

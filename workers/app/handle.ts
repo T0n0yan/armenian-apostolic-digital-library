@@ -42,7 +42,7 @@ export async function handle(request: Request, env: Env, context: ExecutionConte
         || page.startsWith("/materials/")
         || isLibraryPath(page)
         || page === "/places" || page.startsWith("/places/")
-        || ["/mer-masin", "/kap", "/privacy"].includes(page)
+        || ["/mer-masin", "/kap", "/privacy", "/liturgy"].includes(page)
         || url.pathname.startsWith("/api/categories/")
         || url.pathname === "/api/search-page"
         || url.pathname === "/api/places-search"

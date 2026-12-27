@@ -32,6 +32,7 @@
 		"postinstall": "wrangler types"
 	},
 	"dependencies": {
+		"abcjs": "6.7.3",
 		"big-integer": "^1.6.52",
 		"isbot": "^5.1.36",
 		"jose": "^6.2.12",
