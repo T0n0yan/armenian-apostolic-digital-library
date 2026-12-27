@@ -36,7 +36,6 @@ export function skyLight(height: number, weather: Weather | null): Daylight {
     sunPower: clear.sunPower * (1 - 0.9 * cloud),
     airPower: clear.airPower * (1 + 0.25 * cloud * day),
     shadow: clear.shadow * Math.max(0, 1 - 1.15 * cloud),
-    stars: clear.stars * (1 - cloud),
   };
 }
 

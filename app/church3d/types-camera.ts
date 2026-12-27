@@ -31,23 +31,6 @@ export function wholeView(size: Vector3, camera: PerspectiveCamera, host: HTMLEl
   return { at, distance, eye: at.clone().addScaledVector(SIDE, distance) };
 }
 
-/**
- * Որքան պտտվել եկեղեցու շուրջը (ռադիան), որ արևը երևա նրա կողքին՝ կադրի եզրի մոտ։ Ընտրում է կարճ ճանապարհը։
- * `way`՝ դեպի արևը, `eye`՝ տեսախցիկը եկեղեցու կենտրոնից։
- */
-export function turnToSun(way: readonly [number, number, number], eye: Vector3, camera: PerspectiveCamera) {
-  const beside = Math.atan((camera.aspect < 1 ? 0.84 : 0.66) * Math.tan((camera.fov * Math.PI) / 360) * camera.aspect);
-  const need = Math.atan2(way[2], way[0]) - Math.atan2(-eye.z, -eye.x);
-  const [left, right] = [need - beside, need + beside].map((angle) => Math.atan2(Math.sin(angle), Math.cos(angle)));
-  return Math.abs(left) < Math.abs(right) ? left : right;
-}
-
-/** Պտտում է տեսախցիկը ուղղաձիգ առանցքի շուրջը։ */
-export function orbit(eye: Vector3, angle: number) {
-  const x = eye.x * Math.cos(angle) - eye.z * Math.sin(angle), z = eye.x * Math.sin(angle) + eye.z * Math.cos(angle);
-  return eye.set(x, eye.y, z);
-}
-
 /** Որքան կարելի է իջնել. փոքր պատուհանում՝ մինչև հորիզոն, ամբողջ էկրանում՝ մինչև գետին, որ կարելի լինի նայել ներքևից վեր (օրինակ՝ զանգին)։ */
 export function lowestAngle(free: boolean, height: number, distance: number) {
   const level = Math.PI / 2 - 0.03;

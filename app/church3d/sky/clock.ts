@@ -1,10 +1,10 @@
 // Պատուհանի ժամը. սովորաբար եկեղեցու մոտի իրական ժամն է, կոճակով սահուն անցնում է գիշերվա կամ ցերեկվա և հետ։
 import { isDark, skyCss } from "./daylight";
-import { clockAt, HORIZON, horizonTime, otherTime, phaseOf, sunOver, travel } from "./sun-path";
+import { clockAt, HORIZON, otherTime, phaseOf, sunOver, travel } from "./sun-path";
 import { loadWeather, skyLight, WEATHER_ON, type Weather } from "./weather";
 
 /** Մայրամուտի կամ արևածագի տևողությունը (մվ)։ */
-export const LASTS = 7000;
+const LASTS = 7000;
 const MINUTE = 60_000;
 
 export type SkyClock = ReturnType<typeof createSkyClock>;
@@ -59,8 +59,6 @@ export function createSkyClock(id: string) {
     setChurch(next: string) { if (next !== church) { church = next; tell(); } },
     /** Ցերեկից գիշեր կամ գիշերից ցերեկ, երկրորդ սեղմումով՝ հետ իրական ժամին։ */
     turn() { other = !other; go(other ? otherTime(church, Date.now()) : Date.now()); },
-    /** Այն պահը, երբ արևը հորիզոնին է՝ `turn`-ով սկսված անցման մեջ։ */
-    horizon: () => horizonTime(church, time),
     time: () => time,
     /** Վերջում ցերե՞կ կլինի (կոճակի պատկերի համար, փոխվում է սեղմելուն պես)։ */
     day: () => (sunOver(church, Date.now()).height >= HORIZON) !== other,
