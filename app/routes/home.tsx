@@ -126,7 +126,7 @@ function SiteSectionCard({to, title, note, icon, index, className = ""}: { class
 
 const CategoryGrid = memo(function CategoryGrid({categories}: { categories: CategorySummary[] }) {
     const at = placesPosition(categories);
-    return (<ol className="m-0 grid list-none gap-2.5 p-0 min-[560px]:grid-cols-2 min-[960px]:grid-cols-3">
+    return (<ol className="m-0 grid list-none grid-cols-[minmax(0,1fr)] gap-2.5 p-0 min-[560px]:grid-cols-2 min-[960px]:grid-cols-3">
         {categories.slice(0, at).map((category, index) => (<CategoryCard key={category.id} category={category} index={index}/>))}
         <SiteSectionCard to="/places" title="Սրբավայրեր" note="Վանքեր, եկեղեցիներ, մատուռներ" icon={<PlacesIcon size={24}/>} index={at}/>
         {categories.slice(at).map((category, index) => (<CategoryCard key={category.id} category={category} index={at + 1 + index}/>))}
@@ -184,7 +184,7 @@ export default function Home({loaderData}: Route.ComponentProps) {
         <LiturgyTodayCard/>
         <div className="hero-rise hero-rise-delay-2 mt-1"><DailyVerseCard/></div>
         <HomeSearch/>
-        <section className="mt-4 grid gap-3" aria-labelledby="categories-title">
+        <section className="home-sections mt-4 grid grid-cols-[minmax(0,1fr)] gap-3" aria-labelledby="categories-title">
             <h2 className="m-0 flex items-center gap-3 px-1 text-sm font-semibold tracking-normal text-gold" id="categories-title">
                 Բաժիններ
                 <span className="h-px flex-1 bg-[linear-gradient(90deg,rgb(217_181_111/45%),transparent)]" aria-hidden="true"/>
