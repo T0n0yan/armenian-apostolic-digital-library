@@ -8,6 +8,7 @@ export const tidyTitle = (title: string) => title.trim().replace(/(?<![.․…])
 /**
  * «Մանրամասն» տեքստը՝ մասերի բաժանված. «## Վերնագիր» տողը նոր մաս է, «? Հարց» տողը՝ նոր հարց
  * (պատասխանը՝ հաջորդ տողերը), «Աղբյուր. …» տողը՝ աղբյուր։ «### …» տողը մնում է մասի տեքստում՝ որպես ենթավերնագիր (church-v3/prose.tsx)։ Առաջին վերնագրից առաջ եկած տեքստը՝ մաս առանց վերնագրի։
+ * «// …» տողը մեկնաբանություն է. մնում է ադմինում, կայքում և որոնման մեջ չի երևում (դեռ քահանայի պատասխանին սպասող տեքստ)։
  */
 export function parseGuideMore(input: string): GuideMore {
   const result: GuideMore = { sections: [], faq: [], sources: [] };
@@ -20,6 +21,7 @@ export function parseGuideMore(input: string): GuideMore {
     current = null;
   };
   for (const line of input.replace(/\r\n?/gu, "\n").split("\n")) {
+    if (line.startsWith("//")) continue;
     if (line.startsWith("## ")) { flush(); current = { title: line.slice(3).trim(), lines: [], faq: false }; }
     else if (line.startsWith("? ")) { flush(); current = { title: line.slice(2).trim(), lines: [], faq: true }; }
     else if (line.startsWith("Աղբյուր. ")) result.sources.push(line.slice("Աղբյուր. ".length).trim());
