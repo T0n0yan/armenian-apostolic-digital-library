@@ -9,6 +9,14 @@
 @container (width < 18.8rem) { .menu-sections { grid-template-columns: minmax(0, 1fr); } }
 @container (width < 17.5rem) { .menu-quick.has-four { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
+/* Գլխավորի քարտերը. ամենամեծ տառաչափով նեղ հեռախոսում (320px) երկար բառը չէր տեղավորվում, և քարտի աջ եզրը կտրվում էր */
+.home-sections { container-type: inline-size; }
+@container (width < 14.8rem) {
+  .home-sections .paper-card { gap: 8px; padding-inline: 10px; }
+  .home-sections .paper-card > :last-child { margin-right: 0; }
+  .home-sections .paper-card strong { font-size: 1.05rem; overflow-wrap: break-word; }
+}
+
 /* Կարգավորումների կոճակները. չորսը կողք կողքի չտեղավորվելիս՝ 2×2, ընտրվածի ֆոնը՝ հենց կոճակինն է */
 .choice-box { container-type: inline-size; }
 @container (width < 17.6rem) {
