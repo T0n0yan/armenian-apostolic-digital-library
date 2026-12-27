@@ -1,4 +1,5 @@
 import { AlertCircle, ChevronLeft, ChevronRight, FileText, Headphones, ImageIcon, LoaderCircle, Pause, Play, RotateCcw, RotateCw, SkipForward, Video, X } from "lucide-react";
+import { useDialogFocus } from "../hooks/use-dialog-focus";
 import { lockScroll } from "../utils/scroll-lock";
 import { followAdoptedAudio, onlyActive } from "../utils/adopted-audio";
 import { createContext, memo, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type SyntheticEvent } from "react";
@@ -139,6 +140,15 @@ function AudioControls({ elementRef, state, fallbackDuration, audio }: {
           onChange={(event) => seekTo(Number(event.currentTarget.value))}
           style={{ "--progress": `${progress}%` } as React.CSSProperties}
           aria-label="Նվագարկման դիրք"
+          // TalkBack-ը կարդում է «1:05 / 3:40», ոչ թե «65.3»։
+          aria-valuetext={`${clock(time)} / ${clock(duration)}`}
+          // Սլաքներով՝ 5 վայրկյան (step-ը 0.1 է, որ մատով քաշելը սահուն լինի)։
+          onKeyDown={(event) => {
+            const delta = event.key === "ArrowRight" || event.key === "ArrowUp" ? 5 : event.key === "ArrowLeft" || event.key === "ArrowDown" ? -5 : 0;
+            if (!delta || !duration) return;
+            event.preventDefault();
+            seekTo(Math.min(duration, Math.max(0, time + delta)));
+          }}
         />
         <div className="flex justify-between text-[11px] text-faint tabular-nums">
           <span>{clock(time)}</span>
@@ -427,6 +437,9 @@ function PendingMedia({ asset }: { asset: MaterialMedia }) {
 
 /** A picture over the whole screen; a tap anywhere, the close button or Esc closes it. */
 function PhotoViewer({ source, fallback, alt, onClose }: { source: string; fallback?: string; alt: string; onClose: () => void }) {
+  // Tab-ը մնում է պատուհանում, փակվելիս focus-ը վերադառնում է նկարին (Esc-ը արդեն կա ներքևում)։
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(dialogRef, true);
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") onClose(); };
     const unlock = lockScroll();
@@ -434,7 +447,7 @@ function PhotoViewer({ source, fallback, alt, onClose }: { source: string; fallb
     return () => { window.removeEventListener("keydown", onKey); unlock(); };
   }, [onClose]);
   return createPortal(
-    <div className="fixed inset-0 z-[90] grid place-items-center bg-[rgb(8_4_10/94%)] p-[max(12px,env(safe-area-inset-top))_12px_max(12px,env(safe-area-inset-bottom))]" role="dialog" aria-modal="true" aria-label="Նկարը ամբողջ էկրանով" onClick={onClose}>
+    <div ref={dialogRef} tabIndex={-1} className="fixed inset-0 z-[90] grid place-items-center bg-[rgb(8_4_10/94%)] p-[max(12px,env(safe-area-inset-top))_12px_max(12px,env(safe-area-inset-bottom))] outline-none" role="dialog" aria-modal="true" aria-label="Նկարը ամբողջ էկրանով" onClick={onClose}>
       <img className="max-h-full max-w-full object-contain" src={source} alt={alt} onError={(event) => { if (fallback && event.currentTarget.getAttribute("src") !== fallback) event.currentTarget.src = fallback; }} />
       <button className="absolute top-[max(12px,env(safe-area-inset-top))] right-3 grid size-11 cursor-pointer place-items-center rounded-full border border-white/20 bg-[rgb(17_8_22/72%)] text-white" type="button" onClick={onClose} aria-label="Փակել" autoFocus>
         <X aria-hidden="true" size={20} />
