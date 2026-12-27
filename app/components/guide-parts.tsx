@@ -53,18 +53,18 @@ const diamond = <span aria-hidden="true" className="mt-2.5 size-[6px] shrink-0 r
 /** «⚑ Ճշտել» նշանը տեքստում՝ կետ չէ, այլ փոքր պիտակ ցուցակի տակ։ */
 const FLAG = /\s*⚑\s*Ճշտել\.?\s*/gu;
 const hasFlag = (text: string) => /⚑\s*Ճշտել/u.test(text);
-const listItems = (text: string) => sentences(text.replace(FLAG, " ")).filter(Boolean);
+const listItems = (text: string) => sentences(text.replace(FLAG, " ")).map((line) => line.replace(/^[-–•]\s+/u, "")).filter(Boolean);
 function Flag() {
   return <span className="w-fit rounded-chip bg-[rgb(178_72_63/12%)] px-2 py-0.5 text-sm font-bold text-danger">⚑ Ճշտել</span>;
 }
 
-/** Ոսկե բարակ շրջանակ, վերնագիրը՝ շրջանակի գծի վրա (legend)։ */
+/** «Ինչո՞ւ», «Ինչպե՞ս դիմել»՝ մեղմ ոսկեգույն ֆոնով մաս քարտի ներսում (տիրոջ ընտրած «Ա» տարբերակ, 2026-12-23)։ */
 function Frame({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <fieldset className="m-0 mt-1 grid min-w-0 gap-2.5 rounded-button border border-[rgb(176_125_46/42%)] px-4 pt-1 pb-4">
-      <legend className="mx-auto px-2.5 text-sm font-semibold tracking-normal text-gold">{title}</legend>
+    <section className="grid min-w-0 gap-1.5 rounded-button bg-[rgb(217_181_111/16%)] px-4 pt-3 pb-3.5">
+      <h3 className="m-0 text-sm font-bold text-gold-bright">{title}</h3>
       {children}
-    </fieldset>
+    </section>
   );
 }
 
@@ -86,15 +86,30 @@ function TextParts({ text }: { text: string }) {
   );
 }
 
+/** Քայլերը՝ շրջանակի մեջ համարով, իրար կապող բարակ գծով։ */
+export function Steps({ lines }: { lines: string[] }) {
+  return (
+    <ol className="m-0 grid list-none p-0">
+      {lines.map((line, index) => (
+        <li key={index} className="relative flex gap-3 pb-3 last:pb-0">
+          {index < lines.length - 1 ? <span aria-hidden="true" className="absolute top-7 bottom-0 left-[13px] w-px bg-[rgb(176_125_46/30%)]" /> : null}
+          <span className="grid size-[27px] shrink-0 place-items-center rounded-full bg-[rgb(176_125_46/16%)] text-sm font-bold text-gold-bright">{index + 1}</span>
+          <span className={`${body} pt-0.5`}>{line}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 /** Բլոկի մասերը՝ ըստ իմաստի. ինչ է, ցուցակ, քայլեր, տեքստ, «Ինչու» շրջանակ։ */
-export function BlockParts({ block, video }: { block: GuideBlock; video?: string }) {
+export function BlockParts({ block, video, bare = false }: { block: GuideBlock; video?: string; /** Մասի վերնագիրն արդեն քարտի վրա է։ */ bare?: boolean }) {
   const steps = block.steps ? stepList(block.steps) : [];
   return (
     <div className="grid gap-4">
       {block.text ? <TextParts text={block.text} /> : null}
       {block.prepare ? (
         <section className="grid gap-2.5">
-          <RuleTitle as="h3">Ինչպե՞ս պատրաստվել</RuleTitle>
+          {bare ? null : <RuleTitle as="h3">Ինչպե՞ս պատրաստվել</RuleTitle>}
           <ul className="m-0 grid list-none gap-2 p-0">
             {listItems(block.prepare).map((line, index) => <li key={index} className="flex gap-3">{diamond}<span className={body}>{line}</span></li>)}
           </ul>
@@ -103,24 +118,14 @@ export function BlockParts({ block, video }: { block: GuideBlock; video?: string
       ) : null}
       {steps.length ? (
         <section className="grid gap-2.5">
-          <RuleTitle as="h3">Ընթացքը</RuleTitle>
+          {bare ? null : <RuleTitle as="h3">Ընթացքը</RuleTitle>}
           {/* Մեկ քայլը՝ առանց թվի, պարզ տեքստով */}
-          {steps.length === 1 ? <p className={body}>{steps[0]}</p> : (
-            <ol className="m-0 grid list-none p-0">
-              {steps.map((line, index) => (
-                <li key={index} className="relative flex gap-3 pb-3 last:pb-0">
-                  {index < steps.length - 1 ? <span aria-hidden="true" className="absolute top-7 bottom-0 left-[13px] w-px bg-[rgb(176_125_46/30%)]" /> : null}
-                  <span className="grid size-[27px] shrink-0 place-items-center rounded-full bg-[rgb(176_125_46/16%)] text-sm font-bold text-gold-bright">{index + 1}</span>
-                  <span className={`${body} pt-0.5`}>{line}</span>
-                </li>
-              ))}
-            </ol>
-          )}
+          {steps.length === 1 ? <p className={body}>{steps[0]}</p> : <Steps lines={steps} />}
         </section>
       ) : null}
       {block.prayer ? (
         <section className="grid gap-2.5">
-          <RuleTitle as="h3">Տեքստ</RuleTitle>
+          {bare ? null : <RuleTitle as="h3">Տեքստ</RuleTitle>}
           <p className={`${body} prayer-text whitespace-pre-line`}>{block.prayer}</p>
         </section>
       ) : null}

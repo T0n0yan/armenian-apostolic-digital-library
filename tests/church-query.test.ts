@@ -4,7 +4,7 @@ import test from "node:test";
 
 import { churchDocs } from "../app/data/church-docs";
 import { findInChurch } from "../app/utils/church-find";
-import { buildFindIndex } from "../app/utils/church-find-core";
+import { buildFindIndex, quality, term, token } from "../app/utils/church-find-core";
 import { churchQuery } from "../app/utils/church-query";
 import { suggestQuery } from "../app/utils/church-suggest";
 import { guideFromRow, type GuideRow } from "../app/utils/guides";
@@ -86,4 +86,11 @@ test("որոնում. սպասքի բլոկների հղումները բացո�
   const { BLOCK_VESSEL, VESSEL_GROUPS } = await import("../app/vessels3d/items");
   const ids = new Set(VESSEL_GROUPS.flatMap((group) => group.variants.map((variant) => variant.id)));
   for (const id of Object.values(BLOCK_VESSEL)) assert.ok(ids.has(id), id);
+});
+
+test("հոմանիշ. «կնքահայր»-ը չի գտնում «կարող» բառը", () => {
+  const query = term("կնքահայր");
+  const word = (text: string) => quality(token(text, 0, text.length), query);
+  assert.equal(word("կարող"), 0);
+  assert.ok(word("քավոր") > 0 && word("կնքահոր") > 0 && word("կնքահյար") > 0);
 });

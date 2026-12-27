@@ -1,6 +1,6 @@
 import { contentVersionNow } from "../utils/search-state";
 import { Search } from "lucide-react";
-import { useEffect, useMemo, useState, type RefObject } from "react";
+import { useEffect, useId, useMemo, useState, type RefObject } from "react";
 
 import { normalizeTelegramSearchText, searchAliases } from "../../shared/telegram-search";
 import { foreignSuggestions, indexSuggestionTerms, loadSearchIndex } from "../utils/local-search";
@@ -77,6 +77,9 @@ export function SearchSuggestions({ inputRef, onPick, categoryId = "" }: { categ
   const [active, setActive] = useState(-1);
   // English or Russian typing ("prayer", "молитва") suggests the Armenian word it means.
   const suggestions = useMemo(() => [...new Set([...(categoryId ? [] : foreignSuggestions(typed)), ...rank(terms, typed)])].slice(0, MAX_SUGGESTIONS), [terms, typed, categoryId]);
+  const listId = useId();
+  // Ցուցակը փոխվելիս (նոր տառ, ուշ բեռնված բառեր) ընտրվածը զրոյանում է, որ սխալ բառ չընտրվի։
+  useEffect(() => setActive(-1), [suggestions]);
 
   useEffect(() => {
     const input = inputRef.current;
@@ -97,14 +100,35 @@ export function SearchSuggestions({ inputRef, onPick, categoryId = "" }: { categ
   }, [inputRef, categoryId]);
 
   const visible = open && suggestions.length > 0;
+  // Screen reader-ի համար (TalkBack, VoiceOver) դաշտը combobox է. նա գիտի, որ ցուցակ կա, և կարդում է
+  // սլաքներով ընտրված բառը (`aria-activedescendant`)։ Focus-ը միշտ մնում է դաշտում։
+  useEffect(() => {
+    const input = inputRef.current;
+    if (!input) return;
+    input.setAttribute("role", "combobox");
+    input.setAttribute("aria-autocomplete", "list");
+    input.setAttribute("aria-controls", listId);
+    input.setAttribute("aria-expanded", String(visible));
+    if (visible && active >= 0) input.setAttribute("aria-activedescendant", `${listId}-${active}`);
+    else input.removeAttribute("aria-activedescendant");
+  }, [inputRef, listId, visible, active]);
+  useEffect(() => () => {
+    const input = inputRef.current;
+    if (!input) return;
+    for (const name of ["role", "aria-autocomplete", "aria-controls", "aria-expanded", "aria-activedescendant"]) input.removeAttribute(name);
+  }, [inputRef]);
+
   useEffect(() => {
     const input = inputRef.current;
     if (!input || !visible) return;
     const onKey = (event: KeyboardEvent) => {
+      // Հեռախոսի ստեղնաշարը բառը դեռ հավաքում է (Gboard). սլաքները և Enter-ը նրանն են։
+      if (event.isComposing) return;
       if (event.key === "ArrowDown") { event.preventDefault(); setActive((index) => (index + 1) % suggestions.length); }
       else if (event.key === "ArrowUp") { event.preventDefault(); setActive((index) => (index <= 0 ? suggestions.length : index) - 1); }
-      else if (event.key === "Escape") setOpen(false);
-      else if (event.key === "Enter" && active >= 0) { event.preventDefault(); pick(suggestions[active]); }
+      // Առաջին Esc-ը փակում է միայն ցուցակը. գրածը չի ջնջվում, որոնումը բաց է մնում։
+      else if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); setOpen(false); setActive(-1); }
+      else if (event.key === "Enter" && suggestions[active]) { event.preventDefault(); pick(suggestions[active]); }
     };
     input.addEventListener("keydown", onKey);
     return () => input.removeEventListener("keydown", onKey);
@@ -120,18 +144,20 @@ export function SearchSuggestions({ inputRef, onPick, categoryId = "" }: { categ
 
   if (!visible) return null;
   return (
-    <ul className="search-suggestions absolute inset-x-0 top-[calc(100%+6px)] z-30 m-0 grid list-none gap-0.5 overflow-hidden rounded-button border border-edge paper-sheet p-1.5 text-left shadow-[0_18px_44px_rgb(40_20_10/22%)]" role="listbox" aria-label="Հուշումներ">
+    // Տարբերակները կոճակներ չեն (Tab-ով չեն ընտրվում). ընտրում են մատով, մկնիկով կամ դաշտից սլաքներով։
+    <ul id={listId} className="search-suggestions absolute inset-x-0 top-[calc(100%+6px)] z-30 m-0 grid list-none gap-0.5 overflow-hidden rounded-button border border-edge paper-sheet p-1.5 text-left shadow-[0_18px_44px_rgb(40_20_10/22%)]" role="listbox" aria-label="Հուշումներ">
       {suggestions.map((term, index) => (
-        <li key={term} role="option" aria-selected={index === active}>
-          <button
-            className={`flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-control border-0 bg-transparent px-3 text-left text-[0.9062rem] text-ink hover:bg-subtle ${index === active ? "bg-subtle" : ""}`}
-            type="button"
-            onMouseDown={(event) => event.preventDefault()}
-            onClick={() => pick(term)}
-          >
-            <Search aria-hidden="true" size={15} className="shrink-0 text-faint" />
-            <span className="line-clamp-1">{term}</span>
-          </button>
+        <li
+          key={term}
+          id={`${listId}-${index}`}
+          role="option"
+          aria-selected={index === active}
+          className={`flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-control border-0 bg-transparent px-3 text-left text-[0.9062rem] text-ink hover:bg-subtle ${index === active ? "bg-subtle" : ""}`}
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={() => pick(term)}
+        >
+          <Search aria-hidden="true" size={15} className="shrink-0 text-faint" />
+          <span className="line-clamp-1">{term}</span>
         </li>
       ))}
     </ul>

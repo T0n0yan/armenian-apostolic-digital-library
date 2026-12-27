@@ -10,7 +10,7 @@ export const CHURCH_ALIASES: Record<string, SearchWords> = {
   "/church/etiquette": { aliases: ["վարք եկեղեցում", "վարվելակարգ", "ինչպես իրեն պահել եկեղեցում", "կանոններ եկեղեցում"] },
   "/church/etiquette/entrance": {
     aliases: ["մուտք", "ելք", "մտնել եկեղեցի", "դուրս գալ եկեղեցուց", "խաչակնքվել", "հեռախոս եկեղեցում", "xachaknqvel"],
-    questions: ["ինչպես մտնել եկեղեցի", "ինչպես դուրս գալ եկեղեցուց", "կարելի է մեջքով դուրս գալ"],
+    questions: ["ինչպես մտնել եկեղեցի", "ինչպես դուրս գալ եկեղեցուց"],
   },
   "/church/etiquette/appearance": {
     aliases: ["ինչ հագնել", "հագուստ", "գլխաշոր", "շալվար", "կարճ շոր", "կարճ շրջազգեստ", "դիմահարդարում", "շպար", "glxashor", "hagust"],
@@ -52,6 +52,9 @@ export const CHURCH_ALIASES: Record<string, SearchWords> = {
   "/church/sacraments#penance": { aliases: ["խոստովանություն", "խոստովանվել", "ապաշխարություն", "մեղա", "xostovanutyun"], questions: ["ինչպես խոստովանվել"] },
   "/church/sacraments#communion": { aliases: ["հաղորդություն", "հաղորդվել", "հաղորդ", "haxordutyun", "haghordutyun"], questions: ["ինչպես հաղորդվել"] },
   "/church/sacraments#matrimony": { aliases: ["պսակ", "պսակադրություն", "պսակվել", "ամուսնություն", "հարսանիք", "psak"], questions: ["ինչպես է կատարվում պսակը"] },
+  // Երկար էջի մասը՝ «էջ:վերնագիր» բանալիով
+  // Հարց 3. թաքցված է մինչև տիրոջ պատասխանը (docs/content/priest-questions-2026-12-27.md)
+  // "/church/sacraments/matrimony:Ե՞րբ է Եկեղեցին լուծում պսակը": { aliases: ["պսակի լուծում", "պսակալուծություն", "ամուսնալուծություն", "ապահարզան", "բաժանվել"], questions: ["ինչպես լուծել պսակը", "կարելի է բաժանվել"] },
   "/church/sacraments#anointing-of-the-sick": { aliases: ["կարգ հիվանդաց", "հիվանդի օծում", "հիվանդ", "հիվանդության ժամանակ"], questions: ["ինչ անել երբ հարազատը հիվանդ է"] },
   "/church/sacraments#ordination": { aliases: ["ձեռնադրություն", "քահանա դառնալ", "ձեռնադրել"], questions: ["ինչպես են քահանա դառնում"] },
   "/church/remembrance": {
@@ -99,7 +102,7 @@ export const CHURCH_ALIASES: Record<string, SearchWords> = {
   "/church/clergy#catholicos": { aliases: ["կաթողիկոս", "վեհափառ", "katoxikos"] },
   "/church/clergy#titles": { aliases: ["վարդապետ", "հայր սուրբ", "vardapet"] },
   "/church/clergy#deacon": { aliases: ["սարկավագ", "sarkavag"] },
-  "/church/symbols": { aliases: ["եկեղեցական սպասք", "սպասք", "իրեր եկեղեցում"] },
+  "/church/symbols": { aliases: ["եկեղեցական սպասք", "սպասք", "իրեր եկեղեցում", "սուրբ գեղարդ", "գեղարդ", "աստվածամուխ գեղարդ", "տապանակ", "խնկաման"] },
   "/church/symbols#censer": { aliases: ["բուրվառ", "խունկ", "burvar", "xunk"] },
   "/church/symbols#icon": { aliases: ["սրբապատկեր", "իկոնա", "նկար"] },
   "/church/symbols#cross": { aliases: ["խաչ", "xach"] },

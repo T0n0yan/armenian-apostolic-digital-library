@@ -7,6 +7,8 @@ export const BOOT_SCRIPT = `(() => {
   try {
     const root = document.documentElement;
     try { if (sessionStorage.getItem("library-loader-seen-v4") === "1" || localStorage.getItem("library-loader-day") === new Date(Date.now() + 144e5).toISOString().slice(0, 10)) root.dataset.introSeen = "true"; } catch {}
+    // «Կարգեր և վարքեր»-ը գլխավորում առաջինն է, մինչև մարդը բացի այն (new-sections.ts, menu-tiles.css)։
+    try { if (new Date() < new Date(2027, 1, 1) && !(localStorage.getItem("library-new-seen") || "").includes('"/church"')) root.dataset.churchNew = "true"; } catch {}
     // Մոմի ներածությունը սեղմելով փակվում է նաև մինչև JavaScript-ի բեռնվելը (candle-loader.tsx)։
     document.addEventListener("click", (event) => {
       const target = event.target;
@@ -62,6 +64,8 @@ export const BOOT_SCRIPT = `(() => {
     } catch {}
     // "sun" is refined with the real sunrise/sunset after load; until then day is 7:00–19:00.
     const hour = new Date().getHours();
+    // Կիրակի 08:00–18:00՝ Պատարագի քարտը գլխավորում առաջին կադրից (liturgy-now.ts, liturgy-today-card.css)։
+    if (new Date().getDay() === 0 && hour >= 8 && hour < 18) root.dataset.liturgy = "on";
     const theme = preference === "system" ? (telegramTheme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) : preference === "sun" ? (hour >= 7 && hour < 19 ? "light" : "dark") : preference;
     root.dataset.themePreference = preference;
     root.dataset.theme = theme;

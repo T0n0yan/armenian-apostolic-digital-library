@@ -12,4 +12,4 @@ export function EditTextLink({ editKey, className = "" }: { editKey: string; cla
   );
 }
 
-// Ինչ է անում այս ֆայլը. տիրոջ «Խմբագրել տեքստը» հղումը «Կարգեր և վարքեր»-ի էջերում. կանչում են situation-steps.tsx, etiquette-topic.tsx։
+// Ինչ է անում այս ֆայլը. տիրոջ «Խմբագրել տեքստը» հղումը «Կարգեր և վարքեր»-ի էջերում. կանչում են situation-steps.tsx, church-v3/topics.tsx։

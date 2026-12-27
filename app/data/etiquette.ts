@@ -4,20 +4,18 @@
 import { ETIQUETTE_TOPICS_A } from "./etiquette-topics-a";
 import { ETIQUETTE_TOPICS_B } from "./etiquette-topics-b";
 import { ETIQUETTE_TOPICS_C } from "./etiquette-topics-c";
-import { ETIQUETTE_TOPICS_D } from "./etiquette-topics-d";
 import type { EtiquetteTopic } from "./etiquette-types";
 
 export { RULE_KINDS, type EtiquetteRule, type EtiquetteTopic, type RuleKind } from "./etiquette-types";
 
 /** «Վարք եկեղեցում» էջի ներածությունը (վերնագրի տակ)։ */
 export const ETIQUETTE_INTRO =
-  "Եկեղեցին Աստծո տունն է՝ աղոթքի և հանդիպման սրբավայրը։ Ինչպես Տերն Ինքն է ասել. «Իմ տունը աղոթքի տուն պիտի կոչվի» (Մատթ. 21.13)։ Գալով Թագավորների Թագավորի առջև՝ մեր հագուկապը, խոսքն ու վարքը պետք է արտահայտեն մեր ներքին ակնածանքն ու հարգանքը։";
+  "Եկեղեցին Աստծո տունն է՝ աղոթքի և հանդիպման սրբավայրը։ Ինչպես Տերն Ինքն է ասել. «Իմ տունն աղոթքի տուն պիտի կոչվի» (Մատթ. 21.13)։ Գալով Թագավորների Թագավորի առջև՝ մեր հագուկապը, խոսքն ու վարքը պետք է արտահայտեն մեր ներքին ակնածանքն ու հարգանքը։";
 
 export const ETIQUETTE_TOPICS: EtiquetteTopic[] = [
   ...ETIQUETTE_TOPICS_A,
   ...ETIQUETTE_TOPICS_B,
   ...ETIQUETTE_TOPICS_C,
-  ...ETIQUETTE_TOPICS_D,
 ];
 
 
@@ -37,7 +35,6 @@ export const POPULAR_QUESTIONS: Array<[string, string, string]> = [
   ["Ի՞նչ հագնել եկեղեցի գնալիս", "appearance", "clothes"],
   ["Ե՞րբ կանգնել Պատարագի ժամանակ", "liturgy", "stand"],
   ["Ինչպե՞ս վառել մոմը", "candles", "prayer"],
-  ["Ինչպե՞ս դիմել քահանային", "clergy", "titles"],
   ["Ինչպե՞ս պատրաստվել Հաղորդությանը", "liturgy", "confession"],
 ];
 

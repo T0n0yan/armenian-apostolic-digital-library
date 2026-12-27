@@ -1,5 +1,5 @@
 import { normalizeLinks, parseJson, type GuideStatus } from "../utils/guides";
-import { isQuestionTopic, missKey, SUBMISSION_LIMITS, type GuideQuestion, type QuestionSubmission } from "../utils/questions";
+import { isQuestionTopic, SUBMISSION_LIMITS, type GuideQuestion, type QuestionSubmission } from "../utils/questions";
 
 type Row = { id: number; topic: string; question: string; answer: string; status: string; sort: number; links_json: string };
 const toQuestion = ({ links_json, ...row }: Row): GuideQuestion => ({
@@ -28,14 +28,6 @@ export function deleteQuestion(db: D1Database, id: number) {
   return db.prepare("DELETE FROM guide_questions WHERE id = ?").bind(id).run();
 }
 
-/** Ոչինչ չգտած որոնում. միայն բառը, օրը և աղբյուրը (church/library)՝ առանց հաշվի կամ IP-ի։ */
-export async function recordMiss(db: D1Database, query: string, source: "church" | "library") {
-  const key = missKey(query);
-  if (key.length < 2) return;
-  await db.prepare(`INSERT INTO search_misses (query, day, source) VALUES (?, date('now'), ?)
-    ON CONFLICT(query, day, source) DO UPDATE SET count = count + 1`).bind(key, source).run();
-}
-
 /** Վերջին 90 օրում ամենաշատ փնտրված և չգտնված բառերը։ */
 export async function topMisses(db: D1Database, limit = 100) {
   const { results } = await db.prepare(`SELECT query, source, SUM(count) AS total, MAX(day) AS last FROM search_misses
@@ -45,6 +37,14 @@ export async function topMisses(db: D1Database, limit = 100) {
 
 export function forgetMiss(db: D1Database, query: string) {
   return db.prepare("DELETE FROM search_misses WHERE query = ?").bind(query).run();
+}
+
+/** Վերջին ժամում քանի՞ հարց է եկել, և նույն հարցն արդեն ուղարկե՞լ են վերջին օրում։ */
+export async function recentSubmissions(db: D1Database, question: string) {
+  const row = await db.prepare(`SELECT COUNT(CASE WHEN created_at >= strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-1 hour') THEN 1 END) AS hour,
+    COUNT(CASE WHEN question = ? THEN 1 END) AS same FROM question_submissions WHERE created_at >= strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-1 day')`)
+    .bind(question.slice(0, SUBMISSION_LIMITS.question)).first<{ hour: number; same: number }>();
+  return { hour: row?.hour ?? 0, same: (row?.same ?? 0) > 0 };
 }
 
 /** Ընթերցողի հարցը (անանուն, կապը՝ կամավոր)։ */
@@ -64,3 +64,5 @@ export function setSubmission(db: D1Database, id: number, action: "done" | "dele
     ? db.prepare("DELETE FROM question_submissions WHERE id = ?").bind(id).run()
     : db.prepare("UPDATE question_submissions SET status = 'done' WHERE id = ?").bind(id).run();
 }
+
+// Ինչ է անում այս ֆայլը. «Հարց ու պատասխան»-ի հարցերը, ընթերցողների ուղարկածները և չգտնված որոնումների ցանկը բազայում։

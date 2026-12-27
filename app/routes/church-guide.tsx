@@ -6,7 +6,7 @@ import { Link, useLocation } from "react-router";
 import { ChurchHero } from "../components/church/church-hero";
 import type { Route } from "./+types/church-guide";
 import { can, getOptionalTelegramAdmin } from "../auth/admin.server";
-import { card, SourceNote } from "../components/etiquette-ui";
+import { card } from "../components/etiquette-ui";
 import { PageHeader, PageShell } from "../components/page-layout";
 import { SiteNav } from "../components/site-nav";
 import { CHURCH_TITLE } from "../data/church";
@@ -19,6 +19,7 @@ import { BlockChips, BlockParts, GuideNav, Ornament, type GuideNeighbor } from "
 import { countBadge, sectionHeader, sectionTitle } from "../components/ui-styles";
 import { ShareButton } from "../components/share-button";
 import { blockLead } from "../utils/guide-view";
+import { hashId } from "../utils/hash-id";
 import { onSummaryClick } from "../utils/smooth-details";
 import { listChurchAudio } from "../data/liturgy-text.server";
 import { guidePath, isGuideSlug, type Guide } from "../utils/guides";
@@ -78,7 +79,7 @@ function jump(id: string) {
 export default function ChurchGuide({ loaderData }: Route.ComponentProps) {
   const { guide, editor, videos, prev, next, textEdits } = loaderData;
   const location = useLocation();
-  const hash = decodeURIComponent(location.hash.slice(1));
+  const hash = hashId(location.hash);
   // Որոնումից եկած՝ գտնված բառը մի պահ վառվում է և մարում (utils/find-flash.ts)
   useFindFlash(location.pathname, "main");
   const checked = guide.status === "published";
@@ -148,7 +149,6 @@ export default function ChurchGuide({ loaderData }: Route.ComponentProps) {
       <GuideNav prev={prev} next={next} />
       <Ornament className="mt-8" />
       {editor ? <p className="mt-5 mb-0 text-center text-sm"><Link className="inline-flex items-center gap-1 font-semibold text-gold-bright" to={`/admin/guides/${guide.slug}`}><Pencil aria-hidden="true" size={13} />Խմբագրել ուղեցույցը</Link></p> : null}
-      <SourceNote sources={guide.slug === "sacraments" ? guide.sources : []} />
     </PageShell>
   );
 }

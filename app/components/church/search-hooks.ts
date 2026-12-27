@@ -20,13 +20,13 @@ export function loadChurchIndex() {
   return indexPromise;
 }
 
-/** Էջի պարապ պահին նախապես բեռնել ինդեքսը (որ 🔍-ից հետո արդյունքը ակնթարթային լինի)։ */
+/** Ինդեքսը նախապես բեռնել (որ 🔍-ից հետո արդյունքը ակնթարթային լինի), բայց էջի նկարներից ու տառերից հետո։ */
 export function usePreloadChurchIndex() {
   useEffect(() => {
-    const run = () => { loadChurchIndex().catch(() => null); };
-    if ("requestIdleCallback" in window) { const id = window.requestIdleCallback(run, { timeout: 4000 }); return () => window.cancelIdleCallback(id); }
-    const timer = setTimeout(run, 2500);
-    return () => clearTimeout(timer);
+    let timer = 0;
+    const later = () => { timer = window.setTimeout(() => { loadChurchIndex().catch(() => null); }, 2500); };
+    if (document.readyState === "complete") later(); else window.addEventListener("load", later, { once: true });
+    return () => { window.removeEventListener("load", later); window.clearTimeout(timer); };
   }, []);
 }
 
@@ -81,4 +81,4 @@ export function writeUrlQuery(value: string) {
 }
 
 // Ինչ է անում այս ֆայլը. Կարգերի որոնման ինդեքսի բեռնումը և հուկերը (useChurchFind, useChurchSearch), հասցեի ?q=-ն.
-// կանչում են որոնման պատուհանը (church-search.tsx), church-home.tsx-ը, church-questions.tsx-ը և search.tsx-ը։
+// կանչում են church-v3/use-find.ts-ը, church-v3/experience.tsx-ը, search-results.tsx-ը և search.tsx-ը։

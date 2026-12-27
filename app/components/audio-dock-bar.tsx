@@ -4,6 +4,7 @@ import { Pause, Play, RotateCcw, SkipForward, X } from "lucide-react";
 import { closeAudioDock, getAudioDock, subscribeAudioDock } from "../utils/audio-dock";
 import { cancelPsalmCountdown, stepPsalm } from "../utils/psalm-chain";
 import { PsalmCountdownRing, usePsalmCountdown } from "./psalm-countdown";
+import "./card-bar.css";
 
 function clock(seconds: number) {
   if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
@@ -41,7 +42,7 @@ export function AudioDockBar() {
   if (!docked || !audio) return null;
   const progress = duration > 0 ? Math.min(100, (time / duration) * 100) : 0;
   return (
-    <div className="audio-dock" role="region" aria-label="Լսում եք">
+    <div className="audio-dock card-bar" role="region" aria-label="Լսում եք">
       <span className="now-bars" data-paused={playing ? undefined : ""} aria-hidden="true"><i /><i /><i /></span>
       <Link className="audio-dock-title" to={docked.href} aria-label={`Բացել՝ ${docked.title}`}>
         <small className="tabular-nums">{countdown ? `Հաջորդը · ${countdown.seconds}` : playing ? "Լսում եք" : "Կանգնած է"}</small>
@@ -65,3 +66,5 @@ export function AudioDockBar() {
     </div>
   );
 }
+
+// Ինչ է անում այս ֆայլը. ներքևում նվագող ձայնագրության գոտին (քարտի տեսքով, card-bar.css)։

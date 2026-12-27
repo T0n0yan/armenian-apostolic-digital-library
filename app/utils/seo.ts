@@ -51,8 +51,15 @@ export function describe(text: string | null | undefined, fallback: string, titl
     .trim();
   // Պահեստային տեքստն էլ է կտրվում (երկար հարցի վերնագիրը նկարագրությունը 220 նիշ էր դարձնում)։
   if (!clean) clean = fallback.replace(/\s+/gu, " ").trim();
+  return cutAtWord(clean);
+}
+
+/** Նկարագրությունը մինչև 160 նիշ. կտրվում է նախադասության վերջում, իսկ եթե նախադասությունը երկար է՝ բառի վրա։ */
+export function cutAtWord(text: string) {
+  const clean = text.replace(/\s+/gu, " ").trim();
   if (clean.length <= 160) return clean;
-  return `${clean.slice(0, 157).replace(/\s+\S*$/u, "")}…`;
+  const sentence = clean.slice(0, 160).match(/^.{70,}[։!?](?=\s|$)/u)?.[0];
+  return sentence ?? `${clean.slice(0, 157).replace(/[\s,՝․.]+\S*$/u, "")}…`;
 }
 
 /**

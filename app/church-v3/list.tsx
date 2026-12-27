@@ -1,0 +1,63 @@
+import { ChevronDown, ChevronRight } from "lucide-react";
+import { useContext } from "react";
+import { Link } from "react-router";
+import { TodayCard } from "../components/church-hub";
+import { EditTextLink } from "../components/edit-text-link";
+import { NewBadge } from "../components/new-badge";
+import { TextWithLists } from "../components/text-with-lists";
+import { onSummaryClick } from "../utils/smooth-details";
+import { GoLink, Hero, type Go } from "./parts";
+import { sectionIndex, viewPath } from "./path";
+import { useFindFlash } from "../utils/find-flash";
+import { Shared, useAnchor } from "./topic";
+import { EditLink } from "./topics";
+import type { Ask, Decks, Slide, View } from "./types";
+import "../components/card-bar.css";
+import "./list.css";
+
+const RowInner = ({ topic }: { topic: Slide }) => <>
+  <strong>{topic.title}</strong>
+  <NewBadge path={topic.to} />
+  <ChevronRight aria-hidden="true" size={17} />
+</>;
+
+/** Բացվող հարցեր՝ բաժնի ցանկի տակ։ */
+function AskRows({ items }: { items: Ask[] }) {
+  return <ul className="v3-ask-rows paper-card">{items.map((item) => <li key={item.id}><details id={item.id} data-find-group>
+    <summary onClick={onSummaryClick}><span>{item.q}</span><ChevronDown className="disclosure-chevron" aria-hidden="true" size={18} /></summary>
+    <div>
+      <TextWithLists className="reading-body text-ink" text={item.a} />
+      {item.to ? <Link className="v3-link-row" to={item.to}>Ավելին →</Link> : null}
+    </div>
+  </details></li>)}</ul>;
+}
+
+/** Բաժնի ներսը՝ գրքի ցանկի պես. նկար, վերնագիր և բոլոր թեմաները։ */
+export function ListContent({ view, decks, go, live }: { view: View; decks: Decks; go: Go; /** Էջը տեղում է (ոչ անցման պահին)։ */ live: boolean }) {
+  const section = decks[""][sectionIndex(view, decks)];
+  const topics = decks[view.deck];
+  const shared = useContext(Shared);
+  const asks = shared?.extras.asks[view.deck] ?? [];
+  useAnchor(live);
+  useFindFlash(live ? viewPath(view, decks) : "", ".v3-flat");
+  return <div className="v3-list">
+    <Hero slide={section} />
+    <div className="v3-contents">
+    {view.deck === "year" && shared ? <TodayCard today={shared.extras.today} /> : null}
+    <ol className="v3-rows">
+      {topics.map((topic, index) => <li key={topic.id}>
+        {topic.out ? <Link className="v3-row" to={topic.to}><RowInner topic={topic} /></Link>
+          : <GoLink className="v3-row" to={{ kind: "read", deck: view.deck, index }} decks={decks} go={go}><RowInner topic={topic} /></GoLink>}
+      </li>)}
+    </ol>
+    {asks.length ? <section className="v3-list-asks" aria-labelledby="v3-asks">
+      <h2 id="v3-asks">Հաճախ տրվող հարցեր</h2>
+      <AskRows items={asks} />
+      <GoLink className="v3-link-row" to={{ kind: "asks", deck: "", index: 0 }} decks={decks} go={go}>Բոլոր հարցերը →</GoLink>
+    </section> : null}
+    <div className="v3-list-edit"><EditLink to="/admin/guides" label="Խմբագրել ուղեցույցները" /><EditTextLink editKey={`section:${view.deck}`} /></div>
+    </div>
+  </div>;
+}
+
+// Ինչ է անում այս ֆայլը. v3-ի բաժնի ներսի էջը՝ ցանկը։ Սովորական HTML է, 3D-ն աշխատում է միայն մտնելու և դուրս գալու պահին։

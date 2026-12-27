@@ -1,0 +1,36 @@
+/* Բաժնի ցանկը. սկիզբը՝ նույնը, ինչ ընթերցման էջում (.v3-hero, v3.css), տակը՝ բոլոր թեմաները */
+.v3-flat { min-height: 100dvh; }
+.v3-contents { min-width: 0; padding: 1.5rem var(--side) 7rem; }
+.v3-rows { display: grid; gap: .6rem; margin: 0; padding: 0; list-style: none; }
+.v3-rows > li { display: grid; min-width: 0; }
+/* Ամեն թեմա՝ պռոդի քարտի տեսքով տող (card-bar.css) */
+.v3-row { display: flex; min-height: 3.75rem; align-items: center; gap: .9rem; padding: .8rem 1.1rem .8rem 1.25rem; border-radius: var(--radius-card); background: var(--bar); box-shadow: var(--bar-edge); color: var(--ink); text-decoration: none; }
+.v3-row strong { min-width: 0; flex: 1; font-family: var(--font-noto); font-size: 1.125rem; font-weight: 600; line-height: 1.35; }
+.v3-row svg { flex: none; color: var(--gold); }
+.v3-row:active { background: var(--bar-hover); }
+@media (hover: hover) { .v3-row:hover { background: var(--bar-hover); } }
+.v3 .v3-row:focus-visible { outline-offset: 2px; border-radius: var(--radius-card); }
+/* Մեծ էկրանում՝ երկու սյունակ, որ բոլոր թեմաները միանգամից երևան */
+@media (min-width: 768px) {
+  .v3-rows { grid-template-columns: 1fr 1fr; gap: .8rem; }
+  .v3-rows > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .v3-row { min-height: 4.25rem; padding-inline: 1.5rem; }
+  .v3-row strong { font-size: 1.25rem; }
+}
+/* Ցանկի տակ՝ այսօրը, հարցերը, նշումը */
+.v3-contents > .\@container + .v3-rows { margin-top: 1rem; }
+.v3-list-asks { margin-top: 2.5rem; }
+.v3-list-asks h2 { margin: 0 0 .8rem; color: var(--ink); font-family: var(--font-noto); font-size: 1.25rem; font-weight: 700; line-height: 1.3; }
+.v3-ask-rows { margin: 0; padding: 0; overflow: hidden; border-radius: var(--radius-card); list-style: none; }
+.v3-ask-rows > li + li { border-top: 1px solid var(--edge); }
+.v3-ask-rows summary { display: flex; min-height: 3.5rem; align-items: center; gap: 1rem; padding: .7rem 1.1rem; font-family: var(--font-noto); font-size: 1.0625rem; font-weight: 600; line-height: 1.35; list-style: none; cursor: pointer; }
+.v3-ask-rows details[open] > summary { color: var(--gold-bright); font-weight: 700; }
+.v3-ask-rows summary::-webkit-details-marker { display: none; }
+.v3-ask-rows summary span { min-width: 0; flex: 1; }
+.v3-ask-rows details > div { padding: 0 1.1rem 1rem; line-height: 1.65; }
+.v3-link-row { display: inline-flex; min-height: 2.75rem; align-items: center; color: var(--gold-bright); font-weight: 600; text-decoration: none; }
+.v3-list-edit { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.25rem; }
+/* Անցման պահին ցանկի տակի մասերը հայտնվում են ցանկից հետո */
+.v3-front[data-fade="in"] .v3-contents > :not(.v3-rows) { animation: v3-fade .36s ease-out .34s backwards; }
+
+/* Ինչ է անում այս ֆայլը. բաժնի ցանկի էջի տեսքը (list.tsx)՝ թեմաների տողերը, ցանկի տակի հարցերը և խմբագրման հղումները։ */

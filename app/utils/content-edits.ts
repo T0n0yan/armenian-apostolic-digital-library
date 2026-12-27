@@ -78,4 +78,4 @@ export function applyTextEdits<T>(items: readonly T[], edits: TextEdits | undefi
 }
 
 // Ինչ է անում այս ֆայլը. կոդի տեքստերի խմբագրումների կիրառումը և խմբագրիչի դաշտերի ցանկը.
-// կանչում են admin-text.tsx-ը և «Կարգեր և վարքեր»-ի էջերը (church.tsx, church-guide*.tsx, church-when*.tsx, etiquette*.tsx)։
+// կանչում են admin-text.tsx-ը և «Կարգեր և վարքեր»-ի էջերը (app/church-v3)։

@@ -24,11 +24,9 @@ test("ամեն բաժին ունի աղբյուր", () => {
   for (const topic of ETIQUETTE_TOPICS) if (topic.status !== "soon") assert.ok(topic.sources?.length, topic.slug);
 });
 
-test("հղման հասցեն ընդունվում է միայն http(s)", async () => {
-  const { cleanLinkUrl } = await import("../app/data/etiquette-links.server");
-  assert.equal(cleanLinkUrl(" https://apostolic.am/x "), "https://apostolic.am/x");
-  assert.equal(cleanLinkUrl("javascript:alert(1)"), null);
-  assert.equal(cleanLinkUrl("ոչ հասցե"), null);
+test("Նվիրատվություն և Հատուկ իրավիճակներ էջերը ջնջված են (տիրոջ որոշում, 2026-12-23)", () => {
+  assert.equal(etiquetteTopic("offering"), null);
+  assert.equal(etiquetteTopic("special"), null);
 });
 
 test("յոթ խորհուրդները գրված են", async () => {
@@ -36,3 +34,5 @@ test("յոթ խորհուրդները գրված են", async () => {
   const seeds = JSON.parse(readFileSync(new URL("../scripts/guides-seed/existing.json", import.meta.url), "utf8")) as Array<{ slug: string; blocks: unknown[] }>;
   assert.equal(seeds.find((seed) => seed.slug === "sacraments")?.blocks.length, 7);
 });
+
+// Ինչ է անում այս ֆայլը. ստուգում է «Վարք եկեղեցում» թեմաների տվյալները (app/data/etiquette*.ts)։

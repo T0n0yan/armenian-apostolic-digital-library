@@ -1,0 +1,48 @@
+/* Խիտ ապակի (տիրոջ ընտրած տեսքը, 2026-12-24). բոլոր արկղերը, կոճակները և դաշտերը գույնն այստեղից են վերցնում։
+   --glass՝ ապակին (նույն թվերը՝ scene.ts, plates), --dense՝ երբ վրան շատ տեքստ է, --lip՝ լույսը վերևի եզրին, --well՝ փորված դաշտ, --soft՝ երկրորդ կոճակ */
+.v3 { --glass: rgb(251 244 227 / 75%); --dense: rgb(252 246 232); --lip: inset 0 1px 0 rgb(255 255 255 / 85%); --lift: 0 5px 16px rgb(70 45 15 / 13%); --well: rgb(240 226 198 / 92%); --well-in: inset 0 2px 4px rgb(90 60 20 / 20%); --soft: rgb(176 125 46 / 20%); --soft-ink: #6b430f; }
+:root[data-theme="dark"] .v3 { --glass: rgb(32 20 43 / 93%); --dense: rgb(34 23 46); --lip: inset 0 1px 0 rgb(255 255 255 / 20%); --lift: 0 5px 16px rgb(0 0 0 / 28%); --well: rgb(8 3 13 / 62%); --well-in: inset 0 2px 5px rgb(0 0 0 / 45%); --soft: rgb(217 181 111 / 17%); --soft-ink: var(--gold-bright); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .v3 { --glass: rgb(32 20 43 / 93%); --dense: rgb(34 23 46); --lip: inset 0 1px 0 rgb(255 255 255 / 20%); --lift: 0 5px 16px rgb(0 0 0 / 28%); --well: rgb(8 3 13 / 62%); --well-in: inset 0 2px 5px rgb(0 0 0 / 45%); --soft: rgb(217 181 111 / 17%); --soft-ink: var(--gold-bright); } }
+
+/* «Հետ» և որոնման կոճակները պռոդի քարտի տեսքով են (card-bar.css)։ «Հետ»-ը համակարգչում՝ ամբողջ անունով, հեռախոսում՝ անունը երևում է երկու վայրկյան, հետո մնում է շրջանակը սլաքով։
+   Ժամանակը հաշվվում է, երբ էջն արդեն երևում է (data-upright, page-parts.ts), ոչ թե բեռնվելիս */
+.v3-head { --knob: 38px; }
+@media (max-width: 767px) { .v3-head { --knob: 40px; } }
+.v3-back, .v3-hint, .v3-head > .header-search { background: var(--bar); box-shadow: var(--bar-edge); }
+.v3-back { position: relative; display: inline-flex; flex: 0 1 auto; min-width: var(--knob); height: var(--knob); align-items: center; padding: 0 calc((var(--knob) - 17px) / 2); border-radius: 999px; color: var(--gold-bright); font-size: .875rem; font-weight: 600; text-decoration: none; transition: color .2s, opacity .2s; }
+.v3-back::after { content: ""; position: absolute; inset: -3px; border-radius: inherit; } /* սեղմելու տեղը՝ 44px */
+.v3-back:hover { color: var(--ink); }
+.v3-back:focus-visible { border-radius: 999px; }
+.v3-back svg { flex: none; }
+.v3-tuck { display: grid; min-width: 0; grid-template-columns: 1fr; }
+.v3-tuck > span { overflow: hidden; min-width: 0; text-overflow: ellipsis; white-space: nowrap; }
+/* Օդը տառերի կողքին տառերի հետ է, որ հավաքվելիս մնա ճիշտ շրջան */
+.v3-tuck > span::before, .v3-tuck > span::after { content: ""; display: inline-block; width: .45rem; }
+.v3-tuck > span::after { width: .2rem; }
+.v3-hint { display: none; }
+@media (max-width: 767px) {
+  .v3-back { max-width: calc(100% - 7.5rem); }
+  .v3-head[data-kind="deck"] .v3-back { max-width: 100%; }
+  .v3[data-upright] .v3-tuck { animation: v3-tuck .6s cubic-bezier(.4, 0, .1, 1) 2s forwards; }
+  /* Որոնումն էլ. «Որոնել» բառը հավաքվում է, մնում է շրջանակը։ Բացվող դաշտը դրա վրա է (ExpandingSearch) */
+  .v3-hint { position: absolute; top: 50%; right: 0; display: flex; height: var(--knob); align-items: center; padding: 0 var(--knob) 0 0; border: 0; border-radius: 999px; color: var(--gold-bright); font-size: .875rem; font-weight: 600; cursor: pointer; translate: 0 -50%; transition: opacity .2s; }
+  .v3-hint .v3-tuck > span::before { width: .95rem; }
+  .v3-hint .v3-tuck > span::after { width: 0; }
+  .v3-head[data-kind="deck"] .v3-hint, .v3-float .v3-hint { display: none; }
+  .is-open ~ .v3-hint { opacity: 0; pointer-events: none; }
+  .v3-page > .v3-head > .header-search:not(.is-open) { background: none; box-shadow: none; }
+}
+@keyframes v3-tuck { to { grid-template-columns: 0fr; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .v3[data-upright] .v3-tuck { animation-delay: 2s !important; } }
+
+/* Կայքի բացվող որոնումը (app.css, .header-search)՝ մեր ապակիով և չափով */
+.v3-head > .header-search { width: var(--knob); height: var(--knob); border-color: transparent; }
+.v3-head > .header-search .hs-toggle { width: var(--knob); height: var(--knob); }
+.v3-head > .header-search.is-open { border-color: rgb(217 181 111 / 55%); background: var(--dense); }
+.v3-head > .header-search.is-open:not(.is-floating) { width: min(100%, 44rem); }
+@media (min-width: 1180px) { .v3-head:has(> .header-search.is-open) > .v3-back { opacity: 1; pointer-events: auto; } }
+/* Սլայդերում որոնումը ապակու մեջ է, վերևում երևում է միայն ցածր էկրանում */
+.v3-head[data-kind="deck"] > .header-search { display: none; }
+@media (max-height: 520px) and (orientation: landscape) { .v3-head[data-kind="deck"] > .header-search { display: block; } }
+
+/* Ինչ է անում այս ֆայլը. խիտ ապակու գույները և վերևի տողի կոճակները. միացնում է head.tsx-ը։ */

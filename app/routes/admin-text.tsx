@@ -33,7 +33,8 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   const found = findEditItem(params.key);
   if (!found) throw redirect("/admin/texts");
   const edit = (await loadTextEdits(env.DB, params.key))[params.key] ?? {};
-  return { key: params.key, title: found.item.title, group: found.group.title, page: found.item.page, fields: formFields(found.item.value, edit), edited: Object.keys(edit).length > 0 };
+  const notes = (found.item.value as { check?: string[] }).check ?? [];
+  return { notes, key: params.key, title: found.item.title, group: found.group.title, page: found.item.page, fields: formFields(found.item.value, edit), edited: Object.keys(edit).length > 0 };
 }
 
 export async function action({ request, params }: Route.ActionArgs) {
@@ -62,7 +63,7 @@ export async function action({ request, params }: Route.ActionArgs) {
 
 export default function AdminText({ loaderData, actionData }: Route.ComponentProps) {
   const busy = useNavigation().state !== "idle";
-  const { key, title, group, page, fields, edited } = loaderData;
+  const { key, title, group, page, fields, edited, notes } = loaderData;
   return (
     <PageShell>
       <SiteNav />
@@ -73,6 +74,12 @@ export default function AdminText({ loaderData, actionData }: Route.ComponentPro
           <Link className="inline-flex w-fit items-center gap-1 font-semibold text-gold-bright" to={page}><ExternalLink aria-hidden="true" size={14} />Բացել էջը</Link>
           <span>Տողը ջնջելու համար դատարկեք դաշտը։ Նոր տող ավելացնելու համար գրեք ցուցակի վերջին՝ «նոր տող» դաշտում։</span>
         </section>
+        {notes.length ? (
+          <section className={`${panelSection} grid gap-2 text-[0.8438rem] leading-relaxed text-ink`}>
+            <h2 className="m-0 text-[1rem] font-bold">Ներքին նշումներ (երևում են միայն ձեզ)</h2>
+            <ul className="m-0 grid list-disc gap-1.5 pl-5">{notes.map((note) => <li key={note}>{note}</li>)}</ul>
+          </section>
+        ) : null}
         <section className={`${panelSection} grid gap-3`}>
           {fields.map((field) => (
             <label key={field.path} className="grid gap-1">

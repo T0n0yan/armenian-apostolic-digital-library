@@ -18,7 +18,7 @@
 // Կարևոր. clip-ի ձախ/աջ եզրերը 0 են, որ ներքևի անկյունների կլորացումը ընկնի հենց քարտի եզրերին
 // (նախկինում բացասական եզրերի պատճառով ներքևի անկյունները ուղիղ էին դառնում)։
 
-const DURATION = 340;
+const DURATION = 400;
 /** Արագ սկիզբ, փափուկ ավարտ (easeOutCubic)։ */
 const EASING = "cubic-bezier(0.33, 1, 0.68, 1)";
 /** Նույնը՝ թվով, ոլորման ուղղման համար։ */
@@ -96,6 +96,11 @@ export function toggleDetails(details: HTMLDetailsElement, open = !details.open)
     animations.push(element.animate([{ transform: `translateY(${shift.toFixed(1)}px)` }, { transform: "none" }], options));
   });
 
+  // Տեքստը հայտնվում է, երբ տեղն արդեն գրեթե բացված է, փակելիս՝ նախ մարում է. այդպես եզրը երբեք տառերը կիսով չի կտրում
+  for (const part of details.children) {
+    if (part.tagName !== "SUMMARY") animations.push(part.animate([{ opacity: 0 }, { opacity: 0, offset: 0.38 }, { opacity: 1 }], { ...options, easing: "linear" }));
+  }
+
   // Ոլորման ուղղումը (միայն էջի վերջում փակելիս) անիմացիա չի ընդունում՝ կադրերով է
   let frame = 0;
   if (endY !== startY) {
@@ -135,3 +140,5 @@ export function onSummaryClick(event: { preventDefault(): void; currentTarget: E
   event.preventDefault();
   toggleDetails(details);
 }
+
+// Ինչ է անում այս ֆայլը. բացվող տողերի (<details>) սահուն բացումն ու փակումը ամբողջ կայքում. կանչում են summary-ների onClick-ը։

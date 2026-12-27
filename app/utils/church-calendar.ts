@@ -135,14 +135,17 @@ export function fastPeriods(year: number): FastPeriod[] {
   ];
 }
 
-/** Պահքի օր է, թե ոչ, և ինչու։ Չորեքշաբթի/ուրբաթը պահք չէ Զատկից Հոգեգալուստ և Ծննդից ութ օր։ */
+/** Պահքի օր է, թե ոչ, և ինչու։ Չորեքշաբթի/ուրբաթը պահք չէ Զատկից Համբարձում (տիրոջ որոշում, 2026-12-27) և Ծննդից ութ օր։ */
 export function fastOn(day: string, periods = fastPeriods(Number(day.slice(0, 4)))): string | null {
   const period = periods.find((item) => item.from <= day && day <= item.to);
   if (period) return period.title;
   const year = Number(day.slice(0, 4));
   const easter = easterDay(year);
-  if (day >= easter && day <= addDays(easter, 49)) return null;
+  if (day >= easter && day <= addDays(easter, 39)) return null;
   if (day >= `${year}-01-06` && day <= `${year}-01-13`) return null;
+  // Հարց 9. Վերափոխման ինը օրը պահքի նշան չկա՝ մինչև տիրոջ պատասխանը (docs/content/priest-questions-2026-12-27.md)
+  const assumption = nearestSunday(year, 8, 15);
+  if (day >= assumption && day <= addDays(assumption, 8)) return null;
   const week = weekday(day);
   return week === 3 ? "Չորեքշաբթի" : week === 5 ? "Ուրբաթ" : null;
 }
@@ -168,8 +171,8 @@ export function todayLine(day: string, overrides: CalendarOverride[] = []) {
 export const MONTHS = ["Հունվար", "Փետրվար", "Մարտ", "Ապրիլ", "Մայիս", "Հունիս", "Հուլիս", "Օգոստոս", "Սեպտեմբեր", "Հոկտեմբեր", "Նոյեմբեր", "Դեկտեմբեր"];
 export const WEEKDAYS = ["Կիրակի", "Երկուշաբթի", "Երեքշաբթի", "Չորեքշաբթի", "Հինգշաբթի", "Ուրբաթ", "Շաբաթ"];
 export const weekdayName = (day: string) => WEEKDAYS[weekday(day)];
-/** Տոն և պահք չունեցող օրը. կիրակին երբեք «սովորական» չէ (Տիրոջ Հարության օր)։ */
-export const plainDayLabel = (day: string, inSentence = false) => (weekday(day) === 0 ? "Տիրոջ Հարության օր" : inSentence ? "սովորական օր" : "Սովորական օր");
+/** Տոն և պահք չունեցող օրը. կիրակին երբեք «սովորական» չէ՝ «Տերունի տոն» (քահանայի պատասխան, 2026-12-22)։ */
+export const plainDayLabel = (day: string, inSentence = false) => (weekday(day) === 0 ? "Տերունի տոն" : inSentence ? "սովորական օր" : "Սովորական օր");
 /** Շաբաթվա օրվա կրճատ անունը (օրացույցի նեղ սյունակի համար)։ */
 export const WEEKDAYS_SHORT = ["կիր.", "երկ.", "երք.", "չրք.", "հնգ.", "ուրբ.", "շբթ."];
 export const weekdayShort = (day: string) => WEEKDAYS_SHORT[weekday(day)];

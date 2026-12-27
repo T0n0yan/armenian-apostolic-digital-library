@@ -6,12 +6,18 @@ export default [
   route("api/search-page", "routes/search-page.ts"),
   route("api/search-suggestions", "routes/search-suggestions.ts"),
   route("api/content-version", "routes/content-version.ts"),
+  route("api/offline-changes", "routes/offline-changes.ts"),
   route("api/search-index", "routes/search-index.ts"),
   route("saved", "routes/saved.tsx"),
   route("notes", "routes/notes.tsx"),
   route("privacy", "routes/privacy.tsx"),
   route("mer-masin", "routes/about.tsx"),
   route("kap", "routes/contact.tsx"),
+  // Պատարագամատույց (app/data/patarag-saved.json)
+  route("liturgy", "routes/patarag.tsx"),
+  // Պատարագամատույցի խմբագրիչ (միայն staging, PATARAG_EDITOR) և նրա նկարները
+  route("patarag-edit", "routes/patarag-edit.ts"),
+  route("patarag-media/:file", "routes/patarag-media.ts"),
   route("settings", "routes/settings.tsx"),
   route("telegram/session", "routes/telegram-session.ts"),
   route("telegram/webhook", "routes/telegram-webhook.ts"),
@@ -27,8 +33,8 @@ export default [
   route("api/psalm-timings", "routes/psalm-timings.ts"),
   route("api/psalm-audio/:number", "routes/psalm-audio-api.ts"),
   route("api/material-layout", "routes/material-layout-api.ts"),
-  route("api/etiquette-links", "routes/etiquette-links-api.ts"),
   route("api/church-search", "routes/church-search-api.ts"),
+  route("api/church-v3-topic", "routes/church-v3-topic.ts"),
   route("api/church-index", "routes/church-index-api.ts"),
   route("api/saved-verses", "routes/saved-verses.ts"),
   route("api/highlights", "routes/highlights-api.ts"),
@@ -50,6 +56,7 @@ export default [
   route("api/categories/:slug/posts", "routes/category-page.ts"),
   route("admin/media-inventory", "routes/admin-media-inventory.tsx"),
   route("admin/usage", "routes/admin-usage.tsx"),
+  route("admin/links", "routes/admin-links.tsx"),
   route("admin", "routes/admin.tsx"),
   route("namak", "routes/private-chat.tsx"),
   route("admin/people", "routes/admin-people.tsx"),
@@ -89,19 +96,10 @@ export default [
   route("admin/hymns", "routes/admin-hymns.tsx"),
   route("admin/church-audio/:id", "routes/admin-church-audio.ts"),
   // «Կարգեր և վարքեր» (app/data/church.ts, app/data/etiquette.ts)
-  route("church", "routes/church.tsx"),
-  route("church/v1", "routes/church-v1.tsx"), // փորձնական տարբերակ՝ մագաղաթով
-  route("church/v2", "routes/church-v2.tsx"), // փորձնական տարբերակ՝ կենաց ծառով
-  route("church/etiquette", "routes/etiquette.tsx"),
-  route("church/questions", "routes/church-questions.tsx"),
-  route("church/calendar", "routes/church-calendar.tsx"),
+  route("church/v3/*", "routes/church-v3-old.ts"), // նոր դիզայնի փորձնական հասցեները՝ հիմնականին
+  route("church/preview/:section", "routes/church-guide.tsx"), // սևագիր ուղեցույց՝ խմբագրի համար, պարզ էջով
   route("church-media/:file", "routes/church-media.ts"),
-  route("church/etiquette/:topic", "routes/etiquette-topic.tsx"),
-  route("church/when", "routes/church-when.tsx"),
-  route("church/when/:id", "routes/church-when-item.tsx"),
-  route("church/section/:key", "routes/church-section.tsx"),
-  route("church/:section", "routes/church-guide.tsx"),
-  route("church/:section/:block", "routes/church-guide-detail.tsx"),
+  route("church/:section?/:page?", "routes/church-v3.tsx"), // բաժինը և նրա բոլոր էջերը (app/church-v3). "church/*"-ին հաղթում էր :section/:item/:verse-ը
   // Հին հասցեները՝ 301
   route("etiquette", "routes/etiquette-redirect.ts", { id: "etiquette-old" }),
   route("etiquette/:topic", "routes/etiquette-redirect.ts", { id: "etiquette-topic-old" }),

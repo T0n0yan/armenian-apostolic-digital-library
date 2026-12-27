@@ -1,6 +1,8 @@
 import { useEffect } from "react";
 
 import { foldedMatches } from "../../shared/telegram-search";
+import { hashId } from "./hash-id";
+import { openAround } from "./until-found";
 
 /**
  * Found in a search, then opened: the words searched for light up on the opened page for a few
@@ -40,6 +42,12 @@ function readRemembered(path: string) {
   } catch { return null; }
 }
 
+/** Փնտրված բառը հիշվել է հին հասցեով, իսկ էջը հիմա ուրիշ հասցեով է բացվում (app/church-v3/path.ts, newAddress)։ */
+export function moveFind(from: string, to: string) {
+  const saved = readRemembered(from);
+  if (saved) try { sessionStorage.setItem(KEY, JSON.stringify({ ...saved, path: to })); } catch { /* private mode */ }
+}
+
 /** Whether this page was opened from a search that lights its words up (the flash replaces the old block highlight). */
 export function hasRememberedFind(path: string) {
   return typeof window !== "undefined" && readRemembered(path) !== null;
@@ -72,7 +80,7 @@ function flash(path: string, selector: string): (() => void) | undefined {
   {
     const saved = readRemembered(path);
     // Եթե հասցեն ցույց է տալիս կոնկրետ մաս (#…), բառը փնտրվում է հենց այնտեղ
-    const hash = decodeURIComponent(window.location.hash.slice(1));
+    const hash = hashId(window.location.hash);
     const target = hash ? document.getElementById(hash) : null;
     const root = target ?? document.querySelector(selector);
     if (!saved?.query.trim() || !root) return;
@@ -90,9 +98,8 @@ function flash(path: string, selector: string): (() => void) | undefined {
       }
     }
     if (!ranges.length) { forget(); return; }
-    // Փակ քարտի ներսում գտնված բառը չի երևա. քարտը բացվում է
-    const closed = ranges[0].startContainer.parentElement?.closest("details:not([open])");
-    if (closed instanceof HTMLDetailsElement) closed.open = true;
+    // Փակ քարտում կամ թաքնված մասում գտնված բառը չի երևա. բացվում են բոլորը
+    openAround(ranges[0].startContainer.parentElement);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const first = ranges[0].getBoundingClientRect();
     window.scrollTo({ top: Math.max(0, window.scrollY + first.top - window.innerHeight / 2), behavior: reduced ? "auto" : "smooth" });

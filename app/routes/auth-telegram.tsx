@@ -4,8 +4,9 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router";
 
 import type { Route } from "./+types/auth-telegram";
-import { createTelegramLoginSession, getOptionalTelegramUser, requireSameOriginUserRequest, upsertAppUser } from "../auth/telegram-user.server";
+import { createTelegramLoginSession, getOptionalTelegramUser, requireSameOriginUserRequest } from "../auth/telegram-user.server";
 import { joinAccounts } from "../data/account-links.server";
+import { signInAppUser } from "../data/registered-notify.server";
 import { CandleLoader } from "../components/candle-loader";
 import { PageShell } from "../components/page-layout";
 import { NOINDEX } from "../utils/seo";
@@ -25,7 +26,7 @@ export async function action({ request }: Route.ActionArgs) {
   const session = result ? await createTelegramLoginSession(request, result) : null;
   if (!session) return Response.json({ ok: false }, { status: 400, headers: { "cache-control": "no-store" } });
   const current = await getOptionalTelegramUser(request);
-  await upsertAppUser(env.DB, session.user);
+  await signInAppUser(env.DB, session.user, "Telegram (կայք)");
   // A reader signed in with Google joins that account to their Telegram one.
   // Միացման ձախողումը (հազվադեպ) չպետք է կոտրի մուտքը. batch-ը ատոմային է, նորից փորձել կարելի է։
   if (current?.source === "google") await joinAccounts(env.DB, current.id, session.user).catch(() => undefined);
@@ -76,3 +77,5 @@ export default function TelegramSignIn() {
     </PageShell>
   );
 }
+
+// Ինչ է անում այս ֆայլը. կայքի Telegram մուտքի էջը. ստուգում է Telegram-ի պատասխանը, ստեղծում մուտքը, գրանցում ընթերցողին և միացնում Google հաշվին։

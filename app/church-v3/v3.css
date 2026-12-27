@@ -1,0 +1,140 @@
+/* /church. բոլոր չափերը (--w … --fh) դնում է page-parts.ts-ը, որ HTML-ն ու 3D-ն համընկնեն */
+/* Ֆոն չկա. երևում է կայքի մագաղաթը (body), մութ ռեժիմում՝ մութ ֆոնը։ --side՝ կայքի սյունակի ձախ եզրը (layout.ts, sideOf) */
+/* Ֆոնը մեկն է բոլոր էջերի համար և կպած է էկրանին. առաջ ձգվում էր էջի երկարությամբ, ու ամեն էջ ուրիշ երանգ ուներ */
+body:has(.v3) { background: none; }
+.v3::before { content: ""; position: fixed; inset: 0 0 auto; z-index: -2; height: 100lvh; background: var(--body-background); pointer-events: none; }
+html:not([data-tg-fullscreen="true"]) body:has(.v3)::before { bottom: auto; height: 100lvh; }
+.v3 { --side: 14px; --top: var(--tg-inset-top, env(safe-area-inset-top, 0px)); --head: 17px; --title: var(--ink); min-height: 100dvh; color: var(--ink); }
+@media (min-width: 560px) { .v3 { --side: 24px; --head: 44px; } }
+@media (min-width: 960px) { .v3 { --side: 32px; --head: 50px; } }
+@media (min-width: 1180px) { .v3 { --side: calc(50vw - 558px); } }
+@media (min-width: 1440px) { .v3 { --head: 60px; } }
+@media (max-height: 520px) { .v3 { --head: 8px; } }
+.v3-stage { position: fixed; inset: 0; z-index: 2; overflow: hidden; touch-action: none; overscroll-behavior: none; -webkit-user-select: none; user-select: none; scroll-padding: calc(var(--top) + var(--head)) 0 calc(2 * (var(--tg-inset-bottom, 0px) + 12px) + 62px); }
+/* Ներքևի թիվը՝ մենյուի կոճակը (62px, site-nav.tsx) և նույն տարածությունը դրանից վերև ու ներքև */
+.v3-stage[data-off] { visibility: hidden; pointer-events: none; }
+.v3-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.v3-layer { position: absolute; inset: 0; }
+.v3-front { pointer-events: none; }
+/* Մինչև տեքստի տեղը հաշվվի (use-stage.ts, placeCss), չցույց տալ այն սխալ տեղում։ Առանց JavaScript-ի տեքստը երևում է միշտ */
+@media (scripting: enabled) { .v3:not([data-upright]) .v3-front, .v3:not([data-upright]) .v3-front * { visibility: hidden !important; } }
+.v3-front :is(a, button) { pointer-events: auto; }
+/* 3D ռեժիմում վերնագիրը շարժիչն է նկարում, HTML վերնագիրը մնում է որոնման և ընթերցող ծրագրերի համար */
+.v3-stage[data-mode="gl"] .v3-title, .v3-title[data-ghost] { color: transparent; }
+.v3-stage[data-mode="gl"] .v3-painted canvas { visibility: hidden; }
+.v3-stage:not([data-mode="gl"]) .v3-canvas { visibility: hidden; }
+/* Վերևի տող */
+.v3-head { position: absolute; inset: calc(var(--top) + var(--head)) var(--side) auto; display: flex; min-height: 2.75rem; align-items: center; gap: .5rem; }
+@media (hover: hover) { .v3-go:hover svg { transform: translateX(4px); } }
+/* Նոտո տառատեսակի kerning-ը «՞»-ը նստեցնում է կողքի տառի վրա («Ինչի՞ն») */
+.v3 :is(h1, h2, h3, h4, strong, b, summary, .font-noto) { font-kerning: none; }
+.v3 h1:focus { outline: none; }
+.v3 :is(a, button):focus-visible { outline: 3px solid currentcolor; outline-offset: 3px; border-radius: 4px; }
+
+/* Վերնագիր և տեքստ */
+/* Սլայդի տեքստը ապակու մեջ է (տեղերը՝ layout.ts, words, ապակին նկարում է glass.ts-ը) */
+.v3-copy { position: absolute; top: var(--wy, 60%); left: var(--wx, 28px); width: var(--ww, calc(100% - 56px)); height: var(--wh, 14rem); }
+.v3-stage:not([data-mode="gl"]) .v3-front .v3-copy::before { content: ""; position: absolute; top: calc(var(--gy) - var(--wy)); left: calc(var(--gx) - var(--wx)); z-index: -1; width: var(--gw); height: var(--gh); border-radius: var(--round); background: var(--glass); box-shadow: var(--lip); }
+/* Մենյուի կոճակի կտրվածքը այստեղ պարզ շրջան է (31px՝ կոճակի կեսը) */
+.v3-front .v3-copy::before { mask: radial-gradient(circle var(--bite, 0px) at calc(100% - 31px) calc(100% - 31px), transparent 98%, #000); }
+/* Բոլոր սլայդերի տեքստերը մեկ վանդակում են. կոճակները միշտ նույն տեղում են, որքան էլ երկար լինի տեքստը */
+.v3-slides { display: grid; }
+.v3-slide { grid-area: 1 / 1; position: relative; visibility: hidden; will-change: transform, opacity; }
+.v3-slide[data-now] { visibility: visible; }
+/* zoom: 1՝ «վերնագրի չափ» կարգավորումը HTML վերնագիրը կփոխեր, իսկ 3D-ինը՝ ոչ */
+.v3-title { margin: 0; zoom: 1 !important; width: var(--tw, 40vw); font-family: var(--font-noto); font-weight: 700; font-size: var(--size, 2rem); line-height: 1.12; letter-spacing: -.015em; color: var(--title); }
+.v3-read-head .v3-title { width: 100%; }
+.v3-copy .v3-title { width: 100%; font-size: var(--deck-size); line-height: 1.2; white-space: nowrap; }
+/* Միշտ երկու տող, որ ապակին բոլոր սլայդերում նույնը լինի */
+.v3-copy .v3-text { display: -webkit-box; overflow: hidden; min-height: 2.84em; margin: 5px 0 0; color: var(--ink); font-size: var(--text, 1rem); line-height: 1.42; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+[data-upright="false"] .v3-copy .v3-text { min-height: 3.1em; margin-top: .625rem; line-height: 1.55; }
+/* Հաջորդ նկարը մեղմ մարում է ներքևի տողի հետևում, որ անունները կարդացվեն */
+[data-roomy] .v3-canvas { mask-image: linear-gradient(#000 calc(100% - 125px), transparent calc(100% - 82px)); }
+.v3-text { min-height: 4.8em; margin: 1rem 0 0; color: var(--muted); font-size: 1.0625rem; line-height: 1.6; text-wrap: pretty; }
+.v3-open { position: absolute; right: 0; bottom: 0; left: 0; display: flex; gap: .5rem; margin: 0; }
+.v3-open > a { flex: 1 1 0; min-width: 0; min-height: 0; height: var(--act, 2.875rem); justify-content: center; padding: 0 .25rem; border-radius: var(--radius-button); font-size: var(--button, .9375rem); }
+/* Կայքի ոսկեգույն գլխավոր կոճակը */
+.v3-go { display: inline-flex; min-height: 2.875rem; align-items: center; gap: .5rem; padding: 0 1.15rem; border-radius: var(--radius-button); background: linear-gradient(135deg, #e2c27e, #b07d2e); color: #2a1708; font-size: .9375rem; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.v3-go svg { width: 1.1rem; height: 1.1rem; transition: transform .2s ease-in-out; }
+.v3-copy .v3-when { border: 0; background: var(--soft); color: var(--soft-ink); min-height: 2.875rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
+
+/* Էջի սկիզբ. canvas-ով նկարված վերնագիրը իսկական h1-ի վրա (title.tsx) */
+.v3-painted { position: relative; }
+.v3-painted canvas { position: absolute; pointer-events: none; }
+/* Սլայդի նկարը, երբ սարքը WebGL չունի (placeholder.ts) */
+.v3-picture { display: block; border-radius: var(--round); object-fit: cover; }
+
+/* Ցանկի էջի սկիզբը. նկարը եզրից եզր է և ներքևում մարում է (տիրոջ ընտրած տեսքը, 2026-12-24), վերնագիրը դրա վրա է */
+.v3-hero { position: relative; padding: var(--ht, 20rem) var(--side) 0; }
+.v3-hero-art { position: absolute; top: var(--hy, 0); right: 0; left: 0; width: var(--hw, 100%); margin-inline: auto; height: var(--hh, 26rem); }
+.v3-hero-picture { display: block; width: 100%; height: 100%; }
+.v3-hero > :last-child { position: relative; min-width: 0; }
+.v3-hero .v3-text { min-height: 0; max-width: 40rem; color: var(--ink); margin-top: .75rem; }
+@media (max-height: 520px) and (orientation: landscape) { .v3-hero .v3-text { max-width: 24rem; } .v3-hero-art { margin-right: 0; } }
+.v3-head:is([data-kind="list"], [data-kind="read"]) { z-index: 3; }
+.v3-stage[data-mode="gl"] .v3-hero-art { visibility: hidden; }
+/* Մինչև page-parts.ts-ը դնի ճշգրիտ չափերը՝ նույն հաշվարկը CSS-ով (layout.ts, hero), որ էջը բացվելիս չցատկի */
+.v3:not([data-upright]) { --size: min(40px, 8.5dvh); --hh: min(76dvh, 860px); --hw: min(100vw, var(--hh) * 1.65); --ht: max(var(--top) + var(--head) + 3.75rem, var(--hh) - 6.5rem); }
+@media (min-width: 1100px) and (min-height: 620px) and (min-aspect-ratio: 19/20) {
+  .v3:not([data-upright]) { --size: min(52px, 8.5dvh, (min(100vw - 80px, 1240px) - 1.02 * min(46vw, 100.27dvh, 640px) - 2rem) / 10.88); }
+}
+@media (max-height: 520px) { .v3:not([data-upright]) { --hw: 60vw; --hh: 56dvh; --ht: max(var(--top) + var(--head) + 3.75rem, var(--hh) - 8.6rem); } }
+@media (max-width: 767.98px) and (max-aspect-ratio: 20/21), (min-width: 768px) and (max-aspect-ratio: 19/20) {
+  .v3:not([data-upright]) { --size: min(40px, 8.5dvh); --hw: 100vw; --hh: 66.667vw; --ht: max(var(--top) + var(--head) + 3.75rem, var(--hy, 0px) + var(--hh) - .5rem); --tw: calc(min(100vw - 20px, 40rem) - 36px); --size: 34px; }
+}
+@media (max-width: 559.98px) and (max-aspect-ratio: 20/21) { .v3:not([data-upright]) { --size: 24px; --hy: var(--top); } }
+
+/* Լողացող կարճ տողը երկար էջերում */
+.v3-float { position: fixed; top: calc(var(--top) + .625rem); right: calc(var(--side) - .875rem); left: calc(var(--side) - .875rem); z-index: 30; border-radius: 999px; visibility: hidden; transform: translateY(calc(-100% - var(--top) - 2rem)); transition: transform .3s ease-out, visibility 0s .3s; }
+.v3-float[data-on] { visibility: visible; transform: none; transition: transform .3s ease-out; }
+.v3-float .v3-head.v3-head { position: relative; inset: auto; min-height: 3.25rem; padding: 0 .5rem; }
+.v3-float :is(.v3-back, .header-search:not(.is-open)) { background: none; box-shadow: none; }
+.v3-float .v3-head .header-search { right: .5rem; }
+.v3-float .v3-head .header-search.is-open { width: calc(100% - 1rem); }
+.v3-float .v3-back { max-width: 34%; }
+.v3-head-title { overflow: hidden; flex: 1; padding-right: calc(var(--knob) + .5rem); text-align: center; color: var(--ink); font-family: var(--font-noto); font-size: 1rem; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+/* Հեռախոսում տեղը քիչ է. հետ կոճակից մնում է սլաքը, մեջտեղում՝ էջի անունը */
+@media (max-width: 767px) {
+  .v3-float { right: .625rem; left: .625rem; }
+  .v3-float .v3-back { width: var(--knob); }
+  .v3-float .v3-back span { display: none; }
+}
+.v3-page { display: flow-root; position: relative; overflow-x: clip; transition: opacity .2s ease-out; }
+
+
+/* Էջից էջ. հինը մարում է, նորը հայտնվում է մաս-մաս, նկարն ու վերնագիրը շարժում է 3D-ն։ Ֆոնն ու վերևի տողը տեղում են։
+   Միայն opacity և transform, ամեն մասը մեկ պարզ շերտ է. ներդրված մարումները և կլոր կտրվածքը առաջին այցին
+   կանգնեցնում էին շարժումը (տես ARCHITECTURE, սահունություն)։ Ժամերը՝ նույնը, ինչ transition.ts-ում (FADE_OUT, FADE_IN) */
+[data-fade] .v3-slide { will-change: auto; }
+[data-fade="gone"] { visibility: hidden; }
+.v3-layer[data-fade="out"] { animation: v3-leave .2s ease-out forwards; }
+[data-fade="out"] > .v3-head { visibility: hidden; }
+[data-fade="in"] > .v3-head > :first-child { animation: v3-fade .35s ease-out backwards; }
+[data-fade="in"] :is(.v3-copy, .v3-find-button, .v3-dots) { animation: v3-fade .36s ease-out .18s backwards; }
+[data-fade="in"] .v3-when-page h1 { animation: v3-fade .36s ease-out .2s backwards; }
+/* Վերնագիրը սահում է նկարի հետ. ենթավերնագիրը սպասում է, մինչև այն անցնի, որ իրար վրա չլինեն */
+[data-fade="in"] .v3-hero .v3-text { animation: v3-fade .3s ease-out .45s backwards; }
+[data-swift] [data-fade="in"] :is(.v3-copy, .v3-find-button, .v3-dots, .v3-when-page h1) { animation-delay: .09s; }
+[data-fade="in"] .v3-when-page > ul > li { animation: v3-row .5s cubic-bezier(.2, .7, .2, 1) calc(.09s + var(--at) * .035s) backwards; }
+/* Ցանկը հայտնվում է մեկ ամբողջ քարտով. տողերը առանձին չեն շարժվում, որ անկյունները միշտ նույնը լինեն */
+.v3-front[data-fade="in"] .v3-rows { animation: v3-row .42s cubic-bezier(.2, .7, .2, 1) .2s backwards; }
+@keyframes v3-leave { to { opacity: 0; } }
+@keyframes v3-row { from { opacity: 0; transform: translateY(1.6rem); } }
+
+/* Առանց WebGL-ի. նույն էջը՝ մեկ ուղիղ նկարով */
+.v3-plain { position: absolute; inset: 0; }
+.v3-plain .v3-picture { position: absolute; top: var(--cy, 40%); left: var(--cx, 50%); width: var(--cw); height: var(--ch); margin: calc(var(--ch) / -2) 0 0 calc(var(--cw) / -2); animation: v3-fade .5s ease-out backwards; }
+@keyframes v3-fade { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .v3 *, .v3 *::before { animation-duration: .01s !important; animation-delay: 0s !important; transition-duration: .01s !important; }
+}
+/* Փոքր հեռախոս. կոճակի սլաքը տեղ չունի */
+@media (max-width: 359px) { .v3-go svg { display: none; } }
+@media (max-height: 520px) and (orientation: landscape) {
+  .v3-head[data-kind="deck"] > span { display: flex; margin: 0; }
+  [data-upright="false"] .v3-copy .v3-text { min-height: 2.84em; margin-top: 4px; line-height: 1.42; }
+  .v3-text { min-height: 0; margin-top: .6rem; font-size: .9375rem; line-height: 1.45; }
+}
+
+/* Ինչ է անում այս ֆայլը. /church-ի սլայդերի, էջերի սկզբի և անցումների ոճերը. միացնում է experience.tsx-ը։ */

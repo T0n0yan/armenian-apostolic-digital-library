@@ -76,7 +76,7 @@ export function ScheduleField({ name, label, kind, initial }: { name: string; la
           ))}
         </div>
       </div>
-      <textarea className={textarea} name={name} value={value} onChange={(event) => setValue(event.target.value)} rows={2} />
+      <textarea className={textarea} name={name} aria-label={label} value={value} onChange={(event) => setValue(event.target.value)} rows={2} />
       <span className={fieldHint}>Ամեն տողը՝ առանձին։ Կարելի է նաև ձեռքով ուղղել։</span>
     </div>
   );
@@ -115,7 +115,7 @@ export function AccessField({ initial }: { initial: string }) {
           );
         })}
       </div>
-      <textarea className={textarea} name="accessibility" value={value} onChange={(event) => setValue(event.target.value)} rows={3} />
+      <textarea className={textarea} name="accessibility" aria-label="Ճանապարհը և մուտքը" value={value} onChange={(event) => setValue(event.target.value)} rows={3} />
     </div>
   );
 }

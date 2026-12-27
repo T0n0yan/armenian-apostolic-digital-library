@@ -1,5 +1,4 @@
-import { BookOpen, BookText, CalendarDays, Church, CircleHelp, Clock, Compass, Cross, DoorOpen, Shirt, Flame, Flower2, Gift, HandHeart, Home, Leaf, Library, Music, ScrollText, ShieldQuestion, Sparkles, Users, Wine, type LucideIcon } from "lucide-react";
-import { Link } from "react-router";
+import { BookOpen, BookText, CalendarDays, Church, CircleHelp, Clock, Compass, Cross, DoorOpen, Shirt, Flame, Flower2, HandHeart, Home, Leaf, Library, Music, ScrollText, Sparkles, Users, Wine, type LucideIcon } from "lucide-react";
 import { RULE_KINDS, type RuleKind } from "../data/etiquette";
 
 /** Կանոն / Ավանդույթ / Սնահավատություն պիտակը։ */
@@ -16,8 +15,6 @@ export const TOPIC_ICONS: Record<string, LucideIcon> = {
   holy: Sparkles,
   clergy: HandHeart,
   communion: Wine,
-  offering: Gift,
-  special: ShieldQuestion,
   home: Home,
 };
 
@@ -41,21 +38,7 @@ export function ChurchIcon({ icon, size = 20 }: { icon: string; size?: number })
   return <Icon aria-hidden="true" size={size} strokeWidth={1.7} />;
 }
 
-/** Աղբյուրի տող. «— https://…» մասը դառնում է հղում (տերը ստուգում է աղբյուրը, 2026-12-15)։ */
-export function SourceText({ text }: { text: string }) {
-  const [label, url] = text.split(/\s+—\s+(?=https?:\/\/)/u);
-  if (!url) return <>{text}</>;
-  return <a className="text-gold-bright underline-offset-2 hover:underline" href={url} target="_blank" rel="noreferrer">{label}</a>;
-}
+/** Աղբյուրի անունը՝ առանց հղման և վերջակետի («… — https://…», «…»։)։ */
+export const sourceName = (text: string) => text.split(/\s+—\s+(?=https?:\/\/)/u)[0].replace(/[։.]\s*$/u, "");
 
-/** «Կարգեր և վարքեր»-ի բոլոր էջերի միակ ներքևի տողը (մեկ տեքստ ամենուր, 2026-12-21)։ Աղբյուրները՝ միայն Յոթ խորհուրդների էջերում (տիրոջ որոշում, 2026-12-19)։ */
-export function SourceNote({ sources = [] }: { sources?: string[] }) {
-  return (
-    <footer className="mx-auto mt-7 grid max-w-[560px] gap-1.5 text-center text-sm leading-relaxed text-muted">
-      {sources.length ? <p className="m-0"><span className="font-semibold">Աղբյուր. </span>{sources.map((source, index) => <span key={source}>{index ? "; " : ""}<SourceText text={source} /></span>)}</p> : null}
-      <p className="m-0">Տեքստը կազմված է Հայ Առաքելական Եկեղեցու գրքերի հիման վրա։ Դեռ չստուգված տեղերը նշված են «⚑ Ճշտել» նշանով։ Ձեր կոնկրետ դեպքի համար դիմեք ձեր ծխի քահանային։ Հարց ունե՞ք՝ <Link className="text-gold-bright" to="/kap">գրեք մեզ</Link>։</p>
-    </footer>
-  );
-}
-
-// Ինչ է անում այս ֆայլը. «Վարք եկեղեցում» էջերի ընդհանուր մասերը (քարտ, վերնագիր, աղբյուրներ՝ սեղմվող հղումով). կանչում են etiquette*.tsx էջերը։
+// Ինչ է անում այս ֆայլը. «Կարգեր և վարքեր»-ի ընդհանուր մասերը (պատկերակներ, պիտակ, աղբյուրի անունը). կանչում են app/church-v3-ի էջերը։

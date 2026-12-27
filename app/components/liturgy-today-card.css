@@ -1,0 +1,7 @@
+/* Պատարագի քարտը գլխավորում. թաքնված է, մինչև <html data-liturgy="on"> (boot-script.ts՝ առաջին կադրից, հետո՝ բաղադրիչը) */
+.liturgy-today { display: none; border: 1px solid #d9b56f; background: #6b2130; box-shadow: var(--soft-shadow); color: #fbeecb; }
+:root[data-liturgy="on"] .liturgy-today { display: flex; }
+.liturgy-today small { color: #ecd49c; }
+.liturgy-today:active { background: #5a1a27; }
+.liturgy-today:focus-visible { outline: 3px solid var(--focus-ring, #d9b56f); outline-offset: 2px; }
+@media (hover: hover) { .liturgy-today:hover { background: #762637; } }

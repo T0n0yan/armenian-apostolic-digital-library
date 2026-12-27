@@ -61,7 +61,7 @@ export default function AdminGlossary({ loaderData, actionData }: Route.Componen
   const query = normalizeWord(filter.trim());
   const shown = terms.filter((term) => term.kind === kind).filter((term) => !query || normalizeWord(`${term.word} ${term.forms.join(" ")} ${term.meaning}`).includes(query));
   return (
-    <PageShell width="admin">
+    <PageShell>
       <SiteNav />
       <PageHeader backTo="/admin" backLabel="Կառավարում" title="Բառարան" />
       <div className="mt-4 grid gap-4">
@@ -112,3 +112,5 @@ export default function AdminGlossary({ loaderData, actionData }: Route.Componen
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   return <RouteErrorPage error={error} />;
 }
+
+// Ինչ է անում այս ֆայլը. ադմինի բառարանի էջը՝ բառերի ավելացում և ուղղում։
