@@ -36,4 +36,15 @@ test("Երեքսրբեան. Մեծ պահքի կիրակիները՝ «որ խա
   assert.match(liturgyDay("2027-01-08").line, /Սուրբ Ծննդյան ութօրեք$/u);
 });
 
+test("Պատարագամատույց. աշխարհաբար անունը «Քահանան» է, staging-ի տարբերակում էլ ուղղվում է", () => {
+  const book = JSON.parse(readFileSync("app/data/patarag-saved.json", "utf8")) as PataragBook;
+  const wrong = (rows: PataragBook["rows"]) => rows.filter((row) => row.k === "say" && row.a?.label === "Քահանայն").length;
+  assert.equal(wrong(book.rows), 0);
+  const old = structuredClone(book);
+  old.patches = old.patches?.filter((id) => id !== "2026-12-27-qahanan-anun");
+  for (const row of old.rows) if (row.k === "say" && row.a && JSON.stringify(row.a).includes("Թող մարդասեր Աստված ընդունի")) row.a.label = "Քահանայն";
+  assert.equal(wrong(old.rows), 1);
+  assert.deepEqual(applyPatches(old).book.rows, book.rows);
+});
+
 // Ինչ է անում այս ֆայլը. ստուգում է տիրոջ 2026-12-23-ի որոշումները Պատարագամատույցում (գրքում չեղածը հանված է, Երեքսրբեանի օրերը)։
