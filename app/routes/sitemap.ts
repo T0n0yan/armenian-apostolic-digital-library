@@ -26,6 +26,12 @@ export async function loader() {
          AND topics.is_general = 0 AND topics.status != 'hidden'
        ORDER BY materials.message_id`,
     ).all<MaterialPathRow & { changed_at: string | null }>();
+    // Նույն էջը մեկ անգամ՝ վերջին փոփոխության օրով (սաղմոսը կարող է երկու գրառում լինել՝ ձայն և տեքստ)։
+    const pages = new Map<string, string | null>();
+    for (const row of results) if (!isSectionIntro(row)) {
+      const path = materialRowPath(row), before = pages.get(path) ?? "";
+      pages.set(path, (row.changed_at ?? "") > before ? row.changed_at : before || null);
+    }
     const entry = (path: string, changed?: string | null, priority = "0.6") =>
       `<url><loc>${escape(`${SITE_URL}${path}`)}</loc>${changed ? `<lastmod>${changed.slice(0, 10)}</lastmod>` : ""}<priority>${priority}</priority></url>`;
     return [
@@ -34,7 +40,7 @@ export async function loader() {
       entry("/", null, "1.0"),
       ...categories.map((category) => entry(sectionPath(category), null, "0.8")),
       // Ներածությունները բաժնի մաս են, ինչպես որոնման ինդեքսում․ հին էջերը շարունակում են բացվել։
-      ...results.filter((row) => !isSectionIntro(row)).map((row) => entry(materialRowPath(row), row.changed_at)),
+      ...[...pages].map(([path, changed]) => entry(path, changed)),
       entry("/places", null, "0.7"),
       // Միայն բովանդակություն ունեցող սրբավայրերը. դատարկները noindex են (place.tsx)։
       ...(await listPublicPlaceSummaries(env.DB)).filter(placeHasContent).map((place) => entry(`/places/${place.id}`, place.updatedAt)),

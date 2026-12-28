@@ -5,7 +5,10 @@ export type DailyReadingSummary = {
   readings: string[];
 };
 
-const readingsHeading = /^օրվա ընթերցումներ/iu;
+// Երկու ձևն էլ կա գրառումներում՝ «Օրվա ընթերցումները» և «Օրվա ընթերցանությունները»։
+const readingsHeading = /^օրվա ընթերց(?:ում|անություն)ներ/iu;
+// «Տոն՝ Սուրբ …»՝ տոնը սովորական տառերով. քարտում ցույց է տրվում գրառման խոսքը՝ առանց «Տոն՝»-ի։
+const feastLabel = /^տոն\s*[՝:]\s*/iu;
 const dateLine = /^\d{1,2}\s+\p{L}+,?\s+\d{4}$/u;
 
 /**
@@ -23,7 +26,8 @@ export function summarizeDailyReading(text: string): DailyReadingSummary | null 
     }
   }
   const head = lines.slice(0, headingIndex >= 0 ? headingIndex : 3).filter((line) => !dateLine.test(line));
-  const feastLine = head.find((line) => line.length <= 160 && line === line.toLocaleUpperCase("hy") && /\p{L}/u.test(line));
+  const labelled = head.find((line) => line.length <= 160 && feastLabel.test(line))?.replace(feastLabel, "").replace(/։$/u, "").trim();
+  const feastLine = labelled || head.find((line) => line.length <= 160 && line === line.toLocaleUpperCase("hy") && /\p{L}/u.test(line));
   if (!feastLine && readings.length === 0) return null;
   return { feast: feastLine ?? null, readings };
 }
@@ -38,3 +42,6 @@ export function calendarParts(isoDate: string | null) {
   const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
   return { day: Number(match[3]), month: months[Number(match[2]) - 1], weekday: weekdays[date.getUTCDay()], year: Number(match[1]) };
 }
+
+// Ինչ է անում այս ֆայլը. օրվա ընթերցման գրառումից հանում է տոնը և ընթերցումների ցանկը, ամսաթիվը դարձնում օր, ամիս, շաբաթվա օր։
+// Կանչում են data/materials.server.ts-ը և components/category-cards.tsx-ը։
