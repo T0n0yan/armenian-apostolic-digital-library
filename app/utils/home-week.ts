@@ -1,6 +1,6 @@
-import { addDays, type CalendarOverride, daysBetween, plainDayLabel, todayLine } from "./church-calendar";
+import { addDays, type CalendarOverride, daysBetween, plainDayLabel, todayLine, yearFeasts } from "./church-calendar";
 
-/** Գլխավորի մեկ օրը. lines՝ տոները և «Պահք»-ը, feast՝ տոն ունի, թե ոչ (թվի տակի գծիկը)։ */
+/** Գլխավորի մեկ օրը. lines՝ տոները և «Պահք»-ը, feast՝ տոն է, թե ոչ (թվի տակի գծիկը). հիշատակն ու Բարեկենդանը տոն չեն։ */
 export type WeekDay = { day: string; lines: string[]; feast: boolean };
 
 const BEFORE = 3;
@@ -11,9 +11,11 @@ const AFTER = 6;
 export const weekYears = (day: string) => [...new Set([addDays(day, -BEFORE), addDays(day, AFTER)].map((item) => Number(item.slice(0, 4))))];
 
 export function homeWeek(day: string, overrides: CalendarOverride[] = []): WeekDay[] {
+  const feastDays = new Set(weekYears(day).flatMap((year) => yearFeasts(year, overrides))
+    .filter(({ kind }) => kind === "feast" || kind === "taghavar").map((entry) => entry.day));
   return Array.from({ length: BEFORE + AFTER + 1 }, (_, index) => {
     const { day: current, feasts, fast } = todayLine(addDays(day, index - BEFORE), overrides);
-    return { day: current, lines: [...feasts, ...(fast ? ["Պահք"] : [])], feast: feasts.length > 0 };
+    return { day: current, lines: [...feasts, ...(fast ? ["Պահք"] : [])], feast: feastDays.has(current) };
   });
 }
 

@@ -29,4 +29,11 @@ test("Նոր տարվա շուրջ՝ երկու տարվա ուղղումներ�
   assert.equal(added.find((item) => item.day === "2027-01-02")?.lines[0], "Փորձ");
 });
 
+test("հիշատակը, մեռելոցը և Բարեկենդանը գրվում են, բայց տոն չեն նշվում", () => {
+  const on = (day: string) => homeWeek(day)[3];
+  assert.equal(dayText(on("2027-03-26")).startsWith("Ավագ Ուրբաթ"), true);
+  for (const day of ["2027-01-07", "2027-02-07", "2027-03-26", "2027-04-24"]) assert.equal(on(day).feast, false, day);
+  for (const day of ["2026-12-29", "2027-01-06", "2027-03-28"]) assert.equal(on(day).feast, true, day);
+});
+
 // Ինչ է անում այս ֆայլը. ստուգում է գլխավոր էջի շաբաթվա օրերը (app/utils/home-week.ts)։
