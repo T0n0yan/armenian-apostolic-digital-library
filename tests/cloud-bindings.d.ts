@@ -1,12 +1,13 @@
 // Minimal Cloudflare binding shapes for Node-run tests; the Worker build uses worker-configuration.d.ts.
 declare global {
   interface R2Object { size: number; httpEtag?: string; httpMetadata?: { contentType?: string } }
-  interface R2ObjectBody extends R2Object { body: ReadableStream }
+  interface R2ObjectBody extends R2Object { body: ReadableStream; arrayBuffer(): Promise<ArrayBuffer> }
   interface R2Bucket {
-    list(options?: { limit?: number; cursor?: string }): Promise<{ objects: Array<{ key: string; size: number; uploaded: Date }>; truncated: boolean; cursor?: string }>;
+    list(options?: { prefix?: string; limit?: number; cursor?: string }): Promise<{ objects: Array<{ key: string; size: number; uploaded: Date }>; truncated: boolean; cursor?: string }>;
     head(key: string): Promise<R2Object | null>;
     get(key: string, options?: { range?: { offset: number; length: number } }): Promise<R2ObjectBody | null>;
-    put(key: string, value: ArrayBuffer, options?: { httpMetadata?: { contentType?: string } }): Promise<unknown>;
+    put(key: string, value: ArrayBuffer | ArrayBufferView | ReadableStream, options?: { httpMetadata?: { contentType?: string; cacheControl?: string } }): Promise<unknown>;
+    delete(keys: string | string[]): Promise<void>;
   }
   interface ImagesTransformer {
     transform(options: { width?: number; fit?: "scale-down" }): ImagesTransformer;
@@ -26,3 +27,5 @@ declare global {
   }
 }
 export {};
+
+// Ինչ է անում այս ֆայլը. Cloudflare-ի կապերի կրճատ տիպերը թեստերի համար (իսկական Worker-ը worker-configuration.d.ts-ն է օգտագործում)։

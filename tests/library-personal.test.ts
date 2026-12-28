@@ -127,5 +127,11 @@ test("պահածներ. անհետացած նյութը և հին ձևաչափի
   assert.match(html, /Իմ նշումից/u);
 });
 
+test("վնասված «%» հասցեն /api/personal-ում տալիս է 400, ոչ թե սերվերի սխալ", async () => {
+  for (const kind of ["material", "category"]) {
+    assert.equal(await site.status(`/api/personal?kind=${kind}&path=${encodeURIComponent("/x/%E0%A4%A")}`), 400);
+  }
+});
+
 // Ինչ է անում այս ֆայլը. Miniflare-ով ստուգում է մուտք գործածի մասը. ադմինի իրավունքներ, պահածներ և նշումներ,
 // .data-ի ընդհանուր cache-ը, /api/personal-ը։ Worker-ը՝ tests/library-worker.ts։ Աշխատում է `pnpm test`-ով։

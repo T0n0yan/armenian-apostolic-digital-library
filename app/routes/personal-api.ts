@@ -20,7 +20,9 @@ export async function loader({ request }: Route.LoaderArgs) {
   const kind = url.searchParams.get("kind");
   const path = url.searchParams.get("path") ?? "";
   if (!/^\/[^?#]{1,300}$/u.test(path) || (kind !== "material" && kind !== "category")) return Response.json({ error: "bad request" }, { status: 400, headers: PRIVATE });
-  const segments = path.split("/").filter(Boolean).map((segment) => decodeURIComponent(segment));
+  let segments: string[];
+  try { segments = path.split("/").filter(Boolean).map((segment) => decodeURIComponent(segment)); }
+  catch { return Response.json({ error: "bad request" }, { status: 400, headers: PRIVATE }); } // վնասված «%» հասցեում
   const user = await getOptionalTelegramUser(request);
 
   if (kind === "material") {
@@ -45,3 +47,5 @@ async function sectionCategory(segment: string) {
   if (!contentCategory) return null;
   return (await listActiveCategories(env.DB, false)).find((item) => resolveContentCategoryId(item.id, item.name) === contentCategory) ?? null;
 }
+
+// Ինչ է անում այս ֆայլը. տալիս է էջի անձնական մասը (պահածներ, նշումներ)՝ cache-ից դուրս. կանչում է utils/personal-data.ts-ը։
