@@ -46,6 +46,7 @@ import { installBackgroundPlayback } from "./utils/background-playback";
 import { markPlayingCards } from "./utils/audio-dock";
 import { AudioDockBar } from "./components/audio-dock-bar";
 import "./app.css";
+import "./armenian-sans.css";
 import "./trchnatar-faces.css";
 import "./text-column.css";
 import { warmTrchnatar } from "./utils/trchnatar";
