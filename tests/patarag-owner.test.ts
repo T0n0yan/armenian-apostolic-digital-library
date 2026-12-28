@@ -44,7 +44,7 @@ test("Պատարագամատույց. աշխարհաբար անունը «Քահ
   old.patches = old.patches?.filter((id) => id !== "2026-12-27-qahanan-anun");
   for (const row of old.rows) if (row.k === "say" && row.a && JSON.stringify(row.a).includes("Թող մարդասեր Աստված ընդունի")) row.a.label = "Քահանայն";
   assert.equal(wrong(old.rows), 1);
-  assert.deepEqual(applyPatches(old).book.rows, book.rows);
+  assert.deepEqual(applyPatches(old).book.rows, applyPatches(book).book.rows);
 });
 
 // Ինչ է անում այս ֆայլը. ստուգում է տիրոջ 2026-12-23-ի որոշումները Պատարագամատույցում (գրքում չեղածը հանված է, Երեքսրբեանի օրերը)։

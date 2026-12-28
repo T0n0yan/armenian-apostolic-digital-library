@@ -5,12 +5,13 @@ import test from "node:test";
 import { checkBook } from "../app/utils/patarag-edit";
 import { applyPatches } from "../app/utils/patarag-patches";
 import { ASHKHARHABAR_PATCHES } from "../app/utils/patarag-patches-ashkharhabar";
+import { FULL_PATCHES } from "../app/utils/patarag-patches-full";
 import { applyGrqouyk, applyGrqouykOnly, applyGrqouykText, clearGrqouyk } from "../app/utils/patarag-grqouyk";
-import { bookletRow, incipitParas, type PataragBook, sameVoice, visibleIn } from "../app/utils/patarag-book";
+import { bookletRow, type PataragBook, sameVoice, visibleIn } from "../app/utils/patarag-book";
 
 const book = JSON.parse(readFileSync("app/data/patarag-book.json", "utf8")) as PataragBook;
 const text = (row: PataragBook["rows"][number]) => JSON.stringify(row);
-const LATER = ASHKHARHABAR_PATCHES.map((patch) => patch.id);
+const LATER = [...ASHKHARHABAR_PATCHES, ...FULL_PATCHES].map((patch) => patch.id);
 
 test("Գրքույկ. բոլոր քայլերը գտնում են իրենց տողը (մինչ այդ եղած փոփոխություններից հետո)", () => {
   const before = applyPatches({ ...book, patches: ["2026-12-10-grqouyk", "2026-12-10-grqouyk-2", "2026-12-10-grqouyk-text", "2026-12-10-grqouyk-only", "2026-12-10-grqouyk-3", "2026-12-16-varagujr-kangnel", "2026-12-17-srbasacutyun-orhneal"] }).book;
@@ -21,12 +22,11 @@ test("Գրքույկ. բոլոր քայլերը գտնում են իրենց տ�
   assert.deepEqual(applyGrqouykOnly(rows), []);
 });
 
-test("Գրքույկ. քահանայի աղոթքներից՝ սկիզբը, ավելորդը՝ միայն «Ամբողջական»-ում, գրքույկի հավելումները՝ միայն «Գրքույկ»-ում", () => {
+test("Գրքույկ. քահանայի աղոթքները՝ ամբողջությամբ, ավելորդը՝ միայն «Ամբողջական»-ում, գրքույկի հավելումները՝ միայն «Գրքույկ»-ում", () => {
   const { rows } = applyPatches(book).book;
   const find = (needle: string) => rows.find((row) => text(row).includes(needle))!;
   const prayer = find("Ի մէջ տաճարիս");
-  assert.ok(prayer.k === "say" && prayer.inc);
-  assert.deepEqual(incipitParas(prayer.g!, prayer.inc!).paras, [{ t: "Ի մէջ տաճարիս …", b: true, gap: false }]);
+  assert.ok(prayer.k === "say" && !prayer.inc && visibleIn(prayer, "grabar", "short"));
   const bishop = find("Ընտրեալդ յԱստուծոյ");
   assert.ok(!visibleIn(bishop, "grabar", "short") && visibleIn(bishop, "grabar", "full"));
   const republic = find("զՀանրապետութիւն Հայաստան");
@@ -46,14 +46,6 @@ test("Գրքույկ. խմբագրիչի ստուգումը պահում է նո
   assert.throws(() => checkBook({ ...patched, rows: [{ k: "vary", page: 1, title: 5, a: "" }] }));
   const odd = checkBook({ ...patched, rows: [{ k: "secret", page: 1, only: "other", inc: [1, -2] }] }).rows[0];
   assert.deepEqual(odd, { k: "secret", page: 1 });
-});
-
-test("Գրքույկ. կարճ աղոթքը ամբողջությամբ է, «…» միայն եթե շարունակություն կա", () => {
-  const side = { label: "", paras: [{ secret: true as const }, { t: "Զի Քո է արքայութիւն· ամէն:", b: true }] };
-  assert.deepEqual(incipitParas(side, [1, 99]), { paras: [{ t: "Զի Քո է արքայութիւն· ամէն:", b: true, gap: false }], cut: false });
-  const two = { label: "", paras: [{ t: "Ա Բ Գ Դ,", b: true }, { t: "Ե Զ" }] };
-  assert.deepEqual(incipitParas(two, [0, 2]), { paras: [{ t: "Ա Բ …", b: true, gap: false }], cut: true });
-  assert.deepEqual(incipitParas(two, [0, 9]), { paras: [{ t: "Ա Բ Գ Դ, …", b: true, gap: false }], cut: true });
 });
 
 test("Գրքույկ. տիրոջ ջնջած տողերից հետո որոնումը հեռու չի թռչում, կրկին կիրառելը նույնն է տալիս", () => {
@@ -77,7 +69,7 @@ test("Գրքույկ. տիրոջ ջնջած տողերից հետո որոնու
 
 test("Գրքույկ. գրաբարը՝ բառ առ բառ գրքույկից, կապույտինը մնում է «Ամբողջական»-ում", () => {
   const { rows } = applyPatches({ ...book, patches: LATER }).book; // տիրոջ խմբագրածից առաջ
-  const short = rows.filter((row) => visibleIn(row, "grabar", "short")).map((row) => bookletRow(row, "short", false).row);
+  const short = rows.filter((row) => visibleIn(row, "grabar", "short")).map((row) => bookletRow(row, "short"));
   const shown = (needle: string) => short.find((row) => row.k === "say" && row.g?.paras.some((para) => "t" in para && para.t.includes(needle)));
   // «Հայր մեր»՝ գրքույկում «Զի Քո է արքայութիւն»-ով, «Յիշեալ լիջիք»՝ «Որդւոյն»
   assert.ok(shown("այլ փրկեա զմեզ ի չարէն: Զի Քո է արքայութիւն"));
@@ -93,16 +85,44 @@ test("Գրքույկ. գրաբարը՝ բառ առ բառ գրքույկից, կ
   assert.ok(short.some((row) => row.k === "rubric" && row.g?.[0]?.startsWith("Ս. Պատարագի ավարտին հավատացյալները")));
 });
 
-test("Գրքույկ. աղոթքի սկիզբը՝ գրքույկի բառերով, «Ամբողջ աղոթքը»-ով՝ կապույտի ամբողջ տեքստը", () => {
-  const { rows } = applyPatches(book).book;
-  const row = rows.find((item) => item.k === "say" && item.bk?.t.startsWith("Եւ վասն սրբուհւոյ Աստուածածնի"))!;
-  const cut = bookletRow(row, "short", false);
-  assert.equal(cut.cut, true);
-  assert.deepEqual(cut.row.k === "say" ? cut.row.g?.paras[0] : null, { t: "Եւ վասն սրբուհւոյ Աստուածածնի բարեխօսութեանն …" });
-  assert.equal(bookletRow(row, "short", true).row, row);
-  assert.equal(bookletRow(row, "full", false).row, row);
-  const checked = checkBook({ ...book, rows: [row] });
-  assert.deepEqual(checked.rows[0].bk, row.bk);
+const saved = () => JSON.parse(readFileSync("app/data/patarag-saved.json", "utf8")) as PataragBook;
+const plain = (row: PataragBook["rows"][number], side: "g" | "a") => row.k === "say" ? (row[side]?.paras ?? []).flatMap((para) => "t" in para ? [para.t] : []).join("\n") : "";
+
+test("Գրքույկ. ոչ մի աղոթք կիսատ չէ. սկիզբը՝ գրքույկից, շարունակությունը՝ կապույտից", () => {
+  for (const source of [book, saved()]) {
+    const { rows } = applyPatches(source).book;
+    const short = rows.filter((row) => visibleIn(row, "grabar", "short")).map((row) => bookletRow(row, "short"));
+    // Մնում է միայն Ավետարանչի անվան տեղը («որ ըստ …»)
+    assert.deepEqual(short.map((row) => plain(row, "g")).filter((value) => value.includes("…")), ["Սրբոյ Աւետարանիս Յիսուսի Քրիստոսի որ ըստ …"]);
+    assert.ok(!rows.some((row) => row.inc && row.only !== "full"));
+    const shown = (start: string) => plain(short.find((row) => plain(row, "g").startsWith(start))!, "g");
+    assert.equal(shown("Եւ վասն սրբուհւոյ"), "Եւ վասն սրբուհւոյ Աստուածածնի բարեխօսութեանն, Տէր, ընկալ զաղաչանս մեր եւ կեցո զմեզ:");
+    assert.equal(shown("✣ Եւ եղիցի ողորմութիւն"), "✣ Եւ եղիցի ողորմութիւն մեծիս Աստուծոյ եւ փրկչիս մերոյ Յիսուսի Քրիստոսի, ընդ ձեզ ընդ ամենեսեան:");
+    assert.match(shown("Զսաղմոսերգութիւնս"), /ի հաճոյս բարերար կամաց իւրոց.*ամէն:$/u);
+    // Ծածուկ «Տէր տէրանց»-ը չի երևում ոչ գրաբար, ոչ աշխարհաբար
+    assert.ok(!short.some((row) => /Տէր տէրանց|Տերերի Տեր/u.test(text(row))));
+  }
+});
+
+test("Գրքույկ. լրացնելիս ոչ մի շարունակություն չի կորչում, կրկին կիրառելը ոչինչ չի փոխում", () => {
+  const before = saved();
+  const { book: after } = applyPatches(before);
+  assert.equal(after.rows.length, before.rows.length);
+  before.rows.forEach((row, index) => {
+    if (row.k !== "say" || !row.inc || row.only === "full") return;
+    const blue = plain(row, "g").split(/\s+/u);
+    const now = plain(bookletRow(after.rows[index], "short"), "g").split(/\s+/u);
+    assert.deepEqual(now.slice(-2), blue.slice(-2), blue.join(" "));
+    if (!blue.join(" ").startsWith("Տէր տէրանց")) assert.ok(now.length >= blue.length - 1, now.join(" "));
+  });
+  assert.deepEqual(applyPatches(after).notes, []);
+});
+
+test("Գրքույկ. չորս բառը՝ սպիտակ գրքույկի պես (էջ 29, 30, 34, 39)", () => {
+  const { rows } = applyPatches(saved()).book;
+  const shown = rows.filter((row) => visibleIn(row, "grabar", "short")).map((row) => plain(bookletRow(row, "short"), "g")).join("\n");
+  for (const word of ["Բարդուղիմէոսի", "Անտօնի", "մեծիս Աստուծոյ", "Երկիւղիւ եւ հաւատով"]) assert.ok(shown.includes(word), word);
+  for (const word of ["Բարթուղիմէոսի", "Անտոնի", "մեծին Աստուծոյ", "Երկիւղի եւ հաւատով"]) assert.ok(!shown.includes(word), word);
 });
 
 test("Գրքույկ. կայքում միայն գրքույկն է՝ առանց ծածուկ աղոթքների, կապույտի նշանների և «Փոխվում է» տուփերի", () => {
@@ -115,9 +135,7 @@ test("Գրքույկ. կայքում միայն գրքույկն է՝ առանց
   const signs = short.flatMap((row) => row.k === "sign" ? [row.sign] : []);
   assert.ok(signs.length > 10 && signs.includes("↘"));
   assert.ok(signs.every((sign, index) => index === 0 || sign !== signs[index - 1]));
-  // Ըստ օրվա փոխվող աղոթքը («զյարութիւնդ»)՝ առանց «Ամբողջ աղոթքը»-ի
-  const varying = short.find((row) => row.k === "say" && row.bk?.t.startsWith("Ի մէջ տաճարիս"))!;
-  assert.equal(varying.k === "say" && varying.bk?.v, true);
-  assert.equal(bookletRow(varying, "short", false).cut, false);
   assert.ok(!short.some((row) => row.k === "say" && !row.bk && row.g?.paras.some((para) => "t" in para && /^Տէր,? ողորմեա:$/u.test(para.t))));
 });
+
+// Ինչ է անում այս ֆայլը. ստուգում է սպիտակ գրքույկի տեսքը, ամբողջական աղոթքները և չորս ուղղված բառը։

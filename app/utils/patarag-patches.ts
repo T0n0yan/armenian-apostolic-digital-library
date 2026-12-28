@@ -6,9 +6,9 @@ import { mainParts, Missing, moveOrhnea, type Patch, regrqouyk, movePictures, RE
 import type { DayKey } from "./patarag-day";
 import { applyGrqouyk, applyGrqouykOnly, applyGrqouykText, clearGrqouyk } from "./patarag-grqouyk";
 import { ASHKHARHABAR_PATCHES } from "./patarag-patches-ashkharhabar";
+import { FULL_PATCHES } from "./patarag-patches-full";
 import { PRIEST_PATCHES } from "./patarag-patches-priest";
 export type { Patch } from "./patarag-patch-kit";
-
 
 export const PATCHES: Patch[] = [
   {
@@ -168,6 +168,7 @@ export const PATCHES: Patch[] = [
     apply: moveOrhnea,
   },
   ...ASHKHARHABAR_PATCHES,
+  ...FULL_PATCHES,
 ];
 
 /** Կիրառում է դեռ չկիրառված փոփոխությունները. changed՝ եթե ինչ-որ բան կիրառվեց։ */

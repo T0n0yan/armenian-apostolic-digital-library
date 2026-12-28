@@ -4,7 +4,7 @@
 import { type BookRow, type Landmark, type Para, SIGNS, WHO_LABEL } from "./patarag-book";
 
 /** Որ դաշտում է գտնվել. g՝ ցույց տրվող գրաբարը, full՝ աղոթքի ամբողջը (կայքում միայն սկիզբն է), a՝ աշխարհաբարը։ */
-export type SearchField = "g" | "full" | "a" | "title";
+export type SearchField = "g" | "a" | "title";
 export type SearchHit = { row: number; field: SearchField; score: number; words: Array<{ t: string; hit: boolean }>; cutStart: boolean; cutEnd: boolean; kind: Kind };
 type Kind = "moment" | "say" | "note";
 type Entry = { row: number; field: SearchField; kind: Kind; words: string[]; keys: string[]; joined: string; plain: string };
@@ -115,13 +115,7 @@ export function buildSearchIndex(rows: BookRow[], landmarks: Landmark[]): Entry[
     if (row.only === "full") return;
     if (row.k === "h") { add(index, "title", "moment", row.g); add(index, "title", "moment", row.a); }
     else if (row.k === "say") {
-      const shown = row.bk?.t ?? paraText(row.g?.paras);
-      add(index, "g", "say", shown);
-      // Պատարագչի աղոթքից կայքում միայն սկիզբն է. ամբողջը՝ առանձին (գտնելիս բացվում է «Ամբողջ աղոթքը»)
-      if (row.inc && !row.bk?.v) {
-        const full = paraText(row.g?.paras);
-        if (full && unifyArmenian(full) !== unifyArmenian(shown)) add(index, "full", "say", full);
-      }
+      add(index, "g", "say", row.bk?.t ?? paraText(row.g?.paras));
       add(index, "a", "say", paraText(row.a?.paras));
     } else if (row.k === "rubric") { add(index, "g", "note", row.g?.join(" ")); add(index, "a", "note", row.a?.join(" ")); }
     else if (row.k === "explain" || row.k === "sign") add(index, row.k === "sign" ? "title" : "a", row.k === "sign" ? "moment" : "note", row.k === "sign" ? SIGNS[row.sign] : row.a);
@@ -139,7 +133,7 @@ export function queryTokens(query: string) {
 const variants = (token: string) => token.startsWith("x") && token.length > 2 ? [token, token.slice(1)] : [token];
 
 const KIND_BONUS: Record<Kind, number> = { moment: 8, say: 0, note: -2 };
-const FIELD_BONUS: Record<SearchField, number> = { title: 0, g: 2, a: 1, full: -3 };
+const FIELD_BONUS: Record<SearchField, number> = { title: 0, g: 2, a: 1 };
 
 /**
  * Որոնում. բոլոր բառերը պետք է գտնվեն (եթե ոչինչ չկա՝ բավական է բառերի մեծ մասը)։ Ամեն տողից՝ լավագույն դաշտը։
