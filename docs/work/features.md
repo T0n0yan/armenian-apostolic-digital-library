@@ -2,8 +2,6 @@
 
 ## Հիմա
 
-- 2026-12-28 — Գլխավորի օրվա տոնը՝ շաբաթվա 7 օրով, այսօրը՝ օրացույցի թերթիկ (`feat/home-week`), staging. պռոդ՝ տիրոջ խոսքով
-
 - 2026-12-27 — **Ամբողջ staging-ը production-ում է** (PR #348–#361)։ Մնում է.
   1. Քահանայի 15 հարցի պատասխանները՝ բառացի պահել, հին → նոր ցույց տալ տիրոջը, ուղղել բոլոր տեղերում, հանել թաքցնելը (`docs/content/priest-questions-2026-12-27.md`, migration 0149 և 0150, կոդում՝ «Հարց N. թաքցված է»)
   2. Գլխավորը 320px էկրանին ամենամեծ տառաչափով մի քիչ կողք է գնում (337px), ուղղել
@@ -83,7 +81,7 @@ Main-ից, միայն իր ֆայլերով + `claude/epic-dirac-eps7ml`-ի «ս
   ⚠ `sections.ts`-ը main-ում դեռ չկա. եթե Աստվածաշունչը production գնա Ուղեցույցից առաջ, բաժինը գրել main-ի հին ձևով կամ նախ միայն `sections.ts`-ը առանձին `feat/` ճյուղով հանել main։
 
 ## Արված
-
+- 2026-12-28 — Գլխավորի օրվա տոնը՝ շաբաթվա 7 օրով, այսօրը՝ օրացույցի թերթիկ (`feat/home-week`, PR #366)
 - 2026-12-27 — Production. Կարգեր և վարքեր, Պատարագամատույց, Սպասք 3D, 3D եկեղեցիներ, մենյու, տառաչափ (PR #348–#361)
 - 2026-12-21 — Արտաքին հղումների պահակ (production, [PR #338](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/338)). ամեն կիրակի ստուգում է նյութերի և սրբավայրերի արտաքին կայքերը (վերահղում ուրիշ կայք, ժամկետանց դոմեն, վաճառվող/անպատշաճ էջ, չհաստատված նոր կայք), `/admin/links`, նամակ տիրոջը և թիմի խմբին։ Հետո՝ վերնագիր, «Մաքուր է», «Նայել», մեկ սեղմումով հաստատում ([PR #342](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/342))։ Migrations 0124, 0126։
 - 2026-12-21 — Հեռախոսի քեշ (production, [PR #337](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/337)). բացված էջը պահվում է հեռախոսում, թարմանում է միայն փոխվածը (`/api/offline-changes`), «Ինտերնետը բացակայում է» էջը հանված է։
@@ -91,7 +89,6 @@ Main-ից, միայն իր ֆայլերով + `claude/epic-dirac-eps7ml`-ի «ս
 - 2026-12-15 — Գլխավոր էջ. «Հայաստանյայց Առաքելական Սուրբ Եկեղեցուն նվիրված», հեռախոսում՝ մեկ տողով (պռոդ, https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/328)։
 - 2026-12-12 Մյուռոնաթափ աղունիկ՝ 3D (`feat/vessels-aghavni`) — staging-ում, տերը ընդունեց։ Հնեցված արծաթ, թևերը բացված, ոտքերը՝ ճանկերով գնդի վրա։ Production՝ միայն տիրոջ խոսքով։
 - 2026-12-10 — Կառավարման էջում «Որտեղից են մտնում» քարտեզ. «Հայաստան» (մարզերը ներկված ըստ այցելուների + քաղաքների շրջաններ) և «Աշխարհ» (քաղաքներ), տակը՝ մարզեր, երկրներ, քաղաքներ ցանկով։ Տեղը Cloudflare-ից (IP-ով, մոտավոր), IP-ն չի պահվում։ Ճյուղ `feat/visitor-geo` → staging և production ([#259](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/259)), migration 0077։ Հետո՝ քարտեզի ուղղում ([#261](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/261)) և «Իրական այցելուներ» (օրը մեկ, առանց ռոբոտների), «Ռոբոտներ» ըստ անվան, ճշգրիտ մարզ տեղորոշումից ([#262](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/262), migrations 0078–0079)։
-- 2026-12-10 — Տեքստում խմբի գրառման Telegram-ի հղումը կայքում բացում է կայքի էջը (`/post/<id>`), Telegram-ի շեղ տառերը կայքում էլ են շեղ։ Ճյուղ `fix/telegram-links-italic` → staging և production ([#256](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/256))։
 
 ## Կարևոր մյուսների համար
 
