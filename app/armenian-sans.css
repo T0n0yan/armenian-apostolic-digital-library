@@ -1,0 +1,12 @@
+/* Միայն այն սարքերի համար, որոնք հայերեն տառատեսակ չունեն (utils/armenian-font.ts). մյուսները այս ֆայլը չեն բեռնում։
+   Լիցենզիան՝ assets/fonts/NotoSansArmenian-License.txt։ */
+@font-face {
+  font-family: "Noto Sans Armenian Site";
+  src: url("./assets/fonts/NotoSansArmenian-Variable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0308, U+0530-058F, U+2010, U+2024, U+25CC, U+FB13-FB17;
+}
+
+/* Ինչ է անում այս ֆայլը. հայերեն պահեստային տառատեսակը (Noto Sans Armenian)՝ հայերեն տառ չունեցող սարքերի համար։ Միացնում է root.tsx-ը, կիրառում՝ utils/armenian-font.ts-ը։ */
