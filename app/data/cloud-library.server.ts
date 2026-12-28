@@ -25,7 +25,7 @@ import type {
   BridgeRichContent,
 } from "../../shared/telegram-bridge-contract";
 
-type MaterialRow = {
+export type MaterialRow = {
   chat_id: string;
   message_id: number;
   material_id: string;
@@ -132,7 +132,7 @@ function decodeCursor<T extends FeedCursor | SearchCursor>(value: string | null,
   }
 }
 
-function materialSelect() {
+export function materialSelect() {
   return `SELECT materials.chat_id, materials.message_id, materials.material_id,
       materials.topic_key, materials.topic_id, materials.media_group_id,
       materials.constituent_message_ids_json, materials.content_type,
@@ -164,7 +164,7 @@ function searchMaterialSelect() {
     INNER JOIN library_topics AS topics ON topics.id = materials.topic_key`;
 }
 
-async function hydrateRows(database: D1Database, rows: MaterialRow[]) {
+export async function hydrateRows(database: D1Database, rows: MaterialRow[]) {
   if (rows.length === 0) return [];
   const statements: D1PreparedStatement[] = [];
   // Each row binds 4 values (media and site attachments); D1 allows 100 per statement.
