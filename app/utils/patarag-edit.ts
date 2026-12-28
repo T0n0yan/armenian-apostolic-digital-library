@@ -89,8 +89,7 @@ const WHO_KEYS = ["priest", "deacon", "choir", "people", "all", "bishop", "label
 const booklet = (value: unknown): Booklet | undefined => {
   if (!isObject(value) || !isText(value.t, 20_000)) return undefined;
   return { t: value.t, ...(isText(value.l, 300) ? { l: value.l } : {}),
-    ...(typeof value.w === "string" && WHO_KEYS.includes(value.w) ? { w: value.w as Who } : {}),
-    ...(value.v === true ? { v: true as const } : {}) };
+    ...(typeof value.w === "string" && WHO_KEYS.includes(value.w) ? { w: value.w as Who } : {}) };
 };
 
 const isIncipit = (value: unknown): value is [number, number] =>
@@ -243,3 +242,5 @@ export function undoChange(before: BookRow[], after: BookRow[], current: BookRow
   }
   return { rows, at };
 }
+
+// Ինչ է անում այս ֆայլը. ստուգում է Պատարագամատույցի խմբագրիչից եկած տվյալները և գտնում տարբերությունները. կանչում են patarag-book.server.ts-ը և խմբագրիչը։
