@@ -299,7 +299,7 @@ export default function App({ loaderData }: Route.ComponentProps) {
   setRootSearchState({ signedIn: Boolean(loaderData.signedIn), categories: loaderData.categories });
   // Էջերի անձնական մասը բերվում է առանձին (utils/personal-data.ts)՝ միայն մուտք գործածի կամ ադմինի համար։
   setPersonalContext({ signedIn: Boolean(loaderData.signedIn), admin: loaderData.adminPermissions.length > 0 || loaderData.showAdminLink });
-  const revalidator = useRevalidator();
+  const revalidator = useRevalidator(), { revalidate } = revalidator; // revalidate-ը չի փոխվում, revalidator-ը՝ ամեն թարմացումից
   const sessionAttempted = useRef(false);
   // Հավելվածը վերաբացելիս դանդաղ ցանցում service worker-ը 3 վայրկյանից հետո տալիս է էջի պահված
   // ընդհանուր (առանց cookie-ի) տարբերակը, որտեղ մարդը «դուրս եկած» է, և այդպես էլ մնում էր, մինչև
@@ -484,7 +484,7 @@ export default function App({ loaderData }: Route.ComponentProps) {
       }).catch(() => null);
       if (active && response?.ok) {
         clearNavigationCache();
-        revalidator.revalidate();
+        void revalidate();
       }
     });
     return () => {
@@ -495,7 +495,7 @@ export default function App({ loaderData }: Route.ComponentProps) {
       webAppForCleanup?.offEvent?.("fullscreenChanged", handleSafeArea);
       webAppForCleanup?.offEvent?.("themeChanged", handleTheme);
     };
-  }, [revalidator]);
+  }, [revalidate]);
 
   return <>
     <Outlet />
