@@ -3,6 +3,9 @@
 import { loadPolicy, syncPost, type SyncContext } from "./post";
 import type { ChangeSyncOptions, CloudSyncOptions } from "./types";
 
+/** Մեկ անգամից այսքանից շատ գրառում չի ջնջվում (և գրադարանի մեկ քառորդից ավելին). ավելի հավանական է, որ Telegram-ը կիսատ է պատասխանել։ */
+const SAFE_DELETIONS = 20;
+
 export async function syncTelegramLibrary(options: CloudSyncOptions) {
   const dryRun = options.dryRun ?? options.mode === "dry-run";
   const pageSize = Math.min(100, Math.max(1, options.pageSize ?? 50));
@@ -17,6 +20,8 @@ export async function syncTelegramLibrary(options: CloudSyncOptions) {
     const topics = (await options.adapter.listTopics({ refresh: true, signal: options.signal }))
       .filter((topic) => topic.chatId === options.chatId && !topic.isGeneral && topic.topicId !== null);
     await options.target.upsertSource({ chatId: options.chatId, topics, dryRun });
+    // Խմբում թեմաները անջատված են կամ Telegram-ը դատարկ է պատասխանել. առանց սրա ամբողջ գրադարանը կնշվեր ջնջված։
+    if (topics.length === 0) throw new Error("NoTopics");
     const context: SyncContext = {
       adapter: options.adapter, target: options.target, chatId: options.chatId, runId, dryRun,
       policy: await loadPolicy(options.adapter, options.target, options.chatId, dryRun, options.signal),
@@ -55,7 +60,9 @@ export async function syncTelegramLibrary(options: CloudSyncOptions) {
     }
     // Posts deleted while sync was offline: stored publicly but absent from a complete walk.
     if (options.mode === "reconcile" && walkedEverything && !failed && options.target.listStoredMessageIds && options.target.markDeleted) {
-      const missing = (await options.target.listStoredMessageIds(options.chatId)).filter((id) => !seenMessageIds.has(id));
+      const stored = await options.target.listStoredMessageIds(options.chatId);
+      const missing = stored.filter((id) => !seenMessageIds.has(id));
+      if (missing.length > Math.max(SAFE_DELETIONS, stored.length / 4)) throw new Error(`TooManyMissing: ${missing.length}/${stored.length}`);
       if (missing.length > 0) await options.target.markDeleted({ chatId: options.chatId, messageIds: missing, dryRun });
     }
     await options.target.recordAuthors?.({ chatId: options.chatId, authors: [...context.authors.values()], dryRun });
