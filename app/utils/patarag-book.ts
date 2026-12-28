@@ -9,13 +9,13 @@ export type Side = { label: string; paras: Para[]; rebuilt?: boolean };
 
 /**
  * Գրքի երկու տեսքը. «short»՝ սպիտակ գրքույկի պես (հիմնականը), «full»՝ ամբողջական գիրքը (կապույտը)։
- * only՝ տողը երևում է միայն այդ տեսքում. inc՝ գրքույկում ցույց է տրվում միայն [պարբերություն, բառերի քանակ]-ը «…»-ով։
+ * only՝ տողը երևում է միայն այդ տեսքում. inc՝ գրքույկում տպված է միայն սկիզբը [պարբերություն, բառերի քանակ]. կայքում ամբողջն է
+ * (patarag-patches-full.ts-ը inc-ով գտնում է այդ տողերը, լրացնում և հանում դաշտը)։
  */
 export type BookView = "short" | "full";
 export type Incipit = [number, number];
-/** Գրքույկի գրաբարը («Գրքույկ» տեսքում՝ կապույտի փոխարեն). t՝ պարբերությունները \n-ով, l՝ խոսողի անունը, w՝ խոսողը,
- *  v՝ աղոթքը փոխվում է ըստ օրվա (օր.՝ «զյարութիւնդ»). «Ամբողջ աղոթքը» կոճակ չկա, որ մարդ սխալ տեքստ չկարդա։ */
-export type Booklet = { t: string; l?: string; w?: Who; v?: true };
+/** Գրքույկի գրաբարը («Գրքույկ» տեսքում՝ կապույտի փոխարեն). t՝ պարբերությունները \n-ով, l՝ խոսողի անունը, w՝ խոսողը։ */
+export type Booklet = { t: string; l?: string; w?: Who };
 
 /** check՝ կարմիրով «⚑ Ստուգել» (տերը/քահանան պետք է ստուգի)։ */
 export type BookRow = { page: number; check?: boolean; day?: DayKey; only?: BookView; inc?: Incipit; bk?: Booklet } & (
@@ -173,16 +173,6 @@ export function visibleIn(row: BookRow, mode: TextMode, view: BookView = "full")
   return mode === "grabar" ? Boolean(row.g) : Boolean(row.a);
 }
 
-/** Գրքույկի տեսքում՝ միայն սկիզբը «…»-ով (ինչպես սպիտակ գրքույկում)։ Ամբողջը արդեն կարճ է՝ առանց «…»-ի։ */
-export function incipitParas(side: Side, inc: Incipit): { paras: Para[]; cut: boolean } {
-  const para = side.paras[inc[0]];
-  if (!para || "secret" in para) return { paras: side.paras, cut: false };
-  const words = para.t.split(/\s+/u).filter(Boolean);
-  const more = side.paras.some((other, index) => index !== inc[0] && "t" in other && other.t.trim());
-  if (words.length <= inc[1]) return { paras: [{ ...para, gap: false, ...(more ? { t: `${para.t} …` } : {}) }], cut: more };
-  return { paras: [{ ...para, gap: false, t: `${words.slice(0, inc[1]).join(" ").replace(/[,·:.]$/u, "")} …` }], cut: true };
-}
-
 /** Վերնագիրը ընտրված լեզվով (չկա՝ մյուսը)։ */
 export const headingText = (row: { g?: string; a?: string }, mode: TextMode) =>
   (mode === "ashkharhabar" ? row.a ?? row.g : row.g ?? row.a) ?? "";
@@ -220,18 +210,12 @@ export function computeLandmarks(rows: BookRow[]): Landmark[] {
 /** Գրքույկի դպիրների դասերի անունները (խոսողի անուն են, ոչ թե ցուցում)։ */
 export const BOOKLET_SPEAKERS = ["Դպիր", "Դպիրք 1", "Դպիրք 2", "Դպիրներ 1", "Դպիրներ 2"];
 
-/** «Գրքույկ» տեսքում տողի գրաբարը գրքույկից է (bk)։ Աղոթքի սկիզբը (inc) գրքույկն ինքն է գրում «…»-ով.
- *  cut՝ կա «Ամբողջ աղոթքը» կոճակ (բացելիս՝ կապույտ գրքի ամբողջ տեքստը)։ */
-export function bookletRow(row: BookRow, view: BookView, whole: boolean): { row: BookRow; cut: boolean } {
-  if (view !== "short" || row.k !== "say" || !row.bk || (whole && row.inc)) return { row, cut: false };
+/** «Գրքույկ» տեսքում տողի գրաբարը գրքույկից է (bk), խոսողն էլ՝ եթե գրքույկում այլ է։ */
+export function bookletRow(row: BookRow, view: BookView): BookRow {
+  if (view !== "short" || row.k !== "say" || !row.bk) return row;
   const { t, l, w } = row.bk;
-  const who = w ?? row.who;
   const label = l ?? (w ? WHO_LABEL.grabar[w] ?? "" : row.g?.label ?? "");
-  const g: Side = { label, paras: t.split("\n").map((line) => ({ t: line })) };
-  const a = row.a && row.inc ? { ...row.a, paras: incipitParas(row.a, row.inc).paras } : row.a;
-  const next: BookRow = { ...row, who, g, a };
-  delete next.inc;
-  return { row: next, cut: Boolean(row.inc) && !row.bk.v };
+  return { ...row, who: w ?? row.who, g: { label, paras: t.split("\n").map((line) => ({ t: line })) } };
 }
 
 // Ինչ է անում այս ֆայլը. Պատարագամատույցի գրքի տիպերը և օգնականները (բաժիններ, նշաններ, նկարներ). կանչում են /liturgy էջը, որոնումը և թեստերը։

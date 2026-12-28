@@ -1,5 +1,5 @@
 import { env } from "cloudflare:workers";
-import { BookOpen, CalendarDays, ChevronDown, Minus, Music, Pencil, Plus, Trash2 } from "lucide-react";
+import { BookOpen, CalendarDays, Minus, Music, Pencil, Plus, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { useRevalidator } from "react-router";
 import type { Route } from "./+types/patarag";
@@ -16,7 +16,7 @@ import { type Ask, ConfirmSheet, HistorySheet, insertRow, KindPicker, RowEditor,
 import { editorEnabled, loadPataragBook } from "../data/patarag-book.server";
 import {
   type BookFont, type BookRow, type BookView, type Music as MusicScan, type Para, type SavedPlace, type Side, type TextMode,
-  BOOKLET_SPEAKERS, bookletRow, hasText, headingText, imageSrc, incipitParas, isFreshPlace, isPeople, mainSectionsOf, momentGroups, sameVoice, SECRET_NOTE, sectionsOf, SIGNS, visibleIn, WHO_LABEL,
+  BOOKLET_SPEAKERS, bookletRow, hasText, headingText, imageSrc, isFreshPlace, isPeople, mainSectionsOf, momentGroups, sameVoice, SECRET_NOTE, sectionsOf, SIGNS, visibleIn, WHO_LABEL,
 } from "../utils/patarag-book";
 import { rowSummary } from "../utils/patarag-edit";
 import { liturgyDay, yerevanToday } from "../utils/patarag-day";
@@ -162,8 +162,6 @@ const SPEAKER_WORDS: Record<string, true> = Object.fromEntries(
 
 type RowProps = {
   row: BookRow; index: number; mode: TextMode; view: BookView; look: Look; open: boolean; notesOpen: boolean; continued: boolean;
-  /** Գրքույկի տեսքում՝ սկզբի փոխարեն ամբողջ տեքստը բացված է */
-  whole: boolean; onWhole: (index: number) => void;
   music: Record<string, MusicScan>; onToggle: (index: number) => void; onNotes: (index: number) => void; onShow: (picture: Picture) => void;
   onQuickEdit?: (index: number) => void;
   onQuickDelete?: (index: number) => void;
@@ -171,10 +169,10 @@ type RowProps = {
 const quickEdit = "absolute top-1.5 right-1.5 z-[1] grid size-8 cursor-pointer place-items-center rounded-full border border-edge bg-subtle text-muted";
 type Picture = { src: string; caption: string; wide?: boolean };
 
-function Row({ row: original, index, mode, view, look, open, notesOpen, continued, whole, onWhole, music, onToggle, onNotes, onShow, onQuickEdit, onQuickDelete }: RowProps): ReactNode {
+function Row({ row: original, index, mode, view, look, open, notesOpen, continued, music, onToggle, onNotes, onShow, onQuickEdit, onQuickDelete }: RowProps): ReactNode {
   const id = `r-${index}`;
   // «Գրքույկ» տեսքում գրաբարը՝ գրքույկից
-  const { row, cut: bookCut } = bookletRow(original, view, whole);
+  const row = bookletRow(original, view);
   // Խմբագրիչ. կարմիր «⚑ Ստուգել» և տողի վրա մատիտ (կարդալու ռեժիմում)
   const marks = { ...(row.check ? { "data-check": "" } : {}), ...(onQuickEdit ? { "data-edit": "" } : {}) };
   const edit = onQuickEdit ? (
@@ -263,17 +261,8 @@ function Row({ row: original, index, mode, view, look, open, notesOpen, continue
   // Նույն խոսողը շարունակում է՝ անունը կրկին չի գրվում
   const speaker = continued || row.who === "label" || row.who === "cont" ? "" : known ? written : WHO_LABEL[language][row.who] ?? "";
   const scan = row.music ? music[row.music] : undefined;
-  // Գրքույկ. պատարագչի աղոթքից՝ միայն սկիզբը «…»-ով, կոճակով բացվում է ամբողջը
-  const short = (value?: Side) => value && row.inc && view === "short" && !whole ? incipitParas(value, row.inc) : null;
-  const cut = bookCut || Boolean(short(shown)?.cut);
   // Ծածուկ աղոթքները կայքում չեն (տիրոջ որոշում)
-  const textOf = (value: Side) => (short(value)?.paras ?? value.paras).filter((para) => !("secret" in para));
-  const more = cut || (whole && original.inc && view === "short") ? (
-    <button type="button" className="inline-flex min-h-8 cursor-pointer items-center gap-1 justify-self-start rounded-full border border-edge bg-subtle px-2.5 text-[0.7812rem] font-semibold text-muted"
-      aria-expanded={whole} onClick={() => onWhole(index)}>
-      <ChevronDown aria-hidden="true" size={13} className={whole ? "rotate-180" : ""} />{whole ? "Կարճ" : "Ամբողջ աղոթքը"}
-    </button>
-  ) : null;
+  const textOf = (value: Side) => value.paras.filter((para) => !("secret" in para));
   return (
     <li id={id} data-row={index} {...marks} className={`relative scroll-mt-24 grid grid-cols-[minmax(0,1fr)] gap-1.5 border-l-[3px] px-4 ${continued ? "pt-1 pb-3" : "py-3"} ${toggle ? "cursor-pointer" : ""} ${people ? "border-l-[rgb(217_181_111/70%)] bg-[rgb(217_181_111/8%)]" : "border-l-transparent"}`} {...click}>
       {speaker || scan ? (
@@ -300,7 +289,6 @@ function Row({ row: original, index, mode, view, look, open, notesOpen, continue
         <Paragraphs paras={textOf(shown)} look={look} bold />
         {row[other] ? <Unfold open={open} id={`t-${index}`}><div className="mt-1 border-t border-edge pt-2"><Paragraphs paras={textOf(row[other]!)} look={look} muted bold /></div></Unfold> : null}
       </div>}
-      {more}
       {scan?.abc ? <Unfold open={notesOpen} id={`n-${index}`}>
         <div className="mt-1 grid min-w-0 gap-1 border-t border-edge pt-2"><PataragNotes abc={scan.abc} title={scan.title} /></div>
       </Unfold> : null}
@@ -452,7 +440,6 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
   const [opened, setOpened] = useState<Set<number>>(() => new Set());
   // Տիրոջ որոշում (2026-12-10). կայքում միայն սպիտակ գրքույկն է, կապույտ գիրքը՝ միայն լրացման համար
   const view: BookView = "short";
-  const [wholeOpen, setWholeOpen] = useState<Set<number>>(() => new Set());
   const [notesOpen, setNotesOpen] = useState<Set<number>>(() => new Set());
   const [sheet, setSheet] = useState<"contents" | "look" | "search" | null>(null);
   const [picture, setPicture] = useState<Picture | null>(null);
@@ -568,14 +555,8 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
     if (next.has(index)) next.delete(index); else next.add(index);
     return next;
   }), []);
-  const toggleWhole = useCallback((index: number) => setWholeOpen((previous) => {
-    const next = new Set(previous);
-    if (next.has(index)) next.delete(index); else next.add(index);
-    return next;
-  }), []);
-  /** Որոնման արդյունքը. տողին է գնում, անհրաժեշտության դեպքում բացում է ամբողջ աղոթքը կամ թարգմանությունը։ */
+  /** Որոնման արդյունքը. տողին է գնում, անհրաժեշտության դեպքում բացում է թարգմանությունը։ */
   const pick = ({ row, field }: SearchPick) => {
-    if (field === "full") setWholeOpen((previous) => new Set(previous).add(row));
     if ((field === "a" && mode === "grabar") || (field === "g" && mode === "ashkharhabar")) setOpened((previous) => new Set(previous).add(row));
     goTo(`r-${row}`);
   };
@@ -640,7 +621,7 @@ export default function Patarag({ loaderData }: Route.ComponentProps) {
         const firstChosen = chosen ? dayRows.find(({ row }) => row.day === chosen)?.index : undefined;
         const lastDay = chosen ? dayRows.at(-1)?.index : undefined;
         const rowOf = ({ row, index }: (typeof visible)[number], previous?: BookRow) => (
-          <Row key={index} row={row} index={index} mode={mode} view={view} look={look} open={opened.has(index)} whole={wholeOpen.has(index)} onWhole={toggleWhole} notesOpen={notesOpen.has(index)} continued={!editing && sameVoice(previous, row)} music={music} onToggle={toggle} onNotes={toggleNotes} onShow={setPicture} onQuickEdit={quickEdit} onQuickDelete={quickEdit ? deleteRow : undefined} />
+          <Row key={index} row={row} index={index} mode={mode} view={view} look={look} open={opened.has(index)} notesOpen={notesOpen.has(index)} continued={!editing && sameVoice(previous, row)} music={music} onToggle={toggle} onNotes={toggleNotes} onShow={setPicture} onQuickEdit={quickEdit} onQuickDelete={quickEdit ? deleteRow : undefined} />
         );
         const heading = section.heading;
         return (

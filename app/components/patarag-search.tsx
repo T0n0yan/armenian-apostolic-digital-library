@@ -70,7 +70,7 @@ export function PataragSearch({ open, onClose, rows, landmarks, partOf, onPick }
                 return (
                   <li key={hit.row}>
                     <button type="button" className="grid w-full cursor-pointer gap-0.5 rounded-button border-0 bg-transparent px-3 py-2.5 text-left hover:bg-subtle focus-visible:bg-subtle" onClick={() => onPick({ row: hit.row, field: hit.field })}>
-                      <span className="text-[0.75rem] font-semibold text-gold">{partOf(hit.row)}{hit.field === "a" ? " · աշխարհաբար" : hit.field === "full" ? " · ամբողջ աղոթքում" : ""}</span>
+                      <span className="text-[0.75rem] font-semibold text-gold">{partOf(hit.row)}{hit.field === "a" ? " · աշխարհաբար" : ""}</span>
                       <span className="font-book text-[0.9688rem] leading-snug text-ink" lang="hy">
                         {speaker ? <span className="mr-1.5 font-sans text-[0.8125rem] font-semibold text-gold-bright">{speaker}</span> : null}
                         {hit.cutStart ? "… " : ""}
@@ -90,3 +90,5 @@ export function PataragSearch({ open, onClose, rows, landmarks, partOf, onPick }
     </div>
   );
 }
+
+// Ինչ է անում այս ֆայլը. Պատարագամատույցի որոնման պատուհանը. կանչում է routes/patarag.tsx-ը։

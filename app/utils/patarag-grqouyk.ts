@@ -3,7 +3,7 @@
 // որ աղոթքից է միայն սկիզբը (inc), և ավելացվում է գրքույկում եղած, բայց կապույտում չեղածը (only: "short")։
 // Գրքույկի լուսանկարները՝ docs/pataragamatuyc/grqouyk/, տարբերությունները՝ hamematutyun-grqouyk.md։ Տողերը գտնվում են տեքստով, հերթականությամբ. չգտնվածը բաց է թողնվում։
 import type { BookRow, Incipit, Para, Side, Who } from "./patarag-book";
-import { incipitParas, WHO_LABEL } from "./patarag-book";
+import { WHO_LABEL } from "./patarag-book";
 import { GRQOUYK_TEXT } from "./patarag-grqouyk-text";
 
 const json = (row: BookRow) => JSON.stringify(row);
@@ -250,13 +250,6 @@ export function applyGrqouykOnly(rows: BookRow[]): string[] {
     const text = row.g?.paras.flatMap((para) => "t" in para && para.t.trim() ? [para.t.trim()] : []) ?? [];
     if (text.length === 1 && /^Տէր,? ողորմեա:$/u.test(text[0])) rows[index] = { ...row, bk: { t: "Տէ՛ր, ողորմեա՛:" } };
   });
-  // Ըստ օրվա փոխվող աղոթք (օր.՝ «(զյարութիւնդ)»)՝ միայն գրքույկի սկիզբը, առանց «Ամբողջ աղոթքը»-ի
-  rows.forEach((row, index) => {
-    if (row.k !== "say" || !row.inc || !row.g || row.only === "full") return;
-    if (!/\(զ[^)]+\)/u.test(json({ ...row, bk: undefined }))) return;
-    const t = row.bk?.t ?? incipitParas(row.g, row.inc).paras.flatMap((para) => "t" in para ? [para.t] : []).join("\n");
-    rows[index] = { ...row, bk: { ...row.bk, t, v: true } };
-  });
   // Իրար հաջորդող նույն նշանը (թաքցված տողերից հետո)՝ մեկ անգամ
   let sign = "";
   rows.forEach((row, index) => {
@@ -277,3 +270,5 @@ export function applyGrqouykOnly(rows: BookRow[]): string[] {
   }
   return missing;
 }
+
+// Ինչ է անում այս ֆայլը. սպիտակ գրքույկի նշումները դնում է գրքի տողերի վրա. կանչում են patarag-patches.ts-ը և patarag-patch-kit.ts-ը։
