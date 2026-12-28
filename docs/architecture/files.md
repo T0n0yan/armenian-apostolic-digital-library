@@ -1,8 +1,8 @@
 ## Ֆայլերի ցուցակ
 
-Կայքի բոլոր 1153 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
+Կայքի բոլոր 1158 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
 
-> Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 325։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
+> Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 329։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
 
 ### Արմատ. կարգավորումներ · 16
 
@@ -23,7 +23,7 @@
 - **`vite.config.ts`** — Կայքը հավաքելու (build) կարգավորումը. React Router, Tailwind, Cloudflare։
 - **`wrangler.jsonc`** — Cloudflare-ի կարգավորումը. Worker-ի անունը, բազաները (D1), պահեստները (R2), cron-ները, Durable Object-ները, staging և production միջավայրերը։
 
-### Էջեր և API-ներ (app/routes) · 100
+### Էջեր և API-ներ (app/routes) · 98
 
 - **`app/routes.ts`** — Հասցեների ցուցակը. որ հասցեն որ ֆայլն է բացում։ Նոր էջը նախ գրվում է այստեղ։
 - **`app/routes/about.tsx`** — «Մեր մասին» էջը։ Հասցե՝ `/mer-masin`։
@@ -79,8 +79,6 @@
 - **`app/routes/help.tsx`** — «Օգնություն» էջը (ուսուցողական տեսանյութեր)։ Հասցե՝ `/ognutyun`։
 - **`app/routes/highlights-api.ts`** — API. տեքստում նշումներ (պահված խոսք կամ հարց)։ Հասցե՝ `/api/highlights`։
 - **`app/routes/home.tsx`** — Գլխավոր էջը. օրվա համարը, բաժինները, «Որտեղ էիք կանգնել», կիրակնօրյա հարցը։ Հասցե՝ `/`։
-- **`app/routes/home.tsx`** — Գլխավոր էջը. օրվա համարը, բաժինները, «Որտեղ էիք կանգնել», կիրակնօրյա հարցը։ Հասցե՝ `/`։
-- **`app/routes/home.tsx`** — Գլխավոր էջը. օրվա համարը, բաժինները, «Որտեղ էիք կանգնել», կիրակնօրյա հարցը։ Հասցե՝ `/`։
 - **`app/routes/material-layout-api.ts`** — API. աղոթքի ձևավորումը պահել/ջնջել (ադմին)։ Հասցե՝ `/api/material-layout`։
 - **`app/routes/material.tsx`** — Նյութի էջը (սաղմոս, աղոթք, վարք…). տեքստ, մեդիա, տող առ տող ընթերցում, պահել, կիսվել։ Հասցե՝ `/materials/:materialId`, `/:section/:item`։
 - **`app/routes/media.ts`** — Telegram-ի նյութերի մեդիան (նկար, ձայն, տեսանյութ) R2-ից. հին հասցեների համար։ Հասցե՝ `/media/:chatId/:messageId/:mediaIndex`։
@@ -126,7 +124,7 @@
 - **`app/routes/telegram-webhook.ts`** — Բոտի «դուռը». Telegram-ը այստեղ է ուղարկում խմբի նոր գրառումները և բոտին գրած հաղորդագրությունները։ Հասցե՝ `/telegram/webhook`։
 - **`app/routes/verse.tsx`** — Սաղմոսի մեկ համարի էջը (կիսվելու և հղման նախադիտման համար)։ Հասցե՝ `/:section/:item/:verse`։
 
-### Տվյալներ և սերվերի տրամաբանություն (app/data) · 110
+### Տվյալներ և սերվերի տրամաբանություն (app/data) · 111
 
 - **`app/data/account-links.server.ts`** — Google և Telegram հաշիվները միացնելը մեկ մարդու տակ (տեղափոխում է պահածներ, նշումներ…)։ Օգտագործում են (2)՝ `routes/auth-google-callback.ts`, `routes/auth-telegram.tsx`. Աղյուսակներ՝ `account_links`, `app_users`, `reading_reminders`. Թեստ՝ `tests/account-links.test.ts`։
 - **`app/data/calendar.server.ts`** — Տոնացույցի ձեռքով ուղղումները բազայում։ Օգտագործում են (4)՝ `church-v3/content.server.ts`, `data/church-index.server.ts`, `routes/admin-calendar.tsx`, `routes/home.tsx`. Աղյուսակներ՝ `calendar_days`։
@@ -143,8 +141,9 @@
 - **`app/data/clergy-questions-notify.server.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `data/reader-question.server.ts`. Աղյուսակներ՝ `site_settings`։
 - **`app/data/client-errors.server.ts`** — Բրաուզերի սխալների անանուն պահպանում և ամփոփում ադմինի համար։ Օգտագործում են (2)՝ `routes/admin-usage.tsx`, `routes/client-error.ts`. Աղյուսակներ՝ `client_errors`. Թեստ՝ `tests/client-errors.test.ts`։
 - **`app/data/clock.server.ts`** — «Ժամացույցին» (Clock) ասում է՝ սինք անել 15 րոպե հետո կամ հիշեցում ուղարկել։ Օգտագործում են (4)՝ `data/search-misses.server.ts`, `routes/admin-links.tsx`, `routes/reminders.ts`, `routes/telegram-webhook.ts`։
-- **`app/data/cloud-library.server.ts`** — Գրադարանի հիմնական կարդացողը. բաժիններ, նյութերի ցանկեր, էջավորում բազայից։ Օգտագործում են (16)՝ `data/categories.server.ts`, `data/material-detail.server.ts`, `data/material-paths.server.ts`, `data/materials.server.ts` և ևս 12. Աղյուսակներ՝ `library_materials`, `library_media`, `library_search_documents`, `library_search_fts`, `library_topics`, `material_attachments`։
+- **`app/data/cloud-library.server.ts`** — Գրադարանի հիմնական կարդացողը. բաժիններ, նյութերի ցանկեր, էջավորում բազայից։ Օգտագործում են (16)՝ `data/categories.server.ts`, `data/cloud-posts.server.ts`, `data/material-detail.server.ts`, `data/material-paths.server.ts` և ևս 12. Աղյուսակներ՝ `library_materials`, `library_media`, `library_search_documents`, `library_search_fts`, `library_topics`, `material_attachments`։
 - **`app/data/cloud-media.server.ts`** — Մեդիա ֆայլը R2-ից տալիս է բրաուզերին (մաս-մաս՝ range-ով, որ ձայնը առաջ տալ լինի)։ Օգտագործում են (1)՝ `routes/media.ts`. Աղյուսակներ՝ `library_materials`, `library_media`, `library_topics`, `material_attachments`. Թեստ՝ `tests/cloud-media.test.ts`, `tests/image-thumbnails.test.ts`։
+- **`app/data/cloud-posts.server.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `data/saved-materials/hydrate.server.ts`։
 - **`app/data/cloudflare-usage.server.ts`** — Cloudflare-ի օգտագործման թվերը (հարցումներ, բազա, պահեստ) ադմինի էջի համար։ Օգտագործում են (1)՝ `routes/admin-usage.tsx`. Թեստ՝ `tests/cloudflare-usage.test.ts`։
 - **`app/data/content-edit-groups.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `routes/admin-text.tsx`, `routes/admin-texts.tsx`։
 - **`app/data/content-edits.server.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (8)՝ `church-v3/content.server.ts`, `data/church-index.server.ts`, `data/linked-questions.server.ts`, `routes/admin-text.tsx` և ևս 4. Աղյուսակներ՝ `content_edits`։
@@ -210,12 +209,12 @@
 - **`app/data/registered-notify.server.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (3)՝ `routes/auth-google-callback.ts`, `routes/auth-telegram.tsx`, `routes/telegram-session.ts`. Աղյուսակներ՝ `app_users`։
 - **`app/data/reminders.server.ts`** — Հիշեցումները բազայում և ուղարկելու ժամերը։ Օգտագործում են (2)՝ `routes/reminders.ts`, `workers/clock.ts`. Թեստ՝ `tests/reminders.test.ts`։
 - **`app/data/reminders/rules.server.ts`** — Հիշեցման տիպերը, ժամի ստուգումը, կրկնության հաջորդ ժամը։ Օգտագործում են (3)՝ `data/reminders.server.ts`, `data/reminders/send.server.ts`, `data/reminders/store.server.ts`։
-- **`app/data/reminders/send.server.ts`** — Ժամը եկած հիշեցումները ուղարկում է բոտով և ծանուցումներով։ Օգտագործում են (1)՝ `data/reminders.server.ts`. Աղյուսակներ՝ `highlights`, `library_materials`, `library_topics`, `push_subscriptions`, `reading_reminders`, `reminder_sound_sent`։
+- **`app/data/reminders/send.server.ts`** — Ժամը եկած հիշեցումները ուղարկում է բոտով և ծանուցումներով։ Օգտագործում են (1)՝ `data/reminders.server.ts`. Աղյուսակներ՝ `highlights`, `library_materials`, `library_topics`, `push_subscriptions`, `reading_reminders`, `reminder_sound_sent`. Թեստ՝ `tests/reminder-push.test.ts`։
 - **`app/data/reminders/store.server.ts`** — Հիշեցումները բազայում. պահել, կարդալ, ջնջել, հետաձգել։ Օգտագործում են (2)՝ `data/reminders.server.ts`, `data/reminders/send.server.ts`. Աղյուսակներ՝ `library_materials`, `library_topics`, `reading_reminders`, `reminder_inbox`։
 - **`app/data/retention.server.ts`** — Գիշերային մաքրում. հին ժամանակավոր տվյալները ջնջվում են։ Օգտագործում են (1)՝ `workers/app.ts`. Աղյուսակներ՝ `bot_place_drafts`, `church_candle_totals`, `church_candles`, `client_errors`, `place_submissions`, `place_visits`, `question_submissions`, `search_misses`, `site_presence`. Թեստ՝ `tests/place-intake.test.ts`։
 - **`app/data/saved-materials.server.ts`** — Պահված նյութերը («Իմ անկյունը»)։ Օգտագործում են (4)՝ `data/category-personal.server.ts`, `data/material-page.server.ts`, `routes/saved.tsx`, `routes/search.tsx`։
 - **`app/data/saved-materials/hydrate.server.ts`** — Պահված նյութերի տողերից քարտեր (նաև ջնջված նյութի «անհասանելի» քարտը)։ Օգտագործում են (2)՝ `data/saved-materials.server.ts`, `data/saved-materials/store.server.ts`։
-- **`app/data/saved-materials/store.server.ts`** — Պահված նյութերի ցանկը, նշումներով որոնումը, պահել/հանել։ Օգտագործում են (1)՝ `data/saved-materials.server.ts`. Աղյուսակներ՝ `saved_materials`։
+- **`app/data/saved-materials/store.server.ts`** — Պահված նյութերի ցանկը, նշումներով որոնումը, պահել/հանել։ Օգտագործում են (1)՝ `data/saved-materials.server.ts`. Աղյուսակներ՝ `saved_materials`. Թեստ՝ `tests/saved-many-items.test.ts`։
 - **`app/data/search-analytics.server.ts`** — Որոնումների անանուն ամփոփ վիճակագրություն։ Օգտագործում են (1)՝ `routes/search.tsx`. Աղյուսակներ՝ `search_query_aggregates`. Թեստ՝ `tests/search-analytics.test.ts`։
 - **`app/data/search-correction.server.ts`** — «Գուցե նկատի ունեիք…»-ի բառապաշարը բազայից։ Օգտագործում են (1)՝ `routes/search.tsx`. Աղյուսակներ՝ `library_materials`, `library_topics`։
 - **`app/data/search-index.server.ts`** — Վերնագրերի ինդեքսը հեռախոսի որոնման համար։ Օգտագործում են (1)՝ `routes/search-index.ts`. Աղյուսակներ՝ `library_materials`, `library_media`, `library_topics`։
@@ -379,7 +378,7 @@
 - **`app/components/visitor-stats.tsx`** — Ադմինի «Իրական այցելուներ» և «Ռոբոտներ» բլոկները։ Օգտագործում են (1)՝ `routes/admin.tsx`։
 - **`app/components/water-glass.css`** — Լողացող տողերի և կոճակների ջրի ապակին։ Օգտագործում են (1)՝ `components/menu-button.tsx`։
 
-### Օգնական ֆունկցիաներ (app/utils) · 141
+### Օգնական ֆունկցիաներ (app/utils) · 142
 
 - **`app/utils/admin-permissions.ts`** — Ադմինի իրավունքների ցանկը (ինչ կարող է անել տիրոջից բացի մյուս ադմինը)։ Օգտագործում են (4)՝ `auth/admin.server.ts`, `auth/admin/require.server.ts`, `root.tsx`, `routes/admin.tsx`։
 - **`app/utils/adopted-audio.ts`** — Հաջորդ սաղմոսին անցնելիս վերցրած ձայնագրիչի վիճակը փոխանցում է նվագարկչի կոճակին և անտեսում էջի անգործ ձայնագրիչը, որ կոճակը անվերջ չպտտվի (կանչում է `material-media.tsx`-ը)։ Օգտագործում են (1)՝ `components/material-media.tsx`։
@@ -404,7 +403,7 @@
 - **`app/utils/clergy-titles.ts`** — Հոգևորականների կոչումները։ Օգտագործում են (6)՝ `data/place-intake/questions.server.ts`, `routes/admin-place.tsx`, `routes/place-new.tsx`, `routes/place.tsx` և ևս 2. Թեստ՝ `tests/clergy-titles.test.ts`։
 - **`app/utils/contact.ts`** — Կայքի էլ. հասցեները։ Օգտագործում են (4)՝ `components/error-page.tsx`, `data/telegram-bot-replies/answer.server.ts`, `routes/contact.tsx`, `routes/privacy.tsx`։
 - **`app/utils/content-edits.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (9)՝ `church-v3/content.server.ts`, `church-v3/topics.tsx`, `data/church-docs.ts`, `data/content-edits.server.ts` և ևս 5. Թեստ՝ `tests/content-edits.test.ts`։
-- **`app/utils/daily-reading.ts`** — Օրվա ընթերցումների ամփոփում (տոնի տողը)։ Օգտագործում են (3)՝ `components/category-cards.tsx`, `components/material-result-card.tsx`, `data/materials.server.ts`։
+- **`app/utils/daily-reading.ts`** — Օրվա ընթերցումների ամփոփում (տոնի տողը)։ Օգտագործում են (3)՝ `components/category-cards.tsx`, `components/material-result-card.tsx`, `data/materials.server.ts`. Թեստ՝ `tests/daily-reading.test.ts`։
 - **`app/utils/etiquette-search.ts`** — «Կարգեր և վարքեր»-ի արդյունքը ընդհանուր որոնման էջում։ Օգտագործում են (3)՝ `components/church/search-hooks.ts`, `components/church/search-marks.tsx`, `routes/church-search-api.ts`։
 - **`app/utils/find-flash.ts`** — Որոնված բառը բացված էջում մի պահ լուսավորվում է։ Օգտագործում են (10)՝ `church-v3/asks.tsx`, `church-v3/list.tsx`, `church-v3/reading.tsx`, `church-v3/when.tsx` և ևս 6։
 - **`app/utils/glass-speed.ts`** — Որոշում է՝ ոլորելը կտրտվո՞ւմ է։ Օգտագործում են (1)՝ `components/use-glass-guard.ts`. Թեստ՝ `tests/glass-speed.test.ts`։
@@ -442,13 +441,14 @@
 - **`app/utils/og-card-layout.ts`** — Հղման նախադիտման քարտի դասավորությունը։ Օգտագործում են (3)՝ `data/og-cards.server.ts`, `routes/og-cards-list.ts`, `scripts/og-cards.ts`. Թեստ՝ `tests/og-daily-card.test.ts`։
 - **`app/utils/outside-close.ts`** — Պատուհանը փակվում է դրսում սեղմելիս կամ Escape-ով։ Օգտագործում են (2)՝ `components/install-prompt.tsx`, `components/reminder-alarm.tsx`։
 - **`app/utils/paschal-season.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `data/guides.server.ts`, `data/situations-more.ts`. Թեստ՝ `tests/paschal-season.test.ts`։
-- **`app/utils/patarag-book.ts`** — Պատարագամատույցի գրքի տիպերը։ Օգտագործում են (13)՝ `components/patarag-editor.tsx`, `components/patarag-notes.tsx`, `components/patarag-search.tsx`, `data/patarag-book.server.ts` և ևս 9. Թեստ՝ `tests/patarag-ashkharhabar.test.ts`, `tests/patarag-book.test.ts`, `tests/patarag-grqouyk.test.ts` և ևս 2։
+- **`app/utils/patarag-book.ts`** — Պատարագամատույցի գրքի տիպերը։ Օգտագործում են (14)՝ `components/patarag-editor.tsx`, `components/patarag-notes.tsx`, `components/patarag-search.tsx`, `data/patarag-book.server.ts` և ևս 10. Թեստ՝ `tests/patarag-ashkharhabar.test.ts`, `tests/patarag-book.test.ts`, `tests/patarag-grqouyk.test.ts` և ևս 2։
 - **`app/utils/patarag-day.ts`** — Երեքսրբեանի տարբերակը ըստ օրվա (Զատիկ և տոներ՝ հաշվարկով), ժամանակավոր՝ մինչև Տոնացույցը։ Օգտագործում են (4)՝ `routes/patarag.tsx`, `utils/patarag-book.ts`, `utils/patarag-edit.ts`, `utils/patarag-patches.ts`. Թեստ՝ `tests/patarag-book.test.ts`, `tests/patarag-owner.test.ts`։
 - **`app/utils/patarag-edit.ts`** — Պատարագամատույցի խմբագրիչի օգնականները (ստուգում, տեքստ ↔ պարբերություններ)։ Օգտագործում են (3)՝ `components/patarag-editor.tsx`, `data/patarag-book.server.ts`, `routes/patarag.tsx`. Թեստ՝ `tests/patarag-book.test.ts`, `tests/patarag-grqouyk.test.ts`։
 - **`app/utils/patarag-grqouyk-text.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `utils/patarag-grqouyk.ts`։
 - **`app/utils/patarag-grqouyk.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (3)՝ `utils/patarag-grqouyk-text.ts`, `utils/patarag-patch-kit.ts`, `utils/patarag-patches.ts`. Թեստ՝ `tests/patarag-grqouyk.test.ts`։
-- **`app/utils/patarag-patch-kit.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (3)՝ `utils/patarag-patches-ashkharhabar.ts`, `utils/patarag-patches-priest.ts`, `utils/patarag-patches.ts`. Թեստ՝ `tests/patarag-ashkharhabar.test.ts`։
+- **`app/utils/patarag-patch-kit.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (4)՝ `utils/patarag-patches-ashkharhabar.ts`, `utils/patarag-patches-full.ts`, `utils/patarag-patches-priest.ts`, `utils/patarag-patches.ts`. Թեստ՝ `tests/patarag-ashkharhabar.test.ts`։
 - **`app/utils/patarag-patches-ashkharhabar.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `utils/patarag-patches.ts`. Թեստ՝ `tests/patarag-ashkharhabar.test.ts`, `tests/patarag-grqouyk.test.ts`։
+- **`app/utils/patarag-patches-full.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `utils/patarag-patches.ts`. Թեստ՝ `tests/patarag-grqouyk.test.ts`։
 - **`app/utils/patarag-patches-priest.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `utils/patarag-patches.ts`. Թեստ՝ `tests/patarag-owner.test.ts`։
 - **`app/utils/patarag-patches.ts`** — Claude-ի փոփոխությունները Պատարագամատույցում՝ տիրոջ խմբագրածի վրա, մեկ անգամ։ Օգտագործում են (1)՝ `data/patarag-book.server.ts`. Թեստ՝ `tests/patarag-ashkharhabar.test.ts`, `tests/patarag-book.test.ts`, `tests/patarag-grqouyk.test.ts` և ևս 2։
 - **`app/utils/patarag-questions.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `routes/patarag.tsx`. Թեստ՝ `tests/patarag-search.test.ts`։
@@ -473,9 +473,9 @@
 - **`app/utils/private-chat.ts`** — Անձնական չատի կանոնները։ Օգտագործում են (25)՝ `components/chat-socket.ts`, `components/private-chat-presence.tsx`, `components/private-chat.tsx`, `components/private-chat/chat-bubble.tsx` և ևս 21. Թեստ՝ `tests/private-chat.test.ts`։
 - **`app/utils/private-letter.ts`** — Անձնական չատի երկրորդ կողմի տվյալները։ Օգտագործում են (2)՝ `data/private-letter.server.ts`, `workers/chat-room/notify.ts`. Թեստ՝ `tests/private-letter.test.ts`։
 - **`app/utils/psalm-chain.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (4)՝ `components/audio-dock-bar.tsx`, `components/material-media.tsx`, `components/psalm-countdown.tsx`, `utils/audio-dock.ts`։
-- **`app/utils/psalm-number.ts`** — Սաղմոսի համարը վերնագրից կամ տեքստից («(Սաղմոս 77)»)։ Օգտագործում են (8)՝ `components/category-cards.tsx`, `components/material-result-card.tsx`, `data/material-page.server.ts`, `data/material-paths.server.ts` և ևս 4։
+- **`app/utils/psalm-number.ts`** — Սաղմոսի համարը վերնագրից կամ տեքստից («(Սաղմոս 77)»)։ Օգտագործում են (8)՝ `components/category-cards.tsx`, `components/material-result-card.tsx`, `data/material-page.server.ts`, `data/material-paths.server.ts` և ևս 4. Թեստ՝ `tests/daily-reading.test.ts`։
 - **`app/utils/psalm-verses.ts`** — Սաղմոսը բաժանում է համարների (ամեն համար՝ նոր տող)։ Օգտագործում են (5)՝ `components/highlight-layer.tsx`, `components/psalm-read-along/verses.ts`, `data/og-cards.server.ts`, `routes/saved-verses.ts` և ևս 1. Թեստ՝ `tests/material-path.test.ts`, `tests/search-quality.test.ts`։
-- **`app/utils/push-endpoint.ts`** — Ստուգում է, որ ծանուցման հասցեն իսկական push-ծառայություն է։ Օգտագործում են (2)՝ `data/web-push.server.ts`, `routes/push.ts`. Թեստ՝ `tests/push-endpoint.test.ts`։
+- **`app/utils/push-endpoint.ts`** — Ստուգում է, որ ծանուցման հասցեն իսկական push-ծառայություն է։ Օգտագործում են (2)՝ `data/web-push.server.ts`, `routes/push.ts`. Թեստ՝ `tests/push-endpoint.test.ts`, `tests/reminder-push.test.ts`։
 - **`app/utils/questions.ts`** — «Հարց ու պատասխան»-ի թեմաները և տիպերը։ Օգտագործում են (7)՝ `church-v3/asks.tsx`, `church-v3/types.ts`, `components/church/search-empty.tsx`, `data/church-sections.ts` և ևս 3. Թեստ՝ `tests/guides.test.ts`։
 - **`app/utils/rate-limit.ts`** — Հարցումների արագության սահմանափակում (spam-ից պաշտպանություն)։ Օգտագործում են (9)՝ `data/reader-question.server.ts`, `routes/church-index-api.ts`, `routes/client-error.ts`, `routes/place-new-photo.ts` և ևս 5։
 - **`app/utils/region-report.ts`** — Տեղորոշումից հեռախոսում որոշում է մարզը և վիճակագրությանը ուղարկում միայն մարզը։ Օգտագործում են (3)՝ `data/place-intake/location.server.ts`, `data/places/rows.server.ts`, `utils/my-location.ts`. Թեստ՝ `tests/place-regions.test.ts`, `tests/visitor-geo.test.ts`։
@@ -656,10 +656,12 @@
 - **`app/vessels3d/viewer.ts`** — Սպասքի 3D դիտիչը։ Օգտագործում են (1)՝ `vessels3d/gallery.tsx`։
 - **`app/vessels3d/words.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `routes/glossary-api.ts`. Թեստ՝ `tests/vessel-words.test.ts`։
 
-### Կայքի կմախք և ոճեր (app/*) · 79
+### Կայքի կմախք և ոճեր (app/*) · 81
 
 - **`app/app.css`** — Կայքի բոլոր ոճերը (գույներ, տառատեսակներ, քարտեր, անիմացիաներ) Tailwind-ով։ Օգտագործում են (1)՝ `root.tsx`։
+- **`app/armenian-sans.css`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `root.tsx`։
 - **`app/assets/fonts/ArianGrqi-License.txt`** — Arian Grqi տառատեսակի լիցենզիան (օգտագործելու թույլտվությունը)։
+- **`app/assets/fonts/NotoSansArmenian-License.txt`** — ⚠ Բացատրություն դեռ չկա։
 - **`app/assets/responsive.ts`** — Մեծ նկարները չորս չափով, որ հեռախոսը բեռնի իրեն պետք չափը։ Օգտագործում են (1)՝ `components/art-image.tsx`։
 - **`app/church-v3/art.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (5)՝ `church-v3/director.ts`, `church-v3/renderer.ts`, `church-v3/scene.ts`, `church-v3/surface.ts` և ևս 1։
 - **`app/church-v3/asks.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church-v3/experience.tsx`։
@@ -766,7 +768,7 @@
 - **`shared/search-correction.ts`** — «Գուցե նկատի ունեիք…». սխալ գրված բառի ուղղում։ Օգտագործում են (3)՝ `data/search-correction.server.ts`, `routes/search.tsx`, `shared/search-foreign.ts`. Թեստ՝ `tests/search-correction.test.ts`։
 - **`shared/search-foreign.ts`** — Այլ լեզուներով (անգլերեն, ռուսերեն…) որոնում։ Օգտագործում են (2)՝ `utils/church-query.ts`, `utils/local-search.ts`։
 - **`shared/sun.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `church3d/sky/sun-path.ts`, `shared/theme.ts`. Թեստ՝ `tests/church-sky.test.ts`։
-- **`shared/telegram-bridge-contract.ts`** — Կայքի և Telegram կամրջի ընդհանուր տիպերը (բաժիններ, գրառումներ)։ Օգտագործում են (68)՝ `components/category-icon.tsx`, `components/material-result-card.tsx`, `components/page-skeleton.tsx`, `components/section-header.tsx` և ևս 64. Թեստ՝ `tests/cloud-library-seed.ts`, `tests/cloud-sync-import.test.ts`, `tests/cloud-sync-policy.test.ts` և ևս 2։
+- **`shared/telegram-bridge-contract.ts`** — Կայքի և Telegram կամրջի ընդհանուր տիպերը (բաժիններ, գրառումներ)։ Օգտագործում են (69)՝ `components/category-icon.tsx`, `components/material-result-card.tsx`, `components/page-skeleton.tsx`, `components/section-header.tsx` և ևս 65. Թեստ՝ `tests/cloud-library-seed.ts`, `tests/cloud-sync-import.test.ts`, `tests/cloud-sync-policy.test.ts` և ևս 2։
 - **`shared/telegram-bridge-contract/categories.ts`** — Կայքի 6 բաժինը և Telegram-ի թեմայից բաժին գտնելը։ Օգտագործում են (3)՝ `shared/telegram-bridge-contract.ts`, `shared/telegram-bridge-contract/content.ts`, `shared/telegram-bridge-contract/post.ts`։
 - **`shared/telegram-bridge-contract/content.ts`** — Գրառման մասերի տիպերը (ֆայլ, տեքստ, հարցում, վայր)։ Օգտագործում են (2)՝ `shared/telegram-bridge-contract.ts`, `shared/telegram-bridge-contract/post.ts`։
 - **`shared/telegram-bridge-contract/ids.ts`** — Նյութի և թեմայի id-ներ և slug-եր ստեղծելը և կարդալը։ Օգտագործում են (1)՝ `shared/telegram-bridge-contract.ts`։
@@ -1077,7 +1079,7 @@
 - **`migrations/0150_hide_marriage_repeat.sql`** — Բազայի փոփոխություն («hide marriage repeat»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Լցնում/ուղղում է՝ `guides`։
 - **`migrations/0151_tegher_kind.sql`** — Բազայի փոփոխություն («tegher kind»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Լցնում/ուղղում է՝ `guides`։
 
-### Թեստեր (tests) · 121
+### Թեստեր (tests) · 124
 
 - **`tests/account-links.test.ts`** — Ստուգում է `data/account-links.server.ts`-ը։
 - **`tests/armenian-font.test.ts`** — Ստուգում է `utils/armenian-font.ts`-ը։
@@ -1117,6 +1119,7 @@
 - **`tests/cloudflare-usage.test.ts`** — Ստուգում է `data/cloudflare-usage.server.ts`-ը։
 - **`tests/content-category.test.ts`** — Ստուգում է `utils/material-title.ts`, `shared/telegram-bridge-contract.ts`-ը։
 - **`tests/content-edits.test.ts`** — Ստուգում է `utils/content-edits.ts`-ը։
+- **`tests/daily-reading.test.ts`** — Ստուգում է `utils/daily-reading.ts`, `utils/psalm-number.ts`-ը։
 - **`tests/etiquette.test.ts`** — Ստուգում է `data/etiquette.ts`-ը։
 - **`tests/fixtures/church-content.json`** — Ավտոմատ ստուգում։
 - **`tests/folded-matches.test.ts`** — Ստուգում է `shared/telegram-search.ts`-ը։
@@ -1149,7 +1152,7 @@
 - **`tests/paschal-season.test.ts`** — Ստուգում է `utils/paschal-season.ts`-ը։
 - **`tests/patarag-ashkharhabar.test.ts`** — Ստուգում է `utils/patarag-book.ts`, `utils/patarag-patch-kit.ts`, `utils/patarag-patches-ashkharhabar.ts` և ևս 1-ը։
 - **`tests/patarag-book.test.ts`** — Ստուգում է `utils/patarag-book.ts`, `utils/patarag-day.ts`, `utils/patarag-edit.ts` և ևս 1-ը։
-- **`tests/patarag-grqouyk.test.ts`** — Ստուգում է `utils/patarag-book.ts`, `utils/patarag-edit.ts`, `utils/patarag-grqouyk.ts` և ևս 2-ը։
+- **`tests/patarag-grqouyk.test.ts`** — Ստուգում է `utils/patarag-book.ts`, `utils/patarag-edit.ts`, `utils/patarag-grqouyk.ts` և ևս 3-ը։
 - **`tests/patarag-owner.test.ts`** — Ստուգում է `utils/patarag-book.ts`, `utils/patarag-day.ts`, `utils/patarag-patches-priest.ts` և ևս 1-ը։
 - **`tests/patarag-search.test.ts`** — Ստուգում է `utils/patarag-book.ts`, `utils/patarag-patches.ts`, `utils/patarag-questions.ts` և ևս 1-ը։
 - **`tests/phone-cache.test.ts`** — Ավտոմատ ստուգում։
@@ -1169,9 +1172,11 @@
 - **`tests/public-cache.test.ts`** — Ստուգում է `data/content-version.server.ts`, `data/memory-cache.server.ts`, `data/site-refresh.server.ts`-ը։
 - **`tests/push-endpoint.test.ts`** — Ստուգում է `utils/push-endpoint.ts`-ը։
 - **`tests/qa-regressions.test.ts`** — Ստուգում է `utils/reminder-store.ts`, `utils/return-path.ts`, `utils/search-validation.ts` և ևս 3-ը։
+- **`tests/reminder-push.test.ts`** — Ստուգում է `data/reminders/send.server.ts`, `utils/push-endpoint.ts`-ը։
 - **`tests/reminder-store.test.ts`** — Ստուգում է `utils/reminder-store.ts`-ը։
 - **`tests/reminders.test.ts`** — Ստուգում է `data/reminders.server.ts`-ը։
 - **`tests/rich-text.test.ts`** — Ստուգում է `utils/rich-text.ts`-ը։
+- **`tests/saved-many-items.test.ts`** — Ստուգում է `data/saved-materials/store.server.ts`-ը։
 - **`tests/search-analytics.test.ts`** — Ստուգում է `data/search-analytics.server.ts`-ը։
 - **`tests/search-correction.test.ts`** — Ստուգում է `shared/search-correction.ts`-ը։
 - **`tests/search-hits.test.ts`** — Ստուգում է `shared/telegram-bridge-contract.ts`, `shared/telegram-search.ts`-ը։
@@ -1198,7 +1203,7 @@
 - **`tests/worker-auth.test.ts`** — Ավտոմատ ստուգում։
 - **`tests/worker-permissions.test.ts`** — Ավտոմատ ստուգում։
 - **`tests/worker-personal-api.test.ts`** — Ավտոմատ ստուգում։
-- **`tests/worker-setup.ts`** — Ավտոմատ ստուգում։ Թեստ՝ `tests/async-lifecycle.test.ts`, `tests/library-load.test.ts`, `tests/library-worker.ts` և ևս 5։
+- **`tests/worker-setup.ts`** — Ավտոմատ ստուգում։ Թեստ՝ `tests/async-lifecycle.test.ts`, `tests/library-load.test.ts`, `tests/library-worker.ts` և ևս 6։
 - **`tests/worker-webhook.test.ts`** — Ավտոմատ ստուգում։
 
 ### Այլ · 4
