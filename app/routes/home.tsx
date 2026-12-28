@@ -1,6 +1,6 @@
 import { searchValidation } from "../utils/search-validation";
 import {env} from "cloudflare:workers";
-import { ArrowRight, ChevronRight, LoaderCircle, Search } from "lucide-react";
+import { ArrowRight, BookOpen, ChevronRight, LoaderCircle, Search } from "lucide-react";
 import {memo, useRef, useState} from "react";
 import {Form, Link, useNavigate, useNavigation} from "react-router";
 
@@ -122,8 +122,9 @@ const CategoryGrid = memo(function CategoryGrid({categories}: { categories: Cate
         {categories.slice(0, at).map((category, index) => (<CategoryCard key={category.id} category={category} index={index}/>))}
         <SiteSectionCard to="/places" title="Սրբավայրեր" note="Վանքեր, եկեղեցիներ, մատուռներ" icon={<PlacesIcon size={24}/>} index={at}/>
         {categories.slice(at).map((category, index) => (<CategoryCard key={category.id} category={category} index={at + 1 + index}/>))}
+        <SiteSectionCard to="/liturgy" title="Պատարագամատույց" note="Պատարագի ամբողջական տեքստը՝ գրաբար և աշխարհաբար" icon={<BookOpen size={22} strokeWidth={1.7}/>} index={categories.length + 1}/>
         {/* Իր տեղը վերջինն է. մինչև առաջին անգամ բացելը CSS-ը ցույց է տալիս առաջինը (menu-tiles.css) */}
-        <SiteSectionCard to="/church" title="Կարգեր և վարքեր" note="Խորհուրդներ, ծեսեր, վարվելակարգ" icon={<EtiquetteIcon size={24}/>} index={categories.length + 1} className="church-first"/>
+        <SiteSectionCard to="/church" title="Կարգեր և վարքեր" note="Խորհուրդներ, ծեսեր, վարվելակարգ" icon={<EtiquetteIcon size={24}/>} index={categories.length + 2} className="church-first"/>
     </ol>);
 });
 
