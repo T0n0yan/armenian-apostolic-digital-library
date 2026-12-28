@@ -11,6 +11,7 @@ import { PageShell } from "../components/page-layout";
 import {SiteNav} from "../components/site-nav";
 import {DailyVerseCard} from "../components/daily-verse";
 import {HomeTitle} from "../components/home-title";
+import {HomeWeek} from "../components/home-week";
 import {NewBadge} from "../components/new-badge";
 import {LiturgyTodayCard} from "../components/liturgy-today-card";
 import {SearchSuggestions} from "../components/search-suggestions";
@@ -34,7 +35,7 @@ import { sectionPath } from "../utils/material-path";
 import { RouteErrorPage } from "../components/error-page";
 import { remember } from "../data/memory-cache.server";
 import { listOverrides } from "../data/calendar.server";
-import { todayLine } from "../utils/church-calendar";
+import { homeWeek, weekYears } from "../utils/home-week";
 import { yerevanDay } from "../utils/liturgy";
 
 export function meta({}: Route.MetaArgs) {
@@ -50,19 +51,10 @@ export async function loader({request}: Route.LoaderArgs) {
     const day = yerevanDay();
     const [categories, overrides] = await Promise.all([
         listActiveCategories(env.DB, refresh, request.signal),
-        // «Այսօր» տողի ձեռքով ուղղումները (տոնացույց)
-        remember(env.DB, `calendar-${day.slice(0, 4)}`, 600_000, () => listOverrides(env.DB, Number(day.slice(0, 4)))).catch(() => []),
+        // Շաբաթվա օրերի ձեռքով ուղղումները (տոնացույց)
+        Promise.all(weekYears(day).map((year) => remember(env.DB, `calendar-${year}`, 600_000, () => listOverrides(env.DB, year)))).then((lists) => lists.flat()).catch(() => []),
     ]);
-    return {categories, today: todayLine(day, overrides)};
-}
-/** «Այսօր»՝ տոնը և պահքը (տոնացույցից), եթե կան։ */
-function TodayLine({today}: { today: ReturnType<typeof todayLine> }) {
-    const parts = [...today.feasts, today.fast ? "Պահք" : ""].filter(Boolean);
-    if (!parts.length) return null;
-    return (<Link className="mx-auto mt-1 flex w-fit max-w-full items-center gap-2 px-3 py-1 text-center text-[0.8438rem] leading-snug text-ink no-underline" to={`/church/calendar#${today.day}`}>
-        <span className="text-sm font-semibold tracking-normal text-gold">Այսօր</span>
-        <span className="min-w-0">{parts.join(" · ")}</span>
-    </Link>);
+    return {categories, week: homeWeek(day, overrides)};
 }
 const CategoryCard = memo(function CategoryCard({category, index}: { category: CategorySummary; index: number }) {
     const navigation = useNavigation();
@@ -180,7 +172,8 @@ export default function Home({loaderData}: Route.ComponentProps) {
             </div>
         </div>
         <HomeTitle/>
-        <TodayLine today={loaderData.today}/>
+        {/* Հեռախոսի քեշում մնացած հին տվյալը week չունի */}
+        {loaderData.week ? <HomeWeek days={loaderData.week}/> : null}
         <LiturgyTodayCard/>
         <div className="hero-rise hero-rise-delay-2 mt-1"><DailyVerseCard/></div>
         <HomeSearch/>
