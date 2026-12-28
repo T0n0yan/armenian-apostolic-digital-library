@@ -32,10 +32,6 @@ import "../components/menu-tiles.css";
 import { organizationJsonLd, seoMeta, websiteJsonLd } from "../utils/seo";
 import { sectionPath } from "../utils/material-path";
 import { RouteErrorPage } from "../components/error-page";
-import { remember } from "../data/memory-cache.server";
-import { listOverrides } from "../data/calendar.server";
-import { todayLine } from "../utils/church-calendar";
-import { yerevanDay } from "../utils/liturgy";
 
 export function meta({}: Route.MetaArgs) {
     return seoMeta({
@@ -47,22 +43,8 @@ export function meta({}: Route.MetaArgs) {
 }
 export async function loader({request}: Route.LoaderArgs) {
     const refresh = new URL(request.url).searchParams.get("refresh") === "1";
-    const day = yerevanDay();
-    const [categories, overrides] = await Promise.all([
-        listActiveCategories(env.DB, refresh, request.signal),
-        // «Այսօր» տողի ձեռքով ուղղումները (տոնացույց)
-        remember(env.DB, `calendar-${day.slice(0, 4)}`, 600_000, () => listOverrides(env.DB, Number(day.slice(0, 4)))).catch(() => []),
-    ]);
-    return {categories, today: todayLine(day, overrides)};
-}
-/** «Այսօր»՝ տոնը և պահքը (տոնացույցից), եթե կան։ */
-function TodayLine({today}: { today: ReturnType<typeof todayLine> }) {
-    const parts = [...today.feasts, today.fast ? "Պահք" : ""].filter(Boolean);
-    if (!parts.length) return null;
-    return (<Link className="mx-auto mt-1 flex w-fit max-w-full items-center gap-2 px-3 py-1 text-center text-[0.8438rem] leading-snug text-ink no-underline" to={`/church/calendar#${today.day}`}>
-        <span className="text-sm font-semibold tracking-normal text-gold">Այսօր</span>
-        <span className="min-w-0">{parts.join(" · ")}</span>
-    </Link>);
+    // today՝ դատարկ, որ թարմացման պահին բաց մնացած հին էջը սխալ չտա («Այսօր» տողը հանված է, 2026-12-28)։ Հաջորդ փոփոխությանը հանել։
+    return {categories: await listActiveCategories(env.DB, refresh, request.signal), today: {feasts: [], fast: null}};
 }
 const CategoryCard = memo(function CategoryCard({category, index}: { category: CategorySummary; index: number }) {
     const navigation = useNavigation();
@@ -180,7 +162,6 @@ export default function Home({loaderData}: Route.ComponentProps) {
             </div>
         </div>
         <HomeTitle/>
-        <TodayLine today={loaderData.today}/>
         <LiturgyTodayCard/>
         <div className="hero-rise hero-rise-delay-2 mt-1"><DailyVerseCard/></div>
         <HomeSearch/>
