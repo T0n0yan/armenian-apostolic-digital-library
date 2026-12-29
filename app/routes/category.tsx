@@ -28,7 +28,7 @@ import { getPublicMaterialDetail } from "../data/material-detail.server";
 import { canonicalMaterialPath, isPageDataRequest } from "../data/material-page.server";
 import { OLD_SECTION_SLUGS, categoryForSection, materialIdFromShortPath, materialPath, sectionPath } from "../utils/material-path";
 import { DailyReadingCard, PsalmGrid, SaintGrid, SECTION_INTROS, SectionIntro, TopicIntro } from "../components/category-cards";
-import { psalmNumber } from "../utils/psalm-number";
+import { countPsalms, psalmNumber } from "../utils/psalm-number";
 import { MORE_GROUP, PRAYER_GROUPS, prayerGroupOf, type PrayerGroupId } from "../utils/prayer-groups";
 import { resolveContentCategoryId } from "../../shared/telegram-bridge-contract";
 import type { PublicMaterial } from "../data/materials.server";
@@ -157,8 +157,8 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     materials,
     moreLinks,
     query,
-    // The intro is shown as the header, not counted as a material.
-    total: intro && typeof materialResult.total === "number" ? Math.max(0, materialResult.total - 1) : materialResult.total,
+    // The intro is shown as the header, not counted as a material; a psalm posted in two parts counts once.
+    total: layout === "psalm-grid" && !query && !cursor && !materialResult.nextCursor ? countPsalms(materials) : intro && typeof materialResult.total === "number" ? Math.max(0, materialResult.total - 1) : materialResult.total,
     nextCursor: materialResult.nextCursor,
     highlightQuery: resolvedQuery?.highlightQuery ?? "",
     ...personal,
