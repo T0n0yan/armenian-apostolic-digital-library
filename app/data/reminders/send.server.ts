@@ -68,7 +68,8 @@ async function pushToBrowsers(database: D1Database, keys: PushKeys, row: DueRow,
       url: `${publicUrl}${materialPath(materialId, row.category_name, { title: row.title })}?reminder=1`,
       tag: `reminder-${materialId}`,
       category: row.category_name,
-    }, keys);
+      // Մեկ սարքի փչացած բանալին չպետք է կանգնեցնի մյուսների հիշեցումները։
+    }, keys).catch((error: unknown) => { console.error("reminder push", error); return "failed" as const; });
     if (outcome === "sent") delivered = true;
     console.log(JSON.stringify({ event: "reminder_push", outcome, service: new URL(subscription.endpoint).hostname }));
     if (outcome === "gone") await database.prepare("DELETE FROM push_subscriptions WHERE endpoint = ?").bind(subscription.endpoint).run();

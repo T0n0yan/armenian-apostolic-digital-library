@@ -24,6 +24,12 @@ export async function fetchTelegramFile(token: string, fileId: string) {
   return { body: await response.arrayBuffer(), type };
 }
 
+/** Կայքից եկած բնօրինակները ջնջվում են վերջում, երբ ամեն ինչ պահված է. կես ճանապարհի սխալը նկար չի կորցնում։ */
+async function removeOriginals(bucket: R2Bucket, photos: string[]) {
+  const keys = photos.slice(0, 12).filter((key) => key.startsWith("r2:submissions/")).map((key) => key.slice(3));
+  if (keys.length) await bucket.delete(keys).catch(() => undefined);
+}
+
 /**
  * Turns a reader's /place submission into an unpublished place: its location and words, their
  * name if they agreed, and their photos and video copied from Telegram into R2.
@@ -46,7 +52,6 @@ export async function placeFromSubmission(db: D1Database, bucket: R2Bucket, toke
       if (!object) continue;
       const type = object.httpMetadata?.contentType ?? "image/jpeg";
       photos.push(await storePlaceFile(bucket, id, "photo", await object.arrayBuffer(), type));
-      await bucket.delete(fileId.slice(3));
       continue;
     }
     const file = await fetchTelegramFile(token, fileId);
@@ -60,6 +65,7 @@ export async function placeFromSubmission(db: D1Database, bucket: R2Bucket, toke
   }
   await setPlacePictures(db, id, { photos, ...(video ? { videoUrl: video } : {}) });
   await db.prepare("UPDATE place_submissions SET status = 'used', place_id = ?, handled_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?").bind(id, submissionId).run();
+  await removeOriginals(bucket, submission.photos);
   return id;
 }
 
@@ -90,7 +96,6 @@ export async function applySubmissionToPlace(db: D1Database, bucket: R2Bucket, t
       const object = await bucket.get(fileId.slice(3));
       if (!object) continue;
       photos.push(await storePlaceFile(bucket, place.id, "photo", await object.arrayBuffer(), object.httpMetadata?.contentType ?? "image/jpeg"));
-      await bucket.delete(fileId.slice(3));
       continue;
     }
     const file = await fetchTelegramFile(token, fileId);
@@ -98,6 +103,7 @@ export async function applySubmissionToPlace(db: D1Database, bucket: R2Bucket, t
   }
   if (photos.length !== place.photos.length) await setPlacePictures(db, place.id, { photos });
   await db.prepare("UPDATE place_submissions SET status = 'used', handled_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?").bind(submissionId).run();
+  await removeOriginals(bucket, submission.photos);
   return place.id;
 }
 

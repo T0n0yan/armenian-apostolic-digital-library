@@ -15,3 +15,11 @@ export function psalmNumber(material: PsalmSource): number | null {
   }
   return null;
 }
+
+/** Քանի սաղմոս կա. նույն սաղմոսի երկու գրառումը (ձայնագրությունն առանձին, տեքստն առանձին) մեկ սաղմոս է։ */
+export function countPsalms(materials: (PsalmSource & { id: string })[]) {
+  return new Set(materials.map((material) => psalmNumber(material) ?? material.id)).size;
+}
+
+// Ինչ է անում այս ֆայլը. գրառումից որոշում է սաղմոսի համարը և հաշվում սաղմոսները։
+// Կանչում են սաղմոսների ցանկը, որոնումը, sitemap-ը և նյութի էջը։

@@ -109,3 +109,16 @@ test("live changes sync new posts and take down deleted ones", async () => {
   assert.equal(target.materials.has(102), false);
   assert.equal(target.deleted.has(102), true);
 });
+
+test("դատարկ կամ կիսատ պատասխանը Telegram-ից չի ջնջում գրադարանը", async () => {
+  class NoTopics extends AuthoredAdapter { override async listTopics() { return []; } }
+  const target = new PolicyTarget();
+  for (let id = 1; id <= 200; id += 1) target.materials.add(500_000 + id);
+  const run = (adapter: AuthoredAdapter) => syncTelegramLibrary({ adapter, target, chatId: MOCK_CHAT_ID, mode: "reconcile", signal: new AbortController().signal });
+  await assert.rejects(run(new NoTopics()), /NoTopics/u);
+  assert.equal(target.deleted.size, 0, "թեմաներ չկան՝ ոչինչ չի ջնջվում");
+  await assert.rejects(run(new AuthoredAdapter()), /TooManyMissing/u);
+  assert.equal(target.deleted.has(500_001), false, "գրառումների մեծ մասը պակասում է՝ ոչինչ չի ջնջվում");
+});
+
+// Ինչ է անում այս ֆայլը. ստուգում է՝ ում գրառումներն են հրապարակվում, և երբ է սինքը ջնջում (cloud-sync/run.ts)։

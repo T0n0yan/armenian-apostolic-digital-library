@@ -58,6 +58,9 @@
   --radius-button: 16px;
   --radius-card: 22px;
   --radius-panel: 28px;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI",
+    system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+    "Noto Color Emoji";
 }
 
 @theme inline {
@@ -89,9 +92,6 @@
   --radius-sm: 4px;
   --radius-md: 6px;
   --radius-lg: 8px;
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI",
-    system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
-    "Noto Color Emoji";
   --font-noto: "Noto Serif Armenian", Georgia, serif;
   --font-trchnatar: "Trchnatar Birds Color", "Noto Serif Armenian", serif;
   --font-book: "Arian Grqi", "Noto Serif Armenian", Georgia, serif;
