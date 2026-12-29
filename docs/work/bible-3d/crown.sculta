@@ -1,9 +1,0 @@
-# Arched pediment with a flared cross, base at z=0, facing -Y
-def arc(r, n=40) = [(r*cos(pi*i/n), r*sin(pi*i/n)) for i in range(n+1)]
-def ring(a, b, y0, y1) = extrude2d(arc(a) + [(b*cos(pi - pi*i/40), b*sin(pi - pi*i/40)) for i in range(41)], y0, y1, plane="xz")
-arch = add([extrude2d(arc(0.60), -0.06, 0.12, plane="xz"), ring(0.70, 0.58, -0.14, 0.12), ring(0.545, 0.50, -0.09, 0.0)]) | smooth(35) | mat("wood", color=(0.36, 0.19, 0.09), roughness=0.6)
-archgold = add([ring(0.665, 0.652, -0.147, 0.0), ring(0.628, 0.615, -0.147, 0.0)] + [sphere(0.017, segs=8, at=(0.640*cos(pi*(i+0.5)/24), -0.142, 0.640*sin(pi*(i+0.5)/24))) for i in range(24)]) | smooth(40) | mat("gold", color=(0.89, 0.70, 0.36), metallic=1, roughness=0.3)
-C = 0.235
-def arm(l, a) = extrude2d([(-0.013,0),(0.013,0),(0.02,l*0.6),(0.052,l),(0,l-0.028),(-0.052,l),(-0.02,l*0.6)], -0.105, -0.05, plane="xz") | rot(0, a, 0) | move(0, 0, C)
-def tips(l, a) = [sphere(0.016, segs=8, at=(x*cos(a)+l*sin(a), -0.08, C + l*cos(a) - x*sin(a))) for x in [-0.056, 0.056]]
-cross = add([arm(0.195, 0), arm(0.15, 90), arm(0.20, 180), arm(0.15, -90), cyl(0.032, 0.066, segs=24, axis=y, at=(0,-0.08,C))] + tips(0.198, 0) + tips(0.153, pi/2) + tips(0.153, -pi/2)) | smooth(35) | mat("gold", color=(0.89, 0.70, 0.36), metallic=1, roughness=0.3)
