@@ -2,7 +2,7 @@ import { sendWebPush, type PushKeys, type PushSubscriptionRow } from "./web-push
 import { sundayRecipients } from "./liturgy.server";
 
 /**
- * Կիրակնօրյա ծանուցումը (կիրակի ~13:00, Երևանի ժամով)։ Ուղարկվում է խմբերով, որ Worker-ի
+ * Կիրակնօրյա ծանուցումը (կիրակի ~15:00, Երևանի ժամով)։ Ուղարկվում է խմբերով, որ Worker-ի
  * սահմանը չանցնի. Clock-ը կանչում է այս ֆունկցիան այնքան անգամ, մինչև ցուցակը վերջանա։
  */
 const BATCH = 12;
@@ -38,3 +38,5 @@ export async function sendSundayBatch(db: D1Database, day: string, afterId: stri
   }
   return recipients.length === BATCH ? recipients[recipients.length - 1].id : null;
 }
+
+// Ինչ է անում այս ֆայլը. կիրակնօրյա ծանուցումը (push և բոտ) խմբերով ուղարկելը. կանչում է workers/clock.ts-ը։

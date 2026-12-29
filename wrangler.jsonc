@@ -47,7 +47,7 @@
 			"preview_urls": false,
 			// Once a night (00:17 UTC, 04:17 in Yerevan): what no event announces; Sundays 09:07 UTC: the
 			// Sunday reminder (workers/app.ts). Reminders and the sync after new posts: the Clock.
-			"triggers": { "crons": ["17 0 * * *", "7 9 * * SUN"] },
+			"triggers": { "crons": ["17 0 * * *", "7 11 * * SUN"] },
 			"durable_objects": {
 				"bindings": [{ "name": "CLOCK", "class_name": "Clock" }, { "name": "CHAT", "class_name": "ChatRoom" }]
 			},
@@ -99,7 +99,7 @@
 			"preview_urls": false,
 			// Once a night (00:17 UTC, 04:17 in Yerevan): what no event announces; Sundays 09:07 UTC: the
 			// Sunday reminder (workers/app.ts). Reminders and the sync after new posts: the Clock.
-			"triggers": { "crons": ["17 0 * * *", "7 9 * * SUN"] },
+			"triggers": { "crons": ["17 0 * * *", "7 11 * * SUN"] },
 			"durable_objects": {
 				"bindings": [{ "name": "CLOCK", "class_name": "Clock" }, { "name": "CHAT", "class_name": "ChatRoom" }]
 			},

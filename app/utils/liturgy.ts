@@ -41,13 +41,13 @@ export function isLiturgyDay(day: string) {
 }
 
 /**
- * Որ օրվա մասին է հարցը. կիրակի (կամ մեծ տոն) 13:00-ից մինչև հաջորդ օրվա վերջը (Երևանի ժամով)։
+ * Որ օրվա մասին է հարցը. կիրակի (կամ մեծ տոն) 15:00-ից մինչև հաջորդ օրվա վերջը (Երևանի ժամով)։
  * Մյուս ժամերին՝ null (հարց չկա)։
  */
 export function sundayToAsk(now = Date.now()) {
   const local = new Date(now + YEREVAN_MS);
   const today = local.toISOString().slice(0, 10);
-  if (local.getUTCHours() >= 13 && isLiturgyDay(today)) return today;
+  if (local.getUTCHours() >= 15 && isLiturgyDay(today)) return today;
   const yesterday = shift(today, -1);
   return isLiturgyDay(yesterday) ? yesterday : null;
 }
@@ -107,3 +107,5 @@ export function archiveBefore(now = Date.now()) {
   const local = new Date(now + YEREVAN_MS);
   return local.getUTCMonth() >= 1 ? `${local.getUTCFullYear()}-01-01` : `${local.getUTCFullYear() - 1}-01-01`;
 }
+
+// Ինչ է անում այս ֆայլը. կիրակնօրյա հարցի, մեծ տոների և «Իմ տարին»-ի ժամանակային կանոնները. կանչում են liturgy.server.ts-ը, workers/clock.ts-ը, liturgy-now.ts-ը։

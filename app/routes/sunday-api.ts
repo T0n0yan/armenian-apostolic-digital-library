@@ -7,7 +7,7 @@ import { canMarkDay, sundayToAsk } from "../utils/liturgy";
 
 const privateJson = { "Cache-Control": "private, no-store" };
 
-/** Հարցնե՞լ հիմա (կիրակի 13:00 → երկուշաբթի) և արդյոք հարցը միացված է։ */
+/** Հարցնե՞լ հիմա (կիրակի 15:00 → երկուշաբթի) և արդյոք հարցը միացված է։ */
 export async function loader({ request }: Route.LoaderArgs) {
   const user = await getOptionalTelegramUser(request);
   if (!user) return Response.json({ signedIn: false, ask: false, day: null, promptOn: false }, { headers: privateJson });
@@ -42,3 +42,5 @@ export async function action({ request }: Route.ActionArgs) {
   await saveSundayAnswer(env.DB, user.id, day, body.attended, body.communion === true);
   return Response.json({ ok: true, day }, { headers: privateJson });
 }
+
+// Ինչ է անում այս ֆայլը. /api/sunday. ասում է՝ հարցնե՞լ հիմա, և պահում է պատասխանը. կանչում են sunday-prompt.tsx-ը և my-year.tsx-ը։

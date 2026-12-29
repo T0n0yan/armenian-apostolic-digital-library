@@ -6,9 +6,9 @@ import { archiveBefore, longestStreak, monthToShow, periodRange, sundayToAsk, ye
 // Երևանի ժամը UTC+4 է։
 const at = (iso: string) => Date.parse(iso);
 
-test("the Sunday question opens at 13:00 and stays through Monday", () => {
-  assert.equal(sundayToAsk(at("2026-11-08T08:59:00Z")), null); // կիրակի 12:59
-  assert.equal(sundayToAsk(at("2026-11-08T09:00:00Z")), "2026-11-08"); // կիրակի 13:00
+test("the Sunday question opens at 15:00 and stays through Monday", () => {
+  assert.equal(sundayToAsk(at("2026-11-08T10:59:00Z")), null); // կիրակի 14:59
+  assert.equal(sundayToAsk(at("2026-11-08T11:00:00Z")), "2026-11-08"); // կիրակի 15:00
   assert.equal(sundayToAsk(at("2026-11-09T19:00:00Z")), "2026-11-08"); // երկուշաբթի 23:00
   assert.equal(sundayToAsk(at("2026-11-09T20:00:00Z")), null); // երեքշաբթի 00:00
 });
@@ -39,9 +39,11 @@ test("great feasts on weekdays are asked too", async () => {
   assert.equal(feastOn("2026-04-02"), "Ավագ Հինգշաբթի");
   assert.equal(feastOn("2026-05-14"), "Համբարձում");
   assert.equal(feastOn("2027-01-06"), "Սուրբ Ծնունդ և Աստվածահայտնություն");
-  assert.equal(sundayToAsk(Date.parse("2027-01-06T10:00:00Z")), "2027-01-06"); // չորեքշաբթի, Ծնունդ
+  assert.equal(sundayToAsk(Date.parse("2027-01-06T11:00:00Z")), "2027-01-06"); // չորեքշաբթի, Ծնունդ
   assert.equal(sundayToAsk(Date.parse("2027-01-07T10:00:00Z")), "2027-01-06");
   assert.equal(canMarkDay("2026-11-01", Date.parse("2026-11-20T10:00:00Z")), true);
   assert.equal(canMarkDay("2026-10-01", Date.parse("2026-11-20T10:00:00Z")), false);
   assert.equal(canMarkDay("2026-11-21", Date.parse("2026-11-20T10:00:00Z")), false);
 });
+
+// Ինչ է անում այս ֆայլը. ստուգում է կիրակնօրյա հարցի, տոների և ժամանակաշրջանների կանոնները։

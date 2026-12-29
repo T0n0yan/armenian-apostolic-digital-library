@@ -8,7 +8,7 @@ import "./liturgy-today-card.css";
 // Սերվերում useLayoutEffect չկա (site-nav.tsx-ի նման)։
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
-/** Կիրակի և մեծ տոներին (08:00–18:00) գլխավոր էջից ուղիղ դեպի Պատարագամատույց։ */
+/** Շաբաթ երեկոյից կիրակի 15:00, նաև մեծ տոներին՝ գլխավոր էջից ուղիղ դեպի Պատարագամատույց։ */
 export function LiturgyTodayCard() {
   const [line, setLine] = useState("Այսօր կիրակի է");
   useIsomorphicLayoutEffect(() => {

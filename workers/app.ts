@@ -14,8 +14,8 @@ import { failurePage, handleWithRetry } from "./app/retry";
 export { Clock } from "./clock";
 export { ChatRoom } from "./chat-room";
 
-/** Կիրակի 09:07 UTC = 13:07 Երևան։ */
-const SUNDAY_CRON = "7 9 * * SUN";
+/** Կիրակի 11:07 UTC = 15:07 Երևան։ */
+const SUNDAY_CRON = "7 11 * * SUN";
 
 type SyncEnv = { GITHUB_SYNC_TOKEN?: string; GITHUB_SYNC_REPO?: string; SYNC_ON_POSTS?: string };
 type ClockEnv = { CLOCK?: DurableObjectNamespace<import("./clock").Clock> };
@@ -26,7 +26,7 @@ type ClockEnv = { CLOCK?: DurableObjectNamespace<import("./clock").Clock> };
 
 export default {
   async scheduled(controller, env, context) {
-    // Կիրակի 13:07 (Երևան)՝ կիրակնօրյա ծանուցում (առանձին cron, wrangler.jsonc)։
+    // Կիրակի 15:07 (Երևան)՝ կիրակնօրյա ծանուցում (առանձին cron, wrangler.jsonc)։
     if (controller.cron === SUNDAY_CRON) {
       const clock = (env as unknown as ClockEnv).CLOCK;
       if (clock) context.waitUntil(clock.get(clock.idFromName("sunday")).startSunday().catch((error: unknown) => console.error("sunday clock", error)));
