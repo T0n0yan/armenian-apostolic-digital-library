@@ -32,3 +32,15 @@ export function safePushEndpoint(value: unknown): string | null {
   if (!hostAllowed(url.hostname.toLowerCase())) return null;
   return url.toString();
 }
+
+/** Բրաուզերի բանալիները. p256dh՝ 65 բայթ (0x04-ով սկսվող կետ), auth՝ 16 բայթ։ Սխալ բանալիով ծանուցում գաղտնագրել հնարավոր չէ։ */
+export function validPushKeys(p256dh: unknown, auth: unknown): boolean {
+  const bytes = (value: unknown) => {
+    if (typeof value !== "string" || value.length > 200) return "";
+    try { return atob(value.replaceAll("-", "+").replaceAll("_", "/").replace(/=+$/u, "")); } catch { return ""; }
+  };
+  const point = bytes(p256dh);
+  return point.length === 65 && point.charCodeAt(0) === 4 && bytes(auth).length === 16;
+}
+
+// Ինչ է անում այս ֆայլը. ստուգում է push-ծանուցման հասցեն և բանալիները. կանչում են routes/push.ts-ը և data/web-push.server.ts-ը։
