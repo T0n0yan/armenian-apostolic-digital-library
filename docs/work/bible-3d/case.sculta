@@ -1,0 +1,12 @@
+# Board: unit length along X, front edge at y=-0.12
+board = extrude2d([(-0.12,-0.075),(-0.06,-0.11),(1.0,-0.11),(1.0,0),(-0.10,0),(-0.125,-0.012),(-0.125,-0.03),(-0.105,-0.042),(-0.105,-0.055),(-0.12,-0.062)], -0.5, 0.5, plane="yz") | smooth(35) | mat("wood", color=(0.36, 0.19, 0.09), roughness=0.6)
+boardline = box(1, 0.01, 0.007, at=(0, -0.1255, -0.021)) | mat("gold", color=(0.89, 0.70, 0.36), metallic=1, roughness=0.3)
+# Rope column: one shelf step, two strands, one full turn so that steps join
+P = 1.66
+def strand(a) = tube([(0.040*cos(a+8*pi*i/64), 0.040*sin(a+8*pi*i/64), P*i/64) for i in range(65)], r=0.046)
+rope = add([strand(0), strand(pi)]) | smooth(60) | mat("wood_post", color=(0.40, 0.22, 0.10), roughness=0.55)
+capital = revolve([(0,0),(0.085,0),(0.095,0.02),(0.085,0.04),(0.075,0.05),(0.08,0.085),(0.115,0.14),(0.125,0.15),(0.125,0.19),(0,0.19)], segs=28) | smooth(35) | mat("wood_post", color=(0.40, 0.22, 0.10), roughness=0.55)
+capring = torus(0.086, 0.010, segs=28, rings=8, at=(0,0,0.06)) | mat("gold", color=(0.89, 0.70, 0.36), metallic=1, roughness=0.3)
+# Cornice, unit length
+cornice = extrude2d([(-0.16,0),(1.0,0),(1.0,0.40),(-0.24,0.40),(-0.24,0.36),(-0.20,0.33),(-0.18,0.30),(-0.15,0.29),(-0.15,0.06),(-0.17,0.05),(-0.17,0.01)], -0.5, 0.5, plane="yz") | smooth(35) | mat("wood", color=(0.36, 0.19, 0.09), roughness=0.6)
+cornline = add([box(1, 0.012, 0.010, at=(0,-0.241,0.38)), box(1, 0.012, 0.010, at=(0,-0.171,0.03))]) | mat("gold", color=(0.89, 0.70, 0.36), metallic=1, roughness=0.3)
