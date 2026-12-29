@@ -26,17 +26,17 @@ function database() {
   return { db: db as unknown as D1Database, sqlite };
 }
 
-const SUNDAY_2PM = Date.parse("2026-11-08T10:00:00Z"); // կիրակի 14:00 Երևան
+const SUNDAY_4PM = Date.parse("2026-11-08T12:00:00Z"); // կիրակի 16:00 Երևան
 
 test("the Sunday question: asked once, not after an answer or «don't ask again»", async () => {
   const { db, sqlite } = database();
   sqlite.exec("INSERT INTO app_users (id, telegram_id) VALUES ('a', '111'), ('b', 'google:x'), ('c', '333')");
-  assert.deepEqual(await sundayQuestion(db, "a", SUNDAY_2PM), { day: "2026-11-08", ask: true, feast: null });
+  assert.deepEqual(await sundayQuestion(db, "a", SUNDAY_4PM), { day: "2026-11-08", ask: true, feast: null });
   assert.deepEqual((await sundayRecipients(db, "2026-11-08", "", 10)).map((row) => row.id), ["a", "c"]);
   await saveSundayAnswer(db, "a", "2026-11-08", true, true);
   await setSundayPrompt(db, "c", false);
-  assert.equal((await sundayQuestion(db, "a", SUNDAY_2PM)).ask, false);
-  assert.equal((await sundayQuestion(db, "c", SUNDAY_2PM)).ask, false);
+  assert.equal((await sundayQuestion(db, "a", SUNDAY_4PM)).ask, false);
+  assert.equal((await sundayQuestion(db, "c", SUNDAY_4PM)).ask, false);
   assert.deepEqual(await sundayRecipients(db, "2026-11-08", "", 10), []);
   assert.deepEqual(await sundayQuestion(db, "a", Date.parse("2026-11-11T10:00:00Z")), { day: null, ask: false, feast: null });
 });
@@ -69,3 +69,5 @@ test("a month and a year add up, and old years become one summary line", async (
   assert.equal((sqlite.prepare("SELECT COUNT(*) AS n FROM liturgy_marks").get() as { n: number }).n, 0);
   assert.equal((await personalSummary(db, "a", "2026"))?.liturgies, 2);
 });
+
+// Ինչ է անում այս ֆայլը. ստուգում է կիրակնօրյա հարցի և «Իմ տարին»-ի բազայի գործողությունները։
