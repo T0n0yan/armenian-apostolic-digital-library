@@ -632,9 +632,9 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  C1["Cron կիրակի 09:07 UTC = 13:07 Երևան"] --> CLK["Clock. «sunday» աշխատանք"]
+  C1["Cron կիրակի 11:07 UTC = 15:07 Երևան"] --> CLK["Clock. «sunday» աշխատանք"]
   CLK --> SN["Ծանուցում խմբերով (12 հոգի)<br/>բոտ + push՝ «Այսօր մասնակցե՞լ եք…»"]
-  OPEN["Մուտք գործածը բացում է կայքը<br/>կիրակի 13:00-ից – երկուշաբթի վերջ"] --> ASK{"/api/sunday<br/>պատասխանե՞լ է, անջատե՞լ է"}
+  OPEN["Մուտք գործածը բացում է կայքը<br/>կիրակի 15:00-ից – երկուշաբթի վերջ"] --> ASK{"/api/sunday<br/>պատասխանե՞լ է, անջատե՞լ է"}
   ASK -->|"հարցնել"| UI["Ամբողջ էկրան. ոսկե սկիհ, արևի շողեր<br/>(sunday-prompt.tsx, chalice-art.tsx)"]
   UI --> Q1["Այսօր/Երեկ մասնակցե՞լ եք Սուրբ Պատարագին"]
   Q1 -->|"Այո"| Q2["Ստացե՞լ եք Սուրբ Հաղորդություն"]
@@ -1034,9 +1034,9 @@ flowchart TD
 Production-ում D1 չի օգտագործում (միայն JSON)։ Հասցեն՝ միայն `/liturgy` (կայքի մյուս հասցեների պես՝ անգլերեն). հին `/patarag`-ը
 և «Կարգեր և վարքեր»-ի հին `/church/patarag`-ը ջնջված են 2026-12-14 (տիրոջ որոշում)։
 
-**Քարտը գլխավոր էջում** (տիրոջ որոշում, 2026-12-27)՝ `components/liturgy-today-card.tsx`, վերնագրի տակ, օրվա խոսքից առաջ։
-Երևում է կիրակի և մեծ տոներին (`feastOn`), 08:00–18:00, **մարդու սարքի ժամով** (ոչ Երևանի). կանոնը՝ `utils/liturgy-now.ts`։
-Քարտը միշտ HTML-ում է, CSS-ը ցույց է տալիս միայն `<html data-liturgy="on">`-ի դեպքում. կիրակիներին այն դնում է `boot-script.ts`-ը,
+**Քարտը գլխավոր էջում** (տիրոջ որոշում, 2026-12-29)՝ `components/liturgy-today-card.tsx`, վերնագրի տակ, օրվա խոսքից առաջ։
+Երևում է ամեն շաբաթ 18:00-ից մինչև կիրակի 15:00, շաբաթվա մեջ ընկած մեծ տոներին (`feastOn`)՝ 08:00–18:00, **մարդու սարքի ժամով** (ոչ Երևանի). կանոնը՝ `utils/liturgy-now.ts`։
+Քարտը միշտ HTML-ում է, CSS-ը ցույց է տալիս միայն `<html data-liturgy="on">`-ի դեպքում. շաբաթ-կիրակի այն դնում է `boot-script.ts`-ը,
 որ էջը չցատկի։ Ժամերը փոխելիս՝ երկու տեղում (`tests/liturgy-now.test.ts`-ը համեմատում է)։
 
 **Տիրոջ հաստատած տարբերակը (վերջին արտահանումը՝ 2026-12-27, `/liturgy.data`-ից).** Տերը staging-ում ստուգեց ամբողջը սպիտակ գրքույկի հետ. այդ տարբերակը արտահանված է
@@ -1226,7 +1226,7 @@ flowchart TD
 ### Արտաքին հղումների պահակ (`/admin/links`)
 
 Ինչու. լքված կայքի դոմենը (օր.՝ armchurch.info) ժամկետանց է լինում, ուրիշն է գնում և վերահղում պոռնո/սպամ կայք։
-Ամեն կիրակի (`7 9 * * SUN` cron → Clock «links», `workers/clock.ts`).
+Ամեն կիրակի (`7 11 * * SUN` cron → Clock «links», `workers/clock.ts`).
 
 ```mermaid
 flowchart LR
@@ -1257,7 +1257,7 @@ flowchart LR
 flowchart LR
   subgraph Cron["Cloudflare cron (wrangler.jsonc)"]
     N["17 0 * * * (ամեն գիշեր)"]
-    S["7 9 * * SUN (կիրակի 13:07 Երևան)"]
+    S["7 11 * * SUN (կիրակի 15:07 Երևան)"]
   end
   N --> SYNC["Ամբողջական sync"]
   N --> RET["Մաքրում (retention.server.ts).<br/>հին սևագրեր, staging-ի տվյալներ 3 օր,<br/>պռոդի առաջարկներ 30 օր, հին տարիներ"]
@@ -1555,12 +1555,12 @@ export function isLiturgyDay(day: string) {
 export function sundayToAsk(now = Date.now()) {
   const local = new Date(now + YEREVAN_MS);
   const today = local.toISOString().slice(0, 10);
-  if (local.getUTCHours() >= 13 && isLiturgyDay(today)) return today;   // «Այսօր…»
+  if (local.getUTCHours() >= 15 && isLiturgyDay(today)) return today;   // «Այսօր…»
   const yesterday = shift(today, -1);
   return isLiturgyDay(yesterday) ? yesterday : null;                     // «Երեկ…»
 }
 ```
-Ժամը (13) փոխել՝ այստեղ և cron-ը `wrangler.jsonc`-ում (`7 9 * * SUN` = 09:07 UTC = 13:07 Երևան)։
+Ժամը (15) փոխել՝ այստեղ և cron-ը `wrangler.jsonc`-ում (`7 11 * * SUN` = 11:07 UTC = 15:07 Երևան)։
 
 ```mermaid
 stateDiagram-v2

@@ -30,7 +30,7 @@ type ClockEnv = {
  * - "sync": a new post in the group sets it 15 minutes ahead (each further post moves it again),
  *   then the Telegram → cloud sync starts once for the whole batch;
  * - "reminders": set to the next reminder's minute; it sends what is due and sets itself again;
- * - "sunday": կիրակի 13:00-ին ուղարկում է կիրակնօրյա ծանուցումը խմբերով (sendSundayBatch)։
+ * - "sunday": կիրակի 15:00-ին ուղարկում է կիրակնօրյա ծանուցումը խմբերով (sendSundayBatch)։
  * - "links": կիրակի օրը ստուգում է արտաքին հղումների կայքերը, 6-ական (app/data/link-guard.server.ts)։
  * - "misses": «փնտրեցին ու չգտան» բառերը մեկ օր հավաքվում են այստեղ և կեսգիշերին (Երևան) մեկ խմբով գնում բազա։
  */

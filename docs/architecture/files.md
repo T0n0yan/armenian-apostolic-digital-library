@@ -1,6 +1,6 @@
 ## Ֆայլերի ցուցակ
 
-Կայքի բոլոր 1158 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
+Կայքի բոլոր 1159 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
 
 > Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 329։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
 
@@ -195,7 +195,7 @@
 - **`app/data/places/photo-sizes.server.ts`** — Սրբավայրի նկարների չափերը։ Օգտագործում են (1)՝ `data/places.server.ts`. Աղյուսակներ՝ `place_photo_sizes`։
 - **`app/data/places/rows.server.ts`** — Սրբավայրի տիպերը, բազայի տողը՝ սրբավայրի տեսքով, մարզի որոշումը։ Օգտագործում են (3)՝ `data/places.server.ts`, `data/places/edit.server.ts`, `data/places/store.server.ts`։
 - **`app/data/places/store.server.ts`** — Սրբավայրերի կարդալը, արգելված բառերը, «Եղել եմ» նշումները, լրացումների ցանկը։ Օգտագործում են (2)՝ `data/places.server.ts`, `data/places/submissions.server.ts`. Աղյուսակներ՝ `place_blocklist`, `place_submissions`, `place_visits`, `places`։
-- **`app/data/places/submissions.server.ts`** — Նկարները պահեստում, Telegram-ից ֆայլ, ընթերցողի լրացումից տեղ։ Օգտագործում են (1)՝ `data/places.server.ts`. Աղյուսակներ՝ `place_submissions`։
+- **`app/data/places/submissions.server.ts`** — Նկարները պահեստում, Telegram-ից ֆայլ, ընթերցողի լրացումից տեղ։ Օգտագործում են (1)՝ `data/places.server.ts`. Աղյուսակներ՝ `place_submissions`. Թեստ՝ `tests/place-submission-photos.test.ts`։
 - **`app/data/poll-votes.server.ts`** — Հարցումների քվեները։ Օգտագործում են (4)՝ `data/category-personal.server.ts`, `data/material-page.server.ts`, `routes/category.tsx`, `routes/poll-vote.ts`. Աղյուսակներ՝ `library_materials`, `poll_votes`։
 - **`app/data/presence.server.ts`** — Անանուն այցելությունների վիճակագրությունը։ Օգտագործում են (5)՝ `data/people.server.ts`, `routes/admin-people-export.ts`, `routes/admin-people.tsx`, `routes/admin.tsx` և ևս 1. Աղյուսակներ՝ `app_users`, `site_presence`. Թեստ՝ `tests/visitor-geo.test.ts`։
 - **`app/data/private-chat-background.server.ts`** — Անձնական չատի ֆոնի նկարը (կոդի մեջ, որ հանրային չլինի)։ Օգտագործում են (1)՝ `data/private-chat.server.ts`։
@@ -427,7 +427,7 @@
 - **`app/utils/link-guard.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `data/link-guard.server.ts`, `routes/admin-links.tsx`. Թեստ՝ `tests/link-guard.test.ts`։
 - **`app/utils/liturgy-now.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `components/liturgy-today-card.tsx`. Թեստ՝ `tests/liturgy-now.test.ts`։
 - **`app/utils/liturgy-text.ts`** — Պատարագի տեքստի տողերի տիպերը (ով է ասում, գրաբար, աշխարհաբար)։ Օգտագործում են (1)՝ `data/liturgy-text.server.ts`. Թեստ՝ `tests/liturgy-text.test.ts`։
-- **`app/utils/liturgy.ts`** — Կիրակնօրյա հարցի ժամանակները, Զատկի օրը, Երևանի օրը։ Օգտագործում են (17)՝ `church-v3/content.server.ts`, `components/church/search-hooks.ts`, `components/church/search-results.tsx`, `components/home-week.tsx` և ևս 13. Թեստ՝ `tests/church-today.test.ts`, `tests/liturgy.test.ts`։
+- **`app/utils/liturgy.ts`** — Կիրակնօրյա հարցի ժամանակները, Զատկի օրը, Երևանի օրը։ Օգտագործում են (17)՝ `church-v3/content.server.ts`, `components/church/search-hooks.ts`, `components/church/search-results.tsx`, `components/home-week.tsx` և ևս 13. Թեստ՝ `tests/church-today.test.ts`, `tests/liturgy-now.test.ts`, `tests/liturgy.test.ts`։
 - **`app/utils/local-day.ts`** — Ընթերցողի տեղական օրը։ Օգտագործում են (4)՝ `components/read-mark.tsx`, `components/reading-calendar.tsx`, `components/reading-calendar/grid.tsx`, `components/telegram-content.tsx`։
 - **`app/utils/local-search.ts`** — Հեռախոսում վերնագրերի արագ որոնում։ Օգտագործում են (3)՝ `components/search-suggestions.tsx`, `data/search-index.server.ts`, `routes/search.tsx`. Թեստ՝ `tests/local-search.test.ts`։
 - **`app/utils/map-style.ts`** — Քարտեզի տեսքը (գույներ, OpenFreeMap) և ներկայիս թեման (`currentTheme`)։ Օգտագործում են (6)՝ `components/places-map.tsx`, `components/places-map/images.ts`, `components/places-map/layers.ts`, `components/visitor-map.tsx` և ևս 2։
@@ -742,7 +742,7 @@
 
 ### Cloudflare Worker (workers) · 17
 
-- **`workers/app.ts`** — Cloudflare Worker-ի մուտքը. ամեն հարցում այստեղից է անցնում (քեշ, անվտանգության գլխագրեր, մեդիա), cron-ները (գիշերային sync և մաքրում, կիրակնօրյա ծանուցում)։ Cron-ներ՝ `17 0 * * *`, `7 9 * * SUN` (UTC)։
+- **`workers/app.ts`** — Cloudflare Worker-ի մուտքը. ամեն հարցում այստեղից է անցնում (քեշ, անվտանգության գլխագրեր, մեդիա), cron-ները (գիշերային sync և մաքրում, կիրակնօրյա ծանուցում)։ Cron-ներ՝ `17 0 * * *`, `7 11 * * SUN` (UTC)։
 - **`workers/app/church-pages.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `workers/app/edge-cache.ts`, `workers/app/handle.ts`. Թեստ՝ `tests/church-parts.test.ts`։
 - **`workers/app/edge-cache.ts`** — Էջերի պահումը Cloudflare-ի cache-ում. ինչ կարելի է կիսել, տարբերակներ, Երևանի օր։ Օգտագործում են (1)՝ `workers/app/handle.ts`։
 - **`workers/app/handle.ts`** — Մեկ հարցման ճանապարհը. վերահղում իրական հասցեին, մեդիա, էջը cache-ից կամ նոր պատրաստված։ Օգտագործում են (1)՝ `workers/app/retry.ts`։
@@ -1079,7 +1079,7 @@
 - **`migrations/0150_hide_marriage_repeat.sql`** — Բազայի փոփոխություն («hide marriage repeat»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Լցնում/ուղղում է՝ `guides`։
 - **`migrations/0151_tegher_kind.sql`** — Բազայի փոփոխություն («tegher kind»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Լցնում/ուղղում է՝ `guides`։
 
-### Թեստեր (tests) · 124
+### Թեստեր (tests) · 125
 
 - **`tests/account-links.test.ts`** — Ստուգում է `data/account-links.server.ts`-ը։
 - **`tests/armenian-font.test.ts`** — Ստուգում է `utils/armenian-font.ts`-ը։
@@ -1138,10 +1138,10 @@
 - **`tests/library-pages.test.ts`** — Ստուգում է `data/media-inventory.server.ts`-ը։
 - **`tests/library-personal.test.ts`** — Ավտոմատ ստուգում։
 - **`tests/library-search.test.ts`** — Ստուգում է `shared/telegram-search.ts`-ը։
-- **`tests/library-worker.ts`** — Ավտոմատ ստուգում։ Թեստ՝ `tests/church-pages.test.ts`, `tests/library-load.test.ts`, `tests/library-media.test.ts` և ևս 3։
+- **`tests/library-worker.ts`** — Ավտոմատ ստուգում։ Թեստ՝ `tests/church-pages.test.ts`, `tests/library-load.test.ts`, `tests/library-media.test.ts` և ևս 4։
 - **`tests/link-guard.test.ts`** — Ստուգում է `data/link-guard.server.ts`, `utils/link-guard.ts`-ը։
 - **`tests/liturgy-db.test.ts`** — Ստուգում է `data/liturgy.server.ts`-ը։
-- **`tests/liturgy-now.test.ts`** — Ստուգում է `utils/boot-script.ts`, `utils/liturgy-now.ts`-ը։
+- **`tests/liturgy-now.test.ts`** — Ստուգում է `utils/boot-script.ts`, `utils/liturgy-now.ts`, `utils/liturgy.ts`-ը։
 - **`tests/liturgy-text.test.ts`** — Ստուգում է `utils/hymns.ts`, `utils/liturgy-text.ts`-ը։
 - **`tests/liturgy.test.ts`** — Ստուգում է `utils/liturgy.ts`-ը։
 - **`tests/local-search.test.ts`** — Ստուգում է `utils/local-search.ts`-ը։
@@ -1160,6 +1160,7 @@
 - **`tests/place-names.test.ts`** — Ստուգում է `utils/place-names.ts`-ը։
 - **`tests/place-regions.test.ts`** — Ստուգում է `data/place-intake.server.ts`, `utils/place-regions.ts`, `utils/region-report.ts`-ը։
 - **`tests/place-schedule.test.ts`** — Ստուգում է `utils/place-schedule.ts`-ը։
+- **`tests/place-submission-photos.test.ts`** — Ստուգում է `data/places/submissions.server.ts`-ը։
 - **`tests/place-web.test.ts`** — Ստուգում է `utils/place-web-form.ts`-ը։
 - **`tests/places-nearby.test.ts`** — Ստուգում է `utils/places.ts`-ը։
 - **`tests/places-search.test.ts`** — Ստուգում է `utils/places.ts`-ը։

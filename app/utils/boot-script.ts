@@ -64,8 +64,9 @@ export const BOOT_SCRIPT = `(() => {
     } catch {}
     // "sun" is refined with the real sunrise/sunset after load; until then day is 7:00–19:00.
     const hour = new Date().getHours();
-    // Կիրակի 08:00–18:00՝ Պատարագի քարտը գլխավորում առաջին կադրից (liturgy-now.ts, liturgy-today-card.css)։
-    if (new Date().getDay() === 0 && hour >= 8 && hour < 18) root.dataset.liturgy = "on";
+    // Շաբաթ 18:00-ից կիրակի 15:00՝ Պատարագի քարտը գլխավորում առաջին կադրից (liturgy-now.ts, liturgy-today-card.css)։
+    const weekday = new Date().getDay();
+    if ((weekday === 6 && hour >= 18) || (weekday === 0 && hour < 15)) root.dataset.liturgy = "on";
     const theme = preference === "system" ? (telegramTheme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) : preference === "sun" ? (hour >= 7 && hour < 19 ? "light" : "dark") : preference;
     root.dataset.themePreference = preference;
     root.dataset.theme = theme;

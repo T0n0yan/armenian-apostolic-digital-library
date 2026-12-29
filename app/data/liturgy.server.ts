@@ -5,7 +5,7 @@ import { archiveBefore, feastOn, longestStreak, periodRange, sundayToAsk } from 
  * տվյալների ներբեռնումը և տարեկան մաքրումը։ Ամեն ինչ մեկ մարդու տվյալներով է. ուրիշը չի տեսնում։
  */
 
-/** Հարցնե՞լ այս մարդուն հիմա. կիրակի 13:00 → երկուշաբթի, եթե չի պատասխանել և չի անջատել։ */
+/** Հարցնե՞լ այս մարդուն հիմա. կիրակի 15:00 → երկուշաբթի, եթե չի պատասխանել և չի անջատել։ */
 export async function sundayQuestion(db: D1Database, userId: string, now = Date.now()) {
   const day = sundayToAsk(now);
   if (!day) return { day: null, ask: false, feast: null };
@@ -166,3 +166,5 @@ export async function sundayRecipients(db: D1Database, day: string, afterId: str
   ).bind(afterId, day, limit).all<{ id: string; telegram_id: string }>();
   return results;
 }
+
+// Ինչ է անում այս ֆայլը. Պատարագի նշումները բազայում, «Իմ տարին»-ի ամփոփումը և ծանուցում ստացողների ցուցակը. կանչում են sunday-api.ts-ը, my-year.tsx-ը, clock.ts-ը։
