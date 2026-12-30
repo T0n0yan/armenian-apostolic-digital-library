@@ -10,6 +10,7 @@ import type { loader as rootLoader } from "../root";
 import { RouteErrorPage } from "../components/error-page";
 import { PageHeader, PageShell } from "../components/page-layout";
 import { PhotoGallery } from "../components/photo-gallery";
+import { Church3dBlock } from "../components/places/church-3d";
 import { PlaceEmptyNote } from "../components/place-empty-note";
 import { FillPlaceButton, PlacesMap, VisitButton } from "../components/places-map";
 import { usePlaceVisits } from "../utils/place-visits";
@@ -103,6 +104,7 @@ export default function PlacePage({ loaderData }: Route.ComponentProps) {
         ) : null}
         {/* Նկարները՝ էջի ամբողջ լայնությամբ, մնացածը՝ կարդալու սյունով (app/text-column.css)։ */}
         <div className="reading-column grid grid-cols-[minmax(0,1fr)] gap-4">
+          <Church3dBlock key={place.id} placeId={place.id} />
           <div className="mx-auto w-full max-w-[420px]"><VisitButton visited={visited.has(place.id)} onToggle={() => toggle(place.id)} /></div>
           <div className="mx-auto w-full max-w-[420px]"><FillPlaceButton placeId={place.id} /></div>
           {canManage ? (

@@ -1,16 +1,7 @@
 // Որ սրբավայրերն ունեն նկարված հղման քարտ։ Նոր լուսանկար կամ մոդել ավելացնելիս՝ մեկ տող այստեղ, հետո աշխատեցնել cards.ts-ը։
 
-/** 3D մոդելով. սրբավայրի id → մոդելի id (app/church3d/types.ts)։ */
-export const MODELS: Record<string, string> = {
-  "surb-gayane-ekeghetsi": "gayane",
-  "ejmiatsni-mayr-tachar": "etchmiadzin",
-  "surb-hripsime-ekeghetsi": "hripsime",
-  "zvartnots-tachar": "zvartnots",
-  "surb-yovhannes-ekeghetsi": "mastara",
-  tegher: "tegher",
-  "surb-grigor-lusavorich-ekeghetsi": "lusavorich",
-  "surb-grigor-narekatsi-ekeghetsi-2": "narekatsi",
-};
+/** 3D մոդելով։ */
+export { PLACE_MODELS as MODELS } from "../../app/data/place-models";
 
 /**
  * Լուսանկարով. որտեղ է դրվում նկարը 1200×630 քարտի վրա՝ [ձախից, վերևից, լայնություն]։ Ընտրված է աչքով,
