@@ -1,3 +1,4 @@
+- 2026-12-13 — React Router 8.4 → 8.5.4 (2 բարձր վտանգ) — [#271](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/271)
 - 2026-12-13 — Որոնման վիճակագրության առանձին բանալի `SEARCH_ANALYTICS_SECRET` (հինը՝ պահուստ) — [#270](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/270)
 - 2026-12-12 — Բոտ. կայքում Telegram-ով մուտքը (`connected_website`) դատարկ «Հարց կամ առաջարկ» էր դառնում. հիմա՝ «Գրանցվածներ», ծառայողական նշանները թիմին չեն գնում ([PR #267](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/267))
 - 2026-12-03 — Պռոդի սխալների ցանկ. ադմինի նկարների դաշտի `null.value` սխալը, հաշվիչը չի գրանցում թարմացումից հետո հին ֆայլի և օտար script-ների սխալները ([#250](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/250))
