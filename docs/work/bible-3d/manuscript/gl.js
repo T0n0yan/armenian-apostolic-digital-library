@@ -15,7 +15,7 @@ export async function createStage(canvas,scene){
   const wins=v=>[v.wx-v.ww/2,v.wy-v.wh/2,v.ww,v.wh];
   /** Չափը. k՝ px մեկ մետրին, գրքի տեղը էկրանին */
   function layout(w,h,ratio,pad){W=w;H=h;dpr=ratio;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);const v=cur.V,phone=cur.k=='p',x0=v.wx-v.ww/2,y0=v.wy-v.wh/2;
-    let k=phone?Math.min(w*.955/.3135,(h-pad.bottom)/(.466+pad.rise)):Math.min(w*.80/.66,(h-pad.bottom)/(.475+pad.rise));k=Math.max(k,w/v.ww,h/v.wh);
+    let k=phone?Math.min(w*.955/.3135,(h-pad.bottom)/(.466+pad.rise)):Math.min(w*.755/.66,(h-pad.bottom)/(.475+pad.rise));k=Math.max(k,w/v.ww,h/v.wh);
     let left=phone?.3115-(w-8)/k:v.cx-w/2/k,bot=-.242-pad.bottom/k;if(phone&&w/k>.40)left=.15-w/2/k-.0;left=Math.min(Math.max(left,x0),x0+v.ww-w/k);bot=Math.min(Math.max(bot,y0),y0+v.wh-h/k);G={k,left,bot}}
   const px=(x,y,z=0)=>{const v=cur.V,m=v.H/(v.H-z),X=v.cx+(x-v.cx)*m,Y=v.ny+(y-v.ny)*m;return[(X-G.left)*G.k,H-(Y-G.bot)*G.k]};
   const zf=u=>.028*(1.25*(1-Math.exp(-u*9))-.42*u*u)+.002;
