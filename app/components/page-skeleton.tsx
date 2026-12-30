@@ -25,7 +25,7 @@ import lastSupper from "../assets/last-supper.webp";
  */
 type Section = "psalms" | "pray" | "saints" | "gospel" | "daily" | "questions" | "other";
 type Kind =
-  | { page: "home" | "search" | "saved" | "places" | "place" | "help" | "year" | "plain" }
+  | { page: "home" | "search" | "saved" | "places" | "place" | "help" | "year" | "text" | "plain" }
   | { page: "section"; section: Section }
   | { page: "material"; section: Section; psalm: number | null }
   | { page: "verse"; psalm: number; verse: number };
@@ -56,7 +56,8 @@ function kindOf(pathname: string): Kind {
   if (first === "liturgy" || first === "patarag") return { page: "plain" };
   if (first === "ognutyun") return { page: "help" };
   if (first === "places") return { page: parts.length > 1 && second !== "new" ? "place" : parts.length > 1 ? "plain" : "places" };
-  if (["admin", "namak", "auth", "settings", "mer-masin", "kap", "privacy", "etiquette", "church"].includes(first)) return { page: "plain" };
+  if (first === "mer-masin" || first === "privacy") return { page: "text" };
+  if (["admin", "namak", "auth", "settings", "kap", "etiquette", "church"].includes(first)) return { page: "plain" };
   if (first === "materials") return { page: "material", section: "other", psalm: null };
   if (first === "categories") return { page: "section", section: "other" };
   const section = sectionOf(first);
@@ -488,7 +489,7 @@ function Content({ kind, names, signedIn, searching }: { kind: Kind; names: Reco
       return (
         <>
           <PageHeader showSearch={false} backTo="/" backLabel={category ? names[category] : <Bone className="h-3.5 w-24 rounded-full" />} title={title} />
-          <div className={`${kind.section === "gospel" ? "reading-column " : ""}mt-3 grid gap-4 min-[560px]:mt-4`}><MaterialBody section={kind.section} psalm={kind.psalm} /></div>
+          <div className="reading-column mt-3 grid gap-4 min-[560px]:mt-4"><MaterialBody section={kind.section} psalm={kind.psalm} /></div>
         </>
       );
     }
@@ -497,7 +498,7 @@ function Content({ kind, names, signedIn, searching }: { kind: Kind; names: Reco
       return (
         <>
           <PageHeader showSearch={false} backTo="/" backLabel={<Bone className="h-3.5 w-32 rounded-full" />} title={`Սաղմոս ${kind.psalm}:${kind.verse}`} />
-          <div className="mt-4 grid gap-4">
+          <div className="reading-column mt-4 grid gap-4">
             <div className="paper-panel grid justify-items-center gap-3 px-5 py-8 shadow-card min-[560px]:px-9 min-[560px]:py-10">
               <span className="mb-1 text-[0.8125rem] font-bold tracking-[0.04em] text-gold">Սաղմոս {kind.psalm}:{kind.verse}</span>
               <Lines count={3} className="h-5" gap="gap-[16px]" last="w-2/3" center />
@@ -599,16 +600,17 @@ function Content({ kind, names, signedIn, searching }: { kind: Kind; names: Reco
           <div className="grid gap-4">
             <Bone className="mx-auto aspect-[4/3] w-full max-w-[720px] rounded-card" />
             <Bone className="mx-auto h-11 w-full max-w-[420px] rounded-button opacity-70" />
-            {repeat(2, (index) => <div key={index} className="paper-panel grid gap-3 p-5"><Bone className="h-4 w-32 rounded-full" /><Lines count={3} /></div>)}
+            <div className="reading-column grid gap-4">{repeat(2, (index) => <div key={index} className="paper-panel grid gap-3 p-5"><Bone className="h-4 w-32 rounded-full" /><Lines count={3} /></div>)}</div>
           </div>
         </>
       );
+    case "text":
     default:
       // Ադմին և այլ էջեր՝ ընդհանուր տեսք։
       return (
         <>
           <PageHeader backTo="/" backLabel={<Bone className="h-3.5 w-24 rounded-full" />} showSearch={false} title={<Bone className="mx-auto h-[26px] w-48 rounded-full" />} />
-          <div className="mt-4 grid gap-3">{repeat(3, (index) => <div key={index} className="paper-panel grid gap-3 p-5"><Bone className="h-4 w-40 rounded-full" /><Lines count={3} /></div>)}</div>
+          <div className={`${kind.page === "text" ? "reading-column " : ""}mt-4 grid gap-3`}>{repeat(3, (index) => <div key={index} className="paper-panel grid gap-3 p-5"><Bone className="h-4 w-40 rounded-full" /><Lines count={3} /></div>)}</div>
         </>
       );
   }

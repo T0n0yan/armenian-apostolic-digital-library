@@ -212,7 +212,7 @@ export default function MaterialPage({ loaderData }: Route.ComponentProps) {
       </PageHeader>
       <PsalmNavContext.Provider value={loaderData.psalm ? { previous: loaderData.psalm.previous, next: loaderData.psalm.next } : null}>
       <TimestampSeekContext.Provider value={material.media.some((asset) => asset.url && ["video", "animation", "audio", "voice"].includes(asset.kind))}>
-      <article className={`${isVideo ? "reading-column " : ""}mt-3 grid gap-4 transition-opacity duration-200 min-[560px]:mt-4 ${psalmSwitching ? "opacity-50" : ""} ${readingClass}`} aria-busy={psalmSwitching || undefined} data-highlight-material={material.id} data-highlight-title={material.title} data-highlight-path={loaderData.canonicalPath} data-section-name={material.categoryName} data-story-kind={isPrayer ? "prayer" : isPsalm ? "psalm" : undefined} data-story-title={storyTitle}>
+      <article className={`reading-column mt-3 grid gap-4 transition-opacity duration-200 min-[560px]:mt-4 ${psalmSwitching ? "opacity-50" : ""} ${readingClass}`} aria-busy={psalmSwitching || undefined} data-highlight-material={material.id} data-highlight-title={material.title} data-highlight-path={loaderData.canonicalPath} data-section-name={material.categoryName} data-story-kind={isPrayer ? "prayer" : isPsalm ? "psalm" : undefined} data-story-title={storyTitle}>
         {isPrayer && loaderData.canLayout ? (
           <div className="flex flex-wrap items-center justify-end gap-2">
             {loaderData.layoutStale ? <span className="inline-flex items-center gap-1.5 text-[0.75rem] text-muted"><TriangleAlert className="text-gold" size={15} aria-hidden="true" /> Telegram-ում տեքստը փոխվել է</span> : null}
