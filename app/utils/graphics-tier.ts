@@ -12,13 +12,13 @@ export function graphicsTier(): GraphicsTier {
 }
 
 /**
- * Իջեցնել մակարդակը և հիշել այս սարքում (օրինակ՝ 3D-ն ընդհատվեց կամ շատ դանդաղ է)։
- * Միայն իջեցնում է. "off"-ից հետո 3D-ն այս սարքում այլևս չի փորձվի։
+ * Իջեցնել մակարդակը և հիշել միայն մինչև այցի վերջը (օրինակ՝ 3D-ն մի քանի անգամ ընդհատվեց)։
+ * Ընդմիշտ չհիշել. ուժեղ համակարգիչն էլ կարող է մեկ անգամ ընդհատել 3D-ն, և մարդը միշտ լուսանկար կտեսներ (2026-12-31)։
  */
 export function lowerGraphicsTier(tier: Exclude<GraphicsTier, "full">) {
   if (graphicsTier() === "off") return;
   document.documentElement.dataset.gfx = tier;
-  try { localStorage.setItem(KEY, tier); } catch { /* գաղտնի ռեժիմ */ }
+  try { sessionStorage.setItem(KEY, tier); } catch { /* գաղտնի ռեժիմ */ }
 }
 
 /** CSS դասեր. `gfx3d`՝ թաքցնել, երբ 3D չկա, `gfxFlat`՝ թաքցնել, երբ 3D կա։ */

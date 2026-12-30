@@ -38,6 +38,9 @@ export function VesselsGallery({ edits }: { edits?: TextEdits }) {
   const [failed, setFailed] = useState(false);
   const [spin, setSpin] = useState(true);
   const [lidOpen, setLidOpen] = useState(true);
+  /** 3D-ն ընդհատվելուց հետո նորից կառուցելու համարը, և քանի անգամ է ընդհատվել։ */
+  const [attempt, setAttempt] = useState(0);
+  const losses = useRef(0);
   const cardRef = useRef<HTMLDivElement>(null);
   const stripRef = useRef<HTMLDivElement>(null);
   const hostRef = useRef<HTMLDivElement>(null);
@@ -73,7 +76,9 @@ export function VesselsGallery({ edits }: { edits?: TextEdits }) {
   }, [groupKey]);
 
   useEffect(() => {
-    let cancelled = false;
+    let cancelled = false, retry = 0;
+    const again = () => { if (!cancelled) setAttempt((now) => now + 1); };
+    const onReturn = () => { if (document.visibilityState === "visible") { document.removeEventListener("visibilitychange", onReturn); again(); } };
     setFailed(false); setLoading(true); setSpin(true); setLidOpen(!LID_CLOSED.includes(id));
     // Հեռախոսը 3D չի քաշում (graphics-tier.ts)՝ լուսանկար, առանց 3D կոդը բեռնելու
     if (graphicsTier() === "off") { setFailed(true); setLoading(false); return; }
@@ -88,14 +93,17 @@ export function VesselsGallery({ edits }: { edits?: TextEdits }) {
           onStill: () => { if (!cancelled) setSpin(false); },
           onLost: () => {
             if (cancelled) return;
+            // Հետին պլանում բրաուզերն ինքն է երբեմն փակում 3D-ն. դա թուլություն չէ, վերադառնալիս նորից ենք բացում
+            if (document.visibilityState !== "visible") { setLoading(true); document.addEventListener("visibilitychange", onReturn); return; }
+            // Պատահական ընդհատում (վիդեոքարտը զբաղված էր)՝ նորից. երրորդից հետո՝ լուսանկար, մինչև այցի վերջը
+            if (++losses.current < 3) { setLoading(true); retry = window.setTimeout(again, 700); return; }
             setFailed(true); setLoading(false);
-            // Հետին պլանում բրաուզերն ինքն է երբեմն փակում 3D-ն. դա թուլություն չէ
-            if (document.visibilityState === "visible") lowerGraphicsTier("off");
+            lowerGraphicsTier("off");
           },
         });
       }).catch(() => { if (!cancelled) { setFailed(true); setLoading(false); } });
-    return () => { cancelled = true; viewerRef.current?.dispose(); viewerRef.current = null; };
-  }, [id]);
+    return () => { cancelled = true; window.clearTimeout(retry); document.removeEventListener("visibilitychange", onReturn); viewerRef.current?.dispose(); viewerRef.current = null; };
+  }, [id, attempt]);
 
   const toggleSpin = () => { const next = !spin; setSpin(next); viewerRef.current?.setAutoRotate(next); };
   const toggleLid = () => { const toggle = viewerRef.current?.toggleLid; if (toggle) setLidOpen(toggle()); };
@@ -140,8 +148,7 @@ export function VesselsGallery({ edits }: { edits?: TextEdits }) {
             </button>
           </div>
         ) : null}
-        <p className="vessel-hint pointer-events-none absolute bottom-3 left-3 m-0 max-w-[55%] text-[0.7188rem] leading-snug text-[rgb(243_230_204/70%)]">{id === "burvar" ? "Հպեք բուրվառին՝ կճոճվի" : "Պտտեք մատով, երկու հպումով՝ մոտենում է"}</p>
-        <p className="vessel-tip" aria-hidden="true">Մեկ մատով՝ պտտել, երկուսով՝ մոտեցնել և տեղաշարժել, կրկնակի հպումով՝ մոտենալ հենց այդ տեղին</p>
+        <p key={id === "burvar" ? id : "tip"} className="vessel-tip" aria-hidden="true">{id === "burvar" ? "Հպեք բուրվառին՝ կճոճվի։ " : ""}Մեկ մատով՝ պտտել, երկուսով՝ մոտեցնել և տեղաշարժել, կրկնակի հպումով՝ մոտենալ հենց այդ տեղին</p>
       </div>
 
       {/* Մի քանի մոդել ունեցող առարկայի տարբերակները (մասնատուփ, նշխար, խաչվառ) */}

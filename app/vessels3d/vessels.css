@@ -6,9 +6,8 @@
 .vessel-loading { background: rgb(23 14 28 / 55%); pointer-events: none; }
 .vessel-spinner { width: 34px; height: 34px; border-radius: 50%; border: 3px solid rgb(217 181 111 / 25%); border-top-color: rgb(217 181 111); animation: vessel-spin 0.9s linear infinite; }
 @keyframes vessel-spin { to { transform: rotate(360deg); } }
-/* Լիէկրանում հեռախոսի բրաուզերը ներքևում իր հուշումն է ցույց տալիս. մեր կոճակները բարձր են, հուշող տեքստը՝ թաքցված։ */
+/* Լիէկրանում հեռախոսի բրաուզերը ներքևում իր հուշումն է ցույց տալիս. մեր կոճակները բարձր են։ */
 .church3d-full .vessel-bottom, :fullscreen .vessel-bottom { bottom: calc(env(safe-area-inset-bottom, 0px) + 88px); }
-.church3d-full .vessel-hint, :fullscreen .vessel-hint { display: none; }
 
 /* Լիէկրանի նախորդ / հաջորդը, անունն ու համարը. սովորական չափում չկան (այնտեղ ցանկը հենց տակն է)։ */
 .vessel-nav { display: none; }
@@ -20,9 +19,9 @@
 .vessel-name b { font: 600 1.125rem/1.3 var(--font-noto, serif); }
 .vessel-name span { font-size: 0.8125rem; opacity: 0.85; }
 .vessel-name small { font-size: 0.75rem; font-variant-numeric: tabular-nums; opacity: 0.65; }
-/* Լիէկրանի հուշումը՝ մի քանի վայրկյան, հետո անհետանում է */
+/* Հուշումը՝ միայն լիէկրանում (քարտում մտնում էր կոճակների տակ), մի քանի վայրկյան, հետո անհետանում է. կոճակներից վերև է, որ մեծ տառաչափով էլ չծածկվի */
 .vessel-tip { display: none; }
-.church3d-full .vessel-tip, :fullscreen .vessel-tip { position: absolute; bottom: calc(env(safe-area-inset-bottom, 0px) + 32px); left: 50%; z-index: 2; display: block; width: min(92%, 34rem); margin: 0; color: rgb(243 230 204 / 82%); font-size: 0.8125rem; line-height: 1.45; text-align: center; pointer-events: none; transform: translateX(-50%); animation: vessel-tip 7s ease-in-out forwards; }
+.church3d-full .vessel-tip, :fullscreen .vessel-tip { position: absolute; bottom: calc(env(safe-area-inset-bottom, 0px) + 138px); left: 50%; z-index: 2; display: block; width: min(92%, 34rem); margin: 0; color: rgb(243 230 204 / 82%); font-size: 0.8125rem; line-height: 1.45; text-align: center; pointer-events: none; transform: translateX(-50%); animation: vessel-tip 7s ease-in-out forwards; }
 @keyframes vessel-tip { 0%, 100% { opacity: 0; } 8%, 85% { opacity: 1; } }
 
 /* Ինչ է անում այս ֆայլը. 3D սպասքի ցուցափեղկի ոճերը (ֆոն, բեռնում, լիէկրան). ներմուծում է gallery.tsx-ը։ */

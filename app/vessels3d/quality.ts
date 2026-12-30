@@ -26,15 +26,26 @@ const WEAK = /Mali-(?:4\d\d|T\d|G31|G5[127]\b|G68\b)|Adreno \(TM\) (?:[2-5]\d\d|
 export const weakGpu = (name: string) => WEAK.test(name);
 
 const KEY = "library-vessels-level";
-let known: Level | null = null;
+/** Այսքան ժամանակ (մվ) է հիշվում իջեցված մակարդակը. համակարգիչը կարող էր պարզապես զբաղված լինել, հետո նորից ենք փորձում լրիվը։ */
+const REMEMBER = 3 * 60_000;
+let known: { level: Level; until: number } | null = null;
+
+/** Հիշված մակարդակը («մակարդակ:մինչև երբ»), եթե ժամկետը չի անցել։ */
+export function keptLevel(value: string | null, now: number): { level: Level; until: number } | null {
+  const [, level, until] = /^([0-3]):(\d+)$/u.exec(value ?? "") ?? [];
+  return level && Number(until) > now ? { level: Number(level) as Level, until: Number(until) } : null;
+}
 
 /** Որ մակարդակից սկսել. այս այցի մեջ արդեն չափվածը, այլապես՝ ըստ սարքի։ */
 export function startLevel(renderer: WebGLRenderer): Level {
-  if (known !== null) return known;
-  try { const kept = sessionStorage.getItem(KEY); if (kept && /^[0-3]$/u.test(kept)) return (known = Number(kept) as Level); } catch { /* գաղտնի ռեժիմ */ }
+  const now = Date.now();
+  if (known && known.until > now) return known.level;
+  known = null;
+  try { known = keptLevel(sessionStorage.getItem(KEY), now); } catch { /* գաղտնի ռեժիմ */ }
+  if (known) return known.level;
   const gl = renderer.getContext(), info = gl.getExtension("WEBGL_debug_renderer_info");
   const name = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER) ?? "");
-  return (known = graphicsTier() !== "full" || weakGpu(name) ? 1 : 3);
+  return graphicsTier() !== "full" || weakGpu(name) ? 1 : 3;
 }
 
 /** Հաջորդ մակարդակը՝ ըստ կադրի միջին տևողության (մվ), կամ նույնը, եթե հերիք արագ է։ */
@@ -45,7 +56,7 @@ export function nextLevel(level: Level, frameMs: number): Level {
   return frameMs > 75 ? 1 : frameMs > 38 ? (level - 1) as Level : level;
 }
 
-/** Չափում է կադրերը և, եթե հեռախոսը չի հասցնում, իջեցնում է մակարդակը (հիշվում է մինչև այցի վերջը)։ */
+/** Չափում է կադրերը և, եթե հեռախոսը չի հասցնում, իջեցնում է մակարդակը (հիշվում է մի քանի րոպե)։ */
 export function createGovernor(level: Level, onLower: (level: Level) => void) {
   // Սկզբի կես վայրկյանը չի հաշվվում (shader-ներ, նկարների բեռնում), հետո չափվում է մոտ մեկ վայրկյան
   const SETTLE = 500, WINDOW = 900, FEW = 4;
@@ -64,8 +75,9 @@ export function createGovernor(level: Level, onLower: (level: Level) => void) {
       times = []; sum = 0;
       const next = nextLevel(level, middle);
       if (next === level) return;
-      known = level = next; settling = SETTLE;
-      try { sessionStorage.setItem(KEY, String(next)); } catch { /* գաղտնի ռեժիմ */ }
+      level = next; settling = SETTLE;
+      known = { level, until: Date.now() + REMEMBER };
+      try { sessionStorage.setItem(KEY, `${level}:${known.until}`); } catch { /* գաղտնի ռեժիմ */ }
       onLower(next);
     },
     /** Նկարելը կանգնել է. այդ դադարը դանդաղություն չէ։ */
