@@ -18,6 +18,8 @@ export default [
   // Պատարագամատույցի խմբագրիչ (միայն staging, PATARAG_EDITOR) և նրա նկարները
   route("patarag-edit", "routes/patarag-edit.ts"),
   route("patarag-media/:file", "routes/patarag-media.ts"),
+  // Աստվածաշունչ՝ 3D գիրք (app/bible/)
+  route("bible/:section?/:chapter?", "routes/bible.tsx"),
   route("settings", "routes/settings.tsx"),
   route("telegram/session", "routes/telegram-session.ts"),
   route("telegram/webhook", "routes/telegram-webhook.ts"),
