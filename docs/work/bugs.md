@@ -22,6 +22,7 @@
 
 - Կայքի որոնում (Նոր հնարավորություններ չաթից, 2026-12-05, մյուս չաթի թեստով). «Հայր մեր»→26, «Հայր մեր որ յերկինս»→18, «Հայր մեր, որ»→41 արդյունք. կետադրությունն ու կարճ բառերը սխալ են բաժանվում, արտահայտությունը ճշգրիտ չի փնտրվում, չկա «3/26» և նախորդ/հաջորդ։ Ստուգել, ուղղել (նախ ճշգրիտ արտահայտություն, հետո բոլոր բառերը)։
 ## Արված
+- 2026-12-30 — Սպասք 3D. շարժելու հուշումը միայն լիաէկրանում է, քարտում այլևս չի մտնում կոճակների տակ, production (`fix/vessels-hint-overlap`)
 - 2026-12-30 — Սպասք 3D. ընդհատված 3D-ն ինքն է նորից բացվում, «անջատված»-ը և ցածր որակը ընդմիշտ չեն հիշվում, production — [#373](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/373)
 - 2026-12-30 — Տեսանյութի կրկնակի ձայն. միաժամանակ մեկ ձայն էջում և ներդիրների միջև (`app/utils/single-playback.ts`) — `fix/video-double-playback`, production
 - 2026-12-29 — Աուդիտի ուղղումներ, production. `fix/armenian-sans-font`, `fix/daily-and-psalm-counts`, `fix/reminder-push-block`, `fix/saved-many-items`, `fix/sync-delete-guard`, `fix/mini-app-login`, `fix/submission-photos-and-bad-address`
@@ -29,7 +30,6 @@
 - 2026-12-17 — Բառարան. երկար ծանոթագրությունը (>120 նիշ)՝ «Կարդալ ավելին»-ով, էկրանից բարձր պատուհանի ներքևում մարում (տիրոջ համաձայնությամբ) — [#334](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/334)
 - 2026-12-17 — Բառարանի պատուհանը երկար բացատրության դեպքում դուրս էր գալիս էկրանից. հիմա չափվում է և պետք լինի՝ էջը մեղմ թերթվում է այնքան, որքան պետք է — [#333](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/333)
 - 2026-12-13 — Սրբավայրեր. 12 տառասխալ (0082), անունների միասնական կանոն `normalizePlaceName` (0083, 116 անուն, ճշտված աղբյուրներով), դատարկ էջի հրավեր — `fix/place-names`
-- 2026-12-13 — React Router 8.4 → 8.5.4 (2 բարձր վտանգ) — [#271](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/271)
 
 ## Կարևոր մյուսների համար
 - 2026-12-12 — `places.region` և `place_submissions.region`-ի առաջին մասը DB-ն ընդունում է միայն `regions.name`-ից (trigger-ներ, migration 0080)։ Գրելիս օգտագործեք `normalizeRegion`/`placeRegion` (`app/utils/place-regions.ts`), այլապես INSERT/UPDATE-ը կմերժվի։
