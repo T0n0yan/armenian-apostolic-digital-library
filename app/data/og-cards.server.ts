@@ -12,7 +12,7 @@ import { resolveContentCategoryId } from "../../shared/telegram-bridge-contract"
  * Link-preview cards are drawn ahead of time (scripts/og-cards.ts, by GitHub Actions: drawing one
  * takes about a second of CPU, more than a Worker request may use) and kept in R2 under these keys.
  */
-export const OG_CARD_SECTIONS = ["psalms", "pray", "saints", "gospel", "daily", "questions"] as const;
+export const OG_CARD_SECTIONS = ["psalms", "pray", "saints", "gospel", "daily", "questions", "places"] as const;
 
 export function ogCardKey(path: string) {
   return `og/v1${path}.jpg`;
@@ -23,7 +23,9 @@ export function ogCardVersion(material: Pick<MaterialDetail, "editedAt" | "publi
   return (material.editedAt ?? material.publishedAt ?? "").replace(/\D/gu, "").slice(0, 14) || "0";
 }
 
-export type OgCard = { path: string; version: string; section: string; label: string; subtitle?: string; text: string; byline?: string; image?: string; plain?: boolean };
+export type OgCard = { path: string; version: string; section: string; label: string; subtitle?: string; text: string; byline?: string; image?: string; plain?: boolean;
+  /** Սրբավայրի քարտ՝ քարտեզով (og-place-cards.server.ts)։ */
+  spot?: { id: string; latitude: number; longitude: number; night: boolean } };
 
 /** The cards of one material: the material itself and, for a psalm, each of its verses. */
 export function cardsFor(material: MaterialDetail, origin = ""): OgCard[] {
@@ -78,3 +80,5 @@ export async function listOgCards(database: D1Database, section: string, cursor:
   }
   return { cards, next: page.nextCursor };
 }
+
+// Ինչ է անում այս ֆայլը. կազմում է նյութերի հղման քարտերի ցանկը և տարբերակները. կանչում են og-cards-list.ts-ը, og-card.ts-ը և verse.tsx-ը։

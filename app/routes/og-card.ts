@@ -16,7 +16,7 @@ const CARD_WIDTHS = new Set([CARD_IMAGE_WIDTH]);
 export async function loader({ params, request }: Route.LoaderArgs) {
   const path = `/${params.section}/${params.item}${params.verse ? `/${params.verse}` : ""}`;
   const { MEDIA, IMAGES } = env as unknown as { MEDIA: R2Bucket; IMAGES?: ImagesBinding };
-  const valid = /^\/[a-z-]+\/[a-z0-9-]{1,80}(?:\/\d{1,3})?$/u.test(path);
+  const valid = /^\/[a-z-]+\/[a-z0-9-]{1,90}(?:\/\d{1,3})?$/u.test(path);
   // ?w=800 — ցանկի քարտի համար փոքրացված WebP (քարտը 1200 px JPEG է)։ Քարտը վերանկարվում է նույն
   // բանալիով, դրա համար փոքր պատկերի անվան մեջ բնօրինակի etag-ն է։
   const width = valid ? requestedWidth(request, CARD_WIDTHS) : null;
@@ -38,3 +38,5 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     headers: { "content-type": "image/jpeg", "cache-control": CARD_CACHE, etag: object.httpEtag },
   });
 }
+
+// Ինչ է անում այս ֆայլը. /og/card/…՝ տալիս է R2-ում պատրաստ հղման քարտը, իսկ եթե դեռ նկարված չէ՝ ընդհանուր նկարը։
