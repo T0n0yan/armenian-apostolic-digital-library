@@ -1,0 +1,29 @@
+@font-face{font-family:S;src:url(f/NotoSerifArmenian-SemiBold.woff2)}
+@font-face{font-family:SR;src:url(f/NotoSerifArmenian-Regular.woff2)}
+@font-face{font-family:G;src:url(f/ArianGrqi-Regular.woff2)}
+@font-face{font-family:I;src:url(f/053B.woff2)}
+@font-face{font-family:A;src:url(f/NotoSansArmenian-Variable.woff2);font-weight:100 900}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#140b08;color:#f6e6c6;font:600 15px/1.2 A,sans-serif;color-scheme:dark;overscroll-behavior:none}
+#c{position:fixed;inset:0;width:100%;height:100%;opacity:0;transition:opacity .9s}#c.on{opacity:1}
+#hits{position:fixed;inset:0;mix-blend-mode:multiply;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}#hits.drag{cursor:grabbing}
+#hits button{position:absolute;padding:0;border:0;background:none;border-radius:7px;cursor:pointer;touch-action:none;transition:background .15s}
+#hits button.now,#hits button:active{background:#c9924066}
+@media(hover:hover){#hits button:hover{background:#c9924038}}
+#hits .wick{border-radius:40px}#hits .wick:hover,#hits .wick:active{background:none}
+header,footer{position:fixed;left:0;right:0;display:flex;align-items:center;justify-content:space-between;pointer-events:none;padding:0 12px}
+header{top:max(12px,env(safe-area-inset-top))}footer{bottom:max(10px,env(safe-area-inset-bottom));gap:8px;justify-content:center}
+header>button,footer button{pointer-events:auto;min-width:46px;height:46px;display:flex;align-items:center;justify-content:center;gap:7px;border:0;border-radius:15px;background:#1a0e09d9;color:inherit;font:inherit;padding:0 13px;cursor:pointer;box-shadow:0 0 0 1px #e9c27a2b,0 4px 14px #0006}
+header>button{padding:0;border-radius:50%}[hidden]{display:none!important}
+svg{width:21px;height:21px;flex:none;fill:none;stroke:#e9c27a;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#mark svg{fill:#b01e2a;stroke:#b01e2a}
+.seg{display:flex;pointer-events:auto;padding:4px;height:46px;border-radius:15px;background:#1a0e09d9;box-shadow:0 0 0 1px #e9c27a2b,0 4px 14px #0006}
+footer .seg button{height:38px;min-width:58px;border-radius:11px;background:none;box-shadow:none;padding:0 14px}.seg [aria-pressed=true]{background:#e2b765;color:#2a1609}
+#mic[aria-pressed=true]{background:#e2b765;color:#2a1609}#mic[aria-pressed=true] svg{stroke:#2a1609}
+body.day #mic{display:none}body.day .moon,body:not(.day) .sun{display:block}.sun,.moon{display:none}
+#tip{position:fixed;left:50%;bottom:74px;transform:translate(-50%,8px);margin:0;max-width:min(92vw,420px);padding:11px 16px;border-radius:13px;background:#1a0e09ee;font-weight:500;line-height:1.4;text-align:center;opacity:0;transition:.3s;pointer-events:none}#tip.on{opacity:1;transform:translate(-50%,0)}
+button:focus-visible{outline:3px solid #e2b765;outline-offset:2px}
+@media(max-width:359px){#mark span,#mic span{display:none}}
+@media(prefers-reduced-motion:reduce){#c,#tip{transition:none}}
+
+/* Ինչ է անում այս ֆայլը. նմուշի կոճակների, հուշման և սեղմվող տեղերի տեսքը։ */
