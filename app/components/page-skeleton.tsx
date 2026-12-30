@@ -500,7 +500,6 @@ function Content({ kind, names, signedIn, searching }: { kind: Kind; names: Reco
           <PageHeader showSearch={false} backTo="/" backLabel={<Bone className="h-3.5 w-32 rounded-full" />} title={`Սաղմոս ${kind.psalm}:${kind.verse}`} />
           <div className="reading-column mt-4 grid gap-4">
             <div className="paper-panel grid justify-items-center gap-3 px-5 py-8 shadow-card min-[560px]:px-9 min-[560px]:py-10">
-              <span className="mb-1 text-[0.8125rem] font-bold tracking-[0.04em] text-gold">Սաղմոս {kind.psalm}:{kind.verse}</span>
               <Lines count={3} className="h-5" gap="gap-[16px]" last="w-2/3" center />
             </div>
             <span className="flex min-h-12 items-center justify-center gap-2 rounded-button bg-[linear-gradient(135deg,#e2c27e,#b07d2e)] px-4 text-[0.9375rem] font-bold text-[#2a1708] shadow-card"><BookOpen aria-hidden="true" size={18} /> Կարդալ ամբողջ սաղմոսը</span>
