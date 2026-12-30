@@ -1,4 +1,4 @@
-// 3D պատուհանը «Եկեղեցու կառուցվածքը» էջում. կա՛մ ընտրված եկեղեցին դրսից, կա՛մ մեկ ընդհանուր ներս՝ ծանոթության համար։
+// 3D պատուհանը «Եկեղեցու կառուցվածքը» էջում. կա՛մ ընտրված եկեղեցին դրսից, կա՛մ ներսը (ընդհանուր օրինակը կամ եկեղեցու իրը)։
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Moon, RotateCcw, Sun } from "lucide-react";
 import { canvasButton, FullscreenButton } from "./canvas-tools";
@@ -13,6 +13,8 @@ type Props = {
   church: string;
   /** Ներսն է բացված (այլապես՝ `church`-ը դրսից)։ */
   inside: boolean;
+  /** Ում ներսն է (եկեղեցու id). Չկա՝ ընդհանուր օրինակը։ */
+  room?: string | null;
   parts: { id: string; name: string }[];
   part: string | null;
   onPick: (id: string) => void;
@@ -20,10 +22,12 @@ type Props = {
 };
 const LOOKS: [InsideLook, string][] = [["cutaway", "Վերևից"], ["walk", "Ներսից"]];
 
-export function GuideStage({ church: id, inside, parts, part, onPick, onWhole }: Props) {
+export function GuideStage({ church: id, inside, room = null, parts, part, onPick, onWhole }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const outsideView = useRef<StageHandle>(null), insideView = useRef<StageHandle>(null);
   const church = CHURCH_TYPES.find((item) => item.id === id) ?? CHURCH_TYPES[0];
+  const own = CHURCH_TYPES.find((item) => item.id === room && item.room);
+  const template = own?.room?.model ?? INSIDE_MODEL;
   const [look, setLook] = useState<InsideLook>("cutaway");
   /** Մեկ անգամ բացված տեսքը մնում է, որ հետ գալիս նորից չբեռնվի։ */
   const [opened, setOpened] = useState({ outside: !inside, inside });
@@ -41,11 +45,11 @@ export function GuideStage({ church: id, inside, parts, part, onPick, onWhole }:
   const light = day ? "Տեսնել գիշերը" : "Տեսնել ցերեկը";
 
   const again = () => { if (part) onWhole(); else (inside ? insideView : outsideView).current?.reset(); };
-  const note = inside ? "Ընդհանուր օրինակ՝ ծանոթության համար" : [church.where, church.rebuilt ? "Պարզեցված մոդել, վերակազմված տեսքով" : "Պարզեցված մոդել"].filter(Boolean).join(" · ");
+  const note = inside ? (own ? "Փորձնական մոդել" : "Ընդհանուր օրինակ՝ ծանոթության համար") : [church.where, church.rebuilt ? "Պարզեցված մոդել, վերակազմված տեսքով" : "Պարզեցված մոդել"].filter(Boolean).join(" · ");
   return <div className="guide-stage" ref={root} data-mood={inside || dark === null ? undefined : dark ? "night" : "day"}>
     {opened.outside ? <div className="guide-stage-view" hidden={inside}><TypesStage church={church} part={inside ? null : part} clock={clock} free={free} handle={outsideView} /></div> : null}
-    {opened.inside ? <div className="guide-stage-view" hidden={!inside}><InsideStage template={INSIDE_MODEL} parts={rooms} part={inside ? part : null} look={look} shown={inside} free={free} handle={insideView} onPick={onPick} /></div> : null}
-    <p className="guide-stage-name" data-inside={inside || undefined}><b>{inside ? "Եկեղեցու ներսը" : church.name}</b><span>{note}</span></p>
+    {opened.inside ? <div className="guide-stage-view" hidden={!inside}><InsideStage key={template} template={template} parts={rooms} part={inside ? part : null} look={look} shown={inside} free={free} handle={insideView} onPick={onPick} /></div> : null}
+    <p className="guide-stage-name" data-inside={inside || undefined}><b>{inside ? (own ? `${own.name}՝ ներսը` : "Եկեղեցու ներսը") : church.name}</b><span>{note}</span></p>
     {inside ? <div className="guide-stage-look" role="group" aria-label="Որտեղից նայել">
       {LOOKS.map(([key, label]) => <button key={key} type="button" aria-pressed={look === key} onClick={() => setLook(key)}>{label}</button>)}
     </div> : null}

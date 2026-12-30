@@ -24,6 +24,8 @@ const STAND: Record<string, { far: number; up: number }> = { altar: { far: 8.2, 
 
 /** Ներսի սկզբնական տեսքը (և «Նավ»-ը)՝ նավի մեջտեղից դեպի Ավագ խորան. մուտքի մոտից կողքի պատերն են փակում տեսարանը։ */
 const ENTER: [V3, V3] = [[0, 2.3, 5.2], [0, 3.1, -6]];
+/** Իր ներսն ունեցող եկեղեցիների սկզբնական տեսքը (դահլիճներն ավելի երկար են)։ */
+const ENTER_OWN: Record<string, [V3, V3]> = { etchmiadzin: [[0, 2.3, 6.5], [0, 3.1, -6]], "surb-grigor": [[0, 2.3, 7], [0, 3.1, -6]] };
 
 /** Ամբողջ եկեղեցին վերևից։ Հեռախոսում նայում ենք մի քիչ վերև և հեռվից, որ գմբեթը անվան տակ չմնա։ */
 function wholeFor(model: Parameters<typeof defaultView>[0], host: HTMLElement | null) {
@@ -125,7 +127,7 @@ export function InsideStage({ template, parts, part, look, shown, free, handle, 
       view.select(spot ? spot.id : null);
       if (look === "walk") {
         view.setMode("walk");
-        if (!spot || spot.id === "nave") view.focus(...ENTER); else stop = stroll(view, standAt(spot));
+        if (!spot || spot.id === "nave") view.focus(...(ENTER_OWN[model.id] ?? ENTER)); else stop = stroll(view, standAt(spot));
         return;
       }
       const whole = wholeFor(model, host.current);

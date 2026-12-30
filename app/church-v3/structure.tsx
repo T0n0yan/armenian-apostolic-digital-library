@@ -1,5 +1,5 @@
 // «Եկեղեցու կառուցվածքը» էջը. նախ՝ դրսից կամ ներսից, հետո՝ եկեղեցին (միայն դրսից) և մասը, տակը՝ ընտրվածի նկարագրությունը։
-// Ներսը մեկ ընդհանուր օրինակ է և ոչ մի եկեղեցու անվան տակ չի բացվում (տիրոջ որոշում, 2026-12-25)։
+// Ներսը բացվում է ընդհանուր օրինակով. իր ներսն ունեցող եկեղեցիները՝ «Փորձնական մոդել» նշումով (տիրոջ որոշում, 2026-12-31)։
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { ChevronDown, Church as ChurchIcon, DoorOpen } from "lucide-react";
 import { flushSync } from "react-dom";
@@ -14,14 +14,16 @@ import type { Section } from "./groups";
 import "./structure.css";
 
 type Part = { id: string; name: string };
-type StageProps = { church: string; inside: boolean; parts: Part[]; part: string | null; onPick: (id: string) => void; onWhole: () => void };
-type Church = { id: string; name: string; where?: string; outside: Readonly<Record<string, unknown>> };
+type StageProps = { church: string; inside: boolean; room: string | null; parts: Part[]; part: string | null; onPick: (id: string) => void; onWhole: () => void };
+type Church = { id: string; name: string; where?: string; outside: Readonly<Record<string, unknown>>; room?: { parts: readonly string[] } };
 type Models = { CHURCH_TYPES: readonly Church[]; INSIDE_PARTS: readonly string[] };
 
 /** 3D-ն իր ճյուղում է (feat/church-3d). երբ այն չկա, էջը բացվում է սովորական քարտերով (topics.tsx)։ */
 const openStage = Object.values(import.meta.glob<{ GuideStage: ComponentType<StageProps> }>("../church3d/guide-stage.tsx"))[0];
 const Stage = openStage ? lazy(() => openStage().then((module) => ({ default: module.GuideStage }))) : null;
 const { CHURCH_TYPES: CHURCHES, INSIDE_PARTS } = Object.values(import.meta.glob<Models>("../church3d/types.ts", { eager: true }))[0] ?? { CHURCH_TYPES: [], INSIDE_PARTS: [] };
+/** Եկեղեցիները, որոնց իր ներսը կա։ */
+const ROOMS = CHURCHES.filter((item) => item.room);
 export const hasStructureStage = Boolean(Stage && CHURCHES.length);
 
 /** Առաջին ընտրությունը՝ ինչ ենք նայում, և մեկ տող, որ պարզ լինի՝ ինչու։ */
@@ -38,11 +40,14 @@ export function Structure({ sections, typesText, summary, after }: { sections: S
   const { hash, search, key } = useLocation();
   const [id, setId] = useState(sharedChurch(search) ?? CHURCHES[0].id);
   const [inside, setInside] = useState(false);
+  /** Ում ներսն է բացված (եկեղեցու id). null՝ ընդհանուր օրինակը։ */
+  const [room, setRoom] = useState<string | null>(null);
   /** Ընտրված մասը, կամ null՝ ամբողջ եկեղեցին։ */
   const [part, setPart] = useState<string | null>(null);
   const box = useRef<HTMLDivElement>(null);
   const church = CHURCHES.find((item) => item.id === id) ?? CHURCHES[0];
-  const mine = all.filter((section) => inside ? INSIDE_PARTS.includes(section.id) : section.id in church.outside);
+  const roomParts = ROOMS.find((item) => item.id === room)?.room?.parts ?? INSIDE_PARTS;
+  const mine = all.filter((section) => inside ? roomParts.includes(section.id) : section.id in church.outside);
 
   const mark = (hash: string) => window.history.replaceState(window.history.state, "", hash ? `#${hash}` : window.location.pathname + window.location.search);
   const pick = useCallback((next: string) => { setPart(next); mark(next); }, []);
@@ -56,7 +61,9 @@ export function Structure({ sections, typesText, summary, after }: { sections: S
     if (stays) mark(stays);
   };
   /** Դրսից ↔ ներսից՝ միշտ ամբողջ տեսքից սկսած։ */
-  const turn = (next: boolean) => { if (next !== inside) { setInside(next); whole(); } };
+  const turn = (next: boolean) => { if (next !== inside) { setInside(next); setRoom(null); whole(); } };
+  /** Ներսը՝ ընդհանուր օրինակը (null) կամ եկեղեցու իրը։ */
+  const enterRoom = (next: string | null) => { setInside(true); setRoom(next); whole(); };
   /** Տեսակը ցանկից. բացում ենք նրա եկեղեցին և բարձրանում մոդելին։ */
   const show = (next: Church) => {
     setInside(false);
@@ -69,6 +76,7 @@ export function Structure({ sections, typesText, summary, after }: { sections: S
   const reveal = useCallback((next: string) => {
     const indoors = INSIDE_PARTS.includes(next);
     setInside(indoors);
+    setRoom(null);
     if (!indoors) setId((now) => CHURCHES.find((item) => item.id === now && next in item.outside)?.id ?? CHURCHES.find((item) => next in item.outside)?.id ?? now);
     setPart(next);
   }, []);
@@ -90,9 +98,9 @@ export function Structure({ sections, typesText, summary, after }: { sections: S
   useEffect(() => {
     const root = box.current;
     const onFound = (event: Event) => {
-      const { church: inChurch, part: inPart, inside: inInside } = (event.target as HTMLElement).dataset;
+      const { church: inChurch, part: inPart, inside: inInside, room: inRoom } = (event.target as HTMLElement).dataset;
       flushSync(() => {
-        if (inChurch) { setInside(false); setId(inChurch); setPart(null); } else if (inInside) { setInside(true); setPart(null); } else if (inPart) reveal(inPart);
+        if (inChurch) { setInside(false); setId(inChurch); setPart(null); } else if (inInside || inRoom) { setInside(true); setRoom(inRoom ?? null); setPart(null); } else if (inPart) reveal(inPart);
       });
     };
     root?.addEventListener("beforematch", onFound);
@@ -105,7 +113,7 @@ export function Structure({ sections, typesText, summary, after }: { sections: S
       const row = item.parentElement!;
       row.scrollTo({ left: item.offsetLeft - (row.clientWidth - item.offsetWidth) / 2, behavior: "smooth" });
     }
-  }, [part, id, inside]);
+  }, [part, id, inside, room]);
 
   const chip = (label: string, on: boolean, click: () => void, className?: string) => <button key={label} type="button" className={className} aria-pressed={on} onClick={click}>{label}</button>;
   return <div className="v3-structure" ref={box}>
@@ -114,9 +122,12 @@ export function Structure({ sections, typesText, summary, after }: { sections: S
         <Icon aria-hidden="true" size={22} /><b>{title}</b><span>{text}</span>
       </button>)}
     </div>
-    <div className="v3-show paper-card">{Stage ? <Suspense fallback={null}><Stage church={church.id} inside={inside} parts={mine} part={part} onPick={pick} onWhole={whole} /></Suspense> : null}</div>
+    <div className="v3-show paper-card">{Stage ? <Suspense fallback={null}><Stage church={church.id} inside={inside} room={room} parts={mine} part={part} onPick={pick} onWhole={whole} /></Suspense> : null}</div>
     <div className="v3-picks">
-      {inside ? null : <div className="v3-pick" role="group" aria-label="Եկեղեցիներ">{CHURCHES.map((item) => chip(item.name, item === church, () => enter(item), "pill-link"))}</div>}
+      {inside ? (ROOMS.length ? <div className="v3-pick" role="group" aria-label="Ում ներսը">
+        {chip("Ընդհանուր օրինակ", !room, () => enterRoom(null), "pill-link")}
+        {ROOMS.map((item) => chip(item.name, item.id === room, () => enterRoom(item.id), "pill-link"))}
+      </div> : null) : <div className="v3-pick" role="group" aria-label="Եկեղեցիներ">{CHURCHES.map((item) => chip(item.name, item === church, () => enter(item), "pill-link"))}</div>}
       <nav className="v3-pick" data-small aria-label={inside ? "Ներսի մասերը" : `${church.name}՝ դրսի մասերը`}>
         {chip("Ամբողջը", !part, whole)}
         {mine.map((section) => chip(section.name, section.id === part, () => pick(section.id)))}
@@ -131,15 +142,21 @@ export function Structure({ sections, typesText, summary, after }: { sections: S
             {label ? <h4>{label}</h4> : null}
             <p className="reading-body m-0 text-ink">{text}</p>
           </div>)}
-          <p className="v3-soon">Այս եկեղեցու ներսի մոդելը դեռ պատրաստ չէ։ Եկեղեցու մասերին կարող եք ծանոթանալ ընդհանուր օրինակով՝ <button type="button" onClick={() => turn(true)}>Եկեղեցու ներսը</button></p>
+          {item.room ? <p className="v3-soon">Այս եկեղեցու ներսի մոդելը փորձնական է՝ <button type="button" onClick={() => enterRoom(item.id)}>Տեսնել ներսը</button></p>
+            : <p className="v3-soon">Այս եկեղեցու ներսի մոդելը դեռ պատրաստ չէ։ Եկեղեցու մասերին կարող եք ծանոթանալ ընդհանուր օրինակով՝ <button type="button" onClick={() => turn(true)}>Եկեղեցու ներսը</button></p>}
         </> }} />
       </div>;
     })}
-    <div data-inside="on" {...untilFound(!inside || part !== null)}>
+    <div data-inside="on" {...untilFound(!inside || room !== null || part !== null)}>
       <SectionCard section={{ id: "church-inside", title: "Եկեղեցու ներսը", name: "Եկեղեցու ներսը", body: <p className="reading-body m-0 text-ink">
         Սա որևէ իրական եկեղեցու ներսը չէ, այլ ընդհանուր օրինակ, որ պարզ լինի՝ որն է խորանը, բեմը, նավը կամ գավիթը։ Սեղմեք մասի անունը, և այն կերևա մոդելի վրա՝ իր բացատրությամբ։ Իրական եկեղեցիներում չափերն ու դասավորությունը կարող են տարբեր լինել։
       </p> }} />
     </div>
+    {ROOMS.map((item) => <div key={item.id} data-room={item.id} {...untilFound(!inside || room !== item.id || part !== null)}>
+      <SectionCard section={{ id: `room-${item.id}`, title: `${item.name}՝ ներսը`, name: `${item.name}՝ ներսը`, body: <p className="reading-body m-0 text-ink">
+        Փորձնական մոդել է. չափերը մոտավոր են, որոշ առարկաների տեղը դեռ ճշտված չէ։ Սեղմեք մասի անունը, և այն կերևա մոդելի վրա՝ իր բացատրությամբ։
+      </p> }} />
+    </div>)}
     {all.map((section) => <div key={section.id} data-part={section.id} {...untilFound(section.id !== part)}><SectionCard section={section} /></div>)}
     {types ? <details id="types" className="v3-types paper-card group">
       <summary onClick={onSummaryClick}><span>{types.title}</span><ChevronDown className="disclosure-chevron" aria-hidden="true" size={18} /></summary>

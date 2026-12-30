@@ -10,12 +10,14 @@ export type ChurchType = {
   rebuilt?: boolean;
   /** Դրսից երևացող մասերը (ուղեցույցի բլոկների id-ներ) և նրանց տեղը։ */
   outside: Readonly<Record<string, Spot>>;
+  /** Այս եկեղեցու իր ներսը, եթե կա (փորձնական)՝ ձևանմուշը (templates.ts) և մոդելի վրա երևացող մասերը։ */
+  room?: { model: string; parts: readonly string[] };
 };
 
 /** Դրսի տեսքերը։ Նոր եկեղեցի ավելացնելը՝ մեկ տող այստեղ և մեկ GLB (scripts/church3d)։ */
 export const CHURCH_TYPES: readonly ChurchType[] = [
-  { id: "etchmiadzin", name: "Մայր Տաճար", outside: { dome: [0, 0, 20], belfry: [0, -17.3, 15] } },
-  { id: "narekatsi", name: "Սուրբ Գրիգոր Նարեկացի", where: "Արմավիր", outside: { belfry: [10.1, 0, 9.5] } },
+  { id: "etchmiadzin", name: "Մայր Տաճար", outside: { dome: [0, 0, 20], belfry: [0, -17.3, 15] }, room: { model: "etchmiadzin", parts: ["altar", "bema", "curtain", "dask", "atyan", "nave", "dome"] } },
+  { id: "narekatsi", name: "Սուրբ Գրիգոր Նարեկացի", where: "Արմավիր", outside: { belfry: [10.1, 0, 9.5] }, room: { model: "surb-grigor", parts: ["altar", "bema", "curtain", "nave", "sacristy"] } },
   // Ժամանակավոր թաքցված է (տիրոջ որոշում, 2026-12-26)՝ միանա՞վ է, թե՞ եռանավ, պետք է ճշտել։ Վերադարձնելու համար բացել այս տողը. մոդելը, լամպերը և քարտերը տեղում են։
   // { id: "surb-khach", name: "Սուրբ Խաչ", where: "Ապարան", outside: {} },
   { id: "tsitsernavank", name: "Ծիծեռնավանք", where: "Քաշաթաղ", outside: { belfry: [0, 9.5, 13] } },
@@ -28,10 +30,11 @@ export const CHURCH_TYPES: readonly ChurchType[] = [
 ];
 
 /**
- * Ներսը մեկ ընդհանուր օրինակ է՝ ծանոթության համար, ոչ մի իրական եկեղեցու չի պատկանում (տիրոջ որոշում, 2026-12-25)։
+ * Ընդհանուր ներսը՝ ծանոթության համար, ոչ մի իրական եկեղեցու չի պատկանում (տիրոջ որոշում, 2026-12-25)։
+ * Իր ներսն ունեցող եկեղեցիները՝ `room`, «Փորձնական մոդել» նշումով (տիրոջ որոշում, 2026-12-31)։
  * `INSIDE_MODEL`՝ ձևանմուշը (templates.ts), `INSIDE_PARTS`՝ որ մասերն են երևում։
  */
 export const INSIDE_MODEL = "cross-domed";
 export const INSIDE_PARTS: readonly string[] = ["altar", "bema", "curtain", "dask", "atyan", "nave", "dome", "sacristy", "font", "narthex"];
 
-// Ինչ է անում այս ֆայլը. «Եկեղեցու կառուցվածքը» էջի եկեղեցիները (դրսից) և ընդհանուր ներսը. կարդում են guide-stage.tsx-ը և app/church-v3/structure.tsx-ը։
+// Ինչ է անում այս ֆայլը. «Եկեղեցու կառուցվածքը» էջի եկեղեցիները (դրսից, ոմանք՝ նաև իրենց ներսով) և ընդհանուր ներսը. կարդում են guide-stage.tsx-ը և app/church-v3/structure.tsx-ը։
