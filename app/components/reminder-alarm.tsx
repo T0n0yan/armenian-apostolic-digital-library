@@ -31,7 +31,8 @@ function duckMedia(): Ducked[] {
 function restoreMedia(ducked: Ducked[]) {
   for (const { media, volume, paused } of ducked) {
     media.volume = volume;
-    if (paused) void media.play().catch(() => undefined);
+    // Մինչ զանգը լսվում էր, մարդը կարող էր փակել նվագարկիչը կամ գնալ այլ էջ
+    if (paused && media.isConnected) void media.play().catch(() => undefined);
   }
 }
 

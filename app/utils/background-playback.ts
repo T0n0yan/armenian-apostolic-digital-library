@@ -7,9 +7,12 @@
  *   ձայնի տեղից։ iPhone-ում այդ `<audio>`-ը «բացվում» է մարդու սեղմումով (Safari-ի կանոն)։
  * - Եթե բրաուզերը ինքը կանգնեցրեց ձայնագրությունը թաքնվելու պահին, այն մեկ անգամ նորից միանում է։
  * - Media Session. հեռախոսի ծանուցումում և կողպված էկրանին՝ անուն, նկար, ▶/❚❚, 10 վրկ հետ/առաջ։
+ * - Միաժամանակ մեկ ձայն՝ նույն էջում և կայքի բոլոր ներդիրներում (`single-playback.ts`)։
  * - Telegram-ի ներսում (Mini App) Telegram-ը ինքն է կանգնեցնում ամեն ինչ. այնտեղ սա չի օգնի։
  */
 
+import { cancelPsalmCountdown } from "./psalm-chain";
+import { announcePlayback, claimPlayback, listenOtherTabs, onPlayerGone, pauseAllPlayers } from "./single-playback";
 import { isInPip } from "./video-dock";
 
 let installed = false;
@@ -55,6 +58,28 @@ function setSession(media: HTMLMediaElement) {
   } catch { /* հին բրաուզեր */ }
 }
 
+/** Նվագարկիչը հեռացվեց էջից. նրա ֆոնի ձայնը կանգնում է, և ծանուցման ▶-ը այլևս այն չի միացնում։ */
+function releasePlayer(media: HTMLMediaElement) {
+  if (active === media) active = null;
+  if (handoff?.video === media) { handoff.audio.pause(); handoff = null; }
+  if (shadow?.video === media) { shadow.audio.pause(); shadow = null; }
+}
+
+/** Մեկ այլ ներդիրում միացրին. այստեղ կանգնում է ամեն ինչ, տեսանյութը մնում է լսված տեղում։ */
+function stopForOtherTab() {
+  userPaused = true;
+  finishing = null;
+  shadow = null;
+  if (handoff) {
+    const { video, audio } = handoff;
+    handoff = null;
+    if (audio.currentTime > 0) video.currentTime = audio.currentTime;
+  }
+  silenceSpares();
+  pauseAllPlayers();
+  cancelPsalmCountdown();
+}
+
 /** Հիմա լսվողը՝ ֆոնի ձայնը (եթե կա) կամ էջի նվագարկիչը։ */
 function current() {
   return handoff?.audio ?? active;
@@ -71,7 +96,13 @@ function bindActions() {
     const end = Number.isFinite(media.duration) ? media.duration - 0.5 : Infinity;
     media.currentTime = Math.max(0, Math.min(media.currentTime + delta, end));
   };
-  set("play", () => { userPaused = false; void current()?.play().catch(() => {}); });
+  set("play", () => {
+    const media = current();
+    if (!media) return;
+    userPaused = false;
+    announcePlayback();
+    void media.play().catch(() => {});
+  });
   set("pause", () => { userPaused = true; current()?.pause(); });
   set("seekbackward", (details) => seek(-(details.seekOffset ?? 10)));
   set("seekforward", (details) => seek(details.seekOffset ?? 10));
@@ -185,7 +216,8 @@ function finishHandoff() {
   const stop = () => {
     if (finishing === audio) finishing = null;
     if (handoff) return;
-    video.currentTime = audio.currentTime;
+    // Ձայնը արդեն կանգնել է (մարդը դադար տվեց)՝ տեսանյութի տեղը չփոխել
+    if (!audio.paused) video.currentTime = audio.currentTime;
     // Android-ում ձայնը չի կանգնում, այլ լռում է և մնում ուղեկից (հաջորդ դուրս գալու համար)
     if (isAndroid() && !video.paused) { audio.volume = 0; shadow = { video, audio }; } else audio.pause();
   };
@@ -197,10 +229,14 @@ function finishHandoff() {
   if (!video.paused) { stop(); setSession(video); return; }
   video.addEventListener("playing", stop, { once: true });
   void video.play().then(() => setSession(video)).catch(() => {
-    // Տեսանյութը չմիացավ. ձայնը շարունակում է, ինչպես կար։
     video.removeEventListener("playing", stop);
-    finishing = null;
-    handoff = { video, audio };
+    // Մինչ այդ նորից դուրս եկան. ձայնը արդեն կրկին ֆոնի ձայն է
+    if (handoff?.audio === audio) return;
+    // Տեսանյութը չմիացավ. ձայնն էլ է կանգնում. առաջ կանգնած տեսանյութի հետևում ձայնը շարունակում էր։
+    // ▶-ը կշարունակի լսված տեղից։
+    if (finishing === audio) finishing = null;
+    if (!audio.paused && video.paused) video.currentTime = audio.currentTime;
+    audio.pause();
   });
 }
 
@@ -208,6 +244,8 @@ export function installBackgroundPlayback() {
   if (installed || typeof document === "undefined") return;
   installed = true;
   bindActions();
+  onPlayerGone(releasePlayer);
+  listenOtherTabs(stopForOtherTab);
 
   document.addEventListener("play", (event) => {
     if (!(event.target instanceof HTMLMediaElement)) return;
@@ -219,6 +257,7 @@ export function installBackgroundPlayback() {
     }
     active = event.target;
     userPaused = false;
+    claimPlayback(event.target);
     setSession(event.target);
     if (event.target instanceof HTMLVideoElement && isMobile()) {
       const spare = spareFor(event.target);
