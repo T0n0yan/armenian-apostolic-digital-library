@@ -148,8 +148,7 @@ export function VesselsGallery({ edits }: { edits?: TextEdits }) {
             </button>
           </div>
         ) : null}
-        <p className="vessel-hint pointer-events-none absolute bottom-3 left-3 m-0 max-w-[55%] text-[0.7188rem] leading-snug text-[rgb(243_230_204/70%)]">{id === "burvar" ? "Հպեք բուրվառին՝ կճոճվի" : "Պտտեք մատով, երկու հպումով՝ մոտենում է"}</p>
-        <p className="vessel-tip" aria-hidden="true">Մեկ մատով՝ պտտել, երկուսով՝ մոտեցնել և տեղաշարժել, կրկնակի հպումով՝ մոտենալ հենց այդ տեղին</p>
+        <p key={id === "burvar" ? id : "tip"} className="vessel-tip" aria-hidden="true">{id === "burvar" ? "Հպեք բուրվառին՝ կճոճվի։ " : ""}Մեկ մատով՝ պտտել, երկուսով՝ մոտեցնել և տեղաշարժել, կրկնակի հպումով՝ մոտենալ հենց այդ տեղին</p>
       </div>
 
       {/* Մի քանի մոդել ունեցող առարկայի տարբերակները (մասնատուփ, նշխար, խաչվառ) */}
