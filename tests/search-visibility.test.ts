@@ -39,7 +39,7 @@ test("սաղմոսի համարը մնում է երկար և նկարագրակ
 });
 
 test("եկեղեցու, սպասքի և նյութի քարտը նշում է նկարի չափը, որ WhatsApp-ը մեծ ցույց տա", () => {
-  for (const image of ["/og/churches/gayane-night.jpg?v=1", "/og/vessels/skih2.jpg?v=6", "/og/card/psalms/47/3"]) {
+  for (const image of ["/og/churches/gayane-night.jpg?v=1", "/og/vessels/skih2.jpg?v=6", "/og/places/khor-virap-day.jpg?v=1", "/og/card/psalms/47/3"]) {
     const meta = seoMeta({ title: "Քարտ", description: "Նկարով", path: "/church", image });
     assert.equal(value(meta, "property", "og:image:width"), "1200", image);
     assert.equal(value(meta, "property", "og:image:height"), "630", image);
