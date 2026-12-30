@@ -70,10 +70,14 @@ export async function systemShare(data: ShareData) {
  */
 export async function shareLink(url: string) {
   if (await systemShare({ url })) return "shared" as const;
-  if (await copyText(url)) return "copied" as const;
-  // Ո՛չ կիսվել, ո՛չ պատճենել չստացվեց. հղումը ցույց է տրվում, որ ընթերցողը ինքը պատճենի։
+  return await copyLink(url) ? "copied" as const : "failed" as const;
+}
+
+/** Պատճենում է հղումը։ Եթե չստացվեց, ցույց է տալիս այն, որ ընթերցողը ինքը պատճենի։ */
+export async function copyLink(url: string) {
+  if (await copyText(url)) return true;
   window.prompt("Չհաջողվեց պատճենել։ Պատճենեք հղումը այստեղից.", url);
-  return "failed" as const;
+  return false;
 }
 
 export function useCopied() {
@@ -111,6 +115,12 @@ export function ShareButton({ pageUrl, className, label = false, story = null, e
     if (await shareLink(siteUrl(here ? `${url}${window.location.hash}` : url, exact)) === "copied") markCopied();
   }, [exact, here, markCopied, pageUrl]);
 
+  // Նկարի պատուհանից հղումը միանգամից պատճենվում է (առանց հեռախոսի «Կիսվել» պատուհանի), և նկարը փակվում է։
+  const copy = useCallback(async () => {
+    const url = typeof pageUrl === "function" ? pageUrl() : pageUrl;
+    if (await copyLink(siteUrl(url, exact))) markCopied();
+  }, [exact, markCopied, pageUrl]);
+
   return (
     <>
       {/* Տեքստ ունեցող նյութը միանգամից բացում է նկարը. հղումով կիսվելը՝ նրա միջից։ */}
@@ -120,7 +130,7 @@ export function ShareButton({ pageUrl, className, label = false, story = null, e
       </button>
       {story && editing ? (
         <Suspense fallback={null}>
-          <StoryEditor source={story} onClose={() => setEditing(false)} onLink={() => void share()} />
+          <StoryEditor source={story} onClose={() => setEditing(false)} onLink={() => void copy()} />
         </Suspense>
       ) : null}
     </>

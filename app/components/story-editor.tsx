@@ -607,7 +607,7 @@ export function StoryEditor({ source, onClose, onLink }: { source: StorySource; 
         {notice ? <p className="m-0 text-center text-[0.7812rem] font-semibold text-gold-bright" role="status">{notice}</p> : null}
         <div className="mx-auto flex w-full max-w-[520px] gap-2">
           {primaryAction}
-          <button className="inline-flex min-h-12 min-w-0 flex-1 basis-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-edge bg-subtle px-3 py-1.5 text-center text-[clamp(12.5px,3.6vw,14px)] leading-tight font-bold text-ink" type="button" onClick={() => { onClose(); onLink(); }}><Link2 className="shrink-0" size={17} aria-hidden="true" /> Կիսվել հղումով</button>
+          <button className="inline-flex min-h-12 min-w-0 flex-1 basis-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-edge bg-subtle px-3 py-1.5 text-center text-[clamp(12.5px,3.6vw,14px)] leading-tight font-bold text-ink" type="button" onClick={() => { onLink(); onClose(); }}><Link2 className="shrink-0" size={17} aria-hidden="true" /> Կիսվել հղումով</button>
         </div>
       </footer>
     </div>,

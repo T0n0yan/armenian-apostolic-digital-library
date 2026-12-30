@@ -15,6 +15,8 @@ import {
 } from "../components/telegram-content";
 import { leadingTitleLength, psalmBodyText, skipPsalmLabel, splitClergyByline } from "../utils/material-title";
 import { ShareButton } from "../components/share-button";
+import { VideoShareButton } from "../components/video-share-button";
+import { videoQuestions } from "../utils/video-moments";
 import { ReminderButton } from "../components/reminder-button";
 import { PsalmReadAlong } from "../components/psalm-read-along";
 import { ReadMark, readKindFor } from "../components/read-mark";
@@ -152,6 +154,7 @@ export default function MaterialPage({ loaderData }: Route.ComponentProps) {
   const preacher = (textByline ?? captionByline)?.name;
   const textEnd = textByline?.bodyEnd ?? material.formattedText.text.length;
   const captionEnd = captionByline?.bodyEnd ?? material.formattedCaption.text.length;
+  const questions = isVideo ? videoQuestions(material.formattedText.text.trim() ? material.formattedText.text.slice(0, textEnd) : material.formattedCaption.text.slice(0, captionEnd)) : [];
   // Psalms always read verse by verse, whatever formatting Telegram gave the post (plain text, a
   // caption under the recording, or rich text): the text is laid out by the psalm standard.
   const psalmText = psalmBodyText(material);
@@ -310,12 +313,16 @@ export default function MaterialPage({ loaderData }: Route.ComponentProps) {
           {loaderData.canSave ? (
             <ReminderButton className={actionTile} materialId={material.id} title={material.title} label path={location.pathname} />
           ) : null}
-          <ShareButton
-            className={actionTile}
-            pageUrl={typeof window === "undefined" ? loaderData.canonicalPath : window.location.href}
-            label
-            story={story}
-          />
+          {isVideo ? (
+            <VideoShareButton className={actionTile} path={loaderData.canonicalPath} questions={questions} />
+          ) : (
+            <ShareButton
+              className={actionTile}
+              pageUrl={typeof window === "undefined" ? loaderData.canonicalPath : window.location.href}
+              label
+              story={story}
+            />
+          )}
         </div>
       </article>
       </TimestampSeekContext.Provider>
