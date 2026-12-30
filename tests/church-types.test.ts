@@ -28,6 +28,17 @@ test("Ներսի ցանկի ամեն մասը երևում է ընդհանուր
   for (const part of INSIDE_PARTS) assert.ok(spots.has(INSIDE[part]), part);
 });
 
+test("Իր ներսն ունեցող եկեղեցու ամեն մասը երևում է իր մոդելի վրա", () => {
+  const own = CHURCH_TYPES.filter((church) => church.room);
+  assert.deepEqual(own.map((church) => church.id), ["etchmiadzin", "narekatsi"]);
+  for (const { id, room } of own) {
+    const model = TEMPLATES.find((item) => item.id === room!.model);
+    assert.ok(model, id);
+    const spots = new Set(computeHotspots(model).map((spot) => spot.id));
+    for (const part of room!.parts) assert.ok(spots.has(INSIDE[part]), `${id}: ${part}`);
+  }
+});
+
 test("Դրսի մոդելները թեթևացված են (scripts/church3d/slim.py)", () => {
   for (const church of CHURCH_TYPES) {
     const file = readFileSync(`app/church3d/models/${church.id}.glb`);
