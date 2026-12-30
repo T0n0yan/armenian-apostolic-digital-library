@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createPace } from "../app/vessels3d/pace";
-import { createGovernor, nextLevel, PRESETS, weakGpu, type Level } from "../app/vessels3d/quality";
+import { keptLevel, createGovernor, nextLevel, PRESETS, weakGpu, type Level } from "../app/vessels3d/quality";
 
 test("Թույլ հեռախոսների վիդեոքարտերը ճանաչվում են, հզորներինը՝ ոչ", () => {
   for (const name of ["Mali-G52 MC2", "Mali-G57 MC2", "Mali-T880", "Adreno (TM) 610", "Adreno (TM) 619", "Adreno (TM) 506", "PowerVR Rogue GE8320"]) assert.ok(weakGpu(name), name);
@@ -42,3 +42,10 @@ test("Թույլ հեռախոսում ոլորելիս չի նկարվում, հ
 });
 
 // Ինչ է անում այս ֆայլը. ստուգում է սպասքի 3D-ի որակի ընտրությունը և նկարելու ռիթմը (app/vessels3d/quality.ts, pace.ts)։
+
+test("իջեցված որակը ժամկետանց է լինում, ընդմիշտ չի մնում", () => {
+  assert.deepEqual(keptLevel("0:2000", 1000), { level: 0, until: 2000 });
+  assert.equal(keptLevel("0:2000", 2000), null);
+  assert.equal(keptLevel("0", 1000), null); // հին ձևը
+  assert.equal(keptLevel(null, 1000), null);
+});
