@@ -2,6 +2,8 @@ import { MapPin } from "lucide-react";
 import { Link } from "react-router";
 
 import type { MapPlace } from "../places-map";
+import { Church3dPicture, Church3dTag } from "./church-3d";
+import { placeModel } from "../../data/place-models";
 import { PLACE_KINDS, placeThumbUrl } from "../../utils/places";
 
 export const YEREVAN = "Երևան";
@@ -28,9 +30,10 @@ export function byProvince(places: MapPlace[]) {
 
 /** A place's small picture: its icon, else its cover, else a pin. */
 export function PlaceThumb({ place }: { place: MapPlace }) {
+  const church = placeModel(place.id);
   return (
     <span className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-control bg-[#efe3c8]">
-      {place.icon ? <img className="size-10 object-contain" src={placeThumbUrl(place.icon)} alt="" loading="lazy" decoding="async" /> : place.cover ? <img className="size-full object-cover" src={placeThumbUrl(place.cover)} alt="" loading="lazy" decoding="async" /> : <MapPin aria-hidden="true" size={18} className="text-[#a06d22]" />}
+      {place.icon ? <img className="size-10 object-contain" src={placeThumbUrl(place.icon)} alt="" loading="lazy" decoding="async" /> : place.cover ? <img className="size-full object-cover" src={placeThumbUrl(place.cover)} alt="" loading="lazy" decoding="async" /> : church ? <Church3dPicture church={church} className="size-full" /> : <MapPin aria-hidden="true" size={18} className="text-[#a06d22]" />}
     </span>
   );
 }
@@ -43,10 +46,11 @@ export function ProvincePlaces({ items }: { items: MapPlace[] }) {
         <li key={place.id}>
           <Link className="flex items-center gap-3 rounded-control p-2 text-inherit no-underline hover:bg-subtle" to={`/places/${place.id}`}>
             <PlaceThumb place={place} />
-            <span className="grid min-w-0 gap-0.5">
+            <span className="grid min-w-0 flex-1 gap-0.5">
               <strong className="truncate font-noto text-[0.875rem] text-ink">{place.name}</strong>
               <span className="truncate text-[0.75rem] text-muted">{PLACE_KINDS[place.kind]}{place.region.includes(", ") ? ` · ${place.region.split(", ").slice(1).join(", ")}` : ""}</span>
             </span>
+            {placeModel(place.id) ? <Church3dTag /> : null}
           </Link>
         </li>
       ))}
