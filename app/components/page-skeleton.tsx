@@ -488,7 +488,7 @@ function Content({ kind, names, signedIn, searching }: { kind: Kind; names: Reco
       return (
         <>
           <PageHeader showSearch={false} backTo="/" backLabel={category ? names[category] : <Bone className="h-3.5 w-24 rounded-full" />} title={title} />
-          <div className="mt-3 grid gap-4 min-[560px]:mt-4"><MaterialBody section={kind.section} psalm={kind.psalm} /></div>
+          <div className={`${kind.section === "gospel" ? "reading-column " : ""}mt-3 grid gap-4 min-[560px]:mt-4`}><MaterialBody section={kind.section} psalm={kind.psalm} /></div>
         </>
       );
     }
