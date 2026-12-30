@@ -154,12 +154,15 @@ async function runBrowser(name, browserType) {
     await seekAndResume(largeVideoPage, "video", 0.5);
     evidence.scenarios.push("large-video-play-seek");
 
-    await Promise.all([
-      audioPage.locator("audio").evaluate(async (element) => { await element.play(); }),
-      videoPage.locator("video").evaluate(async (element) => { await element.play(); }),
-    ]);
-    await Promise.all([waitForProgress(audioPage, "audio", 2), waitForProgress(videoPage, "video", 2)]);
-    evidence.scenarios.push("parallel-audio-video");
+    // Միաժամանակ մեկ ձայն՝ նաև ներդիրների միջև (app/utils/single-playback.ts)
+    await audioPage.bringToFront();
+    await audioPage.locator("audio").evaluate(async (element) => { await element.play(); });
+    await waitForProgress(audioPage, "audio", 1);
+    await videoPage.bringToFront();
+    await videoPage.locator("video").evaluate(async (element) => { await element.play(); });
+    await waitForProgress(videoPage, "video", 1);
+    assert.equal(await audioPage.locator("audio").evaluate((element) => element.paused), true, "the other tab must stop");
+    evidence.scenarios.push("one-sound-across-tabs");
 
     assert.equal(evidence.pageErrors.length, 0, `page errors: ${evidence.pageErrors.join(" | ")}`);
     assert.equal(evidence.consoleErrors.length, 0, `console errors: ${evidence.consoleErrors.join(" | ")}`);
