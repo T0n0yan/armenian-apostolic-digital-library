@@ -5,7 +5,7 @@ import { useLocation, useRouteLoaderData } from "react-router";
 
 import { GlossaryTermSheet } from "./glossary-term-sheet";
 import { HighlightSheet, highlightRequest } from "./highlight-sheet";
-import { shareLink } from "./share-button";
+import { copyLink } from "./share-button";
 import { SignInSheet } from "./sign-in-sheet";
 import type { StorySource } from "./story-editor";
 import {
@@ -458,8 +458,7 @@ export function HighlightLayer() {
   };
   const shareStoryLink = async () => {
     if (!story) return;
-    const outcome = await shareLink(`${window.location.origin}${story.path}`);
-    if (outcome === "copied") showToast("Հղումը պատճենվեց");
+    if (await copyLink(`${window.location.origin}${story.path}`)) showToast("Հղումը պատճենվեց");
   };
 
   const listen = () => {
