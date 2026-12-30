@@ -30,7 +30,7 @@
 | Ընդհանուր ուղղումներ. պատուհանների focus (Tab/Esc), մոմի ներածություն, Android ֆոնի ձայն, մուտքի վերստուգում | production | `main` | 2026-12-27, PR #350–#354 |
 | 3D-ի մակարդակ (`data-gfx`՝ full/lite/off, `app/utils/graphics-tier.ts`) | production | `main` | 2026-12-27, PR #355 |
 | Բոլոր էջերի մեկ լայնությունը (1180px, `PageShell`) | production | `main` | 2026-12-27, PR #356 |
-| Տեսանյութի էջի սյունը (`reading-column`) | staging | `fix/video-text-column` | 2026-12-30, պատրաստ է production-ի |
+| Կարդալու էջերի սյունը (`reading-column`) | staging | `fix/video-text-column` | 2026-12-30, պատրաստ է production-ի |
 | Արտաքին հղումների պահակ (`/admin/links`, կիրակնօրյա ստուգում) | production | `main` | 2026-12-21, PR #338 |
 | **Մենյուի կոճակի ջրե ապակին** (ամբողջ կայքը, `app/components/menu-button.tsx`) | production | `main` | 2026-12-27, PR #357 |
 | **Գլխավորի շաբաթվա օրերը** (օրվա տոնը, այսօրը՝ թերթիկ, `app/components/home-week.tsx`) | staging | `feat/home-week` | 2026-12-28, պռոդ՝ տիրոջ խոսքով |
