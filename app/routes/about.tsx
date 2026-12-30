@@ -20,7 +20,7 @@ export default function About() {
     <PageShell>
       <SiteNav />
       <PageHeader showSearch={false} backTo="/" backLabel="Գրադարան" title="Մեր մասին" />
-      <article className="mt-4 grid gap-4">
+      <article className="reading-column mt-4 grid gap-4">
         <section className={panel}>
           <h2 className={heading}>Ինչ է Apostolic.am-ը</h2>
           <p className="m-0">

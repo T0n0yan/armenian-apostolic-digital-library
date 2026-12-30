@@ -134,7 +134,7 @@ export default function Privacy() {
     <PageShell>
       <SiteNav />
       <PageHeader showSearch={false} backTo="/" backLabel="Գրադարան" title="Գաղտնիության քաղաքականություն" />
-      <article className="mt-4 grid gap-4">
+      <article className="reading-column mt-4 grid gap-4">
         <section className={panel}>
           <h2 className={heading}>Ձեր գաղտնիությունը</h2>
           <p className="m-0">

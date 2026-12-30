@@ -36,6 +36,7 @@ import { adoptDockedAudio, dockAudio, takeDockedAudio } from "../utils/audio-doc
 import { cancelPsalmCountdown, getPsalmCountdown, onPsalmAdvance, psalmTitle, stepPsalm, watchPsalmAudio } from "../utils/psalm-chain";
 import { PsalmCountdownRing, usePsalmCountdown } from "./psalm-countdown";
 import { watchVideoPosition } from "../utils/video-position";
+import { momentFromSearch } from "../utils/video-moments";
 
 function durationLabel(seconds: number | null) {
   if (!seconds || seconds < 0) return null;
@@ -247,6 +248,12 @@ function StreamingMedia({ asset, kind, ratio, psalm: psalmProp }: { asset: Mater
     const docked = takeDockedVideo(sources);
     if (docked && docked.time > 0) {
       resume.current = docked;
+      if (element.readyState >= HTMLMediaElement.HAVE_METADATA) resumeAfterSwitch(element);
+    }
+    // Հղումը կոնկրետ պահից է (?t=521)՝ կանգնել այնտեղ. «նվագարկել» սեղմելիս սկսվում է հենց այդտեղից։
+    const moment = momentFromSearch(window.location.search);
+    if (!docked && moment && document.querySelector("video, audio") === element) {
+      resume.current = { time: moment, play: false };
       if (element.readyState >= HTMLMediaElement.HAVE_METADATA) resumeAfterSwitch(element);
     }
     // Վերջին դիտած տեղը պահվում է, և էջը նորից բացելիս շարունակվում է այնտեղից։
