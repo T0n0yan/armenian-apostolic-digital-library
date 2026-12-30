@@ -1,6 +1,7 @@
 // Եկեղեցիների դրսի պատրաստի մոդելները (GLB, scripts/church3d)՝ բեռնել, քարաշարը դնել, մաքրել։
 import { CanvasTexture, Mesh, RepeatWrapping, SRGBColorSpace, type BufferGeometry, type Group, type MeshStandardMaterial, type Object3D } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { inscribe } from "./inscriptions";
 import { drawStone, stoneOf, wrapStone, type StoneKind } from "./stone";
 
 /**
@@ -38,7 +39,7 @@ export function createModels(sharp: number, dress: (material: MeshStandardMateri
     load(id: string, onShare?: (share: number) => void) {
       const old = ready.get(id);
       if (old) return old;
-      const next = loader.loadAsync(URLS[`./models/${id}.glb`], (event) => { if (event.lengthComputable) onShare?.(Math.min(1, event.loaded / event.total)); }).then(({ scene: model }) => {
+      const next = loader.loadAsync(URLS[`./models/${id}.glb`], (event) => { if (event.lengthComputable) onShare?.(Math.min(1, event.loaded / event.total)); }).then(async ({ scene: model }) => {
         model.traverse((node: Object3D) => {
           if (!(node instanceof Mesh)) return;
           const material = node.material as MeshStandardMaterial;
@@ -50,6 +51,8 @@ export function createModels(sharp: number, dress: (material: MeshStandardMateri
           node.castShadow = true;
           node.receiveShadow = true;
         });
+        const words = await inscribe(id, sharp, dress);
+        if (words) model.add(words);
         return model;
       });
       ready.set(id, next);
@@ -57,8 +60,7 @@ export function createModels(sharp: number, dress: (material: MeshStandardMateri
       return next;
     },
     dispose() {
-      for (const item of ready.values()) void item.then((model) => model.traverse((node) => { if (node instanceof Mesh) { node.geometry.dispose(); (node.material as MeshStandardMaterial).dispose(); } })).catch(() => undefined);
-      for (const map of maps.values()) map.dispose();
+      for (const item of ready.values()) void item.then((model) => model.traverse((node) => { if (node instanceof Mesh) { const material = node.material as MeshStandardMaterial; node.geometry.dispose(); material.map?.dispose(); material.dispose(); } })).catch(() => undefined);
     },
   };
 }
