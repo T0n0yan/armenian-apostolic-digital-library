@@ -118,7 +118,7 @@ export function seoMeta({ title, description, path, canonicalPath = path, image,
     { property: "og:url", content: url },
     { property: "og:image", content: picture },
     // Նկարված քարտերը 1200×630 JPEG են. չափը նշված լինելիս WhatsApp-ը դրանք մեծ է ցույց տալիս, առանց դրա՝ փոքր քառակուսի։
-    ...(/\/og\/(?:card|vessels|churches)\//u.test(picture) ? [
+    ...(/\/og\/(?:card|vessels|churches|places)\//u.test(picture) ? [
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
       { property: "og:image:type", content: "image/jpeg" },

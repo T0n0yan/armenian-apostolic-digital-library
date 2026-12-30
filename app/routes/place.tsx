@@ -16,11 +16,12 @@ import { usePlaceVisits } from "../utils/place-visits";
 import { ShareButton } from "../components/share-button";
 import { SiteNav } from "../components/site-nav";
 import { getPlace, placePhotoSizes } from "../data/places.server";
-import { ACTIVE_LABELS, directionLinks, PLACE_KINDS, placeHasContent, placeLocality, placeMediaUrl, placeThumbUrl } from "../utils/places";
+import { placeMeta } from "../utils/place-meta";
+import { placeLink } from "../utils/place-share";
+import { ACTIVE_LABELS, directionLinks, PLACE_KINDS, placeHasContent, placeMediaUrl, placeThumbUrl } from "../utils/places";
 import { MAP_ATTRIBUTION } from "../utils/map-style";
 import { readAccess } from "../utils/place-answers";
 import { formatClergy } from "../utils/clergy-titles";
-import { absoluteUrl, breadcrumbJsonLd, describe, pageTitle, seoMeta } from "../utils/seo";
 
 export const links: Route.LinksFunction = () => [{ rel: "stylesheet", href: mapCss }];
 
@@ -32,56 +33,8 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   return { place, photoSizes, origin: new URL(request.url).origin };
 }
 
-export function meta({ loaderData }: Route.MetaArgs) {
-  if (!loaderData) return [{ title: "Սրբավայր — Apostolic.am" }];
-  const { place, origin, photoSizes } = loaderData;
-  const cover = place.photos[0];
-  // Հղման նախադիտումը՝ եկեղեցու առաջին նկարը, JPEG (WhatsApp-ը WebP-ն միշտ ցույց չի տալիս)։
-  const coverSize = cover ? photoSizes[cover] : undefined;
-  const kind = PLACE_KINDS[place.kind];
-  const locality = placeLocality(place.region);
-  // Նույն անունով շատ եկեղեցիներ կան («Սուրբ Աստվածածին»). բնակավայրը վերնագրում դրանք տարբերում է։
-  const name = locality && !place.name.includes(locality) ? `${place.name}, ${locality}` : place.name;
-  const where = place.region ? `${place.region}, Հայաստան` : "Հայաստան";
-  // «Սուրբ Աստվածածին եկեղեցի՝ եկեղեցի» չգրելու համար տեսակը դրվում է միայն երբ անվան մեջ չկա։
-  const kindWord = kind.toLocaleLowerCase("hy");
-  const fallback = `${place.name}${place.name.toLocaleLowerCase("hy").includes(kindWord) ? "" : `՝ ${kindWord}`} (${where})։ Տեղը քարտեզի վրա և ճանապարհը։`;
-  const description = describe(place.description, fallback);
-  const path = `/places/${place.id}`;
-  const tags = seoMeta({
-    title: pageTitle(name, "Սրբավայրեր"),
-    // Շատ կարճ պատմության («Պահպանվել են ավերակները։») առջև դրվում է անունն ու տեղը, որ նկարագրությունները չկրկնվեն։
-    description: description.length < 70 && description !== fallback ? `${place.name}, ${where}։ ${description}` : description,
-    path,
-    origin,
-    index: placeHasContent(place),
-    ...(cover ? { image: `${origin}${placeThumbUrl(cover, 1200)}&f=jpg` } : {}),
-    jsonLd: [
-      {
-        "@context": "https://schema.org",
-        "@type": place.kind === "church" ? "Church" : "PlaceOfWorship",
-        name: place.name,
-        url: absoluteUrl(path),
-        ...(place.description.trim() ? { description } : {}),
-        ...(place.photos.length ? { image: place.photos.slice(0, 5).map((key) => absoluteUrl(placeMediaUrl(key))) } : {}),
-        geo: { "@type": "GeoCoordinates", latitude: place.latitude, longitude: place.longitude },
-        address: { "@type": "PostalAddress", addressCountry: "AM", ...(place.region ? { addressRegion: place.region.split(",")[0].trim() } : {}), ...(locality ? { addressLocality: locality } : {}) },
-        hasMap: `https://www.google.com/maps/search/?api=1&query=${place.latitude},${place.longitude}`,
-      },
-      breadcrumbJsonLd([{ name: "Գլխավոր", path: "/" }, { name: "Սրբավայրեր", path: "/places" }, { name: place.name, path }]),
-    ],
-  });
-  if (!cover) return tags;
-  const width = coverSize ? Math.min(1200, coverSize.width) : 0;
-  return [
-    ...tags,
-    { property: "og:image:type", content: "image/jpeg" },
-    { property: "og:image:alt", content: place.name },
-    ...(coverSize && width ? [
-      { property: "og:image:width", content: String(width) },
-      { property: "og:image:height", content: String(Math.round((coverSize.height * width) / coverSize.width)) },
-    ] : []),
-  ];
+export function meta({ loaderData, location }: Route.MetaArgs) {
+  return loaderData ? placeMeta(loaderData, location.search) : [{ title: "Սրբավայր — Apostolic.am" }];
 }
 
 /** A YouTube link as an embeddable address (privacy-enhanced), or null for anything else. */
@@ -123,7 +76,7 @@ export default function PlacePage({ loaderData }: Route.ComponentProps) {
     <PageShell>
       <SiteNav />
       <PageHeader backTo="/places" backLabel="Սրբավայրեր" title={place.name}
-        action={<ShareButton pageUrl={`/places/${place.id}`} className="grid size-10 cursor-pointer place-items-center rounded-full border border-edge bg-subtle text-gold-bright transition-colors hover:text-ink" />} />
+        action={<ShareButton exact pageUrl={() => placeLink(place.id)} className="grid size-10 cursor-pointer place-items-center rounded-full border border-edge bg-subtle text-gold-bright transition-colors hover:text-ink" />} />
       <p className="mt-1 mb-4 text-center text-[0.8125rem] text-muted">{PLACE_KINDS[place.kind]}{ACTIVE_LABELS[place.active] ? ` · ${ACTIVE_LABELS[place.active]}` : ""}{place.region ? ` · ${place.region}` : ""}</p>
       {place.verified ? (
         // Checked by the clergy: a gold seal under the title, instead of the «⚑ Ճշտել» note.
