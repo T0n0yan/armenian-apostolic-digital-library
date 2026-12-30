@@ -1,6 +1,6 @@
 /**
- * Draws the link-preview cards (app/utils/og-card-layout.ts) of psalms, their verses, prayers and
- * Bible questions, and keeps them in the environment's R2 bucket under og/v1/<path>.jpg, where
+ * Draws the link-preview cards (app/utils/og-card-layout.ts) of psalms, their verses, prayers,
+ * Bible questions and places without a photo (place-cards/map-card.ts), and keeps them in the environment's R2 bucket under og/v1/<path>.jpg, where
  * /og/card/<path> serves them. Only new or edited materials are drawn again (og/v1/manifest.json).
  * A Worker request may not use the ~1 s of CPU a card takes, so GitHub Actions draws them
  * (.github/workflows/og-cards.yml).
@@ -17,9 +17,11 @@ import { Resvg, initWasm } from "@resvg/resvg-wasm";
 import jpeg from "jpeg-js";
 import satori from "satori";
 
+import type { PlaceSpot } from "../app/data/og-place-cards.server";
 import { OG_CARD_HEIGHT, OG_CARD_LAYOUT, OG_CARD_WIDTH, ogCardElement, type OgInitial } from "../app/utils/og-card-layout";
+import { mapCardElement } from "./place-cards/map-card";
 
-type Card = { path: string; version: string; section: string; label: string; subtitle?: string; text: string; byline?: string; image?: string; plain?: boolean };
+type Card = { path: string; version: string; section: string; label: string; subtitle?: string; text: string; byline?: string; image?: string; plain?: boolean; spot?: PlaceSpot & { night: boolean } };
 
 const site = (process.env.OG_SITE ?? "").replace(/\/+$/u, "");
 const bucket = process.env.OG_BUCKET ?? "";
@@ -63,7 +65,8 @@ const started = Date.now();
 
 async function listCards() {
   const cards: Card[] = [];
-  for (const section of ["psalms", "pray", "saints", "gospel", "daily", "questions"]) {
+  let spots: PlaceSpot[] = [];
+  for (const section of ["psalms", "pray", "saints", "gospel", "daily", "questions", "places"]) {
     let cursor: string | null = null;
     for (;;) {
       const url = new URL(`${site}/api/og-cards`);
@@ -78,13 +81,14 @@ async function listCards() {
         process.exit(0);
       }
       if (!response.ok) throw new Error(`${url.pathname}?section=${section}: ${response.status}`);
-      const page = await response.json() as { cards: Card[]; next: string | null };
+      const page = await response.json() as { cards: Card[]; next: string | null; spots?: PlaceSpot[] };
       cards.push(...page.cards);
+      spots = page.spots ?? spots;
       cursor = page.next;
       if (!cursor) break;
     }
   }
-  return cards;
+  return { cards, spots };
 }
 
 await initWasm(readFileSync("node_modules/@resvg/resvg-wasm/index_bg.wasm"));
@@ -112,9 +116,10 @@ const birdInitial: OgInitial = (letter) => {
   return { src: `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`, ratio: Number(width) / Number(height) };
 };
 
-async function draw(card: Card) {
+async function draw(card: Card, spots: PlaceSpot[]) {
   const initial = card.path.startsWith("/pray/") ? birdInitial : undefined;
-  const svg = await satori(ogCardElement({ ...card, imageSrc: await picture(card.image), initial }) as never, { width: OG_CARD_WIDTH, height: OG_CARD_HEIGHT, fonts });
+  const element = card.spot ? mapCardElement({ ...card.spot, name: card.label, region: card.text }, spots) : ogCardElement({ ...card, imageSrc: await picture(card.image), initial });
+  const svg = await satori(element as never, { width: OG_CARD_WIDTH, height: OG_CARD_HEIGHT, fonts });
   const image = new Resvg(svg, { fitTo: { mode: "width", value: OG_CARD_WIDTH } }).render();
   return jpeg.encode({ data: Buffer.from(image.pixels), width: image.width, height: image.height }, 88).data;
 }
@@ -126,7 +131,7 @@ if (version && !force && manifest.__version === version) {
   console.log("nothing changed since the last run");
   process.exit(0);
 }
-const cards = await listCards();
+const { cards, spots } = await listCards();
 const stamp = (card: Card) => `${OG_CARD_LAYOUT}:${card.version}:${card.label.length}:${card.subtitle?.length ?? 0}:${card.text.length}:${card.byline ?? ""}:${card.image ? 1 : 0}`;
 const pending = cards.filter((card) => force || manifest[card.path] !== stamp(card));
 console.log(`${cards.length} cards, ${pending.length} to draw`);
@@ -136,7 +141,7 @@ const queue = [...pending];
 await Promise.all(Array.from({ length: 4 }, async () => {
   for (let card = queue.shift(); card; card = queue.shift()) {
     const file = join(work, `${card.path.replace(/[^a-z0-9]+/gu, "-")}.jpg`);
-    writeFileSync(file, await draw(card));
+    writeFileSync(file, await draw(card, spots));
     await wrangler(["r2", "object", "put", objectName(`og/v1${card.path}.jpg`), "--file", file, "--content-type", "image/jpeg", "--cache-control", "public, max-age=86400", "--remote"]);
     manifest[card.path] = stamp(card);
     done += 1;
@@ -146,3 +151,5 @@ await Promise.all(Array.from({ length: 4 }, async () => {
 if (version) manifest.__version = version;
 if (pending.length || version) await saveManifest(manifest);
 console.log(`drew ${done} cards`);
+
+// Ինչ է անում այս ֆայլը. նկարում է փոխված հղման քարտերը և դնում R2-ում. աշխատեցնում են og-cards.yml-ը և cloud-sync.yml-ը։
