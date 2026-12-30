@@ -4,7 +4,7 @@ import CARDS from "../data/place-cards.json";
 import { cardImage } from "./seo";
 
 /** Քարտերը նորից նկարելուց հետո մեծացնել, որ Telegram-ը և WhatsApp-ը վերցնեն նոր նկարը։ */
-const VERSION = 1;
+const VERSION = 2;
 /** Ինչի համար է նկարվել քարտը. `photo` չկա՝ քարտին 3D մոդելն է։ */
 type Card = { name: string; region: string; photo?: string };
 const cards: Record<string, Card | undefined> = CARDS;
