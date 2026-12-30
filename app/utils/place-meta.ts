@@ -1,11 +1,13 @@
-import type { Place } from "../data/places.server";
+import type { Place } from "../data/places/rows.server";
 import { PLACE_KINDS, placeHasContent, placeLocality, placeMediaUrl, placeThumbUrl } from "./places";
+import { placeCard } from "./place-share";
 import { absoluteUrl, breadcrumbJsonLd, describe, pageTitle, seoMeta } from "./seo";
 
 type Sizes = Record<string, { width: number; height: number } | undefined>;
 
 /** Սրբավայրի էջի վերնագիրը, նկարագրությունը և հղման նախադիտումը։ */
-export function placeMeta({ place, origin, photoSizes }: { place: Place; origin: string; photoSizes: Sizes }) {
+export function placeMeta({ place, origin, photoSizes }: { place: Place; origin: string; photoSizes: Sizes }, search = "") {
+  const card = placeCard(place, search, origin);
   const cover = place.photos[0];
   // Հղման նախադիտումը՝ եկեղեցու առաջին նկարը, JPEG (WhatsApp-ը WebP-ն միշտ ցույց չի տալիս)։
   const coverSize = cover ? photoSizes[cover] : undefined;
@@ -23,10 +25,11 @@ export function placeMeta({ place, origin, photoSizes }: { place: Place; origin:
     title: pageTitle(name, "Սրբավայրեր"),
     // Շատ կարճ պատմության («Պահպանվել են ավերակները։») առջև դրվում է անունն ու տեղը, որ նկարագրությունները չկրկնվեն։
     description: description.length < 70 && description !== fallback ? `${place.name}, ${where}։ ${description}` : description,
-    path,
+    path: card?.path ?? path,
+    canonicalPath: path,
     origin,
     index: placeHasContent(place),
-    ...(cover ? { image: `${origin}${placeThumbUrl(cover, 1200)}&f=jpg` } : {}),
+    ...(card ? { image: card.image } : cover ? { image: `${origin}${placeThumbUrl(cover, 1200)}&f=jpg` } : {}),
     jsonLd: [
       {
         "@context": "https://schema.org",
@@ -42,6 +45,7 @@ export function placeMeta({ place, origin, photoSizes }: { place: Place; origin:
       breadcrumbJsonLd([{ name: "Գլխավոր", path: "/" }, { name: "Սրբավայրեր", path: "/places" }, { name: place.name, path }]),
     ],
   });
+  if (card) return [...tags, { property: "og:image:alt", content: place.name }];
   if (!cover) return tags;
   const width = coverSize ? Math.min(1200, coverSize.width) : 0;
   return [

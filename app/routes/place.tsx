@@ -17,6 +17,7 @@ import { ShareButton } from "../components/share-button";
 import { SiteNav } from "../components/site-nav";
 import { getPlace, placePhotoSizes } from "../data/places.server";
 import { placeMeta } from "../utils/place-meta";
+import { placeLink } from "../utils/place-share";
 import { ACTIVE_LABELS, directionLinks, PLACE_KINDS, placeHasContent, placeMediaUrl, placeThumbUrl } from "../utils/places";
 import { MAP_ATTRIBUTION } from "../utils/map-style";
 import { readAccess } from "../utils/place-answers";
@@ -32,8 +33,8 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   return { place, photoSizes, origin: new URL(request.url).origin };
 }
 
-export function meta({ loaderData }: Route.MetaArgs) {
-  return loaderData ? placeMeta(loaderData) : [{ title: "Սրբավայր — Apostolic.am" }];
+export function meta({ loaderData, location }: Route.MetaArgs) {
+  return loaderData ? placeMeta(loaderData, location.search) : [{ title: "Սրբավայր — Apostolic.am" }];
 }
 
 /** A YouTube link as an embeddable address (privacy-enhanced), or null for anything else. */
@@ -75,7 +76,7 @@ export default function PlacePage({ loaderData }: Route.ComponentProps) {
     <PageShell>
       <SiteNav />
       <PageHeader backTo="/places" backLabel="Սրբավայրեր" title={place.name}
-        action={<ShareButton pageUrl={`/places/${place.id}`} className="grid size-10 cursor-pointer place-items-center rounded-full border border-edge bg-subtle text-gold-bright transition-colors hover:text-ink" />} />
+        action={<ShareButton exact pageUrl={() => placeLink(place.id)} className="grid size-10 cursor-pointer place-items-center rounded-full border border-edge bg-subtle text-gold-bright transition-colors hover:text-ink" />} />
       <p className="mt-1 mb-4 text-center text-[0.8125rem] text-muted">{PLACE_KINDS[place.kind]}{ACTIVE_LABELS[place.active] ? ` · ${ACTIVE_LABELS[place.active]}` : ""}{place.region ? ` · ${place.region}` : ""}</p>
       {place.verified ? (
         // Checked by the clergy: a gold seal under the title, instead of the «⚑ Ճշտել» note.

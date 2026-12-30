@@ -1,0 +1,84 @@
+{
+  "ejmiatsni-mayr-tachar": {
+    "name": "Էջմիածնի Մայր տաճար",
+    "region": "Արմավիրի մարզ, Վաղարշապատ"
+  },
+  "ekeghetsi-surb-astvatsatsin-sardarapat": {
+    "name": "Սուրբ Աստվածածին եկեղեցի",
+    "region": "Արմավիրի մարզ, Սարդարապատ",
+    "photo": "places/ekeghetsi-surb-astvatsatsin-sardarapat/photo-mw6sgydl610011.webp"
+  },
+  "gndevank": {
+    "name": "Գնդեվանքի Սուրբ Ստեփանոս եկեղեցի",
+    "region": "Վայոց ձորի մարզ, Գնդեվազ, Արփա գետի ձախ ափ",
+    "photo": "places/gndevank/photo-mw14zs8ze9f415.webp"
+  },
+  "khor-virap": {
+    "name": "Խոր Վիրապ",
+    "region": "Արարատի մարզ, Լուսառատ",
+    "photo": "places/khor-virap/photo-mwgry5ol370e28.webp"
+  },
+  "khoranashat-vank": {
+    "name": "Խորանաշատ վանք",
+    "region": "Տավուշի մարզ, Չինարի",
+    "photo": "places/khoranashat-vank/photo-mwar5bnpdf4797.webp"
+  },
+  "surb-errordutyun-ekeghetsi": {
+    "name": "Սուրբ Երրորդություն եկեղեցի",
+    "region": "Երևան, Արգավանդ",
+    "photo": "places/surb-errordutyun-ekeghetsi/photo-mx25gyef1035b3.webp"
+  },
+  "surb-gayane-ekeghetsi": {
+    "name": "Սուրբ Գայանե եկեղեցի",
+    "region": "Արմավիրի մարզ, Վաղարշապատ"
+  },
+  "surb-ghazar": {
+    "name": "Սուրբ Ղազար եկեղեցի",
+    "region": "Արմավիրի մարզ, Մեծամոր",
+    "photo": "places/surb-ghazar/photo-mwb7lvspad1bb3.webp"
+  },
+  "surb-grigor-lusavorich-ekeghetsi": {
+    "name": "Սուրբ Գրիգոր Լուսավորիչ եկեղեցի",
+    "region": "Երևան"
+  },
+  "surb-grigor-narekatsi-ekeghetsi-2": {
+    "name": "Սուրբ Գրիգոր Նարեկացի Առաջնորդանիստ եկեղեցի",
+    "region": "Արմավիրի մարզ, Արմավիր"
+  },
+  "surb-hovhannes-ekeghetsi-arinj": {
+    "name": "Սուրբ Հովհաննես եկեղեցի",
+    "region": "Կոտայքի մարզ, Առինջ",
+    "photo": "places/surb-hovhannes-ekeghetsi-arinj/photo-mwko8gqg875a33.webp"
+  },
+  "surb-hovhannes-mkrtich-ekeghetsi": {
+    "name": "Սուրբ Հովհաննես Մկրտիչ եկեղեցի",
+    "region": "Կոտայքի մարզ, Աբովյան",
+    "photo": "places/surb-hovhannes-mkrtich-ekeghetsi/photo-mwknjmhb064fd6.webp"
+  },
+  "surb-hripsime-ekeghetsi": {
+    "name": "Սուրբ Հռիփսիմե եկեղեցի",
+    "region": "Արմավիրի մարզ, Վաղարշապատ"
+  },
+  "surb-katoghike-ekeghetsi": {
+    "name": "Սուրբ Աննա և Սուրբ Կաթողիկե եկեղեցի",
+    "region": "Երևան",
+    "photo": "places/surb-katoghike-ekeghetsi/photo-mx6s5b7n821a0f.webp"
+  },
+  "surb-sargis-ekeghetsi": {
+    "name": "Սուրբ Սարգիս եկեղեցի",
+    "region": "Երևան",
+    "photo": "places/surb-sargis-ekeghetsi/photo-mx6rlaon267e22.webp"
+  },
+  "surb-yovhannes-ekeghetsi": {
+    "name": "Սուրբ Յովհաննես եկեղեցի",
+    "region": "Արագածոտնի մարզ, Մաստարա"
+  },
+  "tegher": {
+    "name": "Տեղերի վանք",
+    "region": "Արագածոտնի մարզ, Տեղեր"
+  },
+  "zvartnots-tachar": {
+    "name": "Զվարթնոց տաճար",
+    "region": "Արմավիրի մարզ, Ոսկեհատ"
+  }
+}

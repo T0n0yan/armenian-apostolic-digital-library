@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router";
 
 import { directionLinks, PLACE_KINDS, placeThumbUrl } from "../../utils/places";
 import { useSignedIn } from "../../utils/use-signed-in";
+import { placeLink } from "../../utils/place-share";
 import { ShareButton } from "../share-button";
 import { SignInSheet } from "../sign-in-sheet";
 import type { MapPlace } from "./view";
@@ -36,7 +37,7 @@ export function PlaceCard({ place, onClose, visited, onToggleVisit, closing }: {
             <Navigation aria-hidden="true" size={13} /> {link.label.replace(" Maps", "")}
           </a>
         ))}
-        <ShareButton pageUrl={`/places/${place.id}`} className="inline-flex min-h-9 shrink-0 items-center justify-center rounded-control border border-edge bg-subtle px-2.5 text-gold-bright" />
+        <ShareButton exact pageUrl={() => placeLink(place.id)} className="inline-flex min-h-9 shrink-0 items-center justify-center rounded-control border border-edge bg-subtle px-2.5 text-gold-bright" />
       </div>
     </div>
   );
