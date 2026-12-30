@@ -86,6 +86,7 @@ Main-ից, միայն իր ֆայլերով + `claude/epic-dirac-eps7ml`-ի «ս
 
 ## Արված
 
+- 2026-12-30 — Տեսանյութի էջում քարոզչի անունը վերնագրի տակ է, հարցերը մնում են քարտում (production, `feat/sermon-byline`)
 - 2026-12-27 — Production. Կարգեր և վարքեր, Պատարագամատույց, Սպասք 3D, 3D եկեղեցիներ, մենյու, տառաչափ (PR #348–#361)
 - 2026-12-21 — Արտաքին հղումների պահակ (production, [PR #338](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/338)). ամեն կիրակի ստուգում է նյութերի և սրբավայրերի արտաքին կայքերը (վերահղում ուրիշ կայք, ժամկետանց դոմեն, վաճառվող/անպատշաճ էջ, չհաստատված նոր կայք), `/admin/links`, նամակ տիրոջը և թիմի խմբին։ Հետո՝ վերնագիր, «Մաքուր է», «Նայել», մեկ սեղմումով հաստատում ([PR #342](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/342))։ Migrations 0124, 0126։
 - 2026-12-21 — Հեռախոսի քեշ (production, [PR #337](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/337)). բացված էջը պահվում է հեռախոսում, թարմանում է միայն փոխվածը (`/api/offline-changes`), «Ինտերնետը բացակայում է» էջը հանված է։

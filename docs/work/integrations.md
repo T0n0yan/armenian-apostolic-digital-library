@@ -14,6 +14,7 @@
 9. **AI ռոբոտներ, տիրոջ որոշում (2026-11-29). թույլ տալ ընտրովի, Gemini-ին՝ նույնպես։** Cloudflare-ի «Block AI bots»-ը հիմա robots.txt-ում արգելում է բոլորին։ Թույլ տալ (պատասխանում և հղում են տալիս)՝ `Google-Extended` (Gemini), `OAI-SearchBot`, `ChatGPT-User`, `PerplexityBot`, `Claude-SearchBot`, `Claude-User`։ Արգելված թողնել (միայն ուսուցման համար են հավաքում)՝ `GPTBot`, `ClaudeBot`, `CCBot`, `Bytespider`, `meta-externalagent`, `Applebot-Extended`, `Amazonbot`, `cohere-ai` և այլն։ Տերը փոխում է ինքը Cloudflare dashboard-ում (apostolic.am → AI Crawl Control → Crawlers, ամեն մեկի համար Allow/Block)։ Հետո ստուգել `https://apostolic.am/robots.txt`-ը։ Կոդ չի պահանջվում։
 
 ## Արված
+- 2026-12-30 — Google-ի արդյունքում գլխավոր էջի նկարը՝ աղունիկը (`primaryImageOfPage`, `public/dove-1200.jpg`)։ 2027-01-ի վերջին ստուգել Google-ում «apostolic am». եթե հին նկարն է, արգելել այն Google-ի համար — [#372](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/372)
 - 2026-12-13 — IndexNow. նոր էջերը ավտոմատ Bing/Yandex-ին (`scripts/indexnow.ts`, `indexnow.yml`, պռոդի Deploy-ից և Cloud sync-ից հետո) — [#275](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/275)
 - 2026-12-13 — Google Search Console. apostolic.am-ը և sitemap-ը ավելացված են (տերը)։
 - 2026-10-23 — Բոտը գլխավոր խմբում ադմին է (Pin messages, Allow Groups-ը հետո անջատված)։ Ողջույնը նկարով և կոճակներով («Բացել Telegram-ում», «Բացել բրաուզերում», «Կապ մեզ հետ») հրապարակվեց և ամրացվեց առանց ծանուցման. տեքստը խմբագրվում է /admin → «Ողջույն խմբում» (`site_settings.group_welcome`) ([#36](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/36), [#39](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/39))։ Խմբի նկարագրությունը թարմացված է։
@@ -21,7 +22,6 @@
 - 2026-10-23 — Սփորթ բոտով՝ /support, /contact → փակ Support խումբ (թեմաներ՝ Տեխնիկական 2, Հարցեր և առաջարկներ 7), ադմինի Reply-ը → օգտատիրոջը. staging-ում ստուգեց տերը ([#26](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/26))։
 - 2026-10-23 — BotFather՝ «Գրադարան» menu button և Main Mini App → https://apostolic.am։
 - 2026-10-23 — Support խումբը ստեղծված է (տերը)՝ Topics միացված, երկու բոտն էլ ադմին են (Delete messages, Manage topics)։
-- 2026-10-23 — BotFather `/setdomain`՝ staging բոտ → staging.apostolic.am, @armenian_apostolic_church_bot → apostolic.am. Telegram-ով մուտքը աշխատում է երկու կայքում էլ։
 
 ## Կարևոր մյուսների համար
 - 2026-12-13 — IndexNow-ի բանալին՝ `public/b2abc6515003d829feade99dabf0c584.txt` (գաղտնի չէ)։ Այն մի ջնջեք և մի վերանվանեք, այլապես Bing/Yandex-ը կմերժեն։

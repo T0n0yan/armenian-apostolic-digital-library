@@ -87,6 +87,8 @@ def main():
     # Browser and home-screen icons: parchment tile, bird slightly larger (no circle crop).
     icon = compose(dove, 512, "parchment", 0.84, False)
     icon.save(PUBLIC / "icon-512.png", optimize=True)
+    # Գլխավոր էջի հիմնական նկարը Google-ի համար (primaryImageOfPage)՝ քառակուսի, առանց գրության։
+    compose(dove, 1200, "parchment", 0.84, False).convert("RGB").save(PUBLIC / "dove-1200.jpg", quality=90, optimize=True)
     icon.resize((192, 192), Image.LANCZOS).save(PUBLIC / "icon-192.png", optimize=True)
     icon.resize((180, 180), Image.LANCZOS).convert("RGB").save(PUBLIC / "apple-touch-icon.png", optimize=True)
     # Favicon՝ աղունիկը մագաղաթե կլորացված սալիկի վրա (տիրոջ ընտրություն 2026-11-26). թափանցիկ ֆոնի վրա
@@ -124,3 +126,5 @@ def main():
 
 
 main()
+
+# Ինչ է անում այս ֆայլը. ոսկե աղունիկի աղբյուրից սարքում է կայքի պատկերակները, բոտի նկարները և Google-ի նկարը. աշխատեցվում է ձեռքով։

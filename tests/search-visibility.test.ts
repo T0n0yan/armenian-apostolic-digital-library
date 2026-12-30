@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import test from "node:test";
-import { cardImage, materialSeoTitle, seoMeta } from "../app/utils/seo";
+import { cardImage, homePageJsonLd, materialSeoTitle, seoMeta } from "../app/utils/seo";
 
 function value(meta: ReturnType<typeof seoMeta>, key: "name" | "property" | "rel", name: string) {
   const item = meta.find((entry) => key in entry && (entry as Record<string, unknown>)[key] === name);
@@ -43,6 +44,11 @@ test("եկեղեցու, սպասքի և նյութի քարտը նշում է ն
     assert.equal(value(meta, "property", "og:image:width"), "1200", image);
     assert.equal(value(meta, "property", "og:image:height"), "630", image);
   }
+});
+
+test("գլխավոր էջի հիմնական նկարը (Google) կա public-ում", () => {
+  const { pathname } = new URL(homePageJsonLd.primaryImageOfPage.url);
+  assert.ok(existsSync(new URL(`../public${pathname}`, import.meta.url)), pathname);
 });
 
 // Ինչ է անում այս ֆայլը. ստուգում է որոնիչների և հղման քարտի տվյալները (app/utils/seo.ts)։
