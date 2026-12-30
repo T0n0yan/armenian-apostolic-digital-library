@@ -76,7 +76,7 @@ export default function PlacePage({ loaderData }: Route.ComponentProps) {
     <PageShell>
       <SiteNav />
       <PageHeader backTo="/places" backLabel="Սրբավայրեր" title={place.name}
-        action={<ShareButton exact pageUrl={() => placeLink(place.id)} className="grid size-10 cursor-pointer place-items-center rounded-full border border-edge bg-subtle text-gold-bright transition-colors hover:text-ink" />} />
+        action={<ShareButton exact pageUrl={() => placeLink({ id: place.id, cover: place.photos[0] })} className="grid size-10 cursor-pointer place-items-center rounded-full border border-edge bg-subtle text-gold-bright transition-colors hover:text-ink" />} />
       <p className="mt-1 mb-4 text-center text-[0.8125rem] text-muted">{PLACE_KINDS[place.kind]}{ACTIVE_LABELS[place.active] ? ` · ${ACTIVE_LABELS[place.active]}` : ""}{place.region ? ` · ${place.region}` : ""}</p>
       {place.verified ? (
         // Checked by the clergy: a gold seal under the title, instead of the «⚑ Ճշտել» note.

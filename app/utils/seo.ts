@@ -26,8 +26,8 @@ export function sectionImage(categoryId: string | null | undefined, categoryName
  * routes/og-card.ts), on `origin`; `version` changes when the text does, so previews refresh.
  */
 export function cardImage(origin: string, path: string, version?: string | null) {
-  // Every material of the library's sections (scripts/og-cards.ts draws them).
-  if (!/^\/(?:psalms|pray|saints|gospel|daily|questions)\/\d{1,12}(?:\/\d{1,3})?$/u.test(path)) return null;
+  // Every material of the library's sections and the places without a photo (scripts/og-cards.ts draws them).
+  if (!/^\/(?:(?:psalms|pray|saints|gospel|daily|questions)\/\d{1,12}(?:\/\d{1,3})?|places\/[a-z0-9-]{1,80}-(?:day|night))$/u.test(path)) return null;
   return `${origin}/og/card${path}${version ? `?v=${encodeURIComponent(version.replace(/\D/gu, "").slice(0, 14))}` : ""}`;
 }
 
