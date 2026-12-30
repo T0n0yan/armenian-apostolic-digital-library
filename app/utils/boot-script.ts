@@ -55,9 +55,10 @@ export const BOOT_SCRIPT = `(() => {
       const legacy = size === "large" ? 18 : size === "xlarge" ? 20 : Number(size);
       if (size && legacy >= 12 && legacy <= 22) textSize = Math.round(legacy);
     } catch {}
-    // 3D-ի մակարդակը (graphics-tier.ts). off՝ 3D չկա կամ նախկինում ընդհատվել է, lite՝ թույլ սարք, full՝ լրիվ։
+    // 3D-ի մակարդակը (graphics-tier.ts). off՝ 3D չկա կամ այս այցին մի քանի անգամ ընդհատվել է, lite՝ թույլ սարք, full՝ լրիվ։
     try {
-      const stored = localStorage.getItem("library-gfx-v1");
+      localStorage.removeItem("library-gfx-v1"); // նախկինում ընդմիշտ էր հիշվում
+      const stored = sessionStorage.getItem("library-gfx-v1");
       const memory = navigator.deviceMemory || 8;
       root.dataset.gfx = !("WebGL2RenderingContext" in window) || stored === "off" || memory < 2 ? "off"
         : stored === "lite" || memory <= 4 || (navigator.connection && navigator.connection.saveData) ? "lite" : "full";
