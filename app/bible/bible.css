@@ -1,0 +1,50 @@
+/* Աստվածաշնչի 3D գիրքը՝ ամբողջ էկրանով */
+.bible-stage {
+  position: fixed; inset: 0; z-index: 40; overflow: hidden; overscroll-behavior: none;
+  background: #140b08; color: #f6e6c6; color-scheme: dark; font-size: 0.9375rem; font-weight: 600; line-height: 1.2;
+}
+html:has(.bible-stage) { overflow: hidden; }
+.bible-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.9s; }
+.bible-stage canvas[data-on] { opacity: 1; }
+.bible-hits { position: absolute; inset: 0; mix-blend-mode: multiply; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.bible-hits[data-drag] { cursor: grabbing; }
+.bible-hits button { position: absolute; padding: 0; border: 0; border-radius: 7px; background: none; cursor: pointer; touch-action: none; transition: background 0.15s; }
+.bible-hits button:active { background: #c9924066; }
+@media (hover: hover) { .bible-hits button:hover { background: #c9924038; } }
+.bible-hits button:is([data-kind="cover"], [data-kind="candle"]) { border-radius: 12px; background: none; }
+
+.bible-stage :is(header, footer) { position: absolute; inset-inline: 0; display: flex; align-items: center; padding: 0 12px; pointer-events: none; }
+.bible-stage header { top: max(12px, env(safe-area-inset-top)); justify-content: space-between; }
+.bible-stage footer { bottom: max(10px, env(safe-area-inset-bottom)); justify-content: center; gap: 8px; }
+.bible-stage :is(header, footer) button {
+  display: flex; align-items: center; justify-content: center; gap: 7px; min-width: 46px; height: 46px; padding: 0 13px; pointer-events: auto; cursor: pointer;
+  border: 0; border-radius: 15px; background: #1a0e09d9; color: inherit; font: inherit; box-shadow: 0 0 0 1px #e9c27a2b, 0 4px 14px #0006;
+}
+.bible-stage header button { padding: 0; border-radius: 50%; }
+.bible-stage svg { width: 21px; height: 21px; flex: none; color: #e9c27a; stroke-width: 1.8; }
+.bible-stage .bible-ribbon { fill: #b01e2a; color: #b01e2a; }
+.bible-stage footer > div { display: flex; height: 46px; padding: 4px; pointer-events: auto; border-radius: 15px; background: #1a0e09d9; box-shadow: 0 0 0 1px #e9c27a2b, 0 4px 14px #0006; }
+.bible-stage footer > div button { min-width: 58px; height: 38px; padding: 0 14px; border-radius: 11px; background: none; box-shadow: none; }
+.bible-stage footer button:is([aria-pressed="true"], .bible-open) { background: #e2b765; color: #2a1609; }
+.bible-stage footer button[aria-pressed="true"] svg { color: #2a1609; }
+.bible-stage footer .bible-open { padding: 0 26px; }
+.bible-stage .bible-mic { position: relative; overflow: hidden; }
+.bible-mic::before { content: ""; position: absolute; inset: 0; background: #fff8; transform: scaleX(var(--power, 0)); transform-origin: left; transition: transform 0.09s linear; }
+.bible-mic > * { position: relative; }
+.bible-stage > p {
+  position: absolute; bottom: 74px; left: 50%; width: max-content; max-width: min(92vw, 420px); margin: 0; padding: 11px 16px; border-radius: 13px;
+  background: #1a0e09ee; font-weight: 500; line-height: 1.4; text-align: center; opacity: 0; transform: translate(-50%, 8px); transition: opacity 0.3s, transform 0.3s; pointer-events: none;
+}
+.bible-stage > p[data-on] { opacity: 1; transform: translate(-50%, 0); }
+.bible-stage button:focus-visible { outline: 3px solid #e2b765; outline-offset: 2px; }
+@media (max-width: 359px) { .bible-stage footer > button:not(.bible-open) span { display: none; } }
+@media (prefers-reduced-motion: reduce) { .bible-stage :is(canvas, p) { transition: none; } }
+
+/* Նույն էջը տեքստով. երևում է միայն, երբ 3D գիրքը չի բացվում */
+.bible-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.bible[data-plain] .bible-text { position: static; width: auto; height: auto; max-width: 42rem; margin: 0 auto; padding: 24px 16px 64px; clip-path: none; font-size: 1.125rem; line-height: 1.7; }
+.bible-text h1 { margin-bottom: 0.6em; font-size: 1.75rem; font-weight: 700; line-height: 1.25; }
+.bible-text ul { display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 0; list-style: none; }
+.bible-text nav { display: flex; flex-wrap: wrap; gap: 18px; }
+
+/* Ինչ է անում այս ֆայլը. /bible էջի տեսքը (կոճակներ, հուշում, պարզ տեքստ)։ Բերում է routes/bible.tsx-ը։ */

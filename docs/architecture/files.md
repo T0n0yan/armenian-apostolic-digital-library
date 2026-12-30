@@ -1,8 +1,8 @@
 ## Ֆայլերի ցուցակ
 
-Կայքի բոլոր 1161 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
+Կայքի բոլոր 1268 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
 
-> Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 330։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
+> Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 435։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
 
 ### Արմատ. կարգավորումներ · 16
 
@@ -23,7 +23,7 @@
 - **`vite.config.ts`** — Կայքը հավաքելու (build) կարգավորումը. React Router, Tailwind, Cloudflare։
 - **`wrangler.jsonc`** — Cloudflare-ի կարգավորումը. Worker-ի անունը, բազաները (D1), պահեստները (R2), cron-ները, Durable Object-ները, staging և production միջավայրերը։
 
-### Էջեր և API-ներ (app/routes) · 98
+### Էջեր և API-ներ (app/routes) · 99
 
 - **`app/routes.ts`** — Հասցեների ցուցակը. որ հասցեն որ ֆայլն է բացում։ Նոր էջը նախ գրվում է այստեղ։
 - **`app/routes/about.tsx`** — «Մեր մասին» էջը։ Հասցե՝ `/mer-masin`։
@@ -56,6 +56,7 @@
 - **`app/routes/auth-logout.ts`** — Ելք հաշվից։ Հասցե՝ `/auth/logout`։
 - **`app/routes/auth-telegram-start.ts`** — Telegram-ով մուտքը բրաուզերում (Telegram-ի oauth էջը)։ Հասցե՝ `/auth/telegram/start`։
 - **`app/routes/auth-telegram.tsx`** — Telegram-ի մուտքից վերադառնալու էջը։ Հասցե՝ `/auth/telegram`։
+- **`app/routes/bible.tsx`** — ⚠ Բացատրություն դեռ չկա։ Հասցե՝ `/bible/:section?/:chapter?`։
 - **`app/routes/calendar.ts`** — API. հիշեցումը որպես հեռախոսի օրացույցի իրադարձություն (.ics ֆայլ)։ Հասցե՝ `/api/calendar`։
 - **`app/routes/category-page.ts`** — API. բաժնի ցանկի հաջորդ էջը։ Հասցե՝ `/api/categories/:slug/posts`։
 - **`app/routes/category.tsx`** — Բաժնի էջը (Սաղմոսներ, Աղոթքներ…). նյութերի ցանկը, թաբեր, որոնում բաժնում։ Հասցե՝ `/categories/:slug`, `/:section`։
@@ -124,9 +125,10 @@
 - **`app/routes/telegram-webhook.ts`** — Բոտի «դուռը». Telegram-ը այստեղ է ուղարկում խմբի նոր գրառումները և բոտին գրած հաղորդագրությունները։ Հասցե՝ `/telegram/webhook`։
 - **`app/routes/verse.tsx`** — Սաղմոսի մեկ համարի էջը (կիսվելու և հղման նախադիտման համար)։ Հասցե՝ `/:section/:item/:verse`։
 
-### Տվյալներ և սերվերի տրամաբանություն (app/data) · 111
+### Տվյալներ և սերվերի տրամաբանություն (app/data) · 112
 
 - **`app/data/account-links.server.ts`** — Google և Telegram հաշիվները միացնելը մեկ մարդու տակ (տեղափոխում է պահածներ, նշումներ…)։ Օգտագործում են (2)՝ `routes/auth-google-callback.ts`, `routes/auth-telegram.tsx`. Աղյուսակներ՝ `account_links`, `app_users`, `reading_reminders`. Թեստ՝ `tests/account-links.test.ts`։
+- **`app/data/bible.server.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `routes/bible.tsx`։
 - **`app/data/calendar.server.ts`** — Տոնացույցի ձեռքով ուղղումները բազայում։ Օգտագործում են (4)՝ `church-v3/content.server.ts`, `data/church-index.server.ts`, `routes/admin-calendar.tsx`, `routes/home.tsx`. Աղյուսակներ՝ `calendar_days`։
 - **`app/data/categories.server.ts`** — Բաժինների ցանկը (Telegram-ի թեմաները) կայքի մենյուի համար։ Օգտագործում են (7)՝ `data/og-cards.server.ts`, `root.tsx`, `routes/category-page.ts`, `routes/category.tsx` և ևս 3։
 - **`app/data/category-personal.server.ts`** — Բաժնի էջի անձնական մասը (ինչ եք կարդացել, պահել)։ Օգտագործում են (2)՝ `routes/category.tsx`, `routes/personal-api.ts`։
@@ -238,7 +240,7 @@
 - **`app/data/visitors.server.ts`** — Իրական այցելուների (օրերով) և ռոբոտների էջերի գրառումն ու թվերը։ Օգտագործում են (3)՝ `data/presence.server.ts`, `routes/presence.ts`, `workers/app.ts`. Աղյուսակներ՝ `bot_hits`, `visitor_days`։
 - **`app/data/web-push.server.ts`** — Բրաուզերի ծանուցումներ ուղարկելը (Web Push, գաղտնագրումով)։ Օգտագործում են (4)՝ `data/reminders/send.server.ts`, `data/sunday-notify.server.ts`, `workers/chat-room/notify.ts`, `workers/clock.ts`. Թեստ՝ `tests/web-push.test.ts`։
 
-### Էկրանի մասեր (app/components) · 137
+### Էկրանի մասեր (app/components) · 139
 
 - **`app/components/admin-rights-dialog.tsx`** — Ադմինի իրավունքների ընտրության պատուհանը։ Օգտագործում են (1)՝ `routes/admin.tsx`։
 - **`app/components/answer-extras.tsx`** — Պատասխանի տակի հղումները և տեսանյութը («Հարց ու պատասխան»)։ Օգտագործում են (3)՝ `church-v3/asks.tsx`, `church-v3/topics.tsx`, `components/guide-parts.tsx`։
@@ -246,6 +248,8 @@
 - **`app/components/art-image.tsx`** — Մեծ նկար, որը սահուն է երևում բեռնվելուց հետո։ Օգտագործում են (5)՝ `components/page-skeleton.tsx`, `components/section-header.tsx`, `components/site-nav.tsx`, `routes/category.tsx` և ևս 1։
 - **`app/components/audio-dock-bar.tsx`** — Ներքևի «Լսում եք» գոտին, երբ ձայնը շարունակվում է այլ էջում։ Օգտագործում են (1)՝ `root.tsx`։
 - **`app/components/back-link.tsx`** — «← հետ» կոճակը. միշտ տանում է վրան գրված էջը։ Օգտագործում են (2)՝ `church-v3/head.tsx`, `components/page-layout.tsx`։
+- **`app/components/bible/bible-stage.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `routes/bible.tsx`։
+- **`app/components/bible/bible-text.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `routes/bible.tsx`։
 - **`app/components/bottom-sheet.tsx`** — Ներքևից բացվող պատուհանը (շատ տեղերում օգտագործվում է)։ Օգտագործում են (8)՝ `components/glossary-term-sheet.tsx`, `components/highlight-sheet.tsx`, `components/material-action-sheet.tsx`, `components/patarag-editor.tsx` և ևս 4։
 - **`app/components/candle-loader.tsx`** — Առաջին բացման մոմի անիմացիան։ Օգտագործում են (2)՝ `root.tsx`, `routes/auth-telegram.tsx`։
 - **`app/components/card-bar.css`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (7)՝ `church-v3/head.tsx`, `church-v3/list.tsx`, `components/audio-dock-bar.tsx`, `components/highlight-layer.tsx` և ևս 3։
@@ -490,7 +494,7 @@
 - **`app/utils/search-validation.ts`** — Ստուգում է, որ որոնման բառը ճիշտ է գրված։ Օգտագործում են (6)՝ `hooks/use-search-submit.ts`, `routes/category-page.ts`, `routes/category.tsx`, `routes/home.tsx` և ևս 2. Թեստ՝ `tests/qa-regressions.test.ts`։
 - **`app/utils/section-order.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `components/site-nav.tsx`, `routes/home.tsx`. Թեստ՝ `tests/section-order.test.ts`։
 - **`app/utils/sections.ts`** — Բաժինների միակ ցանկը. նոր բաժին ավելացնելիս գրվում է այստեղ։ Օգտագործում են (9)՝ `components/page-skeleton.tsx`, `data/cloud-library.server.ts`, `data/materials.server.ts`, `routes/category.tsx` և ևս 5։
-- **`app/utils/seo.ts`** — Google-ի և կիսվելու տվյալները (վերնագիր, նկարագրություն, նկար)։ Օգտագործում են (18)՝ `church-v3/church-share.ts`, `data/media-url.server.ts`, `routes/about.tsx`, `routes/auth-telegram.tsx` և ևս 14. Թեստ՝ `tests/church-parts.test.ts`, `tests/material-path.test.ts`, `tests/search-quality.test.ts` և ևս 1։
+- **`app/utils/seo.ts`** — Google-ի և կիսվելու տվյալները (վերնագիր, նկարագրություն, նկար)։ Օգտագործում են (19)՝ `church-v3/church-share.ts`, `data/media-url.server.ts`, `routes/about.tsx`, `routes/auth-telegram.tsx` և ևս 15. Թեստ՝ `tests/church-parts.test.ts`, `tests/material-path.test.ts`, `tests/search-quality.test.ts` և ևս 1։
 - **`app/utils/single-playback.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `utils/background-playback.ts`. Թեստ՝ `tests/single-playback.test.ts`։
 - **`app/utils/smooth-details.ts`** — Բացվող քարտերի սահուն բացում/փակում։ Օգտագործում են (14)՝ `church-v3/asks.tsx`, `church-v3/list.tsx`, `church-v3/sections.tsx`, `church-v3/structure.tsx` և ևս 10։
 - **`app/utils/story-backgrounds.ts`** — «Նկարով կիսվել»-ի ֆոները։ Օգտագործում են (4)՝ `components/story-editor.tsx`, `utils/story-render/draw-page.ts`, `utils/story-render/layout.ts`, `utils/story-render/paint.ts`։
@@ -504,7 +508,7 @@
 - **`app/utils/support-relay.ts`** — Բոտի աջակցության հաղորդագրությունները տիրոջն ու հետ։ Օգտագործում են (8)՝ `data/place-intake/continue.server.ts`, `data/place-intake/model.server.ts`, `data/place-intake/questions.server.ts`, `data/place-intake/review.server.ts` և ևս 4. Թեստ՝ `tests/place-intake.test.ts`, `tests/support-relay.test.ts`։
 - **`app/utils/text-parts.ts`** — Տեքստը պարբերությունների և ցուցակների։ Օգտագործում են (3)՝ `church-v3/church-kinds.ts`, `church-v3/prose.tsx`, `components/text-with-lists.tsx`. Թեստ՝ `tests/text-with-lists.test.ts`։
 - **`app/utils/text.ts`** — Telegram-ի տեքստի անտեսանելի նշանների մաքրում։ Օգտագործում են (4)՝ `components/category-cards.tsx`, `components/material-result-card.tsx`, `components/telegram-content.tsx`, `utils/material-title.ts`։
-- **`app/utils/theme.ts`** — Թեման (լուսավոր/մութ) և տառաչափը պահելը և կիրառելը։ Օգտագործում են (3)՝ `components/settings-panel.tsx`, `root.tsx`, `utils/preferences.ts`։
+- **`app/utils/theme.ts`** — Թեման (լուսավոր/մութ) և տառաչափը պահելը և կիրառելը։ Օգտագործում են (4)՝ `components/bible/bible-stage.tsx`, `components/settings-panel.tsx`, `root.tsx`, `utils/preferences.ts`։
 - **`app/utils/trchnatar.ts`** — Թռչնատառի ֆայլերը նախօրոք բեռնելը։ Օգտագործում են (4)՝ `components/page-layout.tsx`, `components/prayer-layout-view.tsx`, `components/telegram-content.tsx`, `root.tsx`։
 - **`app/utils/until-found.ts`** — Փակ տեքստը, որը բրաուզերի որոնումը գտնում և բացում է։ Օգտագործում են (4)՝ `church-v3/structure.tsx`, `church-v3/tabs.tsx`, `church-v3/topic.ts`, `utils/find-flash.ts`։
 - **`app/utils/update-guard.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `root.tsx`. Թեստ՝ `tests/update-guard.test.ts`։
@@ -657,13 +661,112 @@
 - **`app/vessels3d/viewer.ts`** — Սպասքի 3D դիտիչը։ Օգտագործում են (1)՝ `vessels3d/gallery.tsx`։
 - **`app/vessels3d/words.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `routes/glossary-api.ts`. Թեստ՝ `tests/vessel-words.test.ts`։
 
-### Կայքի կմախք և ոճեր (app/*) · 81
+### Կայքի կմախք և ոճեր (app/*) · 180
 
 - **`app/app.css`** — Կայքի բոլոր ոճերը (գույներ, տառատեսակներ, քարտեր, անիմացիաներ) Tailwind-ով։ Օգտագործում են (1)՝ `root.tsx`։
 - **`app/armenian-sans.css`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `root.tsx`։
+- **`app/assets/bible/grabar-1895/1CH.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/1CO.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/1ES.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/1JN.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/1KI.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/1MA.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/1PE.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/1SA.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/1TH.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/1TI.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/2CH.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/2CO.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/2JN.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/2KI.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/2MA.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/2PE.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/2SA.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/2TH.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/2TI.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/3JN.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/3MA.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/ACT.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/AMO.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/BAR.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/COL.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/DAG.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/DEU.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/ECC.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/EPH.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/ESG.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/EXO.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/EZK.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/EZR.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/GAL.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/GEN.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/HAB.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/HAG.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/HEB.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/HOS.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/ISA.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/JAS.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/JDG.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/JDT.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/JER.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/JHN.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/JOB.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/JOL.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/JON.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/JOS.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/JUD.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/LAM.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/LEV.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/LUK.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/MAL.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/MAT.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/MIC.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/MRK.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/NAM.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/NEH.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/NUM.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/OBA.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/PHM.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/PHP.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/PRO.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/PSA.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/REV.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/ROM.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/RUT.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/SIR.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/SNG.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/TIT.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/TOB.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/WIS.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/ZEC.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/grabar-1895/ZEP.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/assets/bible/scene.json`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `bible/engine/stage-view.ts`։
 - **`app/assets/fonts/ArianGrqi-License.txt`** — Arian Grqi տառատեսակի լիցենզիան (օգտագործելու թույլտվությունը)։
 - **`app/assets/fonts/NotoSansArmenian-License.txt`** — ⚠ Բացատրություն դեռ չկա։
 - **`app/assets/responsive.ts`** — Մեծ նկարները չորս չափով, որ հեռախոսը բեռնի իրեն պետք չափը։ Օգտագործում են (1)՝ `components/art-image.tsx`։
+- **`app/bible/bible.css`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `routes/bible.tsx`։
+- **`app/bible/books.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (8)՝ `bible/engine/book.ts`, `bible/engine/page-store.ts`, `bible/engine/pages-list.ts`, `bible/last-read.ts` և ևս 4. Թեստ՝ `tests/bible-text.test.ts`։
+- **`app/bible/chapters-grabar-1895.json`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `bible/chapters.ts`։
+- **`app/bible/chapters.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (6)՝ `bible/engine/page-store.ts`, `bible/engine/pages-list.ts`, `bible/last-read.ts`, `bible/place.ts` և ևս 2. Թեստ՝ `tests/bible-text.test.ts`։
+- **`app/bible/engine/blow.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `bible/engine/loop.ts`. Թեստ՝ `tests/bible-blow.test.ts`։
+- **`app/bible/engine/book.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `components/bible/bible-stage.tsx`։
+- **`app/bible/engine/candles.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `bible/engine/loop.ts`, `bible/engine/stage.ts`. Թեստ՝ `tests/bible-blow.test.ts`։
+- **`app/bible/engine/gl-parts.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (3)՝ `bible/engine/book.ts`, `bible/engine/stage-view.ts`, `bible/engine/stage.ts`։
+- **`app/bible/engine/hands.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `bible/engine/book.ts`։
+- **`app/bible/engine/loop.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `bible/engine/book.ts`։
+- **`app/bible/engine/page-draw.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (4)՝ `bible/engine/book.ts`, `bible/engine/page-store.ts`, `bible/engine/pages-list.ts`, `bible/engine/pages-text.ts`։
+- **`app/bible/engine/page-store.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `bible/engine/book.ts`։
+- **`app/bible/engine/pages-list.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `bible/engine/page-store.ts`։
+- **`app/bible/engine/pages-text.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (5)՝ `bible/engine/book.ts`, `bible/engine/page-store.ts`, `bible/texts.ts`, `components/bible/bible-text.tsx` և ևս 1։
+- **`app/bible/engine/shaders.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `bible/engine/gl-parts.ts`։
+- **`app/bible/engine/spring.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (3)՝ `bible/engine/blow.ts`, `bible/engine/loop.ts`, `bible/engine/turner.ts`։
+- **`app/bible/engine/stage-view.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (3)՝ `bible/engine/book.ts`, `bible/engine/hands.ts`, `bible/engine/stage.ts`։
+- **`app/bible/engine/stage.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (3)՝ `bible/engine/book.ts`, `bible/engine/loop.ts`, `bible/engine/page-store.ts`։
+- **`app/bible/engine/turner.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (3)՝ `bible/engine/book.ts`, `bible/engine/loop.ts`, `bible/engine/page-store.ts`։
+- **`app/bible/engine/window-events.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `bible/engine/book.ts`։
+- **`app/bible/last-read.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (3)՝ `bible/engine/book.ts`, `bible/engine/page-store.ts`, `components/bible/bible-stage.tsx`։
+- **`app/bible/place.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (5)՝ `bible/engine/book.ts`, `bible/engine/page-store.ts`, `components/bible/bible-stage.tsx`, `components/bible/bible-text.tsx` և ևս 1. Թեստ՝ `tests/bible-text.test.ts`։
+- **`app/bible/texts.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (3)՝ `bible/engine/book.ts`, `bible/engine/page-store.ts`, `data/bible.server.ts`։
 - **`app/church-v3/art.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (5)՝ `church-v3/director.ts`, `church-v3/renderer.ts`, `church-v3/scene.ts`, `church-v3/surface.ts` և ևս 1։
 - **`app/church-v3/asks.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church-v3/experience.tsx`։
 - **`app/church-v3/calendar-month.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church-v3/calendar.tsx`։
@@ -825,9 +928,11 @@
 - **`services/telegram-bridge/src/wrangler-cloud-target/wrangler.ts`** — Wrangler-ի կանչը կրկնությամբ, SQL արժեքներ։ Օգտագործում են (4)՝ `bridge/wrangler-cloud-target.ts`, `bridge/wrangler-cloud-target/material-sql.ts`, `bridge/wrangler-cloud-target/records.ts`, `bridge/wrangler-cloud-target/target.ts`։
 - **`services/telegram-bridge/tsconfig.json`** — Կամրջի TypeScript կարգավորումը։
 
-### Սկրիպտներ (scripts) · 85
+### Սկրիպտներ (scripts) · 87
 
 - **`scripts/architecture-page.template.html`** — Քարտեզի էջի ձևանմուշը (ոճեր, որոնում, սխեմաների անիմացիա)։
+- **`scripts/bible/build-grabar.py`** — ⚠ Բացատրություն դեռ չկա։
+- **`scripts/bible/grabar-fixes.json`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/browser-media-smoke.mjs`** — Բրաուզերում մեդիայի նվագարկման ստուգում։
 - **`scripts/build-architecture-page.mjs`** — Այս քարտեզը (ARCHITECTURE.md + սովորելու ուղի + ֆայլերի ցուցակ) → docs/architecture.html։
 - **`scripts/build-armenia-regions.py`** — Մարզերի սահմանները OpenStreetMap-ից բերում և պարզեցնում է (`armenia-regions.ts`)։
@@ -1080,13 +1185,15 @@
 - **`migrations/0150_hide_marriage_repeat.sql`** — Բազայի փոփոխություն («hide marriage repeat»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Լցնում/ուղղում է՝ `guides`։
 - **`migrations/0151_tegher_kind.sql`** — Բազայի փոփոխություն («tegher kind»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Լցնում/ուղղում է՝ `guides`։
 
-### Թեստեր (tests) · 126
+### Թեստեր (tests) · 128
 
 - **`tests/account-links.test.ts`** — Ստուգում է `data/account-links.server.ts`-ը։
 - **`tests/armenian-font.test.ts`** — Ստուգում է `utils/armenian-font.ts`-ը։
 - **`tests/async-lifecycle.test.ts`** — Ստուգում է `shared/async-lifecycle.ts`-ը։
 - **`tests/audio-optimize.test.ts`** — Ստուգում է `shared/audio-optimize.ts`-ը։
 - **`tests/auth-helpers.test.ts`** — Ստուգում է `auth/auth-helpers.ts`-ը։
+- **`tests/bible-blow.test.ts`** — Ստուգում է `bible/engine/blow.ts`, `bible/engine/candles.ts`-ը։
+- **`tests/bible-text.test.ts`** — Ստուգում է `bible/books.ts`, `bible/chapters.ts`, `bible/place.ts`-ը։
 - **`tests/bots.test.ts`** — Ստուգում է `utils/bots.ts`-ը։
 - **`tests/calendar-days.test.ts`** — Ստուգում է `utils/calendar-days.ts`, `utils/church-calendar.ts`-ը։
 - **`tests/chat-room-notify.test.ts`** — Ավտոմատ ստուգում։

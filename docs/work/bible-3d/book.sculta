@@ -1,0 +1,13 @@
+# Book: spine to -Y, width X=0.34, depth Y=0.85, height Z=1.2
+T = 0.34
+D = 0.85
+H = 1.2
+N = 14
+def bow(x, e=0) = -D/2 - 0.055*(1-(2*x/T)**2) - e
+_out = [(-T/2 + T*i/N, bow(-T/2 + T*i/N)) for i in range(N+1)] + [(T/2, D/2), (-T/2, D/2)]
+_body = extrude2d(_out, 0, H) | bevel(top_rim, 0.012, segs=2) | bevel(bottom_rim, 0.012, segs=2)
+cover = _body | cut(box(T-0.05, D, H+0.2, at=(0, 0.035, H/2))) | cut(cyl(0.011, H+0.2, segs=10), at=[(-T/2-0.003, -D/2+0.06, H/2), (T/2+0.003, -D/2+0.06, H/2)]) | smooth(40) | mat("leather", color=(0.42, 0.09, 0.17), roughness=0.55)
+pages = box(T-0.046, D-0.045, H-0.05, at=(0, 0.004, H/2)) | mat("paper", color=(0.93, 0.86, 0.70), roughness=0.9)
+def rib(z, h, e) = extrude2d([(-T/2*0.985 + T*0.985*i/N, bow(-T/2 + T*i/N, e)) for i in range(N+1)] + [(T/2*0.985, -D/2+0.02), (-T/2*0.985, -D/2+0.02)], z-h/2, z+h/2)
+bands = add([rib(0.15, 0.034, 0.016), rib(1.05, 0.034, 0.016)]) | smooth(40) | mat("leather_band", color=(0.42, 0.09, 0.17), roughness=0.5)
+gold = add([rib(z, 0.009, 0.004) for z in [0.05, 0.085, 0.118, 0.182, 1.018, 1.082, 1.115, 1.15]]) | smooth(40) | mat("gold", color=(0.89, 0.70, 0.36), metallic=1, roughness=0.3)

@@ -8,7 +8,8 @@
 	"compatibility_date": "2026-10-06",
 	"main": "./workers/app.ts",
 	// Հաստատման HTML ֆայլերի հասցեները պահել առանց վերահղման։
-	"assets": { "html_handling": "none" },
+	// ASSETS՝ Worker-ը ինքն էլ կարդում է ստատիկ ֆայլ (Աստվածաշնչի տեքստը, app/data/bible.server.ts)։
+	"assets": { "html_handling": "none", "binding": "ASSETS" },
 	"d1_databases": [
 		{
 			"binding": "DB",
