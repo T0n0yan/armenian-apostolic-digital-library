@@ -59,6 +59,23 @@ test("gospel teachings name their clergy on an italic last line in parentheses",
   assert.equal(clergyByline({ text: plain, entities: [{ type: "italic", offset: at, length: plain.length - at }] }), "Սահակ Բ արքեպիսկոպոս Մաշալյան");
 });
 
+test("վերնագրի տակ բարձրանում է միայն քարոզչի անունը, հարցերը մնում են տեքստում", async () => {
+  const { splitClergyByline } = await import("../app/utils/material-title");
+  const italicLast = (text: string) => {
+    const offset = text.lastIndexOf("\n") + 1;
+    return { text, entities: [{ type: "italic", offset, length: text.length - offset }] };
+  };
+  const questions = "ՓՈՐՁՈՒԹՅՈՒՆ\n\nՔննարկվում են հետևյալ հարցերը․ 📜\n\n01:21 Ինչո՞ւ փորձվեց Հիսուս։";
+  const withQuestions = italicLast(`${questions}\n\uFEFF\n\nՍահակ Բ արքեպիսկոպոս Մաշալյան`);
+  const split = splitClergyByline(withQuestions);
+  assert.equal(split?.name, "Սահակ Բ արքեպիսկոպոս Մաշալյան");
+  assert.equal(withQuestions.text.slice(0, split?.bodyEnd), questions);
+  const nameOnly = splitClergyByline(italicLast("Վատնում\n\nՏ. Ռուբեն եպիսկոպոս Զարգարյան"));
+  assert.deepEqual(nameOnly, { name: "Տ. Ռուբեն եպիսկոպոս Զարգարյան", bodyEnd: "Վատնում".length });
+  // Շեղ, բայց ոչ անուն. մնում է իր տեղում։
+  assert.equal(splitClergyByline(italicLast("Վատնում\n\nՏերն իր ժողովրդին օրհնում է")), null);
+});
+
 test("a gospel teaching's shortest timed question, without its time", async () => {
   const { shortestTimedQuestion } = await import("../app/utils/material-title");
   const text = "ՓՈՐՁՈՒԹՅՈՒՆ\n\nՔննարկվում են հետևյալ հարցերը․ 📜\n\n01:21 Հիսուսի փորձությունն ինչո՞վ էր պայմանավորված։ Ինչո՞ւ պետք է Հիսուս փորձվեր։\n\n05:57 Ինչո՞ւ անապատում փորձվեց Հիսուս։\n\n33:46 Ինչպե՞ս կմեկնեք այս նկարագրությունը։\n\nՍահակ Բ արքեպիսկոպոս Մաշալյան";

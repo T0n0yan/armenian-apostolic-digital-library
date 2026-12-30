@@ -13,7 +13,7 @@ import {
   TimestampSeekContext,
   TelegramUnsupportedCard,
 } from "../components/telegram-content";
-import { leadingTitleLength, psalmBodyText, skipPsalmLabel } from "../utils/material-title";
+import { leadingTitleLength, psalmBodyText, skipPsalmLabel, splitClergyByline } from "../utils/material-title";
 import { ShareButton } from "../components/share-button";
 import { ReminderButton } from "../components/reminder-button";
 import { PsalmReadAlong } from "../components/psalm-read-along";
@@ -145,6 +145,13 @@ export default function MaterialPage({ loaderData }: Route.ComponentProps) {
   let versesStart = superscriptionEnd + 1;
   while (superscriptionEnd > 0 && versesStart < material.formattedText.text.length && /\s/u.test(material.formattedText.text[versesStart])) versesStart += 1;
   const captionTitleLength = leadingTitleLength(material.formattedCaption.text, material.title);
+  // Տեսանյութի քարոզիչը՝ վերնագրի տակ. տեքստի քարտում մնում է միայն մնացածը (հարցեր, մեջբերում)։
+  const isVideo = !material.richContent && material.media.some((asset) => asset.kind === "video");
+  const textByline = isVideo ? splitClergyByline(material.formattedText) : null;
+  const captionByline = isVideo && !material.formattedText.text ? splitClergyByline(material.formattedCaption) : null;
+  const preacher = (textByline ?? captionByline)?.name;
+  const textEnd = textByline?.bodyEnd ?? material.formattedText.text.length;
+  const captionEnd = captionByline?.bodyEnd ?? material.formattedCaption.text.length;
   // Psalms always read verse by verse, whatever formatting Telegram gave the post (plain text, a
   // caption under the recording, or rich text): the text is laid out by the psalm standard.
   const psalmText = psalmBodyText(material);
@@ -194,7 +201,15 @@ export default function MaterialPage({ loaderData }: Route.ComponentProps) {
         backTo={sectionPath({ id: material.categoryId, name: material.categoryName, slug: material.categorySlug })}
         backLabel={material.categoryName}
         title={materialHeading(material.title, material.contentText || material.captionText, material.categoryName)}
-      />
+      >
+        {preacher ? (
+          <p className="m-0 flex max-w-full items-center justify-center gap-3 text-[0.9375rem] leading-[1.4375rem] text-gold-bright min-[960px]:text-[1.0625rem] min-[960px]:leading-[1.625rem]">
+            <span className="h-px w-7 min-w-2 bg-gold" aria-hidden="true" />
+            <span className="shrink-0 max-w-[85%] text-balance">{preacher}</span>
+            <span className="h-px w-7 min-w-2 bg-gold" aria-hidden="true" />
+          </p>
+        ) : null}
+      </PageHeader>
       <PsalmNavContext.Provider value={loaderData.psalm ? { previous: loaderData.psalm.previous, next: loaderData.psalm.next } : null}>
       <TimestampSeekContext.Provider value={material.media.some((asset) => asset.url && ["video", "animation", "audio", "voice"].includes(asset.kind))}>
       <article className={`mt-3 grid gap-4 transition-opacity duration-200 min-[560px]:mt-4 ${psalmSwitching ? "opacity-50" : ""} ${readingClass}`} aria-busy={psalmSwitching || undefined} data-highlight-material={material.id} data-highlight-title={material.title} data-highlight-path={loaderData.canonicalPath} data-section-name={material.categoryName} data-story-kind={isPrayer ? "prayer" : isPsalm ? "psalm" : undefined} data-story-title={storyTitle}>
@@ -269,17 +284,17 @@ export default function MaterialPage({ loaderData }: Route.ComponentProps) {
               savedVerses={loaderData.savedVerses}
             />
           </div>
-        ) : !material.richContent && material.formattedText.text.length > textTitleLength ? (
+        ) : !material.richContent && textEnd > textTitleLength ? (
           <div className="reading-body paper-panel px-4 py-5 text-[length:var(--reading-size)] leading-[1.9] text-ink shadow-card min-[560px]:px-7 min-[560px]:py-7" id="telegram-formatted-text" tabIndex={activeHit?.blockId === "formatted-text" ? -1 : undefined}>
             {superscriptionEnd > 0 ? (
               <p className="psalm-superscription m-0 mb-3 border-b border-[rgb(217_181_111/32%)] pb-3 text-center">
                 <FormattedTelegramText value={material.formattedText} from={textTitleLength} to={superscriptionEnd} hit={activeHit?.blockId === "formatted-text" ? activeHit : undefined} />
               </p>
             ) : null}
-            <FormattedTelegramText value={material.formattedText} from={superscriptionEnd > 0 ? versesStart : textTitleLength} ornateInitial={isPrayer} hit={activeHit?.blockId === "formatted-text" ? activeHit : undefined} />
+            <FormattedTelegramText value={material.formattedText} from={superscriptionEnd > 0 ? versesStart : textTitleLength} to={textEnd} ornateInitial={isPrayer} hit={activeHit?.blockId === "formatted-text" ? activeHit : undefined} />
           </div>
-        ) : !material.richContent && !material.formattedText.text && material.formattedCaption.text.length > captionTitleLength ? (
-          <p className="reading-body m-0 paper-panel p-5 text-[length:var(--reading-size)] leading-[1.8] text-ink" id="telegram-formatted-caption" tabIndex={activeHit?.blockId === "formatted-caption" ? -1 : undefined}><FormattedTelegramText value={material.formattedCaption} from={captionTitleLength} hit={activeHit?.blockId === "formatted-caption" ? activeHit : undefined} /></p>
+        ) : !material.richContent && !material.formattedText.text && captionEnd > captionTitleLength ? (
+          <p className="reading-body m-0 paper-panel p-5 text-[length:var(--reading-size)] leading-[1.8] text-ink" id="telegram-formatted-caption" tabIndex={activeHit?.blockId === "formatted-caption" ? -1 : undefined}><FormattedTelegramText value={material.formattedCaption} from={captionTitleLength} to={captionEnd} hit={activeHit?.blockId === "formatted-caption" ? activeHit : undefined} /></p>
         ) : null}
 
         {loaderData.canSave && !material.poll ? <ReadMark materialId={material.id} kind={readKindFor(material.media)} marks={loaderData.readMarks} /> : null}
