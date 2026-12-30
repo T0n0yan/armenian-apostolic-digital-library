@@ -29,7 +29,7 @@ import { resolveContentCategoryId } from "../../shared/telegram-bridge-contract"
 import { sectionInfo } from "../utils/sections";
 import {placesPosition} from "../utils/section-order";
 import "../components/menu-tiles.css";
-import { organizationJsonLd, seoMeta, websiteJsonLd } from "../utils/seo";
+import { homePageJsonLd, organizationJsonLd, seoMeta, websiteJsonLd } from "../utils/seo";
 import { sectionPath } from "../utils/material-path";
 import { RouteErrorPage } from "../components/error-page";
 
@@ -38,7 +38,7 @@ export function meta({}: Route.MetaArgs) {
         title: "Apostolic.am — Հայաստանյայց Առաքելական Սուրբ Եկեղեցուն նվիրված",
         description: "Հայաստանյայց Առաքելական Սուրբ Եկեղեցուն նվիրված առցանց հարթակ՝ աղոթքներով, եկեղեցական կարգերով, ավանդույթներով և ճանաչողական նյութերով։",
         path: "/",
-        jsonLd: [websiteJsonLd, organizationJsonLd],
+        jsonLd: [websiteJsonLd, organizationJsonLd, homePageJsonLd],
     });
 }
 export async function loader({request}: Route.LoaderArgs) {

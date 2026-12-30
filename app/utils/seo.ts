@@ -154,6 +154,14 @@ export const organizationJsonLd = {
   sameAs: ["https://t.me/armenian_apostolic_church", "https://t.me/armenian_apostolic_church_bot"],
 };
 
+/** Գլխավոր էջի հիմնական նկարը Google-ի համար. առանց սրա Google-ը ինքն էր ընտրում էջի մեծ նկարը։ */
+export const homePageJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  url: `${SITE_URL}/`,
+  primaryImageOfPage: { "@type": "ImageObject", url: `${SITE_URL}/dove-1200.jpg`, width: 1200, height: 1200 },
+};
+
 export function breadcrumbJsonLd(items: Array<{ name: string; path: string }>) {
   return {
     "@context": "https://schema.org",
