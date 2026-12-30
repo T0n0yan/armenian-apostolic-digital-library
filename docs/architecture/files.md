@@ -1,8 +1,8 @@
 ## Ֆայլերի ցուցակ
 
-Կայքի բոլոր 1292 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
+Կայքի բոլոր 1300 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
 
-> Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 455։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
+> Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 463։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
 
 ### Արմատ. կարգավորումներ · 16
 
@@ -564,7 +564,7 @@
 - **`app/hooks/use-saved-materials.ts`** — Պահված նյութերի վիճակը էջում։ Օգտագործում են (4)՝ `routes/category.tsx`, `routes/material.tsx`, `routes/saved.tsx`, `routes/search.tsx`։
 - **`app/hooks/use-search-submit.ts`** — Որոնումը սկսվում է միայն սեղմելիս։ Օգտագործում են (2)՝ `components/section-header.tsx`, `routes/search.tsx`։
 
-### 3D (app/church3d, app/vessels3d) · 106
+### 3D (app/church3d, app/vessels3d) · 113
 
 - **`app/church3d/blocks.ts`** — 3D եկեղեցու կառուցման բլոկները (դահլիճ, գմբեթ, զանգակատուն…)։ Օգտագործում են (4)՝ `church3d/editor.tsx`, `church3d/prompt.ts`, `church3d/templates.ts`, `data/church-models.server.ts`. Թեստ՝ `tests/church-model.test.ts`։
 - **`app/church3d/build.ts`** — Եկեղեցու նկարագրությունից (JSON) կառուցում է 3D մոդելը։ Օգտագործում են (1)՝ `church3d/scene.ts`։
@@ -577,11 +577,18 @@
 - **`app/church3d/guide-stage.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `components/places/church-3d.tsx`։
 - **`app/church3d/icon-crop.tsx`** — Սրբապատկերի նկարի կտրում 3D-ի համար։ Օգտագործում են (1)՝ `church3d/editor.tsx`։
 - **`app/church3d/info.ts`** — Եկեղեցու մասերի և պարագաների անուններն ու բացատրությունները։ Օգտագործում են (2)՝ `church3d/blocks.ts`, `church3d/model.ts`։
-- **`app/church3d/inscriptions.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/types-models.ts`. Թեստ՝ `tests/church-inscriptions.test.ts`։
 - **`app/church3d/inside-stage.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `church3d/guide-stage.tsx`, `church3d/types-stage.tsx`։
 - **`app/church3d/model.ts`** — Եկեղեցու «անձնագիրը»՝ մոդելի նկարագրությունը տվյալներով։ Օգտագործում են (9)՝ `church3d/blocks.ts`, `church3d/build.ts`, `church3d/editor.tsx`, `church3d/inside-stage.tsx` և ևս 5. Թեստ՝ `tests/church-model.test.ts`, `tests/church-types.test.ts`։
+- **`app/church3d/narekatsi-door/cross.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/narekatsi-door/door.ts`։
+- **`app/church3d/narekatsi-door/door.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/types-models.ts`։
+- **`app/church3d/narekatsi-door/notrgir.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/narekatsi-door/words.ts`. Թեստ՝ `tests/church-inscriptions.test.ts`։
+- **`app/church3d/narekatsi-door/relief.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (3)՝ `church3d/narekatsi-door/cross.ts`, `church3d/narekatsi-door/door.ts`, `church3d/narekatsi-door/rosette.ts`։
+- **`app/church3d/narekatsi-door/rosette.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/narekatsi-door/door.ts`։
+- **`app/church3d/narekatsi-door/tiles.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/narekatsi-door/door.ts`։
+- **`app/church3d/narekatsi-door/words.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/narekatsi-door/door.ts`. Թեստ՝ `tests/church-inscriptions.test.ts`։
 - **`app/church3d/night-lamps.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/night.ts`. Թեստ՝ `tests/church-types.test.ts`։
 - **`app/church3d/night.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/types-light.ts`։
+- **`app/church3d/oak.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/stone.ts`։
 - **`app/church3d/prompt.ts`** — AI-ի հրահանգը եկեղեցու նկարներից JSON ստանալու համար։ Օգտագործում են (1)՝ `church3d/editor.tsx`։
 - **`app/church3d/scene.ts`** — 3D տեսարանը (լույս, տեսախցիկ, պտտում)։ Օգտագործում են (2)՝ `church3d/editor.tsx`, `church3d/inside-stage.tsx`։
 - **`app/church3d/share.ts`** — ⚠ Բացատրություն դեռ չկա։ Թեստ՝ `tests/church-share.test.ts`։
@@ -597,7 +604,7 @@
 - **`app/church3d/sky/weather-scene.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/types-light.ts`։
 - **`app/church3d/sky/weather.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (7)՝ `church3d/sky/clock.ts`, `church3d/sky/sky-label.tsx`, `church3d/sky/weather-scene.ts`, `church3d/types-light.ts` և ևս 3. Թեստ՝ `tests/church-sky.test.ts`։
 - **`app/church3d/stage-notice.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `church3d/inside-stage.tsx`, `church3d/types-stage.tsx`։
-- **`app/church3d/stone.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/types-models.ts`։
+- **`app/church3d/stone.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `church3d/narekatsi-door/relief.ts`, `church3d/types-models.ts`։
 - **`app/church3d/strata.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/stone.ts`։
 - **`app/church3d/templates.ts`** — Եկեղեցու պատրաստի ձևանմուշներ։ Օգտագործում են (2)՝ `church3d/editor.tsx`, `church3d/inside-stage.tsx`. Թեստ՝ `tests/church-inside-vessels.test.ts`, `tests/church-model.test.ts`, `tests/church-types.test.ts`։
 - **`app/church3d/types-approach.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/types-viewer.ts`։
@@ -940,7 +947,7 @@
 - **`services/telegram-bridge/src/wrangler-cloud-target/wrangler.ts`** — Wrangler-ի կանչը կրկնությամբ, SQL արժեքներ։ Օգտագործում են (4)՝ `bridge/wrangler-cloud-target.ts`, `bridge/wrangler-cloud-target/material-sql.ts`, `bridge/wrangler-cloud-target/records.ts`, `bridge/wrangler-cloud-target/target.ts`։
 - **`services/telegram-bridge/tsconfig.json`** — Կամրջի TypeScript կարգավորումը։
 
-### Սկրիպտներ (scripts) · 95
+### Սկրիպտներ (scripts) · 96
 
 - **`scripts/architecture-page.template.html`** — Քարտեզի էջի ձևանմուշը (ոճեր, որոնում, սխեմաների անիմացիա)։
 - **`scripts/bible/build-grabar.py`** — ⚠ Բացատրություն դեռ չկա։
@@ -970,6 +977,7 @@
 - **`scripts/church3d/lusavorich_parts.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/mastara.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/narekatsi.py`** — ⚠ Բացատրություն դեռ չկա։
+- **`scripts/church3d/narekatsi_door.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/narekatsi_portal.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/slim.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/surb_khach.py`** — ⚠ Բացատրություն դեռ չկա։
@@ -1222,7 +1230,7 @@
 - **`tests/church-calendar.test.ts`** — Ստուգում է `utils/church-calendar.ts`-ը։
 - **`tests/church-find-parts.test.ts`** — Ստուգում է `data/church-docs.ts`, `utils/church-find-core.ts`, `utils/church-find.ts` և ևս 1-ը։
 - **`tests/church-find.test.ts`** — Ստուգում է `data/church-docs.ts`, `data/church-index.server.ts`, `utils/church-find-core.ts` և ևս 3-ը։
-- **`tests/church-inscriptions.test.ts`** — Ստուգում է `church3d/carving.ts`, `church3d/inscriptions.ts`-ը։
+- **`tests/church-inscriptions.test.ts`** — Ստուգում է `church3d/carving.ts`, `church3d/narekatsi-door/notrgir.ts`, `church3d/narekatsi-door/words.ts`-ը։
 - **`tests/church-inside-vessels.test.ts`** — Ստուգում է `church3d/templates.ts`, `church3d/types.ts`, `church3d/vessel-places.ts`-ը։
 - **`tests/church-kinds.test.ts`** — Ստուգում է `church-v3/church-kinds.ts`-ը։
 - **`tests/church-model.test.ts`** — Ստուգում է `church3d/blocks.ts`, `church3d/model.ts`, `church3d/templates.ts` և ևս 1-ը։

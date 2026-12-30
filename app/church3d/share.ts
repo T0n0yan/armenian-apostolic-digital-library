@@ -3,7 +3,7 @@ import { themeBySun } from "../../shared/theme";
 import { CHURCH_TYPES } from "./types";
 
 /** Քարտերը նորից նկարելուց հետո մեծացնել, որ Telegram-ը և WhatsApp-ը վերցնեն նոր նկարը։ */
-const VERSION = 2;
+const VERSION = 3;
 const PAGE = "/church/structure";
 /** Արևը մայր մտե՞լ է (Երևանում)։ */
 const timeOf = (now: Date) => themeBySun(now, null) === "dark" ? "night" : "day";

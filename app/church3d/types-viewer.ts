@@ -30,7 +30,7 @@ export function createTypesViewer(host: HTMLElement, onStuck: () => void, backdr
   const light = createLight(scene, backdrop);
   let time = Date.now();
 
-  const camera = new PerspectiveCamera(30, 1, 0.5, 400);
+  const camera = new PerspectiveCamera(30, 1, 0.15, 400);
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enablePan = false;
   controls.enableZoom = false;

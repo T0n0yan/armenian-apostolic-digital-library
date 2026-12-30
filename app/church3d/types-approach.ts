@@ -3,7 +3,7 @@ import { Raycaster, Vector2, Vector3, type Object3D, type PerspectiveCamera } fr
 import type { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
 /** Ամենամոտը (մետր). այդտեղից դռան տառերը կարդացվում են։ */
-const CLOSEST = 0.8;
+const CLOSEST = 0.35;
 /** Եթե դիմացը եկեղեցի չկա, այսքանից մոտ չենք գնում։ */
 const EMPTY = 6;
 

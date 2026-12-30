@@ -76,8 +76,8 @@ def tower(c):
 
 def narekatsi():
     c = Church((0.76, 0.43, 0.29), (0.70, 0.40, 0.27), roof=(0.66, 0.43, 0.35), masonry="patch", pane="glass")
-    c.colors.update(base=(0.52, 0.53, 0.55), portal=(0.70, 0.63, 0.61), carved=(0.80, 0.73, 0.69), khach=(0.64, 0.38, 0.28), groove=(0.38, 0.22, 0.16), lattice=(0.78, 0.47, 0.35), braid=(0.78, 0.47, 0.35), wood=(0.46, 0.30, 0.19), panel=(0.22, 0.13, 0.08), bell=(0.72, 0.50, 0.20), iron=(0.17, 0.14, 0.13), eave=(0.36, 0.13, 0.10), cross=(0.60, 0.55, 0.48))
-    for part in ("portal", "eave", "carved", "khach", "groove", "lattice", "braid", "panel", "bell", "iron"):
+    c.colors.update(base=(0.52, 0.53, 0.55), portal=(0.70, 0.63, 0.61), carved=(0.80, 0.73, 0.69), khach=(0.64, 0.38, 0.28), groove=(0.38, 0.22, 0.16), lattice=(0.78, 0.47, 0.35), braid=(0.78, 0.47, 0.35), wood=(0.46, 0.30, 0.19), panel=(0.22, 0.13, 0.08), oak=(0.53, 0.40, 0.30), oakacross=(0.53, 0.40, 0.30), bell=(0.72, 0.50, 0.20), iron=(0.17, 0.14, 0.13), eave=(0.36, 0.13, 0.10), cross=(0.60, 0.55, 0.48))
+    for part in ("portal", "eave", "carved", "khach", "groove", "lattice", "braid", "oak", "oakacross", "panel", "bell", "iron"):
         c.solid[part], c.cuts[part] = [], []
     c.box("walls", 0, 0, W, L, 0, EAVE)
     c.box("base", 0, 0, W + 0.36, L + 0.36, 0, 0.95)

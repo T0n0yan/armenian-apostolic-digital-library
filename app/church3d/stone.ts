@@ -1,21 +1,22 @@
 import type { BufferGeometry } from "three";
 import { CARVED_SIZE, drawBraid, drawKnot, drawLattice } from "./carving";
+import { drawOak, OAK_SIZE } from "./oak";
 import { drawStrata, STRATA_SIZE } from "./strata";
 
-/** `mixed`՝ մեկ-մեկ մուգ քարերով (Հռիփսիմե, Գայանե), `patch`՝ շատ մեղմ «շախմատ», նարնջագույն և մուգ տուֆ (Նարեկացի, Արմավիր), `tuff`՝ շագանակագույն, կարմիր և մուգ քարեր (Մաստարա), `basalt`՝ սևացած բազալտ (Ապարան), `black`՝ մուգ սև քար, մեկ-մեկ ավելի բաց (Տեղեր), `aged`՝ հավասար քարեր, հազիվ տարբերվող երանգներով (Մայր Տաճար), `strata` և `facade`՝ ըստ բարձրության փոխվող քարեր (Ծիծեռնավանք, strata.ts), `tile`՝ կղմինդր, `knot`՝ հյուսկեն քանդակազարդ գոտի (Մայր Տաճար), `lattice` և `braid`՝ խաչքարերի ցանցահյուս և քառակուսի հյուսկեն քանդակը (Նարեկացի)։ */
-export type StoneKind = "wall" | "roof" | "mixed" | "patch" | "tuff" | "basalt" | "black" | "aged" | "strata" | "facade" | "tile" | "knot" | "lattice" | "braid";
+/** `mixed`՝ մեկ-մեկ մուգ քարերով (Հռիփսիմե, Գայանե), `patch`՝ շատ մեղմ «շախմատ», նարնջագույն և մուգ տուֆ (Նարեկացի, Արմավիր), `tuff`՝ շագանակագույն, կարմիր և մուգ քարեր (Մաստարա), `basalt`՝ սևացած բազալտ (Ապարան), `black`՝ մուգ սև քար, մեկ-մեկ ավելի բաց (Տեղեր), `aged`՝ հավասար քարեր, հազիվ տարբերվող երանգներով (Մայր Տաճար), `strata` և `facade`՝ ըստ բարձրության փոխվող քարեր (Ծիծեռնավանք, strata.ts), `tile`՝ կղմինդր, `knot`՝ հյուսկեն քանդակազարդ գոտի (Մայր Տաճար), `lattice` և `braid`՝ խաչքարերի ցանցահյուս և քառակուսի հյուսկեն քանդակը (Նարեկացի), `oak`՝ կաղնու փայտ (նրա դուռը)։ */
+export type StoneKind = "wall" | "roof" | "mixed" | "patch" | "tuff" | "basalt" | "black" | "aged" | "strata" | "facade" | "tile" | "knot" | "lattice" | "braid" | "oak";
 
 /** Մոդելի մասի անունից (scripts/church3d) նրա քարաշարը, կամ null՝ հարթ գույն։ */
 export function stoneOf(name: string): StoneKind | null {
-  for (const kind of ["mixed", "patch", "tuff", "basalt", "black", "aged", "strata", "facade", "tile", "knot", "lattice", "braid"] as const) if (name.startsWith(kind)) return kind;
+  for (const kind of ["mixed", "patch", "tuff", "basalt", "black", "aged", "strata", "facade", "tile", "knot", "lattice", "braid", "oak"] as const) if (name.startsWith(kind)) return kind;
   return /walls|tower|trim|base|portal/u.test(name) ? "wall" : /roof/u.test(name) ? "roof" : null;
 }
 
 /** Պատի մեկ կտորը (մետր), որի վրա տեղավորվում է քարաշարի նկարը։ */
-const TILE = 4.8;
+export const TILE = 4.8;
 
-/** GLB-ում քարաշարի կոորդինատներ չկան. դնում ենք ըստ պատի ուղղության։ `around`՝ կլոր թմբուկին շարքը շարունակվում է նիստից նիստ։ */
-export function wrapStone(geometry: BufferGeometry, around = false) {
+/** GLB-ում նյութի կոորդինատներ չկան. դնում ենք ըստ պատի ուղղության։ `around`՝ կլոր թմբուկին շարքը շարունակվում է նիստից նիստ, `across`՝ նկարը պտտված է (լայնակի տախտակի երակները)։ */
+export function wrapStone(geometry: BufferGeometry, around = false, across = false) {
   const flat = geometry.index ? geometry.toNonIndexed() : geometry;
   flat.computeVertexNormals();
   const at = flat.attributes.position, normal = flat.attributes.normal;
@@ -26,6 +27,7 @@ export function wrapStone(geometry: BufferGeometry, around = false) {
     // Պատին՝ հորիզոնական շարքեր իր երկայնքով, հարթ մակերեսին՝ վերևից
     uv[i * 2] = (side > 0.3 ? (x * nz - z * nx) / side + (around ? ((x * nx + z * nz) / side) * Math.atan2(nx, nz) : 0) : x) / TILE;
     uv[i * 2 + 1] = (side > 0.3 ? y / Math.max(0.35, side) : z) / TILE;
+    if (across) uv.set([uv[i * 2 + 1], uv[i * 2]], i * 2);
   }
   flat.setAttribute("uv", new (at.constructor as new (array: Float32Array, size: number) => typeof at)(uv, 2));
   return flat;
@@ -77,13 +79,17 @@ export function drawStone(kind: StoneKind) {
     return { canvas, repeat: TILE / STRATA_SIZE };
   }
   const tints = TINTS[kind];
-  const full = tints ? 1024 : 512;
+  const full = tints || kind === "oak" ? 1024 : 512;
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = full;
   const ctx = canvas.getContext("2d")!;
   if (kind === "tile" || kind === "knot") {
     if (kind === "tile") drawTile(ctx, full, next); else drawKnot(ctx, full);
     return { canvas, repeat: 1 };
+  }
+  if (kind === "oak") {
+    drawOak(ctx, full, next);
+    return { canvas, repeat: TILE / OAK_SIZE };
   }
   if (kind === "lattice" || kind === "braid") {
     (kind === "lattice" ? drawLattice : drawBraid)(ctx, full);
