@@ -11,16 +11,26 @@ const isDay = () => document.documentElement.dataset.theme !== "dark";
 const testamentOf = (place: Place): Testament => (place.kind === "index" ? place.testament : ("id" in place && bookById(place.id)?.testament) || "new");
 const MIC_FAILED = "Միկրոֆոնը չբացվեց։ Թույլ տվեք այն բրաուզերի կարգավորումներում կամ պարզապես սեղմեք մոմին։";
 
-/** 3D գիրքը և նրա կոճակները։ onPlain՝ սարքը 3D չի կարող, ցույց տալ պարզ տեքստը։ */
-export function BibleStage({ place, onPlain }: { place: Place; onPlain: () => void }) {
+/** Այսքան ժամանակում գիրքը չերևաց՝ սև էկրանի փոխարեն ցույց ենք տալիս պարզ տեքստը։ */
+const PATIENCE = 20_000;
+type Props = {
+  place: Place;
+  /** Սարքը 3D չի կարող. ցույց տալ պարզ տեքստը։ */
+  onPlain: () => void;
+  /** Հեռախոսն անջատեց գրաֆիկան (հիշողություն, երկար ֆոնում մնալ). գիրքը պետք է նորից ստեղծել։ */
+  onLost: () => void;
+};
+
+/** 3D գիրքը և նրա կոճակները։ */
+export function BibleStage({ place, onPlain, onLost }: Props) {
   const navigate = useNavigate();
   const frame = useRef<HTMLDivElement>(null);
   const layer = useRef<HTMLDivElement>(null);
   const book = useRef<Book | null>(null);
   const start = useRef(place);
-  // Շարժիչը մեկ անգամ է ստեղծվում, իսկ navigate-ը և onPlain-ը կարող են փոխվել
-  const out = useRef({ navigate, onPlain });
-  useEffect(() => { out.current = { navigate, onPlain }; });
+  // Շարժիչը մեկ անգամ է ստեղծվում, իսկ այս ֆունկցիաները կարող են փոխվել
+  const out = useRef({ navigate, onPlain, onLost });
+  useEffect(() => { out.current = { navigate, onPlain, onLost }; });
   const [here, setHere] = useState(place);
   const [day, setDay] = useState(false);
   const [mark, setMark] = useState("");
@@ -42,23 +52,34 @@ export function BibleStage({ place, onPlain }: { place: Place; onPlain: () => vo
       onMic: (on: boolean, power: number) => setMic({ on, power: Math.round(power * 10) / 10 }),
       onTip: setTip,
     };
-    const lost = () => { if (!gone) location.reload(); };
+    // Ֆոնում նոր գրաֆիկա չենք ստեղծում (նորից կանջատվի). սպասում ենք, մինչև մարդը վերադառնա
+    const lost = () => {
+      if (gone) return;
+      if (document.hidden) document.addEventListener("visibilitychange", lost, { once: true });
+      else out.current.onLost();
+    };
     canvas.addEventListener("webglcontextlost", lost);
+    const patience = setTimeout(() => out.current.onPlain(), PATIENCE);
     const daylight = isDay();
     setDay(daylight);
     void import("../../bible/engine/book")
       .then(({ createBook }) => createBook(canvas, layer.current!, start.current, daylight, events))
       .then((ready) => {
+        clearTimeout(patience);
         if (gone) ready?.destroy();
         else if (!ready) out.current.onPlain();
         else book.current = made = ready;
       })
       .catch((error: unknown) => {
-        console.error("bible stage", error);
-        if (!gone) out.current.onPlain();
+        clearTimeout(patience);
+        if (gone) return;
+        reportError(error); // երևում է /admin/usage-ում (client-error-reporter.tsx)
+        out.current.onPlain();
       });
     return () => {
       gone = true;
+      clearTimeout(patience);
+      document.removeEventListener("visibilitychange", lost);
       made?.destroy();
       book.current = null;
       canvas.remove();

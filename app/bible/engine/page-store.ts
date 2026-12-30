@@ -11,8 +11,8 @@ import type { Stage } from "./stage";
 import { FILL } from "./turner";
 
 export const BLANK = "blank";
-/** Այսքան էջ է մնում տեսաքարտի հիշողությունում (մեկը մոտ 9 ՄԲ է)։ */
-const KEEP = 16;
+/** Այսքան էջ է մնում տեսաքարտի հիշողությունում (մեկը մոտ 9 ՄԲ է, iPhone-ը շատի դեպքում անջատում է գրաֆիկան)։ */
+const KEEP = 10;
 
 const range = (count: number, name: (i: number) => string) => Array.from({ length: count }, (_, i) => name(i));
 

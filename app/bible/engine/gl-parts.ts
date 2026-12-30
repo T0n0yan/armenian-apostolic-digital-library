@@ -42,8 +42,13 @@ function sheetMesh(columns = 80, rows = 24) {
 
 export async function loadImage(url: string) {
   const image = new Image();
+  const loaded = new Promise<void>((resolve, reject) => {
+    image.onload = () => resolve();
+    image.onerror = () => reject(new Error(`Նկարը չբեռնվեց՝ ${url}`));
+  });
   image.src = url;
-  await image.decode();
+  // Safari-ն երբեմն մերժում է decode()-ը, թեև նկարը սարքին է. այդ դեպքում բավական է, որ բեռնվել է
+  await Promise.all([loaded, image.decode().catch(() => undefined)]);
   return image;
 }
 

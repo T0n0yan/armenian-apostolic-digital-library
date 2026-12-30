@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { Route } from "./+types/bible";
 import "../bible/bible.css";
 import { bookById, TESTAMENTS } from "../bible/books";
@@ -10,6 +10,9 @@ import { loadChapter } from "../data/bible.server";
 import { pageTitle, seoMeta } from "../utils/seo";
 
 const SECTION = "Աստվածաշունչ";
+
+/** Հին iPhone (16.4-ից ցածր) մեր կոդը չի կարդում. այս պարզ տողը 20 վայրկյանից սև էկրանի տեղ բացում է տեքստը։ */
+const NO_ENGINE = "setTimeout(function(){var m=document.querySelector('.bible');if(m&&!m.querySelector('canvas'))m.setAttribute('data-plain','')},20000)";
 
 function nameOf(place: Place) {
   if (place.kind === "closed") return "Գրաբար Աստվածաշունչ";
@@ -37,10 +40,20 @@ export function meta({ loaderData }: Route.MetaArgs) {
 
 export default function BiblePage({ loaderData: { place, verses } }: Route.ComponentProps) {
   const [plain, setPlain] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const lostAt = useRef(-Infinity);
+  // Գրաֆիկան անջատվեց. մեկ անգամ նորից ենք փորձում, կարճ ժամանակում երկրորդի դեպքում՝ պարզ տեքստ
+  const recover = () => {
+    const now = performance.now();
+    if (now - lostAt.current < 60_000) setPlain(true);
+    else setAttempt((count) => count + 1);
+    lostAt.current = now;
+  };
   return (
-    <main className="bible" data-plain={plain || undefined}>
+    <main className="bible" data-plain={plain || undefined} suppressHydrationWarning>
       <article className="bible-text"><BibleText place={place} verses={verses} /></article>
-      {!plain && <BibleStage place={place} onPlain={() => setPlain(true)} />}
+      {!plain && <BibleStage key={attempt} place={place} onPlain={() => setPlain(true)} onLost={recover} />}
+      <script dangerouslySetInnerHTML={{ __html: NO_ENGINE }} />
       <noscript><style>{".bible-stage{display:none}.bible-text{position:static!important;clip-path:none!important;width:auto!important;height:auto!important}"}</style></noscript>
     </main>
   );
