@@ -79,6 +79,22 @@ export function clergyByline(...sources: Array<{ text: string; entities: Array<{
   return null;
 }
 
+/** Հոգևոր աստիճան՝ լրիվ կամ կրճատ. առանց դրա վերջին տողը անուն չի համարվում։ */
+const clergyRank = /(?:^|[\s.])(?:կաթողիկոս|պատրիարք|(?:արք)?եպիսկոպոս|(?:արք)?եպս|(?:ծայրագույն\s+)?վարդապետ|վրդ|աբեղա|(?:ավագ\s+)?քահանա|քհն|սարկավագ|սրկ)(?=[\s.]|$)/iu;
+
+/**
+ * Տեսանյութի էջի համար. քարոզչի անունը (վերջին շեղ տողը) և թե որտեղ է վերջանում մնացած տեքստը
+ * (հարցեր, մեջբերում)։ Վերնագրի տակ բարձրանում է միայն անունը, մնացածը մնում է իր քարտում։
+ * null, եթե վերջին տողը հոգևորականի անուն չէ։
+ */
+export function splitClergyByline(source: { text: string; entities: Array<{ type: string; offset: number; length: number }> }) {
+  const name = clergyByline(source);
+  if (!name || !clergyRank.test(name)) return null;
+  let bodyEnd = source.text.trimEnd().lastIndexOf("\n") + 1;
+  while (bodyEnd > 0 && /[\s\u200B-\u200D\uFEFF]/u.test(source.text[bodyEnd - 1])) bodyEnd -= 1;
+  return { name, bodyEnd };
+}
+
 /**
  * The shortest question a gospel-teaching post lists by its time in the video ("05:57 Ինչո՞ւ
  * անապատում փորձվեց Հիսուս։" → "Ինչո՞ւ անապատում փորձվեց Հիսուս։"), without the time; null when

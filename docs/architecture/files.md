@@ -1,8 +1,8 @@
 ## Ֆայլերի ցուցակ
 
-Կայքի բոլոր 1159 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
+Կայքի բոլոր 1161 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
 
-> Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 329։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
+> Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 330։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
 
 ### Արմատ. կարգավորումներ · 16
 
@@ -378,7 +378,7 @@
 - **`app/components/visitor-stats.tsx`** — Ադմինի «Իրական այցելուներ» և «Ռոբոտներ» բլոկները։ Օգտագործում են (1)՝ `routes/admin.tsx`։
 - **`app/components/water-glass.css`** — Լողացող տողերի և կոճակների ջրի ապակին։ Օգտագործում են (1)՝ `components/menu-button.tsx`։
 
-### Օգնական ֆունկցիաներ (app/utils) · 142
+### Օգնական ֆունկցիաներ (app/utils) · 143
 
 - **`app/utils/admin-permissions.ts`** — Ադմինի իրավունքների ցանկը (ինչ կարող է անել տիրոջից բացի մյուս ադմինը)։ Օգտագործում են (4)՝ `auth/admin.server.ts`, `auth/admin/require.server.ts`, `root.tsx`, `routes/admin.tsx`։
 - **`app/utils/adopted-audio.ts`** — Հաջորդ սաղմոսին անցնելիս վերցրած ձայնագրիչի վիճակը փոխանցում է նվագարկչի կոճակին և անտեսում էջի անգործ ձայնագրիչը, որ կոճակը անվերջ չպտտվի (կանչում է `material-media.tsx`-ը)։ Օգտագործում են (1)՝ `components/material-media.tsx`։
@@ -472,7 +472,7 @@
 - **`app/utils/preferences.ts`** — Ընթերցողի կարգավորումները սարքում (տառատեսակ, տող, անիմացիա)։ Օգտագործում են (1)՝ `components/settings-panel.tsx`։
 - **`app/utils/private-chat.ts`** — Անձնական չատի կանոնները։ Օգտագործում են (25)՝ `components/chat-socket.ts`, `components/private-chat-presence.tsx`, `components/private-chat.tsx`, `components/private-chat/chat-bubble.tsx` և ևս 21. Թեստ՝ `tests/private-chat.test.ts`։
 - **`app/utils/private-letter.ts`** — Անձնական չատի երկրորդ կողմի տվյալները։ Օգտագործում են (2)՝ `data/private-letter.server.ts`, `workers/chat-room/notify.ts`. Թեստ՝ `tests/private-letter.test.ts`։
-- **`app/utils/psalm-chain.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (4)՝ `components/audio-dock-bar.tsx`, `components/material-media.tsx`, `components/psalm-countdown.tsx`, `utils/audio-dock.ts`։
+- **`app/utils/psalm-chain.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (5)՝ `components/audio-dock-bar.tsx`, `components/material-media.tsx`, `components/psalm-countdown.tsx`, `utils/audio-dock.ts` և ևս 1։
 - **`app/utils/psalm-number.ts`** — Սաղմոսի համարը վերնագրից կամ տեքստից («(Սաղմոս 77)»)։ Օգտագործում են (8)՝ `components/category-cards.tsx`, `components/material-result-card.tsx`, `data/material-page.server.ts`, `data/material-paths.server.ts` և ևս 4. Թեստ՝ `tests/daily-reading.test.ts`։
 - **`app/utils/psalm-verses.ts`** — Սաղմոսը բաժանում է համարների (ամեն համար՝ նոր տող)։ Օգտագործում են (5)՝ `components/highlight-layer.tsx`, `components/psalm-read-along/verses.ts`, `data/og-cards.server.ts`, `routes/saved-verses.ts` և ևս 1. Թեստ՝ `tests/material-path.test.ts`, `tests/search-quality.test.ts`։
 - **`app/utils/push-endpoint.ts`** — Ստուգում է, որ ծանուցման հասցեն իսկական push-ծառայություն է։ Օգտագործում են (2)՝ `data/web-push.server.ts`, `routes/push.ts`. Թեստ՝ `tests/push-endpoint.test.ts`, `tests/reminder-push.test.ts`։
@@ -491,6 +491,7 @@
 - **`app/utils/section-order.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `components/site-nav.tsx`, `routes/home.tsx`. Թեստ՝ `tests/section-order.test.ts`։
 - **`app/utils/sections.ts`** — Բաժինների միակ ցանկը. նոր բաժին ավելացնելիս գրվում է այստեղ։ Օգտագործում են (9)՝ `components/page-skeleton.tsx`, `data/cloud-library.server.ts`, `data/materials.server.ts`, `routes/category.tsx` և ևս 5։
 - **`app/utils/seo.ts`** — Google-ի և կիսվելու տվյալները (վերնագիր, նկարագրություն, նկար)։ Օգտագործում են (18)՝ `church-v3/church-share.ts`, `data/media-url.server.ts`, `routes/about.tsx`, `routes/auth-telegram.tsx` և ևս 14. Թեստ՝ `tests/church-parts.test.ts`, `tests/material-path.test.ts`, `tests/search-quality.test.ts` և ևս 1։
+- **`app/utils/single-playback.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `utils/background-playback.ts`. Թեստ՝ `tests/single-playback.test.ts`։
 - **`app/utils/smooth-details.ts`** — Բացվող քարտերի սահուն բացում/փակում։ Օգտագործում են (14)՝ `church-v3/asks.tsx`, `church-v3/list.tsx`, `church-v3/sections.tsx`, `church-v3/structure.tsx` և ևս 10։
 - **`app/utils/story-backgrounds.ts`** — «Նկարով կիսվել»-ի ֆոները։ Օգտագործում են (4)՝ `components/story-editor.tsx`, `utils/story-render/draw-page.ts`, `utils/story-render/layout.ts`, `utils/story-render/paint.ts`։
 - **`app/utils/story-layout.ts`** — Story-ի տեքստի դասավորությունը տողերով և էջերով։ Օգտագործում են (8)՝ `components/story-editor.tsx`, `routes/material.tsx`, `utils/story-backgrounds.ts`, `utils/story-render/assets.ts` և ևս 4. Թեստ՝ `tests/story-layout.test.ts`։
@@ -1079,7 +1080,7 @@
 - **`migrations/0150_hide_marriage_repeat.sql`** — Բազայի փոփոխություն («hide marriage repeat»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Լցնում/ուղղում է՝ `guides`։
 - **`migrations/0151_tegher_kind.sql`** — Բազայի փոփոխություն («tegher kind»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Լցնում/ուղղում է՝ `guides`։
 
-### Թեստեր (tests) · 125
+### Թեստեր (tests) · 126
 
 - **`tests/account-links.test.ts`** — Ստուգում է `data/account-links.server.ts`-ը։
 - **`tests/armenian-font.test.ts`** — Ստուգում է `utils/armenian-font.ts`-ը։
@@ -1184,6 +1185,7 @@
 - **`tests/search-quality.test.ts`** — Ստուգում է `utils/psalm-verses.ts`, `utils/seo.ts`, `shared/telegram-search.ts` և ևս 1-ը։
 - **`tests/search-visibility.test.ts`** — Ստուգում է `utils/seo.ts`-ը։
 - **`tests/section-order.test.ts`** — Ստուգում է `utils/section-order.ts`-ը։
+- **`tests/single-playback.test.ts`** — Ստուգում է `utils/single-playback.ts`-ը։
 - **`tests/storage-breakdown.test.ts`** — Ստուգում է `data/storage-breakdown.server.ts`-ը։
 - **`tests/story-layout.test.ts`** — Ստուգում է `utils/story-layout.ts`-ը։
 - **`tests/support-relay.test.ts`** — Ստուգում է `utils/support-relay.ts`-ը։
