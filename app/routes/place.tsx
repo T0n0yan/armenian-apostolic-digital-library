@@ -88,22 +88,22 @@ export default function PlacePage({ loaderData }: Route.ComponentProps) {
       ) : null}
       {/* Մեկ սյուն, որ ոչ մի մաս (քարտեզ, նկար) էջը չլայնացնի ու աջից պատին չկպցնի։ */}
       <article className="grid grid-cols-[minmax(0,1fr)] gap-4">
-        {place.photos.length || video ? (
-          // Ամեն նկար իր համամասնությամբ (չկտրված), բոլորը նույն բարձրությամբ։ Բոլորը բեռնվում են
-          // միանգամից (WebP են, թեթև), որ թերթելիս ոչինչ չբեռնվի ու չցատկի։
-          <div className={`-mx-1 flex snap-x snap-mandatory items-center gap-3 overflow-x-auto overscroll-x-contain scroll-px-1 px-1 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${place.photos.length + (video ? 1 : 0) === 1 ? "justify-center" : "[justify-content:safe_center]"}`}>
-            {place.photos.map((key, index) => (
-              <button key={key} type="button" onClick={() => setViewing(index)} aria-label={`Բացել նկար ${index + 1}-ը`}
-                className="relative shrink-0 cursor-zoom-in snap-center rounded-card border-0 bg-transparent p-0 [transform:translateZ(0)]">
-                <img {...photoBox(loaderData.photoSizes[key])} src={placeThumbUrl(key, 1200)} alt={index === 0 ? place.name : ""} fetchPriority={index === 0 ? "high" : "auto"} decoding="async" draggable={false} />
-                {index === 0 && place.photos.length > 1 ? <span className="absolute right-2.5 bottom-2.5 rounded-full bg-black/55 px-2.5 py-1 text-[0.75rem] font-semibold text-white">{place.photos.length} նկար</span> : null}
-              </button>
-            ))}
-            {video ? <video className="block max-h-[min(56svh,440px)] max-w-[min(84vw,560px)] shrink-0 snap-center rounded-card bg-black shadow-card [transform:translateZ(0)]" src={video} controls preload="metadata" playsInline /> : null}
-          </div>
-        ) : null}
-        {/* Նկարները՝ էջի ամբողջ լայնությամբ, մնացածը՝ կարդալու սյունով (app/text-column.css)։ */}
+        {/* Նկարները, 3D մոդելը և տեքստը՝ նույն սյունով, մեկ գծի վրա (app/text-column.css)։ */}
         <div className="reading-column grid grid-cols-[minmax(0,1fr)] gap-4">
+          {place.photos.length || video ? (
+            // Ամեն նկար իր համամասնությամբ (չկտրված), բոլորը նույն բարձրությամբ։ Բոլորը բեռնվում են
+            // միանգամից (WebP են, թեթև), որ թերթելիս ոչինչ չբեռնվի ու չցատկի։
+            <div className={`flex snap-x snap-mandatory items-center gap-3 overflow-x-auto overscroll-x-contain rounded-card [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${place.photos.length + (video ? 1 : 0) === 1 ? "justify-center" : "[justify-content:safe_center]"}`}>
+              {place.photos.map((key, index) => (
+                <button key={key} type="button" onClick={() => setViewing(index)} aria-label={`Բացել նկար ${index + 1}-ը`}
+                  className="relative shrink-0 cursor-zoom-in snap-center rounded-card border-0 bg-transparent p-0 [transform:translateZ(0)]">
+                  <img {...photoBox(loaderData.photoSizes[key])} src={placeThumbUrl(key, 1200)} alt={index === 0 ? place.name : ""} fetchPriority={index === 0 ? "high" : "auto"} decoding="async" draggable={false} />
+                  {index === 0 && place.photos.length > 1 ? <span className="absolute right-2.5 bottom-2.5 rounded-full bg-black/55 px-2.5 py-1 text-[0.75rem] font-semibold text-white">{place.photos.length} նկար</span> : null}
+                </button>
+              ))}
+              {video ? <video className="block max-h-[min(56svh,440px)] max-w-[min(84vw,560px)] shrink-0 snap-center rounded-card bg-black shadow-card [transform:translateZ(0)]" src={video} controls preload="metadata" playsInline /> : null}
+            </div>
+          ) : null}
           <Church3dBlock key={place.id} placeId={place.id} />
           <div className="mx-auto w-full max-w-[420px]"><VisitButton visited={visited.has(place.id)} onToggle={() => toggle(place.id)} /></div>
           <div className="mx-auto w-full max-w-[420px]"><FillPlaceButton placeId={place.id} /></div>
