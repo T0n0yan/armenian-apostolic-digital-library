@@ -47,6 +47,7 @@ export function PlaceTracker() {
         const video = document.querySelector<HTMLVideoElement>("[data-highlight-material] video");
         if (!video) return;
         const seek = () => {
+          if (!video.isConnected) return; // մինչև բեռնվելը գնաց այլ էջ
           video.currentTime = state.mediaTime as number;
           video.scrollIntoView({ block: "center", behavior: "smooth" });
           if (state.play) void video.play().catch(() => undefined);
