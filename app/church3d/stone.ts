@@ -1,12 +1,13 @@
 import type { BufferGeometry } from "three";
+import { CARVED_SIZE, drawBraid, drawKnot, drawLattice } from "./carving";
 import { drawStrata, STRATA_SIZE } from "./strata";
 
-/** `mixed`՝ մեկ-մեկ մուգ քարերով (Հռիփսիմե, Գայանե), `patch`՝ շատ մեղմ «շախմատ», նարնջագույն և մուգ տուֆ (Նարեկացի, Արմավիր), `tuff`՝ շագանակագույն, կարմիր և մուգ քարեր (Մաստարա), `basalt`՝ սևացած բազալտ (Ապարան), `black`՝ մուգ սև քար, մեկ-մեկ ավելի բաց (Տեղեր), `aged`՝ հավասար քարեր, հազիվ տարբերվող երանգներով (Մայր Տաճար), `strata` և `facade`՝ ըստ բարձրության փոխվող քարեր (Ծիծեռնավանք, strata.ts), `tile`՝ կղմինդր, `knot`՝ հյուսկեն քանդակազարդ գոտի (Մայր Տաճար)։ */
-export type StoneKind = "wall" | "roof" | "mixed" | "patch" | "tuff" | "basalt" | "black" | "aged" | "strata" | "facade" | "tile" | "knot";
+/** `mixed`՝ մեկ-մեկ մուգ քարերով (Հռիփսիմե, Գայանե), `patch`՝ շատ մեղմ «շախմատ», նարնջագույն և մուգ տուֆ (Նարեկացի, Արմավիր), `tuff`՝ շագանակագույն, կարմիր և մուգ քարեր (Մաստարա), `basalt`՝ սևացած բազալտ (Ապարան), `black`՝ մուգ սև քար, մեկ-մեկ ավելի բաց (Տեղեր), `aged`՝ հավասար քարեր, հազիվ տարբերվող երանգներով (Մայր Տաճար), `strata` և `facade`՝ ըստ բարձրության փոխվող քարեր (Ծիծեռնավանք, strata.ts), `tile`՝ կղմինդր, `knot`՝ հյուսկեն քանդակազարդ գոտի (Մայր Տաճար), `lattice` և `braid`՝ խաչքարերի ցանցահյուս և քառակուսի հյուսկեն քանդակը (Նարեկացի)։ */
+export type StoneKind = "wall" | "roof" | "mixed" | "patch" | "tuff" | "basalt" | "black" | "aged" | "strata" | "facade" | "tile" | "knot" | "lattice" | "braid";
 
 /** Մոդելի մասի անունից (scripts/church3d) նրա քարաշարը, կամ null՝ հարթ գույն։ */
 export function stoneOf(name: string): StoneKind | null {
-  for (const kind of ["mixed", "patch", "tuff", "basalt", "black", "aged", "strata", "facade", "tile", "knot"] as const) if (name.startsWith(kind)) return kind;
+  for (const kind of ["mixed", "patch", "tuff", "basalt", "black", "aged", "strata", "facade", "tile", "knot", "lattice", "braid"] as const) if (name.startsWith(kind)) return kind;
   return /walls|tower|trim|base|portal/u.test(name) ? "wall" : /roof/u.test(name) ? "roof" : null;
 }
 
@@ -55,27 +56,6 @@ function drawTile(ctx: CanvasRenderingContext2D, full: number, next: () => numbe
   }
 }
 
-/** Հյուսկեն քանդակ՝ իրար վրայով անցնող ալիքաձև շերտեր մուգ խորքի վրա։ */
-function drawKnot(ctx: CanvasRenderingContext2D, full: number) {
-  const cell = full / 16;
-  ctx.fillStyle = "#b3a499";
-  ctx.fillRect(0, 0, full, full);
-  for (let row = 0; row < 16; row++) for (let k = -1; k < 17; k++) {
-    const middle = (row + 0.5) * cell, from = k * cell;
-    // Ամեն խաչումի վրա հերթով մեկն է վերևում
-    for (const turn of k % 2 ? [1, -1] : [-1, 1]) {
-      ctx.beginPath();
-      ctx.moveTo(from, middle - turn * cell * 0.36);
-      ctx.bezierCurveTo(from + cell * 0.45, middle - turn * cell * 0.36, from + cell * 0.55, middle + turn * cell * 0.36, from + cell, middle + turn * cell * 0.36);
-      for (const [width, color] of [[0.36, "#978980"], [0.24, "#ece5df"], [0.08, "#f8f4f0"]] as const) {
-        ctx.lineWidth = cell * width;
-        ctx.strokeStyle = color;
-        ctx.stroke();
-      }
-    }
-  }
-}
-
 /** Տուֆի մանր հատիկները՝ ամբողջ նկարի վրա։ */
 function speckle(canvas: HTMLCanvasElement, next: () => number) {
   const ctx = canvas.getContext("2d")!, full = canvas.width;
@@ -104,6 +84,11 @@ export function drawStone(kind: StoneKind) {
   if (kind === "tile" || kind === "knot") {
     if (kind === "tile") drawTile(ctx, full, next); else drawKnot(ctx, full);
     return { canvas, repeat: 1 };
+  }
+  if (kind === "lattice" || kind === "braid") {
+    (kind === "lattice" ? drawLattice : drawBraid)(ctx, full);
+    speckle(canvas, next);
+    return { canvas, repeat: TILE / CARVED_SIZE };
   }
   const tall = kind === "roof" ? 51.2 : 64, wide = kind === "roof" ? 64 : 128;
   ctx.fillStyle = kind === "roof" ? "#a49a94" : "#b9ada4";

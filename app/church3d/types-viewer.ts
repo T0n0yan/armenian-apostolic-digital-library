@@ -2,6 +2,7 @@
 import { Box3, NeutralToneMapping, PCFShadowMap, PerspectiveCamera, Scene, Vector3, WebGLRenderer, type Group } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type { Weather } from "./sky/weather";
+import { watchApproach } from "./types-approach";
 import { lowestAngle, wholeView } from "./types-camera";
 import { createLight } from "./types-light";
 import { createModels } from "./types-models";
@@ -78,7 +79,6 @@ export function createTypesViewer(host: HTMLElement, onStuck: () => void, backdr
   const size = new Vector3(20, 20, 20);
   const whole = () => {
     const view = wholeView(size, camera, host);
-    controls.minDistance = view.distance * 0.12;
     controls.maxDistance = view.distance * 1.6;
     return view;
   };
@@ -124,6 +124,7 @@ export function createTypesViewer(host: HTMLElement, onStuck: () => void, backdr
   const eye = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible) request(); });
   eye.observe(host);
   const unwatch = watchContext(renderer.domElement, () => { renderer.shadowMap.needsUpdate = true; request(); }, onStuck);
+  const leave = watchApproach(host, camera, controls, () => now);
   resize();
 
   return {
@@ -164,6 +165,7 @@ export function createTypesViewer(host: HTMLElement, onStuck: () => void, backdr
       observer.disconnect();
       eye.disconnect();
       unwatch();
+      leave();
       controls.dispose();
       models.dispose();
       light.dispose();
