@@ -1,7 +1,6 @@
 // Եկեղեցիների դրսի պատրաստի մոդելները (GLB, scripts/church3d)՝ բեռնել, քարաշարը դնել, մաքրել։
 import { CanvasTexture, Mesh, RepeatWrapping, SRGBColorSpace, type BufferGeometry, type Group, type MeshStandardMaterial, type Object3D } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { inscribe } from "./inscriptions";
 import { drawStone, stoneOf, wrapStone, type StoneKind } from "./stone";
 
 /**
@@ -40,19 +39,21 @@ export function createModels(sharp: number, dress: (material: MeshStandardMateri
       const old = ready.get(id);
       if (old) return old;
       const next = loader.loadAsync(URLS[`./models/${id}.glb`], (event) => { if (event.lengthComputable) onShare?.(Math.min(1, event.loaded / event.total)); }).then(async ({ scene: model }) => {
+        let oak: MeshStandardMaterial | undefined;
         model.traverse((node: Object3D) => {
           if (!(node instanceof Mesh)) return;
           const material = node.material as MeshStandardMaterial;
           const kind = stoneOf(material.name || node.name);
-          node.geometry = wrapStone(node.geometry as BufferGeometry, kind === "black");
+          node.geometry = wrapStone(node.geometry as BufferGeometry, kind === "black", material.name.startsWith("oakacross"));
           material.map = kind && texture(kind);
+          if (kind === "oak") oak = material;
           material.flatShading = true;
           dress(material);
           node.castShadow = true;
           node.receiveShadow = true;
         });
-        const words = await inscribe(id, sharp, dress);
-        if (words) model.add(words);
+        // Նարեկացու դռան փորագրությունը բեռնվում է միայն այդ եկեղեցու հետ
+        if (oak) model.add((await import("./narekatsi-door/door")).dressDoor(oak, sharp, dress));
         return model;
       });
       ready.set(id, next);

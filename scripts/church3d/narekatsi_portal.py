@@ -1,8 +1,9 @@
 """Արմավիրի Նարեկացու արևմտյան շքամուտքը՝ դուռը և երկու խաչքարը, տիրոջ մոտիկից նկարներով (2026-12-30)։"""
 import math
 
-from church_details import front, khachkar_cross, shape
+from church_details import front, khachkar_cross
 from church_kit import n, p3, rad
+from narekatsi_door import door
 
 STONE = 2.95  # խաչքարի միջնագծից մինչև դռան մեջտեղը. քանդակի նկարը (carving.ts) հաշված է այս թվով
 CELL = STONE / 12  # քանդակի մեկ քառակուսին
@@ -48,36 +49,6 @@ def portal(c, west):
     for k, carving in ((-1, "lattice"), (1, "braid")):
         khachkar(c, k * STONE, west - 0.75, carving)
 
-def door(c, west):
-    """Փակ փայտե դուռը. կողքերին հինգական շրջանակ (երանիները), մեջտեղում կամար («Հայր մեր»)։ Տառերը դնում է app/church3d/inscriptions.ts-ը։"""
-    c.cuts["portal"].append(f"box(2.1,2.2,2.9,at={p3(0, west, 2.05)})")
-    c.cuts["walls"].append(f"box(2.1,2.4,2.9,at={p3(0, west + 0.6, 2.05)})")
-    c.cuts["base"].append(f"box(2.1,2.2,0.9,at={p3(0, west, 1.05)})")  # պատի գորշ հիմքը չփակի դռան ներքևը
-    c.box("panel", 0, west + 0.01, 2.1, 0.08, 0.6, 3.5)  # խորքը, երևում է արանքներից
-    for k in (-1, 1):
-        c.box("wood", k * 0.975, west - 0.06, 0.15, 0.16, 0.6, 3.5)
-        c.box("wood", k * 0.683, west - 0.03, 0.415, 0.1, 0.62, 3.335)
-        for i in range(5):  # շրջանակները
-            z = 0.9 + 0.535 * i
-            c.box("panel", k * 0.683, west - 0.08, 0.395, 0.016, z - 0.252, z + 0.252)  # մուգ ակոսը շրջանակի շուրջը
-            frame = [(-0.186, -0.24), (0.186, -0.24), (0.186, 0.24), (-0.186, 0.24)]
-            ring(c, frame, [(u - math.copysign(0.026, u), v - math.copysign(0.026, v)) for u, v in frame], k * 0.683, west - 0.08, z, 0.035)
-    c.box("wood", 0, west - 0.06, 1.8, 0.16, 3.35, 3.5)
-    c.box("wood", 0, west - 0.02, 0.93, 0.1, 0.62, 3.335)
-    front(c, "panel", arch(0.425, 1.85), 0, west - 0.07, 0.84, -90, 0.008, 0.01)
-    ring(c, arch(0.415, 1.85), arch(0.375, 1.81), 0, west - 0.07, 0.85, 0.035, 0.04)
-
-
-def arch(half, straight):
-    """Կամարաձև ուրվագիծ՝ ներքևի միջնակետից. `straight`՝ մինչև կամարի սկիզբը։"""
-    return [(-half, 0), (half, 0)] + [(half * math.cos(rad(15 * i)), straight + half * math.sin(rad(15 * i))) for i in range(13)]
-
-
-def ring(c, outer, inner, x, y, z, out, lift=0.0):
-    """Ելնող շրջանակ՝ երկու ուրվագծի արանքում. `lift`՝ ներսինը որքան վերև է սկսվում։"""
-    solid = lambda points, depth: f"(extrude2d({shape(points)},{n(-depth)},{n(depth)}) | rot(90,0,0) | move({n(x)},{n(y)},{n(z)}))"
-    c.solid["wood"].append(f"({solid(outer, out)} | cut({solid([(u, v + lift) for u, v in inner], out + 0.1)}))")
-
 
 # Խաչի և տերևի ուրվագծերի աջ կեսը՝ նկարից չափված (1 միավոր = UNIT մետր), ներքևից վեր
 UNIT = 0.00078
@@ -121,4 +92,4 @@ def khachkar(c, x, y, carving):
             for part, wide, out in (("groove", 52, 0.064), ("khach", 26, 0.08)):
                 front(c, part, at(strip(vein, wide), k), x, y, z, -90, out, 0.02)
 
-# Ինչ է անում այս ֆայլը. Նարեկացու (Արմավիր) արևմտյան շքամուտքը, փակ դուռը և խաչքարերը. կանչում է narekatsi.py-ը։
+# Ինչ է անում այս ֆայլը. Նարեկացու (Արմավիր) արևմտյան շքամուտքը և խաչքարերը (դուռը՝ narekatsi_door.py). կանչում է narekatsi.py-ը։
