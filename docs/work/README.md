@@ -30,6 +30,7 @@
 | Ընդհանուր ուղղումներ. պատուհանների focus (Tab/Esc), մոմի ներածություն, Android ֆոնի ձայն, մուտքի վերստուգում | production | `main` | 2026-12-27, PR #350–#354 |
 | 3D-ի մակարդակ (`data-gfx`՝ full/lite/off, `app/utils/graphics-tier.ts`) | production | `main` | 2026-12-27, PR #355 |
 | Բոլոր էջերի մեկ լայնությունը (1180px, `PageShell`) | production | `main` | 2026-12-27, PR #356 |
+| Կարդալու էջերի սյունը (`reading-column`), տեսանյութով կիսվելու պահերը (`?t=`) | production | `main` | 2026-12-31 |
 | Արտաքին հղումների պահակ (`/admin/links`, կիրակնօրյա ստուգում) | production | `main` | 2026-12-21, PR #338 |
 | **Մենյուի կոճակի ջրե ապակին** (ամբողջ կայքը, `app/components/menu-button.tsx`) | production | `main` | 2026-12-27, PR #357 |
 | Աուդիտի 7 ուղղում (տառատեսակ, սաղմոսների թիվ, հիշեցումներ, պահվածներ, սինք, Mini App-ի մուտք, նկարներ) | production | `main` | 2026-12-29 |

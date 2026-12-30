@@ -1,6 +1,8 @@
-/* Քարտը էջի ամբողջ լայնությամբ է (PageShell, 1180px), բայց երկար տեքստի տողը մնում է հարմար կարդալու չափի (51rem, մոտ 90 տառ) */
+/* Կարդալու էջերը. բոլոր քարտերը, տեսանյութը և կոճակները նույն սյունն են (54.5rem), տեքստը լցնում է քարտը.
+   տողը 51rem է (մոտ 90 տառ), կողքերը՝ 1.75rem։ Էջի շրջանակը (PageShell) մնում է 1180px */
 @media (min-width: 960px) {
-  main :is(.reading-body.paper-panel, .text-column) { padding-inline: max(1.75rem, calc((100% - 51rem) / 2)); }
+  main :is(.reading-body.paper-panel, .text-column) { padding-inline: 1.75rem; }
+  .reading-column { width: 100%; max-width: 54.5rem; margin-inline: auto; }
 }
 
-/* Ինչ է անում այս ֆայլը. երկար տեքստով քարտերի տողի լայնությունը. միացնում է root.tsx-ը, `text-column`-ը դնում են about, privacy, place էջերը և page-skeleton.tsx-ը։ */
+/* Ինչ է անում այս ֆայլը. կարդալու էջերի սյունը. միացնում է root.tsx-ը, `reading-column`-ը դնում են material, verse, place, about, privacy էջերը և page-skeleton.tsx-ը, `text-column`-ը՝ նրանց քարտերը։ */

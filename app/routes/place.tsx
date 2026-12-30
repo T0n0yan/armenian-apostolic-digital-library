@@ -148,53 +148,56 @@ export default function PlacePage({ loaderData }: Route.ComponentProps) {
             {video ? <video className="block max-h-[min(56svh,440px)] max-w-[min(84vw,560px)] shrink-0 snap-center rounded-card bg-black shadow-card [transform:translateZ(0)]" src={video} controls preload="metadata" playsInline /> : null}
           </div>
         ) : null}
-        <div className="mx-auto w-full max-w-[420px]"><VisitButton visited={visited.has(place.id)} onToggle={() => toggle(place.id)} /></div>
-        <div className="mx-auto w-full max-w-[420px]"><FillPlaceButton placeId={place.id} /></div>
-        {canManage ? (
-          // Only the admin sees it: straight to this place's editor.
-          <Link className="mx-auto flex min-h-11 w-full max-w-[420px] items-center justify-center gap-2 rounded-button border border-[rgb(217_181_111/45%)] bg-[rgb(217_181_111/10%)] px-4 text-[0.875rem] font-semibold text-gold-bright no-underline" to={`/admin/places/${place.id}`}>
-            <Pencil aria-hidden="true" size={16} /> Խմբագրել (միայն ադմին)
-          </Link>
-        ) : null}
-        {!place.verified ? (
-          <p className="m-0 rounded-button border border-[rgb(217_181_111/35%)] bg-[rgb(217_181_111/10%)] px-4 py-2.5 text-[0.8125rem] text-muted">⚑ Ճշտել. տեղեկությունը ուղարկել են մեր ընթերցողները, և այն դեռ ստուգվում է հոգևորականների կողմից։</p>
-        ) : null}
-        {place.description ? <section className={panel}><h2 className={heading}>Պատմություն</h2><RichText text={place.description} /></section> : !placeHasContent(place) ? <PlaceEmptyNote panel={panel} heading={heading} /> : null}
-        {place.liturgy || place.services ? (
+        {/* Նկարները՝ էջի ամբողջ լայնությամբ, մնացածը՝ կարդալու սյունով (app/text-column.css)։ */}
+        <div className="reading-column grid grid-cols-[minmax(0,1fr)] gap-4">
+          <div className="mx-auto w-full max-w-[420px]"><VisitButton visited={visited.has(place.id)} onToggle={() => toggle(place.id)} /></div>
+          <div className="mx-auto w-full max-w-[420px]"><FillPlaceButton placeId={place.id} /></div>
+          {canManage ? (
+            // Only the admin sees it: straight to this place's editor.
+            <Link className="mx-auto flex min-h-11 w-full max-w-[420px] items-center justify-center gap-2 rounded-button border border-[rgb(217_181_111/45%)] bg-[rgb(217_181_111/10%)] px-4 text-[0.875rem] font-semibold text-gold-bright no-underline" to={`/admin/places/${place.id}`}>
+              <Pencil aria-hidden="true" size={16} /> Խմբագրել (միայն ադմին)
+            </Link>
+          ) : null}
+          {!place.verified ? (
+            <p className="m-0 rounded-button border border-[rgb(217_181_111/35%)] bg-[rgb(217_181_111/10%)] px-4 py-2.5 text-[0.8125rem] text-muted">⚑ Ճշտել. տեղեկությունը ուղարկել են մեր ընթերցողները, և այն դեռ ստուգվում է հոգևորականների կողմից։</p>
+          ) : null}
+          {place.description ? <section className={panel}><h2 className={heading}>Պատմություն</h2><RichText text={place.description} /></section> : !placeHasContent(place) ? <PlaceEmptyNote panel={panel} heading={heading} /> : null}
+          {place.liturgy || place.services ? (
+            <section className={panel}>
+              <h2 className={heading}>Արարողություններ</h2>
+              {place.liturgy ? <p className="m-0 whitespace-pre-line"><strong className="font-semibold">Սուրբ Պատարագ՝ </strong>{place.liturgy}</p> : null}
+              {place.services ? <p className="m-0 whitespace-pre-line"><strong className="font-semibold">Ժամերգություններ՝ </strong>{place.services}</p> : null}
+            </section>
+          ) : null}
+          {place.clergy ? <section className={panel}><h2 className={heading}>Ծառայողներ</h2><p className="m-0 whitespace-pre-line">{formatClergy(place.clergy)}</p></section> : null}
+          {place.openHours || place.accessibility ? (
+            <section className={panel}>
+              <h2 className={heading}>Այցելություն</h2>
+              {place.openHours ? <p className="m-0 whitespace-pre-line"><strong className="font-semibold">Բաց է՝ </strong>{place.openHours}</p> : null}
+              {/* Ամեն պատասխանը՝ իր նշանով և տողով (հին «Ճանապարհը՝ …» տողերն էլ)։ */}
+              {readAccess(place.accessibility).map((line) => (
+                <p key={`${line.label}${line.value}`} className="m-0 whitespace-pre-line"><span aria-hidden="true">{line.icon} </span><strong className="font-semibold">{line.label}՝ </strong>{line.value}</p>
+              ))}
+            </section>
+          ) : null}
+          {embed ? <iframe className="aspect-video w-full rounded-card border-0" src={embed} title={place.name} allow="encrypted-media; picture-in-picture; fullscreen" loading="lazy" /> : null}
+          {!video && !embed && place.videoUrl ? <a className="text-gold-bright" href={place.videoUrl} target="_blank" rel="noreferrer">Դիտել տեսանյութը →</a> : null}
           <section className={panel}>
-            <h2 className={heading}>Արարողություններ</h2>
-            {place.liturgy ? <p className="m-0 whitespace-pre-line"><strong className="font-semibold">Սուրբ Պատարագ՝ </strong>{place.liturgy}</p> : null}
-            {place.services ? <p className="m-0 whitespace-pre-line"><strong className="font-semibold">Ժամերգություններ՝ </strong>{place.services}</p> : null}
+            <h2 className={heading}>Ինչպես հասնել</h2>
+            <div className="flex flex-wrap gap-2">
+              {directionLinks(place.latitude, place.longitude).map((link) => (
+                <a key={link.href} className="inline-flex min-h-10 items-center gap-1.5 rounded-control border border-edge bg-subtle px-3 text-[0.8438rem] font-semibold text-gold-bright no-underline" href={link.href} target="_blank" rel="noreferrer">
+                  <Navigation aria-hidden="true" size={15} /> {link.label}
+                </a>
+              ))}
+            </div>
+            <PlacesMap places={pin} focus={place.id} visited={visited} />
           </section>
-        ) : null}
-        {place.clergy ? <section className={panel}><h2 className={heading}>Ծառայողներ</h2><p className="m-0 whitespace-pre-line">{formatClergy(place.clergy)}</p></section> : null}
-        {place.openHours || place.accessibility ? (
-          <section className={panel}>
-            <h2 className={heading}>Այցելություն</h2>
-            {place.openHours ? <p className="m-0 whitespace-pre-line"><strong className="font-semibold">Բաց է՝ </strong>{place.openHours}</p> : null}
-            {/* Ամեն պատասխանը՝ իր նշանով և տողով (հին «Ճանապարհը՝ …» տողերն էլ)։ */}
-            {readAccess(place.accessibility).map((line) => (
-              <p key={`${line.label}${line.value}`} className="m-0 whitespace-pre-line"><span aria-hidden="true">{line.icon} </span><strong className="font-semibold">{line.label}՝ </strong>{line.value}</p>
-            ))}
-          </section>
-        ) : null}
-        {embed ? <iframe className="aspect-video w-full rounded-card border-0" src={embed} title={place.name} allow="encrypted-media; picture-in-picture; fullscreen" loading="lazy" /> : null}
-        {!video && !embed && place.videoUrl ? <a className="text-gold-bright" href={place.videoUrl} target="_blank" rel="noreferrer">Դիտել տեսանյութը →</a> : null}
-        <section className={panel}>
-          <h2 className={heading}>Ինչպես հասնել</h2>
-          <div className="flex flex-wrap gap-2">
-            {directionLinks(place.latitude, place.longitude).map((link) => (
-              <a key={link.href} className="inline-flex min-h-10 items-center gap-1.5 rounded-control border border-edge bg-subtle px-3 text-[0.8438rem] font-semibold text-gold-bright no-underline" href={link.href} target="_blank" rel="noreferrer">
-                <Navigation aria-hidden="true" size={15} /> {link.label}
-              </a>
-            ))}
-          </div>
-          <PlacesMap places={pin} focus={place.id} visited={visited} />
-        </section>
-        {place.fromOsm ? <p className="m-0 text-center text-[0.75rem] text-faint">Տեղը և անունը՝ <a className="text-faint underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>-ի մասնակիցներ։</p> : null}
-        {place.creditName.trim() ? <p className="m-0 text-center text-[0.7812rem] text-faint">Նկարներն ու տեղեկությունը ուղարկեց՝ {place.creditName.trim()}։ Շնորհակալություն 🙏</p> : null}
-        <Link className="mx-auto text-[0.8438rem] text-gold-bright" to="/places">← Բոլոր սրբավայրերը քարտեզում</Link>
-        <p className="m-0 text-center text-[0.625rem] text-faint opacity-60">Քարտեզ՝ {MAP_ATTRIBUTION}</p>
+          {place.fromOsm ? <p className="m-0 text-center text-[0.75rem] text-faint">Տեղը և անունը՝ <a className="text-faint underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>-ի մասնակիցներ։</p> : null}
+          {place.creditName.trim() ? <p className="m-0 text-center text-[0.7812rem] text-faint">Նկարներն ու տեղեկությունը ուղարկեց՝ {place.creditName.trim()}։ Շնորհակալություն 🙏</p> : null}
+          <Link className="mx-auto text-[0.8438rem] text-gold-bright" to="/places">← Բոլոր սրբավայրերը քարտեզում</Link>
+          <p className="m-0 text-center text-[0.625rem] text-faint opacity-60">Քարտեզ՝ {MAP_ATTRIBUTION}</p>
+        </div>
       </article>
       {viewing !== null ? <PhotoGallery photos={place.photos.map((key) => placeMediaUrl(key))} start={viewing} alt={place.name} onClose={() => setViewing(null)} /> : null}
     </PageShell>
