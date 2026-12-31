@@ -1,12 +1,13 @@
 import { env } from "cloudflare:workers";
 import mapCss from "maplibre-gl/dist/maplibre-gl.css?url";
-import { Activity, Ban, BookOpenText, Bot, Church, CirclePlay, Gauge, Check, Crown, MapPin, MonitorSmartphone, RefreshCw, ShieldCheck, UserPlus, Users } from "lucide-react";
+import { Activity, Ban, Bot, Check, Crown, MonitorSmartphone, RefreshCw, ShieldCheck, UserPlus, Users } from "lucide-react";
 import { data, Form, Link, redirect, useNavigation, useSearchParams } from "react-router";
 import { useEffect, useState } from "react";
 
 import type { Route } from "./+types/admin";
 import { createAdminNavigationCookie, requireOwner, requireSameOrigin } from "../auth/admin.server";
 import { ADMIN_PERMISSIONS, isAdminPermission, parsePermissions } from "../utils/admin-permissions";
+import { AdminLinks } from "../components/admin-links";
 import { AdminRightsDialog } from "../components/admin-rights-dialog";
 import { PageHeader, PageShell } from "../components/page-layout";
 import { SiteNav } from "../components/site-nav";
@@ -202,36 +203,7 @@ export default function Admin({ loaderData, actionData }: Route.ComponentProps) 
           ) : null}
         </section>
 
-        <Link className={`${panelSection} flex items-center justify-between gap-3 text-inherit no-underline`} to="/admin/places">
-          <span className="flex items-center gap-2 text-[1.0625rem] font-bold"><MapPin aria-hidden="true" size={19} className="text-gold" /> Սրբավայրեր</span>
-          <span className="text-[0.8125rem] text-gold-bright">Առաջարկներ և քարտեզ →</span>
-        </Link>
-
-        <Link className={`${panelSection} flex items-center justify-between gap-3 text-inherit no-underline`} to="/admin/usage">
-          <span className="flex items-center gap-2 text-[1.0625rem] font-bold"><Gauge aria-hidden="true" size={19} className="text-gold" /> Կայքի վիճակը</span>
-          <span className="text-[0.8125rem] text-gold-bright">Անվճար սահմանաչափեր →</span>
-        </Link>
-
-        {/* Ժամանակավոր. կիրակնօրյա պատուհանի նախադիտում (պատասխանը չի պահվում)։ */}
-        <a className={`${panelSection} flex items-center justify-between gap-3 text-inherit no-underline`} href="/?sunday=preview">
-          <span className="flex items-center gap-2 text-[1.0625rem] font-bold"><Church aria-hidden="true" size={19} className="text-gold" /> Կիրակնօրյա պատուհան</span>
-          <span className="text-[0.8125rem] text-gold-bright">Նախադիտում →</span>
-        </a>
-
-        <Link className={`${panelSection} flex items-center justify-between gap-3 text-inherit no-underline`} to="/admin/glossary">
-          <span className="flex items-center gap-2 text-[1.0625rem] font-bold"><BookOpenText aria-hidden="true" size={19} className="text-gold" /> Բառարան</span>
-          <span className="text-[0.8125rem] text-gold-bright">Բառեր և բացատրություններ →</span>
-        </Link>
-
-        <Link className={`${panelSection} flex items-center justify-between gap-3 text-inherit no-underline`} to="/admin/guides">
-          <span className="flex items-center gap-2 text-[1.0625rem] font-bold"><Church aria-hidden="true" size={19} className="text-gold" /> Կարգեր և վարքեր</span>
-          <span className="text-[0.8125rem] text-gold-bright">Ուղեցույցներ, ՀՏՀ, տոնացույց →</span>
-        </Link>
-
-        <Link className={`${panelSection} flex items-center justify-between gap-3 text-inherit no-underline`} to="/admin/help">
-          <span className="flex items-center gap-2 text-[1.0625rem] font-bold"><CirclePlay aria-hidden="true" size={19} className="text-gold" /> Օգնության տեսանյութեր</span>
-          <span className="text-[0.8125rem] text-gold-bright">Վերբեռնել →</span>
-        </Link>
+        <AdminLinks />
 
         {stats ? <SiteStats stats={stats} /> : null}
 
@@ -441,3 +413,5 @@ function SiteStats({ stats }: { stats: NonNullable<Route.ComponentProps["loaderD
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   return <RouteErrorPage error={error} />;
 }
+
+// Ինչ է անում այս ֆայլը. /admin. գլխավոր ադմինի էջը (թարմացում, բաժինների հղումներ, վիճակագրություն, բոտ, ադմիններ). բացվում է մենյուի «Կառավարում»-ից։
