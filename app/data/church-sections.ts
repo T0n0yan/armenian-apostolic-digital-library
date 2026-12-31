@@ -63,6 +63,7 @@ export const CHURCH_SECTIONS: ChurchSection[] = [
       { title: "Տնօրհնեք", text: "Տան օրհնությունը", to: "/church/rites#house-blessing" },
       { title: "Ջրօրհնեք", text: "Սուրբ Ծննդյան և Աստվածահայտնության տոնին", to: "/church/rites#blessing-of-water" },
       { title: "Խաղողօրհնեք", text: "Աստվածածնի Վերափոխման տոնին", to: "/church/rites#blessing-of-grapes" },
+      { title: "Նռնօրհնեք", text: "Ամանորի գիշերը", to: "/church/rites#blessing-of-pomegranates" },
       { title: "Մատաղ", text: "Գոհության և ողորմության ընծա", to: "/church/rites#matagh" },
     ],
   }),

@@ -74,6 +74,7 @@ export const CHURCH_ALIASES: Record<string, SearchWords> = {
   "/church/rites#matagh": { aliases: ["մատաղ", "մատաղ անել", "մատաղի միս", "matagh", "matax"], questions: ["ինչպես անել մատաղ"] },
   "/church/rites#blessing-of-water": { aliases: ["ջրօրհնեք", "ջուր օրհնել", "օրհնած ջուր", "jrorhneq"] },
   "/church/rites#blessing-of-grapes": { aliases: ["խաղողօրհնեք", "խաղող օրհնել", "xaxoxorhneq"] },
+  "/church/rites#blessing-of-pomegranates": { aliases: ["նռնօրհնեք", "նռան օրհնություն", "նուռ օրհնել", "օրհնված նուռ", "nrnorhneq"] },
   "/church/hours": { aliases: ["ժամերգություններ", "ժամերգություն", "ժամեր", "jamergutyun"] },
   "/church/hours#morning": { aliases: ["առավոտյան ժամ", "առավոտյան ժամերգություն"] },
   "/church/hours#evening": { aliases: ["երեկոյան ժամ", "երեկոյան ժամերգություն"] },
