@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { Link } from "react-router";
 
 import { HOME_FEASTS, homeFeastNow } from "../utils/home-feasts";
+import "./water-glass.css";
 import "./feast-card.css";
 
 /** Տոնի օրը գլխավոր էջից ուղիղ դեպի նրա կարգը (օր.՝ Նռնօրհնեք)։ Մյուս օրերին չի երևում, նկարն էլ չի բեռնվում։ */
@@ -19,13 +20,13 @@ export function FeastCard() {
     document.addEventListener("visibilitychange", check);
     return () => { window.clearInterval(timer); document.removeEventListener("visibilitychange", check); };
   }, []);
-  return HOME_FEASTS.map(({ id, when, title, to, image }) => <Link key={id} data-id={id} className="feast-card mx-auto mt-3 w-full max-w-[600px] items-center gap-3 rounded-card px-4 py-2.5 no-underline" to={to}>
+  return HOME_FEASTS.map(({ id, when, title, to, image }) => <Link key={id} data-id={id} className="feast-card water-glass mx-auto mt-3 w-full max-w-[600px] items-center gap-3 rounded-card px-4 py-2.5 text-ink no-underline" to={to}>
     <img className="h-auto shrink-0" src={image.src} width={image.width} height={image.height} alt="" loading="lazy" decoding="async" />
     <span className="grid min-w-0 flex-1 gap-0.5">
-      <small className="text-[0.8125rem] leading-snug">{when}</small>
+      <small className="text-[0.8125rem] leading-snug text-gold">{when}</small>
       <strong className="font-noto text-[1.0625rem] leading-snug font-semibold">{title}</strong>
     </span>
-    <ArrowRight className="shrink-0 text-[#ecd49c]" aria-hidden="true" size={19} strokeWidth={1.8} />
+    <ArrowRight className="shrink-0 text-gold" aria-hidden="true" size={19} strokeWidth={1.8} />
   </Link>);
 }
 

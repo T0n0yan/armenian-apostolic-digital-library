@@ -1,9 +1,8 @@
-/* Տոնի քարտը գլխավորում. թաքնված է, մինչև <html data-feast="…"> (boot-script.ts՝ առաջին կադրից, հետո՝ բաղադրիչը)։ Գույները՝ liturgy-today-card.css-ի */
-.feast-card { display: none; border: 1px solid #d9b56f; background: #6b2130; box-shadow: var(--soft-shadow); color: #fbeecb; }
+/* Տոնի քարտը գլխավորում. թաքնված է, մինչև <html data-feast="…"> (boot-script.ts՝ առաջին կադրից, հետո՝ բաղադրիչը)։
+   Ֆոնը ջրի ապակի է (water-glass.css, տիրոջ որոշում, 2026-12-31) */
+.feast-card { display: none; }
 :root[data-feast="nrnorhneq"] .feast-card[data-id="nrnorhneq"] { display: flex; }
-.feast-card small { color: #ecd49c; }
-.feast-card img { width: clamp(80px, 26vw, 112px); }
-.feast-card:active { background: #5a1a27; }
+.feast-card img { width: clamp(68px, 22vw, 90px); }
 .feast-card:focus-visible { outline: 3px solid var(--focus-ring, #d9b56f); outline-offset: 2px; }
-@media (hover: hover) { .feast-card:hover { background: #762637; } }
+.feast-card:active { transform: scale(.985); }
 /* Ինչ է անում այս ֆայլը. տոնի քարտի տեսքը. կանչում է feast-card.tsx-ը։ */
