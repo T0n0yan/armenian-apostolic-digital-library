@@ -9,6 +9,7 @@ import { ArmeniaOutline } from "./armenia-outline";
 import { ArtImage } from "./art-image";
 import { SECTION_INTROS, SectionIntro } from "./category-cards";
 import { CategoryIcon } from "./category-icon";
+import { ChurchTopicSkeleton, isChurchTopicPath } from "./church-topic-skeleton";
 import { DailyVerseCard } from "./daily-verse";
 import { HomeTitle } from "./home-title";
 import { Bone, Lines, repeat } from "./page-bones";
@@ -25,7 +26,7 @@ import lastSupper from "../assets/last-supper.webp";
  */
 type Section = "psalms" | "pray" | "saints" | "gospel" | "daily" | "questions" | "other";
 type Kind =
-  | { page: "home" | "search" | "saved" | "places" | "place" | "help" | "year" | "text" | "plain" }
+  | { page: "home" | "search" | "saved" | "places" | "place" | "help" | "year" | "text" | "plain" | "church-topic" }
   | { page: "section"; section: Section }
   | { page: "material"; section: Section; psalm: number | null }
   | { page: "verse"; psalm: number; verse: number };
@@ -54,6 +55,7 @@ function kindOf(pathname: string): Kind {
   if (first === "saved" || first === "notes") return { page: "saved" };
   if (first === "my-year") return { page: "year" };
   if (first === "liturgy" || first === "patarag") return { page: "plain" };
+  if (isChurchTopicPath(pathname)) return { page: "church-topic" };
   if (first === "ognutyun") return { page: "help" };
   if (first === "places") return { page: parts.length > 1 && second !== "new" ? "place" : parts.length > 1 ? "plain" : "places" };
   if (first === "mer-masin" || first === "privacy") return { page: "text" };
@@ -585,6 +587,8 @@ function Content({ kind, names, signedIn, searching }: { kind: Kind; names: Reco
           </div>
         </>
       );
+    case "church-topic":
+      return <ChurchTopicSkeleton />;
     case "text":
     default:
       // Ադմին և այլ էջեր՝ ընդհանուր տեսք։
