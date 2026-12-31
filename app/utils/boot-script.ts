@@ -67,9 +67,9 @@ export const BOOT_SCRIPT = `(() => {
     const hour = new Date().getHours();
     // Կիրակի 08:00–18:00՝ Պատարագի քարտը գլխավորում առաջին կադրից (liturgy-now.ts, liturgy-today-card.css)։
     if (new Date().getDay() === 0 && hour >= 8 && hour < 18) root.dataset.liturgy = "on";
-    // Նռնօրհնեքի քարտը՝ դեկտեմբերի 31-ից մինչև հունվարի 1-ի 02:00, Երևանի ժամով (home-feasts.ts, feast-card.css)։
+    // Նռնօրհնեքի քարտը՝ միայն դեկտեմբերի 31-ին, Երևանի ժամով (home-feasts.ts, feast-card.css)։
     const yerevan = new Date(Date.now() + 144e5).toISOString().slice(5, 13);
-    if (yerevan >= "12-31T00" || yerevan < "01-01T02") root.dataset.feast = "nrnorhneq";
+    if (yerevan >= "12-31T00") root.dataset.feast = "nrnorhneq";
     const theme = preference === "system" ? (telegramTheme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) : preference === "sun" ? (hour >= 7 && hour < 19 ? "light" : "dark") : preference;
     root.dataset.themePreference = preference;
     root.dataset.theme = theme;
