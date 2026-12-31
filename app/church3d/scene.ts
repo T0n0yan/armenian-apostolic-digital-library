@@ -1,17 +1,19 @@
 // 3D տեսարանը՝ renderer, տեսախցիկ, կետեր։ Բեռնվում է միայն 3D էջում և միայն բրաուզերում։
 // Էկրանը նկարվում է միայն շարժման պահին (անընդհատ ցիկլ չկա), ստվերներ չկան։
 import {
-  BoxGeometry, CapsuleGeometry, CylinderGeometry, DirectionalLight,
-  Group, HemisphereLight, InstancedMesh, LatheGeometry, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial,
-  MOUSE, Object3D, PerspectiveCamera, Plane, Points, Raycaster, RingGeometry, Scene, SphereGeometry, TorusGeometry, TOUCH, Vector2, Vector3,
-  WebGLRenderer, type BufferGeometry, type Material,
+  BoxGeometry, CylinderGeometry, DirectionalLight,
+  Group, HemisphereLight, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial,
+  MOUSE, Object3D, PerspectiveCamera, Plane, Points, Raycaster, RingGeometry, Scene, TorusGeometry, TOUCH, Vector2, Vector3,
+  WebGLRenderer, type Material,
 } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { buildChurch, createMaterials } from "./build";
 import { glowPoints, glowTexture, type Flicker } from "./glow";
+import { createPeople, placePerson, ROBE, VESTED } from "./people";
+import type { RoomShell } from "./room/shell";
 import type { Furniture, Room } from "./vessels";
 import { watchContext, webglAvailable } from "./webgl";
-import { candleSlot, computeHotspots, defaultView, edgesOf, insidePolygon, modelBounds, pointOnEdge, polygonOf, type ChurchModel, type Hotspot, type Item, type Person, type Pt, type Role, type TourStep, type V3 } from "./model";
+import { candleSlot, computeHotspots, defaultView, edgesOf, insidePolygon, modelBounds, pointOnEdge, polygonOf, type ChurchModel, type Hotspot, type Item, type Pt, type TourStep, type V3 } from "./model";
 
 /** «walk»՝ ներսում քայլել (աչքի բարձրությունից), «cutaway»՝ վերևից (առանց տանիքի), «outside»՝ դրսից։ */
 export { webglAvailable };
@@ -38,63 +40,10 @@ export type ChurchScene = {
   setFree(on: boolean): void;
   /** «Ներսից» ռեժիմում՝ մոտենալ կետին (մասի կամ պարագայի. պարագային՝ դիմացից)։ */
   approach(at: V3, item?: Item): void;
+  /** Նկարել նորից (երբ ներսի սրբապատկերը հասավ)։ */
+  redraw(): void;
   dispose(): void;
 };
-
-
-const ROBE = "#1e1b1f";
-const VESTED = "#b8862f";
-const ROLE_COLORS: Record<Role, string[]> = {
-  priest: [ROBE],
-  deacon: ["#ece5d8"],
-  dpir: ["#e6e0d4"],
-  believer: ["#5b6b7a", "#7a5b5b", "#4f5f4a", "#6b5a74", "#8a7a62"],
-};
-
-/** Մարդուկներ՝ առանց դեմքի. զգեստ, ուսեր, ձեռքեր, գլուխ (~1,75 մ)։ Երկրաչափությունը ընդհանուր է բոլորի համար։ */
-function createPeople() {
-  const body = new LatheGeometry([[0, 0], [0.3, 0], [0.29, 0.15], [0.23, 0.8], [0.2, 1.2], [0.19, 1.36], [0.12, 1.45], [0.06, 1.48], [0, 1.48]].map(([r, h]) => new Vector2(r, h)), 16);
-  const arm = new CapsuleGeometry(0.055, 0.5, 4, 8);
-  const hand = new SphereGeometry(0.05, 8, 6);
-  const head = new SphereGeometry(0.12, 16, 12);
-  // Սարկավագի ուրար՝ ուսից կրծքով իջնող ժապավեն։
-  const band = new BoxGeometry(0.1, 0.9, 0.02).rotateZ(0.5).translate(0.02, 1.05, 0.215);
-  const skin = new MeshLambertMaterial({ color: "#d9b79c" });
-  const red = new MeshLambertMaterial({ color: "#8e1f28" });
-  const robes = new Map<string, MeshLambertMaterial>();
-  const robeOf = (color: string) => {
-    const cached = robes.get(color) ?? new MeshLambertMaterial({ color });
-    robes.set(color, cached);
-    return cached;
-  };
-  function make(role: Role, index = 0, robe?: MeshLambertMaterial) {
-    const colors = ROLE_COLORS[role];
-    const material = robe ?? robeOf(colors[index % colors.length]);
-    const group = new Group();
-    group.add(new Mesh(body, material));
-    for (const side of [-1, 1]) {
-      const a = new Mesh(arm, material);
-      a.position.set(side * 0.2, 1.1, 0.12);
-      a.rotation.set(-0.75, 0, side * 0.12);
-      const h = new Mesh(hand, skin);
-      h.position.set(side * 0.17, 0.9, 0.36);
-      group.add(a, h);
-    }
-    const head3 = new Mesh(head, skin);
-    head3.position.y = 1.62;
-    group.add(head3);
-    if (role === "deacon") group.add(new Mesh(band, red));
-    return group;
-  }
-  const geometries: BufferGeometry[] = [body, arm, hand, head, band];
-  return { make, dispose() { for (const g of geometries) g.dispose(); for (const m of robes.values()) m.dispose(); skin.dispose(); red.dispose(); } };
-}
-
-function placePerson(group: Group, person: Person) {
-  group.position.set(...person.at);
-  group.rotation.y = ((person.rot ?? 0) * Math.PI) / 180;
-  return group;
-}
 
 /** Խմբագրիչի համար՝ պարագաները սեղմվում և քաշվում են 3D-ում։ */
 export type EditHooks = {
@@ -118,6 +67,10 @@ export function createChurchScene(host: HTMLElement, options: {
   calm?: boolean;
   /** Կահավորել ներսը պատրաստի մոդելներով (vessels.ts)։ */
   furnish?: (room: Room) => Furniture;
+  /** Եկեղեցու իսկական ներսը պատրաստի մոդելով (room/shell.ts)՝ տվյալներից կառուցածի փոխարեն։ */
+  shell?: RoomShell;
+  /** Սյունը ճանապարհին է՝ որտեղով շրջանցել (room/detour.ts)։ */
+  detour?: (from: Pt, to: Pt) => Pt | null;
   /** Հեռախոսը ազատեց 3D-ի հիշողությունը և չվերադարձրեց (webgl.ts, watchContext)։ */
   onStuck?: () => void;
   /** Առաջին անգամ քայլել/նայել է (հուշումը թաքցնելու համար)։ */
@@ -138,12 +91,14 @@ export function createChurchScene(host: HTMLElement, options: {
   scene.add(sun);
 
   const materials = createMaterials(model.tuff, model.look);
-  const { interior, exterior, curtainOpen, curtainClosed, glows, itemGroups } = buildChurch(model, materials, { separateItems: Boolean(options.edit), onPictureLoaded: () => requestRender() });
+  const { shell } = options;
+  const { interior, exterior, curtainOpen, curtainClosed, glows, itemGroups } = shell ? { interior: shell.group, exterior: new Group(), curtainOpen: null, curtainClosed: null, glows: shell.glows, itemGroups: [] } : buildChurch(model, materials, { separateItems: Boolean(options.edit), onPictureLoaded: () => requestRender() });
   scene.add(interior, exterior);
   const texture = glowTexture();
   const flicker: Flicker = { time: { value: 0 }, scale: { value: 1 } };
   if (glows.small.length) interior.add(glowPoints(glows.small, 0.28, texture, flicker, 0.35));
-  if (glows.large.length) interior.add(glowPoints(glows.large, 0.9, texture, flicker, 0.12));
+  const lamps = glows.large.length ? glowPoints(glows.large, shell ? 0.75 : 0.9, texture, flicker, 0.12) : null;
+  if (lamps) interior.add(lamps);
 
   // Մոմավառության սեղանի մոմերը՝ այսօր վառվածները (մեկ InstancedMesh մոմերի, մեկը՝ բոցերի, մեկ Points՝ շողի)։
   const table = model.items.find((item) => item.type === "candle-table");
@@ -375,6 +330,8 @@ export function createChurchScene(host: HTMLElement, options: {
   function applyMode(next: ViewMode) {
     mode = next;
     updateLoop();
+    shell?.setOpen(next === "cutaway");
+    if (shell && lamps) lamps.visible = next !== "cutaway"; // ջահերը տանիքի հետ թաքնվում են
     interior.visible = next !== "outside";
     exterior.visible = next === "outside";
     controls.minDistance = next === "outside" ? 6 : 1;
@@ -553,7 +510,10 @@ export function createChurchScene(host: HTMLElement, options: {
   interior.add(mark);
   let markStart = 0;
   const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
-  function stopMove() { move = null; }
+  /** Շրջանցելիս՝ կանգառին հասնելուց հետո շարունակությունը։ */
+  let after: (() => void) | null = null;
+  const arrive = () => { const next = after; after = null; next?.(); };
+  function stopMove() { move = null; after = null; }
   function step(now: number) {
     anim = 0;
     let more = false;
@@ -564,7 +524,7 @@ export function createChurchScene(host: HTMLElement, options: {
       look.yaw = move.yaw0 + (move.yaw1 - move.yaw0) * e;
       look.pitch = move.pitch0 + (move.pitch1 - move.pitch0) * e;
       camera.lookAt(ahead.copy(camera.position).add(lookDir(look.yaw, look.pitch)));
-      if (t < 1) more = true; else move = null;
+      if (t < 1) more = true; else { move = null; arrive(); }
     }
     if (mark.visible) {
       const t = (now - markStart) / 1000;
@@ -585,6 +545,7 @@ export function createChurchScene(host: HTMLElement, options: {
       look.yaw = yaw1;
       look.pitch = pitch;
       applyLook();
+      arrive();
       return;
     }
     const dist = camera.position.distanceTo(to);
@@ -617,7 +578,9 @@ export function createChurchScene(host: HTMLElement, options: {
     return hit ? Math.max(0, hit.distance - 0.45) : total;
   }
   function walkTo(x: number, floor: number, z: number, faceTo?: Vector3) {
-    const from = camera.position.clone();
+    const from = camera.position.clone(), stop = options.detour?.([from.x, from.z], [x, z]);
+    after = stop ? () => walkTo(x, floor, z, faceTo) : null;
+    if (stop) { glide(new Vector3(stop[0], from.y, stop[1]), Math.atan2(from.x - stop[0], from.z - stop[1]), 0.02); return; }
     let to = new Vector3(x, floor + EYE, z);
     const can = clearDistance(from, to);
     const want = Math.hypot(to.x - from.x, to.z - from.z);
@@ -644,7 +607,7 @@ export function createChurchScene(host: HTMLElement, options: {
       const c = center.clone().addScaledVector(dir, d);
       if (walkable(c.x, c.z)) { spot = c; break; }
     }
-    if (!spot) return;
+    if (!spot) { if (facing) approachPoint(center, dist); return; } // դիմացը տեղ չկա՝ մեր կողմից
     const floor = floorAt(spot.x, spot.z, Math.max(camera.position.y, center.y) + 0.3) ?? camera.position.y - EYE;
     walkTo(spot.x, floor, spot.z, center);
   }
@@ -687,7 +650,7 @@ export function createChurchScene(host: HTMLElement, options: {
     if (best) {
       approachItem(best);
     } else if (normal.y > 0.6) {
-      if (!walkable(p.x, p.z)) return;
+      if (!walkable(p.x, p.z)) { if (shell) approachPoint(p.clone()); return; } // նստարան կամ սեղան՝ մոտենում ենք
       mark.position.set(p.x, p.y + 0.02, p.z);
       mark.visible = true;
       markStart = performance.now();
@@ -839,6 +802,7 @@ export function createChurchScene(host: HTMLElement, options: {
     reset() {
       home(mode);
     },
+    redraw: () => requestRender(),
     dispose() {
       furniture?.dispose();
       cancelAnimationFrame(frame);
