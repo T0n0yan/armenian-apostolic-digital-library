@@ -38,18 +38,22 @@ export function createModels(sharp: number, dress: (material: MeshStandardMateri
     load(id: string, onShare?: (share: number) => void) {
       const old = ready.get(id);
       if (old) return old;
-      const next = loader.loadAsync(URLS[`./models/${id}.glb`], (event) => { if (event.lengthComputable) onShare?.(Math.min(1, event.loaded / event.total)); }).then(({ scene: model }) => {
+      const next = loader.loadAsync(URLS[`./models/${id}.glb`], (event) => { if (event.lengthComputable) onShare?.(Math.min(1, event.loaded / event.total)); }).then(async ({ scene: model }) => {
+        let oak: MeshStandardMaterial | undefined;
         model.traverse((node: Object3D) => {
           if (!(node instanceof Mesh)) return;
           const material = node.material as MeshStandardMaterial;
           const kind = stoneOf(material.name || node.name);
-          node.geometry = wrapStone(node.geometry as BufferGeometry, kind === "black");
+          node.geometry = wrapStone(node.geometry as BufferGeometry, kind === "black", material.name.startsWith("oakacross"));
           material.map = kind && texture(kind);
+          if (kind === "oak") oak = material;
           material.flatShading = true;
           dress(material);
           node.castShadow = true;
           node.receiveShadow = true;
         });
+        // Նարեկացու դռան փորագրությունը բեռնվում է միայն այդ եկեղեցու հետ
+        if (oak) model.add((await import("./narekatsi-door/door")).dressDoor(oak, sharp, dress));
         return model;
       });
       ready.set(id, next);
@@ -57,8 +61,7 @@ export function createModels(sharp: number, dress: (material: MeshStandardMateri
       return next;
     },
     dispose() {
-      for (const item of ready.values()) void item.then((model) => model.traverse((node) => { if (node instanceof Mesh) { node.geometry.dispose(); (node.material as MeshStandardMaterial).dispose(); } })).catch(() => undefined);
-      for (const map of maps.values()) map.dispose();
+      for (const item of ready.values()) void item.then((model) => model.traverse((node) => { if (node instanceof Mesh) { const material = node.material as MeshStandardMaterial; node.geometry.dispose(); material.map?.dispose(); material.dispose(); } })).catch(() => undefined);
     },
   };
 }

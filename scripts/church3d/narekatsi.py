@@ -4,62 +4,11 @@ import math
 
 from church_details import bell, front, khachkar_cross, pitched
 from church_kit import Church, n, p3, rad
+from narekatsi_portal import portal
 
 W, L, EAVE, RISE = 15.0, 23.0, 7.2, 4.7
 WEST, SOUTH = -L / 2, W / 2
 PORCH_Y, PORCH = 0.0, 5.2  # զանգակատունը հարավային պատի մեջտեղում է (տիրոջ ուղղումը, 2026-12-25)
-
-
-def portal(c):
-    """Գորշ քարե շքամուտքը՝ խաչքանդակով, սիրամարգներով, երկու սյունով և երկու խաչքարով։"""
-    face = WEST - 0.55
-    for k in (-1, 1):
-        c.box("portal", k * 2.9, WEST - 0.2, 2.2, 0.7, 0, 8.3)
-        c.box("base", k * 3.0, WEST - 0.25, 2.1, 0.8, 0, 0.95)
-    c.box("portal", 0, WEST, 4, 0.4, 0, 8.3)  # խորքը, ուր քանդակներն են
-    c.box("portal", 0, WEST - 0.2, 4, 0.7, 7.8, 8.3)
-    c.box("portal", 0, WEST - 0.3, 8.3, 1.0, 8.3, 8.6)
-    c.solid["portal"].append(f"loft([({n(8.58)},[(-4.15,{n(WEST - 0.8)}),(4.15,{n(WEST - 0.8)}),(4.15,{n(WEST + 0.2)}),(-4.15,{n(WEST + 0.2)})]),(8.95,[(-3.9,{n(WEST - 0.15)}),(3.9,{n(WEST - 0.15)}),(3.9,{n(WEST + 0.2)}),(-3.9,{n(WEST + 0.2)})])])")
-    back = WEST - 0.2
-    c.solid["portal"].append(f"box(0.2,0.4,0.42,at=[{','.join(p3(-1.53 + 0.34 * i, back - 0.12, 7.45) for i in range(10))}])")
-    for k in (-1, 1):  # ծալքավոր շրջանակ
-        for i in range(2):
-            c.box("portal", k * (1.68 - 0.26 * i), back - 0.08 + 0.05 * i, 0.15, 0.3, 4.6, 7.05)
-    # խաչքարը կենտրոնում
-    for x, z, w, h in ((-0.6, 6.22, 0.14, 1.7), (0.6, 6.22, 0.14, 1.7), (0, 5.44, 1.3, 0.14), (0, 7.0, 1.3, 0.14)):
-        c.box("carved", x, back - 0.04, w, 0.2, z - h / 2, z + h / 2)
-    front(c, "carved", khachkar_cross(1.2), 0, back - 0.02, 5.6, -90, 0.16)
-    for k in (-1, 1):  # խաչի տակի թևերը
-        front(c, "carved", [(k * x, z) for x, z in ((0.05, 0), (0.3, 0.05), (0.4, 0.3), (0.34, 0.58), (0.27, 0.58), (0.29, 0.32), (0.2, 0.16))], 0, back - 0.02, 5.58, -90, 0.1)
-    # սափորը և երկու սիրամարգը
-    front(c, "carved", [(-0.12, 0), (0.12, 0), (0.24, 0.2), (0.2, 0.36), (0.07, 0.5), (0.07, 0.66), (0.13, 0.74), (-0.13, 0.74), (-0.07, 0.66), (-0.07, 0.5), (-0.2, 0.36), (-0.24, 0.2)], 0, back, 4.62, -90, 0.26)
-    bird = [(0.29, 0.55), (0.37, 0.67), (0.48, 0.66), (0.53, 0.52), (0.6, 0.4), (0.82, 0.42), (1.2, 0.7), (1.33, 0.6), (1.08, 0.3), (1.5, 0.16), (1.52, 0.02), (0.9, 0.02), (0.55, 0.06), (0.36, 0.2), (0.34, 0.36), (0.41, 0.52)]
-    for k in (-1, 1):
-        front(c, "carved", [(k * x, z) for x, z in bird], 0, back, 4.62, -90, 0.2)
-    c.box("portal", 0, back - 0.14, 3.6, 0.45, 4.32, 4.58)
-    c.solid["portal"].append(f"box(0.09,0.12,0.12,at=[{','.join(p3(-1.7 + 0.2 * i, back - 0.32, 4.27) for i in range(18))}])")
-    # դուռը. մեկ փեղկը փակ, մյուսը բաց
-    c.cuts["portal"].append(f"box(2.1,2.2,2.9,at={p3(0, WEST, 2.05)})")
-    c.cuts["walls"].append(f"box(2.1,2.4,2.9,at={p3(0, WEST + 0.6, 2.05)})")
-    c.box("dark", 0, WEST + 0.75, 2.2, 0.1, 0.55, 3.55)
-    c.box("wood", -0.55, WEST - 0.02, 1.0, 0.1, 0.62, 3.48)
-    c.solid["panel"].append(f"box(0.6,0.12,0.6,at=[{','.join(p3(-0.55, WEST - 0.06, z) for z in (1.15, 2.05, 2.95))}])")
-    for k in (-1, 1):
-        x = k * 1.35
-        c.solid["portal"].append(f"cyl(0.17,2.7,segs=12,at={p3(x, back - 0.22, 2.35)})")
-        c.box("portal", x, back - 0.2, 0.46, 0.44, 3.6, 3.85)
-        c.box("base", x, back - 0.2, 0.46, 0.44, 0.5, 1.05)
-        # խաչքարերը շքամուտքի երկու կողմում
-        x = k * 2.95
-        c.box("base", x, face - 0.25, 0.8, 0.55, 0, 1.0)
-        c.box("khach", x, face - 0.2, 0.6, 0.24, 1.0, 3.35)
-        front(c, "khach", [(0.3 * math.cos(rad(30 * i)), 0.24 * math.sin(rad(30 * i))) for i in range(7)], x, face - 0.2, 3.34, -90, 0.12, 0.12)
-        front(c, "khach", khachkar_cross(0.95), x, face - 0.2, 3.5, -90, 0.08, 0.08)
-        front(c, "khach", khachkar_cross(0.72), x, face - 0.32, 2.35, -90, 0.05)
-        c.box("khach", x, face - 0.33, 0.44, 0.06, 1.2, 2.2)
-    c.box("portal", 0, back - 0.2, 3.5, 0.42, 3.85, 4.1)
-    c.box("base", 0, WEST - 0.75, 4.4, 1.5, 0, 0.3)
-    c.box("base", 0, WEST - 0.5, 3.6, 1.0, 0.25, 0.6)
 
 
 def grille(c, x, y, a, gate):
@@ -127,8 +76,8 @@ def tower(c):
 
 def narekatsi():
     c = Church((0.76, 0.43, 0.29), (0.70, 0.40, 0.27), roof=(0.66, 0.43, 0.35), masonry="patch", pane="glass")
-    c.colors.update(base=(0.52, 0.53, 0.55), portal=(0.70, 0.63, 0.61), carved=(0.80, 0.73, 0.69), khach=(0.64, 0.38, 0.28), wood=(0.58, 0.34, 0.16), panel=(0.36, 0.19, 0.09), bell=(0.72, 0.50, 0.20), iron=(0.17, 0.14, 0.13), eave=(0.36, 0.13, 0.10), cross=(0.60, 0.55, 0.48))
-    for part in ("portal", "eave", "carved", "khach", "panel", "bell", "iron"):
+    c.colors.update(base=(0.52, 0.53, 0.55), portal=(0.70, 0.63, 0.61), carved=(0.80, 0.73, 0.69), khach=(0.64, 0.38, 0.28), groove=(0.38, 0.22, 0.16), lattice=(0.78, 0.47, 0.35), braid=(0.78, 0.47, 0.35), wood=(0.46, 0.30, 0.19), panel=(0.22, 0.13, 0.08), oak=(0.53, 0.40, 0.30), oakacross=(0.53, 0.40, 0.30), bell=(0.72, 0.50, 0.20), iron=(0.17, 0.14, 0.13), eave=(0.36, 0.13, 0.10), cross=(0.60, 0.55, 0.48))
+    for part in ("portal", "eave", "carved", "khach", "groove", "lattice", "braid", "oak", "oakacross", "panel", "bell", "iron"):
         c.solid[part], c.cuts[part] = [], []
     c.box("walls", 0, 0, W, L, 0, EAVE)
     c.box("base", 0, 0, W + 0.36, L + 0.36, 0, 0.95)
@@ -157,8 +106,8 @@ def narekatsi():
         for k in (1, 2):
             y = PORCH_Y + s * (PORCH / 2 + k * gap)
             c.window(SOUTH, y, 2.6, 0, 0.8, 2.5)
-    portal(c)
+    portal(c, WEST)
     tower(c)
     return c
 
-# Ինչ է անում այս ֆայլը. Արմավիրի Նարեկացու դրսի ձևը. կառուցում է churches.py-ը։
+# Ինչ է անում այս ֆայլը. Արմավիրի Նարեկացու դրսի ձևը (արևմտյան շքամուտքը՝ narekatsi_portal.py). կառուցում է churches.py-ը։
