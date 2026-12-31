@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { ArrowLeft, ArrowRight, BookOpen, ChevronDown, ChevronLeft, ChevronRight, CirclePlay, Filter, LocateFixed, Plus, Search, Send, Share2, SlidersHorizontal } from "lucide-react";
 import { useRouteLoaderData } from "react-router";
 
@@ -10,8 +9,10 @@ import { ArmeniaOutline } from "./armenia-outline";
 import { ArtImage } from "./art-image";
 import { SECTION_INTROS, SectionIntro } from "./category-cards";
 import { CategoryIcon } from "./category-icon";
+import { ChurchTopicSkeleton, isChurchTopicPath } from "./church-topic-skeleton";
 import { DailyVerseCard } from "./daily-verse";
 import { HomeTitle } from "./home-title";
+import { Bone, Lines, repeat } from "./page-bones";
 import { PageHeader } from "./page-layout";
 import { MY_CORNER_IMAGE, getCategoryImage } from "./section-header";
 import { EtiquetteIcon, PlacesIcon } from "./topic-icons";
@@ -25,7 +26,7 @@ import lastSupper from "../assets/last-supper.webp";
  */
 type Section = "psalms" | "pray" | "saints" | "gospel" | "daily" | "questions" | "other";
 type Kind =
-  | { page: "home" | "search" | "saved" | "places" | "place" | "help" | "year" | "text" | "plain" }
+  | { page: "home" | "search" | "saved" | "places" | "place" | "help" | "year" | "text" | "plain" | "church-topic" }
   | { page: "section"; section: Section }
   | { page: "material"; section: Section; psalm: number | null }
   | { page: "verse"; psalm: number; verse: number };
@@ -54,6 +55,7 @@ function kindOf(pathname: string): Kind {
   if (first === "saved" || first === "notes") return { page: "saved" };
   if (first === "my-year") return { page: "year" };
   if (first === "liturgy" || first === "patarag") return { page: "plain" };
+  if (isChurchTopicPath(pathname)) return { page: "church-topic" };
   if (first === "ognutyun") return { page: "help" };
   if (first === "places") return { page: parts.length > 1 && second !== "new" ? "place" : parts.length > 1 ? "plain" : "places" };
   if (first === "mer-masin" || first === "privacy") return { page: "text" };
@@ -66,24 +68,6 @@ function kindOf(pathname: string): Kind {
   const psalm = number(second);
   const verse = number(third);
   return section === "psalms" && psalm && verse ? { page: "verse", psalm, verse } : { page: "material", section, psalm: null };
-}
-
-/** Մեկ փայլող ձև։ */
-function Bone({ className = "" }: { className?: string }) {
-  return <span className={`page-bone block ${className}`} />;
-}
-
-function repeat(count: number, draw: (index: number) => ReactNode) {
-  return Array.from({ length: count }, (_, index) => draw(index));
-}
-
-/** Տեքստի տողեր, վերջինը՝ կարճ։ */
-function Lines({ count, className = "h-3.5", gap = "gap-2.5", last = "w-3/5", center = false }: { count: number; className?: string; gap?: string; last?: string; center?: boolean }) {
-  return (
-    <span className={`grid w-full ${gap} ${center ? "justify-items-center" : ""}`}>
-      {repeat(count, (index) => <Bone key={index} className={`${className} rounded-full ${index === count - 1 ? last : "w-full"}`} />)}
-    </span>
-  );
 }
 
 /** Անկյունի կլոր որոնման կոճակը, ինչպես ExpandingSearch-ը փակ վիճակում։ */
@@ -603,6 +587,8 @@ function Content({ kind, names, signedIn, searching }: { kind: Kind; names: Reco
           </div>
         </>
       );
+    case "church-topic":
+      return <ChurchTopicSkeleton />;
     case "text":
     default:
       // Ադմին և այլ էջեր՝ ընդհանուր տեսք։
