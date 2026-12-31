@@ -10,6 +10,7 @@ import "./menu-tiles.css";
 import { readPreference, readSunPlace, saveSunPlace, setPreference, type Motion, type ReadingFont, type TitleSize, type Toggle } from "../utils/preferences";
 import { sunTimes } from "../../shared/theme";
 import { formatClock } from "../utils/armenian-date";
+import { keepInPlace } from "../utils/keep-in-place";
 
 function Choice<T extends string>({ value, options, onChange, columns = 3 }: {
   value: T; options: Array<{ value: T; label: string; icon?: ReactNode; sample?: ReactNode }>; onChange: (value: T) => void; columns?: number;
@@ -136,13 +137,6 @@ export function SettingsPanel() {
 
   return (
       <div className="grid gap-3">
-        {/* Առաջինը՝ տառաչափը. վահանակի վերևում է, որ շարժելիս սահիչը մատի տակից չփախչի */}
-        <Setting icon={<Type aria-hidden="true" size={18} />} title="Տառաչափ" hint={`${textSize} px`}>
-          <input className="w-full accent-[#b07d2e]" type="range" min={TEXT_SIZE_MIN} max={TEXT_SIZE_MAX} step={1} value={textSize} aria-label="Տառաչափ"
-            onChange={(event) => { const next = Number(event.target.value); setTextSize(next); writeStorage(TEXT_SIZE_STORAGE_KEY, String(next)); applyTextSize(next); }} />
-          <div className="flex justify-between text-faint"><span className="text-[0.75rem]">Աա</span><span className="text-[1.25rem]">Աա</span></div>
-        </Setting>
-
         <Setting icon={<SunMoon aria-hidden="true" size={18} />} title="Կայքի լուսավորություն" hint={
           // Բոլոր բացատրությունները նույն տեղում են (երևում է միայն ընտրվածը), որ բաժնի բարձրությունը
           // չփոխվի և թեման փոխելիս վահանակը չցատկի։
@@ -168,6 +162,12 @@ export function SettingsPanel() {
             { value: "light", label: "Բաց", icon: <Sun aria-hidden="true" size={17} /> },
             { value: "dark", label: "Մուգ", icon: <Moon aria-hidden="true" size={17} /> },
           ]} />
+        </Setting>
+
+        <Setting icon={<Type aria-hidden="true" size={18} />} title="Տառաչափ" hint={`${textSize} px`}>
+          <input className="w-full accent-[#b07d2e]" type="range" min={TEXT_SIZE_MIN} max={TEXT_SIZE_MAX} step={1} value={textSize} aria-label="Տառաչափ"
+            onChange={(event) => { const next = Number(event.target.value); setTextSize(next); writeStorage(TEXT_SIZE_STORAGE_KEY, String(next)); keepInPlace(event.target, () => applyTextSize(next)); }} />
+          <div className="flex justify-between text-faint"><span className="text-[0.75rem]">Աա</span><span className="text-[1.25rem]">Աա</span></div>
         </Setting>
 
         <Setting icon={<BookOpen aria-hidden="true" size={18} />} title="Ընթերցանության տառատեսակ" hint="«Ըստ բաժնի»՝ աղոթքներն ու սաղմոսները Արիան գրքով, մնացածը՝ իրենց տառատեսակով։">
@@ -214,3 +214,8 @@ export function SettingsPanel() {
       </div>
   );
 }
+
+/*
+ * Ինչ է անում այս ֆայլը. կարգավորումների քարտերը (լուսավորություն, տառաչափ, տառատեսակ և մյուսները)։
+ * Ցույց են տալիս մենյուն (components/site-nav.tsx) և /settings էջը (routes/settings.tsx)։
+ */
