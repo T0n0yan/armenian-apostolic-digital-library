@@ -1,8 +1,8 @@
 ## Ֆայլերի ցուցակ
 
-Կայքի բոլոր 1398 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
+Կայքի բոլոր 1397 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
 
-> Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 549։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
+> Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 550։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
 
 ### Արմատ. կարգավորումներ · 16
 
@@ -397,7 +397,7 @@
 - **`app/components/visitor-stats.tsx`** — Ադմինի «Իրական այցելուներ» և «Ռոբոտներ» բլոկները։ Օգտագործում են (1)՝ `routes/admin.tsx`։
 - **`app/components/water-glass.css`** — Լողացող տողերի և կոճակների ջրի ապակին։ Օգտագործում են (2)՝ `components/feast-card.tsx`, `components/menu-button.tsx`։
 
-### Օգնական ֆունկցիաներ (app/utils) · 150
+### Օգնական ֆունկցիաներ (app/utils) · 149
 
 - **`app/utils/admin-permissions.ts`** — Ադմինի իրավունքների ցանկը (ինչ կարող է անել տիրոջից բացի մյուս ադմինը)։ Օգտագործում են (4)՝ `auth/admin.server.ts`, `auth/admin/require.server.ts`, `root.tsx`, `routes/admin.tsx`։
 - **`app/utils/adopted-audio.ts`** — Հաջորդ սաղմոսին անցնելիս վերցրած ձայնագրիչի վիճակը փոխանցում է նվագարկչի կոճակին և անտեսում էջի անգործ ձայնագրիչը, որ կոճակը անվերջ չպտտվի (կանչում է `material-media.tsx`-ը)։ Օգտագործում են (1)՝ `components/material-media.tsx`։
@@ -407,8 +407,6 @@
 - **`app/utils/armenian-font.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `root.tsx`. Թեստ՝ `tests/armenian-font.test.ts`։
 - **`app/utils/audio-dock.ts`** — Ձայնը չի կանգնում այլ էջ անցնելիս (ներքևի գոտի)։ Օգտագործում են (3)՝ `components/audio-dock-bar.tsx`, `components/material-media.tsx`, `root.tsx`։
 - **`app/utils/background-playback.ts`** — Ձայնը չի կանգնում բրաուզերից դուրս գալիս (հեռախոսում)։ Օգտագործում են (1)՝ `root.tsx`։
-- **`app/utils/boot-script.ts`** — Էջի առաջին պահի սկրիպտը (թեմա, տառաչափ)՝ որ էջը չթարթի։ Օգտագործում են (1)՝ `root.tsx`. Թեստ՝ `tests/home-feasts.test.ts`, `tests/liturgy-now.test.ts`, `tests/new-sections.test.ts`։
-- **`app/utils/boot-script.ts`** — Էջի առաջին պահի սկրիպտը (թեմա, տառաչափ)՝ որ էջը չթարթի։ Օգտագործում են (1)՝ `root.tsx`. Թեստ՝ `tests/home-feasts.test.ts`, `tests/liturgy-now.test.ts`, `tests/new-sections.test.ts`։
 - **`app/utils/boot-script.ts`** — Էջի առաջին պահի սկրիպտը (թեմա, տառաչափ)՝ որ էջը չթարթի։ Օգտագործում են (1)՝ `root.tsx`. Թեստ՝ `tests/home-feasts.test.ts`, `tests/liturgy-now.test.ts`, `tests/new-sections.test.ts`։
 - **`app/utils/bots.ts`** — Ռոբոտների ցանկը (Google, Bing, GPTBot…) և նրանց ճանաչումը ըստ User-Agent-ի։ Օգտագործում են (4)՝ `components/visitor-stats.tsx`, `data/visitors.server.ts`, `routes/presence.ts`, `workers/app.ts`. Թեստ՝ `tests/bots.test.ts`։
 - **`app/utils/calendar-days.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (4)՝ `church-v3/calendar-month.tsx`, `church-v3/calendar-wheel.tsx`, `church-v3/calendar-year.tsx`, `church-v3/calendar.tsx`. Թեստ՝ `tests/calendar-days.test.ts`։
@@ -445,6 +443,7 @@
 - **`app/utils/hymns.ts`** — Շարականների ժամերը և ձայնեղանակները։ Օգտագործում են (2)՝ `data/hymns.server.ts`, `routes/admin-hymns.tsx`. Թեստ՝ `tests/liturgy-text.test.ts`։
 - **`app/utils/image-magic.ts`** — Նկարի իսկական տեսակը առաջին բայթերով (անվտանգության համար)։ Օգտագործում են (4)՝ `data/photo-normalize.server.ts`, `data/place-web.server.ts`, `routes/admin-place.tsx`, `routes/story-upload.ts`. Թեստ՝ `tests/image-magic.test.ts`։
 - **`app/utils/image-webp.ts`** — Նկարը WebP դարձնելը և փոքրացնելը բրաուզերում։ Օգտագործում են (5)՝ `components/places/place-drawing.tsx`, `routes/admin-place.tsx`, `routes/admin-places.tsx`, `utils/photo-upload.ts` և ևս 1։
+- **`app/utils/keep-in-place.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `components/settings-panel.tsx`։
 - **`app/utils/last-place.ts`** — «Որտեղ էիք կանգնել». վերջին կարդացածը ամեն բաժնում։ Օգտագործում են (2)՝ `components/continue-reading.tsx`, `routes/category.tsx`. Թեստ՝ `tests/highlights.test.ts`։
 - **`app/utils/link-guard.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `data/link-guard.server.ts`, `routes/admin-links.tsx`. Թեստ՝ `tests/link-guard.test.ts`։
 - **`app/utils/liturgy-now.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `components/liturgy-today-card.tsx`. Թեստ՝ `tests/liturgy-now.test.ts`։
