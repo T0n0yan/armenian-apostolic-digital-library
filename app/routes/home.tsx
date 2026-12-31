@@ -12,6 +12,7 @@ import {SiteNav} from "../components/site-nav";
 import {DailyVerseCard} from "../components/daily-verse";
 import {HomeTitle} from "../components/home-title";
 import {NewBadge} from "../components/new-badge";
+import {FeastCard} from "../components/feast-card";
 import {LiturgyTodayCard} from "../components/liturgy-today-card";
 import {SearchSuggestions} from "../components/search-suggestions";
 import type {CategorySummary} from "../data/categories.server";
@@ -162,6 +163,7 @@ export default function Home({loaderData}: Route.ComponentProps) {
             </div>
         </div>
         <HomeTitle/>
+        <FeastCard/>
         <LiturgyTodayCard/>
         <div className="hero-rise hero-rise-delay-2 mt-1"><DailyVerseCard/></div>
         <HomeSearch/>
