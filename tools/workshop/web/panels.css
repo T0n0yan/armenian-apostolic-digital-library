@@ -1,0 +1,63 @@
+/* Վահանակների ներսը՝ մասեր, չափեր, քայլեր, վիդեո։ */
+.panel > header, .inspector > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 14px 10px 6px 18px; }
+.panel h2, .inspector h2 { font-size: 1.1875rem; }
+.panel header p, .inspector header p { color: var(--muted); font-size: 0.9375rem; }
+.panel-body, .scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: grid; align-content: start; gap: 14px; padding: 6px 16px 22px; }
+.panel-body > .tray { min-width: 0; }
+.groups { position: sticky; top: -6px; z-index: 1; display: flex; gap: 6px; overflow-x: auto; margin: 0 -16px; padding: 6px 16px 10px; background: var(--sheet); scrollbar-width: none; }
+.groups button { flex: none; min-height: 44px; padding: 0 16px; border-radius: var(--button); background: var(--tile); border: 1px solid var(--edge); font-weight: 600; font-size: 0.9375rem; }
+.groups [aria-selected="true"] { background: var(--ink); color: #fff8e8; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 10px; }
+.tiles li { display: grid; }
+.tiles button { display: grid; justify-items: center; align-content: start; gap: 3px; padding: 8px 8px 12px; border-radius: var(--card); background: var(--tile); border: 1px solid var(--edge); text-align: center; }
+.tiles button:hover { border-color: var(--plum); }
+.tiles img { width: 88px; height: 88px; }
+.tiles b { line-height: 1.2; }
+.tiles span { color: var(--muted); font-size: 0.8125rem; line-height: 1.35; }
+small[data-need], .tiles small { padding: 2px 9px; border-radius: var(--chip); background: rgb(168 126 64 / 16%); color: var(--muted); font-size: 0.75rem; font-weight: 600; }
+small[data-need="true"] { background: #1f6d63; color: #fff; }
+
+.quick { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; padding: 6px 14px 10px; flex: none; }
+.panel .quick { padding: 0; }
+.quick button { display: grid; justify-items: center; align-content: center; gap: 3px; min-width: 0; min-height: 60px; padding: 6px 2px; line-height: 1.15; text-align: center; border-radius: var(--button); background: var(--tile); border: 1px solid var(--edge); font-size: 0.75rem; font-weight: 600; }
+.quick .danger { color: var(--danger); }
+.quick [data-hot="true"] { background: var(--plum); color: #fff; }
+.slider { display: grid; grid-template-columns: 1fr auto; gap: 0 10px; align-items: baseline; }
+.slider label { font-weight: 600; font-size: 0.9375rem; }
+.slider output { font-variant-numeric: tabular-nums; color: var(--gold); font-weight: 650; }
+.slider > div { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; }
+.slider .round { background: var(--tile); border: 1px solid var(--edge); }
+.slider input { flex: 1; min-width: 0; height: 44px; accent-color: var(--plum); touch-action: pan-y; }
+.row { display: grid; gap: 6px; padding: 12px; border-radius: var(--card); background: rgb(168 126 64 / 10%); }
+.colors { border: 0; padding: 0; min-width: 0; }
+.colors legend { font-weight: 600; font-size: 0.9375rem; padding-bottom: 8px; }
+.colors div { display: flex; flex-wrap: wrap; gap: 8px; }
+.colors button { width: 44px; height: 44px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--field); }
+.colors [aria-pressed="true"] { box-shadow: 0 0 0 3.5px var(--plum); }
+.forms { display: flex; flex-wrap: wrap; gap: 6px; border: 0; padding: 0; }
+.forms legend { font-weight: 600; padding-bottom: 6px; }
+.forms button { flex: 1 1 auto; min-height: 46px; padding: 4px 12px; border-radius: var(--button); background: var(--tile); border: 1px solid var(--edge); font-weight: 600; font-size: 0.9375rem; }
+.forms [aria-pressed="true"] { border-color: var(--plum); background: rgb(125 60 86 / 14%); color: var(--plum); }
+
+.steps { display: grid; gap: 8px; }
+.steps button { width: 100%; min-height: 56px; display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: var(--button); background: var(--tile); border: 1px solid var(--edge); text-align: left; }
+.steps b { flex: 1; }
+.steps i { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: rgb(168 126 64 / 20%); font-style: normal; font-weight: 700; }
+.steps [data-done="true"] i { background: #1f6d63; color: #fff; }
+.steps [data-next="true"] { border-color: var(--plum); box-shadow: inset 0 0 0 1px var(--plum); }
+
+.drop { display: grid; justify-items: center; gap: 4px; padding: 20px 14px; border: 2px dashed var(--field); border-radius: var(--card); background: var(--tile); text-align: center; }
+.drop svg { width: 38px; height: 38px; color: var(--plum); }
+.drop span { color: var(--muted); font-size: 0.9375rem; overflow-wrap: anywhere; }
+.drop[data-over="true"] { border-color: var(--plum); background: #f7e8ee; }
+.media { display: grid; gap: 4px; }
+.media li { display: flex; align-items: center; gap: 10px; padding-left: 12px; border-radius: var(--control); background: var(--tile); }
+.media span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.media small { color: var(--muted); }
+.tips summary { font-weight: 600; cursor: pointer; min-height: 32px; }
+.tips ul { display: grid; gap: 6px; padding-left: 20px; list-style: disc; }
+.work, .ready { display: grid; gap: 8px; padding: 14px; border-radius: var(--card); background: var(--tile); border: 1px solid var(--edge); }
+.work p, .ready p { color: var(--muted); font-size: 0.9375rem; }
+progress { width: 100%; height: 12px; accent-color: var(--plum); }
+.scan-tools { display: grid; gap: 14px; padding-top: 14px; border-top: 1px solid var(--edge); }
+/* Ինչ է անում այս ֆայլը. վահանակների ներսի տեսքը. կանչում է main.tsx-ը։ */

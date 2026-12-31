@@ -1,0 +1,73 @@
+/* Հիմքը՝ գույները կայքի բաց թեմայից են (app/app.css), կլորացումը՝ docs/DESIGN.md-ից։ */
+:root {
+  --ink: #2e2116; --muted: #6a5844; --gold: #7a5419; --plum: #7d3c56; --danger: #a63b32;
+  --page: #ecdfc2; --sheet: rgb(252 247 234); --tile: #fffaf0; --edge: rgb(168 126 64 / 28%); --field: rgb(140 100 40 / 45%);
+  --shadow: 0 1px 2px rgb(92 64 30 / 10%), 0 8px 22px rgb(92 64 30 / 14%);
+  --chip: 8px; --control: 12px; --button: 16px; --card: 22px; --panel: 28px;
+  font: 400 1rem/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Noto Sans Armenian", sans-serif;
+  color: var(--ink); background: var(--page); color-scheme: light;
+}
+* { box-sizing: border-box; margin: 0; }
+body { font-kerning: none; /* «՞»-ը տառի վրա չընկնի */ min-height: 100dvh; -webkit-text-size-adjust: 100%; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; touch-action: manipulation; }
+button:disabled { opacity: 0.42; cursor: default; }
+:focus-visible { outline: 3px solid var(--plum); outline-offset: 2px; }
+[tabindex="-1"]:focus { outline: none; }
+h1, h2, h3 { font-weight: 650; line-height: 1.2; text-wrap: balance; }
+svg { width: 1.35em; height: 1.35em; flex: none; }
+ul, ol { list-style: none; padding: 0; }
+
+.main, .soft { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 8px 20px; border-radius: var(--button); font-weight: 600; text-decoration: none; color: var(--ink); }
+.main { background: var(--plum); color: #fff; }
+.main.danger { background: var(--danger); }
+.soft { background: var(--tile); border: 1px solid var(--edge); }
+.wide { width: 100%; }
+.round { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; flex: none; }
+.round:hover { background: rgb(168 126 64 / 16%); }
+.note { padding: 10px 14px; border-radius: var(--control); background: rgb(168 126 64 / 13%); color: var(--muted); font-size: 0.9375rem; }
+.wrong { padding: 12px 14px; border-radius: var(--control); background: #f8dfd8; color: #7c241c; }
+.field { display: grid; gap: 6px; font-weight: 600; }
+.field input { min-height: 50px; padding: 0 16px; border: 1px solid var(--field); border-radius: var(--button); background: #fff; font-weight: 400; }
+.actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+
+.toast { position: fixed; z-index: 60; left: 50%; top: calc(env(safe-area-inset-top) + 124px); width: max-content; max-width: min(92vw, 460px); padding: 10px 16px; font-size: 0.9375rem; border-radius: var(--button); background: var(--ink); color: #fff8e8; text-align: center; opacity: 0; transform: translate(-50%, -10px); transition: opacity 0.2s, transform 0.2s; pointer-events: none; }
+.toast[data-on="true"] { opacity: 1; transform: translate(-50%, 0); }
+
+dialog { margin: auto; width: min(480px, calc(100vw - 28px)); max-height: calc(100dvh - 28px); padding: 0; border: 0; border-radius: var(--panel); background: var(--sheet); color: var(--ink); box-shadow: var(--shadow); overflow: auto; }
+dialog::backdrop { background: rgb(46 33 22 / 48%); }
+.dialog { display: grid; gap: 14px; padding: 24px; }
+.dialog h2 { font-size: 1.375rem; }
+.dialog form { display: grid; gap: 16px; }
+.qr { width: min(260px, 70vw); margin: 0 auto; image-rendering: pixelated; border-radius: var(--control); }
+.how { display: grid; gap: 8px; padding-left: 22px; list-style: decimal; }
+.help { display: grid; justify-items: center; gap: 16px; text-align: center; font-size: 1.0625rem; min-height: 190px; align-content: center; }
+.help > svg { width: 64px; height: 64px; padding: 15px; border-radius: 50%; background: var(--plum); color: #fff; }
+.help span { display: flex; gap: 8px; }
+.help i { width: 9px; height: 9px; border-radius: 50%; background: var(--field); }
+.help i[data-on="true"] { background: var(--plum); }
+
+.home { max-width: 1180px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 28px) 18px 48px; display: grid; gap: 22px; }
+.home > header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
+.home > header h1 { font-size: clamp(1.6rem, 5vw, 2.3rem); width: 100%; }
+.home > header p { flex: 1 1 220px; color: var(--muted); font-size: 1.0625rem; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 16px; }
+.cards li { position: relative; display: grid; }
+.card { display: grid; align-content: start; gap: 2px; padding: 8px 8px 14px; border-radius: var(--card); background: var(--sheet); border: 1px solid var(--edge); text-align: left; box-shadow: var(--shadow); }
+.card img, .card .blank { width: 100%; aspect-ratio: 7 / 5; object-fit: cover; border-radius: 14px; background: #efe5cd; display: grid; place-items: center; color: var(--gold); }
+.card .blank svg { width: 48px; height: 48px; }
+.card b { padding: 8px 48px 0 8px; font-size: 1.0625rem; overflow-wrap: anywhere; }
+.card > span:not(.blank) { padding: 0 8px; color: var(--muted); font-size: 0.9375rem; }
+.card.fresh { place-content: center; justify-items: center; min-height: 150px; background: var(--plum); color: #fff; }
+.card.fresh svg { width: 52px; height: 52px; }
+.card.fresh b { padding: 8px; font-size: 1.1875rem; }
+.bin { position: absolute; right: 8px; bottom: 10px; color: var(--muted); }
+.kinds { display: grid; gap: 8px; border: 0; padding: 0; }
+.kinds legend { font-weight: 600; padding-bottom: 6px; }
+.kinds label { display: grid; padding: 12px 16px; border-radius: var(--button); border: 1px solid var(--edge); background: var(--tile); cursor: pointer; }
+.kinds label[data-on="true"] { border-color: var(--plum); box-shadow: inset 0 0 0 1px var(--plum); }
+.kinds input { position: absolute; opacity: 0; }
+.kinds label:focus-within { outline: 3px solid var(--plum); outline-offset: 2px; }
+.kinds span { color: var(--muted); font-size: 0.9375rem; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+/* Ինչ է անում այս ֆայլը. ընդհանուր տեսքը և գլխավոր էկրանը. կանչում է main.tsx-ը։ */
