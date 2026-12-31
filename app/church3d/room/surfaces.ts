@@ -99,13 +99,10 @@ const curtain: Draw = (ctx, full) => {
     ctx.lineWidth = full * 0.012; ctx.beginPath(); ctx.ellipse(c + x * full, 0.89 * full, 0.15 * full, 0.065 * full, 0, 0, 7); ctx.stroke();
     for (let i = 0; i < 8; i++) { const a = (Math.PI * i) / 4; line(0.01, [x, 0.89], [x + 0.13 * Math.cos(a), 0.89 + 0.056 * Math.sin(a)]); }
   }
-  // Ծաղկած խաչ՝ լայնացող թևերով, ներքևում երկու կողմ բացվող տերևներ
-  line(0.075, [0, 0.16], [0, 0.72]); line(0.04, [-0.42, 0.34], [0.42, 0.34]);
-  for (const [x, y] of [[-0.4, 0.34], [0.4, 0.34], [0, 0.16]]) for (const [dx, dy] of [[-0.06, 0], [0.06, 0], [0, -0.018], [0, 0.018]]) { ctx.beginPath(); ctx.ellipse(c + (x + dx) * full, (y + dy) * full, 0.05 * full, 0.017 * full, 0, 0, 7); ctx.fill(); }
-  for (const s of [-1, 1]) for (const [y, r] of [[0.72, 0.26], [0.63, 0.17]]) {
-    ctx.lineWidth = 0.03 * full; ctx.beginPath(); ctx.moveTo(c, y * full); ctx.quadraticCurveTo(c + s * r * full, y * full, c + s * r * full, (y - 0.075) * full); ctx.stroke();
-    ctx.beginPath(); ctx.ellipse(c + s * r * full, (y - 0.08) * full, 0.05 * full, 0.022 * full, 0, 0, 7); ctx.fill();
-  }
+  // Խաչ՝ լայնացող թևերով (կտորը նեղ ու բարձր է, դրա համար նկարում թևերը լայն են)
+  const arm = (...p: number[][]) => { ctx.beginPath(); p.forEach(([x, y]) => ctx.lineTo(c + x * full, y * full)); ctx.fill(); };
+  arm([-0.09, 0.14], [0.09, 0.14], [0.045, 0.3], [0.045, 0.34], [0.09, 0.7], [-0.09, 0.7], [-0.045, 0.34], [-0.045, 0.3]);
+  for (const s of [-1, 1]) arm([0, 0.305], [s * 0.45, 0.285], [s * 0.45, 0.355], [0, 0.335]);
 };
 
 const DRAW: Record<string, [Draw, number]> = { stone: [stone, 1024], plain: [plain, 512], floor: [floor, 1024], planks: [planks, 512], wood: [drawOak, 512], cloth: [cloth, 512], curtain: [curtain, 512] };
