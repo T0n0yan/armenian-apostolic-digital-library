@@ -1,4 +1,4 @@
-import { BookOpenText, Church, CirclePlay, Gauge, MapPin } from "lucide-react";
+import { BookOpenText, Box, Church, CirclePlay, Gauge, MapPin } from "lucide-react";
 import { Link } from "react-router";
 
 import { panelSection } from "./ui-styles";
@@ -36,6 +36,11 @@ export function AdminLinks() {
       <Link className={`${panelSection} flex items-center justify-between gap-3 text-inherit no-underline`} to="/admin/help">
         <span className="flex items-center gap-2 text-[1.0625rem] font-bold"><CirclePlay aria-hidden="true" size={19} className="text-gold" /> Օգնության տեսանյութեր</span>
         <span className="text-[0.8125rem] text-gold-bright">Վերբեռնել →</span>
+      </Link>
+
+      <Link className={`${panelSection} flex items-center justify-between gap-3 text-inherit no-underline`} to="/admin/workshop">
+        <span className="flex items-center gap-2 text-[1.0625rem] font-bold"><Box aria-hidden="true" size={19} className="text-gold" /> Եկեղեցիների արհեստանոց</span>
+        <span className="text-[0.8125rem] text-gold-bright">Հավաքել 3D մոդել →</span>
       </Link>
     </>
   );

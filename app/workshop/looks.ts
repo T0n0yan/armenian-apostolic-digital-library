@@ -1,6 +1,6 @@
 // Քարերը և գույները։ `stone`-ը կայքի նյութի անունն է (app/church3d/stone.ts), որ մոդելը կայքում նույն տեսքն ունենա։
 import { CanvasTexture, Color, MeshStandardMaterial, RepeatWrapping, SRGBColorSpace } from "three";
-import { drawStone, stoneOf, type StoneKind } from "../../../app/church3d/stone";
+import { drawStone, stoneOf, type StoneKind } from "../church3d/stone";
 
 export type Look = { id: string; name: string; stone: string; color: string; group: "stone" | "roof" | "other"; metal?: number; glow?: number };
 export const LOOKS: readonly Look[] = [

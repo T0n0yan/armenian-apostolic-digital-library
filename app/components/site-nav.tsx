@@ -280,7 +280,7 @@ export const SiteNav = memo(function SiteNav({ showAdminLink = false }: SiteNavP
                 ...(permissions.includes("places") ? [["/admin/places", "Սրբավայրերի կառավարում"]] : []),
                 ...(permissions.includes("people") ? [["/admin/people", "Օգտատերեր"]] : []),
                 ...(permissions.includes("glossary") ? [["/admin/glossary", "Բառարան"]] : []),
-                ...(permissions.includes("help") ? [["/admin/help", "Օգնության տեսանյութեր"]] : []),
+                ...(permissions.includes("help") ? [["/admin/help", "Օգնության տեսանյութեր"]] : []), ...(permissions.includes("workshop") ? [["/admin/workshop", "Եկեղեցիների արհեստանոց"]] : []),
               ]).map(([to, label]) => (
                 <NavLink key={to} className={({ isActive }) => `${rowTileClass} ${isActive ? "text-gold-bright" : "text-ink"}`} to={to} end tabIndex={isOpen ? 0 : -1} onClick={() => setIsOpen(false)}>
                   <Settings aria-hidden="true" size={18} strokeWidth={1.8} className="text-gold" />{label}

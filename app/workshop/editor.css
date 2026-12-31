@@ -1,10 +1,10 @@
 /* Հավաքելու էկրանը։ Հեռախոսում վահանակը ներքևից է, լայն էկրանում՝ աջից։ */
 .editor { position: fixed; inset: 0; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); overflow: hidden; overscroll-behavior: none; }
-.top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding: calc(env(safe-area-inset-top) + 6px) 8px 8px; background: var(--sheet); border-bottom: 1px solid var(--edge); }
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding: calc(var(--safe-top) + 6px) 8px 8px; background: var(--sheet); border-bottom: 1px solid var(--edge); }
 .title { flex: 1 1 calc(100% - 180px); min-width: 0; height: 40px; padding: 0 10px; border: 1px solid transparent; border-radius: var(--control); background: none; font-weight: 650; font-size: 1.0625rem; text-overflow: ellipsis; }
 .title:hover, .title:focus { border-color: var(--field); background: #fff; }
 .saving { position: absolute; left: 12px; bottom: calc(100% + 1px); visibility: hidden; }
-.saving[data-state="error"] { visibility: visible; position: fixed; z-index: 8; left: 12px; right: 12px; bottom: auto; top: calc(env(safe-area-inset-top) + 112px); padding: 8px 14px; border-radius: var(--control); background: #f8dfd8; color: #7c241c; text-align: center; }
+.saving[data-state="error"] { visibility: visible; position: fixed; z-index: 8; left: 12px; right: 12px; bottom: auto; top: calc(var(--safe-top) + 112px); padding: 8px 14px; border-radius: var(--control); background: #f8dfd8; color: #7c241c; text-align: center; }
 /* Հեռախոսում՝ երկրորդ տողը */
 .switch { order: 2; flex: 1; display: flex; padding: 3px; border-radius: var(--button); background: rgb(168 126 64 / 18%); }
 .switch button { flex: 1; min-height: 40px; padding: 0 16px; border-radius: 13px; font-weight: 600; }
@@ -21,18 +21,18 @@
 .dot-d { border-color: #8a5a10; color: #8a5a10; }
 .dot-turn { background: var(--plum); color: #fff; }
 
-.hint { position: absolute; z-index: 5; top: calc(env(safe-area-inset-top) + 116px); left: 12px; right: 92px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; padding: 9px 16px; border-radius: var(--button); background: var(--sheet); border: 1px solid var(--edge); box-shadow: var(--shadow); text-align: center; font-size: 0.9375rem; }
+.hint { position: absolute; z-index: 5; top: calc(var(--safe-top) + 116px); left: 12px; right: 92px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; padding: 9px 16px; border-radius: var(--button); background: var(--sheet); border: 1px solid var(--edge); box-shadow: var(--shadow); text-align: center; font-size: 0.9375rem; }
 .hint button { min-height: 42px; padding: 4px 14px; }
-.views { position: absolute; z-index: 4; right: 8px; top: calc(env(safe-area-inset-top) + 116px); display: grid; gap: 4px; padding: 4px; border-radius: var(--button); background: var(--sheet); border: 1px solid var(--edge); }
+.views { position: absolute; z-index: 4; right: 8px; top: calc(var(--safe-top) + 116px); display: grid; gap: 4px; padding: 4px; border-radius: var(--button); background: var(--sheet); border: 1px solid var(--edge); }
 .views button { display: grid; justify-items: center; gap: 1px; min-width: 64px; min-height: 46px; padding: 4px; border-radius: var(--control); font-size: 0.6875rem; font-weight: 600; }
-.views button:hover, .dock button:hover { background: rgb(168 126 64 / 16%); }
-.dock { z-index: 6; display: grid; grid-template-columns: 1.25fr repeat(3, 1fr); gap: 6px; padding: 8px 8px calc(env(safe-area-inset-bottom) + 8px); background: var(--sheet); border-top: 1px solid var(--edge); }
+.views button:hover, .dock button:not(.hot):hover { background: rgb(168 126 64 / 16%); }
+.dock { z-index: 6; display: grid; grid-template-columns: 1.25fr repeat(3, 1fr); gap: 6px; padding: 8px 8px calc(var(--safe-bottom) + 8px); background: var(--sheet); border-top: 1px solid var(--edge); }
 .dock button { display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 58px; border-radius: var(--button); font-size: 0.8125rem; font-weight: 600; }
 .dock svg { width: 25px; height: 25px; }
 .dock [aria-pressed="true"] { background: rgb(125 60 86 / 14%); color: var(--plum); }
 .dock .hot { background: var(--plum); color: #fff; }
 
-.side { position: absolute; z-index: 7; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 75px); max-height: 46dvh; display: flex; }
+.side { position: absolute; z-index: 7; left: 0; right: 0; bottom: calc(var(--safe-bottom) + 75px); max-height: 46dvh; display: flex; }
 .side:empty { display: none; }
 .panel, .inspector { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--sheet); border-radius: var(--panel) var(--panel) 0 0; border-top: 1px solid var(--edge); box-shadow: 0 -8px 26px rgb(92 64 30 / 18%); }
 /* Պատուհանը բաց է՝ 3D-ն բարձրանում է վերև, որ մասը երևա */
@@ -60,4 +60,4 @@
 /* Հաղորդագրությունը 3D-ի ներքևում է, որ հուշումը չծածկի */
 @media (min-width: 900px) { .editor ~ .toast, .toast:has(~ .editor) { top: auto; bottom: 28px; left: calc(50% - 200px); } }
 @media (min-width: 900px) and (max-width: 1100px) { .editor { grid-template-columns: minmax(0, 1fr) 340px; } .views, .editor[data-side="true"] .views { right: 354px; } .hint { left: calc(50% - 170px); } }
-/* Ինչ է անում այս ֆայլը. հավաքելու էկրանի դասավորությունը. կանչում է main.tsx-ը։ */
+/* Ինչ է անում այս ֆայլը. հավաքելու էկրանի դասավորությունը. կանչում են main.tsx-ը (Mac) և site.client.tsx-ը (կայք)։ */

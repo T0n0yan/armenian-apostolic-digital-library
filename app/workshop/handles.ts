@@ -25,7 +25,7 @@ export class Handles {
       dot.addEventListener("pointermove", (event) => this.move(event));
       for (const end of ["pointerup", "pointercancel"] as const) dot.addEventListener(end, () => { this.drag = null; });
       this.dots[name] = dot;
-      host.append(dot);
+      host.appendChild(dot);
     }
   }
   private screen(point: Vector3) { const p = point.clone().project(this.camera), { clientWidth: w, clientHeight: h } = this.host; return { x: ((p.x + 1) / 2) * w, y: ((1 - p.y) / 2) * h, behind: p.z > 1 }; }

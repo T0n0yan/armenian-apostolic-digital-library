@@ -2,15 +2,16 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { BoxGeometry, Quaternion, Vector3 } from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { everySide, mirror, row } from "../tools/workshop/web/copies";
-import { groundOf } from "../tools/workshop/web/ground";
-import { add, limit, moveBy, remove, resize, turnTo } from "../tools/workshop/web/place";
+import { everySide, mirror, row } from "../app/workshop/copies";
+import { groundOf } from "../app/workshop/ground";
+import { add, limit, moveBy, remove, resize, turnTo } from "../app/workshop/place";
 import { readPath } from "../tools/workshop/server/path.mjs";
-import { SAMPLES } from "../tools/workshop/web/samples";
-import { build, holesOf } from "../tools/workshop/web/shapes";
-import { ITEMS } from "../tools/workshop/web/catalog";
-import { slide, wallAt } from "../tools/workshop/web/snap";
-import type { Part } from "../tools/workshop/web/types";
+import { pack, unpack } from "../app/workshop/pack";
+import { SAMPLES } from "../app/workshop/samples";
+import { build, holesOf } from "../app/workshop/shapes";
+import { ITEMS } from "../app/workshop/catalog";
+import { slide, wallAt } from "../app/workshop/snap";
+import type { Part } from "../app/workshop/types";
 
 const near = (a: number, b: number, text = "") => assert.ok(Math.abs(a - b) < 1e-6, `${text} ${a} ≠ ${b}`);
 const house = () => { const wall = add([], "out", "wall", 0); const roof = add(wall.parts, "out", "gable", 0, wall.id); const win = add(roof.parts, "out", "window", 90, wall.id); return { parts: win.parts, wall: wall.id, roof: roof.id, win: win.id }; };
@@ -108,6 +109,20 @@ test("թեք և պտտված սկանն ինքը գտնում է գետինն ո
   assert.ok(tilt.angleTo(new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -lean)) < 0.01);
   assert.ok(Math.abs(y - 2) < 0.1, `${y}`);
   assert.ok(Math.abs(turn + 20) < 1, `${turn}`);
+});
+
+test("Եկեղեցին մեկ ֆայլով տեղափոխվում է նույնությամբ, սխալ ֆայլը մերժվում է", async () => {
+  const parts = SAMPLES.find(({ id }) => id === "small")!.make(), scan = { file: "scan/out-1.glb", at: [1, 0, 2], scale: 3, turn: 0, tilt: [0, 0, 0, 1], cut: 0, clear: 0 } as const;
+  const files = [{ path: "images/1.jpg", blob: new Blob(["նկար"], { type: "image/jpeg" }) }, { path: scan.file, blob: new Blob(["glTF…"]) }];
+  const whole = pack({ name: "Փորձ", parts, scans: { out: { ...scan, at: [...scan.at], tilt: [...scan.tilt] }, in: { ...scan, file: "scan/չկա.glb", at: [0, 0, 0], tilt: [0, 0, 0, 1] } }, files });
+  const back = await unpack(whole);
+  assert.equal(back.name, "Փորձ");
+  assert.deepEqual(back.parts, JSON.parse(JSON.stringify(parts)));
+  assert.deepEqual(Object.keys(back.scans), ["out"]); // առանց ֆայլի սկանը չի գալիս
+  assert.deepEqual(await Promise.all(back.files.map(({ blob }) => blob.text())), ["նկար", "glTF…"]);
+  assert.equal(back.files[0].blob.type, "image/jpeg");
+  for (const bad of [new Blob([]), new Blob(["սա ուրիշ ֆայլ է, ոչ եկեղեցի"]), whole.slice(0, whole.size - 2), whole.slice(0, 40)]) await assert.rejects(unpack(bad), /արհեստանոցի ֆայլ չէ/u);
+  await assert.rejects(unpack(pack({ name: "Վնասված", parts: [{ ...parts[0], at: [NaN, 0, 0] }], scans: {}, files: [] })), /արհեստանոցի ֆայլ չէ/u);
 });
 
 // Ինչ է անում այս ֆայլը. ստուգում է արհեստանոցի մասերի տեղադրումը, հետևելը և կրկնելը։

@@ -8,6 +8,7 @@ import { Phone } from "./phone";
 import { Save } from "./save";
 import { PickDialog } from "./scan-tools";
 import { Scan } from "./scan";
+import { SiteScan } from "./scan-site";
 import { server } from "./server";
 import { Stage } from "./stage";
 import { nextStep, Steps } from "./steps";
@@ -31,14 +32,14 @@ export function Editor() {
   const state = useStore(), { project, space, mode, sheet, selected, past, future, saving, line, local, job } = state, host = useRef<HTMLDivElement>(null), stage = useRef<Stage | null>(null), [fail, setFail] = useState(false), [name, setName] = useState(project!.name);
   useEffect(() => {
     try { stage.current = new Stage(host.current!); } catch { setFail(true); return; }
-    const timer = window.setInterval(() => { if (!document.hidden) void store.sync(); }, 3000), leave = () => void store.flush();
+    const timer = window.setInterval(() => { if (!document.hidden) void store.sync(); }, server.site ? 15_000 : 3000), leave = () => void store.flush();
     window.addEventListener("pagehide", leave);
-    return () => { window.clearInterval(timer); window.removeEventListener("pagehide", leave); stage.current?.dispose(); stage.current = null; };
+    return () => { window.clearInterval(timer); window.removeEventListener("pagehide", leave); leave(); stage.current?.dispose(); stage.current = null; };
   }, []);
   useScanWatch(project!.id);
   useEffect(() => {
     const key = (event: KeyboardEvent) => {
-      if ((event.target as HTMLElement).matches("input:not([type=range]), dialog *")) return;
+      if ((event.composedPath()[0] as HTMLElement).matches?.("input:not([type=range]), dialog *")) return;
       if ((event.metaKey || event.ctrlKey) && event.code === "KeyZ") { event.preventDefault(); if (event.shiftKey) store.redo(); else store.undo(); }
       else if ((event.key === "Delete" || event.key === "Backspace") && store.state.selected) store.remove(store.state.selected);
       else if (event.key === "Escape") store.set({ selected: null, mode: "build", line: [], picks: [] });
@@ -54,7 +55,7 @@ export function Editor() {
       <header className="top">
         <button type="button" className="round" onClick={() => void back()} aria-label="Իմ եկեղեցիները"><ArrowLeft /></button>
         <input className="title" value={name} aria-label="Եկեղեցու անունը" maxLength={80} onChange={(event) => setName(event.target.value)} onBlur={() => store.rename(name.trim() || "Նոր եկեղեցի")} onKeyDown={(event) => { if (event.key === "Enter") event.currentTarget.blur(); }} />
-        <span className="saving" data-state={saving} role="status">{{ saved: "Պահված է", saving: "Պահում եմ…", error: "Չի պահվում. կապ չկա" }[saving]}</span>
+        <span className="saving" data-state={saving} role="status">{{ saved: "Պահված է", saving: "Պահում եմ…", error: "Չի պահվում" }[saving]}</span>
         <div className="switch" role="group" aria-label="Որտե՞ղ ես հավաքում">{(["out", "in"] as const).map((key) => <button key={key} type="button" aria-pressed={space === key} onClick={() => store.set({ space: key, selected: null, mode: "build", line: [], picks: [] })}>{key === "out" ? "Դուրս" : "Ներս"}</button>)}</div>
         <div className="history"><button type="button" onClick={store.undo} disabled={!past}><Undo2 />Հետ</button><button type="button" onClick={store.redo} disabled={!future}><Redo2 />Առաջ</button></div>
         <button type="button" className="round" onClick={() => store.set({ help: true })} aria-label="Ինչպե՞ս օգտվել"><CircleHelp /></button>
@@ -68,7 +69,7 @@ export function Editor() {
         <button type="button" onClick={() => store.set({ mode: "walk", selected: null, sheet: null })}><Footprints />Քայլել</button>
       </nav>}
       {mode === "build" && <aside className="side">
-        {selected ? <Inspector key={selected} /> : sheet === "add" ? <Panel title="Ավելացնել մաս" onClose={close}><Tray /></Panel> : sheet === "steps" ? <Steps onClose={close} /> : sheet === "scan" ? <Scan key={space} onClose={close} /> : sheet === "save" ? <Save key={space} onClose={close} /> : null}
+        {selected ? <Inspector key={selected} /> : sheet === "add" ? <Panel title="Ավելացնել մաս" onClose={close}><Tray /></Panel> : sheet === "steps" ? <Steps onClose={close} /> : sheet === "scan" ? server.site ? <SiteScan key={space} onClose={close} /> : <Scan key={space} onClose={close} /> : sheet === "save" ? <Save key={space} onClose={close} /> : null}
       </aside>}
       <nav className="dock" aria-label="Գլխավոր կոճակներ">
         <button type="button" className="hot" aria-pressed={sheet === "add"} onClick={() => toggle("add")}><Plus />Ավելացնել</button>
@@ -83,4 +84,4 @@ export function Editor() {
   );
 }
 
-// Ինչ է անում այս ֆայլը. հավաքելու ամբողջ էկրանը. կանչում է main.tsx-ը։
+// Ինչ է անում այս ֆայլը. հավաքելու ամբողջ էկրանը. կանչում է app.tsx-ը։
