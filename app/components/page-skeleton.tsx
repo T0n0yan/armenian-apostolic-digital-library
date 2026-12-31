@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { ArrowLeft, ArrowRight, BookOpen, ChevronDown, ChevronLeft, ChevronRight, CirclePlay, Filter, LocateFixed, Plus, Search, Send, Share2, SlidersHorizontal } from "lucide-react";
 import { useRouteLoaderData } from "react-router";
 
@@ -12,6 +11,7 @@ import { SECTION_INTROS, SectionIntro } from "./category-cards";
 import { CategoryIcon } from "./category-icon";
 import { DailyVerseCard } from "./daily-verse";
 import { HomeTitle } from "./home-title";
+import { Bone, Lines, repeat } from "./page-bones";
 import { PageHeader } from "./page-layout";
 import { MY_CORNER_IMAGE, getCategoryImage } from "./section-header";
 import { EtiquetteIcon, PlacesIcon } from "./topic-icons";
@@ -66,24 +66,6 @@ function kindOf(pathname: string): Kind {
   const psalm = number(second);
   const verse = number(third);
   return section === "psalms" && psalm && verse ? { page: "verse", psalm, verse } : { page: "material", section, psalm: null };
-}
-
-/** Մեկ փայլող ձև։ */
-function Bone({ className = "" }: { className?: string }) {
-  return <span className={`page-bone block ${className}`} />;
-}
-
-function repeat(count: number, draw: (index: number) => ReactNode) {
-  return Array.from({ length: count }, (_, index) => draw(index));
-}
-
-/** Տեքստի տողեր, վերջինը՝ կարճ։ */
-function Lines({ count, className = "h-3.5", gap = "gap-2.5", last = "w-3/5", center = false }: { count: number; className?: string; gap?: string; last?: string; center?: boolean }) {
-  return (
-    <span className={`grid w-full ${gap} ${center ? "justify-items-center" : ""}`}>
-      {repeat(count, (index) => <Bone key={index} className={`${className} rounded-full ${index === count - 1 ? last : "w-full"}`} />)}
-    </span>
-  );
 }
 
 /** Անկյունի կլոր որոնման կոճակը, ինչպես ExpandingSearch-ը փակ վիճակում։ */
