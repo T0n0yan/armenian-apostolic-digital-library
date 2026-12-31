@@ -12,7 +12,7 @@ const newest = (dir) => Math.max(...readdirSync(dir, { recursive: true }).map((n
 
 // Documents-ի պատճենում կոդ չկա, էջն արդեն հավաքված է։ Կոդի թղթապանակում այն հավաքվում է միայն, երբ փոխվել է
 const source = existsSync(join(HOME, "web")), page = join(DIST, "index.html");
-if (source && (!existsSync(page) || statSync(page).mtimeMs < Math.max(newest(join(HOME, "web")), newest(join(HOME, "..", "..", "app", "church3d"))))) {
+if (source && (!existsSync(page) || statSync(page).mtimeMs < Math.max(newest(join(HOME, "web")), ...["workshop", "church3d"].map((name) => newest(join(HOME, "..", "..", "app", name)))))) {
   console.log("Պատրաստում եմ էջը…");
   const { build } = await import("vite");
   await build({ configFile: join(HOME, "vite.config.ts"), logLevel: "warn" });

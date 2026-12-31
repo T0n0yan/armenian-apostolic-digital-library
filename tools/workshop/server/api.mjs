@@ -67,6 +67,10 @@ async function church(req, res, id, rest, query, local) {
     return send(res, 200, await start(id, input.space, input.quality));
   }
   if (what === "POST stop") { stop(id); return send(res, 200, {}); }
+  if (what === "POST scan-file") {
+    if (!SPACES.includes(space)) throw new Refuse(400, "Դո՞ւրս, թե՞ ներս");
+    return send(res, 200, { file: `scan/${await receive(req, inside(id, "scan"), `${space}-${Date.now()}.glb`)}` });
+  }
   if (what === "POST image") return send(res, 200, await picture(req, id, name));
   if (what === "POST cover") { await writeFile(join(folder(id), "cover.jpg"), await body(req, 3 * 1024 ** 2)); return send(res, 200, {}); }
   if (what === "POST export") {

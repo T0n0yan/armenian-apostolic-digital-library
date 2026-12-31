@@ -1,7 +1,7 @@
 // 3D էկրանը՝ եկեղեցու մասերը, լույսը, տեսախցիկը։ Նկարվում է միայն փոփոխության պահին, որ հեռախոսը չտաքանա։
 import { Box3, Color, DirectionalLight, Group, HemisphereLight, Mesh, MeshBasicMaterial, MOUSE, PCFSoftShadowMap, PerspectiveCamera, Scene, SRGBColorSpace, TextureLoader, TOUCH, Vector3, WebGLRenderer, type Material } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { wrapStone } from "../../../app/church3d/stone";
+import { wrapStone } from "../church3d/stone";
 import { itemOf } from "./catalog";
 import { Handles } from "./handles";
 import { materialOf } from "./looks";
@@ -49,7 +49,7 @@ export class Stage {
     this.sun.shadow.normalBias = 0.05;
     this.sun.position.set(24, 38, 20);
     this.scene.add(new HemisphereLight("#fdf6e6", "#a48f74", 1.7), this.sun, this.scan.group, this.parts, this.marks.group);
-    host.append(this.canvas);
+    host.appendChild(this.canvas);
     this.controls = new OrbitControls(this.camera, this.canvas);
     Object.assign(this.controls, { maxPolarAngle: Math.PI / 2 - 0.01, minDistance: 1, maxDistance: 180, zoomToCursor: true });
     this.controls.mouseButtons = { LEFT: MOUSE.ROTATE, MIDDLE: MOUSE.PAN, RIGHT: MOUSE.PAN };

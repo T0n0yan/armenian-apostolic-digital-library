@@ -1,6 +1,6 @@
 // Մասերի փոքր նկարները կոճակների վրա՝ նկարված հենց իրենց 3D ձևից։
 import { AmbientLight, Box3, DirectionalLight, Group, Mesh, MeshBasicMaterial, PerspectiveCamera, Scene, Vector3, WebGLRenderer } from "three";
-import { wrapStone } from "../../../app/church3d/stone";
+import { wrapStone } from "../church3d/stone";
 import type { Item } from "./catalog";
 import { materialOf } from "./looks";
 import { build } from "./shapes";

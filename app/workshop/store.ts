@@ -9,7 +9,7 @@ export type Mode = "build" | "draw" | "walk" | "measure" | "level";
 export type Sheet = "add" | "steps" | "scan" | "save" | "phone" | null;
 export type State = { project: Project | null; space: Space; selected: string | null; mode: Mode; sheet: Sheet; group: string; toast: string; saving: "saved" | "saving" | "error"; line: P2[]; /** Սկանի վրա սեղմած կետերը՝ չափելիս կամ ուղղելիս։ */ picks: V3[]; drawType: string; ghost: number; past: number; future: number; local: boolean; help: boolean; job: Job };
 
-const first: State = { project: null, space: "out", selected: null, mode: "build", sheet: null, group: "walls", toast: "", saving: "saved", line: [], picks: [], drawType: "free", ghost: 0.55, past: 0, future: 0, local: true, help: false, job: {} };
+const first: State = { project: null, space: "out", selected: null, mode: "build", sheet: null, group: "walls", toast: "", saving: "saved", line: [], picks: [], drawType: "free", ghost: 0.55, past: 0, future: 0, local: false, help: false, job: {} };
 type Shot = { parts: Part[]; scans: Project["scans"] };
 
 class Store {
@@ -50,7 +50,7 @@ class Store {
       if (this.state.project?.id === project.id) this.set({ project: { ...this.state.project, rev }, saving: this.dirty ? "saving" : "saved" });
     } catch (error) {
       if (error instanceof Problem && error.status === 409) await this.reload("Ուրիշ սարքից փոխվել էր. բերեցի վերջին տարբերակը");
-      else { this.dirty = true; this.set({ saving: "error" }); this.timer = window.setTimeout(() => void this.flush(), 4000); }
+      else { this.dirty = true; this.set({ saving: "error" }); if (error instanceof Problem) this.say(error.message); this.timer = window.setTimeout(() => void this.flush(), 4000); }
     } finally { this.busy = false; }
     if (this.dirty && this.state.saving !== "error") this.later();
   }

@@ -2,6 +2,7 @@
 import { dispatchCloudSync } from "../app/data/site-refresh.server";
 import { ensureWebhookUpdates } from "../app/data/telegram-bot-replies.server";
 import { removeOldData } from "../app/data/retention.server";
+import { removeOldChurches } from "../app/data/workshop.server";
 import { removeOldStories } from "../app/data/stories.server";
 import { removeStalePendingPhotos } from "../app/data/place-web.server";
 import { openChatSocket, readChatBackground, readChatFile, uploadChatFile } from "../app/data/private-chat.server";
@@ -48,6 +49,8 @@ export default {
     context.waitUntil(removeOldStories(data.MEDIA).catch((error: unknown) => console.error("stories clean-up", error)));
     // «Ավելացնել սրբավայր»-ում ընտրված, բայց չուղարկված նկարները (app/data/place-web.server.ts)։
     context.waitUntil(removeStalePendingPhotos(data.MEDIA).catch((error: unknown) => console.error("pending photos clean-up", error)));
+    // Արհեստանոցում 30 օրից վաղ ջնջված եկեղեցիները։
+    context.waitUntil(removeOldChurches({ db: data.DB, files: data.MEDIA }).catch((error: unknown) => console.error("workshop clean-up", error)));
   },
   async fetch(request, env, context) {
     // Անձնական չատի socket-ը (101 պատասխանը չպետք է վերափաթաթվի secure()-ով)։

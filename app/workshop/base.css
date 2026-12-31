@@ -1,5 +1,8 @@
 /* Հիմքը՝ գույները կայքի բաց թեմայից են (app/app.css), կլորացումը՝ docs/DESIGN.md-ից։ */
-:root {
+/* Կայքում էջն իր առանձին ծածկի մեջ է (:host), որ կայքի և արհեստանոցի տեսքերն իրար չխառնվեն */
+:host { all: initial; display: block; position: fixed; inset: 0; z-index: 90; overflow: auto; }
+:root, :host {
+  --safe-top: max(env(safe-area-inset-top, 0px), var(--tg-inset-top, 0px)); --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--tg-inset-bottom, 0px));
   --ink: #2e2116; --muted: #6a5844; --gold: #7a5419; --plum: #7d3c56; --danger: #a63b32;
   --page: #ecdfc2; --sheet: rgb(252 247 234); --tile: #fffaf0; --edge: rgb(168 126 64 / 28%); --field: rgb(140 100 40 / 45%);
   --shadow: 0 1px 2px rgb(92 64 30 / 10%), 0 8px 22px rgb(92 64 30 / 14%);
@@ -8,7 +11,7 @@
   color: var(--ink); background: var(--page); color-scheme: light;
 }
 * { box-sizing: border-box; margin: 0; }
-body { font-kerning: none; /* «՞»-ը տառի վրա չընկնի */ min-height: 100dvh; -webkit-text-size-adjust: 100%; }
+body, :host { font-kerning: none; /* «՞»-ը տառի վրա չընկնի */ min-height: 100dvh; -webkit-text-size-adjust: 100%; }
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; border: 0; background: none; touch-action: manipulation; }
 button:disabled { opacity: 0.42; cursor: default; }
@@ -31,7 +34,7 @@ ul, ol { list-style: none; padding: 0; }
 .field input { min-height: 50px; padding: 0 16px; border: 1px solid var(--field); border-radius: var(--button); background: #fff; font-weight: 400; }
 .actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 20px; }
 
-.toast { position: fixed; z-index: 60; left: 50%; top: calc(env(safe-area-inset-top) + 124px); width: max-content; max-width: min(92vw, 460px); padding: 10px 16px; font-size: 0.9375rem; border-radius: var(--button); background: var(--ink); color: #fff8e8; text-align: center; opacity: 0; transform: translate(-50%, -10px); transition: opacity 0.2s, transform 0.2s; pointer-events: none; }
+.toast { position: fixed; z-index: 60; left: 50%; top: calc(var(--safe-top) + 124px); width: max-content; max-width: min(92vw, 460px); padding: 10px 16px; font-size: 0.9375rem; border-radius: var(--button); background: var(--ink); color: #fff8e8; text-align: center; opacity: 0; transform: translate(-50%, -10px); transition: opacity 0.2s, transform 0.2s; pointer-events: none; }
 .toast[data-on="true"] { opacity: 1; transform: translate(-50%, 0); }
 
 dialog { margin: auto; width: min(480px, calc(100vw - 28px)); max-height: calc(100dvh - 28px); padding: 0; border: 0; border-radius: var(--panel); background: var(--sheet); color: var(--ink); box-shadow: var(--shadow); overflow: auto; }
@@ -47,7 +50,7 @@ dialog::backdrop { background: rgb(46 33 22 / 48%); }
 .help i { width: 9px; height: 9px; border-radius: 50%; background: var(--field); }
 .help i[data-on="true"] { background: var(--plum); }
 
-.home { max-width: 1180px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 28px) 18px 48px; display: grid; gap: 22px; }
+.home { max-width: 1180px; margin: 0 auto; padding: calc(var(--safe-top) + 28px) 18px 48px; display: grid; gap: 22px; }
 .home > header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
 .home > header h1 { font-size: clamp(1.6rem, 5vw, 2.3rem); width: 100%; }
 .home > header p { flex: 1 1 220px; color: var(--muted); font-size: 1.0625rem; }
@@ -70,4 +73,4 @@ dialog::backdrop { background: rgb(46 33 22 / 48%); }
 .kinds label:focus-within { outline: 3px solid var(--plum); outline-offset: 2px; }
 .kinds span { color: var(--muted); font-size: 0.9375rem; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
-/* Ինչ է անում այս ֆայլը. ընդհանուր տեսքը և գլխավոր էկրանը. կանչում է main.tsx-ը։ */
+/* Ինչ է անում այս ֆայլը. ընդհանուր տեսքը և գլխավոր էկրանը. կանչում են main.tsx-ը (Mac) և site.client.tsx-ը (կայք)։ */

@@ -1,6 +1,6 @@
 // Սկանը 3D էկրանին՝ կիսաթափանցիկ, մեր մասերի տակ։
 import { Box3, DoubleSide, Group, Mesh, MeshBasicMaterial, Plane, Quaternion, Vector3, type BufferGeometry, type Raycaster } from "three";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { createGlbLoader } from "../church3d/glb-loader";
 import { groundOf } from "./ground";
 import { server } from "./server";
 import { store } from "./store";
@@ -45,7 +45,7 @@ export class ScanLayer {
   }
   private async load(file: string, id: string, space: Space, scan: Scan) {
     try {
-      const { scene } = await new GLTFLoader().loadAsync(server.file(id, scan.file));
+      const { scene } = await createGlbLoader().loadAsync(server.file(id, scan.file));
       if (this.file !== file) return;
       scene.traverse((node) => { if (node instanceof Mesh && !this.mesh) { const map = node.material.map; this.mesh = new Mesh(node.geometry, new MeshBasicMaterial({ map, color: map ? "#ffffff" : "#c9b8a0", side: DoubleSide, clippingPlanes: this.planes })); } });
       if (!this.mesh) return;

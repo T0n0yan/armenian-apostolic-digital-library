@@ -89,6 +89,9 @@ export default [
   route("api/help-videos", "routes/help-videos-api.ts"),
   route("admin/help", "routes/admin-help.tsx"),
   route("admin/help/:id/video", "routes/admin-help-video.ts"),
+  // Եկեղեցիների արհեստանոցը (app/workshop)՝ միայն «workshop» իրավունքով ադմինին
+  route("admin/workshop", "routes/admin-workshop.tsx"),
+  route("admin/workshop/api/*", "routes/admin-workshop-api.ts"),
   // Ուղեցույցներ («Կարգեր և վարքեր»)՝ խմբագրում
   route("admin/guides", "routes/admin-guides.tsx"),
   route("admin/guides/:slug", "routes/admin-guide.tsx"),

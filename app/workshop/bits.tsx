@@ -6,7 +6,7 @@ import { store } from "./store";
 export function Panel({ title, text, onClose, children }: { title: string; text?: string; onClose: () => void; children: ReactNode }) {
   const box = useRef<HTMLElement>(null);
   useEffect(() => {
-    const before = document.activeElement as HTMLElement | null;
+    const before = (box.current!.getRootNode() as Document | ShadowRoot).activeElement as HTMLElement | null;
     box.current?.focus({ preventScroll: true });
     const key = (event: KeyboardEvent) => { if (event.key === "Escape") onClose(); };
     window.addEventListener("keydown", key);

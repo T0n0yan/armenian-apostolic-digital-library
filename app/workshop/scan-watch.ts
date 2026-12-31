@@ -19,6 +19,7 @@ async function accept(id: string, { space, file, up, gap }: Ready) {
 
 export function useScanWatch(id: string) {
   useEffect(() => {
+    if (server.site) return; // կայքում սկան չի հավաքվում
     let on = true, timer = 0;
     const look = async () => {
       try {
