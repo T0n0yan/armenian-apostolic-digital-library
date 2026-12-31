@@ -364,6 +364,7 @@
 - `app/utils/audio-dock.ts` — Ձայնը չի կանգնում այլ էջ անցնելիս (ներքևի գոտի)։
 - `app/utils/background-playback.ts` — Ձայնը չի կանգնում բրաուզերից դուրս գալիս (հեռախոսում)։
 - `app/utils/boot-script.ts` — Էջի առաջին պահի սկրիպտը (թեմա, տառաչափ)՝ որ էջը չթարթի։
+- `app/utils/keep-in-place.ts` — Տառաչափը փոխելիս պահում է սահիչը էկրանի նույն տեղում
 - `app/utils/calendar.ts` — Հիշեցումը որպես հեռախոսի օրացույցի իրադարձություն։
 - `app/utils/card-variant.ts` — Որ քարտի տեսքն օգտագործել որ բաժնի համար։
 - `app/utils/category-image.ts` — Բաժնի նկարը։
