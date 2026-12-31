@@ -1,0 +1,21 @@
+/* Կարգերի թեմայի էջի կմախքը. չափերը՝ church-v3/v3.css, glass.css, read.css, columns.css */
+.church-bones { --side: 14px; --top: var(--tg-inset-top, env(safe-area-inset-top, 0px)); --head: 17px; --knob: 40px; --size: 24px; --art: min(56vw, 320px); position: absolute; inset: 0; }
+.church-bones-art { position: absolute; inset: var(--top) 0 auto; height: var(--art); border-radius: 0; mask-image: linear-gradient(#000 45%, transparent); }
+.church-bones-head { position: absolute; inset: calc(var(--top) + var(--head)) var(--side) auto; display: flex; justify-content: space-between; }
+.church-bones-head > span { display: flex; height: var(--knob); align-items: center; gap: .5rem; padding: 0 calc((var(--knob) - 17px) / 2); border-radius: 999px; background: var(--bar); box-shadow: var(--bar-edge); color: var(--gold-bright); font-size: .875rem; font-weight: 600; }
+.church-bones-text { padding: calc(var(--top) + var(--art) - 2.25rem) var(--side) 0; }
+.church-bones-title { height: calc(var(--size) * 1.12); border-radius: 999px; }
+.church-bones-columns { display: grid; align-items: start; gap: 1.5rem; margin-top: 1.25rem; }
+.church-bones-list { display: none; }
+.church-bones-card { display: grid; gap: .9rem; padding: 1.05rem 1.1rem 1.25rem; border-radius: var(--radius-card); }
+@media (min-width: 560px) { .church-bones { --side: 24px; --head: 44px; --size: 34px; } }
+@media (min-width: 768px) { .church-bones { --knob: 38px; } .church-bones-find b { display: none; } }
+@media (min-width: 960px) { .church-bones { --side: 32px; --head: 50px; } .church-bones-card { padding: 1.35rem 1.5rem 1.5rem; } .church-bones-columns { grid-template-columns: 22rem minmax(0, 1fr); } .church-bones-list { display: grid; gap: 1.7rem; padding: 1.35rem 1.25rem; border-radius: var(--radius-card); } }
+@media (min-width: 1180px) { .church-bones { --side: calc(50vw - 558px); } .church-bones-columns { grid-template-columns: 27rem minmax(0, 1fr); } }
+/* Լայն էկրանում վերևի նկար չկա, վերնագիրը կոճակների տակ է */
+@media (min-width: 768px) and (min-aspect-ratio: 19/20) {
+  .church-bones { --size: min(52px, 8.5dvh); }
+  .church-bones-art { display: none; }
+  .church-bones-text { padding-top: calc(var(--top) + var(--head) + 59px); }
+}
+/* Ինչ է անում այս ֆայլը. church-topic-skeleton.tsx-ի ոճերը։ */
