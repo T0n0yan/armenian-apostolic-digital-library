@@ -1,4 +1,5 @@
 # Արխիվ — features
+- 2026-12-21 — Հեռախոսի քեշ (production, [PR #337](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/337)). բացված էջը պահվում է հեռախոսում, թարմանում է միայն փոխվածը (`/api/offline-changes`), «Ինտերնետը բացակայում է» էջը հանված է։
 - 2026-12-16 — Գլխավոր էջի վերնագիր և նկարագրություն (LinkedIn/Telegram քարտ). «Apostolic.am — Հայաստանյայց Առաքելական Սուրբ Եկեղեցուն նվիրված», նոր նկարագրություն («…առցանց հարթակ՝ աղոթքներով, եկեղեցական կարգերով…»), կիսվելու նկարում՝ «Սուրբ» (`og-image.png?v=4`)։ Ճյուղ `fix/home-title` → staging և production ([#330](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/330), [#331](https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/331))։
 - 2026-12-15 — Գլխավոր էջ. «Հայաստանյայց Առաքելական Սուրբ Եկեղեցուն նվիրված», հեռախոսում՝ մեկ տողով (պռոդ, https://github.com/T0n0yan/armenian-apostolic-digital-library/pull/328)։
 - 2026-12-12 Մյուռոնաթափ աղունիկ՝ 3D (`feat/vessels-aghavni`) — staging-ում, տերը ընդունեց։ Հնեցված արծաթ, թևերը բացված, ոտքերը՝ ճանկերով գնդի վրա։ Production՝ միայն տիրոջ խոսքով։
