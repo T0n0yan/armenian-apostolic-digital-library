@@ -14,7 +14,7 @@ import { SiteNav } from "../components/site-nav";
 import { fieldControl, fieldHint, fieldLabel, panelSection, primaryButton, smallButton } from "../components/ui-styles";
 import { deletePlace, getPlace, setPlacePictures, storePlaceFile, updatePlace } from "../data/places.server";
 import { sniffImageType } from "../utils/image-magic";
-import { convertPlacePhotos, oldPhotos, photoName, toWebp } from "../utils/image-webp";
+import { convertPlacePhotos, DRAWING_STORED_MAX_BYTES, oldPhotos, photoName, toWebp } from "../utils/image-webp";
 import { UploadTileView, usePhotoUploads } from "../components/photo-upload-tiles";
 import { PLACE_PHOTO_MAX_BYTES } from "../utils/photo-upload";
 import { AccessField, ScheduleField } from "../components/place-schedule";
@@ -89,7 +89,8 @@ async function performAction({ request, params }: Route.ActionArgs) {
   }
   if (intent === "icon") {
     const [file] = files("icon");
-    if (!file || file.size > 5_000_000) return data({ error: "Գծանկարը պետք է լինի PNG/WebP, մինչև 5 ՄԲ։" }, { status: 400 });
+    // Բրաուզերը գծանկարը արդեն փոքրացրել է (toMapDrawing). մեծ ֆայլ գալիս է միայն հին բացված էջից։
+    if (!file || file.size > DRAWING_STORED_MAX_BYTES) return data({ error: "Գծանկարը չփոքրացավ։ Թարմացրեք էջը և փորձեք նորից։" }, { status: 400 });
     const buffer = await file.arrayBuffer();
     const type = sniffImageType(new Uint8Array(buffer));
     if (type !== "image/png" && type !== "image/webp") return data({ error: "Գծանկարը պետք է լինի PNG (թափանցիկ ֆոնով) կամ WebP։" }, { status: 400 });

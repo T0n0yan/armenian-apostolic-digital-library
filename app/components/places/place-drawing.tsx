@@ -1,27 +1,42 @@
 import { Check, Copy, Trash2, Upload } from "lucide-react";
 import { useState } from "react";
-import { Form } from "react-router";
+import { Form, useSubmit } from "react-router";
 
+import { DRAWING_SOURCE_MAX_BYTES, photoName, toMapDrawing } from "../../utils/image-webp";
 import { placeMediaUrl } from "../../utils/places";
 import { panelSection, smallButton } from "../ui-styles";
 
-/** What the team gives ChatGPT with a church's photo, so every map drawing comes out alike. */
-const DRAWING_PROMPT = "Using the attached photo, draw this church as an illustration for a vintage illustrated tourist map of Armenia: black ink pen drawing with fine hatching for shadows, three-quarter view showing the whole building, no people, no trees, no sky, no text, only a thin ground line. Transparent background, PNG, square 1024×1024, the building centered and filling about 85% of the canvas.";
+/** Այս տեքստը թիմը տալիս է ChatGPT-ին եկեղեցու լուսանկարի հետ, որ բոլոր գծանկարները միատեսակ լինեն։ */
+const DRAWING_PROMPT = "Using the attached photo, draw this church as an illustration for a vintage illustrated tourist map of Armenia: full-color drawing with fine dark ink outlines and soft watercolor shading, keeping the real colors of the stone, roof and details from the photo, three-quarter view showing the whole building, no people, no trees, no sky, no text, only a thin ground line. Transparent background, PNG, square 1024×1024, the building centered and filling about 85% of the canvas.";
 
-/**
- * An Armenian «choose file» button (the browser's own reads «Choose File»): picking files sends the
- * form at once.
- */
-function UploadButton({ name, intent, accept, multiple, label, icon, disabled }: { name: string; intent: string; accept: string; multiple?: boolean; label: string; icon: React.ReactNode; disabled: boolean }) {
+/** Գծանկարը վերբեռնելու կոճակը. ընտրելուն պես նկարը փոքրանում է բրաուզերում և ուղարկվում։ */
+function DrawingUpload({ label, busy }: { label: string; busy: boolean }) {
+  const submit = useSubmit();
+  const [preparing, setPreparing] = useState(false);
+  const [error, setError] = useState("");
+  const pick = async (file: File | undefined) => {
+    if (!file) return;
+    setError("");
+    if (file.size > DRAWING_SOURCE_MAX_BYTES) { setError("Գծանկարը շատ մեծ է (առավելագույնը 20 ՄԲ)։"); return; }
+    setPreparing(true);
+    const blob = await toMapDrawing(file);
+    setPreparing(false);
+    if (!blob) { setError("Նկարը չի բացվում։ Պահեք այն PNG և փորձեք նորից։"); return; }
+    const form = new FormData();
+    form.set("intent", "icon");
+    form.set("icon", blob, photoName(blob));
+    void submit(form, { method: "post", encType: "multipart/form-data", preventScrollReset: true });
+  };
+  const off = busy || preparing;
   return (
-    <Form method="post" preventScrollReset encType="multipart/form-data">
-      <input type="hidden" name="intent" value={intent} />
-      <label className={`${smallButton} ${disabled ? "opacity-60" : ""}`}>
-        {icon} {disabled ? "Վերբեռնվում է…" : label}
-        <input className="sr-only" type="file" name={name} accept={accept} multiple={multiple} disabled={disabled}
-          onChange={(event) => { if (event.currentTarget.files?.length) event.currentTarget.form?.requestSubmit(); }} />
+    <>
+      <label className={`${smallButton} ${off ? "opacity-60" : ""}`}>
+        <Upload aria-hidden="true" size={14} /> {off ? "Վերբեռնվում է…" : label}
+        <input className="sr-only" type="file" accept="image/png,image/webp" disabled={off}
+          onChange={(event) => { const input = event.currentTarget; void pick(input.files?.[0]).finally(() => { input.value = ""; }); }} />
       </label>
-    </Form>
+      {error ? <span className="text-[0.7812rem] text-danger" role="alert">{error}</span> : null}
+    </>
   );
 }
 
@@ -36,7 +51,7 @@ export function PlaceDrawing({ icon, busy }: { icon: string | null; busy: boolea
           {icon ? <img className="size-24 object-contain" src={placeMediaUrl(icon)} alt="" /> : <span className="px-2 text-center text-[0.75rem] text-[#7a5a3a]">Դեռ չկա. քարտեզում կերևա կլոր լուսանկարը</span>}
         </span>
         <div className="grid gap-2">
-          <UploadButton name="icon" intent="icon" accept="image/png,image/webp" label={icon ? "Փոխել գծանկարը (PNG)" : "Վերբեռնել գծանկարը (PNG)"} icon={<Upload aria-hidden="true" size={14} />} disabled={busy} />
+          <DrawingUpload label={icon ? "Փոխել գծանկարը (PNG)" : "Վերբեռնել գծանկարը (PNG)"} busy={busy} />
           {icon ? <Form method="post" preventScrollReset><button className={smallButton} type="submit" name="intent" value="remove-icon" disabled={busy}><Trash2 aria-hidden="true" size={14} /> Հեռացնել գծանկարը</button></Form> : null}
         </div>
       </div>
