@@ -23,3 +23,9 @@ export const sectionHeader = "flex items-center justify-between gap-[12px] px-[4
 export const sectionTitle = "m-0 text-sm font-semibold tracking-normal text-gold";
 export const countBadge =
   "grid min-h-[26px] min-w-[26px] place-items-center rounded-full border border-[rgb(217_181_111/30%)] px-[8px] text-[0.75rem] text-gold-bright tabular-nums";
+
+/** Փոքր կոճակ պատկերակով և տեքստով (ադմինի սրբավայրի էջը)։ */
+export const smallButton = "inline-flex min-h-9 w-fit cursor-pointer items-center gap-1.5 rounded-control border border-edge bg-subtle px-2.5 text-[0.7812rem] font-semibold text-ink";
+
+// Ինչ է անում այս ֆայլը. կայքի ընդհանուր ոճերը (կոճակներ, դաշտեր, վահանակներ)՝ Tailwind-ի դասերով։
+// Կանչում են էջերն ու բաղադրիչները, որ նույն տեսքը երկու տեղ չգրվի։

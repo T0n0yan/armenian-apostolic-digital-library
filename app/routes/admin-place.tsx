@@ -1,6 +1,6 @@
 import { bumpCacheEpoch } from "../data/site-refresh.server";
 import { env } from "cloudflare:workers";
-import { Check, ChevronLeft, ChevronRight, Copy, Download, ImagePlus, RefreshCw, Star, Trash2, Upload, Video } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Download, ImagePlus, RefreshCw, Star, Trash2, Upload, Video } from "lucide-react";
 import { useState } from "react";
 import { data, Form, Link, redirect, useNavigation, useRevalidator, useSearchParams, useSubmit } from "react-router";
 
@@ -9,8 +9,9 @@ import { can, requirePermission, requireSameOrigin } from "../auth/admin.server"
 import { RouteErrorPage } from "../components/error-page";
 import { RichTextField } from "../components/rich-text";
 import { PageHeader, PageShell } from "../components/page-layout";
+import { PlaceDrawing } from "../components/places/place-drawing";
 import { SiteNav } from "../components/site-nav";
-import { fieldControl, fieldHint, fieldLabel, panelSection, primaryButton } from "../components/ui-styles";
+import { fieldControl, fieldHint, fieldLabel, panelSection, primaryButton, smallButton } from "../components/ui-styles";
 import { deletePlace, getPlace, setPlacePictures, storePlaceFile, updatePlace } from "../data/places.server";
 import { sniffImageType } from "../utils/image-magic";
 import { convertPlacePhotos, oldPhotos, photoName, toWebp } from "../utils/image-webp";
@@ -23,9 +24,6 @@ import { ACTIVE_LABELS, isPlaceKind, parseCoordinates, PLACE_KINDS, placeMediaUr
 import { composeRegion, PLACE_REGIONS, splitRegion } from "../utils/place-regions";
 
 type Bindings = { DB: D1Database; MEDIA: R2Bucket };
-
-/** What the team gives ChatGPT with a church's photo, so every map drawing comes out alike. */
-const DRAWING_PROMPT = "Using the attached photo, draw this church as an illustration for a vintage illustrated tourist map of Armenia: black ink pen drawing with fine hatching for shadows, three-quarter view showing the whole building, no people, no trees, no sky, no text, only a thin ground line. Transparent background, PNG, square 1024×1024, the building centered and filling about 85% of the canvas.";
 
 export function meta() {
   return [{ title: "Սրբավայր — Կառավարում" }, { name: "robots", content: "noindex, nofollow" }];
@@ -137,23 +135,6 @@ async function performAction({ request, params }: Route.ActionArgs) {
 }
 
 /**
- * An Armenian «choose file» button (the browser's own reads «Choose File»): picking files sends the
- * form at once.
- */
-function UploadButton({ name, intent, accept, multiple, label, icon, disabled }: { name: string; intent: string; accept: string; multiple?: boolean; label: string; icon: React.ReactNode; disabled: boolean }) {
-  return (
-    <Form method="post" preventScrollReset encType="multipart/form-data">
-      <input type="hidden" name="intent" value={intent} />
-      <label className={`${smallButton} ${disabled ? "opacity-60" : ""}`}>
-        {icon} {disabled ? "Վերբեռնվում է…" : label}
-        <input className="sr-only" type="file" name={name} accept={accept} multiple={multiple} disabled={disabled}
-          onChange={(event) => { if (event.currentTarget.files?.length) event.currentTarget.form?.requestSubmit(); }} />
-      </label>
-    </Form>
-  );
-}
-
-/**
  * A video from the phone: sent as the request body itself (so the Worker streams it into storage),
  * with a progress bar; the page reloads its data once it is in.
  */
@@ -190,7 +171,6 @@ function VideoUpload({ placeId, hasVideo }: { placeId: string; hasVideo: boolean
   );
 }
 
-const smallButton = "inline-flex min-h-9 w-fit cursor-pointer items-center gap-1.5 rounded-control border border-edge bg-subtle px-2.5 text-[0.7812rem] font-semibold text-ink";
 const textarea = `${fieldControl} min-h-[110px] resize-y leading-relaxed`;
 
 /** Փոքր կոճակ միայն պատկերակով (անունը՝ aria-label և title)։ */
@@ -327,7 +307,6 @@ function ClergyField({ initial }: { initial: string }) {
 export default function AdminPlace({ loaderData, actionData }: Route.ComponentProps) {
   const { place } = loaderData;
   const busy = useNavigation().state === "submitting";
-  const [copied, setCopied] = useState(false);
   const saved = useSearchParams()[0].has("saved");
   return (
     <PageShell>
@@ -401,25 +380,7 @@ export default function AdminPlace({ loaderData, actionData }: Route.ComponentPr
           ) : null}
         </section>
 
-        <section className={`${panelSection} grid gap-3`}>
-          <h2 className="m-0 text-[1rem] font-bold text-ink">Գծանկար քարտեզի համար</h2>
-          <div className="flex flex-wrap items-center gap-4">
-            <span className="grid size-28 place-items-center rounded-button bg-[#efe3c8]">
-              {place.icon ? <img className="size-24 object-contain" src={placeMediaUrl(place.icon)} alt="" /> : <span className="px-2 text-center text-[0.75rem] text-[#7a5a3a]">Դեռ չկա. քարտեզում կերևա կլոր լուսանկարը</span>}
-            </span>
-            <div className="grid gap-2">
-              <UploadButton name="icon" intent="icon" accept="image/png,image/webp" label={place.icon ? "Փոխել գծանկարը (PNG)" : "Վերբեռնել գծանկարը (PNG)"} icon={<Upload aria-hidden="true" size={14} />} disabled={busy} />
-              {place.icon ? <Form method="post" preventScrollReset><button className={smallButton} type="submit" name="intent" value="remove-icon" disabled={busy}><Trash2 aria-hidden="true" size={14} /> Հեռացնել գծանկարը</button></Form> : null}
-            </div>
-          </div>
-          <div className="grid gap-2 rounded-button bg-subtle p-3">
-            <p className="m-0 text-[0.8125rem] leading-relaxed text-muted">Ինչպես ստանալ գծանկարը. բացեք ChatGPT-ն, կցեք եկեղեցու լավ լուսանկարը (ամբողջ շենքը երևա), տեղադրեք այս տեքստը և ուղարկեք։ Ստացված PNG-ն վերբեռնեք վերևում։ Նույն տեքստով բոլոր եկեղեցիները կստացվեն միատեսակ։</p>
-            <p className="m-0 select-all rounded-control bg-control p-2.5 font-mono text-[0.75rem] leading-relaxed text-ink">{DRAWING_PROMPT}</p>
-            <button className={`${smallButton} w-fit`} type="button" onClick={() => navigator.clipboard?.writeText(DRAWING_PROMPT).then(() => setCopied(true), () => undefined)}>
-              {copied ? <Check aria-hidden="true" size={14} /> : <Copy aria-hidden="true" size={14} />} {copied ? "Պատճենվեց" : "Պատճենել տեքստը"}
-            </button>
-          </div>
-        </section>
+        <PlaceDrawing icon={place.icon} busy={busy} />
 
         <div className={`${panelSection} flex flex-wrap items-center gap-3`}>
           <button className={primaryButton} form="place-form" type="submit" name="intent" value="save" disabled={busy}><Check aria-hidden="true" size={16} /> Պահել</button>
