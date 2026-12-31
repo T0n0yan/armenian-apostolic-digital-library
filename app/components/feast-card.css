@@ -1,0 +1,8 @@
+/* Տոնի քարտը գլխավորում. թաքնված է, մինչև <html data-feast="…"> (boot-script.ts՝ առաջին կադրից, հետո՝ բաղադրիչը)։
+   Ֆոնը ջրի ապակի է (water-glass.css, տիրոջ որոշում, 2026-12-31) */
+.feast-card { display: none; }
+:root[data-feast="nrnorhneq"] .feast-card[data-id="nrnorhneq"] { display: flex; }
+.feast-card img { width: clamp(68px, 22vw, 90px); }
+.feast-card:focus-visible { outline: 3px solid var(--focus-ring, #d9b56f); outline-offset: 2px; }
+.feast-card:active { transform: scale(.985); }
+/* Ինչ է անում այս ֆայլը. տոնի քարտի տեսքը. կանչում է feast-card.tsx-ը։ */

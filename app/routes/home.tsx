@@ -13,6 +13,7 @@ import {DailyVerseCard} from "../components/daily-verse";
 import {HomeTitle} from "../components/home-title";
 import {HomeWeek} from "../components/home-week";
 import {NewBadge} from "../components/new-badge";
+import {FeastCard} from "../components/feast-card";
 import {LiturgyTodayCard} from "../components/liturgy-today-card";
 import {SearchSuggestions} from "../components/search-suggestions";
 import type {CategorySummary} from "../data/categories.server";
@@ -174,6 +175,7 @@ export default function Home({loaderData}: Route.ComponentProps) {
         <HomeTitle/>
         {/* Հեռախոսի քեշում մնացած հին տվյալը week չունի */}
         {loaderData.week ? <HomeWeek days={loaderData.week}/> : null}
+        <FeastCard/>
         <LiturgyTodayCard/>
         <div className="hero-rise hero-rise-delay-2 mt-1"><DailyVerseCard/></div>
         <HomeSearch/>
