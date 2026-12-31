@@ -1,0 +1,15 @@
+{
+  "extends": "../../tsconfig.json",
+  "files": ["web/main.tsx", "vite.config.ts"],
+  "references": [],
+  "compilerOptions": {
+    "lib": ["DOM", "DOM.Iterable", "ES2023"],
+    "types": ["vite/client", "node"],
+    "target": "ES2022",
+    "module": "ES2022",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "checkJs": false,
+    "esModuleInterop": true
+  }
+}

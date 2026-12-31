@@ -1,8 +1,8 @@
 ## Ֆայլերի ցուցակ
 
-Կայքի բոլոր 1327 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
+Կայքի բոլոր 1377 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
 
-> Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 483։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
+> Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 536։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
 
 ### Արմատ. կարգավորումներ · 16
 
@@ -23,7 +23,7 @@
 - **`vite.config.ts`** — Կայքը հավաքելու (build) կարգավորումը. React Router, Tailwind, Cloudflare։
 - **`wrangler.jsonc`** — Cloudflare-ի կարգավորումը. Worker-ի անունը, բազաները (D1), պահեստները (R2), cron-ները, Durable Object-ները, staging և production միջավայրերը։
 
-### Էջեր և API-ներ (app/routes) · 101
+### Էջեր և API-ներ (app/routes) · 99
 
 - **`app/routes.ts`** — Հասցեների ցուցակը. որ հասցեն որ ֆայլն է բացում։ Նոր էջը նախ գրվում է այստեղ։
 - **`app/routes/about.tsx`** — «Մեր մասին» էջը։ Հասցե՝ `/mer-masin`։
@@ -79,8 +79,6 @@
 - **`app/routes/help-videos-api.ts`** — API. օգնության տեսանյութերի ցանկը։ Հասցե՝ `/api/help-videos`։
 - **`app/routes/help.tsx`** — «Օգնություն» էջը (ուսուցողական տեսանյութեր)։ Հասցե՝ `/ognutyun`։
 - **`app/routes/highlights-api.ts`** — API. տեքստում նշումներ (պահված խոսք կամ հարց)։ Հասցե՝ `/api/highlights`։
-- **`app/routes/home.tsx`** — Գլխավոր էջը. օրվա համարը, բաժինները, «Որտեղ էիք կանգնել», կիրակնօրյա հարցը։ Հասցե՝ `/`։
-- **`app/routes/home.tsx`** — Գլխավոր էջը. օրվա համարը, բաժինները, «Որտեղ էիք կանգնել», կիրակնօրյա հարցը։ Հասցե՝ `/`։
 - **`app/routes/home.tsx`** — Գլխավոր էջը. օրվա համարը, բաժինները, «Որտեղ էիք կանգնել», կիրակնօրյա հարցը։ Հասցե՝ `/`։
 - **`app/routes/material-layout-api.ts`** — API. աղոթքի ձևավորումը պահել/ջնջել (ադմին)։ Հասցե՝ `/api/material-layout`։
 - **`app/routes/material.tsx`** — Նյութի էջը (սաղմոս, աղոթք, վարք…). տեքստ, մեդիա, տող առ տող ընթերցում, պահել, կիսվել։ Հասցե՝ `/materials/:materialId`, `/:section/:item`։
@@ -391,18 +389,16 @@
 - **`app/components/visitor-stats.tsx`** — Ադմինի «Իրական այցելուներ» և «Ռոբոտներ» բլոկները։ Օգտագործում են (1)՝ `routes/admin.tsx`։
 - **`app/components/water-glass.css`** — Լողացող տողերի և կոճակների ջրի ապակին։ Օգտագործում են (2)՝ `components/feast-card.tsx`, `components/menu-button.tsx`։
 
-### Օգնական ֆունկցիաներ (app/utils) · 150
+### Օգնական ֆունկցիաներ (app/utils) · 148
 
 - **`app/utils/admin-permissions.ts`** — Ադմինի իրավունքների ցանկը (ինչ կարող է անել տիրոջից բացի մյուս ադմինը)։ Օգտագործում են (4)՝ `auth/admin.server.ts`, `auth/admin/require.server.ts`, `root.tsx`, `routes/admin.tsx`։
 - **`app/utils/adopted-audio.ts`** — Հաջորդ սաղմոսին անցնելիս վերցրած ձայնագրիչի վիճակը փոխանցում է նվագարկչի կոճակին և անտեսում էջի անգործ ձայնագրիչը, որ կոճակը անվերջ չպտտվի (կանչում է `material-media.tsx`-ը)։ Օգտագործում են (1)՝ `components/material-media.tsx`։
 - **`app/utils/armenia-border.ts`** — Հայաստանի սահմանի կոորդինատները։ Օգտագործում են (6)՝ `components/armenia-outline.tsx`, `components/places-map.tsx`, `components/places-map/layers.ts`, `components/visitor-map.tsx` և ևս 2։
 - **`app/utils/armenia-regions.ts`** — Հայաստանի 11 մարզերի սահմանները (OpenStreetMap, պարզեցված, ձեռքով չփոխել)։ Օգտագործում են (3)՝ `components/visitor-map.tsx`, `utils/region-report.ts`, `scripts/place-cards/map.ts`. Թեստ՝ `tests/visitor-geo.test.ts`։
-- **`app/utils/armenian-date.ts`** — Ամսաթիվը և ժամը հայերեն գրելը։ Օգտագործում են (12)՝ `components/highlight-sheet.tsx`, `components/material-result-card.tsx`, `components/reminder-button.tsx`, `components/reminder-indicator.tsx` և ևս 8։
+- **`app/utils/armenian-date.ts`** — Ամսաթիվը և ժամը հայերեն գրելը։ Օգտագործում են (13)՝ `components/highlight-sheet.tsx`, `components/material-result-card.tsx`, `components/reminder-button.tsx`, `components/reminder-indicator.tsx` և ևս 9։
 - **`app/utils/armenian-font.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `root.tsx`. Թեստ՝ `tests/armenian-font.test.ts`։
 - **`app/utils/audio-dock.ts`** — Ձայնը չի կանգնում այլ էջ անցնելիս (ներքևի գոտի)։ Օգտագործում են (3)՝ `components/audio-dock-bar.tsx`, `components/material-media.tsx`, `root.tsx`։
 - **`app/utils/background-playback.ts`** — Ձայնը չի կանգնում բրաուզերից դուրս գալիս (հեռախոսում)։ Օգտագործում են (1)՝ `root.tsx`։
-- **`app/utils/boot-script.ts`** — Էջի առաջին պահի սկրիպտը (թեմա, տառաչափ)՝ որ էջը չթարթի։ Օգտագործում են (1)՝ `root.tsx`. Թեստ՝ `tests/home-feasts.test.ts`, `tests/liturgy-now.test.ts`, `tests/new-sections.test.ts`։
-- **`app/utils/boot-script.ts`** — Էջի առաջին պահի սկրիպտը (թեմա, տառաչափ)՝ որ էջը չթարթի։ Օգտագործում են (1)՝ `root.tsx`. Թեստ՝ `tests/home-feasts.test.ts`, `tests/liturgy-now.test.ts`, `tests/new-sections.test.ts`։
 - **`app/utils/boot-script.ts`** — Էջի առաջին պահի սկրիպտը (թեմա, տառաչափ)՝ որ էջը չթարթի։ Օգտագործում են (1)՝ `root.tsx`. Թեստ՝ `tests/home-feasts.test.ts`, `tests/liturgy-now.test.ts`, `tests/new-sections.test.ts`։
 - **`app/utils/bots.ts`** — Ռոբոտների ցանկը (Google, Bing, GPTBot…) և նրանց ճանաչումը ըստ User-Agent-ի։ Օգտագործում են (4)՝ `components/visitor-stats.tsx`, `data/visitors.server.ts`, `routes/presence.ts`, `workers/app.ts`. Թեստ՝ `tests/bots.test.ts`։
 - **`app/utils/calendar-days.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (4)՝ `church-v3/calendar-month.tsx`, `church-v3/calendar-wheel.tsx`, `church-v3/calendar-year.tsx`, `church-v3/calendar.tsx`. Թեստ՝ `tests/calendar-days.test.ts`։
@@ -617,7 +613,7 @@
 - **`app/church3d/sky/weather-scene.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/types-light.ts`։
 - **`app/church3d/sky/weather.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (7)՝ `church3d/sky/clock.ts`, `church3d/sky/sky-label.tsx`, `church3d/sky/weather-scene.ts`, `church3d/types-light.ts` և ևս 3. Թեստ՝ `tests/church-sky.test.ts`։
 - **`app/church3d/stage-notice.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `church3d/inside-stage.tsx`, `church3d/types-stage.tsx`։
-- **`app/church3d/stone.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `church3d/narekatsi-door/relief.ts`, `church3d/types-models.ts`։
+- **`app/church3d/stone.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (5)՝ `church3d/narekatsi-door/relief.ts`, `church3d/types-models.ts`, `tools/workshop/web/looks.ts`, `tools/workshop/web/stage.ts` և ևս 1։
 - **`app/church3d/strata.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/stone.ts`։
 - **`app/church3d/templates.ts`** — Եկեղեցու պատրաստի ձևանմուշներ։ Օգտագործում են (2)՝ `church3d/editor.tsx`, `church3d/inside-stage.tsx`. Թեստ՝ `tests/church-inside-vessels.test.ts`, `tests/church-model.test.ts`, `tests/church-types.test.ts`։
 - **`app/church3d/types-approach.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/types-viewer.ts`։
@@ -1239,7 +1235,7 @@
 - **`migrations/0152_mastara_name.sql`** — Բազայի փոփոխություն («mastara name»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Լցնում/ուղղում է՝ `places`։
 - **`migrations/0153_nrnorhneq.sql`** — Բազայի փոփոխություն («nrnorhneq»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Լցնում/ուղղում է՝ `guides`։
 
-### Թեստեր (tests) · 133
+### Թեստեր (tests) · 134
 
 - **`tests/account-links.test.ts`** — Ստուգում է `data/account-links.server.ts`-ը։
 - **`tests/armenian-font.test.ts`** — Ստուգում է `utils/armenian-font.ts`-ը։
@@ -1374,10 +1370,64 @@
 - **`tests/worker-personal-api.test.ts`** — Ավտոմատ ստուգում։
 - **`tests/worker-setup.ts`** — Ավտոմատ ստուգում։ Թեստ՝ `tests/async-lifecycle.test.ts`, `tests/library-load.test.ts`, `tests/library-worker.ts` և ևս 6։
 - **`tests/worker-webhook.test.ts`** — Ավտոմատ ստուգում։
+- **`tests/workshop.test.ts`** — Ստուգում է `tools/workshop/server/path.mjs`, `tools/workshop/web/catalog.ts`, `tools/workshop/web/copies.ts` և ևս 6-ը։
 
-### Այլ · 4
+### Այլ · 57
 
 - **`deployment/cloud-sync.env.example`** — Sync-ի փոփոխականների օրինակ։
 - **`deployment/docker-compose.yml`** — Կամուրջը VPS-ում աշխատեցնելու կարգավորում (հիմա GitHub Actions-ն է անում)։
 - **`deployment/production.worker.env.example`** — Production-ի Worker-ի փոփոխականների օրինակ։
 - **`deployment/staging.worker.env.example`** — Staging-ի Worker-ի փոփոխականների օրինակ։
+- **`tools/workshop/.gitignore`** — ⚠ Բացատրություն դեռ չկա։
+- **`tools/workshop/native/qr.swift`** — ⚠ Բացատրություն դեռ չկա։
+- **`tools/workshop/native/scan.swift`** — ⚠ Բացատրություն դեռ չկա։
+- **`tools/workshop/server/api.mjs`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `tools/workshop/server/site.mjs`։
+- **`tools/workshop/server/frames.mjs`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `tools/workshop/server/scan.mjs`։
+- **`tools/workshop/server/obj-to-glb.mjs`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `tools/workshop/server/scan.mjs`։
+- **`tools/workshop/server/path.mjs`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `tools/workshop/server/scan.mjs`. Թեստ՝ `tests/workshop.test.ts`։
+- **`tools/workshop/server/paths.mjs`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (8)՝ `tools/workshop/server/api.mjs`, `tools/workshop/server/frames.mjs`, `tools/workshop/server/obj-to-glb.mjs`, `tools/workshop/server/phone.mjs` և ևս 4։
+- **`tools/workshop/server/phone.mjs`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `tools/workshop/server/api.mjs`։
+- **`tools/workshop/server/scan.mjs`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `tools/workshop/server/api.mjs`։
+- **`tools/workshop/server/site.mjs`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `tools/workshop/server/phone.mjs`, `tools/workshop/start.mjs`։
+- **`tools/workshop/server/store.mjs`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `tools/workshop/server/api.mjs`, `tools/workshop/server/scan.mjs`։
+- **`tools/workshop/start.mjs`** — ⚠ Բացատրություն դեռ չկա։
+- **`tools/workshop/tsconfig.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`tools/workshop/vite.config.ts`** — ⚠ Բացատրություն դեռ չկա։
+- **`tools/workshop/web/base.css`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `tools/workshop/web/main.tsx`։
+- **`tools/workshop/web/bits.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (9)՝ `tools/workshop/web/editor.tsx`, `tools/workshop/web/help.tsx`, `tools/workshop/web/home.tsx`, `tools/workshop/web/inspector.tsx` և ևս 5։
+- **`tools/workshop/web/catalog.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (11)՝ `tools/workshop/web/copies.ts`, `tools/workshop/web/export.ts`, `tools/workshop/web/handles.ts`, `tools/workshop/web/inspector.tsx` և ևս 7. Թեստ՝ `tests/workshop.test.ts`։
+- **`tools/workshop/web/copies.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `tools/workshop/web/inspector.tsx`, `tools/workshop/web/samples.ts`. Թեստ՝ `tests/workshop.test.ts`։
+- **`tools/workshop/web/editor.css`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `tools/workshop/web/main.tsx`։
+- **`tools/workshop/web/editor.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `tools/workshop/web/main.tsx`։
+- **`tools/workshop/web/export.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `tools/workshop/web/save.tsx`։
+- **`tools/workshop/web/ground.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `tools/workshop/web/scan-layer.ts`. Թեստ՝ `tests/workshop.test.ts`։
+- **`tools/workshop/web/handles.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `tools/workshop/web/inspector.tsx`, `tools/workshop/web/stage.ts`։
+- **`tools/workshop/web/help.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `tools/workshop/web/editor.tsx`։
+- **`tools/workshop/web/home.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `tools/workshop/web/main.tsx`։
+- **`tools/workshop/web/index.html`** — ⚠ Բացատրություն դեռ չկա։
+- **`tools/workshop/web/inspector.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `tools/workshop/web/editor.tsx`։
+- **`tools/workshop/web/kit.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (5)՝ `tools/workshop/web/marks.ts`, `tools/workshop/web/place.ts`, `tools/workshop/web/shapes-in.ts`, `tools/workshop/web/shapes-out.ts` և ևս 1։
+- **`tools/workshop/web/looks.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (4)՝ `tools/workshop/web/export.ts`, `tools/workshop/web/inspector.tsx`, `tools/workshop/web/stage.ts`, `tools/workshop/web/thumbs.ts`։
+- **`tools/workshop/web/main.tsx`** — ⚠ Բացատրություն դեռ չկա։
+- **`tools/workshop/web/marks.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `tools/workshop/web/stage.ts`։
+- **`tools/workshop/web/panels.css`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `tools/workshop/web/main.tsx`։
+- **`tools/workshop/web/phone.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `tools/workshop/web/editor.tsx`, `tools/workshop/web/home.tsx`։
+- **`tools/workshop/web/place.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (5)՝ `tools/workshop/web/copies.ts`, `tools/workshop/web/samples.ts`, `tools/workshop/web/snap.ts`, `tools/workshop/web/stage-input.ts` և ևս 1. Թեստ՝ `tests/workshop.test.ts`։
+- **`tools/workshop/web/samples.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `tools/workshop/web/home.tsx`. Թեստ՝ `tests/workshop.test.ts`։
+- **`tools/workshop/web/save.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `tools/workshop/web/editor.tsx`։
+- **`tools/workshop/web/scan-layer.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (3)՝ `tools/workshop/web/scan-tools.tsx`, `tools/workshop/web/scan-watch.ts`, `tools/workshop/web/stage.ts`։
+- **`tools/workshop/web/scan-tools.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `tools/workshop/web/editor.tsx`, `tools/workshop/web/scan.tsx`։
+- **`tools/workshop/web/scan-watch.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `tools/workshop/web/editor.tsx`։
+- **`tools/workshop/web/scan.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `tools/workshop/web/editor.tsx`։
+- **`tools/workshop/web/server.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (13)՝ `tools/workshop/web/editor.tsx`, `tools/workshop/web/export.ts`, `tools/workshop/web/home.tsx`, `tools/workshop/web/inspector.tsx` և ևս 9։
+- **`tools/workshop/web/shapes-in.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `tools/workshop/web/shapes.ts`։
+- **`tools/workshop/web/shapes-out.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (4)՝ `tools/workshop/web/marks.ts`, `tools/workshop/web/place.ts`, `tools/workshop/web/shapes-in.ts`, `tools/workshop/web/shapes.ts`։
+- **`tools/workshop/web/shapes.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (6)՝ `tools/workshop/web/copies.ts`, `tools/workshop/web/export.ts`, `tools/workshop/web/place.ts`, `tools/workshop/web/snap.ts` և ևս 2. Թեստ՝ `tests/workshop.test.ts`։
+- **`tools/workshop/web/snap.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `tools/workshop/web/stage-input.ts`. Թեստ՝ `tests/workshop.test.ts`։
+- **`tools/workshop/web/stage-input.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `tools/workshop/web/stage.ts`։
+- **`tools/workshop/web/stage.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (3)՝ `tools/workshop/web/editor.tsx`, `tools/workshop/web/export.ts`, `tools/workshop/web/stage-input.ts`։
+- **`tools/workshop/web/steps.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `tools/workshop/web/editor.tsx`, `tools/workshop/web/save.tsx`։
+- **`tools/workshop/web/store.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (17)՝ `tools/workshop/web/bits.tsx`, `tools/workshop/web/editor.tsx`, `tools/workshop/web/handles.ts`, `tools/workshop/web/help.tsx` և ևս 13։
+- **`tools/workshop/web/thumbs.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `tools/workshop/web/tray.tsx`։
+- **`tools/workshop/web/tray.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `tools/workshop/web/editor.tsx`։
+- **`tools/workshop/web/types.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (22)՝ `tools/workshop/web/catalog.ts`, `tools/workshop/web/copies.ts`, `tools/workshop/web/export.ts`, `tools/workshop/web/handles.ts` և ևս 18. Թեստ՝ `tests/workshop.test.ts`։
