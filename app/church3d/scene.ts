@@ -10,6 +10,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { buildChurch, createMaterials } from "./build";
 import { glowPoints, glowTexture, type Flicker } from "./glow";
 import { createPeople, placePerson, ROBE, VESTED } from "./people";
+import type { RoomShell } from "./room/shell";
 import type { Furniture, Room } from "./vessels";
 import { watchContext, webglAvailable } from "./webgl";
 import { candleSlot, computeHotspots, defaultView, edgesOf, insidePolygon, modelBounds, pointOnEdge, polygonOf, type ChurchModel, type Hotspot, type Item, type Pt, type TourStep, type V3 } from "./model";
@@ -39,6 +40,8 @@ export type ChurchScene = {
   setFree(on: boolean): void;
   /** «Ներսից» ռեժիմում՝ մոտենալ կետին (մասի կամ պարագայի. պարագային՝ դիմացից)։ */
   approach(at: V3, item?: Item): void;
+  /** Նկարել նորից (երբ ներսի սրբապատկերը հասավ)։ */
+  redraw(): void;
   dispose(): void;
 };
 
@@ -64,6 +67,10 @@ export function createChurchScene(host: HTMLElement, options: {
   calm?: boolean;
   /** Կահավորել ներսը պատրաստի մոդելներով (vessels.ts)։ */
   furnish?: (room: Room) => Furniture;
+  /** Եկեղեցու իսկական ներսը պատրաստի մոդելով (room/shell.ts)՝ տվյալներից կառուցածի փոխարեն։ */
+  shell?: RoomShell;
+  /** Սյունը ճանապարհին է՝ որտեղով շրջանցել (room/detour.ts)։ */
+  detour?: (from: Pt, to: Pt) => Pt | null;
   /** Հեռախոսը ազատեց 3D-ի հիշողությունը և չվերադարձրեց (webgl.ts, watchContext)։ */
   onStuck?: () => void;
   /** Առաջին անգամ քայլել/նայել է (հուշումը թաքցնելու համար)։ */
@@ -84,12 +91,14 @@ export function createChurchScene(host: HTMLElement, options: {
   scene.add(sun);
 
   const materials = createMaterials(model.tuff, model.look);
-  const { interior, exterior, curtainOpen, curtainClosed, glows, itemGroups } = buildChurch(model, materials, { separateItems: Boolean(options.edit), onPictureLoaded: () => requestRender() });
+  const { shell } = options;
+  const { interior, exterior, curtainOpen, curtainClosed, glows, itemGroups } = shell ? { interior: shell.group, exterior: new Group(), curtainOpen: null, curtainClosed: null, glows: shell.glows, itemGroups: [] } : buildChurch(model, materials, { separateItems: Boolean(options.edit), onPictureLoaded: () => requestRender() });
   scene.add(interior, exterior);
   const texture = glowTexture();
   const flicker: Flicker = { time: { value: 0 }, scale: { value: 1 } };
   if (glows.small.length) interior.add(glowPoints(glows.small, 0.28, texture, flicker, 0.35));
-  if (glows.large.length) interior.add(glowPoints(glows.large, 0.9, texture, flicker, 0.12));
+  const lamps = glows.large.length ? glowPoints(glows.large, shell ? 0.75 : 0.9, texture, flicker, 0.12) : null;
+  if (lamps) interior.add(lamps);
 
   // Մոմավառության սեղանի մոմերը՝ այսօր վառվածները (մեկ InstancedMesh մոմերի, մեկը՝ բոցերի, մեկ Points՝ շողի)։
   const table = model.items.find((item) => item.type === "candle-table");
@@ -321,6 +330,8 @@ export function createChurchScene(host: HTMLElement, options: {
   function applyMode(next: ViewMode) {
     mode = next;
     updateLoop();
+    shell?.setOpen(next === "cutaway");
+    if (shell && lamps) lamps.visible = next !== "cutaway"; // ջահերը տանիքի հետ թաքնվում են
     interior.visible = next !== "outside";
     exterior.visible = next === "outside";
     controls.minDistance = next === "outside" ? 6 : 1;
@@ -499,7 +510,10 @@ export function createChurchScene(host: HTMLElement, options: {
   interior.add(mark);
   let markStart = 0;
   const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
-  function stopMove() { move = null; }
+  /** Շրջանցելիս՝ կանգառին հասնելուց հետո շարունակությունը։ */
+  let after: (() => void) | null = null;
+  const arrive = () => { const next = after; after = null; next?.(); };
+  function stopMove() { move = null; after = null; }
   function step(now: number) {
     anim = 0;
     let more = false;
@@ -510,7 +524,7 @@ export function createChurchScene(host: HTMLElement, options: {
       look.yaw = move.yaw0 + (move.yaw1 - move.yaw0) * e;
       look.pitch = move.pitch0 + (move.pitch1 - move.pitch0) * e;
       camera.lookAt(ahead.copy(camera.position).add(lookDir(look.yaw, look.pitch)));
-      if (t < 1) more = true; else move = null;
+      if (t < 1) more = true; else { move = null; arrive(); }
     }
     if (mark.visible) {
       const t = (now - markStart) / 1000;
@@ -531,6 +545,7 @@ export function createChurchScene(host: HTMLElement, options: {
       look.yaw = yaw1;
       look.pitch = pitch;
       applyLook();
+      arrive();
       return;
     }
     const dist = camera.position.distanceTo(to);
@@ -563,7 +578,9 @@ export function createChurchScene(host: HTMLElement, options: {
     return hit ? Math.max(0, hit.distance - 0.45) : total;
   }
   function walkTo(x: number, floor: number, z: number, faceTo?: Vector3) {
-    const from = camera.position.clone();
+    const from = camera.position.clone(), stop = options.detour?.([from.x, from.z], [x, z]);
+    after = stop ? () => walkTo(x, floor, z, faceTo) : null;
+    if (stop) { glide(new Vector3(stop[0], from.y, stop[1]), Math.atan2(from.x - stop[0], from.z - stop[1]), 0.02); return; }
     let to = new Vector3(x, floor + EYE, z);
     const can = clearDistance(from, to);
     const want = Math.hypot(to.x - from.x, to.z - from.z);
@@ -590,7 +607,7 @@ export function createChurchScene(host: HTMLElement, options: {
       const c = center.clone().addScaledVector(dir, d);
       if (walkable(c.x, c.z)) { spot = c; break; }
     }
-    if (!spot) return;
+    if (!spot) { if (facing) approachPoint(center, dist); return; } // դիմացը տեղ չկա՝ մեր կողմից
     const floor = floorAt(spot.x, spot.z, Math.max(camera.position.y, center.y) + 0.3) ?? camera.position.y - EYE;
     walkTo(spot.x, floor, spot.z, center);
   }
@@ -633,7 +650,7 @@ export function createChurchScene(host: HTMLElement, options: {
     if (best) {
       approachItem(best);
     } else if (normal.y > 0.6) {
-      if (!walkable(p.x, p.z)) return;
+      if (!walkable(p.x, p.z)) { if (shell) approachPoint(p.clone()); return; } // նստարան կամ սեղան՝ մոտենում ենք
       mark.position.set(p.x, p.y + 0.02, p.z);
       mark.visible = true;
       markStart = performance.now();
@@ -785,6 +802,7 @@ export function createChurchScene(host: HTMLElement, options: {
     reset() {
       home(mode);
     },
+    redraw: () => requestRender(),
     dispose() {
       furniture?.dispose();
       cancelAnimationFrame(frame);

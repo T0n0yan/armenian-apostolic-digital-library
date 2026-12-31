@@ -1,6 +1,8 @@
 // Եկեղեցու ներսը «Եկեղեցու կառուցվածքը» էջում. քայլում ես ներսում կամ նայում վերևից, սեղմած մասին տեսախցիկը մոտենում է։
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { computeHotspots, defaultView, type Hotspot, type V3 } from "./model";
+import { detour } from "./room/detour";
+import { OWN_ROOMS } from "./room/narekatsi";
 import type { ChurchScene } from "./scene";
 import { StageNotice, type StageState } from "./stage-notice";
 import { TEMPLATES } from "./templates";
@@ -25,11 +27,11 @@ const STAND: Record<string, { far: number; up: number }> = { altar: { far: 8.2, 
 /** Ներսի սկզբնական տեսքը (և «Նավ»-ը)՝ նավի մեջտեղից դեպի Ավագ խորան. մուտքի մոտից կողքի պատերն են փակում տեսարանը։ */
 const ENTER: [V3, V3] = [[0, 2.3, 5.2], [0, 3.1, -6]];
 /** Իր ներսն ունեցող եկեղեցիների սկզբնական տեսքը (դահլիճներն ավելի երկար են)։ */
-const ENTER_OWN: Record<string, [V3, V3]> = { etchmiadzin: [[0, 2.3, 6.5], [0, 3.1, -6]], "surb-grigor": [[0, 2.3, 7], [0, 3.1, -6]] };
+const ENTER_OWN: Record<string, [V3, V3]> = { etchmiadzin: [[0, 2.3, 6.5], [0, 3.1, -6]], narekatsi: OWN_ROOMS.narekatsi.enter };
 
 /** Ամբողջ եկեղեցին վերևից։ Հեռախոսում նայում ենք մի քիչ վերև և հեռվից, որ գմբեթը անվան տակ չմնա։ */
 function wholeFor(model: Parameters<typeof defaultView>[0], host: HTMLElement | null) {
-  const { eye, look } = defaultView(model, "cutaway");
+  const above = OWN_ROOMS[model.id]?.above, { eye, look } = above ? { eye: above[0], look: above[1] } : defaultView(model, "cutaway");
   if (!host || host.clientWidth >= 560) return { eye, look };
   const up = (point: V3, more: number): V3 => [look[0] + (point[0] - look[0]) * more, look[1] + 3.4 + (point[1] - look[1]) * more, look[2] + (point[2] - look[2]) * more];
   return { eye: up(eye, 1.32), look: up(look, 1) };
@@ -61,6 +63,9 @@ function stroll(view: ChurchScene, to: { eye: V3; look: V3 }) {
   return () => cancelAnimationFrame(frame);
 }
 
+/** Պատրաստի ներսը (GLB)՝ միայն այն եկեղեցու համար, որն այն ունի։ */
+const loadOwn = async (id: string, redraw: () => void, onShare: (share: number) => void) => (await import("./room/shell")).loadRoom(id, OWN_ROOMS[id].pictures, redraw, onShare);
+
 type Props = { template: string; parts: { id: string; name: string }[]; part: string | null; look: InsideLook; shown: boolean; free: boolean; handle: RefObject<StageHandle | null>; onPick: (id: string) => void };
 
 export function InsideStage({ template, parts, part, look, shown, free, handle, onPick }: Props) {
@@ -72,16 +77,17 @@ export function InsideStage({ template, parts, part, look, shown, free, handle, 
   const [attempt, setAttempt] = useState(0);
   /** «Ամբողջը» կոճակի սեղմումները. ամեն մեկը նորից բերում է սկզբնական տեսքը։ */
   const [again, setAgain] = useState(0);
-  const model = TEMPLATES.find((item) => item.id === template) ?? TEMPLATES[0];
+  const own = OWN_ROOMS[template];
+  const model = own?.model ?? TEMPLATES.find((item) => item.id === template) ?? TEMPLATES[0];
   const key = parts.map(({ id, name }) => `${id}:${name}`).join("|");
   const spots = useMemo(() => {
     const all = computeHotspots(model);
     return key.split("|").flatMap((line): Hotspot[] => {
       const [id, name] = line.split(":");
       const spot = all.find((item) => item.id === INSIDE_SPOT[id]);
-      return spot ? [{ ...spot, id, name, near: undefined, item: undefined }] : [];
+      return spot ? [{ ...spot, at: own?.points[id] ?? spot.at, id, name, near: undefined, item: undefined }] : [];
     });
-  }, [model, key]);
+  }, [model, own, key]);
   const pick = useRef(onPick);
   useEffect(() => { pick.current = onPick; }, [onPick]);
   /** Սեղմած սպասքը (կետի id-ն) և բոլորի բացատրությունները։ Մասը կամ տեսքը փոխելիս պատուհանը փակվում է։ */
@@ -94,9 +100,9 @@ export function InsideStage({ template, parts, part, look, shown, free, handle, 
 
   useEffect(() => {
     let live = true;
-    void Promise.all([import("./scene"), import("./vessels"), loadVesselInfo()]).then(async ([{ createChurchScene, webglAvailable }, { placeVessels }, words]) => {
+    void Promise.all([import("./scene"), import("./vessels"), loadVesselInfo(), own && loadOwn(template, () => scene.current?.redraw(), (share) => { if (live) setPercent(10 + share * 80); })]).then(async ([{ createChurchScene, webglAvailable }, { placeVessels }, words, shell]) => {
       if (!live) return;
-      setPercent(60);
+      setPercent(shell ? 95 : 60);
       await new Promise((done) => setTimeout(done, 60)); // գիծը հասցնի երևալ, մինչև կառուցելը զբաղեցնի էջը
       if (!live || !host.current) return;
       if (!webglAvailable()) { setReady("none"); return; }
@@ -104,14 +110,14 @@ export function InsideStage({ template, parts, part, look, shown, free, handle, 
       const { model: room, places } = furnish(model);
       const choose = (id: string) => { if (!id.startsWith("vessel:")) pick.current(id); else if (words.has(id.split(":")[1])) setVessel(id); };
       scene.current = createChurchScene(host.current, {
-        model: room, spots: [...spots, ...vesselSpots(model, places, (id) => words.get(id)?.word)], calm: true, onPick: choose, onStuck: () => setReady("failed"),
-        furnish: (tools) => placeVessels(tools, places, choose),
+        model: shell ? model : room, shell, detour: own && ((from, to) => detour(from, to, own.blocks, own.stops)), spots: [...spots, ...vesselSpots(model, places, (id) => words.get(id)?.word)], calm: true, onPick: choose, onStuck: () => setReady("failed"),
+        furnish: shell ? undefined : (tools) => placeVessels(tools, places, choose), // պատրաստի ներսում աշտանակներն արդեն տեղում են
       });
       handle.current = { reset: () => setAgain((n) => n + 1) };
       setReady("on");
     }).catch(() => { if (live) setReady("failed"); });
     return () => { live = false; scene.current?.dispose(); scene.current = null; };
-  }, [model, spots, handle, attempt]);
+  }, [model, own, template, spots, handle, attempt]);
 
   useEffect(() => { if (ready === "on") scene.current?.setFree(free); }, [ready, free]);
 
