@@ -19,7 +19,7 @@ export const HOME_FEASTS: HomeFeast[] = [
     to: "/church/rites/blessing-of-pomegranates",
     image: { src: "/feasts/nur-card.webp", width: 336, height: 251 },
     from: [12, 31, 0],
-    until: [1, 1, 2],
+    until: [1, 1, 0],
   },
 ];
 
