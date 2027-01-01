@@ -8,7 +8,11 @@ export type ChurchType = {
   where?: string;
   /** Այսօր կանգուն չէ. մոդելը ենթադրական ամբողջականն է։ */
   rebuilt?: boolean;
+  /** Երևում է միայն իր սրբավայրի էջում, «Եկեղեցու կառուցվածքը» էջի ցանկում՝ ոչ։ */
+  placeOnly?: boolean;
   /** Դրսից երևացող մասերը (ուղեցույցի բլոկների id-ներ) և նրանց տեղը։ */
+  /** Քանի աստիճան պտտել բացվող տեսքը, որ ճակատը երևա։ */
+  turn?: number;
   outside: Readonly<Record<string, Spot>>;
 };
 
@@ -25,6 +29,9 @@ export const CHURCH_TYPES: readonly ChurchType[] = [
   { id: "zvartnots", name: "Զվարթնոց", rebuilt: true, outside: { dome: [0, 0, 32] } },
   { id: "lusavorich", name: "Սուրբ Գրիգոր Լուսավորիչ", where: "Երևան", outside: { dome: [0, 0, 36], belfry: [0, -51, 17] } },
   { id: "tegher", name: "Տեղերի վանք", outside: { dome: [0, 0, 18], narthex: [0, -20.6, 4.5] } },
+  { id: "hreshtakapetats", name: "Սրբոց Հրեշտակապետաց", where: "Վաղարշապատ", placeOnly: true, outside: { dome: [0, 0, 22], belfry: [0, 9.6, 16.6] } },
+  // Մատուռ-մկրտարանն անջատված է, մինչև տերը լավ լուսանկարներ տա մոդելի համար (2027-01-01). միացնելը՝ այս տողը և app/data/place-models.ts-ի տողը
+  // { id: "mkrtaran", name: "Սուրբ Վարդան և Սուրբ Հովհաննես Մկրտիչ", where: "Մայր Աթոռ Սուրբ Էջմիածին", placeOnly: true, turn: 50, outside: { dome: [0, 0, 12], belfry: [0, 0, 17] } },
 ];
 
 /**
