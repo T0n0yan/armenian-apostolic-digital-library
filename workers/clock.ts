@@ -5,6 +5,8 @@ import { pushKeysFrom } from "../app/data/web-push.server";
 import { dispatchCloudSync } from "../app/data/site-refresh.server";
 import { sendSundayBatch } from "../app/data/sunday-notify.server";
 import { checkSite, collectLinks, notifyNewProblems, saveCheck, saveLinks, SITES_PER_RUN } from "../app/data/link-guard.server";
+import { sendDailyReading } from "../app/data/daily-readings.server";
+import { nextDailySend } from "../app/utils/daily-readings";
 import { notifyOwner } from "../app/data/telegram-bot-replies/telegram.server";
 import { writeMisses } from "../app/data/search-misses.server";
 import { addMiss, nextMidnight, type Misses, type MissSource } from "../app/utils/search-misses";
@@ -33,6 +35,7 @@ type ClockEnv = {
  * - "sunday": կիրակի 15:00-ին ուղարկում է կիրակնօրյա ծանուցումը խմբերով (sendSundayBatch)։
  * - "links": կիրակի օրը ստուգում է արտաքին հղումների կայքերը, 6-ական (app/data/link-guard.server.ts)։
  * - "misses": «փնտրեցին ու չգտան» բառերը մեկ օր հավաքվում են այստեղ և կեսգիշերին (Երևան) մեկ խմբով գնում բազա։
+ * - "daily": ամեն օր 23:00-ին (Երևան) տիրոջը ուղարկում է վաղվա ընթերցումները (app/data/daily-readings.server.ts)։
  */
 export class Clock extends DurableObject<ClockEnv> {
   private misses: Misses | null = null;
@@ -84,6 +87,29 @@ export class Clock extends DurableObject<ClockEnv> {
     await this.ctx.storage.setAlarm(Date.now() + 1_000);
   }
 
+  /** Օրվա ընթերցումների հաջորդ 23:00-ն։ Կանչում են գիշերային cron-ը և /admin/readings-ը. դրվածը չի տեղաշարժվում։ */
+  async startDaily() {
+    const current = await this.ctx.storage.getAlarm();
+    if (current !== null && current > Date.now()) return;
+    await this.planDaily();
+  }
+
+  private async planDaily() {
+    const { at, day } = nextDailySend();
+    await this.ctx.storage.put({ job: "daily", dailyDay: day, dailyAttempts: 0 });
+    await this.ctx.storage.setAlarm(at);
+  }
+
+  /** Ուղարկում է. չհասավ՝ կրկնում է 1, 2, 4, 8, 16 րոպեից, հետո անցնում հաջորդ օրվան։ */
+  private async dailyStep() {
+    const day = await this.ctx.storage.get<string>("dailyDay");
+    const sent = !day || await sendDailyReading(this.env.DB, day).catch((error: unknown) => { console.error("daily readings", error); return false; });
+    const attempts = (await this.ctx.storage.get<number>("dailyAttempts") ?? 0) + 1;
+    if (sent || attempts > 5) { await this.planDaily(); return; }
+    await this.ctx.storage.put("dailyAttempts", attempts);
+    await this.ctx.storage.setAlarm(Date.now() + RETRY_MS * 2 ** (attempts - 1));
+  }
+
   /** Մեկ քայլ. առաջինը հավաքում է հղումները, հետո ամեն ալարմ՝ 6 կայք, վերջում՝ նամակ տիրոջը։ */
   private async linkStep() {
     let queue = await this.ctx.storage.get<string[]>("linkQueue");
@@ -103,6 +129,7 @@ export class Clock extends DurableObject<ClockEnv> {
   async alarm() {
     const job = await this.ctx.storage.get<string>("job");
     if (job === "links") { await this.linkStep(); return; }
+    if (job === "daily") { await this.dailyStep(); return; }
     if (job === "misses") {
       // Եթե բազան չպատասխանի, alarm-ը սխալից հետո ինքը կկրկնվի. ցուցակը ջնջվում է միայն գրվելուց հետո
       const day = this.misses ?? await this.ctx.storage.get<Misses>("misses") ?? {};
@@ -152,4 +179,4 @@ export class Clock extends DurableObject<ClockEnv> {
   }
 }
 
-// Ինչ է անում այս ֆայլը. կայքի զարթուցիչը (Durable Object). համաժամեցում, հիշեցումներ, կիրակնօրյա ծանուցում, չգտնված բառերի գիշերային գրանցում։
+// Ինչ է անում այս ֆայլը. կայքի զարթուցիչը (Durable Object). համաժամեցում, հիշեցումներ, կիրակնօրյա ծանուցում, օրվա ընթերցումներ 23:00-ին, չգտնված բառերի գիշերային գրանցում։

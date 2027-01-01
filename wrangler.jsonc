@@ -60,6 +60,8 @@
 			],
 			"vars": {
 				"PUBLIC_URL": "https://staging.apostolic.am",
+				// Ամեն օր 23:00-ին տիրոջը վաղվա ընթերցումները. միայն մեկ կայքում (production հանելիս՝ այնտեղ դնել, այստեղից հանել)։
+				"DAILY_READINGS": "1",
 				// Գլխավոր ադմինի հաշիվները (Google էլ. հասցե կամ telegram:<ID>). միշտ գլխավոր ադմին են (admin.server.ts)։
 				"OWNER_ACCOUNTS": "t0n0yan.contact@gmail.com,dav.tonoyan.90@gmail.com,telegram:570038355",
 				// Test data (places sent, «Եղել եմ», visits) is removed after this many days.
