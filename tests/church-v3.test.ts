@@ -51,7 +51,7 @@ test("v3. վերնագրի տակ չի կրկնվում այն, ինչ գրվա�
   const now = guides.map((guide) => guide.slug !== "rites" ? guide
     : { ...guide, body: { ...guide.body, blocks: guide.body.blocks.map((block) => ({ ...block, when: when[block.id] ?? block.when })) } });
   const said = buildDecks(CHURCH_SECTIONS, now).rites.filter((slide) => slide.said).map((slide) => slide.to);
-  assert.deepEqual(said, ["/church/rites/blessing-of-water", "/church/rites/blessing-of-pomegranates"]); // Նռնօրհնեքինն էլ է շարունակվում
+  assert.deepEqual(said, ["/church/rites/blessing-of-water", "/church/rites/blessing-of-pomegranates", "/church/rites/new-year"]); // Նռնօրհնեքինը և Կաղանդինն էլ են շարունակվում
 });
 
 test("v3. «Հաջորդը» երբեք չի տանում դուրս և անցնում է բոլոր էջերով", () => {
