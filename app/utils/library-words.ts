@@ -1,6 +1,6 @@
 // Գրադարանի որոնման հոմանիշները. մարդը գրում է այսօրվա բառով, իսկ նյութում գրված է ուրիշ բառ։
 // Սրանք միայն որոնման համար են, կայքում ոչ մի տեղ չեն երևում։ Ձախում՝ ինչ է գրում մարդը։
-import { foldWord, stem } from "./church-fold";
+import { coarseArmenian, coarseCyrillic, coarseLatin, coarseStem, foldWord, stem } from "./church-fold";
 
 const RELATED: Record<string, string[]> = {
   մահացած: ["ննջեցյալ", "ննջեցյալների"],
@@ -42,8 +42,15 @@ const RELATED: Record<string, string[]> = {
 
 const FOLDED = new Map(Object.entries(RELATED).map(([word, forms]) => [foldWord(word), forms.map(foldWord)]));
 
+// Նույնը լատինատառ և ռուսատառ գրելիս («mahacaci hamar»)
+const COARSE = new Map([...FOLDED].map(([word, forms]) => [coarseArmenian(word), forms]));
+
 /** Բառի հոմանիշները՝ համեմատման ձևով (`foldWord`)։ */
 export function relatedWords(word: string) {
+  if (!/\p{Script=Armenian}/u.test(word)) {
+    const coarse = /\p{Script=Cyrillic}/u.test(word) ? coarseCyrillic(word) : coarseLatin(word);
+    return COARSE.get(coarse) ?? COARSE.get(coarseStem(coarse)) ?? [];
+  }
   const norm = foldWord(word);
   return FOLDED.get(norm) ?? FOLDED.get(stem(norm)) ?? [];
 }
