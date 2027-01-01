@@ -7,12 +7,13 @@ from church_kit import Church, n, rad, rect
 from folded_roof import folded
 from ornaments import circle, frame, loop, box2, relief_cross, rosette
 from tatevi_parts import belltower, gallery, gavazan, grigor
+from tatevi_tomb import niche_tops, tomb, yard
 
 X, WEST, EAST = 7.2, -11.0, 12.6  # եկեղեցու կես լայնությունը և երկու ծայրը
 ARM, SIDE, EAVE, RISE = 4.1, 8.9, 11.3, 3.7
 EXTRA = {
-    "aged_drum": None, "aged_tower": None, "aged_low": None, "relief": (0.78, 0.72, 0.65), "braid": (0.68, 0.61, 0.55), "lattice": (0.70, 0.63, 0.56),
-    "stone_plate": (0.55, 0.49, 0.44), "rib": (0.56, 0.49, 0.42), "wood": (0.33, 0.20, 0.12), "panel": (0.42, 0.26, 0.15),
+    "aged_drum": None, "aged_tower": None, "aged_low": None, "relief": (0.78, 0.72, 0.65), "braid": (0.86, 0.78, 0.70), "lattice": (0.70, 0.63, 0.56),
+    "stone_plate": (0.62, 0.55, 0.49), "rib": (0.56, 0.49, 0.42), "wood": (0.33, 0.20, 0.12), "panel": (0.42, 0.26, 0.15),
     "lichen": (0.62, 0.53, 0.43), "base": (0.56, 0.51, 0.46), "cross": (0.20, 0.17, 0.15),
 }
 
@@ -91,6 +92,9 @@ def tatevi():
     gallery(c, X)
     grigor(c, X)
     gavazan(c, 15.5, -7.5)
+    tomb(c, X)
+    niche_tops(c, EAST)
+    yard(c)
     return c
 
 # Ինչ է անում այս ֆայլը. կառուցում է Տաթևի վանքի գլխավոր եկեղեցու մոդելը. կանչում է churches.py-ը։

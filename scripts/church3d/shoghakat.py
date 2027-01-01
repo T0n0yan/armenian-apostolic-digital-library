@@ -6,13 +6,14 @@ from church_details import bell, pitched
 from church_kit import Church, n, rad, rect
 from ornaments import rosette
 from shoghakat_front import front_wall
+from shoghakat_yard import yard
 
 X, Y, PORCH = 5.55, 14.3, -8.0  # կես լայնությունը, կես երկարությունը և գավթի արևելյան եզրը
 TOP = 6.3  # պատերի քիվը
 EXTRA = {
     "mixed_drum": (0.70, 0.52, 0.42), "mixed_porch": None, "mixed_ring": (0.70, 0.52, 0.42), "relief": (0.74, 0.58, 0.47),
     "braid": (0.70, 0.53, 0.43), "lattice": (0.70, 0.53, 0.43), "wood": (0.34, 0.20, 0.11), "panel": (0.42, 0.26, 0.15),
-    "bell": (0.34, 0.27, 0.15), "base": (0.58, 0.45, 0.37), "cross": (0.20, 0.17, 0.15),
+    "stone_plate": (0.55, 0.41, 0.34), "bell": (0.34, 0.27, 0.15), "base": (0.58, 0.45, 0.37), "cross": (0.20, 0.17, 0.15),
 }
 
 
@@ -89,6 +90,7 @@ def shoghakat():
     dome(c)
     front_wall(c, X, -Y, PORCH)
     belfry(c, (PORCH - Y) / 2)
+    yard(c, -Y)
     return c
 
 # Ինչ է անում այս ֆայլը. կառուցում է Շողակաթի եկեղեցու դրսի մոդելը. կանչում է churches.py-ը։

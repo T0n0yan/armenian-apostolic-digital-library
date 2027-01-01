@@ -4,6 +4,7 @@ import math
 
 from church_details import along, front, hood, khachkar_cross, lean, order, pitched
 from church_kit import Church, n, rad, rect
+from khor_virap_stones import stones, yard
 from khor_virap_tower import tower
 from ornaments import box2, circle, frame, loop, quatrefoil, rosette
 
@@ -80,7 +81,6 @@ def openings(c):
         plaque(c, 0, 10.0, 0.62, 1.05, at, a)
         for y in (-6.6, 6.6):
             c.window(s * X, y, 6.1, a, 0.36, 0.95, False)
-        rosette(c, R, 0.3, -2.9 * s, 6.6, at, a, 0.07)
     at = (0, Y, 0)
     c.window(*at[:2], 6.0, 90, 0.45, 1.35, False)
     plaque(c, 0, 7.85, 1.9, 1.15, at, 90, 3)
@@ -93,13 +93,15 @@ def openings(c):
 
 def khor_virap():
     c = Church((0.72, 0.50, 0.38), (0.58, 0.42, 0.33), roof=(0.58, 0.43, 0.34), masonry="mixed", pane="glass")
-    for part in ("mixed_drum", "pale", "relief", "braid", "basalt_porch", "basalt_ring", "bell", "sill", "rib", "iron", "panel"):
+    for part in ("mixed_drum", "pale", "relief", "braid", "basalt_porch", "basalt_ring", "bell", "sill", "rib", "iron", "panel", "sill_plate"):
         c.solid[part], c.cuts[part] = [], []
-    c.colors.update(mixed_drum=(0.74, 0.52, 0.40), pale=(0.76, 0.67, 0.56), relief=(0.66, 0.50, 0.40), braid=(0.64, 0.47, 0.37), basalt_porch=(0.40, 0.35, 0.31), basalt_ring=(0.42, 0.37, 0.33), bell=(0.30, 0.24, 0.14), sill=(0.34, 0.30, 0.27), rib=(0.44, 0.38, 0.33), base=(0.46, 0.38, 0.33), wood=(0.26, 0.15, 0.09), iron=(0.14, 0.12, 0.11), panel=(0.36, 0.22, 0.13), cross=(0.20, 0.17, 0.15))
+    c.colors.update(sill_plate=(0.52, 0.37, 0.29), mixed_drum=(0.74, 0.52, 0.40), pale=(0.76, 0.67, 0.56), relief=(0.66, 0.50, 0.40), braid=(0.64, 0.47, 0.37), basalt_porch=(0.40, 0.35, 0.31), basalt_ring=(0.42, 0.37, 0.33), bell=(0.30, 0.24, 0.14), sill=(0.34, 0.30, 0.27), rib=(0.44, 0.38, 0.33), base=(0.46, 0.38, 0.33), wood=(0.26, 0.15, 0.09), iron=(0.14, 0.12, 0.11), panel=(0.36, 0.22, 0.13), cross=(0.20, 0.17, 0.15))
     body(c)
     dome(c)
     openings(c)
     tower(c, -Y)
+    stones(c, X, Y)
+    yard(c)
     return c
 
 # Ինչ է անում այս ֆայլը. կառուցում է Խոր Վիրապի գլխավոր եկեղեցու դրսի մոդելը. կանչում է churches.py-ը։

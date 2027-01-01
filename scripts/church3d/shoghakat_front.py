@@ -1,4 +1,5 @@
 """Շողակաթի գավիթը՝ մեծ կամարով, հյուսածո գոտիներով, շթաքարե քիվով և խաչազարդ քարերով։"""
+from carved import eternity, knot
 from church_details import band, front, khachkar_cross, spread
 from ornaments import bar, box2, circle, frame, loop, quatrefoil
 
@@ -56,8 +57,14 @@ def wing(c, at, s):
     front(c, R, [(s * 4.0 + px, LEDGE + 0.12 + pz) for px, pz in khachkar_cross(0.55)], *at, a, 0.11)
     for u in (s * 2.72, s * 5.2):
         front(c, R, box2(u - 0.3, LEDGE + 0.1, u + 0.3, LEDGE + 0.72), *at, a, 0.05)
-        loop(c, R, circle(0.26, u, LEDGE + 0.41), circle(0.2, u, LEDGE + 0.41), at, a, 0.1)
-        front(c, R, quatrefoil(0.17, u, LEDGE + 0.41, 3), *at, a, 0.09)
+        if abs(u) > 4:  # ծայրերում՝ վեցանկյուն հյուսված աստղը
+            knot(c, R, 0.28, u, LEDGE + 0.41, at, a, 6, 0.1)
+            continue
+        loop(c, R, circle(0.28, u, LEDGE + 0.41), circle(0.23, u, LEDGE + 0.41), at, a, 0.1)
+        if s > 0:  # աջում՝ ոլորուն շրջանը, ձախում՝ քառաթև հյուսվածքը
+            eternity(c, R, 0.2, u, LEDGE + 0.41, at, a, 0.09, 8)
+        else:
+            front(c, R, quatrefoil(0.19, u, LEDGE + 0.41, 3), *at, a, 0.09)
 
 
 def inner_door(c, east):

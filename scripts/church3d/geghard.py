@@ -7,11 +7,12 @@ from church_kit import Church, n, rad, rect
 from folded_roof import folded
 from geghard_rock import belfry, rock
 from geghard_south import south
+from geghard_yard import yard
 from ornaments import bar, box2, circle, frame, loop, relief_cross, rosette
 
 X, Y, ARM, TALL = 7.5, 5.3, 3.6, 4.2  # կես չափերը, հարավային և արևելյան թևերի կես լայնությունը
 EXTRA = {
-    "aged_drum": None, "aged_gavit": None, "relief": (0.66, 0.60, 0.54), "braid": (0.56, 0.48, 0.43), "lattice": (0.58, 0.51, 0.46),
+    "aged_drum": None, "aged_gavit": None, "relief": (0.66, 0.60, 0.54), "braid": (0.72, 0.62, 0.55), "lattice": (0.58, 0.51, 0.46),
     "stone_plate": (0.44, 0.40, 0.37), "red_plate": (0.60, 0.45, 0.39), "rib": (0.46, 0.43, 0.40), "wood": (0.33, 0.20, 0.12), "panel": (0.42, 0.26, 0.15),
     "bell": (0.34, 0.27, 0.15), "rock": (0.60, 0.55, 0.48), "mixed_cap": (0.58, 0.44, 0.38), "cross": (0.20, 0.17, 0.15), "base": (0.46, 0.43, 0.40),
 }
@@ -80,7 +81,7 @@ def east(c):
 def gavit(c):
     """Արևմտյան գավիթը՝ ցածր տանիքով, պարզ պատերով։"""
     west, mid = -19.7, -12.4
-    c.box("aged_gavit", 0, mid, 14.6, 14.8, 0, 7.1)
+    c.box("aged_gavit", 0, mid, 14.6, 14.8, -0.5, 7.1)
     c.box("trim", 0, mid, 15.0, 15.1, 6.9, 7.14)
     c.solid["roof"].append(f"loft([(7.12,[(-7.5,{n(west - 0.15)}),(7.5,{n(west - 0.15)}),(7.5,-5.35),(-7.5,-5.35)]),(8.5,[(-2,{n(mid - 2)}),(2,{n(mid - 2)}),(2,{n(mid + 2)}),(-2,{n(mid + 2)})])])")
     at, a = (0, west, 0), -90
@@ -107,6 +108,7 @@ def geghard():
     south(c, X + 0.12)
     gavit(c)
     rock(c)
+    yard(c, X)
     return c
 
 # Ինչ է անում այս ֆայլը. կառուցում է Գեղարդի վանքի մոդելը. կանչում է churches.py-ը։

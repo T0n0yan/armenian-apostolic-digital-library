@@ -5,6 +5,7 @@ import math
 from church_details import lean, pitched
 from church_kit import Church, n, rad, rect
 from noravank_front import east, sides, west
+from noravank_yard import yard
 
 LOW_X, LOW_Y, FLOOR = 5.0, 6.1, 5.3  # ներքևի հարկի կես չափերը և բարձրությունը
 UP_X, UP_Y = 4.75, 5.85  # վերևի հարկը մի քիչ նեղ է
@@ -55,16 +56,17 @@ def rotunda(c):
 
 def noravank():
     c = Church((0.80, 0.64, 0.46), (0.83, 0.69, 0.52), roof=(0.50, 0.42, 0.34), masonry="aged")
-    for part in ("aged_up", "aged_ring", "rib", "relief"):
+    for part in ("aged_up", "aged_ring", "rib", "relief", "braid", "stone_plate"):
         c.solid[part], c.cuts[part] = [], []
     wall = c.colors["walls"]
-    c.colors.update(aged_up=wall, aged_ring=wall, rib=(0.44, 0.37, 0.30), relief=(0.84, 0.68, 0.49), base=(0.62, 0.50, 0.37))
+    c.colors.update(aged_up=wall, aged_ring=wall, rib=(0.44, 0.37, 0.30), braid=(0.96, 0.78, 0.58), stone_plate=(0.68, 0.53, 0.39), relief=(0.84, 0.68, 0.49), base=(0.62, 0.50, 0.37))
     body(c)
     rotunda(c)
     east(c, LOW_Y, UP_Y + 0.03, FLOOR)
     west(c, LOW_Y, UP_Y + 0.03, FLOOR, LOW_X)
     for s, a in ((1, 0), (-1, 180)):
         sides(c, s, a, LOW_X, UP_X + 0.03, FLOOR)
+    yard(c, LOW_Y, UP_Y + 0.03, FLOOR)
     return c
 
 # Ինչ է անում այս ֆայլը. կառուցում է Նորավանքի Բուրթելաշեն եկեղեցու դրսի մոդելը. կանչում է churches.py-ը։
