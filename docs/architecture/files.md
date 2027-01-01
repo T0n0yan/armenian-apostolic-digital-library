@@ -1,8 +1,8 @@
 ## Ֆայլերի ցուցակ
 
-Կայքի բոլոր 1397 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
+Կայքի բոլոր 1398 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
 
-> Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 549։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
+> Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 550։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
 
 ### Արմատ. կարգավորումներ · 16
 
@@ -397,7 +397,7 @@
 - **`app/components/visitor-stats.tsx`** — Ադմինի «Իրական այցելուներ» և «Ռոբոտներ» բլոկները։ Օգտագործում են (1)՝ `routes/admin.tsx`։
 - **`app/components/water-glass.css`** — Լողացող տողերի և կոճակների ջրի ապակին։ Օգտագործում են (2)՝ `components/feast-card.tsx`, `components/menu-button.tsx`։
 
-### Օգնական ֆունկցիաներ (app/utils) · 149
+### Օգնական ֆունկցիաներ (app/utils) · 150
 
 - **`app/utils/admin-permissions.ts`** — Ադմինի իրավունքների ցանկը (ինչ կարող է անել տիրոջից բացի մյուս ադմինը)։ Օգտագործում են (4)՝ `auth/admin.server.ts`, `auth/admin/require.server.ts`, `root.tsx`, `routes/admin.tsx`։
 - **`app/utils/adopted-audio.ts`** — Հաջորդ սաղմոսին անցնելիս վերցրած ձայնագրիչի վիճակը փոխանցում է նվագարկչի կոճակին և անտեսում էջի անգործ ձայնագրիչը, որ կոճակը անվերջ չպտտվի (կանչում է `material-media.tsx`-ը)։ Օգտագործում են (1)՝ `components/material-media.tsx`։
@@ -410,6 +410,7 @@
 - **`app/utils/boot-script.ts`** — Էջի առաջին պահի սկրիպտը (թեմա, տառաչափ)՝ որ էջը չթարթի։ Օգտագործում են (1)՝ `root.tsx`. Թեստ՝ `tests/home-feasts.test.ts`, `tests/liturgy-now.test.ts`, `tests/new-sections.test.ts`։
 - **`app/utils/bots.ts`** — Ռոբոտների ցանկը (Google, Bing, GPTBot…) և նրանց ճանաչումը ըստ User-Agent-ի։ Օգտագործում են (4)՝ `components/visitor-stats.tsx`, `data/visitors.server.ts`, `routes/presence.ts`, `workers/app.ts`. Թեստ՝ `tests/bots.test.ts`։
 - **`app/utils/calendar-days.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (4)՝ `church-v3/calendar-month.tsx`, `church-v3/calendar-wheel.tsx`, `church-v3/calendar-year.tsx`, `church-v3/calendar.tsx`. Թեստ՝ `tests/calendar-days.test.ts`։
+- **`app/utils/calendar-notes.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church-v3/calendar-month.tsx`. Թեստ՝ `tests/church-today.test.ts`։
 - **`app/utils/calendar.ts`** — Հիշեցումը որպես հեռախոսի օրացույցի իրադարձություն։ Օգտագործում են (2)՝ `components/reminder-button.tsx`, `routes/calendar.ts`։
 - **`app/utils/card-variant.ts`** — Որ քարտի տեսքն օգտագործել որ բաժնի համար։ Օգտագործում են (4)՝ `components/material-result-card.tsx`, `routes/category.tsx`, `routes/saved.tsx`, `routes/search.tsx`։
 - **`app/utils/category-image.ts`** — Բաժնի նկարը։ Օգտագործում են (2)՝ `components/section-header.tsx`, `components/site-nav.tsx`։
@@ -1316,7 +1317,7 @@
 - **`tests/church-share.test.ts`** — Ստուգում է `church3d/types.ts`-ը։
 - **`tests/church-sky.test.ts`** — Ստուգում է `church3d/sky/daylight.ts`, `church3d/sky/places.ts`, `church3d/sky/sun-path.ts` և ևս 5-ը։
 - **`tests/church-tabs.test.ts`** — Ստուգում է `church-v3/groups.ts`-ը։
-- **`tests/church-today.test.ts`** — Ստուգում է `utils/church-calendar.ts`, `utils/liturgy.ts`-ը։
+- **`tests/church-today.test.ts`** — Ստուգում է `utils/calendar-notes.ts`, `utils/church-calendar.ts`, `utils/liturgy.ts`-ը։
 - **`tests/church-topic-skeleton.test.ts`** — Ավտոմատ ստուգում։
 - **`tests/church-types.test.ts`** — Ստուգում է `church3d/model.ts`, `church3d/night-lamps.ts`, `church3d/room/detour.ts` և ևս 3-ը։
 - **`tests/church-v3-layout.test.ts`** — Ստուգում է `church-v3/layout.ts`, `church-v3/surface.ts`-ը։

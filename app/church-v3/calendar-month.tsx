@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router";
 import type { CalendarDay, CalendarMonth } from "../utils/calendar-days";
+import { dayNote } from "../utils/calendar-notes";
 import { CALENDAR_KINDS, dayMonth, plainDayLabel, weekdayName } from "../utils/church-calendar";
 import type { Show } from "./calendar";
 import { dayMarks, dayWords, WEEK } from "./calendar-year";
@@ -14,12 +15,14 @@ function DayRow({ day, on, pick }: { day: CalendarDay; on: boolean; pick: () => 
 
 /** Ընտրված օրը՝ լրիվ. տոները, պահքը, կամ պարզապես «Սովորական օր»։ */
 function DayCard({ day }: { day: CalendarDay }) {
+  const note = dayNote(day.day);
   return <div className="cal-day paper-card" aria-live="polite" {...dayMarks(day, "all")}>
     <i aria-hidden="true">{day.date}</i>
     <div>
       <small>{dayMonth(day.day)}, {weekdayName(day.day).toLocaleLowerCase("hy")}</small>
       {day.feasts.map((entry) => <p key={entry.title}><b>{entry.title}</b> <span>{CALENDAR_KINDS[entry.kind].label}</span></p>)}
       {day.feasts.length ? null : <p><b>{day.fast ? "Պահքի օր" : plainDayLabel(day.day)}</b></p>}
+      {note ? <p>{note}</p> : null}
       {day.fast ? <p className="cal-fast">{day.long ? day.fast : `${day.fast}՝ շաբաթական պահք`}</p> : null}
     </div>
   </div>;
