@@ -11,8 +11,8 @@ const EXACT_MATCHES = new Set(["exact-token", "exact-primary", "message-id"]);
 
 /**
  * «Գուցե նկատի ունեիք…». լատինատառ կամ սխալ գրված որոնման համար՝ ուղղված բառը։
- * Լատինատառը կամ ոչինչ չգտած որոնումը ինքնաբերաբար բացվում է ուղղվածով (?asked=-ում՝ ինչ գրել էր
- * մարդը), մնացած դեպքերում ուղղումը միայն առաջարկվում է։ ?exact=1՝ որոնել ճիշտ գրածը։
+ * Միայն լատինատառն է ինքնաբերաբար բացվում հայերենով (?asked=-ում՝ ինչ գրել էր մարդը)։ Հայերեն գրածը չի
+ * փոխվում. տառասխալը հասկանում է ինքը որոնումը, իսկ ուղղումը միայն առաջարկվում է։ ?exact=1՝ ճիշտ գրածը։
  * Անվստահ նմանությունը երբեք չի փոխում մարդու գրածը («մկրտություն» ≠ «փորձություն»)՝ միայն «Նման բառեր»։
  */
 export function searchCorrection(url: URL, materials: SearchMaterial[], vocabulary: SearchVocabulary | null): { redirectTo: string | null; correction: SearchCorrection | null } {
@@ -29,7 +29,7 @@ export function searchCorrection(url: URL, materials: SearchMaterial[], vocabula
   if (translated !== query && /\p{Script=Armenian}/u.test(translated)) return { redirectTo: goTo(translated), correction: null };
   if (materials.some((item) => EXACT_MATCHES.has(item.scoreCategory ?? ""))) return { redirectTo: null, correction: null };
   const correction = correctSearchQuery(translated, vocabulary);
-  if (correction.corrected && (correction.latin || materials.length === 0)) return { redirectTo: goTo(correction.corrected), correction };
+  if (correction.corrected && correction.latin) return { redirectTo: goTo(correction.corrected), correction };
   return { redirectTo: null, correction };
 }
 

@@ -32,6 +32,7 @@ const FIRST: Array<[string, RegExp]> = [
   ["երեկոյան աղոթք", /^ԵՐԵԿՈՅԱՆ ԱՂՈԹՔ/u],
   ["ինչ աղոթք կարդալ քնելուց առաջ", /^ԵՐԵԿՈՅԱՆ ԱՂՈԹՔ/u],
   ["աղոթք մահացածի համար", /^Ննջեցյալների/u],
+  ["aghotq mahacaci hamar", /^Ննջեցյալների/u],
   ["աղոթք երեխայի համար", /^ՄԱՆՈՒԿՆԵՐԻ/u],
   ["աղոթք հիվանդի համար", /ՀԻՒԱՆԴԻ/u],
   ["աղոթք ճանապարհորդության", /^ՃԱՆԱՊԱՐՀ/u],
@@ -77,6 +78,7 @@ test("անվստահ նմանությունը երբեք չի փոխում մա�
   const vocabulary = buildSearchVocabulary(["ՓՈՐՁՈՒԹՅՈՒՆ", "Սաղմոս"]);
   const go = (query: string) => searchCorrection(new URL(`https://x.am/search?q=${encodeURIComponent(query)}`), [], vocabulary).redirectTo;
   assert.equal(go("մկրտություն"), null);
+  assert.equal(go("սաղմոսի 50"), null);
   assert.match(decodeURIComponent(go("saxmos") ?? ""), /q=սաղմոս/u);
 });
 
