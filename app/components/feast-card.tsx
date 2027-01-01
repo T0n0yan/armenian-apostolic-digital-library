@@ -20,11 +20,12 @@ export function FeastCard() {
     document.addEventListener("visibilitychange", check);
     return () => { window.clearInterval(timer); document.removeEventListener("visibilitychange", check); };
   }, []);
-  return HOME_FEASTS.map(({ id, when, title, to, image }) => <Link key={id} data-id={id} className="feast-card water-glass mx-auto mt-3 w-full max-w-[600px] items-center gap-3 rounded-card px-4 py-2.5 text-ink no-underline" to={to}>
+  return HOME_FEASTS.map(({ id, when, title, note, to, image }) => <Link key={id} data-id={id} className="feast-card water-glass mx-auto mt-3 w-full max-w-[600px] items-center gap-3 rounded-card px-4 py-2.5 text-ink no-underline" to={to}>
     <img className="h-auto shrink-0" src={image.src} width={image.width} height={image.height} alt="" loading="lazy" decoding="async" />
     <span className="grid min-w-0 flex-1 gap-0.5">
       <small className="text-[0.8125rem] leading-snug text-gold">{when}</small>
       <strong className="font-noto text-[1.0625rem] leading-snug font-semibold">{title}</strong>
+      {note ? <span className="text-[0.8125rem] leading-snug text-muted">{note}</span> : null}
     </span>
     <ArrowRight className="shrink-0 text-gold" aria-hidden="true" size={19} strokeWidth={1.8} />
   </Link>);

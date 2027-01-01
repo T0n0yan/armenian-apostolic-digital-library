@@ -19,10 +19,10 @@ function bootFeast(now: number) {
   return root.dataset.feast ?? null;
 }
 
-test("the pomegranate card shows on 31 December until midnight, Yerevan time, every year", () => {
+test("the pomegranate card shows on 31 December, the Kaghand card on 1 January, Yerevan time, every year", () => {
   const cases: Array<[string, string | null]> = [
     ["2026-12-30T23:59", null], ["2026-12-31T00:00", "nrnorhneq"], ["2026-12-31T23:59", "nrnorhneq"],
-    ["2027-01-01T00:00", null], ["2027-01-01T01:59", null],
+    ["2027-01-01T00:00", "kaghand"], ["2027-01-01T23:59", "kaghand"], ["2027-01-02T00:00", null],
     ["2027-01-02T01:00", null], ["2027-06-15T01:00", null], ["2030-12-31T12:00", "nrnorhneq"],
   ];
   for (const [when, id] of cases) {
