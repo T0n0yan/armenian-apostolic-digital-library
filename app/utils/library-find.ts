@@ -13,7 +13,11 @@ type Word = { token: Token; posts: Posting[] };
 type Stored = { doc: LibraryDoc; spans: Array<Array<[number, number]>>; titleWords: number };
 export type LibraryFind = { docs: Stored[]; words: Word[] };
 export type LibraryHit = {
-  id: string; score: number;
+  id: string;
+  /** Ուժը բացարձակ է (1՝ բոլոր բառերը վերնագրում են), որ համեմատվի Կարգերի և սրբավայրերի հետ (site-find.ts)։ */
+  score: number;
+  /** Գտնված բառերը վերնագրում։ */
+  titleMarks: TextMark[];
   /** Որտեղ է գտնվել տեքստում և ինչ բառ (հատվածի և ընդգծման համար). null՝ միայն վերնագրում։ */
   mark: TextMark | null;
   /** exact՝ բոլոր բառերը ճիշտ, near՝ տառասխալով, part՝ բառերի մի մասը կամ հոմանիշ։ */
@@ -164,7 +168,8 @@ export function findInLibrary(find: LibraryFind, text: string, allowed?: (id: st
     });
     // Կարճ վերնագիրը, որտեղ բառը գլխավորն է, երկարից առաջ է
     if (main.some((query) => query.found.get(index)?.spots.has(TITLE))) score += weight / Math.max(2, entry.titleWords);
-    hits.push({ id: entry.doc.id, score: score * entry.doc.boost, mark: bodyMark(entry, main, index, run), kind: title ? "title" : exact ? "exact" : near ? "near" : "part" });
+    const titleMarks = [...new Set(main.flatMap((query) => query.found.get(index)?.spots.get(TITLE) ?? []))].sort((left, right) => left - right).map((at) => entry.spans[TITLE][at]);
+    hits.push({ id: entry.doc.id, score: (score * entry.doc.boost) / (weight * WEIGHT[TITLE]), titleMarks, mark: bodyMark(entry, main, index, run), kind: title ? "title" : exact ? "exact" : near ? "near" : "part" });
   }
   hits.sort((left, right) => right.score - left.score);
   const top = hits[0]?.score ?? 0;

@@ -10,40 +10,25 @@ let site: LibraryWorker;
 before(async () => { site = await startLibraryWorker(); });
 after(() => site?.stop());
 
-/** Որոնման էջը (`/search`)՝ հարցով և ըստ ցանկության բաժնով։ */
-const search = (query: string, category?: string) => {
-  const params = new URLSearchParams({ ...(query ? { q: query } : {}), ...(category ? { category } : {}) }).toString();
-  return site.page(params ? `/search?${params}` : "/search");
-};
+/** Որոնման էջը (`/search`)՝ սերվերի պատրաստածը, մինչև հեռախոսն ինքը որոնի։ */
+const search = (query: string) => site.page(query ? `/search?q=${encodeURIComponent(query)}` : "/search");
 const foundIds = (html: string) => [...html.matchAll(/data-material-id="([^"]+)"/gu)].map((match) => match[1]);
 
-test("որոնում. բառ, բառի սկիզբ և դատարկ էջ", async () => {
-  assert.match((await search("խաղաղություն", MOCK_TOPIC_ID)).html, /Առավոտյան աղոթք/u);
+test("որոնում. բառ, բառի սկիզբ, դատարկ էջ և հին բաժնի հղում", async () => {
+  const { html } = await search("խաղաղություն");
+  assert.deepEqual(foundIds(html).sort(), ["material_tg_n100900_101", "material_tg_n100900_104"]);
+  // Գտնված բառը՝ <mark>-ով, հղումը՝ առանց ?q=։
+  assert.match(html, /<mark[^>]*>խաղաղություն<\/mark>/iu);
+  assert.doesNotMatch(html, /href="\/(?:materials|pray|post)\/[^"?]+\?q=/u);
   const prefix = await search("Սաղմ");
   assert.equal(prefix.status, 200);
   assert.match(prefix.html, /Սաղմոս 12/u);
-  assert.match(prefix.html, /Հարցում/u);
   const landing = await search("");
   assert.equal(landing.status, 200);
-  assert.match(landing.html, /Գրիր այն, ինչ փնտրում ես/u);
-  const filtered = await search("", MOCK_TOPIC_ID);
-  assert.equal(filtered.status, 200);
-  assert.match(filtered.html, /Առավոտյան աղոթք/u);
-  assert.match(filtered.html, /Բեռնել ավելին/u);
-});
-
-test("որոնում բաժնի ներսում. արդյունք չկա → առաջարկ բոլոր բաժիններում", async () => {
-  const none = await search("օրինակ", MOCK_TOPIC_ID);
-  assert.equal(none.status, 200);
-  assert.deepEqual(foundIds(none.html), []);
-  assert.match(none.html, /Այս բաժնում արդյունք չկա/u);
-  assert.match(none.html, /Փորձել բոլոր բաժիններում/u);
-  const { html } = await search("խաղաղություն", MOCK_TOPIC_ID);
-  assert.deepEqual(foundIds(html).sort(), ["material_tg_n100900_101", "material_tg_n100900_104"]);
-  // Գտնված տողը ցույց է տրվում առանց «Նյութի տեքստից» նշման, բառը՝ <mark>-ով, հղումը՝ առանց ?q=։
-  assert.doesNotMatch(html, /Նյութի տեքստից/u);
-  assert.match(html, /<mark[^>]*>խաղաղություն<\/mark>/iu);
-  assert.doesNotMatch(html, /href="\/materials\/[^"?]+\?q=/u);
+  assert.match(landing.html, /Հաճախ պետք է լինում/u);
+  // Առանց բառի հին ?category= հղումը տանում է հենց բաժնի էջ
+  const old = await site.fetch(`/search?category=${encodeURIComponent(MOCK_TOPIC_ID)}`, { redirect: "manual" });
+  assert.equal(old.status, 302);
 });
 
 test("մեծ որոնում. 120 նյութից գտնում է ճիշտը՝ առանց D1-ի սահմանը անցնելու", async () => {
@@ -88,5 +73,5 @@ test("որոնման վիճակագրություն. միայն hash և թվեր
   assert.ok(rows.every((row: { query_hash: string; query_count: number; zero_result_count: number }) => /^[a-f0-9]{64}$/u.test(row.query_hash) && row.query_count > 0 && row.zero_result_count >= 0));
 });
 
-// Ինչ է անում այս ֆայլը. Miniflare-ով ստուգում է կայքի որոնումը D1-ից. բառ, բառի սկիզբ, բաժնի ֆիլտր,
+// Ինչ է անում այս ֆայլը. Miniflare-ով ստուգում է կայքի որոնումը D1-ից. բառ, բառի սկիզբ,
 // մեծ արդյունքներ և անանուն վիճակագրություն։ Worker-ը՝ tests/library-worker.ts։ Աշխատում է `pnpm test`-ով։

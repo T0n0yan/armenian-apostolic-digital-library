@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import type { EtiquetteHit } from "../../utils/etiquette-search";
 import { buildFindIndex, type FindIndex } from "../../utils/church-find-core";
 import { findInChurch } from "../../utils/church-find";
 import { suggestQuery } from "../../utils/church-suggest";
@@ -49,25 +48,6 @@ export function useChurchFind(query: string, active = true) {
   return { ready: Boolean(index), failed, result, suggestion };
 }
 
-// ——— Ընդհանուր որոնման էջի համար (/search). նույն շարժիչը սերվերում ———
-
-/** Կայքի ընդհանուր որոնման «Կարգեր և վարքեր» բլոկը (/api/church-search, նույն շարժիչը)։ */
-export function useChurchSearch(query: string, limit = 20) {
-  const [result, setResult] = useState<{ query: string; hits: EtiquetteHit[] } | null>(null);
-  useEffect(() => {
-    if (!query.trim()) { setResult({ query, hits: [] }); return; }
-    const controller = new AbortController();
-    const timer = setTimeout(() => {
-      fetch(`/api/church-search?q=${encodeURIComponent(query)}&limit=${limit}`, { signal: controller.signal })
-        .then((response) => response.json() as Promise<{ hits: EtiquetteHit[] }>)
-        .then((data) => setResult({ hits: data.hits, query }))
-        .catch(() => { if (!controller.signal.aborted) setResult({ query, hits: [] }); });
-    }, 80);
-    return () => { clearTimeout(timer); controller.abort(); };
-  }, [query, limit]);
-  return result && result.query === query ? result.hits : null;
-}
-
 export function readUrlQuery() {
   if (typeof window === "undefined") return "";
   return new URLSearchParams(window.location.search).get("q") ?? "";
@@ -80,5 +60,5 @@ export function writeUrlQuery(value: string) {
   if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url);
 }
 
-// Ինչ է անում այս ֆայլը. Կարգերի որոնման ինդեքսի բեռնումը և հուկերը (useChurchFind, useChurchSearch), հասցեի ?q=-ն.
-// կանչում են church-v3/use-find.ts-ը, church-v3/experience.tsx-ը, search-results.tsx-ը և search.tsx-ը։
+// Ինչ է անում այս ֆայլը. Կարգերի որոնման ինդեքսի բեռնումը և հուկը (useChurchFind), հասցեի ?q=-ն.
+// կանչում են church-v3/use-find.ts-ը, church-v3/experience.tsx-ը, search-results.tsx-ը, components/search/use-site-find.ts-ը և routes/search.tsx-ը։

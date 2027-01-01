@@ -19,8 +19,8 @@ export async function action({ request }: Route.ActionArgs) {
   if (!(await withinRateLimit((env as { ASK_RATE_LIMIT?: RateLimiter }).ASK_RATE_LIMIT, rateKey(request, "miss")))) return new Response(null, { status: 204 });
   const form = await request.formData().catch(() => null);
   const query = String(form?.get("q") ?? "").trim().slice(0, 120);
-  if (query) await recordMiss(query, "church");
+  if (query) await recordMiss(query, form?.get("where") === "site" ? "library" : "church");
   return new Response(null, { status: 204 });
 }
 
-// Ինչ է անում այս ֆայլը. /api/church-index՝ որոնման ինդեքսը (GET) և չգտնված բառը (POST). կանչում է components/church/search-results.tsx-ը։
+// Ինչ է անում այս ֆայլը. /api/church-index՝ որոնման ինդեքսը (GET) և չգտնված բառը (POST). կանչում են components/church/search-results.tsx-ը և components/search/use-site-find.ts-ը։

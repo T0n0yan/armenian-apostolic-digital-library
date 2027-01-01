@@ -1,9 +1,10 @@
 import { contentVersionNow } from "../utils/search-state";
-import { Search } from "lucide-react";
+import { ArrowUpRight, Search } from "lucide-react";
 import { useEffect, useId, useMemo, useState, type RefObject } from "react";
 
 import { normalizeTelegramSearchText, searchAliases } from "../../shared/telegram-search";
 import { loadLibrary } from "../utils/library-search";
+import { openSearch } from "./search/open-search";
 import { foreignSuggestions, indexSuggestionTerms, loadSearchIndex } from "../utils/local-search";
 
 const MAX_SUGGESTIONS = 6;
@@ -100,7 +101,10 @@ export function SearchSuggestions({ inputRef, onPick, categoryId = "" }: { categ
     };
   }, [inputRef, categoryId]);
 
-  const visible = open && suggestions.length > 0;
+  // Բաժնի որոնման վերջին տողը՝ նույն բառը ամբողջ կայքում
+  const whole = Boolean(categoryId) && typed.trim().length > 1;
+  const count = suggestions.length + (whole ? 1 : 0);
+  const visible = open && count > 0;
   // Screen reader-ի համար (TalkBack, VoiceOver) դաշտը combobox է. նա գիտի, որ ցուցակ կա, և կարդում է
   // սլաքներով ընտրված բառը (`aria-activedescendant`)։ Focus-ը միշտ մնում է դաշտում։
   useEffect(() => {
@@ -125,15 +129,21 @@ export function SearchSuggestions({ inputRef, onPick, categoryId = "" }: { categ
     const onKey = (event: KeyboardEvent) => {
       // Հեռախոսի ստեղնաշարը բառը դեռ հավաքում է (Gboard). սլաքները և Enter-ը նրանն են։
       if (event.isComposing) return;
-      if (event.key === "ArrowDown") { event.preventDefault(); setActive((index) => (index + 1) % suggestions.length); }
-      else if (event.key === "ArrowUp") { event.preventDefault(); setActive((index) => (index <= 0 ? suggestions.length : index) - 1); }
+      if (event.key === "ArrowDown") { event.preventDefault(); setActive((index) => (index + 1) % count); }
+      else if (event.key === "ArrowUp") { event.preventDefault(); setActive((index) => (index <= 0 ? count : index) - 1); }
       // Առաջին Esc-ը փակում է միայն ցուցակը. գրածը չի ջնջվում, որոնումը բաց է մնում։
       else if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); setOpen(false); setActive(-1); }
+      else if (event.key === "Enter" && whole && active === suggestions.length) { event.preventDefault(); searchAll(); }
       else if (event.key === "Enter" && suggestions[active]) { event.preventDefault(); pick(suggestions[active]); }
     };
     input.addEventListener("keydown", onKey);
     return () => input.removeEventListener("keydown", onKey);
   });
+
+  function searchAll() {
+    setOpen(false);
+    if (!openSearch(typed)) window.location.assign(`/search?q=${encodeURIComponent(typed.trim())}`);
+  }
 
   function pick(term: string) {
     const input = inputRef.current;
@@ -161,8 +171,14 @@ export function SearchSuggestions({ inputRef, onPick, categoryId = "" }: { categ
           <span className="line-clamp-1">{term}</span>
         </li>
       ))}
+      {whole ? (
+        <li id={`${listId}-${suggestions.length}`} role="option" aria-selected={active === suggestions.length} onMouseDown={(event) => event.preventDefault()} onClick={searchAll}
+          className={`flex min-h-11 cursor-pointer items-center gap-2.5 rounded-control px-3 text-[0.9062rem] font-semibold text-gold-bright hover:bg-subtle ${active === suggestions.length ? "bg-subtle" : ""}`}>
+          <ArrowUpRight aria-hidden="true" size={16} className="shrink-0" /> Որոնել ամբողջ կայքում
+        </li>
+      ) : null}
     </ul>
   );
 }
 
-// Ինչ է անում այս ֆայլը. որոնման դաշտի տակ բացվող առաջարկները. կանչում է routes/search.tsx-ը և որոնման դաշտ ունեցող էջերը։
+// Ինչ է անում այս ֆայլը. որոնման դաշտի տակ բացվող առաջարկները. կանչում է section-header.tsx-ը (բաժինների որոնումը)։

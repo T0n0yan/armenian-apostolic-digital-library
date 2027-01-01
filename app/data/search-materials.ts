@@ -24,7 +24,10 @@ export type SearchMaterial = {
   scoreCategory?: BridgeSearchScoreCategory | "personal-note";
   matchedMessageId?: number;
   searchHit?: BridgeSearchHit;
-  /** Ինչ բառ է գտնվել տեքստում. բացված էջում վառվում է հենց դա (useRememberFind)։ */
+  /** Հեռախոսի որոնումից՝ բացարձակ ուժը և գտնված բառերը վերնագրում (site-find.ts)։ */
+  score?: number;
+  titleMarks?: Array<[number, number]>;
+  /** Ինչ բառ է գտնվել տեքստում. բացված էջում վառվում է հենց դա (rememberFind)։ */
   found?: { path: string; words: string };
 };
 

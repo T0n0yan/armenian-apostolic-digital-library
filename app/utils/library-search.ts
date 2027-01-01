@@ -67,6 +67,8 @@ function result(index: SearchIndex, library: Library, hit: LibraryHit, latin: bo
     ...material,
     matchReasons: category === "fuzzy" || category === "transliteration" ? ["telegram", category] : ["telegram"],
     searchHit: snippet(text, hit),
+    score: hit.score,
+    titleMarks: hit.titleMarks,
     found: { path: item[1], words: hit.mark ? text.slice(...hit.mark) : "" },
   };
 }
@@ -81,7 +83,10 @@ export function searchLibrary(library: Library, query: string, { categoryId = ""
   const latin = !/\p{Script=Armenian}/u.test(query);
   const found = hits.map((hit) => result(library.loaded.index, library, hit, latin));
   // «Սաղմոս», «սաղմոսներ»՝ բոլոր սաղմոսները իրենց համարներով
-  if (/^\s*սաղմոս\p{L}*\s*$/iu.test(query)) found.sort((left, right) => (left.numberValue ?? 999) - (right.numberValue ?? 999));
+  if (/^\s*սաղմոս\p{L}*\s*$/iu.test(query)) {
+    found.sort((left, right) => (left.numberValue ?? 999) - (right.numberValue ?? 999));
+    for (const item of found) if (item.numberValue) item.score = 1;
+  }
   return found.slice(0, MAX_RESULTS);
 }
 
