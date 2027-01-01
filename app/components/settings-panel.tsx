@@ -1,79 +1,17 @@
-import { BookOpen, Check, Church, Code2, LocateFixed, Monitor, Moon, Sparkles, Sun, SunMoon, Type } from "lucide-react";
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { BookOpen, Check, Church, Code2, Sparkles, Type } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useRouteLoaderData } from "react-router";
 
-import {
-  applyTextSize, applyThemePreference, readStoredTextSize, readStoredThemePreference,
-  TEXT_SIZE_MAX, TEXT_SIZE_MIN, TEXT_SIZE_STORAGE_KEY, THEME_STORAGE_KEY, writeStorage, type ThemePreference,
-} from "../utils/theme";
-import "./menu-tiles.css";
-import { readPreference, readSunPlace, saveSunPlace, setPreference, type Motion, type ReadingFont, type TitleSize, type Toggle } from "../utils/preferences";
-import { sunTimes } from "../../shared/theme";
-import { formatClock } from "../utils/armenian-date";
+import { applyTextSize, readStoredTextSize, TEXT_SIZE_MAX, TEXT_SIZE_MIN, TEXT_SIZE_STORAGE_KEY, writeStorage } from "../utils/theme";
+import { readPreference, setPreference, type Motion, type ReadingFont, type TitleSize, type Toggle } from "../utils/preferences";
 import { keepInPlace } from "../utils/keep-in-place";
-
-function Choice<T extends string>({ value, options, onChange, columns = 3 }: {
-  value: T; options: Array<{ value: T; label: string; icon?: ReactNode; sample?: ReactNode }>; onChange: (value: T) => void; columns?: number;
-}) {
-  const index = options.findIndex((option) => option.value === value);
-  return (
-    <div className="choice-box"><div className={`choice relative grid gap-1 rounded-card border border-edge bg-subtle p-1.5 ${columns === 4 ? "is-four" : ""}`} style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }} role="radiogroup">
-      {/* Ընտրվածի ֆոնը սահում է (ինչպես «Իմ անկյունը»-ի ներդիրները)։ */}
-      {index >= 0 ? (
-        <span aria-hidden="true" className="tab-glider pointer-events-none absolute top-1.5 bottom-1.5 left-1.5 rounded-button"
-          style={{ width: `calc((100% - 12px - ${(columns - 1) * 4}px) / ${columns})`, transform: `translateX(calc(${index % columns} * (100% + 4px)))` }} />
-      ) : null}
-      {options.map((option) => {
-        const active = option.value === value;
-        return (
-          <button
-            key={option.value}
-            className={`relative z-[1] grid min-h-[58px] min-w-0 cursor-pointer justify-items-center content-center gap-1 rounded-button border-0 bg-transparent px-0 py-2 text-[0.6875rem] font-semibold outline-none transition-colors duration-300 focus-visible:ring-3 focus-visible:ring-[rgb(217_181_111/42%)] ${active ? "text-gold-bright" : "text-muted hover:text-ink"}`}
-            type="button" role="radio" aria-checked={active} onClick={() => onChange(option.value)}
-          >
-            {option.sample ?? option.icon}
-            {/* One line in every option, so the rows keep one height. */}
-            <span className="max-w-full whitespace-nowrap text-center leading-tight tracking-[-0.02em]">{option.label}</span>
-          </button>
-        );
-      })}
-    </div></div>
-  );
-}
-
-function Setting({ icon, title, hint, children }: { icon: ReactNode; title: string; hint?: ReactNode; children: ReactNode }) {
-  return (
-    <section className="paper-panel grid gap-3 px-3 py-3.5">
-      <div className="flex items-start gap-3">
-        <span className="grid size-9 shrink-0 place-items-center rounded-full border border-[rgb(217_181_111/38%)] bg-[rgb(217_181_111/10%)] text-gold-bright">{icon}</span>
-        <div className="grid gap-0.5">
-          <h2 className="m-0 font-sans text-[0.9375rem] font-bold text-ink">{title}</h2>
-          {hint ? <p className="m-0 text-[0.7812rem] leading-snug text-muted">{hint}</p> : null}
-        </div>
-      </div>
-      {children}
-    </section>
-  );
-}
-
-/** Անջատիչ՝ տեսանելի անունով (aria-labelledby), որ էկրանի ընթերցիչը կարդա, թե ինչ է միացնում։ */
-function Switch({ checked, onChange, label }: { checked: boolean; onChange: (value: boolean) => void; label: string }) {
-  const id = useId();
-  return (
-    <button className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-control border border-edge bg-subtle px-3.5 py-2 text-left text-sm leading-snug font-semibold text-ink" type="button" role="switch" aria-checked={checked} aria-labelledby={id} onClick={() => onChange(!checked)}>
-      <span id={id}>{label}</span>
-      <span aria-hidden="true" className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${checked ? "bg-[linear-gradient(135deg,#e2c27e,#b07d2e)]" : "bg-[rgb(120_100_80/30%)]"}`}>
-        <span className={`absolute top-0.5 size-5 rounded-full bg-white shadow transition-[left] duration-200 ${checked ? "left-[22px]" : "left-0.5"}`} />
-      </span>
-    </button>
-  );
-}
+import { Choice, Setting, Switch } from "./settings/controls";
+import { ThemeSetting } from "./settings/theme-setting";
 
 const sample = "Տերն է իմ հովիվը, ոչ մի բանի կարոտ չեմ լինի";
 
 /** How the library looks and behaves on this device (the menu's settings view and /settings). */
 export function SettingsPanel() {
-  const [theme, setTheme] = useState<ThemePreference>("system");
   const [textSize, setTextSize] = useState(16);
   const [font, setFont] = useState<ReadingFont>("auto");
   const [titleSize, setTitleSize] = useState<TitleSize>("small");
@@ -94,12 +32,7 @@ export function SettingsPanel() {
     const response = await fetch("/api/sunday", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ prompt: on }) }).catch(() => null);
     if (!response?.ok) setSundayOn(!on);
   };
-  const [sunText, setSunText] = useState<string | null>(null);
-  const [locating, setLocating] = useState(false);
-  const [hasSunPlace, setHasSunPlace] = useState(false);
-
   useEffect(() => {
-    setTheme(readStoredThemePreference());
     setTextSize(readStoredTextSize());
     setFont(readPreference("readingFont"));
     setTitleSize(readPreference("titleSize"));
@@ -109,60 +42,9 @@ export function SettingsPanel() {
     setDevMode(readPreference("devMode"));
   }, []);
 
-  // Today's sunrise and sunset for the "sun" theme.
-  // Հաշվում ենք միշտ (ոչ միայն «Ըստ ժամի»-ի ժամանակ), որ թաքնված բացատրությունը նույն երկարությունն ունենա, և բաժինը չցատկի։
-  useEffect(() => {
-    setHasSunPlace(Boolean(readSunPlace()));
-    const place = readSunPlace() ?? { latitude: 40.18, longitude: 44.51 };
-    const times = sunTimes(new Date(), place.latitude, place.longitude);
-    const time = formatClock;
-    setSunText(times ? `Բաց՝ ${time(times.sunrise)}-ից, մուգ՝ ${time(times.sunset)}-ից${readSunPlace() ? "" : " (Երևանի ժամով)"}` : null);
-  }, [locating]);
-
-  // Նախ ընտրված կոճակը (անմիջապես երևում է), հետո՝ գույների փոխումը հաջորդ կադրում։
-  const chooseTheme = (next: ThemePreference) => {
-    setTheme(next);
-    writeStorage(THEME_STORAGE_KEY, next);
-    requestAnimationFrame(() => setTimeout(() => applyThemePreference(next), 0));
-  };
-  const locate = () => {
-    if (!("geolocation" in navigator)) return;
-    setLocating(true);
-    navigator.geolocation.getCurrentPosition(
-      (position) => { saveSunPlace(position.coords); applyThemePreference("sun"); setLocating(false); },
-      () => setLocating(false),
-      { maximumAge: 86_400_000, timeout: 10_000 },
-    );
-  };
-
   return (
       <div className="grid gap-3">
-        <Setting icon={<SunMoon aria-hidden="true" size={18} />} title="Կայքի լուսավորություն" hint={
-          // Բոլոր բացատրությունները նույն տեղում են (երևում է միայն ընտրվածը), որ բաժնի բարձրությունը
-          // չփոխվի և թեման փոխելիս վահանակը չցատկի։
-          <span className="grid">
-            {(["system", "sun", "light", "dark"] as const).map((option) => (
-              <span key={option} className={`[grid-area:1/1] ${option === theme ? "" : "invisible"}`}>
-                {option === "sun" ? (
-                  <>
-                    {sunText ?? "Ցերեկը բաց, երեկոյից մուգ"}
-                    <br />
-                    <button className="mt-1 inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-control border border-edge bg-transparent px-2.5 text-[0.75rem] font-semibold text-gold-bright" type="button" onClick={locate} disabled={locating}>
-                      <LocateFixed aria-hidden="true" size={14} /> {hasSunPlace ? "Թարմացնել իմ վայրը" : "Օգտագործել իմ վայրը"}
-                    </button>
-                  </>
-                ) : option === "system" ? "Ինչպես Ձեր հեռախոսում (կամ Telegram-ում)" : option === "light" ? "Միշտ բաց" : "Միշտ մուգ"}
-              </span>
-            ))}
-          </span>
-        }>
-          <Choice columns={4} value={theme} onChange={chooseTheme} options={[
-            { value: "system", label: "Սարքի պես", icon: <Monitor aria-hidden="true" size={17} /> },
-            { value: "sun", label: "Ըստ ժամի", icon: <SunMoon aria-hidden="true" size={17} /> },
-            { value: "light", label: "Բաց", icon: <Sun aria-hidden="true" size={17} /> },
-            { value: "dark", label: "Մուգ", icon: <Moon aria-hidden="true" size={17} /> },
-          ]} />
-        </Setting>
+        <ThemeSetting />
 
         <Setting icon={<Type aria-hidden="true" size={18} />} title="Տառաչափ" hint={`${textSize} px`}>
           <input className="w-full accent-[#b07d2e]" type="range" min={TEXT_SIZE_MIN} max={TEXT_SIZE_MAX} step={1} value={textSize} aria-label="Տառաչափ"

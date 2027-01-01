@@ -337,6 +337,8 @@
 - `app/components/search-suggestions.tsx` — Որոնման առաջարկների ցանկը։
 - `app/components/section-header.tsx` — Բաժնի գլուխը (նկար, անուն, որոնում)։
 - `app/components/settings-panel.tsx` — Կարգավորումների վահանակը։
+- `app/components/settings/controls.tsx` — Կարգավորումների ընդհանուր մասերը՝ քարտ, ընտրության կոճակներ, անջատիչ
+- `app/components/settings/theme-setting.tsx` — «Կայքի լուսավորություն» քարտը, «Ըստ ժամի»-ի սահուն բացվող մասով
 - `app/components/share-button.tsx` — «Կիսվել» կոճակը (հղում, պատճենել, նկարով)։
 - `app/components/sign-in-sheet.tsx` — Մուտքի պատուհանը (Telegram, Google)։
 - `app/components/site-nav.tsx` — Կայքի մենյուն։
