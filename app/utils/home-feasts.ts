@@ -5,6 +5,8 @@ export type HomeFeast = {
   title: string;
   /** Վերնագրի տակի կարճ տողը (ոչ պարտադիր)։ */
   note?: string;
+  /** Այդ օրը Պատարագ է. քարտի ներքևում՝ «Հետևել Սուրբ Պատարագին»։ */
+  liturgy?: boolean;
   to: string;
   image: { src: string; width: number; height: number };
   /** [ամիս, օր, ժամ] */
@@ -28,6 +30,7 @@ export const HOME_FEASTS: HomeFeast[] = [
     when: "Այսօր",
     title: "Կաղանդ, Տարեմուտ",
     note: "Բոլոր եկեղեցիներում Սուրբ Պատարագ է մատուցվում",
+    liturgy: true,
     to: "/church/rites/new-year",
     image: { src: "/feasts/skih-card.webp", width: 167, height: 300 },
     from: [1, 1, 0],
