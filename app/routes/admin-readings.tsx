@@ -9,6 +9,7 @@ import { PageHeader, PageShell } from "../components/page-layout";
 import { SiteNav } from "../components/site-nav";
 import { fieldControl, fieldHint, fieldLabel, panelSection, primaryButton, smallButton } from "../components/ui-styles";
 import { planDailyReadings } from "../data/clock.server";
+import { botUsername } from "../data/telegram-bot.server";
 import { getDailyReading, listDailyReadings, saveDailyReading, sendDailyReading, sendsDailyReadings } from "../data/daily-readings.server";
 import { addDays, dayMonth, MONTHS, weekdayName } from "../utils/church-calendar";
 import { checkReadings, type DailyReading } from "../utils/daily-readings";
@@ -37,7 +38,10 @@ export async function action({ request }: Route.ActionArgs) {
   const day = String(form.get("day") ?? "");
   if (!DAY.test(day)) return { day, error: "Օրը սխալ է։" };
   if (form.get("intent") === "send") {
-    return await sendDailyReading(env.DB, day) ? { day, done: "Ուղարկված է քո Telegram-ին։" } : { day, error: "Չուղարկվեց։ Բացիր բոտը Telegram-ում, սեղմիր Start և կրկին փորձիր։" };
+    const [failed, bot] = [await sendDailyReading(env.DB, day), await botUsername()];
+    const from = bot ? `@${bot}` : "բոտը";
+    if (!failed) return { day, done: `Ուղարկված է քո Telegram-ին (${from})։` };
+    return { day, error: `Չուղարկվեց։ Telegram-ում գտիր ${from}, սեղմիր Start և կրկին փորձիր։ Պատճառը՝ ${failed}` };
   }
   const checked = checkReadings(String(form.get("readings") ?? "").slice(0, 6000));
   if (checked.wrong) return { day, error: `Չեմ ճանաչում տողը՝ «${checked.wrong}»։ Օրինակ՝ Եսայի 4.2-6` };

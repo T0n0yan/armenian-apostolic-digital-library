@@ -26,20 +26,18 @@ export function saveDailyReading(db: D1Database, input: Pick<DailyReading, "day"
     .bind(input.day, input.title, input.readings, input.note, userId).run();
 }
 
-/** Օրվա ընթերցումները՝ միայն տիրոջ անձնական չատին (խումբ ոչինչ չի գնում)։ true՝ հասավ գոնե մեկին։ */
-export async function sendDailyReading(db: D1Database, day: string) {
+/** Օրվա ընթերցումները՝ միայն տիրոջ անձնական չատին (խումբ ոչինչ չի գնում)։ null՝ հասավ գոնե մեկին, հակառակ դեպքում՝ պատճառը։ */
+export async function sendDailyReading(db: D1Database, day: string): Promise<string | null> {
   const { token } = settings();
   const owners = ownerChats();
-  if (!token || !owners.length) { console.error("daily readings: bot token or owner chat missing"); return false; }
+  if (!token || !owners.length) return "բոտի բանալին կամ տիրոջ Telegram հաշիվը կարգավորված չէ";
   const [row, overrides] = await Promise.all([getDailyReading(db, day), listOverrides(db, Number(day.slice(0, 4)))]);
   const text = dailyMessage(day, row, todayLine(day, overrides));
-  let delivered = false;
-  for (const chat of owners) {
-    const posted = await callTelegram(token, "sendMessage", { chat_id: chat, text, parse_mode: "HTML", link_preview_options: { is_disabled: true } });
-    if (posted.ok) delivered = true;
-    else console.error("daily readings failed", posted.description ?? "");
-  }
-  return delivered;
+  const results = await Promise.all(owners.map((chat) => callTelegram(token, "sendMessage", { chat_id: chat, text, parse_mode: "HTML", link_preview_options: { is_disabled: true } })));
+  if (results.some((posted) => posted.ok)) return null;
+  const reason = results[0]?.description ?? "Telegram-ը չպատասխանեց";
+  console.error("daily readings failed", reason);
+  return reason;
 }
 
 /** Այս կայքի բոտը ուղարկո՞ւմ է (DAILY_READINGS="1", wrangler.jsonc), որ երկու բոտը նույնը չուղարկեն։ */
