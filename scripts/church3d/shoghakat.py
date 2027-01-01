@@ -10,7 +10,7 @@ from shoghakat_front import front_wall
 X, Y, PORCH = 5.55, 14.3, -8.0  # կես լայնությունը, կես երկարությունը և գավթի արևելյան եզրը
 TOP = 6.3  # պատերի քիվը
 EXTRA = {
-    "mixed_drum": (0.70, 0.52, 0.42), "mixed_porch": (0.68, 0.50, 0.40), "mixed_ring": (0.70, 0.52, 0.42), "relief": (0.74, 0.58, 0.47),
+    "mixed_drum": (0.70, 0.52, 0.42), "mixed_porch": None, "mixed_ring": (0.70, 0.52, 0.42), "relief": (0.74, 0.58, 0.47),
     "braid": (0.70, 0.53, 0.43), "lattice": (0.70, 0.53, 0.43), "wood": (0.34, 0.20, 0.11), "panel": (0.42, 0.26, 0.15),
     "bell": (0.34, 0.27, 0.15), "base": (0.58, 0.45, 0.37), "cross": (0.20, 0.17, 0.15),
 }
@@ -84,6 +84,7 @@ def shoghakat():
         if part not in c.solid:
             c.solid[part], c.cuts[part] = [], []
     c.colors.update(EXTRA)
+    c.colors["mixed_porch"] = c.colors["walls"]
     body(c)
     dome(c)
     front_wall(c, X, -Y, PORCH)
