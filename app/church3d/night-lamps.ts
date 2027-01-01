@@ -119,6 +119,13 @@ export const NIGHT_LAMPS: Readonly<Record<string, readonly LampRow[]>> = {
     { a: Array.from({ length: 13 }, (_, i) => 123.75 + i * 22.5), z: 14.4, from: 9, high: 7, power: 2.2, off: 0.5 },
     { a: [90], u: [-1, 1], y: 8.6, z: 14.8, from: 0, high: 3, power: 1.5, open: true }, // զանգերի մոտ
   ],
+  noravank: [
+    { a: [90, -90], u: [-3.6, 3.6], high: 9, power: 2, off: 1.2 },
+    { a: [0, 180], u: [-4, 4], high: 9, power: 2, off: 1.2 },
+    { a: [90, -90], u: [-2, 2], z: 5.6, from: 8, high: 7, power: 1.7, off: 0.35 },
+    { a: [0, 180], u: [-2, 2], z: 5.6, from: 7, high: 7, power: 1.7, off: 0.35 },
+    inside(0, 0, 15.3, 1.5, 3, 2.4),
+  ],
   mkrtaran: [
     { a: [0], u: [-6.7, 0, 6.7], high: 5.5, power: 1.9, off: 0.8 },
     { a: [0], u: [-4.6, 4.6], x: 14.2, from: 0, high: 4.5, power: 1.7, open: true }, // սրահի մեջ
