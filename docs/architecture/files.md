@@ -1,8 +1,8 @@
 ## Ֆայլերի ցուցակ
 
-Կայքի բոլոր 1442 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
+Կայքի բոլոր 1444 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
 
-> Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 582։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
+> Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 583։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
 
 ### Արմատ. կարգավորումներ · 16
 
@@ -972,11 +972,12 @@
 - **`workers/chat-room/state.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (5)՝ `workers/chat-room.ts`, `workers/chat-room/client-events.ts`, `workers/chat-room/messages.ts`, `workers/chat-room/notify.ts` և ևս 1։
 - **`workers/clock.ts`** — «Ժամացույցը» (Durable Object). սինքը սկսում է վերջին գրառումից 15 րոպե հետո, հիշեցումները ուղարկում ժամին։ Օգտագործում են (2)՝ `data/clock.server.ts`, `workers/app.ts`։
 
-### Ընդհանուր կոդ (shared) · 20
+### Ընդհանուր կոդ (shared) · 21
 
 - **`shared/async-lifecycle.ts`** — Միաժամանակյա հարցումների միավորում և ժամանակավոր քեշ։ Օգտագործում են (1)՝ `bridge/gramjs-adapter/chat.ts`. Թեստ՝ `tests/async-lifecycle.test.ts`։
 - **`shared/audio-optimize.ts`** — Ձայնագրությունների սեղմման կանոնները։ Օգտագործում են (1)՝ `scripts/optimize-videos.ts`. Թեստ՝ `tests/audio-optimize.test.ts`։
 - **`shared/navigation-state.ts`** — Արդյոք էջի անցում է ընթանում։ Օգտագործում են (3)՝ `components/category-cards.tsx`, `components/material-result-card.tsx`, `routes/home.tsx`. Թեստ՝ `tests/navigation-client.test.ts`։
+- **`shared/own-titles.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `utils/library-search.ts`, `bridge/gramjs-adapter/posts.ts`։
 - **`shared/search-correction.ts`** — «Գուցե նկատի ունեիք…». սխալ գրված բառի ուղղում։ Օգտագործում են (4)՝ `data/search-correction.server.ts`, `utils/search-help.ts`, `utils/search-phone.ts`, `shared/search-foreign.ts`. Թեստ՝ `tests/library-find.test.ts`, `tests/search-correction.test.ts`։
 - **`shared/search-foreign.ts`** — Այլ լեզուներով (անգլերեն, ռուսերեն…) որոնում։ Օգտագործում են (3)՝ `utils/church-query.ts`, `utils/local-search.ts`, `utils/search-help.ts`։
 - **`shared/sun.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `church3d/sky/sun-path.ts`, `shared/theme.ts`. Թեստ՝ `tests/church-sky.test.ts`։
@@ -1165,7 +1166,7 @@
 - **`.github/workflows/staging-reset.yml`** — Staging-ը դարձնում է փոքր և մաքուր կայք։ Երբ՝ push-ից հետո։
 - **`.github/workflows/storage-report.yml`** — Պահեստի և բազայի ծավալի հաշվետվություն։ Երբ՝ ձեռքով կամ Worker-ի կանչով (workflow_dispatch)։
 
-### Բազայի migration-ներ (migrations) · 162
+### Բազայի migration-ներ (migrations) · 163
 
 - **`migrations/0001_initial_library.sql`** — Բազայի փոփոխություն («initial library»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Ստեղծում է՝ `categories`, `materials`։
 - **`migrations/0002_telegram_json_imports.sql`** — Բազայի փոփոխություն («telegram json imports»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Ստեղծում է՝ `telegram_sources`, `telegram_topics`, `telegram_imports`. Փոխում է՝ `materials`։
@@ -1329,6 +1330,7 @@
 - **`migrations/0160_mkrtaran.sql`** — Բազայի փոփոխություն («mkrtaran»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Լցնում/ուղղում է՝ `places`։
 - **`migrations/0161_daily_readings.sql`** — Բազայի փոփոխություն («daily readings»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Ստեղծում է՝ `daily_readings`։
 - **`migrations/0162_popular_churches.sql`** — Բազայի փոփոխություն («popular churches»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Լցնում/ուղղում է՝ `places`։
+- **`migrations/0163_lords_prayer_title.sql`** — Բազայի փոփոխություն («lords prayer title»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Լցնում/ուղղում է՝ `library_search_documents`, `library_search_fts`, `library_materials`։
 
 ### Թեստեր (tests) · 140
 

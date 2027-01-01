@@ -1,6 +1,7 @@
 // Ամբողջ գրադարանի որոնումը հեռախոսում. վերնագրերի ցուցակին (local-search.ts) ավելանում են տեքստերը
 // (/api/search-texts, մեկ անգամ ամեն տարբերակի համար), և շարժիչը (library-find.ts) նայում է բոլորը միասին։
 import type { SearchMaterial } from "../data/search-materials";
+import { OWN_TITLES } from "../../shared/own-titles";
 import { resolveContentCategoryId, type BridgeSearchHit } from "../../shared/telegram-bridge-contract";
 import { buildLibraryFind, findInLibrary, type LibraryFind, type LibraryHit } from "./library-find";
 import { fetchKept, loadSearchIndex, searchTitles, toMaterial, type Loaded, type SearchIndex, type SearchIndexItem } from "./local-search";
@@ -24,7 +25,7 @@ export function buildLibrary(loaded: Loaded, texts: SearchTexts["texts"], today 
   const find = buildLibraryFind(items.map(([id, , title, categoryId, number, date]) => {
     const section = categories[categoryId]?.[0] ?? "";
     const kind = resolveContentCategoryId(categoryId, section);
-    const names = kind === "category_psalms" && number ? [`Սաղմոս ${number}`] : kind === "category_daily_readings" && date?.slice(0, 10) === today ? ["Այսօրվա ընթերցում"] : [];
+    const names = kind === "category_psalms" && number ? [`Սաղմոս ${number}`] : kind === "category_daily_readings" && date?.slice(0, 10) === today ? ["Այսօրվա ընթերցում"] : OWN_TITLES[id]?.names ?? [];
     return { id, title, names, section, body: bodies.get(id) ?? "", boost: kind === "category_daily_readings" ? DAILY_BOOST : 1 };
   }));
   return { version: loaded.version, loaded, find, items: new Map(items.map((item) => [item[0], item])), texts: bodies };
