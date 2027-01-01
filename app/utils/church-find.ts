@@ -35,7 +35,7 @@ export function findInChurch(index: FindIndex, query: string): FindResult {
   let main = terms.filter((item) => !item.stop);
   // Միայն ընդհանուր բառեր («Ի՞նչ անել»)՝ դրանք էլ դառնում են հիմնական, որ արդյունք լինի։
   if (!main.length) { for (const item of terms) item.stop = false; main = terms; }
-  if (!main.length) return { hits: [], intent: null };
+  if (!main.length) return { terms: 0, hits: [], intent: null };
   const cache = new Map<string, number[]>();
   const qualities = (item: Token) => {
     const key = `${item.norm}|${item.coarse}`;
@@ -106,7 +106,7 @@ export function findInChurch(index: FindIndex, query: string): FindResult {
   const feast = matchFeast(index, main);
   if (feast) intent = { type: "feast", feast };
   else if (list[0]?.doc.kind === "situation") intent = { type: "situation", hit: list.shift()! };
-  return { hits: list, intent };
+  return { terms: main.length, hits: list, intent };
 }
 
 // Տոնի անվան ընդհանուր բառերը (չեն հաշվվում «հիմնական մասի» մեջ)
@@ -135,4 +135,4 @@ function matchFeast(index: FindIndex, main: Term[]): FindFeast | null {
 }
 
 // Ինչ է անում այս ֆայլը. Կարգերի որոնումը (findInChurch). կանչում են որոնման պատուհանի հուկերը (church/search-hooks.ts),
-// /api/church-search-ը և church-suggest.ts-ը։
+// components/search/use-site-find.ts-ը և church-suggest.ts-ը։

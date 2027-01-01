@@ -33,8 +33,7 @@ import { markAppHydrated, prefetchPersonal, setPersonalContext } from "./utils/p
 import { isLibraryPath } from "./utils/material-path";
 import {applyThemePreference, readStoredThemePreference} from "./utils/theme";
 import {InstallPrompt} from "./components/install-prompt";
-import { NavigationProgress } from "./components/navigation-progress";
-import { OfflineBar } from "./components/offline-bar";
+import { SiteExtras } from "./components/site-extras";
 import { ChurchNudge } from "./components/church-nudge";
 
 import { PrivateChatPresence } from "./components/private-chat-presence";
@@ -504,8 +503,7 @@ export default function App({ loaderData }: Route.ComponentProps) {
     <ClientErrorReporter />
     {!quiet && <InstallPrompt />}
     <ReminderError />
-    <NavigationProgress />
-    <OfflineBar />
+    <SiteExtras />
     <AudioDockBar />
     {!quiet && <ChurchNudge />}
     <PlaceTracker />

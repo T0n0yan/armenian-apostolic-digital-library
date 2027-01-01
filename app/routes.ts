@@ -37,7 +37,6 @@ export default [
   route("api/psalm-timings", "routes/psalm-timings.ts"),
   route("api/psalm-audio/:number", "routes/psalm-audio-api.ts"),
   route("api/material-layout", "routes/material-layout-api.ts"),
-  route("api/church-search", "routes/church-search-api.ts"),
   route("api/church-v3-topic", "routes/church-v3-topic.ts"),
   route("api/church-index", "routes/church-index-api.ts"),
   route("api/saved-verses", "routes/saved-verses.ts"),
