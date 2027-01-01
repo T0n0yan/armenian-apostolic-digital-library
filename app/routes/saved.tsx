@@ -2,6 +2,7 @@ import { env } from "cloudflare:workers";
 import { BookOpenCheck, Bookmark, ChevronDown, Highlighter, Search } from "lucide-react";
 import { memo, useCallback, useEffect, useMemo } from "react";
 import { Link, useSearchParams, type ShouldRevalidateFunctionArgs } from "react-router";
+import { SearchLink } from "../components/search/search-link";
 
 import type { Route } from "./+types/saved";
 import {
@@ -305,9 +306,9 @@ export default function Saved({ loaderData }: Route.ComponentProps) {
           {loaderData.total === 0 && !loaderData.query ? (
             <EmptyState icon={<Bookmark aria-hidden="true" size={28} strokeWidth={1.6} />} title="Դեռ ոչինչ չես պահել">
               <p>Նյութի կողքի նշանը սեղմիր, և այն կհայտնվի այստեղ։</p>
-              <Link className="mt-[7px] inline-flex items-center gap-1.5 rounded-control border border-[rgb(217_181_111/24%)] bg-[rgb(217_181_111/8%)] px-3 py-[9px] text-[0.75rem] font-[720] text-gold-bright no-underline" to="/search">
+              <SearchLink className="mt-[7px] inline-flex items-center gap-1.5 rounded-control border border-[rgb(217_181_111/24%)] bg-[rgb(217_181_111/8%)] px-3 py-[9px] text-[0.75rem] font-[720] text-gold-bright no-underline">
                 <Search aria-hidden="true" size={17} /> Գտնել նյութ
-              </Link>
+              </SearchLink>
             </EmptyState>
           ) : loaderData.groups.length === 0 ? (
             <div className="grid grid-cols-[44px_minmax(0,1fr)] items-center gap-x-[13px] gap-y-[11px] paper-panel p-4 text-muted [&>a]:col-start-2 [&>a]:w-fit [&>a]:text-[0.75rem] [&>a]:font-[740] [&>a]:text-gold-bright [&>a]:no-underline [&_h2]:m-0 [&_h2]:text-[0.9375rem] [&_h2]:leading-[1.45] [&_h2]:text-ink [&_p]:m-0 [&_p]:text-[0.75rem] [&_p]:leading-[1.5]">

@@ -17,13 +17,13 @@ export function useSearchSubmit(allowPsalmNumber: boolean | ((form: HTMLFormElem
   return { validateSubmit, formRef, clearError, submitImmediately, error };
 }
 
-export function useSyncedQueryInput(query: string, asked = "") {
+export function useSyncedQueryInput(query: string) {
   const inputRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
     const input = inputRef.current;
-    // Ուղղված որոնումը («saxmos» → «սաղմոս») փոխում է նաև գրածը, նույնիսկ եթե դաշտը ակտիվ է։
-    const corrected = Boolean(asked) && input?.value.trim() === asked;
-    if (input && (corrected || document.activeElement !== input) && input.value !== query) input.value = query;
-  }, [query, asked]);
+    if (input && document.activeElement !== input && input.value !== query) input.value = query;
+  }, [query]);
   return inputRef;
 }
+
+// Ինչ է անում այս ֆայլը. բաժնի որոնման ձևի ստուգումն ու ուղարկումը. կանչում է components/section-header.tsx-ը։

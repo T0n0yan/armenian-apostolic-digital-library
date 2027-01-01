@@ -4,6 +4,7 @@ import { env } from "cloudflare:workers";
 import { ChevronDown, ChevronRight, ChevronUp, LoaderCircle, Search, X } from "lucide-react";
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { Link, redirect, useNavigation } from "react-router";
+import { SearchLink } from "../components/search/search-link";
 import { useReturnAnchor } from "../hooks/use-return-anchor";
 
 import type { Route } from "./+types/category";
@@ -605,7 +606,7 @@ export default function Category({ loaderData }: Route.ComponentProps) {
             ) : (
               <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 px-1 py-1 text-[0.8125rem]">
                 <span className="text-ink">«{found?.query}» այս բաժնում չկա</span>
-                <Link className="font-semibold text-gold-bright no-underline hover:underline" to={`/search?q=${encodeURIComponent(found?.query ?? "")}`}>Որոնել ամբողջ կայքում</Link>
+                <SearchLink className="font-semibold text-gold-bright no-underline hover:underline" query={found?.query}>Որոնել ամբողջ կայքում</SearchLink>
               </span>
             )}
             {!finding && count > 1 ? (
@@ -641,12 +642,12 @@ export default function Category({ loaderData }: Route.ComponentProps) {
             >
               <p>Այս բաժնում չգտնվեց։ Որոնե՞լ ամբողջ կայքում։</p>
               <span className="mt-[9px] flex flex-wrap gap-2">
-                <Link
+                <SearchLink
                   className="inline-flex min-h-10 items-center gap-1.5 rounded-control bg-[linear-gradient(135deg,#e2c27e,#b07d2e)] px-4 text-[0.7812rem] font-bold text-[#2a1708] no-underline"
-                  to={`/search?q=${encodeURIComponent(loaderData.query)}`}
+                  query={loaderData.query}
                 >
                   Որոնել ամբողջ կայքում
-                </Link>
+                </SearchLink>
                 <Link
                   className="inline-flex min-h-10 items-center rounded-control border border-edge px-4 text-[0.7812rem] font-bold text-gold-bright no-underline"
                   to={sectionPath(category)}

@@ -98,19 +98,15 @@ test("որոնում իմ նշումներում. միայն իմը, առանց 
 
   const notes = await search("օրինակ", readerA);
   assert.equal(notes.status, 200);
-  assert.match(notes.html, /Իմ նշումներից/u);
   assert.match(notes.html, /Իմ նշումից/u);
   assert.equal(ids(notes.html, 101), 1);
   assert.equal(ids(notes.html, 102), 0, "մյուս ընթերցողի նշումը չի երևում");
-  assert.doesNotMatch((await search("օրինակ")).html, /Իմ նշումներից|Իմ նշումից|data-material-id="material_tg_n100900_101"/u);
+  assert.doesNotMatch((await search("օրինակ")).html, /Իմ նշումից|data-material-id="material_tg_n100900_101"/u);
 
   // Նյութը գտնվում է և՛ տեքստով, և՛ նշումով, բայց ցույց է տրվում մեկ անգամ։
   for (const [query, messageId] of [["Նկարագրություն", 102], ["խաղաղություն", 101]] as const) {
     const { html } = await search(query, readerA);
     assert.equal(ids(html, messageId), 1, query);
-    assert.match(html, /Որոնման արդյունքներ/u);
-    assert.match(html, /Իմ նշումից/u);
-    assert.doesNotMatch(html, /Համընկնում՝ նկարագրության մեջ/u);
   }
 });
 

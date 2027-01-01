@@ -1,6 +1,7 @@
 import { Search, X } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
+import { SearchLink } from "../components/search/search-link";
 import { ExpandingSearch } from "../components/page-layout";
 import { useFindBox, type Find, type FindBox, type FindPlace } from "./use-find";
 import "./find.css";
@@ -18,7 +19,7 @@ export function FindForm({ box }: { box: FindBox }) {
 
 /** Արդյունքները և ելքը դեպի ամբողջ կայքի որոնումը։ */
 export function FindList({ box: { query, list, close } }: { box: FindBox }) {
-  return <>{list}{query.trim() ? <Link className="v3-link-row" to={`/search?q=${encodeURIComponent(query.trim())}`} onClick={() => close()}>Փնտրել ամբողջ կայքում →</Link> : null}</>;
+  return <>{list}{query.trim() ? <SearchLink className="v3-link-row" query={query.trim()} onClick={() => close()}>Փնտրել ամբողջ կայքում →</SearchLink> : null}</>;
 }
 
 export const FindShade = ({ close }: { close: () => void }) => <button type="button" className="v3-find-shade" aria-label="Փակել որոնումը" tabIndex={-1} onClick={() => close()} />;

@@ -27,7 +27,7 @@ export type SearchIndexItem = [string, string, string, string, number | null, st
 export type SearchIndex = { version: string; categories: Record<string, [string, string]>; items: SearchIndexItem[] };
 
 type Prepared = { item: SearchIndexItem; fields: StoredSearchField[]; messageId: number };
-type Loaded = { version: string; index: SearchIndex; prepared: Prepared[] };
+export type Loaded = { version: string; index: SearchIndex; prepared: Prepared[] };
 
 const CACHE_NAME = "search-index";
 let loaded: Loaded | null = null;
@@ -37,8 +37,8 @@ function indexUrl(version: string) {
   return `/api/search-index?v=${encodeURIComponent(version)}`;
 }
 
-async function fetchIndex(version: string): Promise<SearchIndex | null> {
-  const url = indexUrl(version);
+/** Տարբերակով հասցեի JSON-ը՝ հեռախոսի պահոցից կամ մեկ անգամ ցանցից. նույն ֆայլի հին տարբերակները ջնջվում են։ */
+export async function fetchKept<T>(url: string): Promise<T | null> {
   // Kept in the phone's storage, so it survives closing the app; older versions are removed.
   const storage = typeof caches === "undefined" ? null : await caches.open(CACHE_NAME).catch(() => null);
   const kept = await storage?.match(url).catch(() => undefined);
@@ -47,10 +47,10 @@ async function fetchIndex(version: string): Promise<SearchIndex | null> {
   if (!kept && storage && !response.redirected && !response.headers.get("Cache-Control")?.includes("no-store")) {
     await storage.put(url, response.clone()).catch(() => undefined);
     for (const request of await storage.keys().catch(() => [] as Request[])) {
-      if (!request.url.endsWith(url)) await storage.delete(request).catch(() => false);
+      if (new URL(request.url).pathname === url.split("?")[0] && !request.url.endsWith(url)) await storage.delete(request).catch(() => false);
     }
   }
-  return await response.json().catch(() => null) as SearchIndex | null;
+  return await response.json().catch(() => null) as T | null;
 }
 
 function prepare(index: SearchIndex): Prepared[] {
@@ -70,7 +70,7 @@ export function loadSearchIndex(version = contentVersionNow()): Promise<Loaded |
   if (!version) return Promise.resolve(null);
   if (loaded?.version === version) return Promise.resolve(loaded);
   if (loading?.version === version) return loading.promise;
-  const promise = fetchIndex(version).then((index) => {
+  const promise = fetchKept<SearchIndex>(indexUrl(version)).then((index) => {
     if (!index?.items) return null;
     loaded = { version, index, prepared: prepare(index) };
     return loaded;
@@ -102,7 +102,7 @@ function withLatinReadings(parsed: ParsedTelegramSearchQuery): ParsedTelegramSea
   return { ...parsed, aliases: [...readings].slice(0, 16) };
 }
 
-function toMaterial(index: SearchIndex, item: SearchIndexItem, scoreCategory: SearchMaterial["scoreCategory"]): SearchMaterial {
+export function toMaterial(index: SearchIndex, item: SearchIndexItem, scoreCategory: SearchMaterial["scoreCategory"]): SearchMaterial {
   const [id, , title, categoryId, number, date, contentType, thumbnail, mediaCount] = item;
   const [categoryName, categorySlug] = index.categories[categoryId] ?? ["", ""];
   return {
@@ -144,3 +144,5 @@ export function searchTitles(index: Loaded, query: string, categoryId = ""): Sea
     (right.entry.item[5] ?? "").localeCompare(left.entry.item[5] ?? ""),
   ).slice(0, MAX_RESULTS).map(({ entry, match }) => toMaterial(index.index, entry.item, match.scoreCategory));
 }
+
+// Ինչ է անում այս ֆայլը. վերնագրերի ցուցակի բեռնումը և որոնումը հեռախոսում. կանչում են library-search.ts-ը և search-suggestions.tsx-ը։

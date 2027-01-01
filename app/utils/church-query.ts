@@ -58,7 +58,8 @@ export function churchQuery(query: string) {
   }
   const out: Array<{ word: string; armenian: boolean }> = [];
   for (const word of text.trim().split(" ").filter(Boolean)) {
-    if (ARMENIAN.test(word)) { out.push({ word, armenian: true }); continue; }
+    // Թիվը («псалом 50») թարգմանելիս չի կորչում
+    if (ARMENIAN.test(word) || /^\p{N}+$/u.test(word)) { out.push({ word, armenian: true }); continue; }
     if (FOREIGN_STOP.has(word)) continue;
     const foreign = foreignWord(word);
     if (foreign) { out.push({ word: foreign, armenian: true }); translated = true; continue; }

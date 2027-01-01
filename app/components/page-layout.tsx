@@ -99,18 +99,10 @@ export function PageTitle({title, ornate = false}: { title: ReactNode; ornate?: 
 
 const headerSearchClass = "grid size-9 shrink-0 cursor-pointer place-items-center rounded-full border border-edge bg-subtle text-gold-bright no-underline transition-colors hover:text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[rgb(217_181_111/42%)]";
 
-export function HeaderSearchLink({onSearch}: { onSearch?: () => void }) {
-    if (onSearch) return (<span className="ml-auto flex items-center gap-2"><button type="button" className={headerSearchClass} onClick={onSearch} aria-label="Որոնում" title="Որոնում">
+function HeaderSearchButton({onSearch}: { onSearch?: () => void }) {
+    return (<button type="button" className={`ml-auto ${headerSearchClass}`} onClick={onSearch} aria-label="Որոնում" title="Որոնում">
         <Search aria-hidden="true" size={17} strokeWidth={2}/>
-    </button></span>);
-    return (<span className="ml-auto flex items-center gap-2"><Link
-        className="grid size-9 shrink-0 place-items-center rounded-full border border-edge bg-subtle text-gold-bright no-underline transition-colors hover:text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[rgb(217_181_111/42%)]"
-        to="/search"
-        aria-label="Որոնում"
-        title="Որոնում"
-    >
-        <Search aria-hidden="true" size={17} strokeWidth={2}/>
-    </Link></span>);
+    </button>);
 }
 
 /** Long titles (whole questions, feast names) get a calmer size instead of filling the screen. */
@@ -182,7 +174,7 @@ function HeaderBar({action, backLabel, backTo, children, description, eyebrow, h
             </BackLink>) : null}
             {showSearch && !home ? (search
                 ? <ExpandingSearch open={search.open} onOpen={search.onOpen} label={search.label}>{search.field}</ExpandingSearch>
-                : <HeaderSearchLink onSearch={onSearch}/>) : null}
+                : <HeaderSearchButton onSearch={onSearch}/>) : null}
             {action ? <div className={`absolute top-1/2 z-20 -translate-y-1/2 ${showSearch && !home ? "right-12" : "right-0"}`}>{action}</div> : null}
         </div>) : null}
 

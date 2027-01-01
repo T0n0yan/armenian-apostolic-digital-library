@@ -1,8 +1,7 @@
-import { searchValidation } from "../utils/search-validation";
 import {env} from "cloudflare:workers";
-import { ArrowRight, ChevronRight, LoaderCircle, Search } from "lucide-react";
-import {memo, useRef, useState} from "react";
-import {Form, Link, useNavigate, useNavigation} from "react-router";
+import { ChevronRight, LoaderCircle, Search } from "lucide-react";
+import {memo} from "react";
+import {Link, useNavigation} from "react-router";
 
 import type {Route} from "./+types/home";
 import {CategoryIcon} from "../components/category-icon";
@@ -14,7 +13,7 @@ import {HomeTitle} from "../components/home-title";
 import {NewBadge} from "../components/new-badge";
 import {FeastCard} from "../components/feast-card";
 import {LiturgyTodayCard} from "../components/liturgy-today-card";
-import {SearchSuggestions} from "../components/search-suggestions";
+import {SearchLink} from "../components/search/search-link";
 import type {CategorySummary} from "../data/categories.server";
 import {listActiveCategories} from "../data/categories.server";
 import {isPendingNavigation} from "../../shared/navigation-state";
@@ -118,28 +117,12 @@ const CategoryGrid = memo(function CategoryGrid({categories}: { categories: Cate
     </ol>);
 });
 
-/** The home search box: suggestions as you type, results with the search button or Enter. */
+/** Որոնման դաշտի տեսքով կոճակ. սեղմելիս որոնումը բացվում է այս էջի վրա (components/search/search-window.tsx)։ */
 function HomeSearch() {
-    const navigate = useNavigate();
-    const inputRef = useRef<HTMLInputElement>(null);
-    const [value, setValue] = useState("");
-    const [error, setError] = useState<string | null>(null);
-    // Searching starts with the button, Enter or a suggestion (every search costs the server).
-    const go = (query: string) => {
-        const trimmed = query.trim();
-        const message = searchValidation(trimmed);
-        setError(message);
-        if (!message) navigate(`/search?q=${encodeURIComponent(trimmed)}`);
-    };
-    return (<div><Form className="hero-rise hero-rise-delay-2 relative z-30 mt-3 mb-1 flex min-h-[52px] w-full items-center gap-[10px] search-field pr-[6px] pl-[14px]" action="/search" method="get" role="search" onSubmit={(event) => { event.preventDefault(); go(value); }}>
+    return (<SearchLink className="hero-rise hero-rise-delay-2 mt-3 mb-1 search-field pr-[6px] pl-[14px] text-faint no-underline" aria-label="Որոնել ամբողջ կայքում">
         <Search aria-hidden="true" size={19} strokeWidth={1.9}/>
-        <SearchSuggestions inputRef={inputRef} onPick={go}/>
-        <input ref={inputRef} className="min-w-0 flex-1 border-0 bg-transparent text-[1rem] text-ink outline-none placeholder:text-faint" type="search" name="q" placeholder="Փնտրել աղոթք, սաղմոս, սուրբ…" aria-label="Որոնել գրադարանում" autoComplete="off" maxLength={120} enterKeyHint="search"
-            value={value} onChange={(event) => setValue(event.target.value)}/>
-        <button className="search-go" type="submit" aria-label="Որոնել">
-            <ArrowRight aria-hidden="true" size={18}/>
-        </button>
-    </Form>{error ? <p role="alert" className="mt-2 text-sm search-validation-error">{error}</p> : null}</div>);
+        <span className="truncate text-[1rem]">Փնտրել աղոթք, սաղմոս, սուրբ…</span>
+    </SearchLink>);
 }
 
 export default function Home({loaderData}: Route.ComponentProps) {

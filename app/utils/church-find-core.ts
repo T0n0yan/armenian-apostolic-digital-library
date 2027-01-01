@@ -42,6 +42,8 @@ export type FindHit = {
 };
 
 export type FindResult = {
+  /** Քանի կարևոր բառ կա հարցման մեջ (score / (TITLE * terms)՝ բացարձակ ուժ, site-find.ts)։ */
+  terms: number;
   hits: FindHit[];
   /** Վերևի քարտ. տոն կամ «Ի՞նչ անել, երբ…» իրավիճակ */
   intent: { type: "feast"; feast: FindFeast } | { type: "situation"; hit: FindHit } | null;
@@ -146,4 +148,4 @@ export function quality(item: Token, query: Term): number {
 }
 
 // Ինչ է անում այս ֆայլը. Կարգերի որոնման ինդեքսի տիպերը, բառերի ձևերը և համընկնման որակը (quality). կանչում են church-find.ts-ը,
-// church-docs.ts-ը, church-index.server.ts-ը, church-search-api.ts-ը և որոնման պատուհանը։
+// church-docs.ts-ը, church-index.server.ts-ը, site-find.ts-ը և որոնման պատուհանը։

@@ -33,14 +33,15 @@ export function installBackGuard() {
  * Լրիվ էկրանի պատուհան (օր.՝ «Կիսվել նկարով»). հեռախոսի «հետ»-ը (կոճակ կամ սահեցում) նախ փակում է այն,
  * ոչ թե էջը։ Բացվելիս պատմության մեջ ավելանում է նույն հասցեով քայլ. «հետ»-ը այն հանում է և փակում
  * պատուհանը, իսկ «Փակել» կոճակով փակելիս այդ քայլը հանվում է աննկատ։
+ * `resume`՝ պատուհանը նորից է բացվում իր իսկ քայլի վրա («հետ» արդյունքից), նոր քայլ պետք չէ։
  */
-export function useBackToClose(onClose: () => void) {
+export function useBackToClose(onClose: () => void, resume = false) {
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
   useEffect(() => {
     installBackGuard();
     const close = () => closeRef.current();
-    window.history.pushState({ ...(window.history.state ?? {}), [MARK]: true }, "");
+    if (!resume || !window.history.state?.[MARK]) window.history.pushState({ ...(window.history.state ?? {}), [MARK]: true }, "");
     openClose = close;
     return () => {
       // Փակվեց «հետ»-ով՝ քայլն արդեն հանված է։ Այլապես (կոճակ, էջի փոխում) հանում ենք մեր քայլը, եթե դեռ վերջինն է։
@@ -51,5 +52,7 @@ export function useBackToClose(onClose: () => void) {
         window.history.back();
       }
     };
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- միայն բացվելիս
 }
+
+// Ինչ է անում այս ֆայլը. հեռախոսի «հետ»-ը նախ փակում է բաց պատուհանը. կանչում են story-editor.tsx-ը և search-window.tsx-ը։
