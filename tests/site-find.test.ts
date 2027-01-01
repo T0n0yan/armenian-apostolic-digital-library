@@ -8,7 +8,7 @@ import { findInChurch } from "../app/utils/church-find";
 import { buildFindIndex, type FindFeast } from "../app/utils/church-find-core";
 import { buildLibrary, searchLibrary, type SearchTexts } from "../app/utils/library-search";
 import type { SearchIndex } from "../app/utils/local-search";
-import { CHURCH_GROUP, mergeFound, PLACES_GROUP, type FoundPlace } from "../app/utils/site-find";
+import { CHURCH_GROUP, materialRow, mergeFound, PLACES_GROUP, type FoundPlace } from "../app/utils/site-find";
 
 const read = <T>(name: string) => JSON.parse(readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8")) as T;
 const content = read<{ index: SearchIndex; texts: SearchTexts["texts"] }>("library-content.json");
@@ -45,6 +45,14 @@ test("մեկ ցուցակ. սրբավայրն իր կոճակով, նույն հ
   const fasting = find("պահք").rows.filter((row) => row.group === CHURCH_GROUP).map((row) => row.title);
   assert.equal(new Set(fasting).size, fasting.length);
   assert.deepEqual(find("բլաբլուզզ"), { best: null, rows: [], groups: [] });
+});
+
+test("սաղմոսի հղումը՝ իր համարով, նաև երբ համարը միայն ձայնագրության անվան մեջ է", () => {
+  const psalm = searchLibrary(library, "սաղմոս 50")[0];
+  const nameless = { ...psalm, numberValue: null, found: undefined, excerpt: "", preview: { ...psalm.preview, mediaTitle: "Սաղմոս 47" } };
+  const row = materialRow(nameless, 0, "սաղմոս");
+  assert.equal(row.href, "/psalms/47");
+  assert.deepEqual(row.icon, { type: "number", value: 47 });
 });
 
 // Ինչ է անում այս ֆայլը. ստուգում է ամբողջ կայքի որոնման միասնական ցուցակը (app/utils/site-find.ts) իրական տեքստերով։

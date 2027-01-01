@@ -1,6 +1,6 @@
 import type { MouseEvent } from "react";
 import { NavLink, type NavLinkProps } from "react-router";
-import { loadSearchBody, openSearch } from "./open-search";
+import { openSearch, warmSearchBody } from "./open-search";
 
 /**
  * Որոնման հղում. սեղմելիս որոնումը բացվում է նույն էջի վրա, իսկ եթե պատուհանը դեռ պատրաստ չէ (կամ բացում են
@@ -11,7 +11,7 @@ export function SearchLink({ query = "", onClick, ...props }: Omit<NavLinkProps,
     if (!(event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) && openSearch(query)) event.preventDefault();
     onClick?.(event);
   };
-  return <NavLink {...props} to={query.trim() ? `/search?q=${encodeURIComponent(query.trim())}` : "/search"} onClick={open} onPointerEnter={() => void loadSearchBody()} onTouchStart={() => void loadSearchBody()} />;
+  return <NavLink {...props} to={query.trim() ? `/search?q=${encodeURIComponent(query.trim())}` : "/search"} onClick={open} onPointerEnter={() => warmSearchBody()} onTouchStart={() => warmSearchBody()} />;
 }
 
 // Ինչ է անում այս ֆայլը. որոնում բացող հղումը. կանչում են գլխավորը, մենյուն, Կարգերը, բաժինները, պահվածները և սխալի էջը։

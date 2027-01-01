@@ -13,5 +13,6 @@ export function openSearch(query = "") {
 
 /** Արդյունքների մասը՝ նախապես, երբ մատը դիպել է որոնման կոճակին։ */
 export const loadSearchBody = () => import("./search-body");
+export const warmSearchBody = () => void loadSearchBody().catch(() => undefined);
 
 // Ինչ է անում այս ֆայլը. որոնման պատուհանը բացելու ընդհանուր տեղը. կանչում են search-link.tsx-ը և search-suggestions.tsx-ը։

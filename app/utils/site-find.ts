@@ -6,6 +6,7 @@ import { formatArmenianDate } from "./armenian-date";
 import { TITLE, type FindHit, type FindResult, type TextMark } from "./church-find-core";
 import { materialPath } from "./material-path";
 import { PLACE_KINDS, type PlaceKind } from "./places";
+import { psalmNumber } from "./psalm-number";
 
 export const CHURCH_GROUP = "Կարգեր և վարքեր";
 export const PLACES_GROUP = "Սրբավայրեր";
@@ -39,7 +40,8 @@ export type FoundPlace = { id: string; name: string; kind: PlaceKind; region: st
 /** Գրադարանի նյութը՝ հեռախոսի որոնումից կամ սերվերից (այնտեղ ուժը հայտնի չէ, հերթն է ասում)։ */
 export function materialRow(material: SearchMaterial, place: number, query: string): FindRow {
   const id = resolveContentCategoryId(material.categorySlug, material.categoryName);
-  const number = id === "category_psalms" ? material.numberValue : null;
+  // Համարը երբեմն միայն ձայնագրության անվան մեջ է («Սաղմոս 47»)
+  const number = id === "category_psalms" ? material.numberValue ?? psalmNumber(material) : null;
   const hit = material.searchHit;
   const note = material.matchReasons?.includes("personal-note") ? material.personalNote ?? "" : "";
   const titleMarks = material.titleMarks ?? [];
