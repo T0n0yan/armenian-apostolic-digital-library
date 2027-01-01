@@ -7,7 +7,8 @@ export const PLACE_MODELS: Readonly<Record<string, string>> = {
   "surb-yovhannes-ekeghetsi": "mastara",
   tegher: "tegher",
   "srbots-hreshtakapetats-ekeghetsi": "hreshtakapetats",
-  "s-vardan-ev-s-hovhannes-mkrtich": "mkrtaran",
+  // Անջատված է, մինչև տերը լավ լուսանկարներ տա մոդելի համար (2027-01-01). միացնելիս՝ նաև types.ts-ի տողը և հղման քարտերը
+  // "s-vardan-ev-s-hovhannes-mkrtich": "mkrtaran",
   "surb-grigor-lusavorich-ekeghetsi": "lusavorich",
   "surb-grigor-narekatsi-ekeghetsi-2": "narekatsi",
 };
