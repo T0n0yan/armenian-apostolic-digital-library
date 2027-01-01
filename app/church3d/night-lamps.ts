@@ -119,6 +119,14 @@ export const NIGHT_LAMPS: Readonly<Record<string, readonly LampRow[]>> = {
     { a: Array.from({ length: 13 }, (_, i) => 123.75 + i * 22.5), z: 14.4, from: 9, high: 7, power: 2.2, off: 0.5 },
     { a: [90], u: [-1, 1], y: 8.6, z: 14.8, from: 0, high: 3, power: 1.5, open: true }, // զանգերի մոտ
   ],
+  mkrtaran: [
+    { a: [0], u: [-6.7, 0, 6.7], high: 5.5, power: 1.9, off: 0.8 },
+    { a: [0], u: [-4.6, 4.6], x: 14.2, from: 0, high: 4.5, power: 1.7, open: true }, // սրահի մեջ
+    { a: [45, 135, 315], u: [-4, 0, 4], high: 6, power: 1.7 },
+    { a: [225], u: [-1.6, 1.6], high: 9, power: 1.8 },
+    { a: AROUND, z: 9.6, from: 8, high: 3, power: 2, off: 0.6 },
+    inside(0, 0, 15.8, 0.7, 3, 2),
+  ],
 };
 
 // Ինչ է անում այս ֆայլը. ամեն եկեղեցու գիշերային լամպերի ցանկը. կարդում է night.ts-ը։
