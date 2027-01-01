@@ -8,6 +8,8 @@ export default [
   route("api/content-version", "routes/content-version.ts"),
   route("api/offline-changes", "routes/offline-changes.ts"),
   route("api/search-index", "routes/search-index.ts"),
+  route("api/search-texts", "routes/search-texts.ts"),
+  route("api/search-notes", "routes/search-notes.ts"),
   route("saved", "routes/saved.tsx"),
   route("notes", "routes/notes.tsx"),
   route("privacy", "routes/privacy.tsx"),

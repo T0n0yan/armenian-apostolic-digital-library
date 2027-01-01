@@ -14,19 +14,19 @@ const FRESH_MS = 2 * 60_000;
 
 type Remembered = { query: string; path: string; at: number };
 
-/** While a search shows results, a tap on a result link remembers the words for that page. */
-export function useRememberFind(query: string) {
+/** While a search shows results, a tap on a result link remembers the words for that page (`found`՝ ըստ հասցեի գտնված բառը)։ */
+export function useRememberFind(query: string, found?: ReadonlyMap<string, string>) {
   useEffect(() => {
     const words = query.trim();
     if (!words) return;
     const onClick = (event: MouseEvent) => {
       const link = (event.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
       if (!link || link.origin !== window.location.origin || link.closest("nav, header")) return;
-      try { sessionStorage.setItem(KEY, JSON.stringify({ query: words, path: link.pathname, at: Date.now() } satisfies Remembered)); } catch { /* private mode */ }
+      try { sessionStorage.setItem(KEY, JSON.stringify({ query: found?.get(link.pathname) || words, path: link.pathname, at: Date.now() } satisfies Remembered)); } catch { /* private mode */ }
     };
     document.addEventListener("click", onClick, true);
     return () => document.removeEventListener("click", onClick, true);
-  }, [query]);
+  }, [query, found]);
 }
 
 /** Մի կոնկրետ հղման համար (օր.՝ եկեղեցու որոնման արդյունք). `words`-ը այն է, ինչ վառել բացված էջում։ */
@@ -114,3 +114,5 @@ function flash(path: string, selector: string): (() => void) | undefined {
     return () => { timers.forEach(window.clearTimeout); names.forEach((name) => highlights.delete(name)); };
   }
 }
+
+// Ինչ է անում այս ֆայլը. որոնումից բացված էջում վառում է փնտրված բառը և ոլորում այնտեղ. կանչում են /search-ը, Կարգերի որոնումը և նյութի էջերը։

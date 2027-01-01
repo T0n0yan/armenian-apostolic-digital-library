@@ -24,6 +24,8 @@ export type SearchMaterial = {
   scoreCategory?: BridgeSearchScoreCategory | "personal-note";
   matchedMessageId?: number;
   searchHit?: BridgeSearchHit;
+  /** Ինչ բառ է գտնվել տեքստում. բացված էջում վառվում է հենց դա (useRememberFind)։ */
+  found?: { path: string; words: string };
 };
 
 export type SearchMaterialPage = {
@@ -35,3 +37,5 @@ export type SearchMaterialPage = {
 
 import type { BridgeContentType, BridgeSearchHit, BridgeSearchMatchReason, BridgeSearchScoreCategory } from "../../shared/telegram-bridge-contract";
 import type { MaterialCardPreview } from "./materials.server";
+
+// Ինչ է անում այս ֆայլը. որոնման զտիչների և արդյունքի տիպերը (SearchFilters, SearchMaterial)։ Կանչում են /search էջը, նրա API-ները և հեռախոսի որոնումը։
