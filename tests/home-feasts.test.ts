@@ -5,7 +5,7 @@ import test from "node:test";
 import { runInNewContext } from "node:vm";
 
 import { BOOT_SCRIPT } from "../app/utils/boot-script";
-import { HOME_FEASTS, homeFeastNow } from "../app/utils/home-feasts";
+import { FEAST_LITURGY_TO, feastLiturgyOn, HOME_FEASTS, homeFeastNow } from "../app/utils/home-feasts";
 
 const at = (iso: string) => Date.parse(`${iso}+04:00`);
 
@@ -37,6 +37,13 @@ test("every feast has its image and its own line in the CSS", () => {
     assert.ok(existsSync(resolve(`public${feast.image.src}`)), feast.image.src);
     assert.ok(css.includes(`:root[data-feast="${feast.id}"] .feast-card[data-id="${feast.id}"]`), feast.id);
   }
+});
+
+test("the liturgy line leaves the card at 14:00, the same in the boot script", () => {
+  assert.equal(feastLiturgyOn(new Date(2027, 0, 1, 0, 0)), true);
+  assert.equal(feastLiturgyOn(new Date(2027, 0, 1, 13, 59)), true);
+  assert.equal(feastLiturgyOn(new Date(2027, 0, 1, 14, 0)), false);
+  assert.ok(BOOT_SCRIPT.includes(`"data-feast-liturgy", hour < ${FEAST_LITURGY_TO}`));
 });
 
 // Ինչ է անում այս ֆայլը. ստուգում է գլխավոր էջի տոնական քարտի օրերը, ժամերը և նկարը (utils/home-feasts.ts, boot-script.ts)։
