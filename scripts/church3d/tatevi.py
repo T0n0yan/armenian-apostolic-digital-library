@@ -7,12 +7,13 @@ from church_kit import Church, n, rad, rect
 from folded_roof import folded
 from ornaments import circle, frame, loop, box2, relief_cross, rosette
 from tatevi_parts import belltower, gallery, gavazan, grigor
+from tatevi_tomb import niche_tops, tomb, yard
 
 X, WEST, EAST = 7.2, -11.0, 12.6  # եկեղեցու կես լայնությունը և երկու ծայրը
 ARM, SIDE, EAVE, RISE = 4.1, 8.9, 11.3, 3.7
 EXTRA = {
-    "aged_drum": None, "aged_tower": None, "aged_low": None, "relief": (0.78, 0.72, 0.65), "braid": (0.68, 0.61, 0.55), "lattice": (0.70, 0.63, 0.56),
-    "stone_plate": (0.55, 0.49, 0.44), "rib": (0.56, 0.49, 0.42), "wood": (0.33, 0.20, 0.12), "panel": (0.42, 0.26, 0.15),
+    "aged_drum": None, "aged_tower": None, "aged_low": None, "relief": (0.78, 0.72, 0.65), "braid": (0.86, 0.78, 0.70), "lattice": (0.70, 0.63, 0.56),
+    "stone_plate": (0.62, 0.55, 0.49), "rib": (0.56, 0.49, 0.42), "wood": (0.33, 0.20, 0.12), "panel": (0.42, 0.26, 0.15),
     "lichen": (0.62, 0.53, 0.43), "base": (0.56, 0.51, 0.46), "cross": (0.20, 0.17, 0.15),
 }
 
@@ -23,8 +24,8 @@ def body(c):
     c.box("walls", 0, mid, 2 * X, long, 0, SIDE)
     c.box("walls", 0, mid, 2 * ARM, long, 5, EAVE)
     c.box("walls", 0, 0, 2 * X + 0.3, 2 * ARM, 0, EAVE)
-    pitched(c, ARM, EAVE, RISE, WEST, EAST, over=0.25, out=0.16, thick=0.24, edge="trim", ribs=0.85)
-    pitched(c, ARM, EAVE + 0.04, RISE, -X - 0.15, X + 0.15, "x", over=0.25, out=0.2, thick=0.24, edge="trim", ribs=0.85)
+    pitched(c, ARM, EAVE, RISE, WEST, EAST, over=0.25, out=0.16, thick=0.24, edge="trim", ribs=1.2)
+    pitched(c, ARM, EAVE + 0.04, RISE, -X - 0.15, X + 0.15, "x", over=0.25, out=0.2, thick=0.24, edge="trim", ribs=1.2)
     for s in (-1, 1):
         for start, end in ((WEST, -ARM), (ARM, EAST)):
             along(c, "walls", order([(s * (ARM - 0.1), 6), (s * X, 6), (s * X, SIDE), (s * (ARM - 0.1), 10.4)]), start, end)
@@ -46,7 +47,7 @@ def dome(c):
         if i % 2 == 0:
             c.window(*at[:2], 15.9, a, 0.34, 1.25, False, "aged_drum")
             hood(c, *at[:2], 16.98, a, 0.34, 0.05, 0.1, 0.07, "relief")
-            loop(c, "relief", circle(0.24, 0, 18.35), circle(0.15, 0, 18.35), at, a, 0.07)
+            loop(c, "relief", circle(0.24, 0, 18.35, 8), circle(0.15, 0, 18.35, 8), at, a, 0.07)
         else:
             frame(c, "relief", box2(-0.22, 18.1, 0.22, 18.6), 0.07, at, a, 0.07)
     folded(c, 0, 0, top, r + 0.45, 6.2, 16, drop=0.55)
@@ -91,6 +92,9 @@ def tatevi():
     gallery(c, X)
     grigor(c, X)
     gavazan(c, 15.5, -7.5)
+    tomb(c, X)
+    niche_tops(c, EAST)
+    yard(c)
     return c
 
 # Ինչ է անում այս ֆայլը. կառուցում է Տաթևի վանքի գլխավոր եկեղեցու մոդելը. կանչում է churches.py-ը։

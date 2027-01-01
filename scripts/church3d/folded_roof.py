@@ -31,6 +31,6 @@ def khachkar(c, x, y, z, w, h, a, part="braid", plate="stone_plate", relief="rel
     front(c, relief, [(px, h - 0.2 * w - tall + pz) for px, pz in khachkar_cross(tall)], *at, a, 0.18)
     k = h - 0.2 * w - tall - 0.14 * w
     if k > 0.2:
-        loop(c, relief, circle(0.15 * w, 0, k, 12), circle(0.08 * w, 0, k, 12), at, a, 0.18)
+        loop(c, relief, circle(0.15 * w, 0, k, 8), circle(0.08 * w, 0, k, 8), at, a, 0.18)
 
 # Ինչ է անում այս ֆայլը. ծալքավոր վեղար և խաչքար. կանչում են tatevi.py-ը և geghard.py-ը։

@@ -19,7 +19,7 @@ def belltower(c, west, half=4.1, long=6.6, top=10.2):
         at, spring, edge = (px, py, 0), 5.3, half if a == -90 else long / 2
         c.cuts[T].append(c._slot(px, py, 0.36, a, w, spring + w / 2 - 0.36, 1.6))
         for k in range(3):  # իրար մեջ նստած երեք կամար
-            band(c, (R, "lattice", R)[k], px, py, spring, a, w + 0.02 + 0.5 * k, 0.26, 0.08 + 0.07 * k, 15)
+            band(c, (R, "lattice", R)[k], px, py, spring, a, w + 0.02 + 0.5 * k, 0.26, 0.08 + 0.07 * k, 20)
         for s in (-1, 1):
             for k in range(3):
                 u = s * (w / 2 + 0.14 + 0.25 * k)
@@ -31,8 +31,8 @@ def belltower(c, west, half=4.1, long=6.6, top=10.2):
                 u = s * (edge - 0.1 - 0.24 * k)
                 bar(c, R, u - 0.08, 0.35, u + 0.08, top - 1.0, at, a, 0.18 - 0.05 * k)
         rosette(c, R, 0.32, 0, spring + w / 2 + 1.35, at, a, 0.09)
-        for i, u in enumerate(spread(-edge + 0.2, edge - 0.2, 0.44)):  # շթաքարե քիվի կամարիկները
-            front(c, R, [(u - 0.16, top - 0.42), (u + 0.16, top - 0.42), (u + 0.1, top - 0.72), (u, top - 0.86), (u - 0.1, top - 0.72)], *at, a, 0.2)
+        for i, u in enumerate(spread(-edge + 0.2, edge - 0.2, 0.66)):  # շթաքարե քիվի կամարիկները
+            front(c, R, [(u - 0.2, top - 0.42), (u + 0.2, top - 0.42), (u + 0.1, top - 0.76), (u - 0.1, top - 0.76)], *at, a, 0.2)
         bar(c, R, -edge - 0.05, top - 1.04, edge + 0.05, top - 0.88, at, a, 0.12)
     c.box("trim", 0, y, 2 * half + 0.56, long + 0.5, top - 0.44, top - 0.08)
     c.box("trim", 0, y, 2 * half + 0.8, long + 0.7, top - 0.12, top + 0.14)
@@ -55,7 +55,7 @@ def door(c, west):
 def gallery(c, x):
     """Հարավային պատի տակ՝ չորս կամարով սրահը, մեջը՝ խաչքարեր։"""
     start, step = -9.6, 2.5
-    c.box("aged_low", x + 0.85, start + 2 * step, 2.0, 4 * step + 0.7, 0, 4.1)
+    c.box("aged_low", x + 0.85, start + 2 * step, 2.0, 4 * step + 0.7, -0.5, 4.1)
     c.box("trim", x + 0.9, start + 2 * step, 2.1, 4 * step + 0.9, 4.0, 4.22)
     face = x + 1.85
     for i in range(4):
@@ -71,10 +71,10 @@ def gallery(c, x):
 def grigor(c, x):
     """Սուրբ Գրիգորը՝ հարավային պատին կից երկթեք տանիքով եկեղեցին։"""
     mid, long, half = 7.6, 9.6, 3.1
-    c.box("aged_low", x + half - 0.05, mid, 2 * half + 0.1, long, 0, 6.3)
+    c.box("aged_low", x + half - 0.05, mid, 2 * half + 0.1, long, -0.5, 6.3)
     pitched(c, half, 6.3, 2.5, mid - long / 2, mid + long / 2, mid=x + half, over=0.2, out=0.14, thick=0.2, edge="trim", wall="aged_low", ribs=0.8)
     west, a = mid - long / 2, -90
-    c.door(x + half, west, a, 1.05, 2.3, 0, "aged_low")
+    c.door(x + 4.45, west, a, 1.05, 2.3, 0, "aged_low")
     relief_cross(c, R, 0, 4.4, 1.7, (x + half, west, 0), a, 0.09)
     c.window(x + half, mid + long / 2, 3.2, 90, 0.4, 1.3, True, "aged_low")
     for y in (mid - 2.4, mid + 2.4):
@@ -84,7 +84,7 @@ def grigor(c, x):
 
 def gavazan(c, x, y):
     """Գավազան սյունը՝ ութանիստ, գագաթին բացվածքներով խաչքար։"""
-    c.drum("base", 2.5, 8, -0.1, 0.55, x, y)
+    c.drum("base", 2.5, 8, -0.5, 0.55, x, y)
     c.drum("trim", 2.66, 8, 0.5, 0.74, x, y)
     c.drum("base", 1.5, 8, 0.7, 1.15, x, y)
     c.drum("aged_low", 0.62, 8, 1.1, 7.6, x, y)

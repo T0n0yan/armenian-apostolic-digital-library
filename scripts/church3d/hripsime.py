@@ -4,6 +4,7 @@ import math
 
 from church_details import along, front, hood, khachkar_cross, pitched
 from church_kit import Church, n, p3, rad, rect
+from vagharshapat_stones import hripsime_stones
 
 W, L = 17.7, 22.8  # հարավից հյուսիս, արևմուտքից արևելք
 X, Y = W / 2, L / 2
@@ -127,6 +128,7 @@ def hripsime():
     c.colors.update(base=(0.62, 0.49, 0.39), cross=(0.60, 0.55, 0.48))
     for build in (body, sides, dome, belfry):
         build(c)
+    hripsime_stones(c, Y, GROUND)
     return c
 
 # Ինչ է անում այս ֆայլը. Սուրբ Հռիփսիմեի դրսի ձևը. կառուցում է churches.py-ը։

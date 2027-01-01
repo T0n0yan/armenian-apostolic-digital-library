@@ -1,8 +1,8 @@
 ## Ֆայլերի ցուցակ
 
-Կայքի բոլոր 1463 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
+Կայքի բոլոր 1471 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
 
-> Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 601։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
+> Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 608։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
 
 ### Արմատ. կարգավորումներ · 16
 
@@ -248,7 +248,7 @@
 - **`app/data/telegram-bot-replies/group-welcome.server.ts`** — Գլխավոր խմբի ողջույնի տեքստը և հրապարակումը։ Օգտագործում են (1)՝ `data/telegram-bot-replies.server.ts`. Աղյուսակներ՝ `site_settings`։
 - **`app/data/telegram-bot-replies/telegram.server.ts`** — Բոտի կարգավորումները, Telegram-ին դիմելը, webhook-ի գաղտնի բանալին։ Օգտագործում են (8)՝ `data/clergy-questions-notify.server.ts`, `data/daily-readings.server.ts`, `data/registered-notify.server.ts`, `data/telegram-bot-replies.server.ts` և ևս 4։
 - **`app/data/telegram-bot-replies/webhook.server.ts`** — Բոտը կայքին միացնելը (webhook, հրամաններ) և բոտի վիճակը։ Օգտագործում են (1)՝ `data/telegram-bot-replies.server.ts`։
-- **`app/data/telegram-bot.server.ts`** — Բոտի անունը և Mini App-ի հղումը։ Օգտագործում են (1)՝ `routes/telegram-link.ts`։
+- **`app/data/telegram-bot.server.ts`** — Բոտի անունը և Mini App-ի հղումը։ Օգտագործում են (2)՝ `routes/admin-readings.tsx`, `routes/telegram-link.ts`։
 - **`app/data/visitors.server.ts`** — Իրական այցելուների (օրերով) և ռոբոտների էջերի գրառումն ու թվերը։ Օգտագործում են (3)՝ `data/presence.server.ts`, `routes/presence.ts`, `workers/app.ts`. Աղյուսակներ՝ `bot_hits`, `visitor_days`։
 - **`app/data/web-push.server.ts`** — Բրաուզերի ծանուցումներ ուղարկելը (Web Push, գաղտնագրումով)։ Օգտագործում են (4)՝ `data/reminders/send.server.ts`, `data/sunday-notify.server.ts`, `workers/chat-room/notify.ts`, `workers/clock.ts`. Թեստ՝ `tests/web-push.test.ts`։
 - **`app/data/workshop.server.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `routes/admin-workshop-api.ts`, `workers/app.ts`. Աղյուսակներ՝ `workshop_churches`. Թեստ՝ `tests/workshop-store.test.ts`։
@@ -1038,7 +1038,7 @@
 - **`services/telegram-bridge/src/wrangler-cloud-target/wrangler.ts`** — Wrangler-ի կանչը կրկնությամբ, SQL արժեքներ։ Օգտագործում են (4)՝ `bridge/wrangler-cloud-target.ts`, `bridge/wrangler-cloud-target/material-sql.ts`, `bridge/wrangler-cloud-target/records.ts`, `bridge/wrangler-cloud-target/target.ts`։
 - **`services/telegram-bridge/tsconfig.json`** — Կամրջի TypeScript կարգավորումը։
 
-### Սկրիպտներ (scripts) · 130
+### Սկրիպտներ (scripts) · 137
 
 - **`scripts/architecture-page.template.html`** — Քարտեզի էջի ձևանմուշը (ոճեր, որոնում, սխեմաների անիմացիա)։
 - **`scripts/bible/build-grabar.py`** — ⚠ Բացատրություն դեռ չկա։
@@ -1055,6 +1055,7 @@
 - **`scripts/church3d/cards/cards.mjs`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/cards/stage.html`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/cards/stage.mjs`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `scripts/church3d/cards/cards.mjs`, `scripts/place-cards/cards.ts`։
+- **`scripts/church3d/carved.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/church_details.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/church_kit.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/churches.py`** — ⚠ Բացատրություն դեռ չկա։
@@ -1065,12 +1066,14 @@
 - **`scripts/church3d/geghard.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/geghard_rock.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/geghard_south.py`** — ⚠ Բացատրություն դեռ չկա։
+- **`scripts/church3d/geghard_yard.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/hidden.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/hreshtakapetats.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/hreshtakapetats_door.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/hreshtakapetats_parts.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/hripsime.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/khor_virap.py`** — ⚠ Բացատրություն դեռ չկա։
+- **`scripts/church3d/khor_virap_stones.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/khor_virap_tower.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/letters.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/lusavorich.py`** — ⚠ Բացատրություն դեռ չկա։
@@ -1095,18 +1098,22 @@
 - **`scripts/church3d/narekatsi_portal.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/noravank.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/noravank_front.py`** — ⚠ Բացատրություն դեռ չկա։
+- **`scripts/church3d/noravank_yard.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/ornaments.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/sevanavank.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/sevanavank_yard.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/shoghakat.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/shoghakat_front.py`** — ⚠ Բացատրություն դեռ չկա։
+- **`scripts/church3d/shoghakat_yard.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/slim.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/surb_khach.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/tatevi.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/tatevi_parts.py`** — ⚠ Բացատրություն դեռ չկա։
+- **`scripts/church3d/tatevi_tomb.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/tegher.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/tegher_front.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/tsitsernavank.py`** — ⚠ Բացատրություն դեռ չկա։
+- **`scripts/church3d/vagharshapat_stones.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/vessels/README.md`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/vessels/export.html`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/vessels/export.mjs`** — ⚠ Բացատրություն դեռ չկա։
@@ -1184,7 +1191,7 @@
 - **`.github/workflows/staging-reset.yml`** — Staging-ը դարձնում է փոքր և մաքուր կայք։ Երբ՝ push-ից հետո։
 - **`.github/workflows/storage-report.yml`** — Պահեստի և բազայի ծավալի հաշվետվություն։ Երբ՝ ձեռքով կամ Worker-ի կանչով (workflow_dispatch)։
 
-### Բազայի migration-ներ (migrations) · 164
+### Բազայի migration-ներ (migrations) · 165
 
 - **`migrations/0001_initial_library.sql`** — Բազայի փոփոխություն («initial library»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Ստեղծում է՝ `categories`, `materials`։
 - **`migrations/0002_telegram_json_imports.sql`** — Բազայի փոփոխություն («telegram json imports»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Ստեղծում է՝ `telegram_sources`, `telegram_topics`, `telegram_imports`. Փոխում է՝ `materials`։
@@ -1350,6 +1357,7 @@
 - **`migrations/0162_popular_churches.sql`** — Բազայի փոփոխություն («popular churches»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Լցնում/ուղղում է՝ `places`։
 - **`migrations/0163_lords_prayer_title.sql`** — Բազայի փոփոխություն («lords prayer title»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Լցնում/ուղղում է՝ `library_search_documents`, `library_search_fts`, `library_materials`։
 - **`migrations/0164_lords_prayer_text.sql`** — Բազայի փոփոխություն («lords prayer text»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Լցնում/ուղղում է՝ `material_layouts`, `library_materials`։
+- **`migrations/0165_church_carvings_photos.sql`** — Բազայի փոփոխություն («church carvings photos»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Լցնում/ուղղում է՝ `places`։
 
 ### Թեստեր (tests) · 140
 
