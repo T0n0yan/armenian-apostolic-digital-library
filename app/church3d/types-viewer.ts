@@ -7,7 +7,7 @@ import { lowestAngle, wholeView } from "./types-camera";
 import { createLight } from "./types-light";
 import { createModels } from "./types-models";
 import { createMoves } from "./types-moves";
-import type { Spot } from "./types";
+import { CHURCH_TYPES, type Spot } from "./types";
 import { watchContext } from "./webgl";
 
 export type TypesViewer = { show: (id: string, onShare?: (share: number) => void) => Promise<void>; /** Մոտենալ մասին կամ (`null`) ցույց տալ ամբողջը։ */ look: (spot: Spot | null) => void; setAutoRotate: (on: boolean) => void; /** Որ պահի լույսն է (Unix ms) և ինչ եղանակ է (`null`՝ պարզ)։ */ setSky: (time: number, weather: Weather | null) => void; setFree: (on: boolean) => void; reset: () => void; dispose: () => void };
@@ -85,6 +85,7 @@ export function createTypesViewer(host: HTMLElement, onStuck: () => void, backdr
   /** Տեսախցիկի տեղը ընտրված մասի (`spot`) կամ ամբողջ եկեղեցու համար։ */
   const aim = () => {
     const { eye, at } = whole();
+    eye.sub(at).applyAxisAngle(new Vector3(0, 1, 0), (CHURCH_TYPES.find(({ id }) => id === shown)?.turn ?? 0) * Math.PI / 180).add(at);
     if (!spot || !now) return { eye, at };
     // Sculta-ի առանցքներից (z՝ վեր) դեպի three.js (y՝ վեր)
     const to = new Vector3(spot[0], spot[2], -spot[1]).add(now.position);
