@@ -157,6 +157,14 @@ export const NIGHT_LAMPS: Readonly<Record<string, readonly LampRow[]>> = {
     { a: [45, 135, 225, 315], y: -14.3, z: 0.4, from: 1.9, high: 7, power: 1.8, open: true }, // զանգակատան կամարների տակ
     { a: [0, 90, 180, 270], x: 15.5, y: -7.5, z: 0.8, from: 2, high: 8, power: 1.4, open: true, lean: 0.3 }, // Գավազան սյունը
   ],
+  geghard: [
+    { a: [0], u: [-17, -12.4, -8, -3, 3], high: 9, power: 1.9 },
+    { a: [90], u: [-5.6, 0, 5.6], high: 9.5, power: 2 },
+    { a: [90], u: [9.5, 12.4], high: 7, power: 1.5 },
+    { a: [-90], u: [-5, 0, 5], high: 7, power: 1.7 },
+    { a: AROUND, z: 12.6, from: 3.7, high: 6.5, power: 2, off: 0.3 },
+    inside(0, -12.4, 8.8, 0.7, 2, 1.5),
+  ],
   mkrtaran: [
     { a: [0], u: [-6.7, 0, 6.7], high: 5.5, power: 1.9, off: 0.8 },
     { a: [0], u: [-4.6, 4.6], x: 14.2, from: 0, high: 4.5, power: 1.7, open: true }, // սրահի մեջ

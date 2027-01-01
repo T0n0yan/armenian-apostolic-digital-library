@@ -8,6 +8,7 @@ from etchmiadzin import etchmiadzin
 from gayane import gayane
 from hreshtakapetats import hreshtakapetats
 from hripsime import hripsime
+from geghard import geghard
 from khor_virap import khor_virap
 from lusavorich import lusavorich
 from mastara import mastara
@@ -59,7 +60,7 @@ def zvartnots():
     return c
 
 
-CHURCHES = {"etchmiadzin": etchmiadzin, "narekatsi": narekatsi, "surb-khach": surb_khach, "tsitsernavank": tsitsernavank, "gayane": gayane, "mastara": mastara, "hripsime": hripsime, "zvartnots": zvartnots, "lusavorich": lusavorich, "tegher": tegher, "hreshtakapetats": hreshtakapetats, "mkrtaran": mkrtaran, "noravank": noravank, "khor-virap": khor_virap, "shoghakat": shoghakat, "sevanavank": sevanavank, "tatevi": tatevi}
+CHURCHES = {"etchmiadzin": etchmiadzin, "narekatsi": narekatsi, "surb-khach": surb_khach, "tsitsernavank": tsitsernavank, "gayane": gayane, "mastara": mastara, "hripsime": hripsime, "zvartnots": zvartnots, "lusavorich": lusavorich, "tegher": tegher, "hreshtakapetats": hreshtakapetats, "mkrtaran": mkrtaran, "noravank": noravank, "khor-virap": khor_virap, "shoghakat": shoghakat, "sevanavank": sevanavank, "tatevi": tatevi, "geghard": geghard}
 
 
 def make(key):
