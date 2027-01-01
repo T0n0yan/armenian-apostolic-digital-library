@@ -1,8 +1,8 @@
 ## Ֆայլերի ցուցակ
 
-Կայքի բոլոր 1399 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
+Կայքի բոլոր 1404 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
 
-> Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 550։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
+> Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 554։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
 
 ### Արմատ. կարգավորումներ · 16
 
@@ -699,7 +699,7 @@
 - **`app/vessels3d/viewer.ts`** — Սպասքի 3D դիտիչը։ Օգտագործում են (1)՝ `vessels3d/gallery.tsx`։
 - **`app/vessels3d/words.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `routes/glossary-api.ts`. Թեստ՝ `tests/vessel-words.test.ts`։
 
-### Կայքի կմախք և ոճեր (app/*) · 221
+### Կայքի կմախք և ոճեր (app/*) · 223
 
 - **`app/app.css`** — Կայքի բոլոր ոճերը (գույներ, տառատեսակներ, քարտեր, անիմացիաներ) Tailwind-ով։ Օգտագործում են (1)՝ `root.tsx`։
 - **`app/armenian-sans.css`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `root.tsx`։
@@ -857,6 +857,8 @@
 - **`app/church-v3/state.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (3)՝ `church-v3/moves.ts`, `church-v3/page-parts.ts`, `church-v3/scene.ts`։
 - **`app/church-v3/structure.css`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church-v3/structure.tsx`։
 - **`app/church-v3/structure.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church-v3/topics.tsx`։
+- **`app/church-v3/structure.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church-v3/topics.tsx`։
+- **`app/church-v3/structure.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church-v3/topics.tsx`։
 - **`app/church-v3/surface.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (3)՝ `church-v3/layout.ts`, `church-v3/renderer.ts`, `church-v3/scene.ts`. Թեստ՝ `tests/church-v3-layout.test.ts`։
 - **`app/church-v3/tabs.css`** — Երկար թեմայի էջի տեսքը (տողեր, ներքևի երեք կոճակ, կամար)։ Օգտագործում են (1)՝ `church-v3/tabs.tsx`։
 - **`app/church-v3/tabs.tsx`** — Երկար թեմայի էջը՝ երեք բաժնով։ Օգտագործում են (1)՝ `church-v3/topics.tsx`։
@@ -1007,7 +1009,7 @@
 - **`services/telegram-bridge/src/wrangler-cloud-target/wrangler.ts`** — Wrangler-ի կանչը կրկնությամբ, SQL արժեքներ։ Օգտագործում են (4)՝ `bridge/wrangler-cloud-target.ts`, `bridge/wrangler-cloud-target/material-sql.ts`, `bridge/wrangler-cloud-target/records.ts`, `bridge/wrangler-cloud-target/target.ts`։
 - **`services/telegram-bridge/tsconfig.json`** — Կամրջի TypeScript կարգավորումը։
 
-### Սկրիպտներ (scripts) · 107
+### Սկրիպտներ (scripts) · 109
 
 - **`scripts/architecture-page.template.html`** — Քարտեզի էջի ձևանմուշը (ոճեր, որոնում, սխեմաների անիմացիա)։
 - **`scripts/bible/build-grabar.py`** — ⚠ Բացատրություն դեռ չկա։
@@ -1031,6 +1033,8 @@
 - **`scripts/church3d/etchmiadzin_tower.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/gayane.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/hidden.py`** — ⚠ Բացատրություն դեռ չկա։
+- **`scripts/church3d/hreshtakapetats.py`** — ⚠ Բացատրություն դեռ չկա։
+- **`scripts/church3d/hreshtakapetats_parts.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/hripsime.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/lusavorich.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/lusavorich_front.py`** — ⚠ Բացատրություն դեռ չկա։
@@ -1130,7 +1134,7 @@
 - **`.github/workflows/staging-reset.yml`** — Staging-ը դարձնում է փոքր և մաքուր կայք։ Երբ՝ push-ից հետո։
 - **`.github/workflows/storage-report.yml`** — Պահեստի և բազայի ծավալի հաշվետվություն։ Երբ՝ ձեռքով կամ Worker-ի կանչով (workflow_dispatch)։
 
-### Բազայի migration-ներ (migrations) · 158
+### Բազայի migration-ներ (migrations) · 159
 
 - **`migrations/0001_initial_library.sql`** — Բազայի փոփոխություն («initial library»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Ստեղծում է՝ `categories`, `materials`։
 - **`migrations/0002_telegram_json_imports.sql`** — Բազայի փոփոխություն («telegram json imports»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Ստեղծում է՝ `telegram_sources`, `telegram_topics`, `telegram_imports`. Փոխում է՝ `materials`։
@@ -1290,6 +1294,7 @@
 - **`migrations/0156_duplicate_astvatsatsin.sql`** — Բազայի փոփոխություն («duplicate astvatsatsin»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Լցնում/ուղղում է՝ `place_visits`, `places`։
 - **`migrations/0157_duplicate_places.sql`** — Բազայի փոփոխություն («duplicate places»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Լցնում/ուղղում է՝ `place_visits`, `places`։
 - **`migrations/0158_kaghand.sql`** — Բազայի փոփոխություն («kaghand»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Լցնում/ուղղում է՝ `guides`։
+- **`migrations/0159_hreshtakapetats.sql`** — Բազայի փոփոխություն («hreshtakapetats»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Լցնում/ուղղում է՝ `places`։
 
 ### Թեստեր (tests) · 136
 

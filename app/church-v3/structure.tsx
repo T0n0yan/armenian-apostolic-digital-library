@@ -15,13 +15,15 @@ import "./structure.css";
 
 type Part = { id: string; name: string };
 type StageProps = { church: string; inside: boolean; room: string | null; parts: Part[]; part: string | null; onPick: (id: string) => void; onWhole: () => void };
-type Church = { id: string; name: string; where?: string; outside: Readonly<Record<string, unknown>>; room?: { parts: readonly string[] } };
+type Church = { id: string; name: string; where?: string; placeOnly?: boolean; outside: Readonly<Record<string, unknown>>; room?: { parts: readonly string[] } };
 type Models = { CHURCH_TYPES: readonly Church[]; INSIDE_PARTS: readonly string[] };
 
 /** 3D-ն իր ճյուղում է (feat/church-3d). երբ այն չկա, էջը բացվում է սովորական քարտերով (topics.tsx)։ */
 const openStage = Object.values(import.meta.glob<{ GuideStage: ComponentType<StageProps> }>("../church3d/guide-stage.tsx"))[0];
 const Stage = openStage ? lazy(() => openStage().then((module) => ({ default: module.GuideStage }))) : null;
-const { CHURCH_TYPES: CHURCHES, INSIDE_PARTS } = Object.values(import.meta.glob<Models>("../church3d/types.ts", { eager: true }))[0] ?? { CHURCH_TYPES: [], INSIDE_PARTS: [] };
+const { CHURCH_TYPES, INSIDE_PARTS } = Object.values(import.meta.glob<Models>("../church3d/types.ts", { eager: true }))[0] ?? { CHURCH_TYPES: [], INSIDE_PARTS: [] };
+/** Որոշ մոդելներ միայն իրենց սրբավայրի էջում են։ */
+const CHURCHES = CHURCH_TYPES.filter((item) => !item.placeOnly);
 /** Եկեղեցիները, որոնց իր ներսը կա։ */
 const ROOMS = CHURCHES.filter((item) => item.room);
 export const hasStructureStage = Boolean(Stage && CHURCHES.length);
