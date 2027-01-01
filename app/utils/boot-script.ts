@@ -71,6 +71,7 @@ export const BOOT_SCRIPT = `(() => {
     // Տոնի քարտը՝ Նռնօրհնեք դեկտեմբերի 31-ին, Կաղանդ հունվարի 1-ին, Երևանի ժամով (home-feasts.ts, feast-card.css)։
     const yerevan = new Date(Date.now() + 144e5).toISOString().slice(5, 13);
     if (yerevan >= "12-31T00" || yerevan < "01-02T00") root.dataset.feast = yerevan < "01-02T00" ? "kaghand" : "nrnorhneq";
+    root.toggleAttribute("data-feast-liturgy", hour < 14);
     const theme = preference === "system" ? (telegramTheme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) : preference === "sun" ? (hour >= 7 && hour < 19 ? "light" : "dark") : preference;
     root.dataset.themePreference = preference;
     root.dataset.theme = theme;

@@ -9,7 +9,9 @@
 .feast-card a:focus-visible { outline: 3px solid var(--focus-ring, #d9b56f); outline-offset: 2px; }
 .feast-card:has(a:active) { transform: scale(.985); }
 /* «Հետևել Սուրբ Պատարագին» տողը՝ նույն քարտի մեջ, միայն նուրբ գծով բաժանված (առանց գունավոր գոտու, 2027-01-01) */
-.feast-card .feast-liturgy { border-top: 1px solid rgb(176 125 46 / 28%); border-radius: 0; }
+.feast-card .feast-liturgy { display: none; border-top: 1px solid rgb(176 125 46 / 28%); border-radius: 0; }
+/* Մինչև 14:00 (home-feasts.ts, boot-script.ts) */
+:root[data-feast-liturgy] .feast-card .feast-liturgy { display: flex; }
 .feast-liturgy > svg:first-child { box-sizing: content-box; padding-inline: 20px; } /* սկիհի տակ՝ մեջտեղում, տեքստը՝ վերնագրի տակ */
 /* Նույն օրը Պատարագի առանձին քարտը չի կրկնվում (կիրակի հունվարի 1) */
 :root[data-feast="kaghand"] .feast-card ~ .liturgy-today { display: none; }

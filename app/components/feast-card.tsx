@@ -2,7 +2,7 @@ import { ArrowRight, BookOpen } from "lucide-react";
 import { useEffect } from "react";
 import { Link } from "react-router";
 
-import { HOME_FEASTS, homeFeastNow } from "../utils/home-feasts";
+import { feastLiturgyOn, HOME_FEASTS, homeFeastNow } from "../utils/home-feasts";
 import "./water-glass.css";
 import "./feast-card.css";
 
@@ -13,6 +13,7 @@ export function FeastCard() {
       const feast = homeFeastNow();
       if (feast) document.documentElement.dataset.feast = feast.id;
       else delete document.documentElement.dataset.feast;
+      document.documentElement.toggleAttribute("data-feast-liturgy", feastLiturgyOn());
     };
     check();
     // Բաց մնացած էջում էլ ժամանակին հայտնվում և անհետանում է։
@@ -30,7 +31,7 @@ export function FeastCard() {
       </span>
       <ArrowRight className="shrink-0 text-gold" aria-hidden="true" size={19} strokeWidth={1.8} />
     </Link>
-    {liturgy ? <Link className="feast-liturgy mx-4 flex min-h-[46px] items-center gap-3 py-2.5 text-ink no-underline" to="/liturgy">
+    {liturgy ? <Link className="feast-liturgy mx-4 min-h-[46px] items-center gap-3 py-2.5 text-ink no-underline" to="/liturgy">
       <BookOpen className="shrink-0 text-gold" aria-hidden="true" size={20} strokeWidth={1.7} />
       <span className="min-w-0 flex-1 font-noto text-[0.9375rem] leading-snug font-semibold">Հետևել Սուրբ Պատարագին</span>
       <ArrowRight className="shrink-0 text-gold" aria-hidden="true" size={19} strokeWidth={1.8} />
