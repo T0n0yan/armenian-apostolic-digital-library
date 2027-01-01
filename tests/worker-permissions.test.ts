@@ -23,6 +23,7 @@ test("իրավունքներ. /places/new, /admin/places, /admin/places/:id", as
     return response.status;
   };
   const signIn = (id: number) => signInAs(mf, SITE, BOT_TOKEN, id);
+  const before = await places(); // միգրացիաներն իրենք էլ են սրբավայր ավելացնում (0162)
   const newPlace = { name: "Կեղծ սրբավայր", kind: "church", coordinates: "40.1, 44.5" };
 
   // Հյուր։
@@ -49,7 +50,7 @@ test("իրավունքներ. /places/new, /admin/places, /admin/places/:id", as
   assert.equal(await post("/admin/places", { intent: "hide", placeId: "qa-place" }, { cookie: editor }), 302);
   assert.equal(await post("/admin/places", { intent: "show", placeId: "qa-place" }, { cookie: editor }), 302);
 
-  assert.equal(await places(), 1, "ոչ մի սրբավայր չավելացավ և չջնջվեց");
+  assert.equal(await places(), before, "ոչ մի սրբավայր չավելացավ և չջնջվեց");
   const published = await db.prepare("SELECT published FROM places WHERE id = 'qa-place'").first<{ published: number }>();
   assert.equal(published?.published, 1, "ոչ ոք չթաքցրեց");
 });

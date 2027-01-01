@@ -1,14 +1,15 @@
 import type { BufferGeometry } from "three";
 import { CARVED_SIZE, drawBraid, drawKnot, drawLattice } from "./carving";
 import { drawOak, OAK_SIZE } from "./oak";
+import { drawRubble } from "./rubble";
 import { drawStrata, STRATA_SIZE } from "./strata";
 
-/** `mixed`՝ մեկ-մեկ մուգ քարերով (Հռիփսիմե, Գայանե), `patch`՝ շատ մեղմ «շախմատ», նարնջագույն և մուգ տուֆ (Նարեկացի, Արմավիր), `tuff`՝ շագանակագույն, կարմիր և մուգ քարեր (Մաստարա), `basalt`՝ սևացած բազալտ (Ապարան), `black`՝ մուգ սև քար, մեկ-մեկ ավելի բաց (Տեղեր), `aged`՝ հավասար քարեր, հազիվ տարբերվող երանգներով (Մայր Տաճար), `strata` և `facade`՝ ըստ բարձրության փոխվող քարեր (Ծիծեռնավանք, strata.ts), `tile`՝ կղմինդր, `knot`՝ հյուսկեն քանդակազարդ գոտի (Մայր Տաճար), `lattice` և `braid`՝ խաչքարերի ցանցահյուս և քառակուսի հյուսկեն քանդակը (Նարեկացի), `oak`՝ կաղնու փայտ (նրա դուռը)։ */
-export type StoneKind = "wall" | "roof" | "mixed" | "patch" | "tuff" | "basalt" | "black" | "aged" | "strata" | "facade" | "tile" | "knot" | "lattice" | "braid" | "oak";
+/** `mixed`՝ մեկ-մեկ մուգ քարերով (Հռիփսիմե, Գայանե), `patch`՝ շատ մեղմ «շախմատ», նարնջագույն և մուգ տուֆ (Նարեկացի, Արմավիր), `tuff`՝ շագանակագույն, կարմիր և մուգ քարեր (Մաստարա), `basalt`՝ սևացած բազալտ (Ապարան), `black`՝ մուգ սև քար, մեկ-մեկ ավելի բաց (Տեղեր), `aged`՝ հավասար քարեր, հազիվ տարբերվող երանգներով (Մայր Տաճար), `strata` և `facade`՝ ըստ բարձրության փոխվող քարեր (Ծիծեռնավանք, strata.ts), `tile`՝ կղմինդր, `knot`՝ հյուսկեն քանդակազարդ գոտի (Մայր Տաճար), `lattice` և `braid`՝ խաչքարերի ցանցահյուս և քառակուսի հյուսկեն քանդակը (Նարեկացի), `rubble`՝ կոպիտ բազալտ բաց շաղախով (Սևանավանք, rubble.ts), `oak`՝ կաղնու փայտ (նրա դուռը)։ */
+export type StoneKind = "wall" | "roof" | "mixed" | "patch" | "tuff" | "basalt" | "black" | "aged" | "strata" | "facade" | "tile" | "knot" | "lattice" | "braid" | "oak" | "rubble";
 
 /** Մոդելի մասի անունից (scripts/church3d) նրա քարաշարը, կամ null՝ հարթ գույն։ */
 export function stoneOf(name: string): StoneKind | null {
-  for (const kind of ["mixed", "patch", "tuff", "basalt", "black", "aged", "strata", "facade", "tile", "knot", "lattice", "braid", "oak"] as const) if (name.startsWith(kind)) return kind;
+  for (const kind of ["mixed", "patch", "tuff", "basalt", "black", "aged", "strata", "facade", "tile", "knot", "lattice", "braid", "oak", "rubble"] as const) if (name.startsWith(kind)) return kind;
   return /walls|tower|trim|base|portal/u.test(name) ? "wall" : /roof/u.test(name) ? "roof" : null;
 }
 
@@ -79,7 +80,7 @@ export function drawStone(kind: StoneKind) {
     return { canvas, repeat: TILE / STRATA_SIZE };
   }
   const tints = TINTS[kind];
-  const full = tints || kind === "oak" ? 1024 : 512;
+  const full = tints || kind === "oak" || kind === "rubble" ? 1024 : 512;
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = full;
   const ctx = canvas.getContext("2d")!;
@@ -95,6 +96,11 @@ export function drawStone(kind: StoneKind) {
     (kind === "lattice" ? drawLattice : drawBraid)(ctx, full);
     speckle(canvas, next);
     return { canvas, repeat: TILE / CARVED_SIZE };
+  }
+  if (kind === "rubble") {
+    drawRubble(ctx, full, next);
+    speckle(canvas, next);
+    return { canvas, repeat: 512 / full };
   }
   const tall = kind === "roof" ? 51.2 : 64, wide = kind === "roof" ? 64 : 128;
   ctx.fillStyle = kind === "roof" ? "#a49a94" : "#b9ada4";

@@ -12,7 +12,7 @@ test("Սրբավայրի ամեն մոդել կա դիտիչում և ունի �
 });
 
 test("Մոդել չունեցող սրբավայրը նշան և կոճակ չունի", () => {
-  assert.equal(placeModel("tatevi"), undefined);
+  assert.equal(placeModel("gndevank"), undefined);
   assert.equal(placeModel("constructor"), undefined);
 });
 

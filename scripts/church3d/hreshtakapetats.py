@@ -5,7 +5,8 @@ import math
 
 from church_details import front, khachkar_cross, shape
 from church_kit import Church, n
-from hreshtakapetats_parts import altar, emblem, entrance, side_door, turret
+from hreshtakapetats_door import entrance
+from hreshtakapetats_parts import altar, emblem, side_door, turret
 from lusavorich_parts import reach, spot
 
 BAY, FLAT = 22.5, 7.85  # մեկ նիստի անկյունը և նրա հեռավորությունը կենտրոնից
@@ -80,9 +81,9 @@ def roof(c, a):
 
 def hreshtakapetats():
     c = Church((0.71, 0.62, 0.61), (0.67, 0.585, 0.575), roof=(0.57, 0.49, 0.475), masonry="mixed", pane="glass")
-    for part in ("mixed_altar", "bell"):
+    for part in ("mixed_altar", "bell", "rail", "carved"):
         c.solid[part], c.cuts[part] = [], []
-    c.colors.update(glass=(0.20, 0.25, 0.29), base=(0.55, 0.51, 0.48), mixed_altar=c.colors["walls"], bell=(0.30, 0.24, 0.14), wood=(0.33, 0.13, 0.08))
+    c.colors.update(glass=(0.20, 0.25, 0.29), base=(0.55, 0.51, 0.48), mixed_altar=c.colors["walls"], bell=(0.30, 0.24, 0.14), wood=(0.22, 0.07, 0.04), rail=(0.42, 0.15, 0.08), carved=(0.34, 0.27, 0.26))
     c.steps(lambda d: c.ring(8.25 + d, 16), 1, 0.25, 0.9)
     c.drum("walls", FLAT / math.cos(math.radians(BAY / 2)), 16, 0, VALLEY - 0.06)
     c.drum("walls", DRUM / math.cos(math.radians(STEP / 2)), 32, 12, 21.6, turn=STEP / 2)

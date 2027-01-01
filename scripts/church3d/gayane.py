@@ -4,6 +4,7 @@ import math
 
 from church_details import along, front, hood, khachkar_cross, lean, pitched, rib
 from church_kit import Church, n, p3, rad
+from vagharshapat_stones import gayane_stones
 
 X, WEST, EAST = 8.6, -9.2, 13.3  # գմբեթի կենտրոնը (0,0) է
 STEP = 8.9  # այստեղից արևելք ամեն ինչ կես մետր ցածր է
@@ -176,6 +177,7 @@ def gayane():
         build(c)
     for s, a in SIDES:
         chapel(c, s, a)
+    gayane_stones(c, X)
     finial(c, 0, WEST + 0.1, EAVE + RISE + 0.2)
     return c
 
