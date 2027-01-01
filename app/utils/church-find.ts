@@ -63,15 +63,18 @@ export function findInChurch(index: FindIndex, query: string): FindResult {
           if (run === terms.length) sequence = true;
         }
         let hit = false;
+        // Ընդգծվում են միայն կարևոր բառերը, ոչ թե «է», «մեր», «որ»
+        let telling = false;
         values.forEach((value, position) => {
           if (!value) return;
           hit = true;
+          if (!terms[position].stop) telling = true;
           matched[position] = true;
           const weighted = value * item.weight * (terms[position].stop ? 0.15 : 1);
           if (weighted > best[position]) best[position] = weighted;
         });
         if (!piece.stop) { content++; if (hit) covered++; } else if (hit) plain++;
-        if (hit) {
+        if (telling) {
           if (item.weight === TITLE) titleMarks.push([piece.start, piece.end]);
           else if (item.weight !== ALIAS) textMarks.set(item, [...(textMarks.get(item) ?? []), [piece.start, piece.end]]);
         }

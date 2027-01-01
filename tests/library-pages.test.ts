@@ -73,6 +73,8 @@ test("գլխավոր էջ. բաժինները, էջի cache-ը և որոնման
   assert.equal(redirect.status, 302);
   const index = await site.json<{ version: string; items: unknown[] }>(redirect.headers.get("location")!);
   assert.ok(index.items.length > 0);
+  const texts = await site.json<{ version: string; texts: Array<[string, string]> }>(`/api/search-texts?v=${encodeURIComponent(index.version)}`);
+  assert.ok(texts.texts.some(([id, text]) => id && text), "հեռախոսի որոնումը ստանում է նաև տեքստերը");
   const snapshot = await (site.media as unknown as { head(key: string): Promise<{ customMetadata: { version: string } } | null> }).head("public-index/title/current.json");
   assert.equal(snapshot?.customMetadata.version, `${index.version}:2`);
 });

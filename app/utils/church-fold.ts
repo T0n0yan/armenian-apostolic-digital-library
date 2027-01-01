@@ -29,6 +29,8 @@ export function normalizeText(text: string) {
 export function foldWord(word: string) {
   let value = word.toLowerCase().replace(INNER_MARKS, "")
     .replace(/և/g, "եվ")
+    // իւ՝ ձայնավորից առաջ և բառի վերջում՝ իվ (հիւանդ, թիւ), մնացածում՝ յու (արիւն, ութիւն)
+    .replace(/(հով|պատ|հաշ)իւ(?=ն)|իւ(?=$|[աեէըիոօ])/g, "$1իվ")
     .replace(/իւ/g, "յու")
     .replace(/եա/g, "յա")
     .replace(/ուա/g, "վա");
@@ -44,7 +46,8 @@ const ARM_TO_COARSE: Record<string, string> = {
   ր: "r", ց: "c", փ: "p", ք: "k", ֆ: "f",
 };
 
-const collapse = (value: string) => value.replace(/(.)\1+/g, "$1");
+// Կրկնվող տառերը՝ մեկ (թվերը՝ ոչ, այլապես «22»-ը կդառնար «2»)
+const collapse = (value: string) => value.replace(/(\D)\1+/g, "$1");
 
 /**
  * Հնչյունային «կմախք»՝ լատինատառ, մոտավոր. մարդիկ տարբեր կերպ են գրում (q/k→ք, ts/c→ց/ծ, gh/x→ղ/խ),
@@ -151,3 +154,5 @@ export const STOP_WORDS = new Set([
   "չի", "ել", "ով", "որտեղ", "երբ", "իմ", "մեր", "մեզ", "ա", "անել", "անեմ", "անենք", "համար", "հետ", "մասին", "կամ", "այդ", "այս",
   "inch", "vonc", "onc", "inchpes", "e", "u", "ev", "em", "enq", "erb", "vor", "or", "petq", "kareli", "anel", "anem",
 ]);
+
+// Ինչ է անում այս ֆայլը. բառերի համեմատման ձևերը (ուղղագրություն, վերջավորություն, լատինատառ, տառասխալ). կանչում են Կարգերի և գրադարանի որոնման շարժիչները։

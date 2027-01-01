@@ -3,6 +3,7 @@ import { Search } from "lucide-react";
 import { useEffect, useId, useMemo, useState, type RefObject } from "react";
 
 import { normalizeTelegramSearchText, searchAliases } from "../../shared/telegram-search";
+import { loadLibrary } from "../utils/library-search";
 import { foreignSuggestions, indexSuggestionTerms, loadSearchIndex } from "../utils/local-search";
 
 const MAX_SUGGESTIONS = 6;
@@ -84,7 +85,7 @@ export function SearchSuggestions({ inputRef, onPick, categoryId = "" }: { categ
   useEffect(() => {
     const input = inputRef.current;
     if (!input) return;
-    const onFocus = () => { void loadTerms(categoryId).then(setTerms); setTyped(input.value); setOpen(true); };
+    const onFocus = () => { void loadLibrary(); void loadTerms(categoryId).then(setTerms); setTyped(input.value); setOpen(true); };
     const onInput = () => { setTyped(input.value); setOpen(true); setActive(-1); };
     // Let a tap on a suggestion land before the list closes.
     const onBlur = () => window.setTimeout(() => setOpen(false), 160);
@@ -163,3 +164,5 @@ export function SearchSuggestions({ inputRef, onPick, categoryId = "" }: { categ
     </ul>
   );
 }
+
+// Ինչ է անում այս ֆայլը. որոնման դաշտի տակ բացվող առաջարկները. կանչում է routes/search.tsx-ը և որոնման դաշտ ունեցող էջերը։

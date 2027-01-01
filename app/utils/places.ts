@@ -1,4 +1,6 @@
 /** Sacred places on the map: kinds, addresses and the small parsing the admin form needs. */
+import { foldWord, stem } from "./church-fold";
+import { relatedWords } from "./library-words";
 import { ARMENIA_BORDER } from "./armenia-border";
 export { normalizePlaceName } from "./place-names";
 
@@ -59,7 +61,15 @@ export function placeMatches(place: { name: string; region: string }, typed: str
   const query = typed.trim().toLocaleLowerCase("hy");
   if (!query) return true;
   const text = `${place.name} ${place.region}`.toLocaleLowerCase("hy");
-  if (/\p{Script=Armenian}/u.test(query)) return query.split(/\s+/u).every((word) => text.includes(word));
+  if (/\p{Script=Armenian}/u.test(query)) {
+    // Նաև բառի մյուս ձևերը՝ «Էջմիածին» (Էջմիածնի Մայր տաճար), «Աբովյանում» (Աբովյան)
+    const folded = text.split(/[^\p{L}\p{N}]+/u).map(foldWord);
+    return query.split(/\s+/u).every((word) => {
+      if (text.includes(word)) return true;
+      const root = stem(foldWord(word));
+      return [...(root.length >= 4 ? [root] : []), ...relatedWords(word)].some((form) => folded.some((part) => part.startsWith(form)));
+    });
+  }
   const latin = ` ${latinKey(romanize(text))}`;
   const key = latinKey(query);
   return Boolean(key) && key.split(" ").every((word) => latin.includes(` ${word}`));
@@ -177,3 +187,5 @@ export function placeHasContent(place: { description: string; cover?: string | n
   return place.description.replace(/\s+/gu, " ").trim().length >= 80 || Boolean(place.cover) || Boolean(place.photos?.length)
     || Boolean(place.hasDetails) || Boolean(place.liturgy?.trim() || place.services?.trim() || place.clergy?.trim());
 }
+
+// Ինչ է անում այս ֆայլը. սրբավայրերի ընդհանուր օգնականները (որոնում անունով, կոորդինատներ, հղումներ). կանչում են քարտեզը, ադմինը և /api/places-search-ը։

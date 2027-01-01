@@ -24,7 +24,7 @@ export function hasCredentials(request: Request) {
 }
 
 /** These JSON endpoints carry no per-user data, so signed-in Mini App users share their cache too. */
-export const SHARED_JSON = new Set(["/api/glossary", "/api/places-search", "/api/search-page", "/api/search-suggestions", "/api/search-index", ...CHURCH_JSON]);
+export const SHARED_JSON = new Set(["/api/glossary", "/api/places-search", "/api/search-page", "/api/search-suggestions", "/api/search-index", "/api/search-texts", ...CHURCH_JSON]);
 /**
  * Բովանդակության տարբերակը՝ Cloudflare-ի տեղական cache-ից (15 վ)։ Առանց սրա cache-ից տրվող ամեն էջ
  * նախ գնում էր D1 բազա (150–250 մվ). հիմա բազային հարցնում է 15 վայրկյանը մեկ անգամ։
@@ -65,8 +65,9 @@ export function store(cache: Cache, cacheKey: Request, url: URL, request: Reques
   if (response.status !== 200 || response.headers.has("set-cookie") || /private|no-store/iu.test(response.headers.get("cache-control") ?? "")) return response;
   // The title index's address carries its version, so it is kept for good, everywhere; without
   // a version it is not cached.
-  const versioned = url.pathname === "/api/search-index" && response.headers.get("Cache-Control")?.includes("immutable");
-  if (url.pathname === "/api/search-index" && !versioned) return response;
+  const phoneIndex = url.pathname === "/api/search-index" || url.pathname === "/api/search-texts";
+  const versioned = phoneIndex && response.headers.get("Cache-Control")?.includes("immutable");
+  if (phoneIndex && !versioned) return response;
   const copy = new Response(response.body, response);
   const sharedJson = SHARED_JSON.has(url.pathname) || url.pathname.startsWith("/api/categories/");
   if (!import.meta.env.DEV && (sharedJson || isPublicRouteData(url) || !hasCredentials(request))) copy.headers.set("X-Offline-Public", "1");

@@ -18,6 +18,7 @@ import {
   memo,
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type FormEvent,
@@ -59,12 +60,13 @@ import { SearchSuggestions } from "../components/search-suggestions";
 import { loadNavigationData, writeNavigationCache } from "../utils/navigation-cache";
 import { psalmNumber } from "../utils/psalm-number";
 import { RouteErrorPage } from "../components/error-page";
-import { loadSearchIndex, rootSearchState, searchTitles, translateQuery } from "../utils/local-search";
-import { normalizeTelegramSearchText } from "../../shared/telegram-search";
+import { readDate, searchCorrection } from "../utils/search-help";
+import { searchOnPhone } from "../utils/search-phone";
+import { savedToSearchMaterial } from "../data/search-notes.server";
+import { useSavedNotes } from "../hooks/use-saved-notes";
 import { useChurchSearch } from "../components/church/search-hooks";
 import { Marked, rememberHit } from "../components/church/search-marks";
 import { recordMiss } from "../data/search-misses.server";
-import { buildSearchVocabulary, correctSearchQuery, type SearchCorrection, type SearchVocabulary } from "../../shared/search-correction";
 import { searchVocabulary } from "../data/search-correction.server";
 import { PLACE_KINDS, placeThumbUrl, type PlaceKind } from "../utils/places";
 import { useRememberFind } from "../utils/find-flash";
@@ -72,10 +74,6 @@ import { onSummaryClick } from "../utils/smooth-details";
 
 const PLACES_SECTION = "places";
 const CHURCH_SECTION = "church";
-
-function readDate(value: string | null) {
-  return value && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : "";
-}
 
 const searchRank = {
   "message-id": 9,
@@ -95,11 +93,6 @@ function stableSearchOrder(left: SearchMaterial, right: SearchMaterial) {
   const psalmDifference = psalms[0] !== null && psalms[1] !== null ? psalms[0] - psalms[1] : 0;
   // Otherwise keep the server's order (titles before bodies at the same rank); sort is stable.
   return scoreDifference || psalmDifference;
-}
-
-function noteReasons(material: Awaited<ReturnType<typeof searchSavedMaterialNotes>>[number]): SearchMaterial["matchReasons"] {
-  const details = material.noteSearchMatch?.reasons.filter((reason) => reason === "transliteration" || reason === "fuzzy") ?? [];
-  return ["personal-note", ...details];
 }
 
 export function getPageHref(filters: SearchFilters) {
@@ -142,33 +135,6 @@ function placesSectionRedirect(href: string) {
   // «Կարգեր և վարքեր»-ը ունի իր որոնումը (ուղեցույցներ, վարք, ՀՏՀ)
   const page = section === CHURCH_SECTION ? "/church" : "/places";
   throw redirect(query ? `${page}?q=${encodeURIComponent(query)}` : page);
-}
-
-const EXACT_MATCHES = new Set(["exact-token", "exact-primary", "message-id"]);
-
-/**
- * «Գուցե նկատի ունեիք…». լատինատառ կամ սխալ գրված որոնման համար՝ ուղղված բառը։
- * Լատինատառը կամ ոչինչ չգտած որոնումը ինքնաբերաբար բացվում է ուղղվածով (?asked=-ում՝ ինչ գրել էր
- * մարդը), մնացած դեպքերում ուղղումը միայն առաջարկվում է։ ?exact=1՝ որոնել ճիշտ գրածը։
- */
-function searchCorrection(url: URL, materials: SearchMaterial[], vocabulary: SearchVocabulary | null): { redirectTo: string | null; correction: SearchCorrection | null } {
-  const query = (url.searchParams.get("q") ?? "").trim();
-  if (!vocabulary || !query || url.searchParams.has("exact") || url.searchParams.has("asked") || url.searchParams.has("cursor") || url.searchParams.get("scope") === "saved") return { redirectTo: null, correction: null };
-  const goTo = (corrected: string) => {
-    const next = new URL(url);
-    next.searchParams.set("q", corrected);
-    next.searchParams.set("asked", query);
-    return `${next.pathname}${next.search}`;
-  };
-  // Այլ լեզվով բառը («psalm», «молитва»)՝ միշտ հայերենով։ Ռուսատառը դառնում է լատինատառ։
-  const translated = translateQuery(query);
-  if (translated !== query && /\p{Script=Armenian}/u.test(translated)) return { redirectTo: goTo(translated), correction: null };
-  if (materials.some((item) => EXACT_MATCHES.has(item.scoreCategory ?? ""))) return { redirectTo: null, correction: null };
-  const correction = correctSearchQuery(translated, vocabulary);
-  if (correction.corrected && (correction.latin || materials.length === 0)) return { redirectTo: goTo(correction.corrected), correction };
-  // Ոչինչ չգտնվեց՝ բացում ենք ամենամոտ բառով («saxmhu» → «սաղմոս»), ոչ թե դատարկ էջ։
-  if (materials.length === 0 && correction.similar[0]) return { redirectTo: goTo(correction.similar[0]), correction };
-  return { redirectTo: null, correction };
 }
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -227,46 +193,8 @@ export async function loader({ request }: Route.LoaderArgs) {
   });
   const savedPageMaterials: SearchMaterial[] = savedMatches
     .slice(0, 20)
-    .map((material) => ({
-      id: material.id,
-      title: material.title,
-      telegramUrl: material.telegramUrl,
-      categoryName: material.categoryName,
-      categorySlug: material.categorySlug,
-      numberValue: material.numberValue,
-      dateValue: material.dateValue,
-      publishedAt: material.publishedAt,
-      mediaTypes: material.mediaTypes,
-      excerpt: material.excerpt,
-      contentType: material.contentType,
-      preview: material.preview,
-      personalNote: material.personalNote,
-      searchHit: material.searchHit,
-      matchReasons: noteReasons(material),
-      scoreCategory: material.noteSearchMatch?.scoreCategory === "fuzzy" || material.noteSearchMatch?.scoreCategory === "transliteration"
-        ? material.noteSearchMatch.scoreCategory
-        : "personal-note",
-    }));
-  const noteMaterials: SearchMaterial[] = personalNoteMatches.map((material) => ({
-    id: material.id,
-    title: material.title,
-    telegramUrl: material.telegramUrl,
-    categoryName: material.categoryName,
-    categorySlug: material.categorySlug,
-    numberValue: material.numberValue,
-    dateValue: material.dateValue,
-    publishedAt: material.publishedAt,
-    mediaTypes: material.mediaTypes,
-    excerpt: material.excerpt,
-    contentType: material.contentType,
-    preview: material.preview,
-    personalNote: material.personalNote,
-    searchHit: material.searchHit,
-    matchReasons: noteReasons(material),
-    scoreCategory: material.noteSearchMatch?.scoreCategory === "fuzzy" || material.noteSearchMatch?.scoreCategory === "transliteration"
-      ? material.noteSearchMatch.scoreCategory
-      : "personal-note",
-  }));
+    .map(savedToSearchMaterial);
+  const noteMaterials = personalNoteMatches.map(savedToSearchMaterial);
   const noteById = new Map(noteMaterials.map((material) => [material.id, material]));
   const telegramMaterials = libraryPage.materials.map((material) => {
     const noteMatch = noteById.get(material.id);
@@ -325,58 +253,11 @@ export async function loader({ request }: Route.LoaderArgs) {
     similarWords: correction?.similar ?? [],
     navigationCacheKey: `${url.pathname}${url.search}`,
     navigationCacheScope: await getTelegramUserCacheScope(user),
-    titlesOnly: false,
+    onPhone: false,
   };
 }
 
-type SearchLoaderData = Awaited<ReturnType<typeof loader>>;
-
-/**
- * Titles are searched on the phone (utils/local-search.ts), with no request; the texts only on the
- * server, when no title answers or the reader asks for them («Փնտրել նաև տեքստերում», &text=1).
- */
-// Հեռախոսի բառարանը՝ վերնագրերի ցուցակից, մեկ անգամ ամեն տարբերակի համար։
-let phoneVocabularyCache: { version: string; vocabulary: SearchVocabulary } | null = null;
-function phoneVocabulary(index: { version: string; index: { categories: Record<string, [string, string]>; items: Array<[string, string, string, ...unknown[]]> } }) {
-  if (phoneVocabularyCache?.version !== index.version) {
-    phoneVocabularyCache = { version: index.version, vocabulary: buildSearchVocabulary([...Object.values(index.index.categories).map(([name]) => name), ...index.index.items.map((item) => item[2])]) };
-  }
-  return phoneVocabularyCache.vocabulary;
-}
-
-async function searchOnPhone(href: string): Promise<SearchLoaderData | null> {
-  const url = new URL(href);
-  const query = (url.searchParams.get("q") ?? "").trim().slice(0, 120);
-  const categoryId = (url.searchParams.get("category") ?? "").slice(0, 80);
-  if (url.searchParams.get("scope") === "saved" || url.searchParams.get("text") === "1" || url.searchParams.get("from") || url.searchParams.get("to")) return null;
-  if (searchValidation(query, true)) return null;
-  const index = await loadSearchIndex();
-  if (!index) return null;
-  const materials = searchTitles(index, query, categoryId);
-  const { redirectTo, correction } = searchCorrection(url, materials, phoneVocabulary(index));
-  if (redirectTo) throw redirect(redirectTo);
-  if (materials.length === 0) return null;
-  const root = rootSearchState();
-  return {
-    categories: root.categories as SearchLoaderData["categories"],
-    filters: { query, categoryId, scope: "library", dateFrom: "", dateTo: "" },
-    hasCriteria: true,
-    materials,
-    personalMaterials: [],
-    total: materials.length,
-    nextCursor: null,
-    savedMaterialIds: [],
-    canSave: root.signedIn,
-    highlightQuery: normalizeTelegramSearchText(translateQuery(query)),
-    correctedQuery: "",
-    askedQuery: url.searchParams.get("asked")?.slice(0, 120) ?? "",
-    didYouMean: correction?.corrected ?? "",
-    similarWords: correction?.similar ?? [],
-    navigationCacheKey: `${url.pathname}${url.search}`,
-    navigationCacheScope: "phone",
-    titlesOnly: true,
-  };
-}
+export type SearchLoaderData = Awaited<ReturnType<typeof loader>>;
 
 // Opened straight at /search, the first run hydrates the server's own page (its data is already
 // here); loaded while moving from another page, every run is a navigation.
@@ -384,10 +265,11 @@ let hydrating = typeof document !== "undefined" && document.location.pathname ==
 
 export async function clientLoader({ request, serverLoader }: Route.ClientLoaderArgs) {
   placesSectionRedirect(request.url);
+  // Ուղիղ բացված էջում սերվերի արդյունքն արդեն երևում է. այն փոխարինվում է հեռախոսի որոնածով։
   const first = hydrating;
   hydrating = false;
-  const local = first ? null : await searchOnPhone(request.url);
-  if (local) return local;
+  const local = await searchOnPhone(request.url);
+  if (local) return first ? { ...local, savedMaterialIds: (await serverLoader()).savedMaterialIds } : local;
   return loadNavigationData("search-results", request.url, async () => await serverLoader() as SearchLoaderData);
 }
 clientLoader.hydrate = true as const;
@@ -620,9 +502,11 @@ export default function Search({ loaderData }: Route.ComponentProps) {
   } = loaderData;
   const stateKey = `${filters.query}|${filters.categoryId}|${filters.scope}|${filters.dateFrom}|${filters.dateTo}`;
   const [telegramResults, setTelegramResults] = useState(loaderData.materials);
-  // A result opened from here lights the searched words up on its page.
-  useRememberFind(loaderData.highlightQuery || loaderData.filters.query);
   const [noteResults, setNoteResults] = useState(loaderData.personalMaterials);
+  // A result opened from here lights the searched words up on its page.
+  const foundWords = useMemo(() => new Map(loaderData.materials.flatMap(({ found }) => (found?.words ? [[found.path, found.words] as const] : []))), [loaderData.materials]);
+  useRememberFind(loaderData.highlightQuery || loaderData.filters.query, foundWords);
+  useSavedNotes(loaderData.onPhone && loaderData.canSave && !filters.categoryId ? filters.query : "", setNoteResults);
   const telegramResultsRef = useRef(telegramResults);
   const noteResultsRef = useRef(noteResults);
   telegramResultsRef.current = telegramResults;
@@ -753,17 +637,10 @@ export default function Search({ loaderData }: Route.ComponentProps) {
       <section className="mt-4 grid gap-3" aria-live="polite" aria-busy={isRefreshing || undefined}>
         {hasCriteria ? (
           <div className={sectionHeader}>
-            <h2 className={sectionTitle}>{loaderData.titlesOnly ? "Վերնագրերում" : selectedTitle}</h2>
+            <h2 className={sectionTitle}>{selectedTitle}</h2>
             <span className={countBadge}>{total}</span>
           </div>
         ) : null}
-        {/* Found on the phone among the titles: the texts are one tap (and one request) away. */}
-        {loaderData.titlesOnly && !isRefreshing ? (
-          <Link className="inline-flex min-h-11 items-center justify-center gap-2 rounded-button border border-[rgb(217_181_111/40%)] bg-[rgb(217_181_111/8%)] px-4 text-[0.8125rem] font-bold text-gold-bright no-underline" to={`${getPageHref(filters)}&text=1`}>
-            <SearchIcon aria-hidden="true" size={16} /> Փնտրել նաև տեքստերում
-          </Link>
-        ) : null}
-
         {isRefreshing ? (
           <MaterialListSkeleton />
         ) : !hasCriteria ? (
