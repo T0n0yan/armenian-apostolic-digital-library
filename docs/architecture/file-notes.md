@@ -117,6 +117,7 @@
 - `app/routes/admin-guide.tsx` — Ադմին. մեկ ուղեցույցի խմբագրում։
 - `app/routes/admin-questions.tsx` — Ադմին. «Հարց ու պատասխան»-ի խմբագրում և չգտնված հարցումները։
 - `app/routes/admin-calendar.tsx` — Ադմին. տոնացույցի ձեռքով ուղղումներ։
+- `app/routes/admin-readings.tsx` — Տեր. օրվա ընթերցումների բազան՝ դիտել, ուղղել, փորձնական ուղարկել։
 - `app/routes/admin-patarag.tsx` — Ադմին. Պատարագի տեքստի տողերը և ձայնի ժամերը։
 - `app/routes/admin-hymns.tsx` — Ադմին. շարականների խմբագրում։
 - `app/routes/admin-church-audio.ts` — Ադմին. Պատարագի, շարականի ձայնագրության կամ պատասխանի տեսանյութի վերբեռնում (մինչև 100 ՄԲ)։
@@ -146,6 +147,7 @@
 
 - `app/data/account-links.server.ts` — Google և Telegram հաշիվները միացնելը մեկ մարդու տակ (տեղափոխում է պահածներ, նշումներ…)։
 - `app/data/calendar.server.ts` — Տոնացույցի ձեռքով ուղղումները բազայում։
+- `app/data/daily-readings.server.ts` — Օրվա ընթերցումների բազան և ուղարկումը տիրոջը բոտով։
 - `app/data/categories.server.ts` — Բաժինների ցանկը (Telegram-ի թեմաները) կայքի մենյուի համար։
 - `app/data/category-personal.server.ts` — Բաժնի էջի անձնական մասը (ինչ եք կարդացել, պահել)։
 - `app/data/church-aliases.ts` — «Կարգեր և վարքեր»-ի որոնման հոմանիշները (ինչպես են մարդիկ գրում կյանքից)։
@@ -371,6 +373,7 @@
 - `app/utils/card-variant.ts` — Որ քարտի տեսքն օգտագործել որ բաժնի համար։
 - `app/utils/category-image.ts` — Բաժնի նկարը։
 - `app/utils/church-calendar.ts` — Տոնացույցի և պահքերի հաշվարկ (Զատկից և հաստատուն օրերից)։
+- `app/utils/daily-readings.ts` — Ընթերցումների տողերը, bible.com-ի հղումները, բոտի հաղորդագրությունը և 23:00-ի հաշվարկը։
 - `app/utils/church-find.ts` — «Կարգեր և վարքեր»-ի որոնման շարժիչը բրաուզերում։
 - `app/utils/church-fold.ts` — Որոնման բառերի ձևափոխումներ (վերջավորություններ, ուղղագրություն)։
 - `app/utils/clergy-titles.ts` — Հոգևորականների կոչումները։

@@ -2,7 +2,7 @@
 
 Կայքի բոլոր 1441 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
 
-> Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 585։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
+> Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 582։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
 
 ### Արմատ. կարգավորումներ · 16
 
@@ -45,7 +45,7 @@
 - **`app/routes/admin-place.tsx`** — Ադմին. մեկ սրբավայրի խմբագրում (տեքստ, ժամեր, նկարներ, տեսանյութ)։ Հասցե՝ `/admin/places/:id`։
 - **`app/routes/admin-places.tsx`** — Ադմին. սրբավայրերի ցանկը և նոր առաջարկները։ Հասցե՝ `/admin/places`. Աղյուսակներ՝ `place_submissions`։
 - **`app/routes/admin-questions.tsx`** — Ադմին. «Հարց ու պատասխան»-ի խմբագրում և չգտնված հարցումները։ Հասցե՝ `/admin/questions`։
-- **`app/routes/admin-readings.tsx`** — ⚠ Բացատրություն դեռ չկա։ Հասցե՝ `/admin/readings`։
+- **`app/routes/admin-readings.tsx`** — Տեր. օրվա ընթերցումների բազան՝ դիտել, ուղղել, փորձնական ուղարկել։ Հասցե՝ `/admin/readings`։
 - **`app/routes/admin-telegram-file.ts`** — Ադմին. Telegram-ով ուղարկված ֆայլը բերում է (օր.՝ /place-ով եկած նկար)։ Հասցե՝ `/admin/telegram-file/:fileId`։
 - **`app/routes/admin-text.tsx`** — ⚠ Բացատրություն դեռ չկա։ Հասցե՝ `/admin/texts/:key`։
 - **`app/routes/admin-texts-export.ts`** — ⚠ Բացատրություն դեռ չկա։ Հասցե՝ `/admin/texts/export`։
@@ -154,7 +154,7 @@
 - **`app/data/content-edit-groups.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `routes/admin-text.tsx`, `routes/admin-texts.tsx`։
 - **`app/data/content-edits.server.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (8)՝ `church-v3/content.server.ts`, `data/church-index.server.ts`, `data/linked-questions.server.ts`, `routes/admin-text.tsx` և ևս 4. Աղյուսակներ՝ `content_edits`։
 - **`app/data/content-version.server.ts`** — Բովանդակության տարբերակը (վերջին փոփոխության ժամը + epoch). քեշի բանալին։ Օգտագործում են (5)՝ `data/stored-index.server.ts`, `root.tsx`, `routes/content-version.ts`, `routes/offline-changes.ts` և ևս 1. Աղյուսակներ՝ `library_materials`. Թեստ՝ `tests/public-cache.test.ts`։
-- **`app/data/daily-readings.server.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (3)՝ `routes/admin-readings.tsx`, `workers/app.ts`, `workers/clock.ts`. Աղյուսակներ՝ `daily_readings`։
+- **`app/data/daily-readings.server.ts`** — Օրվա ընթերցումների բազան և ուղարկումը տիրոջը բոտով։ Օգտագործում են (3)՝ `routes/admin-readings.tsx`, `workers/app.ts`, `workers/clock.ts`. Աղյուսակներ՝ `daily_readings`։
 - **`app/data/daily-verses.ts`** — Գլխավոր էջի «Աստվածաշունչն ասում է…» համարները՝ օրը մեկը։ Օգտագործում են (1)՝ `components/daily-verse.tsx`։
 - **`app/data/email.server.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `data/reader-question.server.ts`։
 - **`app/data/etiquette-topics-a.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `data/etiquette.ts`։
@@ -445,7 +445,7 @@
 - **`app/utils/contact.ts`** — Կայքի էլ. հասցեները։ Օգտագործում են (4)՝ `components/error-page.tsx`, `data/telegram-bot-replies/answer.server.ts`, `routes/contact.tsx`, `routes/privacy.tsx`։
 - **`app/utils/content-edits.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (9)՝ `church-v3/content.server.ts`, `church-v3/topics.tsx`, `data/church-docs.ts`, `data/content-edits.server.ts` և ևս 5. Թեստ՝ `tests/content-edits.test.ts`։
 - **`app/utils/daily-reading.ts`** — Օրվա ընթերցումների ամփոփում (տոնի տողը)։ Օգտագործում են (3)՝ `components/category-cards.tsx`, `components/material-result-card.tsx`, `data/materials.server.ts`. Թեստ՝ `tests/daily-reading.test.ts`։
-- **`app/utils/daily-readings.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (3)՝ `data/daily-readings.server.ts`, `routes/admin-readings.tsx`, `workers/clock.ts`. Թեստ՝ `tests/daily-readings.test.ts`։
+- **`app/utils/daily-readings.ts`** — Ընթերցումների տողերը, bible.com-ի հղումները, բոտի հաղորդագրությունը և 23:00-ի հաշվարկը։ Օգտագործում են (3)՝ `data/daily-readings.server.ts`, `routes/admin-readings.tsx`, `workers/clock.ts`. Թեստ՝ `tests/daily-readings.test.ts`։
 - **`app/utils/find-flash.ts`** — Որոնված բառը բացված էջում մի պահ լուսավորվում է։ Օգտագործում են (10)՝ `church-v3/asks.tsx`, `church-v3/list.tsx`, `church-v3/reading.tsx`, `church-v3/when.tsx` և ևս 6։
 - **`app/utils/glass-speed.ts`** — Որոշում է՝ ոլորելը կտրտվո՞ւմ է։ Օգտագործում են (1)՝ `components/use-glass-guard.ts`. Թեստ՝ `tests/glass-speed.test.ts`։
 - **`app/utils/glossary-stars.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `components/glossary-layer.tsx`։
