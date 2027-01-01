@@ -1,4 +1,5 @@
 import { Api } from "../telegram-client";
+import { OWN_TITLES } from "../../../../shared/own-titles";
 import { createMaterialId } from "../../../../shared/telegram-bridge-contract";
 import { InvalidPaginationCursorError, type AdapterPage, type HistoryOptions, type TelegramPost } from "../adapter";
 import { mapRichMessage } from "../rich-message";
@@ -27,7 +28,7 @@ async function toPost(ctx: GramContext, chatId: string, messages: Api.Message[],
   const unsupportedType = !rich && !poll && !location && lead.media && media.length === 0 ? "unknown-attachment" : null;
   const titleSource = body || poll?.question.text || location?.title || media[0]?.title || media[0]?.fileName
     || (unsupportedType ? "Չաջակցվող Telegram նյութ" : `Telegram նյութ #${messageId}`);
-  const title = Array.from(titleSource.split("\n").map((line) => line.trim()).find(Boolean) ?? titleSource).slice(0, 240).join("");
+  const title = OWN_TITLES[createMaterialId(chatId, messageId)]?.title ?? Array.from(titleSource.split("\n").map((line) => line.trim()).find(Boolean) ?? titleSource).slice(0, 240).join("");
   const deleted = ctx.deleted.has(`${chatId}:${messageId}`) || ctx.deleted.has(`*:${messageId}`);
   const formatted = mapFormattedText(lead.message ?? "", lead.entities);
   const resolvedTopicId = ordered.map(topicId).find((value): value is number => value !== null) ?? null;
