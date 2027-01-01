@@ -103,9 +103,9 @@ export class Clock extends DurableObject<ClockEnv> {
   /** Ուղարկում է. չհասավ՝ կրկնում է 1, 2, 4, 8, 16 րոպեից, հետո անցնում հաջորդ օրվան։ */
   private async dailyStep() {
     const day = await this.ctx.storage.get<string>("dailyDay");
-    const sent = !day || await sendDailyReading(this.env.DB, day).catch((error: unknown) => { console.error("daily readings", error); return false; });
+    const failed = day ? await sendDailyReading(this.env.DB, day).catch((error: unknown) => { console.error("daily readings", error); return "error"; }) : null;
     const attempts = (await this.ctx.storage.get<number>("dailyAttempts") ?? 0) + 1;
-    if (sent || attempts > 5) { await this.planDaily(); return; }
+    if (!failed || attempts > 5) { await this.planDaily(); return; }
     await this.ctx.storage.put("dailyAttempts", attempts);
     await this.ctx.storage.setAlarm(Date.now() + RETRY_MS * 2 ** (attempts - 1));
   }
