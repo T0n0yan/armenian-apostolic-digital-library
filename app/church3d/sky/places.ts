@@ -18,6 +18,7 @@ export const CHURCH_PLACES: Readonly<Record<string, ChurchPlace>> = {
   lusavorich: { latitude: 40.1721, longitude: 44.5169, faces: 90 },
   tegher: { latitude: 40.3453, longitude: 44.2399, faces: 91 },
   noravank: { latitude: 39.6847, longitude: 45.2327, faces: 90 },
+  "khor-virap": { latitude: 39.8784, longitude: 44.5764, faces: 110 },
   hreshtakapetats: { latitude: 40.1626, longitude: 44.2935, faces: 90 },
   mkrtaran: { latitude: 40.1626, longitude: 44.2911, faces: 101 },
 };

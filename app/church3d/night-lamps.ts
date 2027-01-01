@@ -126,6 +126,14 @@ export const NIGHT_LAMPS: Readonly<Record<string, readonly LampRow[]>> = {
     { a: [0, 180], u: [-2, 2], z: 5.6, from: 7, high: 7, power: 1.7, off: 0.35 },
     inside(0, 0, 15.3, 1.5, 3, 2.4),
   ],
+  "khor-virap": [
+    { a: [0, 180], u: [-7.5, -2.5, 2.5, 7.5], high: 7.5, power: 1.7 },
+    { a: [90], u: [-3.6, 0, 3.6], high: 8, power: 1.7 },
+    { a: [-90], u: [-4.3, 4.3], high: 7, power: 1.6 },
+    { a: [-45, 45, 135, 225], z: 11.4, from: 8, high: 6, power: 2.2, off: 0.4 },
+    { a: [45, 135, 225, 315], x: 0, y: -12.4, z: 1, from: 1.6, high: 5, power: 1.5, open: true }, // զանգակատան կամարների տակ
+    inside(0, -12.4, 9.8, 0.8, 2.4, 1.8),
+  ],
   mkrtaran: [
     { a: [0], u: [-6.7, 0, 6.7], high: 5.5, power: 1.9, off: 0.8 },
     { a: [0], u: [-4.6, 4.6], x: 14.2, from: 0, high: 4.5, power: 1.7, open: true }, // սրահի մեջ
