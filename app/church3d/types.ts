@@ -32,6 +32,7 @@ export const CHURCH_TYPES: readonly ChurchType[] = [
   { id: "hreshtakapetats", name: "Սրբոց Հրեշտակապետաց", where: "Վաղարշապատ", placeOnly: true, outside: { dome: [0, 0, 22], belfry: [0, 9.6, 16.6] } },
   { id: "noravank", name: "Նորավանքի Սուրբ Աստվածածին", placeOnly: true, outside: { dome: [0, 0, 17] } },
   { id: "khor-virap", name: "Խոր Վիրապի Սուրբ Աստվածածին", placeOnly: true, outside: { dome: [0, 0, 14.5], belfry: [0, -12.4, 10.5] } },
+  { id: "shoghakat", name: "Շողակաթ", where: "Վաղարշապատ", placeOnly: true, outside: { dome: [0, 3, 11.5], belfry: [0, -11.15, 8.5] } },
   // Մատուռ-մկրտարանն անջատված է, մինչև տերը լավ լուսանկարներ տա մոդելի համար (2027-01-01). միացնելը՝ այս տողը և app/data/place-models.ts-ի տողը
   // { id: "mkrtaran", name: "Սուրբ Վարդան և Սուրբ Հովհաննես Մկրտիչ", where: "Մայր Աթոռ Սուրբ Էջմիածին", placeOnly: true, turn: 50, outside: { dome: [0, 0, 12], belfry: [0, 0, 17] } },
 ];

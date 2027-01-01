@@ -134,6 +134,14 @@ export const NIGHT_LAMPS: Readonly<Record<string, readonly LampRow[]>> = {
     { a: [45, 135, 225, 315], x: 0, y: -12.4, z: 1, from: 1.6, high: 5, power: 1.5, open: true }, // զանգակատան կամարների տակ
     inside(0, -12.4, 9.8, 0.8, 2.4, 1.8),
   ],
+  shoghakat: [
+    { a: [0, 180], u: [-12, -7, -2, 3, 8, 12.5], high: 6.5, power: 1.6 },
+    { a: [90], u: [-3.6, 0, 3.6], high: 7, power: 1.6 },
+    { a: [-90], u: [-4.6, -2.4, 2.4, 4.6], high: 6.5, power: 1.7 },
+    { a: [45, 135, 225, 315], x: 0, y: 3, z: 9.6, from: 3.4, high: 5, power: 2, off: 0.3 },
+    { a: [45, 135, 225, 315], x: 0, y: -11.1, z: 0.3, from: 2.2, high: 5, power: 1.6, open: true }, // գավթի կամարի տակ
+    inside(0, -11.15, 7.1, 1, 2.4, 1.8),
+  ],
   mkrtaran: [
     { a: [0], u: [-6.7, 0, 6.7], high: 5.5, power: 1.9, off: 0.8 },
     { a: [0], u: [-4.6, 4.6], x: 14.2, from: 0, high: 4.5, power: 1.7, open: true }, // սրահի մեջ
