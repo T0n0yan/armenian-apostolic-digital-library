@@ -43,7 +43,8 @@ def frame(c, part, points, wide, at, a, out, depth=0.05):
 
 def rosette(c, part, r, x, z, at, a, out=0.09):
     """Քառաթև վարդյակ՝ եզրագոտիով և փոքր միջուկով։"""
-    loop(c, part, quatrefoil(r, x, z), quatrefoil(r * 0.74, x, z), at, a, out)
+    steps = 5 if r > 0.52 else 3  # մանր վարդյակին քիչ կետն էլ հերիք է
+    loop(c, part, quatrefoil(r, x, z, steps), quatrefoil(r * 0.74, x, z, steps), at, a, out)
     front(c, part, quatrefoil(r * 0.5, x, z, 3), *at, a, out * 0.6)
 
 

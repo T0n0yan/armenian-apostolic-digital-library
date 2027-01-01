@@ -19,7 +19,7 @@ def belltower(c, west, half=4.1, long=6.6, top=10.2):
         at, spring, edge = (px, py, 0), 5.3, half if a == -90 else long / 2
         c.cuts[T].append(c._slot(px, py, 0.36, a, w, spring + w / 2 - 0.36, 1.6))
         for k in range(3):  # իրար մեջ նստած երեք կամար
-            band(c, (R, "lattice", R)[k], px, py, spring, a, w + 0.02 + 0.5 * k, 0.26, 0.08 + 0.07 * k, 15)
+            band(c, (R, "lattice", R)[k], px, py, spring, a, w + 0.02 + 0.5 * k, 0.26, 0.08 + 0.07 * k, 20)
         for s in (-1, 1):
             for k in range(3):
                 u = s * (w / 2 + 0.14 + 0.25 * k)
@@ -31,8 +31,8 @@ def belltower(c, west, half=4.1, long=6.6, top=10.2):
                 u = s * (edge - 0.1 - 0.24 * k)
                 bar(c, R, u - 0.08, 0.35, u + 0.08, top - 1.0, at, a, 0.18 - 0.05 * k)
         rosette(c, R, 0.32, 0, spring + w / 2 + 1.35, at, a, 0.09)
-        for i, u in enumerate(spread(-edge + 0.2, edge - 0.2, 0.44)):  # շթաքարե քիվի կամարիկները
-            front(c, R, [(u - 0.16, top - 0.42), (u + 0.16, top - 0.42), (u + 0.1, top - 0.72), (u, top - 0.86), (u - 0.1, top - 0.72)], *at, a, 0.2)
+        for i, u in enumerate(spread(-edge + 0.2, edge - 0.2, 0.66)):  # շթաքարե քիվի կամարիկները
+            front(c, R, [(u - 0.2, top - 0.42), (u + 0.2, top - 0.42), (u + 0.1, top - 0.76), (u - 0.1, top - 0.76)], *at, a, 0.2)
         bar(c, R, -edge - 0.05, top - 1.04, edge + 0.05, top - 0.88, at, a, 0.12)
     c.box("trim", 0, y, 2 * half + 0.56, long + 0.5, top - 0.44, top - 0.08)
     c.box("trim", 0, y, 2 * half + 0.8, long + 0.7, top - 0.12, top + 0.14)

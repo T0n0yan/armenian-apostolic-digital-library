@@ -16,10 +16,11 @@ def tomb(c, x):
     mid = x + 1.9 + half
     c.box(T, mid, (y0 + y1) / 2, 2 * half, y1 - y0, 0, eave)
     c.box("base", mid, (y0 + y1) / 2, 2 * half + 0.2, y1 - y0 + 0.2, -0.5, 0.22)
-    pitched(c, half, eave, 0.95, y0, y1, mid=mid, over=0.14, out=0.1, thick=0.12, edge="trim", wall=T, ribs=0.3)
+    pitched(c, half, eave, 0.95, y0, y1, mid=mid, over=0.14, out=0.1, thick=0.12, edge="trim", wall=T, ribs=0.45)
     west, south = ((mid, y0, 0), -90, half), ((mid + half, (y0 + y1) / 2, 0), 0, (y1 - y0) / 2)
     for (at, a, k), count in ((west, 3), (south, 5)):
-        writing(c, R, -k + 0.1, k - 0.1, 0.62, 2, at, a, 0.04, 0.12)
+        if a:  # հարավային կողմի գիրը շատ մանր է
+            writing(c, R, -k + 0.1, k - 0.1, 0.58, 1, at, a, 0.04, 0.2)
         for z in (0.7, 1.72):
             front(c, "braid", box2(-k, z, k, z + 0.16), *at, a, 0.06)
         wide = 2 * k / count
@@ -28,7 +29,7 @@ def tomb(c, x):
     at, a = west[0], -90
     panel(c, 0, 1.94, 0.46, 0.7, at, a, base=0.03)
     for s in (-1, 1):
-        loop(c, R, circle(0.13, s * 0.42, 2.13, 12), circle(0.08, s * 0.42, 2.13, 12), at, a, 0.07)
+        loop(c, R, circle(0.13, s * 0.42, 2.13, 8), circle(0.08, s * 0.42, 2.13, 8), at, a, 0.07)
         bar(c, R, s * 0.78 - 0.05, 0.22, s * 0.78 + 0.05, 1.98, at, a, 0.09)
     for y in (y0 + 0.25, y1 - 0.6):  # տանիքի երկու փոքր տաղավարիկը
         c.drum("trim", 0.2, 6, 2.85, 3.2, mid, y)
@@ -40,13 +41,13 @@ def niche_tops(c, east):
     """Արևելյան խորշերի գլխին՝ արևի սկավառակ, փակող քարին՝ վահան, կամարի մեջ՝ խեցու ճառագայթներ։"""
     for u in (-2.75, 2.75):
         at, a = (0, east, 0), 90
-        for i in range(12):
-            t = 30 * i
+        for i in range(8):
+            t = 45 * i
             p = lambda r, d: (u + r * math.cos(rad(t + d)), 7.9 + r * math.sin(rad(t + d)))
-            front(c, R, [p(0.53, -9), p(0.68, 0), p(0.53, 9)], *at, a, 0.08)
+            front(c, R, [p(0.52, -12), p(0.68, 0), p(0.52, 12)], *at, a, 0.08)
         front(c, R, [(u - 0.17, 7.22), (u, 6.98), (u + 0.17, 7.22), (u + 0.17, 7.4), (u - 0.17, 7.4)], *at, a, 0.24)
         for s in (-1, 1):
-            loop(c, R, circle(0.16, u + s * 1.25, 6.62, 10), circle(0.09, u + s * 1.25, 6.62, 10), at, a, 0.1)
+            loop(c, R, circle(0.16, u + s * 1.25, 6.62, 8), circle(0.09, u + s * 1.25, 6.62, 8), at, a, 0.1)
 
 
 def yard(c):

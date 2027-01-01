@@ -24,8 +24,8 @@ def body(c):
     c.box("walls", 0, mid, 2 * X, long, 0, SIDE)
     c.box("walls", 0, mid, 2 * ARM, long, 5, EAVE)
     c.box("walls", 0, 0, 2 * X + 0.3, 2 * ARM, 0, EAVE)
-    pitched(c, ARM, EAVE, RISE, WEST, EAST, over=0.25, out=0.16, thick=0.24, edge="trim", ribs=0.85)
-    pitched(c, ARM, EAVE + 0.04, RISE, -X - 0.15, X + 0.15, "x", over=0.25, out=0.2, thick=0.24, edge="trim", ribs=0.85)
+    pitched(c, ARM, EAVE, RISE, WEST, EAST, over=0.25, out=0.16, thick=0.24, edge="trim", ribs=1.2)
+    pitched(c, ARM, EAVE + 0.04, RISE, -X - 0.15, X + 0.15, "x", over=0.25, out=0.2, thick=0.24, edge="trim", ribs=1.2)
     for s in (-1, 1):
         for start, end in ((WEST, -ARM), (ARM, EAST)):
             along(c, "walls", order([(s * (ARM - 0.1), 6), (s * X, 6), (s * X, SIDE), (s * (ARM - 0.1), 10.4)]), start, end)
@@ -47,7 +47,7 @@ def dome(c):
         if i % 2 == 0:
             c.window(*at[:2], 15.9, a, 0.34, 1.25, False, "aged_drum")
             hood(c, *at[:2], 16.98, a, 0.34, 0.05, 0.1, 0.07, "relief")
-            loop(c, "relief", circle(0.24, 0, 18.35), circle(0.15, 0, 18.35), at, a, 0.07)
+            loop(c, "relief", circle(0.24, 0, 18.35, 8), circle(0.15, 0, 18.35, 8), at, a, 0.07)
         else:
             frame(c, "relief", box2(-0.22, 18.1, 0.22, 18.6), 0.07, at, a, 0.07)
     folded(c, 0, 0, top, r + 0.45, 6.2, 16, drop=0.55)

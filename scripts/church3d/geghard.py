@@ -23,8 +23,8 @@ def body(c):
     c.box("walls", 0, 0, 2 * X, 2 * Y, 0, 7.6)
     c.box("walls", 0, 0, 2 * X + 0.24, 2 * ARM, 0, 9.2)
     c.box("walls", 0, 0, 2 * TALL, 2 * Y + 0.24, 0, 9.2)
-    pitched(c, TALL, 9.2, 3.9, -Y - 0.12, Y + 0.12, over=0.25, out=0.2, thick=0.28, edge="trim", ribs=0.8)
-    pitched(c, ARM, 9.24, 3.5, -X - 0.12, X + 0.12, "x", over=0.25, out=0.2, thick=0.28, edge="trim", ribs=0.8)
+    pitched(c, TALL, 9.2, 3.9, -Y - 0.12, Y + 0.12, over=0.25, out=0.2, thick=0.28, edge="trim", ribs=0.95)
+    pitched(c, ARM, 9.24, 3.5, -X - 0.12, X + 0.12, "x", over=0.25, out=0.2, thick=0.28, edge="trim", ribs=0.95)
     for s in (-1, 1):
         for start, end in ((-Y, -ARM + 0.05), (ARM - 0.05, Y)):
             along(c, "walls", order([(s * (TALL - 0.1), 5), (s * X, 5), (s * X, 7.5), (s * (TALL - 0.1), 9.0)]), start, end)

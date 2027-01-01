@@ -8,7 +8,7 @@ import { editDistance } from "./search-correction";
 const FOREIGN_TERMS: Array<[string[], string]> = [
   [["prayer", "prayers", "pray", "молитва", "молитвы", "молиться", "prière", "prières", "oración", "oraciones", "gebet", "gebete", "preghiera", "preghiere", "صلاة", "دعاء", "نماز", "دعا"], "Աղոթք"],
   [["psalm", "psalms", "psalter", "псалом", "псалмы", "псалтирь", "псалтырь", "psaume", "psaumes", "salmo", "salmos", "psalmen", "salmi", "مزمور", "مزامير"], "Սաղմոս"],
-  [["our father", "lord's prayer", "lords prayer", "отче наш", "notre père", "pater noster", "padre nuestro", "vater unser", "padre nostro", "أبانا الذي", "ای پدر ما"], "Հայր մեր"],
+  [["our father", "lord's prayer", "lords prayer", "отче наш", "хайр мер", "хаир мер", "айр мер", "аир мер", "notre père", "pater noster", "padre nuestro", "vater unser", "padre nostro", "أبانا الذي", "ای پدر ما"], "Հայր մեր"],
   [["gospel", "gospels", "evangel", "евангелие", "évangile", "evangelio", "evangelium", "vangelo", "إنجيل", "انجیل"], "Ավետարան"],
   [["bible", "holy bible", "библия", "biblia", "bibel", "bibbia", "الكتاب المقدس", "کتاب مقدس"], "Աստվածաշունչ"],
   [["question", "questions", "вопрос", "вопросы", "pregunta", "preguntas", "frage", "fragen", "domanda", "domande", "سؤال", "پرسش"], "Հարց"],

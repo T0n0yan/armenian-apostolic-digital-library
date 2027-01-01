@@ -33,7 +33,8 @@ def panel(c, x, z, w, h, at, a, plate="stone_plate", edge="braid", base=0.05):
     front(c, edge, box2(x - w / 2, z, x + w / 2, z + h), *at, a, base)
     iw, ih = w * 0.66, h * 0.84
     front(c, plate, ogee(iw, ih, x, z + h * 0.07), *at, a, base + 0.015)
-    loop(c, R, ogee(iw + 0.06 * w + 0.03, ih + 0.05 * h, x, z + h * 0.05), ogee(iw, ih, x, z + h * 0.07), at, a, base + 0.05)
+    if w > 0.55:  # փոքր սալին եզրագիծը չի երևում, միայն ծանրացնում է
+        loop(c, R, ogee(iw + 0.06 * w + 0.03, ih + 0.05 * h, x, z + h * 0.05), ogee(iw, ih, x, z + h * 0.07), at, a, base + 0.05)
     tall = min(ih * 0.84, iw * 1.5)
     front(c, R, [(x + px, z + h * 0.1 + pz) for px, pz in khachkar_cross(tall)], *at, a, base + 0.06)
 
