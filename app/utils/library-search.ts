@@ -70,7 +70,7 @@ function result(index: SearchIndex, library: Library, hit: LibraryHit, latin: bo
     searchHit: snippet(text, hit),
     score: hit.score,
     titleMarks: hit.titleMarks,
-    found: { path: item[1], words: hit.mark ? text.slice(...hit.mark) : "" },
+    found: { path: item[1], words: hit.mark ? text.slice(...hit.mark) : "", named: hit.kind === "title" },
   };
 }
 
