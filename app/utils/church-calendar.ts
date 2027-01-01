@@ -46,6 +46,7 @@ export function computedFeasts(year: number): CalendarEntry[] {
   const c = (days: number) => addDays(cross, days);
   const fixed = (month: number, day: number) => `${year}-${pad(month)}-${pad(day)}`;
   const list: Array<[string, string, CalendarKind]> = [
+    [fixed(1, 1), "Կաղանդ, Տարեմուտ", "feast"],
     [fixed(1, 5), "Ճրագալույց Սուրբ Ծննդյան", "feast"],
     [fixed(1, 6), "Սուրբ Ծնունդ և Աստվածահայտնություն", "taghavar"],
     [fixed(1, 7), "Մեռելոց", "memorial"],
