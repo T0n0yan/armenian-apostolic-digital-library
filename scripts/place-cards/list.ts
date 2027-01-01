@@ -5,10 +5,9 @@ export { PLACE_MODELS as MODELS } from "../../app/data/place-models";
 
 /**
  * Լուսանկարով. որտեղ է դրվում նկարը 1200×630 քարտի վրա՝ [ձախից, վերևից, լայնություն]։ Ընտրված է աչքով,
- * որ խաչն ու գմբեթը երևան, իսկ եկեղեցին լինի քարտեզից աջ։ Տաթևը չկա. լուսանկարի իրավունքը դեռ պարզ չէ։
+ * որ խաչն ու գմբեթը երևան, իսկ եկեղեցին լինի քարտեզից աջ։
  */
 export const PHOTOS: Record<string, [left: number, top: number, width: number]> = {
-  "khor-virap": [440, -345, 760],
   "surb-katoghike-ekeghetsi": [600, -112, 600],
   "surb-ghazar": [600, -128, 600],
   gndevank: [640, -140, 560],
