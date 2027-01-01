@@ -18,12 +18,19 @@
 
 /* Որոնման պատուհանը՝ ամբողջ էկրանով, էջի իր ֆոնով։ */
 .search-window {
-  position: fixed; inset: 0; z-index: 60; overflow-y: auto; overscroll-behavior: contain; outline: none;
+  position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; outline: none;
   background: var(--body-background); background-color: var(--page-bg);
   animation: search-window-in 200ms ease-out backwards;
 }
 .search-column { width: 100%; max-width: 760px; margin-inline: auto; padding-inline: calc(var(--tg-inset-left, 0px) + 14px) calc(var(--tg-inset-right, 0px) + 14px); }
-.search-window-top { position: sticky; top: 0; z-index: 2; background: linear-gradient(to bottom, var(--page-bg) 82%, transparent); }
+/* Դաշտի հետևում առանձին ֆոն չկա (տիրոջ որոշում, 2027-01-01). ոլորվում է միայն արդյունքների մասը, վերևում մեղմ մարելով։ */
+.search-window-top { flex-shrink: 0; }
+.search-window-scroll {
+  flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14px); mask-image: linear-gradient(to bottom, transparent, #000 14px);
+}
+/* Լայն էկրանին ոլորման գիծը չի շեղում ցուցակը դաշտից */
+@media (min-width: 820px) { .search-window-scroll { scrollbar-gutter: stable both-edges; } }
 @keyframes search-window-in { from { opacity: 0; transform: translateY(10px); } }
 
 /* Ինչ է անում այս ֆայլը. ընդհանուր որոնման տեսքը (կոճակներ, ցուցակ, պատուհան). բեռնում են search-body.tsx-ը և search-window.tsx-ը։ */

@@ -43,6 +43,7 @@ function Window({ start, onClose }: { start: SearchState & { resumed: boolean };
   const [group, setGroup] = useState(start.group);
   const [submitted, setSubmitted] = useState(0);
   const panel = useRef<HTMLDivElement>(null);
+  const scroller = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const unlock = useRef<() => void>(() => undefined);
   useBackToClose(onClose, start.resumed);
@@ -54,12 +55,12 @@ function Window({ start, onClose }: { start: SearchState & { resumed: boolean };
   // Արդյունքները նկարվելուց հետո՝ նույն տեղը, որտեղից գնացել էր
   useEffect(() => {
     if (!start.scroll) return;
-    const timers = [0, 80, 300].map((wait) => setTimeout(() => { if (panel.current && panel.current.scrollTop < start.scroll) panel.current.scrollTop = start.scroll; }, wait));
+    const timers = [0, 80, 300].map((wait) => setTimeout(() => { if (scroller.current && scroller.current.scrollTop < start.scroll) scroller.current.scrollTop = start.scroll; }, wait));
     return () => timers.forEach(clearTimeout);
   }, [start]);
-  const change = (next: string) => { setQuery(next); if (!next) setGroup(""); panel.current?.scrollTo({ top: 0 }); };
+  const change = (next: string) => { setQuery(next); if (!next) setGroup(""); scroller.current?.scrollTo({ top: 0 }); };
   // Էջի ոլորումը բացվում է անցումից առաջ, որ «հետ»-ը գտնի նրա ճիշտ տեղը
-  const leave = () => { keepSearchState({ query, group, scroll: panel.current?.scrollTop ?? 0 }); unlock.current(); };
+  const leave = () => { keepSearchState({ query, group, scroll: scroller.current?.scrollTop ?? 0 }); unlock.current(); };
 
   return (
     <div ref={panel} className="search-window" data-search-window role="dialog" aria-modal="true" aria-label="Որոնում" tabIndex={-1} onKeyDown={stepRows}
@@ -70,8 +71,10 @@ function Window({ start, onClose }: { start: SearchState & { resumed: boolean };
           <SearchField query={query} onQuery={change} onSubmit={() => setSubmitted((now) => now + 1)} inputRef={input} />
         </div>
       </div>
-      <div className="search-column pb-[calc(var(--tg-inset-bottom,0px)+env(safe-area-inset-bottom,0px)+40px)]">
-        <Suspense fallback={<Searching />}><SearchBody query={query} onQuery={change} group={group} onGroup={setGroup} submitted={submitted} onLeave={leave} /></Suspense>
+      <div ref={scroller} className="search-window-scroll" data-search-scroll>
+        <div className="search-column pb-[calc(var(--tg-inset-bottom,0px)+env(safe-area-inset-bottom,0px)+40px)]">
+          <Suspense fallback={<Searching />}><SearchBody query={query} onQuery={change} group={group} onGroup={setGroup} submitted={submitted} onLeave={leave} /></Suspense>
+        </div>
       </div>
     </div>
   );
