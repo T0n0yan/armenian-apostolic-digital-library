@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { flushSync } from "react-dom";
 import { useLocation } from "react-router";
-import { loadSearchBody, setSearchOpener } from "../components/search/open-search";
+import { setSearchOpener, warmSearchBody } from "../components/search/open-search";
 
 const KEY = "__search";
 export type SearchState = { query: string; group: string; scroll: number };
@@ -22,7 +22,7 @@ export function useSearchWindow() {
   useEffect(() => {
     // flushSync՝ դաշտը պետք է ակտիվանա նույն հպումի մեջ, այլապես iPhone-ը ստեղնաշարը չի բացում
     setSearchOpener((query) => {
-      void loadSearchBody();
+      warmSearchBody();
       flushSync(() => setOpened((now) => ({ query, group: "", scroll: 0, resumed: false, key, turn: (now?.turn ?? 0) + 1 })));
     });
     return () => setSearchOpener(null);

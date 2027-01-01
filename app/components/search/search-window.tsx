@@ -7,10 +7,19 @@ import { keepSearchState, useSearchWindow, type SearchState } from "../../hooks/
 import { lockScroll } from "../../utils/scroll-lock";
 import { Searching } from "../church/search-marks";
 import { loadSearchBody } from "./open-search";
+import type { SearchBodyProps } from "./search-body";
 import { SearchField } from "./search-field";
 import "./search.css";
 
-const SearchBody = lazy(loadSearchBody);
+// Ֆայլը չբեռնվեց (կապ չկա կամ կայքը նոր է թարմացվել)՝ էջը մնում է, միայն հուշում է երևում
+const SearchBody = lazy(() => loadSearchBody().catch(() => ({ default: NotLoaded })));
+
+function NotLoaded({ query }: SearchBodyProps) {
+  return <section className="paper-card mt-4 grid justify-items-start gap-3 p-5">
+    <p className="m-0 text-base text-ink">Որոնումը չբեռնվեց։ Ստուգեք կապը և փորձեք նորից։</p>
+    <a className="search-chip" href={query.trim() ? `/search?q=${encodeURIComponent(query.trim())}` : "/search"}>Փորձել նորից</a>
+  </section>;
+}
 
 /** Ամբողջ կայքի որոնումը՝ ընթացիկ էջի վրա բացվող պատուհանով։ */
 export function SearchWindow() {
