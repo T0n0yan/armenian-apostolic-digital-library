@@ -6,6 +6,7 @@ export const PLACE_MODELS: Readonly<Record<string, string>> = {
   "zvartnots-tachar": "zvartnots",
   "surb-yovhannes-ekeghetsi": "mastara",
   tegher: "tegher",
+  "srbots-hreshtakapetats-ekeghetsi": "hreshtakapetats",
   "surb-grigor-lusavorich-ekeghetsi": "lusavorich",
   "surb-grigor-narekatsi-ekeghetsi-2": "narekatsi",
 };

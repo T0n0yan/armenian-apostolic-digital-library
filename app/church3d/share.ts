@@ -7,7 +7,7 @@ const VERSION = 3;
 const PAGE = "/church/structure";
 /** Արևը մայր մտե՞լ է (Երևանում)։ */
 const timeOf = (now: Date) => themeBySun(now, null) === "dark" ? "night" : "day";
-const churchOf = (search: string) => CHURCH_TYPES.find((item) => item.id === new URLSearchParams(search).get("church"));
+const churchOf = (search: string) => CHURCH_TYPES.find((item) => !item.placeOnly && item.id === new URLSearchParams(search).get("church"));
 
 /** Որ եկեղեցին է բացում հղումը (չկա կամ սխալ է՝ undefined)։ */
 export const sharedChurch = (search: string) => churchOf(search)?.id;
