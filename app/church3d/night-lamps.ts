@@ -142,6 +142,21 @@ export const NIGHT_LAMPS: Readonly<Record<string, readonly LampRow[]>> = {
     { a: [45, 135, 225, 315], x: 0, y: -11.1, z: 0.3, from: 2.2, high: 5, power: 1.6, open: true }, // գավթի կամարի տակ
     inside(0, -11.15, 7.1, 1, 2.4, 1.8),
   ],
+  sevanavank: [
+    { a: [0, 90, 180, 270], u: [-2.4, 2.4], x: 7.2, y: -5.4, z: 0.1, from: 9, high: 7, power: 1.8 },
+    { a: [0, 90, 180, 270], x: 7.2, y: -5.4, z: 6.9, from: 3.4, high: 4, power: 1.8, off: 0.3 },
+    { a: [0, 90, 180, 270], u: [-1.9, 1.9], x: -7.6, y: 6.2, z: 0.1, from: 6.4, high: 6, power: 1.7 },
+    { a: [0, 90, 180, 270], x: -7.6, y: 6.2, z: 6.3, from: 2.6, high: 3, power: 1.5, off: 0.3 },
+  ],
+  tatevi: [
+    { a: [180], u: [-10, -5.5, 0, 5.5, 9], high: 10, power: 2 },
+    { a: [0], u: [-8.3, -3.3, 4.5, 10.5], high: 8, power: 1.8 },
+    { a: [90], u: [-5.5, 0, 5.5], high: 10, power: 2 },
+    { a: [-90], u: [-5.8, -3.4, 3.4, 5.8], high: 9, power: 1.9 },
+    { a: AROUND, z: 15.6, from: 3.9, high: 7, power: 2.2, off: 0.3 },
+    { a: [45, 135, 225, 315], y: -14.3, z: 0.4, from: 1.9, high: 7, power: 1.8, open: true }, // զանգակատան կամարների տակ
+    { a: [0, 90, 180, 270], x: 15.5, y: -7.5, z: 0.8, from: 2, high: 8, power: 1.4, open: true, lean: 0.3 }, // Գավազան սյունը
+  ],
   mkrtaran: [
     { a: [0], u: [-6.7, 0, 6.7], high: 5.5, power: 1.9, off: 0.8 },
     { a: [0], u: [-4.6, 4.6], x: 14.2, from: 0, high: 4.5, power: 1.7, open: true }, // սրահի մեջ
