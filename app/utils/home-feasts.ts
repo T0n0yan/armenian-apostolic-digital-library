@@ -3,6 +3,10 @@ export type HomeFeast = {
   id: string;
   when: string;
   title: string;
+  /** Վերնագրի տակի կարճ տողը (ոչ պարտադիր)։ */
+  note?: string;
+  /** Այդ օրը Պատարագ է. քարտի ներքևում՝ «Հետևել Սուրբ Պատարագին», մինչև FEAST_LITURGY_TO։ */
+  liturgy?: boolean;
   to: string;
   image: { src: string; width: number; height: number };
   /** [ամիս, օր, ժամ] */
@@ -21,6 +25,17 @@ export const HOME_FEASTS: HomeFeast[] = [
     from: [12, 31, 0],
     until: [1, 1, 0],
   },
+  {
+    id: "kaghand",
+    when: "Այսօր",
+    title: "Կաղանդ, Տարեմուտ",
+    note: "Բոլոր եկեղեցիներում Սուրբ Պատարագ է մատուցվում",
+    liturgy: true,
+    to: "/church/rites/new-year",
+    image: { src: "/feasts/skih-card.webp", width: 167, height: 300 },
+    from: [1, 1, 0],
+    until: [1, 2, 0],
+  },
 ];
 
 const YEREVAN_MS = 4 * 3_600_000;
@@ -36,5 +51,10 @@ export function homeFeastNow(now = Date.now()): HomeFeast | null {
     return from < until ? at >= from && at < until : at >= from || at < until;
   }) ?? null;
 }
+
+/** Քանիսին է քարտից հանվում Պատարագամատույցի տողը (տիրոջ որոշում, 2027-01-01)։ Նույնը կա boot-script.ts-ում։ */
+export const FEAST_LITURGY_TO = 14;
+/** Մարդու սարքի ժամով, ինչպես Պատարագի քարտը (liturgy-now.ts), որ արտասահմանում էլ ճիշտ լինի։ */
+export const feastLiturgyOn = (now = new Date()) => now.getHours() < FEAST_LITURGY_TO;
 
 // Ինչ է անում այս ֆայլը. գլխավոր էջի տոնական քարտերի ցանկը (նկար, վերնագիր, հղում, ժամեր). կանչում է components/feast-card.tsx-ը։

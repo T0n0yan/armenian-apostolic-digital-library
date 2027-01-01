@@ -87,6 +87,7 @@ const FOREIGN_TERMS: Array<[string[], string]> = [
   [["hours", "prayer hours", "часы", "богослужение"], "Ժամերգություն"],
   [["grapes", "виноград"], "Խաղողօրհնեք"],
   [["pomegranate", "гранат"], "Նռնօրհնեք"],
+  [["new year", "новый год"], "Կաղանդ"],
   [["presentation", "candlemas", "сретение"], "Տյառնընդառաջ"],
 ];
 
