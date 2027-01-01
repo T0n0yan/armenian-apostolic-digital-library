@@ -26,9 +26,8 @@ test("մեկ ցուցակ. տոնի հարցին՝ օրը, բնական հարց
   assert.match(find("ինչ աղոթք կարդալ քնելուց առաջ").best?.title ?? "", /երեկոյան աղոթք/iu);
   assert.match(find("աղոթք մահացածի համար").best?.title ?? "", /Ննջեցյալների/u);
   assert.equal(find("սաղմոս 50").best?.section, "Սաղմոս 50");
-  for (const query of ["հայր մեր", "Հայր մեր աղոթքը", "տերունական աղոթք"]) {
-    const found = find(query);
-    assert.equal((found.best ?? found.rows[0]).href, "/pray/69", query);
+  for (const query of ["հայր մեր", "Հայր մեր աղոթքը", "տերունական աղոթք", "hayr mer", "Hayr Mer", "отче наш", "our father", "хайр мер"]) {
+    assert.equal(find(query).best?.href, "/pray/69", query);
   }
 });
 
