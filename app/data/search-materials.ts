@@ -28,7 +28,7 @@ export type SearchMaterial = {
   score?: number;
   titleMarks?: Array<[number, number]>;
   /** Ինչ բառ է գտնվել տեքստում. բացված էջում վառվում է հենց դա (rememberFind)։ */
-  found?: { path: string; words: string };
+  found?: { path: string; words: string; /** Հարցումը նյութի ամբողջ անունն է («hayr mer»)։ */ named?: boolean };
 };
 
 export type SearchMaterialPage = {

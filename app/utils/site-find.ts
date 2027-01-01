@@ -57,7 +57,7 @@ export function materialRow(material: SearchMaterial, place: number, query: stri
     find: material.found?.words || query,
     score: material.score === undefined ? Math.max(0.3, (note ? 0.5 : 0.8) - place * 0.01)
       // Կարճ հարցումը («մեծ պահք») տեքստի մեջ չի կարող վերնագրից առաջ լինել, երկար մեջբերումը՝ կարող է
-      : titleMarks.length || material.scoreCategory === "exact-primary" || query.trim().split(/\s+/u).length > 2 ? material.score : Math.min(material.score, WHOLE_TITLE),
+      : titleMarks.length || material.found?.named || query.trim().split(/\s+/u).length > 2 ? material.score : Math.min(material.score, WHOLE_TITLE),
   };
 }
 
