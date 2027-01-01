@@ -95,6 +95,7 @@ export default [
   route("admin/texts/:key", "routes/admin-text.tsx"),
   route("admin/questions", "routes/admin-questions.tsx"),
   route("admin/calendar", "routes/admin-calendar.tsx"),
+  route("admin/readings", "routes/admin-readings.tsx"),
   route("admin/hymns", "routes/admin-hymns.tsx"),
   route("admin/church-audio/:id", "routes/admin-church-audio.ts"),
   // «Կարգեր և վարքեր» (app/data/church.ts, app/data/etiquette.ts)

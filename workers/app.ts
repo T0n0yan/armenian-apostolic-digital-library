@@ -1,5 +1,6 @@
 // Cloudflare Worker-ի մուտքը (wrangler.jsonc «main»). մասերը՝ workers/app/ թղթապանակում (`handle`, `edge-cache`, `media`, `security`, `retry`)։
 import { dispatchCloudSync } from "../app/data/site-refresh.server";
+import { sendsDailyReadings } from "../app/data/daily-readings.server";
 import { ensureWebhookUpdates } from "../app/data/telegram-bot-replies.server";
 import { removeOldData } from "../app/data/retention.server";
 import { removeOldStories } from "../app/data/stories.server";
@@ -41,6 +42,8 @@ export default {
     if (sync.SYNC_ON_POSTS === "1") context.waitUntil(dispatchCloudSync(sync));
     const clock = (env as unknown as ClockEnv).CLOCK;
     if (clock) context.waitUntil(clock.get(clock.idFromName("reminders")).scheduleReminders().catch((error: unknown) => console.error("reminder clock", error)));
+    // Օրվա ընթերցումների 23:00-ի զարթուցիչը. դրված է՝ ոչինչ չի փոխվում (DAILY_READINGS, wrangler.jsonc)։
+    if (clock && sendsDailyReadings()) context.waitUntil(clock.get(clock.idFromName("daily")).startDaily().catch((error: unknown) => console.error("daily clock", error)));
     context.waitUntil(ensureWebhookUpdates().catch((error: unknown) => console.error("webhook", error)));
     const data = env as unknown as { DB: D1Database; TEST_DATA_DAYS?: string; MEDIA: R2Bucket };
     context.waitUntil(removeOldData(data.DB, data.TEST_DATA_DAYS).catch((error: unknown) => console.error("clean-up", error)));

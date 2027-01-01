@@ -63,6 +63,13 @@ export async function notifyTeam(text: string, where: "places" | "contact") {
   return Boolean(posted.ok || (thread && (await send({ chat_id: relay.chat })).ok));
 }
 
+/** Տիրոջ անձնական Telegram չատերը՝ OWNER_ACCOUNTS / CHAT_OWNER_ACCOUNTS-ի «telegram:<ID>»-ները։ */
+export function ownerChats() {
+  const names = ["OWNER_ACCOUNTS", "CHAT_OWNER_ACCOUNTS"].map((name) => String((env as unknown as Record<string, unknown>)[name] ?? ""));
+  const ids = names.join(",").split(",").map((item) => /^telegram:(\d{1,15})$/u.exec(item.trim())?.[1]).filter((id): id is string => Boolean(id));
+  return [...new Set(ids)].map(Number);
+}
+
 /**
  * Կարևոր նամակ տիրոջը (օր.՝ կասկածելի արտաքին հղում). բոտը գրում է տիրոջ Telegram հաշիվներին
  * (OWNER_ACCOUNTS / CHAT_OWNER_ACCOUNTS-ի «telegram:<ID>»-ները) և թիմի խմբի «General» թեմային։
@@ -71,9 +78,7 @@ export async function notifyTeam(text: string, where: "places" | "contact") {
 export async function notifyOwner(text: string) {
   const { token, relay } = settings();
   if (!token) { console.error("notifyOwner: bot token missing"); return false; }
-  const names = ["OWNER_ACCOUNTS", "CHAT_OWNER_ACCOUNTS"].map((name) => String((env as unknown as Record<string, unknown>)[name] ?? ""));
-  const owners = [...new Set(names.join(",").split(",").map((item) => /^telegram:(\d{1,15})$/u.exec(item.trim())?.[1]).filter((id): id is string => Boolean(id)))];
-  const targets: number[] = [...owners.map(Number), ...relay ? [relay.chat] : []];
+  const targets: number[] = [...ownerChats(), ...relay ? [relay.chat] : []];
   let delivered = false;
   for (const chat of targets) {
     const posted = await callTelegram(token, "sendMessage", { chat_id: chat, text: text.slice(0, 4096), link_preview_options: { is_disabled: true } });
@@ -90,4 +95,4 @@ export async function webhookSecret(token: string) {
 }
 
 // Ինչ է անում այս ֆայլը. բոտի կարգավորումները (token, կայքի հասցե, աջակցության խումբ), Telegram API-ի կանչը,
-// թիմին հաղորդագրություն (սրբավայրեր, ընթերցողների հարցեր) և webhook-ի գաղտնի բանալին։ Կանչում են telegram-bot-replies/ մյուս մասերը և մուտքը։
+// տիրոջ չատերը, թիմին հաղորդագրություն (սրբավայրեր, ընթերցողների հարցեր) և webhook-ի գաղտնի բանալին։ Կանչում են telegram-bot-replies/ մյուս մասերը և մուտքը։
