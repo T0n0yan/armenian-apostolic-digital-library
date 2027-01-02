@@ -402,6 +402,7 @@ flowchart TD
   ADM["/admin/guides (իրավունք guides)"] --> G[("guides")]
   ADM --> Q["/admin/questions"] --> GQ[("guide_questions")]
   Q --> SM[("search_misses<br/>ինչ էին փնտրում ու չգտան, անանուն, 90 օր<br/>բազա՝ օրը մեկ անգամ, 00:00")]
+  ADM --> DR["/admin/readings"] --> DRT[("daily_readings<br/>օրվա ընթերցումներ")]
   ADM --> C["/admin/calendar"] --> CD[("calendar_days<br/>ձեռքով ուղղումներ")]
   ADM --> H["/admin/hymns"] --> HY[("hymns")]
   H -->|"/admin/church-audio/:id"| CA[("church_audio")] --> R2[("R2 church/")]
@@ -1305,9 +1306,24 @@ flowchart LR
   S --> J4
   CL --> J4["links → արտաքին հղումների ստուգում, 6 կայք ամեն քայլում"]
   CL --> J5["misses → օրվա չգտնված բառերը բազա, 00:00"]
+  N --> J6
+  CL --> J6["daily → տիրոջը վաղվա ընթերցումները, 23:00"]
 ```
 
 Ոչինչ չի աշխատում «ամեն րոպե». Clock-ը արթնանում է միայն այն պահին, երբ գործ կա (անվճար սահմանը օրական 100 000 հարցում է)։
+
+### Օրվա ընթերցումների բոտը (`/admin/readings`)
+
+Ամեն օր 23:00-ին (Երևան) բոտը տիրոջ անձնական չատին ուղարկում է վաղվա Աստվածաշնչի ընթերցումները։ Խմբում ոչինչ չի հրապարակվում։
+
+- **Բազան**՝ `daily_readings` (migration 0161), 2027–2036 թթ. բոլոր 3653 օրերը։ Աղբյուրը՝ `armenian-lectionary` 3.0.0 փաթեթը
+  (Apache-2.0), որի հիմքը 1915 թ. Երուսաղեմի Տոնացույցն է։ 2027-ը օր առ օր համեմատված է sacredtradition.am-ի հետ, տարբերությունները՝ `note` սյունակում
+  (`scripts/daily-readings/notes.json`)։ Հաջորդ տարիների հաղորդագրությունն ասում է, որ համեմատություն դեռ չի եղել։
+- **Ուղարկումը**՝ Clock «daily» (`workers/clock.ts`). զարթուցիչը դնում է կայքի առաջին այցը, գիշերային cron-ը կամ `/admin/readings`-ը բացելը։ Չհասավ՝ 5 անգամ կրկնում է։
+  Միացված է միայն production-ում (`DAILY_READINGS = "1"`, `wrangler.jsonc`), որ երկու բոտը նույնը չուղարկեն։
+- **Հղումները** տանում են bible.com, «Նոր Էջմիածին» (2860)։ Տեքստը չի պահվում. այն Աստվածաշնչային ընկերությանն է պատկանում։
+- **Տեքստի ձևը և հաղորդագրությունը**՝ `app/utils/daily-readings.ts`, բազան և ուղարկումը՝ `app/data/daily-readings.server.ts`։
+- **Նոր տարիներ (2036-ից հետո)**՝ `scripts/daily-readings/build.py`, նոր migration։ Մեկ տարի համեմատելուց հետո փոխել `COMPARED_YEAR`-ը։
 
 ## 17. Հղումների նախադիտման քարտեր
 
@@ -1449,6 +1465,7 @@ erDiagram
 | **Սրբավայրեր** | `places`, `place_submissions`, `bot_place_drafts`, `place_blocklist`, `place_rejected` |
 | **Արտաքին հղումներ** | `link_domains` (ամեն կայք՝ վիճակ, տիրոջ հաստատում), `link_occurrences` (որ նյութում/սրբավայրում է հղումը) |
 | **Բառարան** | `glossary_terms` |
+| **Օրվա ընթերցումներ** | `daily_readings` (0161. օր, անուն, վերնագիր, ընթերցումներ, նշում) |
 | **Կարգեր և վարքեր** | `etiquette_links` (կանոններին կցված հղումներ, migration 0056, «layout» իրավունք), `guides` (0057–0059, բաժինները՝ 0066, 0087), `guide_questions` և `search_misses` (0060), `calendar_days` (0061, 0086), `liturgy_lines` և `church_audio` (0062), `hymns` (0063), `question_submissions` (0064). ուղեցույցների երկրորդ տարբերակը՝ 0065 (`scripts/guides-seed/update-2.ts`). խմբագրում՝ «guides» իրավունքով |
 | **Կայք** | `site_settings` (քեշի epoch…), `site_presence` (անանուն այցեր), `search_query_aggregates`, `video_optimizations` (սեղմված տեսանյութեր), `client_errors` (բրաուզերի սխալներ, անանուն, 30 օր) |
 
