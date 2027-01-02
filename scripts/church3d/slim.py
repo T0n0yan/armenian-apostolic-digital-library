@@ -56,6 +56,15 @@ def slim(path, fresh=False):
             small = len(place) < 65535
             part["attributes"] = {"POSITION": write(list(place), "3f", "VEC3", FLOAT, 34962, min=low, max=high)}
             part["indices"] = write(order, "H" if small else "I", "SCALAR", U16 if small else U32, 34963)
+    # Ամբողջովին թաքնված մասը ֆայլից հանում ենք, թե չէ մոդելը չի բացվի
+    empty = {id(part) for part, points in zip(parts, corners) if not points}
+    for node in doc["nodes"]:
+        if "mesh" in node and all(id(part) in empty for part in doc["meshes"][node["mesh"]]["primitives"]):
+            del node["mesh"]
+    for mesh in doc["meshes"]:
+        for part in mesh["primitives"]:
+            if id(part) in empty:
+                part.update(attributes={"POSITION": 0}, indices=1)
     # Sculta-ն իր նշումներն է գրում ֆայլում (`extras`), կայքին դրանք պետք չեն
     for item in [doc, *doc["nodes"], *doc["meshes"], *parts]:
         item.pop("extras", None)

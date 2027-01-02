@@ -36,6 +36,11 @@ export const CHURCH_TYPES: readonly ChurchType[] = [
   { id: "sevanavank", name: "Սևանավանք", placeOnly: true, outside: { dome: [7.2, -5.4, 9], belfry: [-7.6, 6.2, 7.5] } },
   { id: "tatevi", name: "Տաթևի Սուրբ Պողոս-Պետրոս", placeOnly: true, outside: { dome: [0, 0, 19] } },
   { id: "geghard", name: "Գեղարդի Կաթողիկե", placeOnly: true, turn: 50, outside: { dome: [0, 0, 16], belfry: [0, -12.4, 9.8] } },
+  { id: "haghpat", name: "Հաղպատավանք", placeOnly: true, outside: { dome: [0, 0, 21] } },
+  { id: "haghartsin", name: "Հաղարծին", placeOnly: true, outside: { dome: [0, 0, 19] } },
+  { id: "goshavank", name: "Գոշավանք", placeOnly: true, outside: { dome: [0, 0, 15] } },
+  { id: "saghmosavank", name: "Սաղմոսավանք", placeOnly: true, outside: { dome: [0, 0, 20] } },
+  { id: "hovhannavank", name: "Հովհանավանք", placeOnly: true, outside: { dome: [0, 0, 26], belfry: [0, -19.9, 12.5] } },
   // Մատուռ-մկրտարանն անջատված է, մինչև տերը լավ լուսանկարներ տա մոդելի համար (2027-01-01). միացնելը՝ այս տողը և app/data/place-models.ts-ի տողը
   // { id: "mkrtaran", name: "Սուրբ Վարդան և Սուրբ Հովհաննես Մկրտիչ", where: "Մայր Աթոռ Սուրբ Էջմիածին", placeOnly: true, turn: 50, outside: { dome: [0, 0, 12], belfry: [0, 0, 17] } },
 ];

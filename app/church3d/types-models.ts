@@ -44,7 +44,8 @@ export function createModels(sharp: number, dress: (material: MeshStandardMateri
           if (!(node instanceof Mesh)) return;
           const material = node.material as MeshStandardMaterial;
           const kind = stoneOf(material.name || node.name);
-          node.geometry = wrapStone(node.geometry as BufferGeometry, kind === "black", material.name.startsWith("oakacross"));
+          // `_round`՝ կլոր թմբուկ մոդելի կենտրոնում (scripts/church3d/vank.py)
+          node.geometry = wrapStone(node.geometry as BufferGeometry, kind === "black" || material.name.endsWith("_round"), material.name.startsWith("oakacross"));
           material.map = kind && texture(kind);
           if (kind === "oak") oak = material;
           material.flatShading = true;
