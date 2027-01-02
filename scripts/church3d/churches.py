@@ -84,6 +84,7 @@ if __name__ == "__main__":
         text, _ = job.communicate(timeout=100)
         if job.returncode == 0:
             slim(os.path.join(OUT, key + ".glb"), fresh=True)
+            subprocess.run(["node", os.path.join(os.path.dirname(os.path.abspath(__file__)), "pack.mjs"), os.path.join(OUT, key + ".glb")], check=True)
         print(f"== {key} [{job.returncode}] {os.path.getsize(os.path.join(OUT, key + '.glb')) // 1024 if os.path.exists(os.path.join(OUT, key + '.glb')) else 0} KB\n{text[-700:]}")
 
 # Ինչ է անում այս ֆայլը. կառուցում է իրական եկեղեցու դրսի մոդելը. արդյունքը բացում է app/church3d/types-stage.tsx-ը։
