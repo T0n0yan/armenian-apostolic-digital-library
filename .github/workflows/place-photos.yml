@@ -1,0 +1,42 @@
+# Սրբավայրերի լուսանկարները (scripts/place-photos.json) Commons-ից դնում է R2. staging ճյուղից՝ staging, main-ից՝ պռոդ։
+name: Place photos
+
+on:
+  push:
+    branches: [main, staging]
+    paths: ["scripts/place-photos.json"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: place-photos-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    if: github.ref_name == 'main' || github.ref_name == 'staging'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      SITE: ${{ github.ref_name == 'main' && 'https://apostolic.am' || 'https://staging.apostolic.am' }}
+      BUCKET: armenian-apostolic-library-media-${{ github.ref_name == 'main' && 'production' || 'staging' }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Install Pillow
+        run: python3 -m venv .venv && .venv/bin/pip install --quiet pillow
+      - name: Upload the photos
+        run: .venv/bin/python scripts/place-photos.py
+
+# Ինչ է անում այս ֆայլը. նոր լուսանկարները դնում է կայքի պահեստ, երբ փոխվում է ցանկը. տեքստը և հղումները՝ migration-ում։

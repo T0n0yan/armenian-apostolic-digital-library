@@ -1,5 +1,6 @@
 // Եկեղեցիների դրսի պատրաստի մոդելները (GLB, scripts/church3d)՝ բեռնել, քարաշարը դնել, մաքրել։
 import { CanvasTexture, Mesh, RepeatWrapping, SRGBColorSpace, type BufferGeometry, type Group, type MeshStandardMaterial, type Object3D } from "three";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { drawStone, stoneOf, wrapStone, type StoneKind } from "./stone";
 
@@ -16,7 +17,7 @@ const refreshIfOld = (error: unknown) => {
 
 /** `sharp`՝ որքան սուր պահել հյուսվածքը թեք մակերեսներին (սարքի առավելագույնը), `dress`՝ ինչ ավելացնել ամեն նյութին (գիշերային լույսը)։ */
 export function createModels(sharp: number, dress: (material: MeshStandardMaterial) => void) {
-  const loader = new GLTFLoader();
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const ready = new Map<string, Promise<Group>>();
   const maps = new Map<StoneKind, CanvasTexture>();
 

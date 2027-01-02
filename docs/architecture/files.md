@@ -1,8 +1,8 @@
 ## Ֆայլերի ցուցակ
 
-Կայքի բոլոր 1513 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
+Կայքի բոլոր 1523 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
 
-> Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 648։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
+> Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 657։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
 
 ### Արմատ. կարգավորումներ · 16
 
@@ -608,7 +608,7 @@
 - **`app/hooks/use-search-submit.ts`** — Որոնումը սկսվում է միայն սեղմելիս։ Օգտագործում են (1)՝ `components/section-header.tsx`։
 - **`app/hooks/use-search-window.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `components/search/search-window.tsx`։
 
-### 3D (app/church3d, app/vessels3d) · 144
+### 3D (app/church3d, app/vessels3d) · 149
 
 - **`app/church3d/blocks.ts`** — 3D եկեղեցու կառուցման բլոկները (դահլիճ, գմբեթ, զանգակատուն…)։ Օգտագործում են (4)՝ `church3d/editor.tsx`, `church3d/prompt.ts`, `church3d/templates.ts`, `data/church-models.server.ts`. Թեստ՝ `tests/church-model.test.ts`։
 - **`app/church3d/build.ts`** — Եկեղեցու նկարագրությունից (JSON) կառուցում է 3D մոդելը։ Օգտագործում են (1)՝ `church3d/scene.ts`։
@@ -645,6 +645,10 @@
 - **`app/church3d/pieces/etchmiadzin.json`** — ⚠ Բացատրություն դեռ չկա։
 - **`app/church3d/pieces/gayane.json`** — ⚠ Բացատրություն դեռ չկա։
 - **`app/church3d/pieces/geghard.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/church3d/pieces/goshavank.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/church3d/pieces/haghartsin.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/church3d/pieces/haghpat.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/church3d/pieces/hovhannavank.json`** — ⚠ Բացատրություն դեռ չկա։
 - **`app/church3d/pieces/hreshtakapetats.json`** — ⚠ Բացատրություն դեռ չկա։
 - **`app/church3d/pieces/hripsime.json`** — ⚠ Բացատրություն դեռ չկա։
 - **`app/church3d/pieces/khor-virap.json`** — ⚠ Բացատրություն դեռ չկա։
@@ -652,6 +656,7 @@
 - **`app/church3d/pieces/mastara.json`** — ⚠ Բացատրություն դեռ չկա։
 - **`app/church3d/pieces/narekatsi.json`** — ⚠ Բացատրություն դեռ չկա։
 - **`app/church3d/pieces/noravank.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/church3d/pieces/saghmosavank.json`** — ⚠ Բացատրություն դեռ չկա։
 - **`app/church3d/pieces/sevanavank.json`** — ⚠ Բացատրություն դեռ չկա։
 - **`app/church3d/pieces/shoghakat.json`** — ⚠ Բացատրություն դեռ չկա։
 - **`app/church3d/pieces/tatevi.json`** — ⚠ Բացատրություն դեռ չկա։
@@ -1064,7 +1069,7 @@
 - **`services/telegram-bridge/src/wrangler-cloud-target/wrangler.ts`** — Wrangler-ի կանչը կրկնությամբ, SQL արժեքներ։ Օգտագործում են (4)՝ `bridge/wrangler-cloud-target.ts`, `bridge/wrangler-cloud-target/material-sql.ts`, `bridge/wrangler-cloud-target/records.ts`, `bridge/wrangler-cloud-target/target.ts`։
 - **`services/telegram-bridge/tsconfig.json`** — Կամրջի TypeScript կարգավորումը։
 
-### Սկրիպտներ (scripts) · 151
+### Սկրիպտներ (scripts) · 154
 
 - **`scripts/architecture-page.template.html`** — Քարտեզի էջի ձևանմուշը (ոճեր, որոնում, սխեմաների անիմացիա)։
 - **`scripts/bible/build-grabar.py`** — ⚠ Բացատրություն դեռ չկա։
@@ -1136,6 +1141,7 @@
 - **`scripts/church3d/noravank_front.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/noravank_yard.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/ornaments.py`** — ⚠ Բացատրություն դեռ չկա։
+- **`scripts/church3d/pack.mjs`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/pieces.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/saghmosavank.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/saghmosavank_side.py`** — ⚠ Բացատրություն դեռ չկա։
@@ -1178,6 +1184,8 @@
 - **`scripts/place-cards/map-card.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `scripts/og-cards.ts`. Թեստ՝ `tests/place-share.test.ts`։
 - **`scripts/place-cards/map.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `scripts/place-cards/card.ts`, `scripts/place-cards/map-card.ts`։
 - **`scripts/place-cards/sevan.json`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `scripts/place-cards/map.ts`։
+- **`scripts/place-photos.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`scripts/place-photos.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/prepare-speech.mjs`** — Ձայնագրությունից խոսքի տարբերակ (բնօրինակը չի փոխում)։
 - **`scripts/qa-ui-fixture.py`** — Փորձնական տվյալներ էկրանի ստուգման համար։
 - **`scripts/qa-ui-smoke.mjs`** — Էկրանի հիմնական մասերի ավտոմատ ստուգում բրաուզերում։
@@ -1218,20 +1226,21 @@
 - **`scripts/vessels3d/tile.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/work-brief.mjs`** — Չաթերի աշխատանքային ֆայլերի կարճ ամփոփումը։
 
-### GitHub Actions (.github) · 10
+### GitHub Actions (.github) · 11
 
 - **`.github/workflows/cloud-sync.yml`** — Telegram → կայք sync, հետո տեսանյութերի և ձայնի սեղմում։ Երբ՝ ժամանակացույցով `47 1 * * 0` (UTC), ձեռքով կամ Worker-ի կանչով (workflow_dispatch)։
 - **`.github/workflows/deploy.yml`** — Թողարկում. staging ճյուղը՝ staging.apostolic.am, main-ը՝ apostolic.am։ Migration-ները, ստուգում։ Երբ՝ push-ից հետո, ձեռքով կամ Worker-ի կանչով (workflow_dispatch)։
 - **`.github/workflows/diagnose-topic.yml`** — Ձեռքով. ինչու Telegram-ի թեմայի գրառումը չկա կայքում։ Երբ՝ ձեռքով կամ Worker-ի կանչով (workflow_dispatch)։
 - **`.github/workflows/indexnow.yml`** — ⚠ Բացատրություն դեռ չկա։ Երբ՝ ձեռքով կամ Worker-ի կանչով (workflow_dispatch)։
 - **`.github/workflows/og-cards.yml`** — Նկարում է հղման նախադիտման քարտերը։ Երբ՝ ձեռքով կամ Worker-ի կանչով (workflow_dispatch)։
+- **`.github/workflows/place-photos.yml`** — ⚠ Բացատրություն դեռ չկա։ Երբ՝ push-ից հետո, ձեռքով կամ Worker-ի կանչով (workflow_dispatch)։
 - **`.github/workflows/private-backup.yml`** — Բազայի գաղտնագրված պահուստային պատճեն առանձին պահեստում։ Երբ՝ ժամանակացույցով `23 2 * * 0` (UTC), ձեռքով կամ Worker-ի կանչով (workflow_dispatch)։
 - **`.github/workflows/qa.yml`** — Ստուգումներ (թեստեր, build) PR-ների համար։ Երբ՝ PR-ի ժամանակ։
 - **`.github/workflows/staging-osm-places.yml`** — Staging-ի քարտեզը լցնում է OpenStreetMap-ի եկեղեցիներով։ Երբ՝ push-ից հետո։
 - **`.github/workflows/staging-reset.yml`** — Staging-ը դարձնում է փոքր և մաքուր կայք։ Երբ՝ push-ից հետո։
 - **`.github/workflows/storage-report.yml`** — Պահեստի և բազայի ծավալի հաշվետվություն։ Երբ՝ ձեռքով կամ Worker-ի կանչով (workflow_dispatch)։
 
-### Բազայի migration-ներ (migrations) · 166
+### Բազայի migration-ներ (migrations) · 167
 
 - **`migrations/0001_initial_library.sql`** — Բազայի փոփոխություն («initial library»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Ստեղծում է՝ `categories`, `materials`։
 - **`migrations/0002_telegram_json_imports.sql`** — Բազայի փոփոխություն («telegram json imports»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Ստեղծում է՝ `telegram_sources`, `telegram_topics`, `telegram_imports`. Փոխում է՝ `materials`։
@@ -1399,6 +1408,7 @@
 - **`migrations/0164_lords_prayer_text.sql`** — Բազայի փոփոխություն («lords prayer text»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Լցնում/ուղղում է՝ `material_layouts`, `library_materials`։
 - **`migrations/0165_church_carvings_photos.sql`** — Բազայի փոփոխություն («church carvings photos»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Լցնում/ուղղում է՝ `places`։
 - **`migrations/0166_church_pieces.sql`** — Բազայի փոփոխություն («church pieces»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Ստեղծում է՝ `church_pieces`։
+- **`migrations/0167_monasteries_info.sql`** — Բազայի փոփոխություն («monasteries info»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Լցնում/ուղղում է՝ `places`։
 
 ### Թեստեր (tests) · 141
 
