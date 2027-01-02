@@ -4,7 +4,7 @@ from church_details import front
 from church_kit import Church, rect
 from haghartsin_side import gavit, old_gavit, small_church
 from ornaments import box2, frame, rosette
-from folded_roof import khachkar
+from pieces import khachkar
 from vank import arcade, corner, crossed, disc, niches, portal, register, round_drum, slit, turrets
 
 X, Y, ARM = 6.5, 7.4, 3.7

@@ -1,6 +1,6 @@
 """Գոշավանքը՝ Սուրբ Աստվածածինը (1191–1196), գավիթը, երկու Սուրբ Գրիգորը և գրատուն-զանգակատունը՝ Wikimedia Commons-ի լուսանկարներից (2027-01-02)։
 Հիմքերն ու իրար նկատմամբ տեղերը OpenStreetMap-ից են (եկեղեցին՝ 11 × 13.8 մ), բարձրությունները հաշված են լուսանկարից, մոտավոր են (⚑)։"""
-from carved import standing
+from pieces import standing
 from church_kit import Church, rect
 from goshavank_grigor import carved_hall, domed
 from goshavank_side import bell_library, gavit, ruins

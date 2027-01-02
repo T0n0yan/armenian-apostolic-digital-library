@@ -1,7 +1,7 @@
 """Սաղմոսավանքը՝ Սուրբ Սիոն եկեղեցին (1215), գավիթը և գրատունը՝ Wikimedia Commons-ի լուսանկարներից (2027-01-02)։
 Հիմքը OpenStreetMap-ի եզրագծից է (եկեղեցին՝ 12.2 × 12.1 մ, գավիթը՝ 16.2 × 15.2 մ), բարձրությունները հաշված են լուսանկարից, մոտավոր են (⚑)։"""
 from church_kit import Church, rect
-from carved import standing
+from pieces import standing
 from ornaments import bar
 from saghmosavank_side import gavit, library
 from vank import corner, crossed, niches, register, round_drum, slit, turrets
