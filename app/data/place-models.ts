@@ -16,6 +16,8 @@ export const PLACE_MODELS: Readonly<Record<string, string>> = {
   "surb-nshan-haghpat": "haghpat",
   "ekeghetsi-surb-astvatsatsin-teghut": "haghartsin",
   hovhanavank: "hovhannavank",
+  saghmosavank: "saghmosavank",
+  goshavank: "goshavank",
   // Անջատված է, մինչև տերը լավ լուսանկարներ տա մոդելի համար (2027-01-01). միացնելիս՝ նաև types.ts-ի տողը և հղման քարտերը
   // "s-vardan-ev-s-hovhannes-mkrtich": "mkrtaran",
   "surb-grigor-lusavorich-ekeghetsi": "lusavorich",
