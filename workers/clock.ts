@@ -5,7 +5,7 @@ import { pushKeysFrom } from "../app/data/web-push.server";
 import { dispatchCloudSync } from "../app/data/site-refresh.server";
 import { sendSundayBatch } from "../app/data/sunday-notify.server";
 import { checkSite, collectLinks, notifyNewProblems, saveCheck, saveLinks, SITES_PER_RUN } from "../app/data/link-guard.server";
-import { sendDailyReading } from "../app/data/daily-readings.server";
+import { sendDailyReading, sendsDailyReadings } from "../app/data/daily-readings.server";
 import { nextDailySend } from "../app/utils/daily-readings";
 import { notifyOwner } from "../app/data/telegram-bot-replies/telegram.server";
 import { writeMisses } from "../app/data/search-misses.server";
@@ -102,6 +102,8 @@ export class Clock extends DurableObject<ClockEnv> {
 
   /** Ուղարկում է. չհասավ՝ կրկնում է 1, 2, 4, 8, 16 րոպեից, հետո անցնում հաջորդ օրվան։ */
   private async dailyStep() {
+    // Այս կայքում անջատված է (DAILY_READINGS)՝ հին զարթուցիչը այլևս չի կրկնվում։
+    if (!sendsDailyReadings()) { await this.ctx.storage.deleteAll(); return; }
     const day = await this.ctx.storage.get<string>("dailyDay");
     const failed = day ? await sendDailyReading(this.env.DB, day).catch((error: unknown) => { console.error("daily readings", error); return "error"; }) : null;
     const attempts = (await this.ctx.storage.get<number>("dailyAttempts") ?? 0) + 1;
