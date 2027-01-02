@@ -1,7 +1,7 @@
 import { env } from "cloudflare:workers";
 import mapCss from "maplibre-gl/dist/maplibre-gl.css?url";
 import { RichText } from "../components/rich-text";
-import { Navigation, Pencil, ShieldCheck } from "lucide-react";
+import { Navigation, Pencil } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link, useRouteLoaderData } from "react-router";
 
@@ -79,13 +79,6 @@ export default function PlacePage({ loaderData }: Route.ComponentProps) {
       <PageHeader backTo="/places" backLabel="Սրբավայրեր" title={place.name}
         action={<ShareButton exact pageUrl={() => placeLink({ id: place.id, cover: place.photos[0] })} className="grid size-10 cursor-pointer place-items-center rounded-full border border-edge bg-subtle text-gold-bright transition-colors hover:text-ink" />} />
       <p className="mt-1 mb-4 text-center text-[0.8125rem] text-muted">{PLACE_KINDS[place.kind]}{ACTIVE_LABELS[place.active] ? ` · ${ACTIVE_LABELS[place.active]}` : ""}{place.region ? ` · ${place.region}` : ""}</p>
-      {place.verified ? (
-        // Checked by the clergy: a gold seal under the title, instead of the «⚑ Ճշտել» note.
-        <p className="mx-auto -mt-2 mb-4 flex w-fit items-center gap-2 rounded-full border border-[rgb(217_181_111/55%)] bg-[linear-gradient(135deg,rgb(226_194_126/22%),rgb(176_125_46/12%))] py-1.5 pr-3.5 pl-1.5 text-[0.8125rem] font-semibold text-gold-bright shadow-[0_6px_18px_rgb(150_100_30/18%)]">
-          <span className="grid size-6 place-items-center rounded-full bg-[linear-gradient(135deg,#e2c27e,#b07d2e)] text-[#2a1708]"><ShieldCheck aria-hidden="true" size={14} strokeWidth={2.4} /></span>
-          Հաստատված է հոգևորականի կողմից
-        </p>
-      ) : null}
       {/* Մեկ սյուն, որ ոչ մի մաս (քարտեզ, նկար) էջը չլայնացնի ու աջից պատին չկպցնի։ */}
       <article className="grid grid-cols-[minmax(0,1fr)] gap-4">
         {/* Նկարները, 3D մոդելը և տեքստը՝ նույն սյունով, մեկ գծի վրա (app/text-column.css)։ */}

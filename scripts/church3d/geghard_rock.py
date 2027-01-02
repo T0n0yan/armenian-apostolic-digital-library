@@ -4,7 +4,7 @@ import math
 from church_details import bell, front, khachkar_cross
 from church_kit import n, rad
 from carved import ogee
-from folded_roof import khachkar
+from pieces import khachkar
 from ornaments import box2, frame
 
 # Ժայռի հիմքի եզրագիծը և ամեն շերտի բարձրությունն ու նեղացումը

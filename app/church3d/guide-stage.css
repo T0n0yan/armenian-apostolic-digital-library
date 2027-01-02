@@ -1,3 +1,4 @@
+@import "./pieces-panel.css";
 /* «Եկեղեցու կառուցվածքը» էջի 3D պատուհանը (guide-stage.tsx, types-stage.tsx) */
 .guide-stage { position: absolute; inset: 0; overflow: hidden; }
 /* Պատուհանը իր ժամի լույսով է, ոչ թե կայքի թեմայի (sky/clock.ts). գույները՝ app.css-ի data-mood-ից */

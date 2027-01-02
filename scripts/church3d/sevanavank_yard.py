@@ -1,9 +1,10 @@
 """Սևանավանքի բակը՝ բլուրը, քարաշար պատերը, մուտքերը և պատին հենված խաչքարերը։"""
 import math
 
-from church_details import band, front, khachkar_cross, lean, order
-from church_kit import n, rad
-from ornaments import box2, circle, loop
+from church_details import band, front, lean
+from church_kit import rad
+from ornaments import box2, circle
+from pieces import put
 
 STONES = ((1.5, 0.72, 1.45), (2.25, 0.66, 1.7), (2.95, 0.6, 1.3), (3.7, 0.74, 1.6), (4.45, 0.62, 1.35))
 
@@ -55,16 +56,7 @@ def khachkars(c, at):
         for i, (u, w, h) in enumerate(STONES):
             if s > 0 and u > 2.9:
                 continue
-            stone(c, x + s * u, y - 0.2 - 0.05 * (i % 2), w, h)
+            put(c, "leaning", x + s * u, y - 0.2 - 0.05 * (i % 2), 0, a, w, h)
 
-
-def stone(c, x, y, w, h):
-    """Պատին հենված խաչքար՝ հյուսկեն եզրով և խաչով։"""
-    at, a = (x, y, 0), -90
-    top = [(w / 2, h - 0.12), (w / 4, h), (-w / 4, h), (-w / 2, h - 0.12)]
-    front(c, "braid", order([(-w / 2, -0.05), (w / 2, -0.05), *top]), *at, a, 0.1, 0.2)
-    front(c, "rock", box2(-w / 2 + 0.1, 0.12, w / 2 - 0.1, h - 0.18), *at, a, 0.12)
-    front(c, "relief", [(px, 0.3 + pz) for px, pz in khachkar_cross(h - 0.55)], *at, a, 0.17)
-    loop(c, "relief", circle(0.12, 0, 0.23, 10), circle(0.06, 0, 0.23, 10), at, a, 0.17)
 
 # Ինչ է անում այս ֆայլը. Սևանավանքի բակը, մուտքերն ու խաչքարերը. կանչում է sevanavank.py-ը։

@@ -1,17 +1,17 @@
 """Նորավանքի բակը՝ պատվանդանի վրա դրված երեք խաչքարը, շուրջը կանգնած խաչքարերը և մուտքերի հյուսկեն գոտիները։
 Խաչքարերը մոտեցված են եկեղեցուն, որ միասին երևան։"""
-from carved import panel, standing
+from carved import panel
 from church_details import front
-from folded_roof import khachkar
 from ornaments import box2, relief_cross
+from pieces import khachkar, slab, standing
 
 R = "relief"
 
 
 def yard(c, low_y, up_y, floor):
     x, y = -8.6, -2.6  # երեք խաչքարը՝ քարե բարձր նստարանի վրա
-    c.box("base", x, y, 4.4, 1.3, -0.72, 0.1)
-    c.box("base", x, y, 4.1, 1.05, 0.05, 0.4)
+    slab(c, x, y, -0.72, 4.4, 1.3, 0.82)
+    slab(c, x, y, 0.05, 4.1, 1.05, 0.35)
     for i, (w, h) in enumerate(((1.05, 2.25), (1.15, 2.4), (1.1, 1.95))):
         khachkar(c, x - 1.3 + 1.3 * i, y, 0.38, w, h, -90)
     for px, py, w, h in ((-8.0, 4.2, 0.8, 1.7), (-10.0, 2.6, 0.7, 1.4), (8.2, 3.4, 0.8, 1.6), (8.9, 0.6, 0.7, 1.3)):

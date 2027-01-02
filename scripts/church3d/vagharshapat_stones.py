@@ -1,7 +1,7 @@
 """Սուրբ Գայանեի և Սուրբ Հռիփսիմեի բակի խաչքարերն ու պատերի գրությունները (Wikimedia Commons-ի լուսանկարներից, Beko)։"""
-from carved import panel, standing, writing
+from carved import panel, writing
 from church_details import front
-from folded_roof import khachkar
+from pieces import khachkar, slab, standing
 from ornaments import circle, frame
 
 R = "relief"
@@ -25,7 +25,7 @@ def gayane_stones(c, side):
     c.solid["braid"].append(f"sphere(0.27,segs=14,rings=8,at=({x:.3f},{y},1.52))")
     for k in range(3):
         c.drum(R, 0.17 + 0.05 * k, 8, 2.6 + 0.1 * k, 2.72 + 0.1 * k, x, y)
-    c.box("base", side + 3.2, 4.8, 1.1, 4.2, -0.1, 0.4)
+    slab(c, side + 3.2, 4.8, -0.1, 4.2, 1.1, 0.5, 0)
     for i, (w, h) in enumerate(((1.05, 1.7), (1.1, 2.15), (1.15, 1.85))):
         khachkar(c, side + 3.2, 3.5 + 1.28 * i, 0.38, w, h, 0)
 

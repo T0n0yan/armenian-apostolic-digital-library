@@ -1,10 +1,9 @@
-"""Քանդակված քարեր՝ արձանագրություն, խաչազարդ սալ, հավերժության նշան, վեցանկյուն հյուսվածք, պատվանդանով խաչքար։
+"""Քանդակված քարեր՝ արձանագրություն, խաչազարդ սալ, հավերժության նշան, վեցանկյուն հյուսվածք։
 Կետերը պատին նայողի աջ և վեր են, մետրով։ Արձանագրությունների գծերը տառ չեն, միայն ցույց են տալիս՝ որտեղ գիր կա։"""
 import math
 
 from church_details import front, khachkar_cross, order
 from church_kit import rad
-from folded_roof import khachkar
 from ornaments import bar, box2, circle, loop
 
 R = "relief"
@@ -64,16 +63,5 @@ def knot(c, part, r, x, z, at, a, sides=6, out=0.1):
     for i in range(sides):
         strip(c, part, tip[i], tip[(i + 2) % sides], r * 0.13, at, a, out * 0.7 + 0.006 * i)
 
-
-def standing(c, x, y, w, h, a, foot=0.5, stone="base", part="braid", plate="stone_plate", z=0.0):
-    """Պատվանդանի վրա կանգնած խաչքար՝ քիվով, ներքևում՝ հավերժության նշան։"""
-    turn = a % 180 == 0
-    deep, wide = 0.75, w + 0.3
-    c.box(stone, x, y, *((deep, wide) if turn else (wide, deep)), z - 0.15, z + foot)
-    khachkar(c, x, y, z + foot, w, h, a, part, plate)
-    at = (x, y, z + foot)
-    front(c, part, box2(-w / 2 - 0.05, h - 0.16, w / 2 + 0.05, h + 0.08), *at, a, 0.2, 0.28)
-    for u in (-0.3 * w, 0, 0.3 * w):
-        front(c, R, circle(0.055 * w + 0.02, u, h - 0.04, 8), *at, a, 0.23)
 
 # Ինչ է անում այս ֆայլը. քանդակված քարերի հավաքածու. օգտագործում են վանքերի բոլոր նոր մոդելները։

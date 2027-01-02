@@ -1,0 +1,19 @@
+/* Խաչքարերի խմբագրիչի վահանակը (pieces-panel.tsx)՝ 3D պատուհանի ներքևում */
+.guide-stage-pieces { position: absolute; z-index: 3; right: .5rem; bottom: .5rem; left: .5rem; display: grid; gap: .4rem; max-width: 34rem; margin-inline: auto; padding: .5rem; border: 1px solid var(--edge); border-radius: var(--radius-card); background: var(--sheet-bg); color: var(--ink); }
+.guide-stage-pieces > p { margin: 0; padding: 0 .25rem; font-size: .875rem; line-height: 1.4; text-align: left; }
+.guide-stage-pieces button { display: flex; align-items: center; justify-content: center; gap: .3rem; min-width: 0; min-height: 2.75rem; padding: 0 .4rem; border: 1px solid var(--edge); border-radius: var(--radius-control); background: none; color: inherit; font-size: .8125rem; font-weight: 600; cursor: pointer; }
+.guide-stage-pieces button:disabled { opacity: .45; cursor: default; }
+.guide-stage-pieces-tools { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .3rem; }
+.guide-stage-pieces-tools button { flex-direction: column; gap: .1rem; min-height: 3rem; font-size: .75rem; }
+.guide-stage-pieces-new { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .3rem; }
+.guide-stage-pieces-end { display: flex; gap: .3rem; }
+.guide-stage-pieces-end button { flex: 1 1 auto; }
+.guide-stage-pieces-end button[data-main] { border-color: transparent; background: linear-gradient(135deg, #e2c27e, #b07d2e); color: #2a1708; }
+/* Մոդելը վահանակից վերև է, որ գետինն ու խաչքարերը չծածկվեն */
+.guide-stage[data-editing] .guide-stage-view { bottom: 13.5rem; }
+/* Խմբագրելիս կոճակները բարձրանում են վերև, ժամը թաքնվում է, որ մոդելը երևա */
+.guide-stage[data-editing] .guide-stage-tools { top: .6rem; bottom: auto; }
+.guide-stage[data-editing] .guide-stage-hour { display: none; }
+.guide-stage[data-editing] .guide-stage-name { max-width: calc(100% - 7.5rem); }
+
+/* Ինչ է անում այս ֆայլը. խաչքարերի խմբագրիչի տեսքը. ներմուծում է guide-stage.css-ը։ */

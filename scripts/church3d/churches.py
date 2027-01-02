@@ -15,6 +15,7 @@ from mastara import mastara
 from mkrtaran import mkrtaran
 from narekatsi import narekatsi
 from noravank import noravank
+from pieces import save
 from sevanavank import sevanavank
 from shoghakat import shoghakat
 from tatevi import tatevi
@@ -67,8 +68,10 @@ def make(key):
     os.makedirs(WORK, exist_ok=True)
     os.makedirs(OUT, exist_ok=True)
     source = os.path.join(WORK, f"{key}.sculta")
+    church = CHURCHES[key]()
+    save(church, key)  # շարժվող խաչքարերը՝ առանձին
     with open(source, "w") as file:
-        file.write(CHURCHES[key]().script())
+        file.write(church.script())
     return subprocess.Popen(["node", CLI, "eval", "--strict", "--scene", "--out", os.path.join(OUT, f"{key}.glb"), "--render", os.path.join(WORK, f"{key}.png"), source], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
 
 

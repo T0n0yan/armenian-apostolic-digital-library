@@ -1,6 +1,6 @@
 """Գեղարդի Կաթողիկեի հարավային ճակատը՝ քանդակազարդ դուռը, աղավնիները, պատուհանը և առյուծի ու ցուլի բարձրաքանդակը։"""
 from church_details import band, front, khachkar_cross, spread
-from folded_roof import khachkar
+from pieces import khachkar
 from ornaments import bar, box2, circle, frame, rosette
 
 R = "relief"
