@@ -17,6 +17,14 @@ export const CHURCH_PLACES: Readonly<Record<string, ChurchPlace>> = {
   zvartnots: { latitude: 40.1603, longitude: 44.3366, faces: 90 },
   lusavorich: { latitude: 40.1721, longitude: 44.5169, faces: 90 },
   tegher: { latitude: 40.3453, longitude: 44.2399, faces: 91 },
+  noravank: { latitude: 39.6847, longitude: 45.2327, faces: 90 },
+  "khor-virap": { latitude: 39.8784, longitude: 44.5764, faces: 110 },
+  shoghakat: { latitude: 40.1681, longitude: 44.3048, faces: 90 },
+  sevanavank: { latitude: 40.5639, longitude: 45.0108, faces: 90 },
+  tatevi: { latitude: 39.3794, longitude: 46.2503, faces: 90 },
+  geghard: { latitude: 40.1404, longitude: 44.8185, faces: 90 },
+  hreshtakapetats: { latitude: 40.1626, longitude: 44.2935, faces: 90 },
+  mkrtaran: { latitude: 40.1626, longitude: 44.2911, faces: 101 },
 };
 
 /** Բոլոր եկեղեցիների մոտ ժամը նույնն է (UTC+4)։ */

@@ -8,6 +8,10 @@
     "region": "Արմավիրի մարզ, Սարդարապատ",
     "photo": "places/ekeghetsi-surb-astvatsatsin-sardarapat/photo-mw6sgydl610011.webp"
   },
+  "geghardi-vank": {
+    "name": "Գեղարդի վանք",
+    "region": "Կոտայքի մարզ, Գեղարդ"
+  },
   "gndevank": {
     "name": "Գնդեվանքի Սուրբ Ստեփանոս եկեղեցի",
     "region": "Վայոց ձորի մարզ, Գնդեվազ, Արփա գետի ձախ ափ",
@@ -15,13 +19,28 @@
   },
   "khor-virap": {
     "name": "Խոր Վիրապ",
-    "region": "Արարատի մարզ, Լուսառատ",
-    "photo": "places/khor-virap/photo-mwgry5ol370e28.webp"
+    "region": "Արարատի մարզ, Լուսառատ"
   },
   "khoranashat-vank": {
     "name": "Խորանաշատ վանք",
     "region": "Տավուշի մարզ, Չինարի",
     "photo": "places/khoranashat-vank/photo-mwar5bnpdf4797.webp"
+  },
+  "noravank": {
+    "name": "Նորավանք",
+    "region": "Վայոց ձորի մարզ, Ամաղու"
+  },
+  "sevanavank": {
+    "name": "Սևանավանք",
+    "region": "Գեղարքունիքի մարզ, Սևան"
+  },
+  "shoghakat": {
+    "name": "Շողակաթ",
+    "region": "Արմավիրի մարզ, Վաղարշապատ"
+  },
+  "srbots-hreshtakapetats-ekeghetsi": {
+    "name": "Սրբոց Հրեշտակապետաց եկեղեցի",
+    "region": "Արմավիրի մարզ, Վաղարշապատ"
   },
   "surb-errordutyun-ekeghetsi": {
     "name": "Սուրբ Երրորդություն եկեղեցի",
@@ -72,6 +91,10 @@
   "surb-yovhannes-ekeghetsi": {
     "name": "Սուրբ Հովհաննես եկեղեցի",
     "region": "Արագածոտնի մարզ, Մաստարա"
+  },
+  "tatevi": {
+    "name": "Տաթևի վանք",
+    "region": "Սյունիքի մարզ, Տաթև"
   },
   "tegher": {
     "name": "Տեղերի վանք",

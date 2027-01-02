@@ -1,5 +1,5 @@
 import { LoaderCircle } from "lucide-react";
-import type { TextMark } from "../../utils/etiquette-search";
+import type { TextMark } from "../../utils/church-find-core";
 import { rememberFind } from "../../utils/find-flash";
 
 const markClass = "rounded-[4px] bg-[rgb(240_196_88/38%)] px-[2px] py-[1px] text-inherit shadow-[0_0_0_1px_rgb(240_196_88/16%)] [box-decoration-break:clone]";
@@ -39,4 +39,4 @@ export function Searching() {
 }
 
 // Ինչ է անում այս ֆայլը. Որոնման արդյունքում գտնված բառի ընդգծումը (Marked), «Փնտրում ենք…» նշանը և rememberHit-ը.
-// կանչում են Կարգերի որոնման պատուհանը (church-search.tsx) և ընդհանուր որոնման էջը (search.tsx)։
+// կանչում են Կարգերի որոնման պատուհանը (search-results.tsx) և ընդհանուր որոնումը (components/search/)։

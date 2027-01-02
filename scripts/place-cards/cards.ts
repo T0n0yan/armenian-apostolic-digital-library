@@ -1,5 +1,5 @@
 // Սրբավայրերի հղման քարտերը. public/og/places/<id>-day.jpg և -night.jpg, 1200×630։
-// Տվյալներն ու լուսանկարները վերցնում է հանրային կայքից։ Ցանկը (list.ts), լուսանկարը, անունը կամ մոդելը փոխելուց հետո
+// Տվյալներն ու լուսանկարները վերցնում է հանրային կայքից (դեռ միայն staging-ում եղած սրբավայրի համար՝ SITE=https://staging.apostolic.am)։ Ցանկը (list.ts), լուսանկարը, անունը կամ մոդելը փոխելուց հետո
 // նորից աշխատեցնել և app/utils/place-share.ts-ում մեծացնել VERSION-ը.
 //   pnpm exec tsx scripts/place-cards/cards.ts [id …]
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -11,7 +11,7 @@ import { cardHtml, type CardPlace, type Picture } from "./card";
 import { MODELS, PHOTOS } from "./list";
 
 type SitePlace = CardPlace & { cover: string | null };
-const SITE = "https://apostolic.am", OUT = "public/og/places", CARDS = "app/data/place-cards.json";
+const SITE = process.env.SITE ?? "https://apostolic.am", OUT = "public/og/places", CARDS = "app/data/place-cards.json";
 const only = process.argv.slice(2);
 const dataUrl = (bytes: Uint8Array, type: string) => `data:${type};base64,${Buffer.from(bytes).toString("base64")}`;
 

@@ -6,7 +6,7 @@ import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Form, NavLink, useLocation, useRouteLoaderData } from "react-router";
 
 import type { loader as rootLoader } from "../root";
-import { CategoryIcon } from "./category-icon";
+import { CategoryIcon } from "./category-icon"; import { SearchLink } from "./search/search-link";
 import { MenuButton } from "./menu-button";
 import { EtiquetteIcon, PlacesIcon } from "./topic-icons";
 import { SectionTile } from "./section-tile";
@@ -42,9 +42,9 @@ function warmSections(topics: { id: string; name?: string | null; slug: string }
 }
 
 const quickItems = [
-  { to: "/", label: "Գլխավոր", icon: Church, end: true },
-  { to: "/search", label: "Որոնում", icon: Search, end: false },
-  { to: "/saved", label: "Իմ անկյունը", icon: Bookmark, end: false },
+  { to: "/", label: "Գլխավոր", icon: Church, end: true, as: NavLink },
+  { to: "/search", label: "Որոնում", icon: Search, end: false, as: SearchLink },
+  { to: "/saved", label: "Իմ անկյունը", icon: Bookmark, end: false, as: NavLink },
 ] as const;
 
 
@@ -166,7 +166,7 @@ export const SiteNav = memo(function SiteNav({ showAdminLink = false }: SiteNavP
     return () => {
       document.removeEventListener("keydown", onKeyDown);
       unlock();
-      triggerRef.current?.focus();
+      if (!document.querySelector("[data-search-window]")) triggerRef.current?.focus();
     };
   }, [isOpen]);
 
@@ -212,12 +212,12 @@ export const SiteNav = memo(function SiteNav({ showAdminLink = false }: SiteNavP
           ) : (
           <div className="menu-view no-scrollbar rounded-control grid grid-cols-[minmax(0,1fr)] max-h-[min(72svh,660px)] gap-3 overflow-y-auto overscroll-contain pr-0.5" key="main">
             <ul className={`menu-quick m-0 grid list-none gap-1.5 p-0 ${reminderCount ? "has-four grid-cols-4" : "grid-cols-3"}`} aria-label="Հիմնական էջեր">
-              {quickItems.map(({ to, label, icon: Icon, end }) => (
+              {quickItems.map(({ to, label, icon: Icon, end, as: Item }) => (
                 <li key={to}>
-                  <NavLink className={({ isActive }) => `${smallTileClass} ${isActive ? "text-gold-bright" : ""}`} to={to} end={end} tabIndex={isOpen ? 0 : -1} onClick={() => setIsOpen(false)}>
+                  <Item className={({ isActive }) => `${smallTileClass} ${isActive ? "text-gold-bright" : ""}`} to={to} end={end} tabIndex={isOpen ? 0 : -1} onClick={() => setIsOpen(false)}>
                     <Icon aria-hidden="true" size={19} strokeWidth={1.8} className="text-gold" />
                     <span>{label}</span>
-                  </NavLink>
+                  </Item>
                 </li>
               ))}
               {reminderCount ? (

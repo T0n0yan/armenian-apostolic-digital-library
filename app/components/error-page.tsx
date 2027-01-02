@@ -1,5 +1,6 @@
 import { Home, RotateCw, Search } from "lucide-react";
 import { isRouteErrorResponse, Link } from "react-router";
+import { SearchLink } from "./search/search-link";
 
 import { PageShell } from "./page-layout";
 import { SiteNav } from "./site-nav";
@@ -39,9 +40,9 @@ export function ErrorPage({ status, notFoundTitle }: { status: number; notFoundT
             <RotateCw aria-hidden="true" size={16} /> Կրկին փորձել
           </button>
         ) : (
-          <Link className={`${button} border border-edge bg-subtle text-ink`} to="/search">
+          <SearchLink className={`${button} border border-edge bg-subtle text-ink`}>
             <Search aria-hidden="true" size={16} /> Որոնել
-          </Link>
+          </SearchLink>
         )}
       </div>
       <p className="m-0 mt-3 text-[0.75rem] text-faint">

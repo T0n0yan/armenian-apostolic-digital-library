@@ -77,16 +77,13 @@ test("pending navigation, media failure isolation, and metadata abort remain saf
   assert.match(mediaSource, /media\.map\(\(asset, index\)/u);
   assert.match(mediaSource, /մյուս մեդիան շարունակում է աշխատել/u);
   const categorySource = readFileSync(resolve(ROOT, "app/routes/category.tsx"), "utf8");
-  const searchSource = readFileSync(resolve(ROOT, "app/routes/search.tsx"), "utf8");
   const infiniteSource = readFileSync(resolve(ROOT, "app/components/infinite-load-controls.tsx"), "utf8");
   const rootSource = readFileSync(resolve(ROOT, "app/root.tsx"), "utf8");
   const bootSource = readFileSync(resolve(ROOT, "app/utils/boot-script.ts"), "utf8");
   assert.match(categorySource, /clientLoader\.hydrate = true/u);
-  assert.match(searchSource, /clientLoader\.hydrate = true/u);
   assert.doesNotMatch(categorySource, /sessionStorage|window\.scrollTo/u);
   assert.match(infiniteSource, /observer\.disconnect\(\)/u);
   assert.match(categorySource, /abortRef\.current\?\.abort\(\)/u);
-  assert.match(searchSource, /abortRef\.current\?\.abort\(\)/u);
   // Դիրքը՝ պատմության քայլով. մենյուից բացված էջը վերևից է, «հետ»-ը՝ նույն տեղը (use-return-anchor.ts)։
   assert.match(rootSource, /<ScrollRestoration \/>/u);
   assert.doesNotMatch(rootSource, /ScrollRestoration getKey/u);

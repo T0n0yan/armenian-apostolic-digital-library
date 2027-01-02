@@ -16,7 +16,7 @@ test("Հղումը պահում է ցերեկը կամ գիշերը միայն �
   assert.equal(placeLink(khor, noon), "/places/khor-virap?t=day");
   assert.equal(placeLink(khor, evening), "/places/khor-virap?t=night");
   assert.equal(placeLink({ id: "aruchi-vank", cover: null }, evening), "/places/aruchi-vank?t=night");
-  assert.equal(placeLink({ id: "tatevi", cover: "a.webp" }, noon), "/places/tatevi");
+  assert.equal(placeLink({ id: "haghpat", cover: "a.webp" }, noon), "/places/haghpat");
   assert.equal(placeLink({ id: "constructor", cover: "a.webp" }, noon), "/places/constructor");
 });
 
@@ -38,7 +38,7 @@ test("Քարտեզով քարտը. երկար անունը փոքրանում է
 });
 
 test("Ամեն քարտ ունի իր երկու նկարը", () => {
-  assert.equal(Object.keys(cards).length, 18);
+  assert.equal(Object.keys(cards).length, 24);
   for (const id of Object.keys(cards)) for (const time of ["day", "night"]) {
     assert.ok(existsSync(`public/og/places/${id}-${time}.jpg`), `${id}-${time}`);
     assert.equal(placeCard(place(id), `?t=${time}`, "https://x")?.image.split("?")[0], `https://x/og/places/${id}-${time}.jpg`);
@@ -46,11 +46,11 @@ test("Ամեն քարտ ունի իր երկու նկարը", () => {
 });
 
 test("Լուսանկարով քարտը չի երևում, երբ փոխվել է անունը, տեղը կամ առաջին նկարը", () => {
-  const khor = place("khor-virap");
-  assert.ok(placeCard(khor, "", "", noon));
-  assert.equal(placeCard({ ...khor, name: "Նոր անուն" }, ""), null);
-  assert.equal(placeCard({ ...khor, region: "Երևան" }, ""), null);
-  assert.equal(placeCard({ ...khor, photos: ["places/khor-virap/new.webp", ...khor.photos] }, ""), null);
+  const card = place("gndevank");
+  assert.ok(placeCard(card, "", "", noon));
+  assert.equal(placeCard({ ...card, name: "Նոր անուն" }, ""), null);
+  assert.equal(placeCard({ ...card, region: "Երևան" }, ""), null);
+  assert.equal(placeCard({ ...card, photos: ["places/gndevank/new.webp", ...card.photos] }, ""), null);
 });
 
 test("Էջի meta-ն ցույց է տալիս քարտը, իսկ որոնիչի հասցեն մնում է նույնը", () => {

@@ -8,7 +8,11 @@ export type ChurchType = {
   where?: string;
   /** Այսօր կանգուն չէ. մոդելը ենթադրական ամբողջականն է։ */
   rebuilt?: boolean;
+  /** Երևում է միայն իր սրբավայրի էջում, «Եկեղեցու կառուցվածքը» էջի ցանկում՝ ոչ։ */
+  placeOnly?: boolean;
   /** Դրսից երևացող մասերը (ուղեցույցի բլոկների id-ներ) և նրանց տեղը։ */
+  /** Քանի աստիճան պտտել բացվող տեսքը, որ ճակատը երևա։ */
+  turn?: number;
   outside: Readonly<Record<string, Spot>>;
 };
 
@@ -25,6 +29,15 @@ export const CHURCH_TYPES: readonly ChurchType[] = [
   { id: "zvartnots", name: "Զվարթնոց", rebuilt: true, outside: { dome: [0, 0, 32] } },
   { id: "lusavorich", name: "Սուրբ Գրիգոր Լուսավորիչ", where: "Երևան", outside: { dome: [0, 0, 36], belfry: [0, -51, 17] } },
   { id: "tegher", name: "Տեղերի վանք", outside: { dome: [0, 0, 18], narthex: [0, -20.6, 4.5] } },
+  { id: "hreshtakapetats", name: "Սրբոց Հրեշտակապետաց", where: "Վաղարշապատ", placeOnly: true, outside: { dome: [0, 0, 22], belfry: [0, 9.6, 16.6] } },
+  { id: "noravank", name: "Նորավանքի Սուրբ Աստվածածին", placeOnly: true, outside: { dome: [0, 0, 17] } },
+  { id: "khor-virap", name: "Խոր Վիրապի Սուրբ Աստվածածին", placeOnly: true, outside: { dome: [0, 0, 14.5], belfry: [0, -12.4, 10.5] } },
+  { id: "shoghakat", name: "Շողակաթ", where: "Վաղարշապատ", placeOnly: true, outside: { dome: [0, 3, 11.5], belfry: [0, -11.15, 8.5] } },
+  { id: "sevanavank", name: "Սևանավանք", placeOnly: true, outside: { dome: [7.2, -5.4, 9], belfry: [-7.6, 6.2, 7.5] } },
+  { id: "tatevi", name: "Տաթևի Սուրբ Պողոս-Պետրոս", placeOnly: true, outside: { dome: [0, 0, 19] } },
+  { id: "geghard", name: "Գեղարդի Կաթողիկե", placeOnly: true, turn: 50, outside: { dome: [0, 0, 16], belfry: [0, -12.4, 9.8] } },
+  // Մատուռ-մկրտարանն անջատված է, մինչև տերը լավ լուսանկարներ տա մոդելի համար (2027-01-01). միացնելը՝ այս տողը և app/data/place-models.ts-ի տողը
+  // { id: "mkrtaran", name: "Սուրբ Վարդան և Սուրբ Հովհաննես Մկրտիչ", where: "Մայր Աթոռ Սուրբ Էջմիածին", placeOnly: true, turn: 50, outside: { dome: [0, 0, 12], belfry: [0, 0, 17] } },
 ];
 
 /**

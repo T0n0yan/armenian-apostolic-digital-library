@@ -43,7 +43,7 @@ export default {
     const clock = (env as unknown as ClockEnv).CLOCK;
     if (clock) context.waitUntil(clock.get(clock.idFromName("reminders")).scheduleReminders().catch((error: unknown) => console.error("reminder clock", error)));
     // Օրվա ընթերցումների 23:00-ի զարթուցիչը. դրված է՝ ոչինչ չի փոխվում (DAILY_READINGS, wrangler.jsonc)։
-    if (clock && sendsDailyReadings()) context.waitUntil(clock.get(clock.idFromName("daily")).startDaily().catch((error: unknown) => console.error("daily clock", error)));
+    startDailyReadings(env, context);
     context.waitUntil(ensureWebhookUpdates().catch((error: unknown) => console.error("webhook", error)));
     const data = env as unknown as { DB: D1Database; TEST_DATA_DAYS?: string; MEDIA: R2Bucket };
     context.waitUntil(removeOldData(data.DB, data.TEST_DATA_DAYS).catch((error: unknown) => console.error("clean-up", error)));
@@ -56,6 +56,7 @@ export default {
     // Անձնական չատի socket-ը (101 պատասխանը չպետք է վերափաթաթվի secure()-ով)։
     const chatPath = new URL(request.url).pathname;
     countBotPage(request, chatPath, env, context);
+    if (!dailyChecked) startDailyReadings(env, context);
     if (chatPath === CHAT_SOCKET_PATH) return openChatSocket(request);
     // Չատը փակ է (PRIVATE_CHAT_OPEN). ֆայլերն ու ֆոնը՝ 404։
     if (!PRIVATE_CHAT_OPEN && chatPath.startsWith("/namak/") && chatPath !== CHAT_SOCKET_PATH) return new Response("Not found.", { status: 404 });
@@ -78,6 +79,16 @@ export default {
     return response;
   },
 } satisfies ExportedHandler<Env>;
+
+/** Worker-ի այս օրինակը զարթուցիչն արդեն ստուգե՞լ է (ամեն հարցման ժամանակ չկանչելու համար)։ */
+let dailyChecked = false;
+
+/** 23:00-ի ընթերցումների զարթուցիչը (Clock «daily»). դրված է՝ ոչինչ չի փոխվում։ Միայն DAILY_READINGS="1" կայքում։ */
+function startDailyReadings(env: Env, context: ExecutionContext) {
+  dailyChecked = true;
+  const clock = (env as unknown as ClockEnv).CLOCK;
+  if (clock && sendsDailyReadings()) context.waitUntil(clock.get(clock.idFromName("daily")).startDaily().catch((error: unknown) => console.error("daily clock", error)));
+}
 
 /**
  * Ռոբոտների «ման գալը». ամեն էջ (ոչ նկար, ոչ API), որ բացում է ռոբոտը (Google, Bing, GPTBot…), մեկ հաշիվ

@@ -14,7 +14,7 @@ const FRESH_MS = 2 * 60_000;
 
 type Remembered = { query: string; path: string; at: number };
 
-/** While a search shows results, a tap on a result link remembers the words for that page. */
+/** While a search shows results, a tap on a result link remembers the words for that page։ */
 export function useRememberFind(query: string) {
   useEffect(() => {
     const words = query.trim();
@@ -114,3 +114,5 @@ function flash(path: string, selector: string): (() => void) | undefined {
     return () => { timers.forEach(window.clearTimeout); names.forEach((name) => highlights.delete(name)); };
   }
 }
+
+// Ինչ է անում այս ֆայլը. որոնումից բացված էջում վառում է փնտրված բառը և ոլորում այնտեղ. կանչում են /search-ը, Կարգերի որոնումը և նյութի էջերը։

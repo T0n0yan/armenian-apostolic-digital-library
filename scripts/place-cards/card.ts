@@ -27,7 +27,7 @@ function photo({ src, box }: Required<Picture>, night: boolean) {
 }
 
 /** Անվան չափը՝ ըստ երկարության. երկարը բաժանվում է երկու տողի։ */
-const nameSize = (name: string) => name.length > 24 ? 38 : Math.min(64, Math.floor(575 / (name.length * 0.7)));
+const nameSize = (name: string) => name.length > 44 ? 29 : name.length > 24 ? 38 : Math.min(64, Math.floor(575 / (name.length * 0.7)));
 const escape = (text: string) => text.replace(/&/gu, "&amp;").replace(/</gu, "&lt;");
 
 export function cardHtml(place: CardPlace, all: readonly Spot[], picture: Picture, night: boolean, grain: string) {

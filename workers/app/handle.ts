@@ -56,6 +56,7 @@ export async function handle(request: Request, env: Env, context: ExecutionConte
         || url.pathname === "/api/search-page"
         || url.pathname === "/api/places-search"
         || url.pathname === "/api/search-index"
+        || url.pathname === "/api/search-texts"
         || url.pathname === "/api/search-suggestions");
     const cache = (caches as CacheStorage & { default: Cache }).default;
     if (!cacheable) {
