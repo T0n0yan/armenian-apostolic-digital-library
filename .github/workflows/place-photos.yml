@@ -18,7 +18,7 @@ jobs:
   upload:
     if: github.ref_name == 'main' || github.ref_name == 'staging'
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 180
     env:
       SITE: ${{ github.ref_name == 'main' && 'https://apostolic.am' || 'https://staging.apostolic.am' }}
       BUCKET: armenian-apostolic-library-media-${{ github.ref_name == 'main' && 'production' || 'staging' }}
