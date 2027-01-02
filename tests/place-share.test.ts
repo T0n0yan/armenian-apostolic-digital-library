@@ -38,7 +38,7 @@ test("Քարտեզով քարտը. երկար անունը փոքրանում է
 });
 
 test("Ամեն քարտ ունի իր երկու նկարը", () => {
-  assert.equal(Object.keys(cards).length, 27);
+  assert.equal(Object.keys(cards).length, 29);
   for (const id of Object.keys(cards)) for (const time of ["day", "night"]) {
     assert.ok(existsSync(`public/og/places/${id}-${time}.jpg`), `${id}-${time}`);
     assert.equal(placeCard(place(id), `?t=${time}`, "https://x")?.image.split("?")[0], `https://x/og/places/${id}-${time}.jpg`);

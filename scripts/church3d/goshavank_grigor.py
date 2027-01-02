@@ -4,7 +4,7 @@ from church_details import band, front, pitched
 from church_kit import rect
 from ornaments import bar, box2, circle, frame, loop, rosette
 from saghmosavank_side import pointed
-from vank import corner, crossed, niches, portal, round_drum, slit, spot
+from vank import corner, crossed, portal, round_drum, slit, spot
 from weave import arch_path, eyebrow, shaft, tent, weave
 
 HALL = (10.85, -15.55, 3.35, 3.95)

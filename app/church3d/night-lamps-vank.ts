@@ -24,6 +24,7 @@ export const VANK_LAMPS: Readonly<Record<string, readonly LampRow[]>> = {
     { a: [0], u: [-18, -12, -3.5, 3.5], high: 10, power: 1.9 },
     { a: [180], u: [-3.5, 3.5, 13, 19], high: 9, power: 1.9 },
     { a: [90], u: [-4, 0, 4], high: 9, power: 1.9 },
+    { a: [-74.4, 15.6, 105.6], u: [-2.2, 2.2], x: 12.4, y: -20, high: 7, power: 1.8 }, // Սուրբ Գրիգորը՝ իր թեքությամբ
     { a: AROUND, z: 13.8, from: 5, high: 6, power: 2.2, off: 0.3 },
   ],
   haghartsin: [
@@ -40,6 +41,7 @@ export const VANK_LAMPS: Readonly<Record<string, readonly LampRow[]>> = {
     { a: [-90], u: [-1.8, 1.8], x: 10.85, y: -15.5, high: 7, power: 2 },
     { a: [0], u: [-2.6, 0, 2.6], x: 10.85, y: -15.5, high: 6, power: 1.9 },
     { a: [0, 90], u: [-3, 3], x: 12.6, y: 3.4, high: 7, power: 1.8 },
+    { a: [-90], u: [-2.6, 2.6], x: 12.6, y: 3.4, from: 8.4, high: 7, power: 1.8 },
     { a: [180, 90, -90], u: [-3.4, 3.4], x: -14.5, y: -10.8, high: 11, power: 1.9 },
     { a: [90, 180], u: [-3, 3], high: 8, power: 1.8 },
     { a: AROUND, z: 10, from: 4.1, high: 5.5, power: 2.2, off: 0.3 },

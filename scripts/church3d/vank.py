@@ -45,17 +45,6 @@ def corner(c, at, part, sx, sy, x0, x1, y0, y1, high, low, ribs=0.8):
     lean(c, (inner, high + 0.05), (outer + sx * 0.2, low), start, end, ribs)
 
 
-def turrets(c, at, reach, z, half=1.1, rise=0.75, part="walls", deep=1.6):
-    """Թմբուկի խարիսխի չորս անկյունը՝ փոքր երկթեք տանիքներով, շեղակի նայող։"""
-    body = [(-half, -2.2), (half, -2.2), (half, 0), (0, rise), (-half, 0)]
-    cover = [(-half - 0.15, -0.1), (0, rise - 0.02), (half + 0.15, -0.1), (half + 0.15, 0.1), (0, rise + 0.2), (-half - 0.15, 0.1)]
-    for a in (45, 135, 225, 315):
-        for target, pts, out in ((part, body, 0), ("roof", cover, 0.16)):
-            shape = ",".join(f"({n(u)},{n(h)})" for u, h in order(pts))
-            long, mid = deep + out, reach + (out - deep) / 2
-            c.solid[target].append(f"(extrude2d([{shape}],{n(-long / 2)},{n(long / 2)}) | rot(90,0,0) | rot(0,0,{a + 90}) | move({n(at[0] + mid * math.cos(rad(a)))},{n(at[1] + mid * math.sin(rad(a)))},{n(z)}))")
-
-
 def round_drum(c, at, r, z0, top, cap, part="mixed_round", sides=24, over=0.3, ribs=24, every=90, window=(0.4, 1.5), size=1.4, sill=None, turn=0, roof="roof"):
     """Կլոր թմբուկ՝ քիվով և կողավոր կոնաձև վեղարով, `every` աստիճանը մեկ նեղ պատուհան։"""
     x, y = at

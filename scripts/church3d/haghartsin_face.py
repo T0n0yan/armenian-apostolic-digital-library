@@ -7,7 +7,7 @@ from church_kit import rad
 from folded_roof import khachkar
 from ornaments import bar, box2, circle, frame, loop, rosette
 from vank import niches, portal, recess, slit, spot
-from weave import arch_path, eyebrow, shaft, teeth
+from weave import arch_path, shaft, teeth
 
 
 def west_face(c, at, a):
