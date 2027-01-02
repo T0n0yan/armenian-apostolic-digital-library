@@ -5,7 +5,7 @@ from arches import blind_arches
 from church_details import along, band, front, order, pitched
 from church_kit import rect
 from folded_roof import khachkar
-from ornaments import bar, box2, circle, loop, relief_cross
+from ornaments import bar, circle, loop, relief_cross
 from vank import slit
 from weave import arch_path, shaft, weave
 

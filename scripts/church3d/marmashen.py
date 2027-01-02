@@ -8,7 +8,7 @@ from church_kit import Church, rect
 from folded_roof import umbrella
 from marmashen_side import chapel, ruin
 from ornaments import bar, box2, circle, frame, loop
-from vank import ball, corner, crossed, niches, register, slit, spot
+from vank import ball, corner, crossed, niches, register, slit
 from weave import eyebrow, teeth, tent
 
 X, Y = 6.4, 10.0

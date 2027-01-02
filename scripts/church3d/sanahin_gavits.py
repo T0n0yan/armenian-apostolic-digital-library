@@ -21,7 +21,6 @@ def north_gavit(c):
         pitched(c, (x1 - x0) / 2, eave, rise, WEST, -9.3, "y", mid, 0.02, 0.14, 0.2, "trim", WALL, ribs=0.85)
         ball(c, mid, WEST, eave + rise + 0.3, 0.16, "trim")
     at, a = (-18.2, WEST), -90
-    here = (*at, 0)
     for x, w in ARCHES:
         u = x + 18.2  # նայողի համար աջը հարավն է
         spring = 2.7

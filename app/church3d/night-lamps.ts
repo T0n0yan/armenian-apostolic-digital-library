@@ -1,4 +1,5 @@
 import { AROUND, inside, MIDDLE, SIDES, type LampRow } from "./lamp-row";
+import { JANUARY_LAMPS } from "./night-lamps-january";
 import { VANK_LAMPS } from "./night-lamps-vank";
 
 /** Ամեն եկեղեցու գիշերային լույսերը։ Մայր Տաճարը, Նարեկացին և Լուսավորիչը՝ ըստ տիրոջ նկարների և խոսքի, մյուսները՝ մեր ընտրությամբ (2026-12-26)։ */
@@ -124,6 +125,7 @@ export const NIGHT_LAMPS: Readonly<Record<string, readonly LampRow[]>> = {
     { a: [0, 90, 180, 270], x: -7.6, y: 6.2, z: 6.3, from: 2.6, high: 3, power: 1.5, off: 0.3 },
   ],
   ...VANK_LAMPS,
+  ...JANUARY_LAMPS,
   mkrtaran: [
     { a: [0], u: [-6.7, 0, 6.7], high: 5.5, power: 1.9, off: 0.8 },
     { a: [0], u: [-4.6, 4.6], x: 14.2, from: 0, high: 4.5, power: 1.7, open: true }, // սրահի մեջ

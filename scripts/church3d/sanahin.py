@@ -1,7 +1,7 @@
 """Սանահինի վանքը՝ Ամենափրկիչ (966) և Սուրբ Աստվածածին եկեղեցիները, մեջտեղի միջանցքը՝ Wikimedia Commons-ի լուսանկարներից (2027-01-03)։
 Հիմքերը OpenStreetMap-ից են (Ամենափրկիչը՝ 15.6 × 23.2 մ), բարձրությունները հաշված են լուսանկարից, մոտավոր են (⚑)։"""
 from carved import standing
-from church_details import along, band, front, hood, lean, order, pitched
+from church_details import along, band, hood, lean, order, pitched
 from church_kit import Church, rect
 from ornaments import bar, pair
 from sanahin_gavits import north_gavit, south_gavit

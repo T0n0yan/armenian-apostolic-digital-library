@@ -3,7 +3,7 @@
 import math
 
 from carved import writing
-from church_details import band, front
+from church_details import band
 from church_kit import Church, n, rad, rect
 from folded_roof import khachkar, umbrella
 from ornaments import bar, box2, frame, relief_cross

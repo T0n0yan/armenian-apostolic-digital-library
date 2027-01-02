@@ -41,6 +41,16 @@ export const CHURCH_TYPES: readonly ChurchType[] = [
   { id: "goshavank", name: "Գոշավանք", placeOnly: true, outside: { dome: [0, 0, 15] } },
   { id: "saghmosavank", name: "Սաղմոսավանք", placeOnly: true, outside: { dome: [0, 0, 20] } },
   { id: "hovhannavank", name: "Հովհաննավանք", placeOnly: true, outside: { dome: [0, 0, 26], belfry: [0, -19.9, 12.5] } },
+  { id: "sanahin", name: "Սանահինի վանք", placeOnly: true, outside: { dome: [0, 0, 17], belfry: [-29.5, -27.6, 18] } },
+  { id: "odzun", name: "Օձունի բազիլիկ եկեղեցի", placeOnly: true, outside: { dome: [0, 1.2, 19], belfry: [0, 14, 12] } },
+  { id: "kecharis", name: "Կեչառիսի վանք", placeOnly: true, outside: { dome: [0, 8.2, 19] } },
+  { id: "marmashen", name: "Մարմաշենի վանք", placeOnly: true, outside: { dome: [0, 0, 21] } },
+  { id: "harich", name: "Հառիճավանք", placeOnly: true, outside: { dome: [-5.35, 17, 21], belfry: [-5.35, -2.5, 12] } },
+  { id: "makaravank", name: "Մակարավանք", placeOnly: true, outside: { dome: [8.45, -1.8, 17] } },
+  { id: "vahramashen", name: "Վահրամաշեն", where: "Ամբերդ", placeOnly: true, outside: { dome: [0, 0, 15] } },
+  { id: "karmravor", name: "Կարմրավոր", where: "Աշտարակ", placeOnly: true, outside: { dome: [0, 0, 8] } },
+  { id: "akhtala", name: "Ախթալայի վանք", placeOnly: true, outside: { dome: [1.8, 3.8, 17] } },
+  { id: "kobayr", name: "Քոբայր", placeOnly: true, turn: 90, outside: { belfry: [-32.15, 1.7, 9] } },
   // Մատուռ-մկրտարանն անջատված է, մինչև տերը լավ լուսանկարներ տա մոդելի համար (2027-01-01). միացնելը՝ այս տողը և app/data/place-models.ts-ի տողը
   // { id: "mkrtaran", name: "Սուրբ Վարդան և Սուրբ Հովհաննես Մկրտիչ", where: "Մայր Աթոռ Սուրբ Էջմիածին", placeOnly: true, turn: 50, outside: { dome: [0, 0, 12], belfry: [0, 0, 17] } },
 ];

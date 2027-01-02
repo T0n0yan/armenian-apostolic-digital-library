@@ -29,6 +29,16 @@ export const CHURCH_PLACES: Readonly<Record<string, ChurchPlace>> = {
   goshavank: { latitude: 40.73, longitude: 44.9975, faces: 74 },
   saghmosavank: { latitude: 40.3806, longitude: 44.3968, faces: 93 },
   hovhannavank: { latitude: 40.3396, longitude: 44.3887, faces: 91 },
+  sanahin: { latitude: 41.087, longitude: 44.6663, faces: 91 },
+  odzun: { latitude: 41.0509, longitude: 44.6165, faces: 81 },
+  kecharis: { latitude: 40.5339, longitude: 44.7162, faces: 84 },
+  marmashen: { latitude: 40.8428, longitude: 43.7558, faces: 76 },
+  harich: { latitude: 40.6064, longitude: 43.9996, faces: 73 },
+  makaravank: { latitude: 40.9738, longitude: 45.1271, faces: 81 },
+  vahramashen: { latitude: 40.3877, longitude: 44.2285, faces: 61 },
+  karmravor: { latitude: 40.2997, longitude: 44.3655, faces: 90 },
+  akhtala: { latitude: 41.1506, longitude: 44.7645, faces: 70 },
+  kobayr: { latitude: 41.005, longitude: 44.6349, faces: 92 },
   mkrtaran: { latitude: 40.1626, longitude: 44.2911, faces: 101 },
 };
 

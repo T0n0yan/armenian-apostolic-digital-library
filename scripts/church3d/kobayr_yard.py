@@ -4,7 +4,7 @@ import math
 from akhtala import rich
 from church_details import along, band, front, order, pitched
 from church_kit import rad
-from ornaments import bar, box2, circle, loop
+from ornaments import bar, circle, loop
 from vank import lantern, slit
 from weave import eyebrow, teeth
 

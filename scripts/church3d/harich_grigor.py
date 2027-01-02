@@ -1,6 +1,5 @@
 """Հառիճավանքի հին եկեղեցին՝ Սուրբ Գրիգորը (7-րդ դար), լայն կլոր գմբեթով, արևմուտքից՝ զանգատեղով սրահ, հարավից՝ կից մասեր։"""
 from church_details import band, pitched
-from church_kit import rect
 from ornaments import bar, box2, frame
 from saghmosavank_side import porch
 from vank import corner, crossed, lantern, round_drum, slit

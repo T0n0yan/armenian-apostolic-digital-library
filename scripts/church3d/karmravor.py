@@ -6,8 +6,8 @@ from carved import writing
 from church_details import band, pitched
 from church_kit import Church, n, rad
 from folded_roof import khachkar
-from ornaments import bar, box2, frame, relief_cross
-from vank import ball, register, slit
+from ornaments import box2, frame, relief_cross
+from vank import ball, register
 from weave import eyebrow, weave
 
 X, Y, WEST, SIDE, EAVE, RISE = 3.35, 4.2, 2.0, 1.85, 3.9, 1.5
