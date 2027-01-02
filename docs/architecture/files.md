@@ -1,8 +1,8 @@
 ## Ֆայլերի ցուցակ
 
-Կայքի բոլոր 1523 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
+Կայքի բոլոր 1531 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
 
-> Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 657։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
+> Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 665։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
 
 ### Արմատ. կարգավորումներ · 16
 
@@ -1069,7 +1069,7 @@
 - **`services/telegram-bridge/src/wrangler-cloud-target/wrangler.ts`** — Wrangler-ի կանչը կրկնությամբ, SQL արժեքներ։ Օգտագործում են (4)՝ `bridge/wrangler-cloud-target.ts`, `bridge/wrangler-cloud-target/material-sql.ts`, `bridge/wrangler-cloud-target/records.ts`, `bridge/wrangler-cloud-target/target.ts`։
 - **`services/telegram-bridge/tsconfig.json`** — Կամրջի TypeScript կարգավորումը։
 
-### Սկրիպտներ (scripts) · 154
+### Սկրիպտներ (scripts) · 162
 
 - **`scripts/architecture-page.template.html`** — Քարտեզի էջի ձևանմուշը (ոճեր, որոնում, սխեմաների անիմացիա)։
 - **`scripts/bible/build-grabar.py`** — ⚠ Բացատրություն դեռ չկա։
@@ -1102,9 +1102,13 @@
 - **`scripts/church3d/goshavank_grigor.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/goshavank_side.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/haghartsin.py`** — ⚠ Բացատրություն դեռ չկա։
+- **`scripts/church3d/haghartsin.py`** — ⚠ Բացատրություն դեռ չկա։
+- **`scripts/church3d/haghartsin.py`** — ⚠ Բացատրություն դեռ չկա։
+- **`scripts/church3d/haghartsin_face.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/haghartsin_side.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/haghpat.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/haghpat_gavit.py`** — ⚠ Բացատրություն դեռ չկա։
+- **`scripts/church3d/haghpat_grigor.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/haghpat_side.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/hidden.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/hovhannavank.py`** — ⚠ Բացատրություն դեռ չկա։
@@ -1144,6 +1148,9 @@
 - **`scripts/church3d/pack.mjs`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/pieces.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/saghmosavank.py`** — ⚠ Բացատրություն դեռ չկա։
+- **`scripts/church3d/saghmosavank.py`** — ⚠ Բացատրություն դեռ չկա։
+- **`scripts/church3d/saghmosavank.py`** — ⚠ Բացատրություն դեռ չկա։
+- **`scripts/church3d/saghmosavank_library.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/saghmosavank_side.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/sevanavank.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/sevanavank_yard.py`** — ⚠ Բացատրություն դեռ չկա։
@@ -1164,6 +1171,7 @@
 - **`scripts/church3d/vessels/export.html`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/vessels/export.mjs`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/vessels/slim.mjs`** — ⚠ Բացատրություն դեռ չկա։
+- **`scripts/church3d/weave.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/daily-readings/build.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/daily-readings/notes.json`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/generate-parchment-texture.py`** — Մագաղաթի (ճմրթված թղթի) ֆոնը։
