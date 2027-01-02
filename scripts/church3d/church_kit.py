@@ -145,7 +145,8 @@ class Church:
         for part, solids in self.solid.items():
             if not solids:
                 continue
-            lines.append(f"_{part}_raw = union([{', '.join(solids)}])")
+            bundles = [f"union([{', '.join(solids[i:i + 400])}])" for i in range(0, len(solids), 400)]  # Sculta-ն մեկ անգամից 512 մարմին է միավորում
+            lines.append(f"_{part}_raw = " + (bundles[0] if len(bundles) == 1 else f"union([{', '.join(bundles)}])"))
             cut = f" | cut(union([{', '.join(self.cuts[part])}]))" if self.cuts[part] else ""
             r, g, b = self.colors[part]
             shiny = "metallic=0.7,roughness=0.35" if part == "cross" else "roughness=0.92"

@@ -26,7 +26,7 @@ def slim(path, fresh=False):
         accessor = doc["accessors"][index]
         view = doc["bufferViews"][accessor["bufferView"]]
         start, step = view.get("byteOffset", 0) + accessor.get("byteOffset", 0), view.get("byteStride", size)
-        return [tuple(round(value, 3) for value in struct.unpack_from("<" + code, blob, start + i * step)) for i in range(accessor["count"])]
+        return [tuple(round(value, 4) for value in struct.unpack_from("<" + code, blob, start + i * step)) for i in range(accessor["count"])]
 
     accessors, views, out = [], [], bytearray()
 
@@ -44,7 +44,7 @@ def slim(path, fresh=False):
         points = read(part["attributes"]["POSITION"], "3f", 12)
         code, size = WIDE[doc["accessors"][part["indices"]]["componentType"]]
         faces = [points[i] for (i,) in read(part["indices"], code, size)]
-        # միլիմետրի ճշտությամբ կլորացնելուց հետո գծի վերածված եռանկյունները չեն երևում
+        # 0.1 միլիմետրի ճշտությամբ կլորացնելուց հետո (ավելի կոպիտը շրջում է բարակ եռանկյունները, պատին ճեղքի գծեր են երևում) գծի վերածված եռանկյունները չեն երևում
         corners.append([p for i in range(0, len(faces), 3) if len(set(faces[i : i + 3])) == 3 for p in faces[i : i + 3]])
     if fresh:
         corners = shown(corners)

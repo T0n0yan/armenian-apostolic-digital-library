@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 
 const { MeshoptEncoder } = await import(process.env.MESHOPT ?? "/home/claude/meshopt/node_modules/meshoptimizer/index.js");
 await MeshoptEncoder.ready;
-const NAME = "EXT_meshopt_compression", BITS = 17; // 17 բիթ՝ մոտ 1 մմ ճշտություն 60 մետրի վրա
+const NAME = "EXT_meshopt_compression", BITS = 19; // 19 բիթ՝ 0.25 մմ ճշտություն 60 մետրի վրա
 
 for (const path of process.argv.slice(2)) {
   const file = readFileSync(path), head = file.readUInt32LE(12);

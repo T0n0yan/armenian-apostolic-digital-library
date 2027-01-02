@@ -1,8 +1,10 @@
 """Հաղպատի կից շենքերը՝ արևելյան կամարակապ անցումը, գրատունը, հյուսիսային սրահը և փոքր Սուրբ Աստվածածին եկեղեցին։"""
-from church_details import band, front, pitched
+from carved import eternity
+from church_details import band, front, khachkar_cross, pitched
 from church_kit import rect
-from ornaments import bar, circle
+from ornaments import bar, box2, circle, frame
 from vank import portal, round_drum, slit
+from weave import eyebrow, shaft, weave
 
 PORCH = (-7.0, 5.6)  # անցման հյուսիսի և հարավի եզրերը
 
@@ -36,16 +38,29 @@ def chapel(c):
     c.box(part, x, y, 2 * half, 2 * long, 0, 5.0)
     pitched(c, half, 5.0, 1.9, y - long, y + long, "y", x, 0.2, 0.15, 0.2, "trim", part, ribs=0.75)
     pitched(c, 2.3, 5.0, 1.75, x - half, x + half, "x", y + 0.3, 0.15, 0.15, 0.2, "trim", part, ribs=0.75)
-    round_drum(c, (x, y + 0.3), 2.25, 6, 9.0, 2.5, over=0.25, ribs=16, window=(0.3, 1.1), sill=7.0, size=1.3)
-    at, a = (x, y - long), -90
-    portal(c, at, a, 0, ((2.6, 3.9, 0.3, 0.16, "braid"), (1.95, 3.45, 0.2, 0.22, "trim")), (1.15, 2.25), 0.2, part, leaf=False)
-    here = (*at, 0)
-    front(c, "stone_plate", [(px, pz) for px, pz in circle(0.76, 0, 2.72, 20)[:11]], *here, a, 0.06)
-    bar(c, "relief", -1.5, 4.2, 1.5, 4.42, here, a, 0.14)
-    slit(c, at, a, 0, 4.75, 0.28, 1.2, part, False)
-    for s in (-1, 1):
-        bar(c, "braid", s * 1.72 - 0.16, 0.5, s * 1.72 + 0.16, 4.2, here, a, 0.08)
+    round_drum(c, (x, y + 0.3), 2.25, 6, 9.0, 2.5, over=0.25, ribs=16, every=0, size=1.3)
+    for a in (0, 90, 180, -90):
+        k = 2.25 * 0.9914
+        eyebrow(c, {0: (x + k, y + 0.3), 90: (x, y + 0.3 + k), 180: (x - k, y + 0.3), -90: (x, y + 0.3 - k)}[a], a, 0, 6.95, 0.26, 1.2, "mixed_round", 0.3, 0.14, 0.13)
+    chapel_door(c, (x, y - long), -90, part)
     for s, turn in ((1, 0), (-1, 180)):
-        slit(c, (x + s * half, y), turn, 0.3, 3.2, 0.3, 1.1, part)
+        eyebrow(c, (x + s * half, y), turn, 0.3, 3.2, 0.3, 1.1, part, 0.2)
+
+
+def chapel_door(c, at, a, part):
+    """Մուտքը՝ զույգ կիսասյուներով, շուրջը՝ հյուսկեն շրջանակ, վերևում՝ շրջանակով պատուհան։"""
+    here = (*at, 0)
+    portal(c, at, a, 0, ((2.06, 3.3, 0.2, 0.22, "trim"), (1.66, 3.1, 0.12, 0.12, "trim")), (1.1, 2.15), 0.2, part, leaf=False)
+    front(c, "stone_plate", [(px, pz) for px, pz in circle(0.74, 0, 2.5, 20)[:11]], *here, a, 0.06)
+    bar(c, "trim", -0.8, 2.36, 0.8, 2.5, here, a, 0.16)
+    for s in (-1, 1):
+        shaft(c, at, a, s * 0.93, 0.2, 2.5, 0.11)
+        front(c, "relief", [(s * 0.46 + px, 2.58 + pz) for px, pz in khachkar_cross(0.46)], *here, a, 0.1)
+    eternity(c, "relief", 0.11, 0, 2.72, here, a, 0.09, 6)
+    frame(c, "trim", box2(-1.62, 0.1, 1.62, 4.1), 0.1, here, a, 0.14)
+    for line in ([(-1.42, 0.25), (-1.42, 3.68)], [(1.42, 0.25), (1.42, 3.68)], [(-1.24, 3.86), (1.24, 3.86)]):
+        weave(c, "relief", line, 0.34, 0.2, here, a, 0.1, 0.032)
+    frame(c, "trim", box2(-0.32, 4.2, 0.32, 5.9), 0.12, here, a, 0.12)
+    slit(c, at, a, 0, 4.5, 0.26, 1.2, part, False)
 
 # Ինչ է անում այս ֆայլը. Հաղպատի կից շենքերը. կանչում է haghpat.py-ը։
