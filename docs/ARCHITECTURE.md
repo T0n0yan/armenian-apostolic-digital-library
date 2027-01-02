@@ -1386,8 +1386,8 @@ flowchart LR
 - **Բազան**՝ `daily_readings` (migration 0161), 2027–2036 թթ. բոլոր 3653 օրերը։ Աղբյուրը՝ `armenian-lectionary` 3.0.0 փաթեթը
   (Apache-2.0), որի հիմքը 1915 թ. Երուսաղեմի Տոնացույցն է։ 2027-ը օր առ օր համեմատված է sacredtradition.am-ի հետ, տարբերությունները՝ `note` սյունակում
   (`scripts/daily-readings/notes.json`)։ Հաջորդ տարիների հաղորդագրությունն ասում է, որ համեմատություն դեռ չի եղել։
-- **Ուղարկումը**՝ Clock «daily» (`workers/clock.ts`). զարթուցիչը դնում է գիշերային cron-ը կամ `/admin/readings`-ը բացելը։ Չհասավ՝ 5 անգամ կրկնում է։
-  Միացված է միայն այն կայքում, որտեղ `DAILY_READINGS = "1"` (`wrangler.jsonc`), որ երկու բոտը նույնը չուղարկեն։
+- **Ուղարկումը**՝ Clock «daily» (`workers/clock.ts`). զարթուցիչը դնում է կայքի առաջին այցը, գիշերային cron-ը կամ `/admin/readings`-ը բացելը։ Չհասավ՝ 5 անգամ կրկնում է։
+  Միացված է միայն production-ում (`DAILY_READINGS = "1"`, `wrangler.jsonc`), որ երկու բոտը նույնը չուղարկեն։
 - **Հղումները** տանում են bible.com, «Նոր Էջմիածին» (2860)։ Տեքստը չի պահվում. այն Աստվածաշնչային ընկերությանն է պատկանում։
 - **Տեքստի ձևը և հաղորդագրությունը**՝ `app/utils/daily-readings.ts`, բազան և ուղարկումը՝ `app/data/daily-readings.server.ts`։
 - **Նոր տարիներ (2036-ից հետո)**՝ `scripts/daily-readings/build.py`, նոր migration։ Մեկ տարի համեմատելուց հետո փոխել `COMPARED_YEAR`-ը։
