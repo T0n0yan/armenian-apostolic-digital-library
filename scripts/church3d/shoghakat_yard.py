@@ -1,5 +1,5 @@
 """Շողակաթի բակի երկու խաչքարը (Wikimedia Commons-ի լուսանկարներից). եկեղեցուն մոտեցված են, որ միասին երևան։"""
-from carved import standing
+from pieces import standing
 
 
 def yard(c, west):

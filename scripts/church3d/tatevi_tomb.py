@@ -4,7 +4,7 @@ import math
 from carved import panel, writing
 from church_details import front, pitched
 from church_kit import rad
-from folded_roof import khachkar
+from pieces import khachkar
 from ornaments import bar, box2, circle, loop
 
 T, R = "aged_low", "relief"

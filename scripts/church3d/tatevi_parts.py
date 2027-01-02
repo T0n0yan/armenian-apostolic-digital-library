@@ -3,7 +3,7 @@ import math
 
 from church_details import band, front, khachkar_cross, pitched, spread
 from church_kit import n, p3, rad
-from folded_roof import khachkar
+from pieces import khachkar
 from ornaments import bar, box2, rays, relief_cross, rosette
 
 T, R = "aged_tower", "relief"

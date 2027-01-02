@@ -2,6 +2,8 @@
 import { Box3, NeutralToneMapping, PCFShadowMap, PerspectiveCamera, Scene, Vector3, WebGLRenderer, type Group } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type { Weather } from "./sky/weather";
+import type { PieceEditor, PieceHooks } from "./pieces-edit";
+import { createPieces, loadPieces } from "./pieces-scene";
 import { watchApproach } from "./types-approach";
 import { lowestAngle, wholeView } from "./types-camera";
 import { createLight } from "./types-light";
@@ -10,7 +12,7 @@ import { createMoves } from "./types-moves";
 import { CHURCH_TYPES, type Spot } from "./types";
 import { watchContext } from "./webgl";
 
-export type TypesViewer = { show: (id: string, onShare?: (share: number) => void) => Promise<void>; /** Մոտենալ մասին կամ (`null`) ցույց տալ ամբողջը։ */ look: (spot: Spot | null) => void; setAutoRotate: (on: boolean) => void; /** Որ պահի լույսն է (Unix ms) և ինչ եղանակ է (`null`՝ պարզ)։ */ setSky: (time: number, weather: Weather | null) => void; setFree: (on: boolean) => void; reset: () => void; dispose: () => void };
+export type TypesViewer = { show: (id: string, onShare?: (share: number) => void) => Promise<void>; /** Մոտենալ մասին կամ (`null`) ցույց տալ ամբողջը։ */ look: (spot: Spot | null) => void; setAutoRotate: (on: boolean) => void; /** Որ պահի լույսն է (Unix ms) և ինչ եղանակ է (`null`՝ պարզ)։ */ setSky: (time: number, weather: Weather | null) => void; setFree: (on: boolean) => void; reset: () => void; /** Խաչքարերը շարժելը (գլխավոր ադմին)։ */ editPieces: (hooks: PieceHooks) => Promise<PieceEditor | null>; dispose: () => void };
 
 /** Պտույտի արագությունը (OrbitControls-ի միավորով. մեկ շրջանը մոտ 65 վայրկյան է)։ */
 const SPEED = 0.9;
@@ -40,6 +42,7 @@ export function createTypesViewer(host: HTMLElement, onStuck: () => void, backdr
   renderer.domElement.style.touchAction = "pan-y";
 
   const models = createModels(renderer.capabilities.getMaxAnisotropy(), light.dress);
+  const pieces = createPieces(models.stone);
   let now: Group | null = null, shown = "", closed = false, frame = 0, visible = true, turn = 0;
   /** Պտույտը. մեկ լրիվ շրջան և կանգ, որ հեռախոսի մարտկոցը իզուր չծախսվի։ */
   let spin = false, turned = 0, before = 0;
@@ -132,11 +135,12 @@ export function createTypesViewer(host: HTMLElement, onStuck: () => void, backdr
     async show(id, onShare) {
       const mine = ++turn; // նաև երբ հետ ես գալիս բացվածին. մինչ այդ սեղմածը այլևս չի բացվի
       if (id === shown) return;
-      const model = await models.load(id, onShare);
+      const [model, list] = await Promise.all([models.load(id, onShare), loadPieces(id)]);
       if (closed || mine !== turn) return;
       if (now) scene.remove(now);
       now = model;
       shown = id;
+      pieces.group.removeFromParent(); // չափն ու լամպերը հաշվում ենք առանց խաչքարերի
       model.position.set(0, 0, 0);
       const box = new Box3().setFromObject(model);
       box.getSize(size);
@@ -144,6 +148,8 @@ export function createTypesViewer(host: HTMLElement, onStuck: () => void, backdr
       model.position.set(-middle.x, -box.min.y, -middle.z);
       scene.add(model);
       light.fit(id, model, Math.max(size.x, size.y, size.z));
+      pieces.draw(id, list);
+      model.add(pieces.group);
       relight();
       spot = null;
       controls.autoRotate = spin;
@@ -160,6 +166,12 @@ export function createTypesViewer(host: HTMLElement, onStuck: () => void, backdr
     },
     look(next) { spot = next; fly(aim()); },
     reset: () => fly(aim()),
+    async editPieces(hooks) {
+      const { createPieceEditor } = await import("./pieces-edit");
+      if (closed || !now) return null;
+      stopAuto();
+      return createPieceEditor({ host, camera, controls, church: shown, model: now, pieces, redraw: () => { renderer.shadowMap.needsUpdate = true; request(); } }, hooks);
+    },
     dispose() {
       closed = true;
       cancelAnimationFrame(frame);
@@ -168,6 +180,7 @@ export function createTypesViewer(host: HTMLElement, onStuck: () => void, backdr
       unwatch();
       leave();
       controls.dispose();
+      pieces.dispose();
       models.dispose();
       light.dispose();
       renderer.dispose();

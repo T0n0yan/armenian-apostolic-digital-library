@@ -34,6 +34,13 @@ export function createModels(sharp: number, dress: (material: MeshStandardMateri
   };
 
   return {
+    /** Քարաշարը և գիշերային լույսը՝ առանձին նյութին (խաչքարեր, pieces-scene.ts)։ */
+    stone(material: MeshStandardMaterial) {
+      const kind = stoneOf(material.name);
+      material.map = kind && texture(kind);
+      material.flatShading = true;
+      dress(material);
+    },
     /** `onShare`՝ ֆայլի որ մասն է արդեն եկել (0–1)։ */
     load(id: string, onShare?: (share: number) => void) {
       const old = ready.get(id);
