@@ -1,8 +1,8 @@
 ## Ֆայլերի ցուցակ
 
-Կայքի բոլոր 1555 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
+Կայքի բոլոր 1561 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
 
-> Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 687։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
+> Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 693։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
 
 ### Արմատ. կարգավորումներ · 16
 
@@ -608,7 +608,7 @@
 - **`app/hooks/use-search-submit.ts`** — Որոնումը սկսվում է միայն սեղմելիս։ Օգտագործում են (1)՝ `components/section-header.tsx`։
 - **`app/hooks/use-search-window.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `components/search/search-window.tsx`։
 
-### 3D (app/church3d, app/vessels3d) · 150
+### 3D (app/church3d, app/vessels3d) · 160
 
 - **`app/church3d/blocks.ts`** — 3D եկեղեցու կառուցման բլոկները (դահլիճ, գմբեթ, զանգակատուն…)։ Օգտագործում են (4)՝ `church3d/editor.tsx`, `church3d/prompt.ts`, `church3d/templates.ts`, `data/church-models.server.ts`. Թեստ՝ `tests/church-model.test.ts`։
 - **`app/church3d/build.ts`** — Եկեղեցու նկարագրությունից (JSON) կառուցում է 3D մոդելը։ Օգտագործում են (1)՝ `church3d/scene.ts`։
@@ -643,26 +643,36 @@
 - **`app/church3d/pieces-panel.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/guide-stage.tsx`։
 - **`app/church3d/pieces-scene.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (3)՝ `church3d/pieces-edit.ts`, `church3d/pieces-panel.tsx`, `church3d/types-viewer.ts`։
 - **`app/church3d/pieces.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (6)՝ `church3d/pieces-build.ts`, `church3d/pieces-edit.ts`, `church3d/pieces-panel.tsx`, `church3d/pieces-scene.ts` և ևս 2. Թեստ՝ `tests/church-pieces.test.ts`։
+- **`app/church3d/pieces/akhtala.json`** — ⚠ Բացատրություն դեռ չկա։
 - **`app/church3d/pieces/etchmiadzin.json`** — ⚠ Բացատրություն դեռ չկա։
 - **`app/church3d/pieces/gayane.json`** — ⚠ Բացատրություն դեռ չկա։
 - **`app/church3d/pieces/geghard.json`** — ⚠ Բացատրություն դեռ չկա։
 - **`app/church3d/pieces/goshavank.json`** — ⚠ Բացատրություն դեռ չկա։
 - **`app/church3d/pieces/haghartsin.json`** — ⚠ Բացատրություն դեռ չկա։
 - **`app/church3d/pieces/haghpat.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/church3d/pieces/harich.json`** — ⚠ Բացատրություն դեռ չկա։
 - **`app/church3d/pieces/hovhannavank.json`** — ⚠ Բացատրություն դեռ չկա։
 - **`app/church3d/pieces/hreshtakapetats.json`** — ⚠ Բացատրություն դեռ չկա։
 - **`app/church3d/pieces/hripsime.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/church3d/pieces/karmravor.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/church3d/pieces/kecharis.json`** — ⚠ Բացատրություն դեռ չկա։
 - **`app/church3d/pieces/khor-virap.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/church3d/pieces/kobayr.json`** — ⚠ Բացատրություն դեռ չկա։
 - **`app/church3d/pieces/lusavorich.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/church3d/pieces/makaravank.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/church3d/pieces/marmashen.json`** — ⚠ Բացատրություն դեռ չկա։
 - **`app/church3d/pieces/mastara.json`** — ⚠ Բացատրություն դեռ չկա։
 - **`app/church3d/pieces/narekatsi.json`** — ⚠ Բացատրություն դեռ չկա։
 - **`app/church3d/pieces/noravank.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/church3d/pieces/odzun.json`** — ⚠ Բացատրություն դեռ չկա։
 - **`app/church3d/pieces/saghmosavank.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/church3d/pieces/sanahin.json`** — ⚠ Բացատրություն դեռ չկա։
 - **`app/church3d/pieces/sevanavank.json`** — ⚠ Բացատրություն դեռ չկա։
 - **`app/church3d/pieces/shoghakat.json`** — ⚠ Բացատրություն դեռ չկա։
 - **`app/church3d/pieces/tatevi.json`** — ⚠ Բացատրություն դեռ չկա։
 - **`app/church3d/pieces/tegher.json`** — ⚠ Բացատրություն դեռ չկա։
 - **`app/church3d/pieces/tsitsernavank.json`** — ⚠ Բացատրություն դեռ չկա։
+- **`app/church3d/pieces/vahramashen.json`** — ⚠ Բացատրություն դեռ չկա։
 - **`app/church3d/pieces/zvartnots.json`** — ⚠ Բացատրություն դեռ չկա։
 - **`app/church3d/prompt.ts`** — AI-ի հրահանգը եկեղեցու նկարներից JSON ստանալու համար։ Օգտագործում են (1)՝ `church3d/editor.tsx`։
 - **`app/church3d/room/detour.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `church3d/inside-stage.tsx`, `church3d/room/narekatsi.ts`. Թեստ՝ `tests/church-types.test.ts`։
@@ -1070,7 +1080,7 @@
 - **`services/telegram-bridge/src/wrangler-cloud-target/wrangler.ts`** — Wrangler-ի կանչը կրկնությամբ, SQL արժեքներ։ Օգտագործում են (4)՝ `bridge/wrangler-cloud-target.ts`, `bridge/wrangler-cloud-target/material-sql.ts`, `bridge/wrangler-cloud-target/records.ts`, `bridge/wrangler-cloud-target/target.ts`։
 - **`services/telegram-bridge/tsconfig.json`** — Կամրջի TypeScript կարգավորումը։
 
-### Սկրիպտներ (scripts) · 183
+### Սկրիպտներ (scripts) · 179
 
 - **`scripts/architecture-page.template.html`** — Քարտեզի էջի ձևանմուշը (ոճեր, որոնում, սխեմաների անիմացիա)։
 - **`scripts/bible/build-grabar.py`** — ⚠ Բացատրություն դեռ չկա։
@@ -1094,12 +1104,8 @@
 - **`scripts/church3d/church_details.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/church_kit.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/churches.py`** — ⚠ Բացատրություն դեռ չկա։
-- **`scripts/church3d/churches.py`** — ⚠ Բացատրություն դեռ չկա։
-- **`scripts/church3d/churches.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/etchmiadzin.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/etchmiadzin_tower.py`** — ⚠ Բացատրություն դեռ չկա։
-- **`scripts/church3d/folded_roof.py`** — ⚠ Բացատրություն դեռ չկա։
-- **`scripts/church3d/folded_roof.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/folded_roof.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/gayane.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/geghard.py`** — ⚠ Բացատրություն դեռ չկա։
