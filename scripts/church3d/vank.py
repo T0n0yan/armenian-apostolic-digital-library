@@ -113,11 +113,11 @@ def lantern(c, at, z, r=1.5, count=6, high=2.2, cap=2.4, part="trim_ring", size=
     c.cross(x, y, z + 1.6 + high + cap, size)
 
 
-def niches(c, at, a, places, w, h, deep=0.7, z=0.35, hood=True, shade=False):
+def niches(c, at, a, places, w, h, deep=0.7, z=0.35, hood=True, shade=False, part="walls"):
     """Եռանկյուն խորշեր պատի մեջ, վերևում՝ կամարաձև հոնք. `shade`՝ նեղ ու խոր խորշի մութը։"""
     for u in places:
         px, py = spot(at, a, u)
-        c.niche(px, py, a, w, h, deep, z)
+        c.niche(px, py, a, w, h, deep, z, part)
         if shade:
             c.solid["dark"].append(c._slot(px, py, z - 0.05, a, w, h, deep + 0.1, front=-0.5 * deep))
         if hood:

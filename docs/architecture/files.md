@@ -1,8 +1,8 @@
 ## Ֆայլերի ցուցակ
 
-Կայքի բոլոր 1528 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
+Կայքի բոլոր 1555 ֆայլը՝ խմբերով։ Ամեն տողում՝ ինչ է անում, իսկ մնացածը մեքենան ինքն է հաշվում. **Հասցե** (որ էջում է բացվում), **Օգտագործում են** (որ ֆայլերն են այն կանչում), **Աղյուսակներ** (բազայի որ աղյուսակներին է դիպչում), **Երբ** (ժամանակացույց), **Թեստ** (որ ստուգումն է այն ստուգում)։ Որոնման դաշտում գրեք ֆայլի անունը կամ աղյուսակը, և կգտնեք։
 
-> Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 661։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
+> Նոր ֆայլը այստեղ ինքն է հայտնվում «⚠ Բացատրություն դեռ չկա» նշումով, մինչև մեկը գրի նրա տողը docs/architecture/file-notes.md-ում։ Հիմա բացատրություն չունի՝ 687։ Այս ցուցակը ստեղծում է `scripts/build-file-map.mjs`-ը. ձեռքով չխմբագրել։
 
 ### Արմատ. կարգավորումներ · 16
 
@@ -608,7 +608,7 @@
 - **`app/hooks/use-search-submit.ts`** — Որոնումը սկսվում է միայն սեղմելիս։ Օգտագործում են (1)՝ `components/section-header.tsx`։
 - **`app/hooks/use-search-window.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `components/search/search-window.tsx`։
 
-### 3D (app/church3d, app/vessels3d) · 149
+### 3D (app/church3d, app/vessels3d) · 150
 
 - **`app/church3d/blocks.ts`** — 3D եկեղեցու կառուցման բլոկները (դահլիճ, գմբեթ, զանգակատուն…)։ Օգտագործում են (4)՝ `church3d/editor.tsx`, `church3d/prompt.ts`, `church3d/templates.ts`, `data/church-models.server.ts`. Թեստ՝ `tests/church-model.test.ts`։
 - **`app/church3d/build.ts`** — Եկեղեցու նկարագրությունից (JSON) կառուցում է 3D մոդելը։ Օգտագործում են (1)՝ `church3d/scene.ts`։
@@ -622,7 +622,7 @@
 - **`app/church3d/icon-crop.tsx`** — Սրբապատկերի նկարի կտրում 3D-ի համար։ Օգտագործում են (1)՝ `church3d/editor.tsx`։
 - **`app/church3d/info.ts`** — Եկեղեցու մասերի և պարագաների անուններն ու բացատրությունները։ Օգտագործում են (2)՝ `church3d/blocks.ts`, `church3d/model.ts`։
 - **`app/church3d/inside-stage.tsx`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/guide-stage.tsx`։
-- **`app/church3d/lamp-row.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `church3d/night-lamps-vank.ts`, `church3d/night-lamps.ts`։
+- **`app/church3d/lamp-row.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (3)՝ `church3d/night-lamps-january.ts`, `church3d/night-lamps-vank.ts`, `church3d/night-lamps.ts`։
 - **`app/church3d/model.ts`** — Եկեղեցու «անձնագիրը»՝ մոդելի նկարագրությունը տվյալներով։ Օգտագործում են (12)՝ `church3d/blocks.ts`, `church3d/build.ts`, `church3d/editor.tsx`, `church3d/inside-stage.tsx` և ևս 8. Թեստ՝ `tests/church-model.test.ts`, `tests/church-types.test.ts`։
 - **`app/church3d/narekatsi-door/cross.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/narekatsi-door/door.ts`։
 - **`app/church3d/narekatsi-door/door.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/types-models.ts`։
@@ -631,6 +631,7 @@
 - **`app/church3d/narekatsi-door/rosette.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/narekatsi-door/door.ts`։
 - **`app/church3d/narekatsi-door/tiles.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/narekatsi-door/door.ts`։
 - **`app/church3d/narekatsi-door/words.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/narekatsi-door/door.ts`. Թեստ՝ `tests/church-inscriptions.test.ts`։
+- **`app/church3d/night-lamps-january.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/night-lamps.ts`։
 - **`app/church3d/night-lamps-vank.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/night-lamps.ts`։
 - **`app/church3d/night-lamps.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/night.ts`. Թեստ՝ `tests/church-types.test.ts`։
 - **`app/church3d/night.ts`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (1)՝ `church3d/types-light.ts`։
@@ -1069,7 +1070,7 @@
 - **`services/telegram-bridge/src/wrangler-cloud-target/wrangler.ts`** — Wrangler-ի կանչը կրկնությամբ, SQL արժեքներ։ Օգտագործում են (4)՝ `bridge/wrangler-cloud-target.ts`, `bridge/wrangler-cloud-target/material-sql.ts`, `bridge/wrangler-cloud-target/records.ts`, `bridge/wrangler-cloud-target/target.ts`։
 - **`services/telegram-bridge/tsconfig.json`** — Կամրջի TypeScript կարգավորումը։
 
-### Սկրիպտներ (scripts) · 158
+### Սկրիպտներ (scripts) · 183
 
 - **`scripts/architecture-page.template.html`** — Քարտեզի էջի ձևանմուշը (ոճեր, որոնում, սխեմաների անիմացիա)։
 - **`scripts/bible/build-grabar.py`** — ⚠ Բացատրություն դեռ չկա։
@@ -1083,6 +1084,9 @@
 - **`scripts/build-pataragamatuyc-images.mjs`** — Պատարագամատույցի սկաները → թեթև WebP։
 - **`scripts/build-pataragamatuyc.mjs`** — Պատարագամատույցի տեքստը md ֆայլերից → JSON։
 - **`scripts/check.sh`** — Ամբողջ ստուգումը մեկ հրամանով (build, թեստեր, տիպեր) կարճ ելքով։
+- **`scripts/church3d/akhtala.py`** — ⚠ Բացատրություն դեռ չկա։
+- **`scripts/church3d/akhtala_west.py`** — ⚠ Բացատրություն դեռ չկա։
+- **`scripts/church3d/arches.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/cards/cards.mjs`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/cards/stage.html`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/cards/stage.mjs`** — ⚠ Բացատրություն դեռ չկա։ Օգտագործում են (2)՝ `scripts/church3d/cards/cards.mjs`, `scripts/place-cards/cards.ts`։
@@ -1090,8 +1094,12 @@
 - **`scripts/church3d/church_details.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/church_kit.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/churches.py`** — ⚠ Բացատրություն դեռ չկա։
+- **`scripts/church3d/churches.py`** — ⚠ Բացատրություն դեռ չկա։
+- **`scripts/church3d/churches.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/etchmiadzin.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/etchmiadzin_tower.py`** — ⚠ Բացատրություն դեռ չկա։
+- **`scripts/church3d/folded_roof.py`** — ⚠ Բացատրություն դեռ չկա։
+- **`scripts/church3d/folded_roof.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/folded_roof.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/gayane.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/geghard.py`** — ⚠ Բացատրություն դեռ չկա։
@@ -1108,6 +1116,8 @@
 - **`scripts/church3d/haghpat_gavit.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/haghpat_grigor.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/haghpat_side.py`** — ⚠ Բացատրություն դեռ չկա։
+- **`scripts/church3d/harich.py`** — ⚠ Բացատրություն դեռ չկա։
+- **`scripts/church3d/harich_grigor.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/hidden.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/hovhannavank.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/hovhannavank_side.py`** — ⚠ Բացատրություն դեռ չկա։
@@ -1115,13 +1125,23 @@
 - **`scripts/church3d/hreshtakapetats_door.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/hreshtakapetats_parts.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/hripsime.py`** — ⚠ Բացատրություն դեռ չկա։
+- **`scripts/church3d/karmravor.py`** — ⚠ Բացատրություն դեռ չկա։
+- **`scripts/church3d/kecharis.py`** — ⚠ Բացատրություն դեռ չկա։
+- **`scripts/church3d/kecharis_katoghike.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/khor_virap.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/khor_virap_stones.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/khor_virap_tower.py`** — ⚠ Բացատրություն դեռ չկա։
+- **`scripts/church3d/kobayr.py`** — ⚠ Բացատրություն դեռ չկա։
+- **`scripts/church3d/kobayr_north.py`** — ⚠ Բացատրություն դեռ չկա։
+- **`scripts/church3d/kobayr_yard.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/letters.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/lusavorich.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/lusavorich_front.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/lusavorich_parts.py`** — ⚠ Բացատրություն դեռ չկա։
+- **`scripts/church3d/makaravank.py`** — ⚠ Բացատրություն դեռ չկա։
+- **`scripts/church3d/makaravank_chapel.py`** — ⚠ Բացատրություն դեռ չկա։
+- **`scripts/church3d/marmashen.py`** — ⚠ Բացատրություն դեռ չկա։
+- **`scripts/church3d/marmashen_side.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/mastara.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/mkrtaran.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/mkrtaran_front.py`** — ⚠ Բացատրություն դեռ չկա։
@@ -1142,12 +1162,17 @@
 - **`scripts/church3d/noravank.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/noravank_front.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/noravank_yard.py`** — ⚠ Բացատրություն դեռ չկա։
+- **`scripts/church3d/odzun.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/ornaments.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/pack.mjs`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/pieces.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/saghmosavank.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/saghmosavank_library.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/saghmosavank_side.py`** — ⚠ Բացատրություն դեռ չկա։
+- **`scripts/church3d/sanahin.py`** — ⚠ Բացատրություն դեռ չկա։
+- **`scripts/church3d/sanahin_gavits.py`** — ⚠ Բացատրություն դեռ չկա։
+- **`scripts/church3d/sanahin_library.py`** — ⚠ Բացատրություն դեռ չկա։
+- **`scripts/church3d/sanahin_tower.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/sevanavank.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/sevanavank_yard.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/shoghakat.py`** — ⚠ Բացատրություն դեռ չկա։
@@ -1162,6 +1187,7 @@
 - **`scripts/church3d/tegher_front.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/tsitsernavank.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/vagharshapat_stones.py`** — ⚠ Բացատրություն դեռ չկա։
+- **`scripts/church3d/vahramashen.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/vank.py`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/vessels/README.md`** — ⚠ Բացատրություն դեռ չկա։
 - **`scripts/church3d/vessels/export.html`** — ⚠ Բացատրություն դեռ չկա։
@@ -1244,7 +1270,7 @@
 - **`.github/workflows/staging-reset.yml`** — Staging-ը դարձնում է փոքր և մաքուր կայք։ Երբ՝ push-ից հետո։
 - **`.github/workflows/storage-report.yml`** — Պահեստի և բազայի ծավալի հաշվետվություն։ Երբ՝ ձեռքով կամ Worker-ի կանչով (workflow_dispatch)։
 
-### Բազայի migration-ներ (migrations) · 168
+### Բազայի migration-ներ (migrations) · 169
 
 - **`migrations/0001_initial_library.sql`** — Բազայի փոփոխություն («initial library»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Ստեղծում է՝ `categories`, `materials`։
 - **`migrations/0002_telegram_json_imports.sql`** — Բազայի փոփոխություն («telegram json imports»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Ստեղծում է՝ `telegram_sources`, `telegram_topics`, `telegram_imports`. Փոխում է՝ `materials`։
@@ -1414,6 +1440,7 @@
 - **`migrations/0166_church_pieces.sql`** — Բազայի փոփոխություն («church pieces»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Ստեղծում է՝ `church_pieces`։
 - **`migrations/0167_monasteries_info.sql`** — Բազայի փոփոխություն («monasteries info»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Լցնում/ուղղում է՝ `places`։
 - **`migrations/0168_marmashen_hovhannavank_names.sql`** — Բազայի փոփոխություն («marmashen hovhannavank names»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Լցնում/ուղղում է՝ `places`։
+- **`migrations/0169_marmashen_point.sql`** — Բազայի փոփոխություն («marmashen point»), աշխատում է մեկ անգամ թողարկման ժամանակ։ Լցնում/ուղղում է՝ `places`։
 
 ### Թեստեր (tests) · 141
 

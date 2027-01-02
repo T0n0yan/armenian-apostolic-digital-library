@@ -14,10 +14,17 @@ const trim = (page, png) => page.evaluate(async (source) => {
   for (let y = 0; y < canvas.height; y += 1) for (let x = 0; x < canvas.width; x += 1) if (data[(y * canvas.width + x) * 4 + 3] > 200) {
     x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
   }
-  // Մի քիչ լայն. շողն ու ստվերը եզրերին մեղմ մարում են (.shot-ի mask)
+  // Մի քիչ լայն, որ շողն ու ստվերը տեղավորվեն
   x0 = Math.max(0, x0 - 60); y0 = Math.max(0, y0 - 8); x1 = Math.min(canvas.width - 1, x1 + 60); y1 = Math.min(canvas.height - 1, y1 + 60);
   const out = Object.assign(document.createElement("canvas"), { width: x1 - x0 + 1, height: y1 - y0 + 1 });
-  out.getContext("2d").drawImage(canvas, -x0, -y0);
+  const cut = out.getContext("2d"); cut.drawImage(canvas, -x0, -y0);
+  // Կտրված եզրերին շողն ու ստվերը մարում են, որ քարտի վրա ուղիղ գիծ չերևա
+  cut.globalCompositeOperation = "destination-in";
+  for (const [toX, toY, size] of [[1, 0, out.width], [0, 1, out.height]]) {
+    const fade = cut.createLinearGradient(0, 0, toX * size, toY * size), edge = 58 / size;
+    fade.addColorStop(0, toX ? "transparent" : "#000"); fade.addColorStop(edge, "#000"); fade.addColorStop(1 - edge, "#000"); fade.addColorStop(1, "transparent");
+    cut.fillStyle = fade; cut.fillRect(0, 0, out.width, out.height);
+  }
   return out.toDataURL("image/png");
 }, `data:image/png;base64,${png.toString("base64")}`);
 

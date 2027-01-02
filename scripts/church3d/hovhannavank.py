@@ -3,8 +3,9 @@
 import math
 
 from carved import eternity
-from church_details import band, front
-from church_kit import Church, n, rad, rect
+from church_details import band
+from church_kit import Church, rad, rect
+from folded_roof import umbrella
 from hovhannavank_side import basilica, gavit
 from ornaments import bar, box2, circle, frame, loop, relief_cross, rhomb
 from vank import ball, corner, crossed, niches, register, slit, spot
@@ -22,22 +23,6 @@ EXTRA = {
 R, VALLEY, PEAK, APEX = 5.15, 24.6, 26.5, 30.5  # թմբուկը և վեղարը. ատամների ներքևն ու վերևը, գագաթը
 
 
-def cap(c):
-    """Վեղարը՝ ինչպես իրականում է. ամեն նիստը վերևում ճակտոն է, ճակտոններից դեպի գագաթ գնում են սուր ծալքեր։"""
-    flat, half = R * math.cos(rad(15)), R * math.sin(rad(15))
-    spot3 = lambda r, a, z: f"({n(r * math.cos(rad(a)))},{n(r * math.sin(rad(a)))},{n(z)})"
-    for i in range(12):
-        a = 30 * i
-        at = (flat * math.cos(rad(a)), flat * math.sin(rad(a)), 0)
-        left, right = spot3(R + 0.1, a - 15.3, VALLEY + 0.2), spot3(R + 0.1, a + 15.3, VALLEY + 0.2)
-        c.solid["roof"].append(f"hull([(0,0,{n(APEX)}),{left},{spot3(flat + 0.1, a, PEAK + 0.24)},{right},(0,0,{n(VALLEY - 0.5)})])")
-        c.solid["rib"].append(f"hull([(0,0,{n(APEX + 0.04)}),(0,0,{n(APEX - 0.3)}),{spot3(flat + 0.2, a - 0.9, PEAK + 0.24)},{spot3(flat + 0.2, a + 0.9, PEAK + 0.24)},{spot3(flat + 0.2, a, PEAK + 0.36)}])")
-        front(c, "tuff_drum", [(-half, VALLEY - 0.15), (half, VALLEY - 0.15), (half, VALLEY), (0, PEAK), (-half, VALLEY)], *at, a, 0.13, 0.3)
-        for low, high, out, part in ((-0.02, 0.26, 0.34, "relief"), (-0.2, 0.0, 0.22, "relief")):  # ճակտոնի կրկնակի քիվը
-            for s in (-1, 1):
-                front(c, part, [(s * half * 1.03, VALLEY + low), (0, PEAK + low), (0, PEAK + high), (s * half * 1.03, VALLEY + high)][::s], *at, a, out, 0.3)
-
-
 def dome(c):
     """Տասներկունիստ թմբուկը՝ անկյուններում զույգ սյուներով, և ծալքավոր վեղարը։"""
     c.box("walls", 0, 0, 10.6, 10.6, 12, 17.4)
@@ -46,7 +31,7 @@ def dome(c):
     for d, z in ((0.3, 17.9), (0.5, 18.3), (0.28, 18.65), (0.1, 19.0)):
         c.drum("trim", 5.15 + d, 24, z, z + 0.37)
     c.drum("tuff_drum", R, 12, 18.2, VALLEY, turn=15)
-    cap(c)
+    umbrella(c, (0, 0), R, 12, VALLEY, PEAK, APEX, "tuff_drum")
     flat = 5.15 * math.cos(rad(15))
     for i in range(24):  # խարիսխի ատամնավոր գոտին
         a = 15 * i

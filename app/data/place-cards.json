@@ -1,4 +1,8 @@
 {
+  "amenaprkich-ekeghetsi": {
+    "name": "Սանահինի վանքի Ամենափրկիչ եկեղեցի",
+    "region": "Լոռու մարզ, Սանահին"
+  },
   "ejmiatsni-mayr-tachar": {
     "name": "Էջմիածնի Մայր տաճար",
     "region": "Արմավիրի մարզ, Վաղարշապատ"
@@ -25,9 +29,17 @@
     "name": "Գոշավանք",
     "region": "Տավուշի մարզ, Գոշ"
   },
+  "harichavank": {
+    "name": "Հառիճավանք",
+    "region": "Շիրակի մարզ, Հառիճ"
+  },
   "hovhanavank": {
     "name": "Հովհաննավանք",
     "region": "Արագածոտնի մարզ, Օհանավան"
+  },
+  "karmravor-ekeghetsi": {
+    "name": "Կարմրավոր եկեղեցի",
+    "region": "Արագածոտնի մարզ, Աշտարակ"
   },
   "khor-virap": {
     "name": "Խոր Վիրապ",
@@ -38,9 +50,21 @@
     "region": "Տավուշի մարզ, Չինարի",
     "photo": "places/khoranashat-vank/photo-mwar5bnpdf4797.webp"
   },
+  "kobayr": {
+    "name": "Քոբայր",
+    "region": "Լոռու մարզ, Քոբայր"
+  },
+  "makaravank": {
+    "name": "Մակարավանք",
+    "region": "Տավուշի մարզ, Աչաջուրի մոտ"
+  },
   "noravank": {
     "name": "Նորավանք",
     "region": "Վայոց ձորի մարզ, Ամաղու"
+  },
+  "odzuni-gmbetavor-bazilik-ekeghetsi": {
+    "name": "Օձունի գմբեթավոր բազիլիկ եկեղեցի",
+    "region": "Լոռու մարզ, Օձուն"
   },
   "saghmosavank": {
     "name": "Սաղմոսավանք",
@@ -67,6 +91,10 @@
     "name": "Սուրբ Գայանե եկեղեցի",
     "region": "Արմավիրի մարզ, Վաղարշապատ"
   },
+  "surb-gevorg-ekeghetsi": {
+    "name": "Ախթալայի վանքի Սուրբ Աստվածածին եկեղեցի",
+    "region": "Լոռու մարզ, Ախթալա"
+  },
   "surb-ghazar": {
     "name": "Սուրբ Ղազար եկեղեցի",
     "region": "Արմավիրի մարզ, Մեծամոր",
@@ -75,6 +103,10 @@
   "surb-grigor-lusavorich-ekeghetsi": {
     "name": "Սուրբ Գրիգոր Լուսավորիչ եկեղեցի",
     "region": "Երևան"
+  },
+  "surb-grigor-lusavorich-ekeghetsi-tsaghka-dzor": {
+    "name": "Կեչառիսի Սուրբ Գրիգոր Լուսավորիչ եկեղեցի",
+    "region": "Կոտայքի մարզ, Ծաղկա‎ձոր"
   },
   "surb-grigor-narekatsi-ekeghetsi-2": {
     "name": "Սուրբ Գրիգոր Նարեկացի Առաջնորդանիստ եկեղեցի",
@@ -103,6 +135,10 @@
     "name": "Հաղպատավանքի Սուրբ Նշան եկեղեցի",
     "region": "Լոռու մարզ, Հաղպատ"
   },
+  "surb-petros-ekeghetsi": {
+    "name": "Մարմաշենի վանքի Կաթողիկե եկեղեցի",
+    "region": "Շիրակի մարզ, Վահրամաբերդ"
+  },
   "surb-sargis-ekeghetsi": {
     "name": "Սուրբ Սարգիս եկեղեցի",
     "region": "Երևան",
@@ -119,6 +155,10 @@
   "tegher": {
     "name": "Տեղերի վանք",
     "region": "Արագածոտնի մարզ, Տեղեր"
+  },
+  "vahramashen-ekeghetsi": {
+    "name": "Վահրամաշեն եկեղեցի",
+    "region": "Արագածոտնի մարզ, Օրգովի մոտ"
   },
   "zvartnots-tachar": {
     "name": "Զվարթնոց տաճար",

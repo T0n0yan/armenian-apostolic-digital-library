@@ -3,6 +3,7 @@
 Գործարկել՝ python3 scripts/church3d/churches.py [id…]"""
 import math, os, subprocess, sys
 
+from akhtala import akhtala
 from church_kit import Church, n, p3, rad, rect
 from etchmiadzin import etchmiadzin
 from gayane import gayane
@@ -12,15 +13,24 @@ from hripsime import hripsime
 from goshavank import goshavank
 from haghartsin import haghartsin
 from haghpat import haghpat
+from harich import harich
 from geghard import geghard
+from kecharis import kecharis
 from khor_virap import khor_virap
 from lusavorich import lusavorich
+from karmravor import karmravor
+from kobayr import kobayr
+from makaravank import makaravank
+from marmashen import marmashen
 from mastara import mastara
 from mkrtaran import mkrtaran
 from narekatsi import narekatsi
 from noravank import noravank
+from odzun import odzun
 from pieces import save
 from saghmosavank import saghmosavank
+from sanahin import sanahin
+from vahramashen import vahramashen
 from sevanavank import sevanavank
 from shoghakat import shoghakat
 from tatevi import tatevi
@@ -67,7 +77,8 @@ def zvartnots():
 
 
 CHURCHES = {"etchmiadzin": etchmiadzin, "narekatsi": narekatsi, "surb-khach": surb_khach, "tsitsernavank": tsitsernavank, "gayane": gayane, "mastara": mastara, "hripsime": hripsime, "zvartnots": zvartnots, "lusavorich": lusavorich, "tegher": tegher, "hreshtakapetats": hreshtakapetats, "mkrtaran": mkrtaran, "noravank": noravank, "khor-virap": khor_virap, "shoghakat": shoghakat, "sevanavank": sevanavank, "tatevi": tatevi, "geghard": geghard,
-            "haghpat": haghpat, "haghartsin": haghartsin, "saghmosavank": saghmosavank, "goshavank": goshavank, "hovhannavank": hovhannavank}
+            "haghpat": haghpat, "haghartsin": haghartsin, "saghmosavank": saghmosavank, "goshavank": goshavank, "hovhannavank": hovhannavank,
+            "sanahin": sanahin, "odzun": odzun, "kecharis": kecharis, "marmashen": marmashen, "harich": harich, "makaravank": makaravank, "vahramashen": vahramashen, "karmravor": karmravor, "akhtala": akhtala, "kobayr": kobayr}
 
 
 def make(key):

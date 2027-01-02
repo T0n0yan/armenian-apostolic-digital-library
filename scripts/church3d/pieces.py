@@ -31,7 +31,7 @@ def save(c, key):
     colors, wall = c.colors, c.colors["walls"]
     shade = lambda k: tuple(min(1, v * k) for v in wall)
     pick = lambda names, k: next((colors[name] for name in names if colors.get(name)), shade(k))
-    palette = {"braid": pick(["braid"], 1.0), "plate": pick(["stone_plate", "sill_plate"], 0.76), "red": pick(["red_plate"], 0.84), "relief": pick(["relief"], 1.06), "base": pick(["basalt_base", "base"], 0.8)}
+    palette = {"braid": pick(["braid"], 1.0), "plate": pick(["stone_plate", "sill_plate"], 0.76), "red": pick(["red_plate", "red_stone"], 0.84), "relief": pick(["relief"], 1.06), "base": pick(["basalt_base", "base"], 0.8)}
     os.makedirs(OUT, exist_ok=True)
     rows = ",\n    ".join(json.dumps(piece) for piece in c.__dict__.get("pieces", []))
     with open(os.path.join(OUT, f"{key}.json"), "w") as file:

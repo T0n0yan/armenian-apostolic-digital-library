@@ -20,8 +20,9 @@ def calm(color, k=0.3):
 
 
 class Church:
-    def __init__(self, stone, stone2=None, roof=(0.42, 0.36, 0.31), masonry="walls", pane="dark"):
-        """`masonry`՝ պատի քարաշարի տեսակը (app/church3d/stone.ts), `pane`՝ ինչ է երևում պատուհանի մեջ (`dark` կամ `glass`)։"""
+    def __init__(self, stone, stone2=None, roof=(0.42, 0.36, 0.31), masonry="walls", pane="dark", nudge=0.0):
+        """`masonry`՝ պատի քարաշարի տեսակը (app/church3d/stone.ts), `pane`՝ ինչ է երևում պատուհանի մեջ (`dark` կամ `glass`), `nudge`՝ քանի մետրով է տարբերվում ամեն հաջորդ քանդակի խորությունը, որ մակերեսները իրար վրա չընկնեն։"""
+        self.nudge = nudge
         self.masonry, self.pane = masonry, pane
         stone, roof, stone2 = calm(stone), calm(roof), stone2 and calm(stone2)
         self.colors = {"walls": stone, "trim": stone2 or tuple(c * 0.86 for c in stone), "roof": roof, "dark": (0.10, 0.075, 0.06), "cross": (0.86, 0.66, 0.26), "base": (0.33, 0.30, 0.28), "glass": (0.50, 0.60, 0.66), "wood": (0.44, 0.24, 0.10)}
@@ -100,7 +101,7 @@ class Church:
             mid = (front - depth) / 2
             target.append(f"(cyl({n(radius)},{n(depth + front)},segs=20) | rot(90,0,0) | rot(0,0,{n(a + 90)}) | move({n(x + mid * math.cos(rad(a)))},{n(y + mid * math.sin(rad(a)))},{n(z)}))")
 
-    def niche(self, x, y, a, w, h, depth, z=0.0):
+    def niche(self, x, y, a, w, h, depth, z=0.0, part="walls"):
         """Եռանկյուն խորշ պատի մեջ (հայկական ճարտարապետության հատկանիշ), վերևում՝ կամարաձև։"""
         ux, uy = math.cos(rad(a)), math.sin(rad(a))
         tx, ty = -uy, ux
@@ -110,7 +111,7 @@ class Church:
         if area < 0:
             tri.reverse()
         body = "extrude2d([" + ",".join(f"({n(px)},{n(py)})" for px, py in tri) + f"],{n(z)},{n(z + h)})"
-        self.cuts["walls"].append(f"({body} | intersect({self._slot(x, y, z - 0.2, a, w + 0.02, h + 0.2, depth + 0.3, front=0.5)}))")
+        self.cuts[part].append(f"({body} | intersect({self._slot(x, y, z - 0.2, a, w + 0.02, h + 0.2, depth + 0.3, front=0.5)}))")
 
     def facets(self, r, sides, z, w, h, cx=0, cy=0, every=1, first=0, blind=None, part="walls"):
         """Պատուհաններ թմբուկի նիստերին, `blind`՝ կույր կամարներ (լայնություն, բարձրություն)։"""

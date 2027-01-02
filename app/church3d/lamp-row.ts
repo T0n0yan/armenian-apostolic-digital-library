@@ -26,4 +26,4 @@ export const SIDES = [0, 90, 180, -90], AROUND = [0, 45, 90, 135, 180, 225, 270,
 /** Զանգակատան ներսում՝ չորս փոքր լույս։ */
 export const inside = (x: number, y: number, z: number, from: number, high: number, power = 1.6): LampRow => ({ a: [45, 135, 225, 315], x, y, z, from, high, power, open: true });
 
-// Ինչ է անում այս ֆայլը. գիշերային լամպերի շարքի տիպն ու ընդհանուր կողմերը. կանչում են night-lamps.ts-ը, night-lamps-vank.ts-ը և night.ts-ը։
+// Ինչ է անում այս ֆայլը. գիշերային լամպերի շարքի տիպն ու ընդհանուր կողմերը. կանչում են night-lamps.ts-ը, night-lamps-vank.ts-ը, night-lamps-january.ts-ը և night.ts-ը։
