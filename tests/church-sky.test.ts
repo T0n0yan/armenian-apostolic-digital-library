@@ -16,7 +16,7 @@ test("Ամեն եկեղեցի ունի իր տեղը Հայաստանի և Ար�
     const place = CHURCH_PLACES[id];
     assert.ok(place, id);
     assert.ok(place.latitude > 38.8 && place.latitude < 41.4 && place.longitude > 43.4 && place.longitude < 47, id);
-    assert.ok(Math.abs(place.faces - 90) < 25, id);
+    assert.ok(Math.abs(place.faces - 90) < 30, id); // Ամբերդի Վահրամաշենն իրոք 61° է նայում (OpenStreetMap)
   }
 });
 
