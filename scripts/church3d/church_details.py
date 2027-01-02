@@ -67,9 +67,11 @@ def hood(c, x, y, z, a, w, foot=0.32, thick=0.2, out=0.16, part="trim"):
 
 def front(c, part, points, x, y, z, a, out, depth=0.06, cut=False):
     """Հարթ պատկեր պատի վրա՝ `out` մետր դուրս եկած։ Կետերը՝ պատին նայողի աջ և վեր։"""
+    target = (c.cuts if cut else c.solid)[part]
+    step = c.nudge * (len(target) % 23 - 11)
+    out, z = out + step, z + step * 0.7
     cx, cy = x + (out - depth) / 2 * math.cos(rad(a)), y + (out - depth) / 2 * math.sin(rad(a))
     long = out + depth
-    target = (c.cuts if cut else c.solid)[part]
     target.append(f"(extrude2d({shape(order(points))},{n(-long / 2)},{n(long / 2)}) | rot(90,0,0) | rot(0,0,{n(a + 90)}) | move({n(cx)},{n(cy)},{n(z)}))")
 
 
