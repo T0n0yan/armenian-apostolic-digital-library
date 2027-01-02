@@ -97,7 +97,7 @@ def gavit_window(c, at, a, part):
         for z0, z1, w in ((7.15, 7.55, 0.3), (6.95, 7.2, 0.2), (6.1, 6.6, 0.18)):  # եզրերի բարձակները
             bar(c, "tuff_dark", s * 1.02 - (w if s > 0 else 0), z0, s * 1.02 + (0 if s > 0 else w), z1, here, a, 0.08)
     front(c, "tuff_dark", [(x, 7.5 + z) for x, z in circle(1.06, 0, 0, 24)[:13]], *here, a, 0.05)
-    shaft(c, at, a, 0, 6.05, 7.5, 0.14, "relief", 0.16)
+    shaft(c, at, a, 0, 6.05, 7.5, 0.14, "trim", 0.16)
     for z0, w in ((7.12, 0.2), (7.24, 0.26), (7.36, 0.31)):
         bar(c, "relief", -w, z0, w, z0 + 0.13, here, a, w)
     teeth(c, "relief", arch_path(2.5, 7.45, 6.05), 0.38, 0.19, here, a, 0.13, 3)
