@@ -26,7 +26,7 @@
 | **Պատարագամատույց** (`/liturgy`, սպիտակ գրքույկ, նոտաներ, խմբագրիչ) | production | `main` | 2026-12-27, PR #358. ամբողջական աղոթքներ՝ 2026-12-28 |
 | **Կարգերի նոր դիզայն** (`/church`-ի բոլոր էջերը, `app/church-v3/`) | production | `main` | 2026-12-27, PR #359 15 հարցի տեքստերը թաքցված են մինչև տիրոջ պատասխանը (`docs/content/priest-questions-2026-12-27.md`) |
 | **Սրբություններ և սպասք 3D** (`/church/symbols`, նախկին «Եկեղեցական սպասք») | production | `main` | 2026-12-27, PR #360 |
-| **3D եկեղեցիներ** («Եկեղեցու կառուցվածքը» էջում, `/admin/places/:id/3d`) | production | `main` | 2026-12-27, PR #361. staging-ում նաև Մայր Տաճարի և Նարեկացու ներսը (`feat/church-own-inside`) Խաչքարերի խմբագրիչը (գլխավոր ադմին, migration 0166)՝ staging, `feat/khachkar-editor`։ |
+| **3D եկեղեցիներ** («Եկեղեցու կառուցվածքը» էջում, `/admin/places/:id/3d`) | production | `main` | 2026-12-27, PR #361. staging-ում նաև Մայր Տաճարի և Նարեկացու ներսը (`feat/church-own-inside`) և հինգ վանքի մոդել (`feat/church-models-january`)։ Խաչքարերի խմբագրիչը (գլխավոր ադմին, migration 0166)՝ staging, `feat/khachkar-editor`։ |
 | Հեռախոսի քեշ (բացված էջերը՝ հեռախոսից, թարմանում է միայն փոխվածը) | production | `main` | 2026-12-21, PR #337 |
 | Ընդհանուր ուղղումներ. պատուհանների focus (Tab/Esc), մոմի ներածություն, Android ֆոնի ձայն, մուտքի վերստուգում | production | `main` | 2026-12-27, PR #350–#354 |
 | 3D-ի մակարդակ (`data-gfx`՝ full/lite/off, `app/utils/graphics-tier.ts`) | production | `main` | 2026-12-27, PR #355 |

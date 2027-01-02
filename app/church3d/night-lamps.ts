@@ -1,30 +1,5 @@
-/** Լամպերի շարք. ամեն `a` կողմի ամեն `u` տեղում՝ մեկ լամպ։ Չափերը մետրով են, առանցքները՝ ինչպես types.ts-ում։ */
-export type LampRow = {
-  /** Որ կողմից է լուսավորում (աստիճան)՝ 0՝ հարավ, 90՝ արևելք, 180՝ հյուսիս, -90՝ արևմուտք։ */
-  a: readonly number[];
-  /** Տեղերը պատի երկայնքով՝ մեջտեղից։ */
-  u?: readonly number[];
-  /** Ինչ բարձրության վրա է կանգնած. առանց սրա՝ գետնին։ */
-  z?: number;
-  /** Որտեղից ենք փնտրում պատը (կենտրոնից հեռու). տանիքի վրայի լամպերի համար՝ թմբուկից մի քիչ դուրս։ */
-  from?: number;
-  /** Մինչև ինչ բարձրություն է հասնում լույսը։ */
-  high: number;
-  power?: number;
-  /** Պատից հեռավորությունը։ */
-  off?: number;
-  /** Կենտրոնը, եթե եկեղեցու մեջտեղը չէ։ */
-  x?: number;
-  y?: number;
-  /** Պատ չփնտրել. լամպը հենց `from` հեռավորության վրա է (զանգակատան ներսում, տանիքի ծայրին)։ */
-  open?: boolean;
-  /** Որքան է թեքված դեպի կենտրոն (0՝ ուղիղ վեր, 1՝ 45°)։ */
-  lean?: number;
-};
-
-const SIDES = [0, 90, 180, -90], AROUND = [0, 45, 90, 135, 180, 225, 270, 315], MIDDLE = AROUND.map((a) => a + 22.5);
-/** Զանգակատան ներսում՝ չորս փոքր լույս։ */
-const inside = (x: number, y: number, z: number, from: number, high: number, power = 1.6): LampRow => ({ a: [45, 135, 225, 315], x, y, z, from, high, power, open: true });
+import { AROUND, inside, MIDDLE, SIDES, type LampRow } from "./lamp-row";
+import { VANK_LAMPS } from "./night-lamps-vank";
 
 /** Ամեն եկեղեցու գիշերային լույսերը։ Մայր Տաճարը, Նարեկացին և Լուսավորիչը՝ ըստ տիրոջ նկարների և խոսքի, մյուսները՝ մեր ընտրությամբ (2026-12-26)։ */
 export const NIGHT_LAMPS: Readonly<Record<string, readonly LampRow[]>> = {
@@ -148,23 +123,7 @@ export const NIGHT_LAMPS: Readonly<Record<string, readonly LampRow[]>> = {
     { a: [0, 90, 180, 270], u: [-1.9, 1.9], x: -7.6, y: 6.2, z: 0.1, from: 6.4, high: 6, power: 1.7 },
     { a: [0, 90, 180, 270], x: -7.6, y: 6.2, z: 6.3, from: 2.6, high: 3, power: 1.5, off: 0.3 },
   ],
-  tatevi: [
-    { a: [180], u: [-10, -5.5, 0, 5.5, 9], high: 10, power: 2 },
-    { a: [0], u: [-8.3, -3.3, 4.5, 10.5], high: 8, power: 1.8 },
-    { a: [90], u: [-5.5, 0, 5.5], high: 10, power: 2 },
-    { a: [-90], u: [-5.8, -3.4, 3.4, 5.8], high: 9, power: 1.9 },
-    { a: AROUND, z: 15.6, from: 3.9, high: 7, power: 2.2, off: 0.3 },
-    { a: [45, 135, 225, 315], y: -14.3, z: 0.4, from: 1.9, high: 7, power: 1.8, open: true }, // զանգակատան կամարների տակ
-    { a: [0, 90, 180, 270], x: 15.5, y: -7.5, z: 0.8, from: 2, high: 8, power: 1.4, open: true, lean: 0.3 }, // Գավազան սյունը
-  ],
-  geghard: [
-    { a: [0], u: [-17, -12.4, -8, -3, 3], high: 9, power: 1.9 },
-    { a: [90], u: [-5.6, 0, 5.6], high: 9.5, power: 2 },
-    { a: [90], u: [9.5, 12.4], high: 7, power: 1.5 },
-    { a: [-90], u: [-5, 0, 5], high: 7, power: 1.7 },
-    { a: AROUND, z: 12.6, from: 3.7, high: 6.5, power: 2, off: 0.3 },
-    inside(0, -12.4, 8.8, 0.7, 2, 1.5),
-  ],
+  ...VANK_LAMPS,
   mkrtaran: [
     { a: [0], u: [-6.7, 0, 6.7], high: 5.5, power: 1.9, off: 0.8 },
     { a: [0], u: [-4.6, 4.6], x: 14.2, from: 0, high: 4.5, power: 1.7, open: true }, // սրահի մեջ

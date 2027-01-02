@@ -7,7 +7,11 @@ from church_kit import Church, n, p3, rad, rect
 from etchmiadzin import etchmiadzin
 from gayane import gayane
 from hreshtakapetats import hreshtakapetats
+from hovhannavank import hovhannavank
 from hripsime import hripsime
+from goshavank import goshavank
+from haghartsin import haghartsin
+from haghpat import haghpat
 from geghard import geghard
 from khor_virap import khor_virap
 from lusavorich import lusavorich
@@ -16,6 +20,7 @@ from mkrtaran import mkrtaran
 from narekatsi import narekatsi
 from noravank import noravank
 from pieces import save
+from saghmosavank import saghmosavank
 from sevanavank import sevanavank
 from shoghakat import shoghakat
 from tatevi import tatevi
@@ -61,7 +66,8 @@ def zvartnots():
     return c
 
 
-CHURCHES = {"etchmiadzin": etchmiadzin, "narekatsi": narekatsi, "surb-khach": surb_khach, "tsitsernavank": tsitsernavank, "gayane": gayane, "mastara": mastara, "hripsime": hripsime, "zvartnots": zvartnots, "lusavorich": lusavorich, "tegher": tegher, "hreshtakapetats": hreshtakapetats, "mkrtaran": mkrtaran, "noravank": noravank, "khor-virap": khor_virap, "shoghakat": shoghakat, "sevanavank": sevanavank, "tatevi": tatevi, "geghard": geghard}
+CHURCHES = {"etchmiadzin": etchmiadzin, "narekatsi": narekatsi, "surb-khach": surb_khach, "tsitsernavank": tsitsernavank, "gayane": gayane, "mastara": mastara, "hripsime": hripsime, "zvartnots": zvartnots, "lusavorich": lusavorich, "tegher": tegher, "hreshtakapetats": hreshtakapetats, "mkrtaran": mkrtaran, "noravank": noravank, "khor-virap": khor_virap, "shoghakat": shoghakat, "sevanavank": sevanavank, "tatevi": tatevi, "geghard": geghard,
+            "haghpat": haghpat, "haghartsin": haghartsin, "saghmosavank": saghmosavank, "goshavank": goshavank, "hovhannavank": hovhannavank}
 
 
 def make(key):

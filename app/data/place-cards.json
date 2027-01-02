@@ -8,6 +8,10 @@
     "region": "Արմավիրի մարզ, Սարդարապատ",
     "photo": "places/ekeghetsi-surb-astvatsatsin-sardarapat/photo-mw6sgydl610011.webp"
   },
+  "ekeghetsi-surb-astvatsatsin-teghut": {
+    "name": "Սուրբ Աստվածածին եկեղեցի",
+    "region": "Տավուշի մարզ, Թեղուտի մոտ"
+  },
   "geghardi-vank": {
     "name": "Գեղարդի վանք",
     "region": "Կոտայքի մարզ, Գեղարդ"
@@ -16,6 +20,10 @@
     "name": "Գնդեվանքի Սուրբ Ստեփանոս եկեղեցի",
     "region": "Վայոց ձորի մարզ, Գնդեվազ, Արփա գետի ձախ ափ",
     "photo": "places/gndevank/photo-mw14zs8ze9f415.webp"
+  },
+  "hovhanavank": {
+    "name": "Հովհանավանք",
+    "region": "Արագածոտնի մարզ, Օհանավան"
   },
   "khor-virap": {
     "name": "Խոր Վիրապ",
@@ -82,6 +90,10 @@
     "name": "Սուրբ Աննա և Սուրբ Կաթողիկե եկեղեցի",
     "region": "Երևան",
     "photo": "places/surb-katoghike-ekeghetsi/photo-mx6s5b7n821a0f.webp"
+  },
+  "surb-nshan-haghpat": {
+    "name": "Սուրբ Նշան եկեղեցի",
+    "region": "Լոռու մարզ, Հաղպատ"
   },
   "surb-sargis-ekeghetsi": {
     "name": "Սուրբ Սարգիս եկեղեցի",

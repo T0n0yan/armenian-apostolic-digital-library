@@ -3,9 +3,9 @@
 ուղղությունը իսկականն է՝ փոքրը մեծի հյուսիս-արևմուտքում է։ Բարձրությունները լուսանկարից են, մոտավոր են (⚑)։"""
 import math
 
-from church_details import along, lean, order, pitched
 from church_kit import Church, n, rad
 from sevanavank_yard import corner_porch, khachkars, yard
+from vank import corner, crossed
 
 BIG, SMALL = (7.2, -5.4), (-7.6, 6.2)
 EXTRA = {
@@ -13,27 +13,6 @@ EXTRA = {
     "grass": (0.47, 0.44, 0.29), "relief": (0.66, 0.50, 0.31), "braid": (0.62, 0.46, 0.28), "wood": (0.36, 0.20, 0.11), "panel": (0.45, 0.27, 0.15),
     "rib": (0.44, 0.30, 0.24), "cross": (0.20, 0.17, 0.15),
 }
-
-
-def crossed(c, at, part, half, long, wide, eave, rise):
-    """Խաչաձև ծավալը՝ երկու հատվող երկթեք տանիքով, քիվերին՝ բազալտե քարեր։"""
-    x, y = at
-    c.box(part, x, y, 2 * half, 2 * long, 0, eave)
-    c.box(part, x, y, 2 * wide, 2 * half, 0, eave)
-    pitched(c, half, eave, rise, y - long, y + long, "y", x, 0.22, 0.12, 0.2, "basalt_base", part, ribs=0.8)
-    pitched(c, half, eave - 0.03, rise, x - wide, x + wide, "x", y, 0.22, 0.12, 0.2, "basalt_base", part, ribs=0.8)
-    top = eave + rise + 0.25
-    for px, py in ((x, y - long - 0.05), (x, y + long + 0.05), (x - wide - 0.05, y), (x + wide + 0.05, y)):  # տանիքի ծայրի քարե գնդերը
-        c.solid["rib"].append(f"sphere(0.17,segs=10,rings=6,at=({n(px)},{n(py)},{n(top)}))")
-
-
-def corner(c, at, part, sx, sy, x0, x1, y0, y1, high, low):
-    """Թևերի արանքի ցածր անկյունը՝ թեք տանիքով։"""
-    x, y = at
-    start, end = sorted((y + sy * y0, y + sy * y1))
-    outer, inner = x + sx * x1, x + sx * x0
-    along(c, part, order([(inner, 0), (outer, 0), (outer, low), (inner, high)]), start, end)
-    lean(c, (inner, high + 0.05), (outer + sx * 0.2, low), start, end + 0.0, 0.8)
 
 
 def drum(c, at, r, z0, top, roof, windows=True):
@@ -69,14 +48,14 @@ def sevanavank():
             c.solid[part], c.cuts[part] = [], []
     c.colors.update(EXTRA)
     yard(c, BIG, SMALL)
-    crossed(c, BIG, "walls", 3.3, 7.5, 6.5, 4.6, 2.5)
+    crossed(c, BIG, "walls", 3.3, 7.5, 6.5, 4.6, 2.5, edge="basalt_base")
     for sx in (-1, 1):
         corner(c, BIG, "walls", sx, 1, 3.2, 5.7, 3.2, 6.6, 4.9, 3.7)
     corner(c, BIG, "walls", 1, -1, 3.2, 5.4, 3.2, 6.2, 4.7, 3.5)
     drum(c, BIG, 3.0, 6.9, 10.6, 4.3)
     windows(c, BIG, "walls", ((90, 7.5, 0, 3.4, 0.36, 1.1), (-90, 7.5, 0, 4.4, 0.4, 1.1), (0, 6.5, 0, 3.6, 0.36, 1.1), (180, 6.5, 0, 3.6, 0.36, 1.1)))
     part = "rubble_small"
-    crossed(c, SMALL, part, 2.75, 5.5, 4.6, 4.5, 2.1)
+    crossed(c, SMALL, part, 2.75, 5.5, 4.6, 4.5, 2.1, edge="basalt_base")
     for sx, sy in ((1, 1), (-1, 1), (-1, -1)):
         corner(c, SMALL, part, sx, sy, 2.65, 4.3, 2.65, 4.9, 4.5, 3.6)
     corner_porch(c, SMALL, part)
